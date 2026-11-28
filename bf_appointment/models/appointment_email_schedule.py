@@ -52,6 +52,14 @@ class AppointmentEmailSchedule(models.Model):
              "Les champs du rendez-vous s'insèrent avec {{ object.… }}, "
              "p. ex. {{ object.type_id.name }}.",
     )
+    bf_only_if_unconfirmed = fields.Boolean(
+        string="Seulement sans confirmation de présence",
+        default=False,
+        help="Coché, cet envoi est sauté quand le demandeur a déjà confirmé "
+             "sa présence. Sert aux avis adressés à l'organisateur : être "
+             "prévenu que personne n'a répondu, sans recevoir un courriel "
+             "pour chaque rendez-vous déjà confirmé.",
+    )
     active = fields.Boolean(string="Actif", default=True)
     name = fields.Char(compute="_compute_name", store=True)
 

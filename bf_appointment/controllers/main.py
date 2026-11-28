@@ -1600,3 +1600,75 @@ class AppointmentController(Controller):
             },
         )
         return _apply_security_headers(response)
+
+    @route(
+        [
+            "/appointment/b/<int:booking_id>/<string:token>/attendance",
+            "/appointment/b/<int:booking_id>/<string:token>/attendance/decline",
+        ],
+        type="http",
+        auth="public",
+        website=True,
+        methods=["GET", "POST"],
+    )
+    def appointment_attendance(self, booking_id, token, **kwargs):
+        """Confirme ou décline la présence du demandeur à son rendez-vous.
+
+        🔴 Le GET ne décide RIEN. Ce lien part dans un rappel : les antivirus
+        de messagerie et les aperçus de lien suivent les URL. Le 2026-08-24,
+        le HEAD de l'un d'eux a annulé un rendez-vous confirmé cinq minutes
+        plus tôt, en suivant le lien « Annuler » d'un ICS — reproduit avec un
+        seul `curl -I`. Ici la faute serait pire : une présence marquée
+        « confirmée » sans qu'un humain ait cliqué enverrait le conseiller sur
+        la route en s'y fiant. Une confirmation fausse vaut moins que pas de
+        réponse du tout. Le GET montre donc et demande; seul le POST écrit.
+
+        Le jeton du lien suffit, comme pour l'annulation : c'est la même
+        autorisation, partie à la même adresse. Pas de clé supplémentaire ici,
+        contrairement aux invités — là, le jeton est remis au navigateur par
+        un formulaire public, ce qui n'est pas le cas d'un rappel.
+        """
+        _apply_locale_from_request()
+        booking_sudo = self._get_booking_sudo(booking_id, token)
+        if not booking_sudo:
+            return request.redirect("/appointment")
+        decline = request.httprequest.path.endswith("/decline")
+        ouvert = booking_sudo.bf_attendance_open()
+
+        # ⚠️ `!= "POST"`, PAS `== "GET"`. Werkzeug ajoute HEAD d'office à toute
+        # règle qui accepte GET, et `httprequest.method` vaut alors "HEAD" :
+        # une garde écrite `== "GET"` tombe dans la branche qui MUTE.
+        # On énumère ce qui MUTE, jamais ce qui ne mute pas.
+        if request.httprequest.method != "POST":
+            return _apply_security_headers(request.render(
+                "bf_appointment.appointment_attendance",
+                {
+                    "booking_sudo": booking_sudo,
+                    "access_token": token,
+                    "decline": decline,
+                    "ouvert": ouvert,
+                    "done": False,
+                },
+            ))
+
+        if not bf_rate_limit("attendance", 10, 600, key=token):
+            return request.redirect(f"/appointment/b/{booking_id}/{token}")
+        booking_sudo._bf_attendance_set(not decline)
+        # ⚠️ La page se lit sur l'état ÉCRIT, jamais sur l'intention de l'URL.
+        # `ouvert` a été calculé avant l'écriture : une réponse arrivant à la
+        # seconde où la rencontre se termine ne s'écrit pas, et la page aurait
+        # pourtant annoncé « présence confirmée ». Annoncer une confirmation qui
+        # n'a pas eu lieu est exactement le mensonge que cette route existe pour
+        # empêcher — qu'il vienne d'un antivirus ou d'une course.
+        booking_sudo.invalidate_recordset(["bf_attendance_state"])
+        etat = booking_sudo.bf_attendance_state
+        return _apply_security_headers(request.render(
+            "bf_appointment.appointment_attendance",
+            {
+                "booking_sudo": booking_sudo,
+                "access_token": token,
+                "decline": etat == "declined",
+                "ouvert": booking_sudo.bf_attendance_open(),
+                "done": etat in ("confirmed", "declined"),
+            },
+        ))

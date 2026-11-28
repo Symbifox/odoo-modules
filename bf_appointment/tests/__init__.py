@@ -25,3 +25,5 @@ from . import test_ressource_sans_groupe
 from . import test_salle_gardee_au_deplacement
 from . import test_facade_reglages
 from . import test_langue_lien_personnel
+from . import test_presence_demandeur
+from . import test_wizard_owner

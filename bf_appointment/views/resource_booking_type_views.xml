@@ -89,6 +89,8 @@
                                 <field name="sms_body"
                                        invisible="channel == 'email'"
                                        placeholder="Rappel : votre rendez-vous est le {{ object.start }}."/>
+                                <field name="bf_only_if_unconfirmed"
+                                       optional="show"/>
                                 <field name="active"/>
                             </list>
                         </field>

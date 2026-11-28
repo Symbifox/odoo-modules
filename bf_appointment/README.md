@@ -450,9 +450,68 @@ That language then decides the language of every email for the booking, and a
 site that does not offer English has no reason to write to its visitors in
 English.
 
+## Attendance confirmation (18.0.2.69.2)
+
+The 2-day and 1-day reminders carry a **Confirm my attendance** button. It
+exists for an advisor who drives out to meet a client: a round trip to a meeting
+nobody shows up to costs a day.
+
+`resource.booking` gains `bf_attendance_state` (`pending`, `confirmed`,
+`declined`) with `bf_attendance_confirmed_at` and `bf_attendance_declined_at`.
+Both timestamps can coexist, for someone who confirmed and then withdrew: the
+state decides, not the presence of a date. The state shows as a badge on the
+form and the list, with three search filters kept in one filter group, so
+ticking two of them adds rather than intersects.
+
+The `GET` of `/appointment/b/<id>/<token>/attendance` decides nothing: it renders
+a page with the two choices, and only the `POST` that page sends records the
+answer. A link prefetched by a mail scanner would otherwise mark an attendance
+"confirmed" with nobody having clicked, and the advisor would take the road on
+the strength of it. A false confirmation is worth less than no answer at all.
+
+"No answer" is not a refusal: most people never reply. The organizer is told
+instead of having to guess. An `appointment.email.schedule` flagged
+**`bf_only_if_unconfirmed`** is skipped once the requester has confirmed, and the
+`mail_template_organizer_attendance` template, addressed to `object.user_id`,
+says either "nobody has confirmed" or "X has just withdrawn". A withdrawal sends
+it at once, without waiting for that schedule: it is the signal that saves the
+trip.
+
+The 2-hour and 1-hour reminders do **not** carry the button: confirming an hour
+before no longer saves the trip, which is its only purpose.
+
+The reminder templates are `noupdate`, so an upgrade rewrites neither the source
+nor the other stored languages. The `18.0.2.69.0` migration inserts the call
+after the `bf_extra_cta_html()` marker in each stored language, all or nothing
+per template, and skips a language that already has it: a replay does not add a
+second button. It also fills `bf_attendance_state` on existing bookings, as a
+safety net for rows written in raw SQL.
+
+`bf_attendance_cta_html()` and `bf_attendance_open()` are **public**, without an
+underscore: the QWeb of a `mail.template`, like that of a public page, refuses to
+call a prefixed method. Written private, the first gave a reminder that reached
+nobody and the second broke the whole "Manage my appointment" page. The tests
+render the template and the page for that reason.
+
+## Wizards are owner-scoped (18.0.2.69.2)
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `bf.appointment.cancel`
+- `bf.appointment.onetime.wizard`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
+
 ## Notes on the confirmation links
 
-Booking, cancellation and guest-confirmation links travel by email and by
+Booking, cancellation, guest-confirmation and attendance links travel by email and by
 calendar invitation, so they are clicked with a `GET`. None of those `GET`
 requests changes anything: each one renders a page that asks, and only the
 resulting `POST` acts. Mail scanners and link previews follow URLs in messages,
@@ -473,5 +532,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-10-29, this version converts automatically to
+- **Change Date**: on 2030-11-28, this version converts automatically to
   **LGPL-3.0-or-later**.

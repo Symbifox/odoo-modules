@@ -168,7 +168,7 @@
                                                         <t t-if="object.videocall_location"><tr><td style="padding:12px 16px; color:#6B7280; font-size:14px;">Vid&#233;o</td><td style="padding:12px 16px; font-size:14px;"><a t-att-href="object.videocall_location" t-attf-style="color:{{ brand_primary }}; text-decoration:none; font-weight:600;">Rejoindre</a></td></tr></t>
                                                     </tbody>
                                                 </table>
-                                                <t t-out="object.bf_extra_cta_html()"/>
+                                                <t t-out="object.bf_extra_cta_html()"/><t t-out="object.bf_attendance_cta_html()"/>
                                                 <t t-if="object.access_token">
                                                 <p style="text-align:center; margin:24px 0 16px 0;">
                                                     <a t-attf-href="{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}" style="background-color:#dc3545; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Annuler mon rendez-vous</a>
@@ -203,7 +203,7 @@
                             <tr><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;">Heure</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;"><t t-out="object.start_time_local"/><t t-if="object.get_timezone_label()"><span style="font-weight:400; color:#6B7280;"> (<t t-out="object.get_timezone_label()"/>)</span></t></td></tr>
                             <t t-if="object.videocall_location"><tr><td style="padding:12px 16px; color:#6B7280; font-size:14px;">Vid&#233;o</td><td style="padding:12px 16px; font-size:14px;"><a t-att-href="object.videocall_location" t-attf-style="color:{{ brand_primary }}; text-decoration:none; font-weight:600;">Rejoindre</a></td></tr></t>
                         </tbody></table>
-                        <t t-out="object.bf_extra_cta_html()"/>
+                        <t t-out="object.bf_extra_cta_html()"/><t t-out="object.bf_attendance_cta_html()"/>
                         <t t-if="object.access_token"><p style="text-align:center; margin:24px 0 16px 0;"><a t-attf-href="{{ object.get_base_url() }}/appointment/b/{{ object.id }}/{{ object.access_token }}" style="background-color:#dc3545; color:#ffffff; padding:12px 32px; text-decoration:none; border-radius:6px; font-weight:600; font-size:14px; display:inline-block;">Annuler mon rendez-vous</a></p></t>
                         <p t-if="contact['email'] and contact['phone_display']" style="font-size:13px; line-height:20px; color:#6B7280; margin:16px 0 0 0;">Pour toute question : <a t-attf-href="mailto:{{ contact['email'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['email']"/></a> | <a t-attf-href="tel:{{ contact['phone'] }}" t-attf-style="color:{{ brand_primary }}; text-decoration:none;"><t t-out="contact['phone_display']"/></a></p>
 ]]></field>
@@ -652,6 +652,31 @@
           Ces liens ouvrent une page qui vous redemandera confirmation&#160;: rien
           ne part d'un simple clic.
         </p>
+]]></field>
+            <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
+        </record>
+
+        <record id="mail_template_organizer_attendance" model="mail.template">
+            <field name="name">Rendez-vous : Présence du demandeur (organisateur)</field>
+            <field name="model_id" ref="resource_booking.model_resource_booking"/>
+            <field name="subject">{{ 'Absence annoncee' if object.bf_attendance_state == 'declined' else 'Sans confirmation' }} | {{ object.bf_title() }}</field>
+            <field name="email_from">{{ (object.type_id.company_id.email_formatted or '') }}</field>
+            <field name="email_to">{{ object.user_id.partner_id.email or object.user_id.login }}</field>
+            <field name="lang">{{ object.user_id.lang }}</field>
+            <field name="body_html"><![CDATA[
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Pr&#233;sence</p>
+<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Bonjour <t t-out="object.user_id.name or ''"/>,</p>
+<t t-if="object.bf_attendance_state == 'declined'">
+    <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;"><strong><t t-out="object.partner_id.name or ''"/></strong> vient d&#39;annoncer son absence. Ne prenez pas la route pour ce rendez-vous.</p>
+</t>
+<t t-else="">
+    <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">Personne n&#39;a confirm&#233; sa pr&#233;sence &#224; ce rendez-vous. Ce n&#39;est pas un refus : la plupart des gens ne r&#233;pondent pas. &#192; vous de juger s&#39;il vaut un appel avant de partir.</p>
+</t>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:16px 0 20px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;"><tbody>
+    <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; color:#6B7280;">Demandeur</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px;"><t t-out="object.partner_id.name or ''"/></td></tr>
+    <tr><td style="padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; color:#6B7280;">Date</td><td style="padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px;"><t t-out="object.start_date_local or ''"/> <t t-out="object.start_time_local or ''"/></td></tr>
+    <tr t-if="object.location"><td style="padding:12px 16px; background-color:#f9fafb; font-size:14px; color:#6B7280;">Lieu</td><td style="padding:12px 16px; font-size:14px;"><t t-out="object.location"/></td></tr>
+</tbody></table>
 ]]></field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
         </record>

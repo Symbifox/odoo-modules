@@ -170,14 +170,15 @@ class TestTitreComplet(TransactionCase):
     # -- les courriels ---------------------------------------------------------
 
     def test_chaque_gabarit_a_le_titre_pour_objet(self):
-        """Les seize gabarits, tels qu'en base : objet = titre, plus de nom de type."""
+        """Les dix-sept gabarits, tels qu'en base : objet = titre, plus de nom de type."""
         booking = self._reservation()
         invite = self.env["resource.booking.guest"].create({
             "booking_id": booking.id, "name": "Invitée Essai",
             "email": "invitee-titre@test.invalid"})
         gabarits = self.env["ir.model.data"].search([
             ("module", "=", "bf_appointment"), ("model", "=", "mail.template")])
-        self.assertEqual(len(gabarits), 16)
+        # 17 depuis 2.69.0 : l'avis de présence au conseiller.
+        self.assertEqual(len(gabarits), 17)
         for donnee in gabarits:
             gabarit = self.env["mail.template"].browse(donnee.res_id)
             with self.subTest(gabarit=donnee.name):

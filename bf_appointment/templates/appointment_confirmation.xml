@@ -166,6 +166,21 @@
                                     </t>
                                 </div>
                             </t>
+                            <t t-if="booking_sudo.bf_attendance_open()">
+                                <div class="text-center mb-3">
+                                    <a t-attf-href="/appointment/b/#{booking_sudo.id}/#{access_token}/attendance"
+                                       class="btn btn-outline-secondary btn-sm">
+                                        <i class="fa fa-check me-1"/>
+                                        <t t-if="booking_sudo.bf_attendance_state == 'confirmed'"
+                                           t-out="'Change my answer' if _en else 'Changer ma réponse'"/>
+                                        <t t-elif="booking_sudo.bf_attendance_state == 'declined'"
+                                           t-out="'Change my answer' if _en else 'Changer ma réponse'"/>
+                                        <t t-else=""
+                                           t-out="'Confirm my attendance' if _en
+                                                  else 'Confirmer ma présence'"/>
+                                    </a>
+                                </div>
+                            </t>
                             <div class="text-center mb-3">
                                 <a t-attf-href="/appointment/b/#{booking_sudo.id}/#{access_token}/schedule"
                                    class="btn bf-btn-accent text-white btn-sm me-2"

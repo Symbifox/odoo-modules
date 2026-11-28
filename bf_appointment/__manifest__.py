@@ -512,7 +512,17 @@
     #   page anglaise, et sans témoin il reçoit le français de son en-tête. Ce
     #   qu'un robot ne voit pas, c'est le 303 d'Odoo, et rien d'autre : le
     #   parcours entier exige donc un agent de navigateur.
-    "version": "18.0.2.68.1",
+    # 18.0.2.69.2 : la présence du demandeur. Les rappels de 2 jours et de 1 jour
+    #   portent un bouton « Confirmer ma présence » qui mène à une page de choix ;
+    #   seul un POST change l'état, jamais un GET ou un HEAD (un antivirus de
+    #   courriel qui suit les liens ne doit rien confirmer). La réservation porte
+    #   l'état de présence et ses dates, filtrables en arrière-boutique ; une
+    #   absence annoncée prévient aussitôt l'organisateur, et un rappel peut ne
+    #   partir que si personne n'a confirmé (`bf_only_if_unconfirmed`). La
+    #   migration pose le bouton dans les gabarits de rappel existants, dans
+    #   chaque langue stockée. Assistants réservés à leur auteur
+    #   (`security/bf_wizard_owner_rules.xml`).
+    "version": "18.0.2.69.2",
     "category": "Appointments",
     "summary": "Public self-service booking pages extending Resource Booking",
     'author': 'Les services de consultation Blue Fox, Inc.',
@@ -522,6 +532,7 @@
     "data": [
         "security/appointment_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/appointment_mail_templates.xml",
         "data/appointment_cron.xml",
         "data/privacy_appointment_data.xml",

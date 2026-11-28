@@ -156,6 +156,37 @@ class ResourceBooking(models.Model):
         help="Tant que c'est « en attente », aucune invitation n'est partie.",
     )
 
+    # --- Présence du demandeur (2.69.0) ------------------------------------
+    # Demandé par un conseiller qui se déplace en région : un aller-retour pour
+    # rien coûte une journée. Le rappel porte donc un bouton, et l'état se lit
+    # au backend avant de prendre la route.
+    bf_attendance_state = fields.Selection(
+        [
+            ("pending", "Sans réponse"),
+            ("confirmed", "Présence confirmée"),
+            ("declined", "Absence annoncée"),
+        ],
+        string="Présence du demandeur",
+        default="pending",
+        copy=False,
+        readonly=True,
+        index=True,
+        help="Réponse donnée par le demandeur depuis le lien de son rappel. "
+             "« Sans réponse » ne veut pas dire absent : la plupart des gens "
+             "ne répondent pas.",
+    )
+    bf_attendance_confirmed_at = fields.Datetime(
+        string="Présence confirmée le", copy=False, readonly=True,
+    )
+    bf_attendance_declined_at = fields.Datetime(
+        string="Absence annoncée le",
+        copy=False,
+        readonly=True,
+        help="Les deux horodatages coexistent quand la personne a confirmé "
+             "puis s'est désistée : c'est l'état qui tranche, pas la présence "
+             "d'une date.",
+    )
+
     cancellation_reason = fields.Text(
         string="Raison de l'annulation",
         copy=False,
@@ -1744,6 +1775,120 @@ class ResourceBooking(models.Model):
                       "vous recevez une confirmation de la nouvelle heure."),
         }]
 
+    # --- Présence du demandeur ---------------------------------------------
+
+    def bf_attendance_open(self):
+        """Vrai tant que la question « serez-vous là? » a encore un sens.
+
+        🔴 PUBLIQUE, sans underscore, pour la même raison que
+        `bf_attendance_cta_html` : la page publique l'appelle, et le QWeb refuse
+        d'appeler une méthode préfixée. Écrite `_bf_attendance_open`, elle
+        faisait échouer le rendu de « Gérer mon rendez-vous » — pas la fonction
+        neuve, la page ENTIÈRE, pour tout le monde. Aucun essai ne le voyait :
+        aucun ne rend cette page.
+
+        Fermée sur une réservation annulée et après la fin de la rencontre :
+        une confirmation qui arrive le lendemain n'épargne aucun déplacement,
+        et laisser le lien muter indéfiniment donne un bouton qui réécrit un
+        passé que personne ne relira.
+        """
+        self.ensure_one()
+        if self.state not in ("confirmed", "scheduled") or not self.start:
+            return False
+        fin = self.stop or (self.start + timedelta(hours=self.duration or 1.0))
+        return fields.Datetime.now() < fin
+
+    def _bf_attendance_set(self, confirme):
+        """Enregistre la réponse du demandeur. Rend True si l'état a changé.
+
+        ⚠️ Appelée SEULEMENT depuis un POST (voir la route). Un GET qui
+        mutait a déjà annulé un vrai rendez-vous en production le 2026-08-24,
+        par le HEAD d'un antivirus de messagerie. Ici la faute serait plus
+        sournoise encore : un lien préchargé marquerait « présence confirmée »
+        sans qu'un humain ait cliqué, et le conseiller prendrait la route en
+        s'y fiant. Une confirmation fausse est pire qu'une absence de réponse.
+        """
+        self.ensure_one()
+        if not self.bf_attendance_open():
+            return False
+        etat = "confirmed" if confirme else "declined"
+        if self.bf_attendance_state == etat:
+            return False
+        champ = (
+            "bf_attendance_confirmed_at" if confirme
+            else "bf_attendance_declined_at"
+        )
+        self.sudo().write({
+            "bf_attendance_state": etat,
+            champ: fields.Datetime.now(),
+        })
+        qui = (self.partner_id and self.partner_id.name) or ""
+        self.sudo().message_post(body=Markup("<p>%s</p>") % (
+            _("%s a confirmé sa présence.", qui) if confirme
+            else _("%s a annoncé son absence.", qui)
+        ))
+        # Un désistement est le signal qui épargne le déplacement : il part
+        # tout de suite, sans attendre l'avis planifié de la veille.
+        if not confirme:
+            gabarit = self.env.ref(
+                "bf_appointment.mail_template_organizer_attendance",
+                raise_if_not_found=False,
+            )
+            if gabarit and self.user_id.email:
+                self.sudo()._send_appointment_email(
+                    gabarit, attach_ics=False, recipient="organizer",
+                )
+        return True
+
+    def bf_attendance_cta_html(self):
+        """Le bouton « Confirmer ma présence » pour un corps de courriel.
+
+        🔴 PUBLIQUE, sans underscore : le QWeb d'un `mail.template` refuse
+        d'appeler une méthode préfixée et rend « 'NoneType' object is not
+        callable », c'est-à-dire un rappel qui ne part pour PERSONNE, sans
+        qu'aucun test Python ne bronche. Même raison que `bf_extra_cta_html`.
+
+        Rend un Markup vide quand la question est fermée : le `t-out` n'écrit
+        alors rien et le gabarit reste identique à lui-même.
+        """
+        self.ensure_one()
+        if not self.bf_attendance_open() or not self.access_token:
+            return Markup("")
+        # ⚠️ `in ("confirmed", "declined")`, PAS `!= "pending"`. Un `default=`
+        # ne touche QUE les enregistrements neufs : sur un locataire déjà en
+        # service, toutes les réservations d'avant portent NULL, et un champ
+        # nul rend False. Écrit `!= "pending"`, le test aurait retiré le bouton
+        # de toutes les réservations existantes — c'est-à-dire précisément
+        # celles de la personne qui a demandé la fonction. La migration remplit
+        # les anciennes lignes, et ce test ne dépend pas d'elle.
+        if self.bf_attendance_state in ("confirmed", "declined"):
+            return Markup("")
+        anglais = (self.env.context.get("lang") or self.env.lang or "").startswith("en")
+        libelle = "Confirm my attendance" if anglais else "Confirmer ma présence"
+        aide = (
+            "One click, then a page to confirm." if anglais
+            else "Un clic, puis une page pour confirmer."
+        )
+        url = "%s/appointment/b/%s/%s/attendance" % (
+            self.get_base_url(), self.id, self.access_token,
+        )
+        company = self.type_id.company_id
+        couleur = (company and company.report_brand_primary) or "#714B67"
+        return (
+            Markup(
+                '<p style="text-align:center; margin:24px 0 4px 0;">'
+                '<a href="%s" style="background-color:%s; color:#ffffff; '
+                'padding:12px 32px; text-decoration:none; border-radius:6px; '
+                'font-weight:600; font-size:14px; display:inline-block; '
+                "font-family:'Lexend','Segoe UI',Arial,sans-serif;\">%s</a></p>"
+            ) % (url, couleur, libelle)
+            + Markup(
+                '<p style="text-align:center; margin:0 0 8px 0; font-size:13px; '
+                "line-height:20px; color:#6B7280; "
+                "font-family:'Lexend','Segoe UI',Arial,sans-serif;\">%s</p>"
+            ) % aide
+        )
+
     def bf_extra_cta_html(self):
         """Les liens supplémentaires en boutons, pour un corps de courriel.
 
@@ -2619,6 +2764,16 @@ class ResourceBooking(models.Model):
         for schedule in booking.type_id.email_schedule_ids.filtered("active"):
             booking.invalidate_recordset(["sent_schedule_ids"])
             if schedule in booking.sent_schedule_ids:
+                continue
+            # Sauté SANS réclamer la planification : la réponse peut encore
+            # changer. Si personne ne confirme, le prochain tick de la fenêtre
+            # enverra l'avis; si quelqu'un confirme, la fenêtre se referme
+            # d'elle-même et rien ne part. Réclamer ici aurait éteint l'avis
+            # pour toujours au premier tick, confirmation ou non.
+            if (
+                schedule.bf_only_if_unconfirmed
+                and booking.bf_attendance_state == "confirmed"
+            ):
                 continue
             should_send = False
             if schedule.trigger == "before":

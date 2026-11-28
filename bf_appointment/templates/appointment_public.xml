@@ -1059,4 +1059,123 @@
             </div>
         </t>
     </template>
+
+    <template id="appointment_attendance" name="Confirm Attendance">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+            <t t-call="bf_appointment.appointment_brand_style"/>
+            <t t-set="_en"
+               t-value="(env.context.get('lang') or 'fr_CA').lower().startswith('en')"/>
+            <t t-set="additional_title"
+               t-value="'Will you be there?' if _en else 'Serez-vous présent ?'"/>
+            <div class="bf-appointment-confirmation">
+                <div class="bf-confirmation-card">
+
+                    <t t-if="not ouvert">
+                        <div class="bf-section-header mb-3">
+                            <h2>
+                                <t t-out="'Nothing to confirm' if _en
+                                          else 'Rien à confirmer'"/>
+                            </h2>
+                        </div>
+                        <p class="text-muted">
+                            <t t-out="'This appointment is already past or cancelled.' if _en
+                                      else 'Ce rendez-vous est déjà passé ou annulé.'"/>
+                        </p>
+                    </t>
+
+                    <t t-elif="done">
+                        <div class="bf-section-header mb-3">
+                            <h2>
+                                <t t-if="decline"
+                                   t-out="'Noted, thank you' if _en else 'C\'est noté, merci'"/>
+                                <t t-else=""
+                                   t-out="'Thank you, see you then' if _en
+                                          else 'Merci, à bientôt'"/>
+                            </h2>
+                        </div>
+                        <p class="text-muted">
+                            <t t-if="decline"
+                               t-out="'Your host has been told you cannot make it.' if _en
+                                      else 'Votre interlocuteur a été avisé de votre absence.'"/>
+                            <t t-else=""
+                               t-out="'Your attendance is confirmed.' if _en
+                                      else 'Votre présence est confirmée.'"/>
+                        </p>
+                        <div class="text-center mt-3">
+                            <a t-attf-href="/appointment/b/#{booking_sudo.id}/#{access_token}"
+                               class="text-muted text-decoration-none">
+                                <i class="fa fa-arrow-left me-1"/>
+                                <t t-out="'Manage my appointment' if _en
+                                          else 'Gérer mon rendez-vous'"/>
+                            </a>
+                        </div>
+                    </t>
+
+                    <t t-else="">
+                        <div class="bf-section-header mb-3">
+                            <h2>
+                                <t t-out="'Will you be there?' if _en
+                                          else 'Serez-vous présent ?'"/>
+                            </h2>
+                        </div>
+
+                        <table class="table bf-cancel-summary">
+                            <tbody>
+                                <tr>
+                                    <td><t t-out="'Meeting' if _en else 'Rencontre'"/></td>
+                                    <td><strong t-out="booking_sudo.bf_page_title()"/></td>
+                                </tr>
+                                <tr t-if="booking_sudo.start">
+                                    <td><t t-out="'Date' if _en else 'Date'"/></td>
+                                    <td>
+                                        <strong t-out="booking_sudo.start_date_local"/>
+                                        <span t-out="booking_sudo.start_time_local"/>
+                                        <t t-if="booking_sudo.get_timezone_label()">
+                                            <span class="text-muted">
+                                                (<t t-out="booking_sudo.get_timezone_label()"/>)
+                                            </span>
+                                        </t>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><t t-out="'Duration' if _en else 'Durée'"/></td>
+                                    <td t-out="booking_sudo.get_duration_display()"/>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="text-center">
+                            <form method="post" class="d-inline-block me-2"
+                                  t-attf-action="/appointment/b/#{booking_sudo.id}/#{access_token}/attendance">
+                                <input type="hidden" name="csrf_token"
+                                       t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn bf-btn-accent text-white">
+                                    <i class="fa fa-check me-1"/>
+                                    <t t-out="'Yes, I will be there' if _en
+                                              else 'Oui, je serai là'"/>
+                                </button>
+                            </form>
+                            <form method="post" class="d-inline-block"
+                                  t-attf-action="/appointment/b/#{booking_sudo.id}/#{access_token}/attendance/decline">
+                                <input type="hidden" name="csrf_token"
+                                       t-att-value="request.csrf_token()"/>
+                                <button type="submit" class="btn btn-outline-danger">
+                                    <i class="fa fa-times me-1"/>
+                                    <t t-out="'I cannot make it' if _en
+                                              else 'Je ne pourrai pas y être'"/>
+                                </button>
+                            </form>
+                        </div>
+                        <p class="text-muted small text-center mt-3">
+                            <t t-out="'Telling your host early saves them a trip.' if _en
+                                      else 'Le dire tôt évite un déplacement inutile à votre interlocuteur.'"/>
+                        </p>
+                    </t>
+
+                </div>
+            </div>
+        </t>
+    </template>
+
 </odoo>
