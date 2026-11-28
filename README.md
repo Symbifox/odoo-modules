@@ -7,13 +7,13 @@ Custom Odoo 18 Community Edition modules developed by [Les services de consultat
 Every module in this repository ships its full source. What differs is what you
 may do with it, and there are three regimes.
 
-**107 modules are LGPL-3.** Use them, modify them, redistribute them, build a
+**109 modules are LGPL-3.** Use them, modify them, redistribute them, build a
 product on them. Nothing is asked in return. These are the single-purpose
 modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**325 modules are BUSL-1.1.** The source is published and auditable, and **you
+**326 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -467,6 +467,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_survey_priorities` | BF Survey Priorities | 18.0.1.0.0 | LGPL-3 | Weight the columns of a matrix (priority 1, 2, 3) and read the weighted trend of all respondents, on the results page, in Excel and PDF |
 | `bf_survey_upload` | BF Survey Upload | 18.0.1.5.0 | LGPL-3 | File-upload question type for Odoo surveys |
 | `bf_systray_prefs` | Symbifox — Préférences de la barre système | 18.0.1.1.0 | LGPL-3 | Per-user show/hide of systray (notification-tray) icons, via a gear menu |
+| `bf_task_deadline_kanban` | BF Task Deadline Kanban | 18.0.1.0.0 | LGPL-3 | Drag a task to another date column of the kanban to move its deadline |
 | `bf_task_unblock_notify` | BF Notification de déblocage de tâche | 18.0.2.0.3 | LGPL-3 | Notifies assignees when their task becomes unblocked |
 | `bf_task_waiting_states` | Task Waiting States | 18.0.1.1.0 | LGPL-3 | Add Waiting on Client / Waiting on External task states (French: Attente - Client / Externe) |
 | `bf_time_of_day` | BF Time of Day | 18.0.1.5.2 | LGPL-3 | Time-of-day slots (Morning / Noon / End of day / Off hours) for tasks and activities, with per-user overrides |
@@ -565,11 +566,11 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **325 modules: BUSL-1.1.** Production use for your own internal business
+- **326 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later four years after its release**.
-- **107 modules: LGPL-3.** Use, modify and redistribute them freely. The
+- **109 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
 - **7 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
   Community Association code that is itself AGPL-3. Four are the fundraising

@@ -1,0 +1,67 @@
+# Translation of BF Task Deadline Kanban - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_task_deadline_kanban 18.0.1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-27 23:40+0000\n"
+"PO-Revision-Date: 2026-11-27 23:40+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_task_deadline_kanban
+#: model:ir.model,name:bf_task_deadline_kanban.model_project_task
+msgid "Task"
+msgstr "Tâche"
+
+#. module: bf_task_deadline_kanban
+#. odoo-python
+#: code:addons/bf_task_deadline_kanban/models/project_task.py:0
+msgid ""
+"The deadline of “%s” is computed from the tasks it depends on. Switch it to "
+"a manual deadline before moving it."
+msgstr ""
+"L'échéance de « %s » est calculée d'après les tâches dont elle dépend. "
+"Passez sa planification à « Manuelle » avant de la déplacer."
+
+#. module: bf_task_deadline_kanban
+#. odoo-python
+#: code:addons/bf_task_deadline_kanban/models/project_task.py:0
+msgid "The new deadline falls outside the target column."
+msgstr "La nouvelle échéance tomberait hors de la colonne visée."
+
+#. module: bf_task_deadline_kanban
+#. odoo-python
+#: code:addons/bf_task_deadline_kanban/models/project_task.py:0
+msgid "The target column has no date range."
+msgstr "La colonne visée n'a pas de plage de dates."
+
+#. module: bf_task_deadline_kanban
+#. odoo-python
+#: code:addons/bf_task_deadline_kanban/models/project_task.py:0
+msgid "This grouping of the deadline is not supported."
+msgstr "Ce regroupement de l'échéance n'est pas pris en charge."
+
+#. module: bf_task_deadline_kanban
+#. odoo-python
+#: code:addons/bf_task_deadline_kanban/models/project_task.py:0
+msgid "This task changed in the meantime. Reload the view."
+msgstr "Cette tâche a changé entre-temps. Rechargez la vue."
+
+#. module: bf_task_deadline_kanban
+#. odoo-python
+#: code:addons/bf_task_deadline_kanban/models/project_task.py:0
+msgid "To remove the deadline of a task, open it and clear the field."
+msgstr "Pour retirer l'échéance d'une tâche, ouvrez-la et videz le champ."
+
+#. module: bf_task_deadline_kanban
+#. odoo-python
+#: code:addons/bf_task_deadline_kanban/models/project_task.py:0
+msgid "The column has no valid date range."
+msgstr "La colonne n'a pas de plage de dates valide."

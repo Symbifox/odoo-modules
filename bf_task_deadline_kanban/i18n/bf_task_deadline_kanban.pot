@@ -1,0 +1,59 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_task_deadline_kanban
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-27 23:40+0000\n"
+"PO-Revision-Date: 2026-11-27 23:40+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_task_deadline_kanban
+#: model:ir.model,name:bf_task_deadline_kanban.model_project_task
+msgid "Task"
+msgstr ""
+
+#. module: bf_task_deadline_kanban
+#. odoo-python
+#: code:addons/bf_task_deadline_kanban/models/project_task.py:0
+msgid ""
+"The deadline of “%s” is computed from the tasks it depends on. Switch it to "
+"a manual deadline before moving it."
+msgstr ""
+
+#. module: bf_task_deadline_kanban
+#. odoo-python
+#: code:addons/bf_task_deadline_kanban/models/project_task.py:0
+msgid "The new deadline falls outside the target column."
+msgstr ""
+
+#. module: bf_task_deadline_kanban
+#. odoo-python
+#: code:addons/bf_task_deadline_kanban/models/project_task.py:0
+msgid "The target column has no date range."
+msgstr ""
+
+#. module: bf_task_deadline_kanban
+#. odoo-python
+#: code:addons/bf_task_deadline_kanban/models/project_task.py:0
+msgid "This grouping of the deadline is not supported."
+msgstr ""
+
+#. module: bf_task_deadline_kanban
+#. odoo-python
+#: code:addons/bf_task_deadline_kanban/models/project_task.py:0
+msgid "This task changed in the meantime. Reload the view."
+msgstr ""
+
+#. module: bf_task_deadline_kanban
+#. odoo-python
+#: code:addons/bf_task_deadline_kanban/models/project_task.py:0
+msgid "To remove the deadline of a task, open it and clear the field."
+msgstr ""
