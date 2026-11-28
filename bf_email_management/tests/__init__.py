@@ -77,3 +77,4 @@ from . import test_extension
 from . import test_fiche_telephone
 from . import test_imip_tentative
 from . import test_libelles_et_traduction
+from . import test_battement_verrou

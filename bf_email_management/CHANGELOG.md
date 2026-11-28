@@ -4,6 +4,27 @@ All notable changes to `bf_email_management` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This module follows Odoo's `MAJOR.MINOR.PATCH` convention prefixed with the Odoo series (`18.0.X.Y.Z`).
 
+## [18.0.11.77.3] - 2026-11-27
+
+### Fixed
+
+- **A request no longer conflicts with its own heartbeat.** The
+  device's "last seen" heartbeat was committed on a separate cursor BEFORE the
+  route ran. The device row therefore changed under the request's snapshot,
+  and any route that then rewrote that row (the send quota, `/logout`,
+  `/register_push`) failed at flush time with a serialization conflict
+  (40001). Odoo then replayed the whole request after a random wait of up to
+  two seconds: this happened on every first send after a minute of silence.
+  No email was ever sent twice, since SMTP only runs after the commit. The
+  heartbeat now comes after the route, once its writes are flushed; a route
+  that wrote the row holds it locked, and the heartbeat (`SKIP LOCKED`) skips
+  its turn until the next call. A failure of the heartbeat itself (an
+  exhausted connection pool, for instance) is logged and no longer turns a
+  successful route into a 500. The send quota is flushed as soon as it is
+  consumed, so a conflict on the row surfaces before the email is composed.
+  Two calls from the same phone that overlap can still conflict; Odoo replays
+  the later one, as before.
+
 ## [18.0.11.77.2] - 2026-11-26
 
 ### Security

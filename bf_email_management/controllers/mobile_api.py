@@ -361,41 +361,65 @@ def _authed(fn):
         device = request.env["bf.email.mobile.device"]._resolve(token)
         if not device:
             return _json({"error": "unauthorized"}, 401)
-        # Hors transaction et au plus une fois la minute : voir le modèle.
-        device._touch_last_seen()
         request.update_env(user=device.user_id.id)
+        response = _dispatch(self, fn, device, *args, **kw)
+        # 🔴 Le battement APRÈS la route, jamais avant. Il valide sur
+        # son propre curseur ; écrit avant, il modifiait la ligne d'appareil
+        # sous l'instantané déjà pris par ``_resolve``, et la route qui la
+        # réécrivait ensuite (le quota d'envoi, /logout, /register_push)
+        # tombait en 40001 au vidage : un rejeu complet de la requête, mesuré
+        # à l'essai sur chaque premier envoi après une minute de silence.
+        # Le vidage d'abord : une route qui a écrit la ligne la tient alors
+        # verrouillée, et le battement (SKIP LOCKED) passe son tour au lieu de
+        # valider par-dessus elle.
+        request.env.flush_all()
+        # Le battement est fait au mieux, et il passe après les effets
+        # externes de la route (le message déjà déplacé côté IMAP, l'avis
+        # parti). Une panne du sien (pool de connexions épuisé, par exemple)
+        # ne doit pas changer une route réussie en 500 annulé : on la note et
+        # on rend la réponse. Le vidage ci-dessus reste hors de cette garde,
+        # son 40001 doit remonter tel quel pour qu'Odoo rejoue.
         try:
-            return fn(self, device, *args, **kw)
-        except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY:
-            # ⚠️ Pas à nous. Sur un conflit d'écriture, Odoo rejoue la requête
-            # entière (``service.model.retrying``, jusqu'à cinq fois) — mais
-            # seulement si l'exception lui parvient. L'attraper ci-dessous en
-            # « unexpected error » changeait un conflit d'une milliseconde en
-            # 500 définitif, et l'app annulait le geste.
-            raise
-        # 🔴 Un refus ANNULE la transaction. Rendre une réponse ici
-        # est un retour normal pour Odoo, qui valide alors ce qui a été écrit
-        # avant l'erreur : le jeton anti-doublon de l'envoi (réservé avant les
-        # gardes), les fiches contact créées pour les destinataires, les pièces
-        # jointes déjà rattachées. Le téléphone, qui rejouait avec le même
-        # jeton après avoir corrigé, recevait « doublon » et affichait « envoyé »
-        # alors que rien n'était parti.
-        except (UserError, AccessError) as exc:
-            request.env.cr.rollback()
-            return _json({"error": str(exc)}, 400)
-        except (TypeError, ValueError) as exc:
-            # Almost always a malformed parameter (a string where an int was
-            # expected, a bad thread key). That is the caller's mistake, so it
-            # gets a 400 — a 500 would tell the app to retry forever.
-            request.env.cr.rollback()
-            _logger.info("Mobile mail API: bad request — %s", exc)
-            return _json({"error": "bad_request"}, 400)
-        except Exception:
-            request.env.cr.rollback()
-            _logger.exception("Mobile mail API: unexpected error")
-            return _json({"error": "server_error"}, 500)
+            device._touch_last_seen()
+        except Exception as exc:
+            _logger.warning("Mobile mail API: battement non écrit (%s)",
+                            type(exc).__name__)
+        return response
     return wrapper
 
+
+def _dispatch(self, fn, device, *args, **kw):
+    """Appelle la route et traduit ses erreurs en réponses JSON."""
+    try:
+        return fn(self, device, *args, **kw)
+    except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY:
+        # ⚠️ Pas à nous. Sur un conflit d'écriture, Odoo rejoue la requête
+        # entière (``service.model.retrying``, jusqu'à cinq fois) — mais
+        # seulement si l'exception lui parvient. L'attraper ci-dessous en
+        # « unexpected error » changeait un conflit d'une milliseconde en
+        # 500 définitif, et l'app annulait le geste.
+        raise
+    # 🔴 Un refus ANNULE la transaction. Rendre une réponse ici
+    # est un retour normal pour Odoo, qui valide alors ce qui a été écrit
+    # avant l'erreur : le jeton anti-doublon de l'envoi (réservé avant les
+    # gardes), les fiches contact créées pour les destinataires, les pièces
+    # jointes déjà rattachées. Le téléphone, qui rejouait avec le même
+    # jeton après avoir corrigé, recevait « doublon » et affichait « envoyé »
+    # alors que rien n'était parti.
+    except (UserError, AccessError) as exc:
+        request.env.cr.rollback()
+        return _json({"error": str(exc)}, 400)
+    except (TypeError, ValueError) as exc:
+        # Almost always a malformed parameter (a string where an int was
+        # expected, a bad thread key). That is the caller's mistake, so it
+        # gets a 400 — a 500 would tell the app to retry forever.
+        request.env.cr.rollback()
+        _logger.info("Mobile mail API: bad request — %s", exc)
+        return _json({"error": "bad_request"}, 400)
+    except Exception:
+        request.env.cr.rollback()
+        _logger.exception("Mobile mail API: unexpected error")
+        return _json({"error": "server_error"}, 500)
 
 
 def _org_tz():

@@ -308,10 +308,22 @@ class BfEmailMobileDevice(models.Model):
 
         - **Un battement par minute**, pas par requête. Une liste d'appareils
           n'a pas besoin de la seconde près.
-        - **Dans son propre curseur, validé sur-le-champ.** La transaction de
-          la requête ne touche plus jamais la ligne d'appareil, donc n'a rien
-          à y perdre ; et deux battements qui se croisent malgré tout se
-          règlent ici, en silence : celui de l'autre appel vaut le nôtre.
+        - **Dans son propre curseur, validé sur-le-champ.** Deux battements
+          qui se croisent se règlent ici, en silence : celui de l'autre appel
+          vaut le nôtre.
+
+        🔴 **Et seulement APRÈS la route, une fois ses écritures vidées**
+        (``_authed``). La transaction de la requête RÉÉCRIT la ligne
+        d'appareil sur quatre chemins : le quota d'envoi
+        (``_check_send_quota``), ``/logout``, ``/register_push``, et
+        ``_resolve`` lui-même, qui scelle un jeton hérité (``token_hash``
+        posé, ``device_token`` vidé). Un battement validé AVANT eux
+        modifiait la ligne sous leur instantané,
+        et leur écriture tombait en 40001 au vidage : rejeu de toute la
+        requête, sur chaque premier envoi après une minute de silence (mesuré
+        à l'essai, trois sur trois). Après le vidage, une route qui a
+        écrit la ligne la tient verrouillée ; ``SKIP LOCKED`` fait alors
+        passer le battement, qui reviendra au prochain appel.
 
         Retourne True si le battement a été écrit.
         """
@@ -364,15 +376,19 @@ class BfEmailMobileDevice(models.Model):
         if not device.send_window_start or \
                 (now - device.send_window_start) > timedelta(hours=1):
             device.write({"send_window_start": now, "send_count": 1})
-            return
-        if device.send_count >= limit:
+        elif device.send_count >= limit:
             _logger.warning(
                 "bf.email mobile: plafond d'envoi atteint (appareil %s, "
                 "usager %s, %d/h).", device.id, device.user_id.login, limit)
             raise UserError(_(
                 "Plafond d'envoi atteint pour cet appareil (%d par heure). "
                 "Réessayez plus tard, ou envoyez depuis Odoo.") % limit)
-        device.send_count += 1
+        else:
+            device.send_count += 1
+        # Vidé sur-le-champ : un conflit d'écriture sur la ligne
+        # d'appareil doit sortir ICI, avant que l'envoi soit composé, et non
+        # au vidage de fin de requête, après tout le travail de l'envoi.
+        device.flush_recordset(["send_window_start", "send_count"])
 
     @api.model
     def _gc_pending(self):

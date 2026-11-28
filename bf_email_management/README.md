@@ -1051,6 +1051,13 @@ A REST/JSON surface under `/bf_email_management/mobile/v1/`, consumed by the **O
   same wizard as the desk (`bf.email.report.wizard`), with the same guards,
   replayed at the point of action. `/config` advertises `report_api: 1`.
 - **Badges have their own cheap route (11.7+).** `GET /counts?grouped=` returns the mailbox counters alone, light enough to be re-read on every refresh; `grouped` (default true) also rides on `/mark_read`, `/handle` and `/snooze`. Without it the totals only came down when the screen opened, or inside the answer to a mutation made from the phone. `inbox_unread` (11.36) counts the unread of the inbox alone, which is what the tab badge shows; `counts.by_account` (11.36.1) repeats the totals per mailbox, and `config.accounts[].color` gives each mailbox its desk notification colour.
+- **The heartbeat no longer fights its own route (11.77.3).** A device's
+  `last_seen` is written on its own cursor, at most once a minute, AFTER the
+  route and once its writes are flushed. A route that rewrote the device row
+  (send quota, `/logout`, `/register_push`) holds it locked, and the heartbeat
+  skips its turn instead of committing under the request's snapshot, which
+  used to replay the first send after a quiet minute. Two overlapping calls
+  from the same phone can still conflict, and Odoo replays the later one.
 - **Push has an instance kill switch** — `ir.config_parameter` `bf_email.push_enabled`, default `"1"`. Clearing a device's `push_endpoint` does stop the push, but the app re-registers on its next launch and it all comes back; the parameter is the durable off. The in-Odoo notice has its own, separate switch — see *Arrival notice*.
 
 `bf.email.mobile.device` holds the bearer tokens. Devices are minted only by the controller, in `sudo`, and are owner-scoped — see Security below.
@@ -1108,7 +1115,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-26, this version converts automatically to
+- **Change Date**: on 2030-11-28, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Changelog

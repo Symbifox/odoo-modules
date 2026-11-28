@@ -311,6 +311,82 @@ class TestMobileHttp(HttpCase):
         device.invalidate_recordset(["last_seen"])
         self.assertLess(fields.Datetime.now() - device.last_seen, timedelta(seconds=10))
 
+    # ------------------------------------- battement après la route
+    def test_heartbeat_comes_after_the_route(self):
+        """Le battement valide sur son propre curseur : écrit AVANT la route,
+        il modifiait la ligne d'appareil sous l'instantané de la requête, et
+        la route qui la réécrivait (quota, /logout, /register_push) tombait
+        en 40001 — un rejeu complet, mesuré à l'essai sur chaque premier
+        envoi après une minute de silence. Il vient donc après."""
+        Device = type(self.env["bf.email.mobile.device"])
+        Email = type(self.env["bf.email"])
+        ordre = []
+        vrai_battement = Device._touch_last_seen
+        vrais_compteurs = Email._mobile_counts
+
+        def battement(device):
+            ordre.append("battement")
+            return vrai_battement(device)
+
+        def compteurs(model, *args, **kwargs):
+            ordre.append("route")
+            return vrais_compteurs(model, *args, **kwargs)
+
+        self.device.sudo().write({"last_seen": fields.Datetime.now() - timedelta(minutes=5)})
+        self.env.cr.flush()
+        with patch.object(Device, "_touch_last_seen", battement), \
+                patch.object(Email, "_mobile_counts", compteurs):
+            self.assertEqual(self._get("/counts", headers=self._auth()).status_code, 200)
+        self.assertEqual(ordre, ["route", "battement"])
+
+    def test_heartbeat_sees_the_route_writes_flushed(self):
+        """Avant le battement, les écritures de la route sont vidées (ici
+        celle de /logout sur la ligne d'appareil). C'est ce que l'essai
+        mesure, et rien de plus : lu en SQL brut au moment du battement,
+        ``cr.execute`` ne vide rien, donc ne voit que ce qui l'a été.
+
+        ⚠️ Sous ``HttpCase`` le battement partage la connexion de la requête :
+        il ne bute sur aucun verrou et écrit. Le saut sur une ligne
+        verrouillée (SKIP LOCKED) se joue sur une vraie connexion séparée et
+        se garde dans ``test_battement_verrou``."""
+        Device = type(self.env["bf.email.mobile.device"])
+        vrai_battement = Device._touch_last_seen
+        vu = []
+
+        def battement(device):
+            device.env.cr.execute(
+                "SELECT active FROM bf_email_mobile_device WHERE id = %s",
+                (device.id,))
+            vu.append(device.env.cr.fetchone()[0])
+            return vrai_battement(device)
+
+        self.device.sudo().write({"last_seen": fields.Datetime.now() - timedelta(minutes=5)})
+        self.env.cr.flush()
+        with patch.object(Device, "_touch_last_seen", battement):
+            response = self._post("/logout", {}, self._auth())
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(vu, [False], "le battement passe avant le vidage de /logout")
+
+    def test_a_failing_heartbeat_keeps_the_route_answer(self):
+        """Le battement est fait au mieux, après les effets externes de la
+        route : s'il lève (un pool de connexions épuisé, par exemple), la
+        route rend quand même sa réponse, et la panne est notée au journal
+        sans donnée personnelle."""
+        Device = type(self.env["bf.email.mobile.device"])
+
+        def battement(device):
+            raise RuntimeError("battement en panne")
+
+        self.device.sudo().write({"last_seen": fields.Datetime.now() - timedelta(minutes=5)})
+        self.env.cr.flush()
+        with patch.object(Device, "_touch_last_seen", battement), \
+                self.assertLogs("odoo.addons.bf_email_management.controllers.mobile_api",
+                                level="WARNING") as journal:
+            response = self._get("/counts", headers=self._auth())
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertIn("RuntimeError", "\n".join(journal.output))
+        self.assertNotIn(self.owner.login, "\n".join(journal.output))
+
     # ------------------------------------------------- brouillons du poste
     # ⚠️ Ce qui ne se voit QUE par HTTP : l'écriture partielle repose sur
     # l'appartenance d'une clé au corps JSON (`"subject" in data`), pas sur sa

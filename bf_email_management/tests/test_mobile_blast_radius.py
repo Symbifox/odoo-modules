@@ -80,6 +80,22 @@ class TestMobileBlastRadius(MobileApiCase):
         self.assertTrue(result["ok"])
         self.assertEqual(self.device.sudo().send_count, 1)
 
+    def test_the_quota_is_written_to_the_database_at_once(self):
+        """Le quota est vidé en base au moment où il est consommé.
+
+        Un conflit d'écriture sur la ligne d'appareil doit sortir avant que
+        l'envoi soit composé, pas au vidage de fin de requête. Lu en SQL
+        brut : ``cr.execute`` ne vide rien, donc ne voit que ce qui l'a été.
+        """
+        device = self.device.sudo()
+        for attendu in (1, 2):
+            device._check_send_quota()
+            self.env.cr.execute(
+                "SELECT send_count FROM bf_email_mobile_device WHERE id = %s",
+                (device.id,))
+            self.assertEqual(self.env.cr.fetchone()[0], attendu,
+                             "le quota consommé n'est pas encore en base")
+
     def test_the_quota_does_not_apply_without_a_device(self):
         """Le bureau et l'ORM ne passent jamais d'appareil : rien ne change
         pour eux."""
