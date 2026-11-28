@@ -2,6 +2,91 @@
 
 Versioning follows the Odoo `18.0.MAJOR.MINOR.PATCH` convention.
 
+## 18.0.3.32.0
+
+Personne à l'interne n'était avisé qu'un document avait été signé.
+
+- À la finalisation, les personnes internes qui répondent de la demande reçoivent un
+  avis par courriel (gabarit « Signature : avis interne de signature »), avec le
+  document scellé, son certificat et un lien vers la demande. Le message posé au fil
+  est une note interne : il ne notifie aucun abonné, et le gabarit « Document signé »
+  ne met en copie que le créateur. Une demande née d'un parcours public est créée par
+  l'usager public, qui n'a pas d'adresse : le document était signé, scellé, et
+  personne ne l'apprenait.
+- Qui est avisé : le créateur quand c'est une personne interne joignable, sinon le
+  responsable que l'enregistrement source désigne par le crochet `_sign_notice_users`.
+  « Joignable » écarte les comptes de partage, les comptes désactivés, ceux sans
+  adresse, et `__system__`, qui n'est pas quelqu'un.
+  ⚠️ Un modèle qui ne déclare pas le crochet ne désigne personne, mais **ce n'est pas
+  ce qui empêche de diriger un avis** : `res_model`/`res_id` s'écrivent par RPC et
+  `bf.sign.mixin` déclare le crochet, donc tout modèle ponté désigne quelqu'un. Ce qui
+  ferme la porte, c'est qu'un usager ne peut pas changer `create_uid` (Odoo le retire des
+  valeurs écrites, `LOG_ACCESS_COLUMNS`) : le crochet n'est donc jamais consulté pour une
+  demande qu'il a créée. `bf_securetransfer_sign` ne répond en plus que pour l'entente de
+  SA ligne d'audience, pour que la garde soit fermée par construction et non par conséquence.
+- Qui le courriel « Document signé » atteint déjà (les signataires, le créateur en
+  copie) ne reçoit pas de second avis.
+- Un courriel ADRESSÉ, et non un commentaire au fil : un avis de fil ne part par
+  courriel que si le destinataire a réglé ses notifications sur « courriel », et
+  les usagers internes sont souvent tous à « cloche ».
+- Même correctif pour l'avis de refus : son `email_to` ne nommait que le créateur,
+  donc un refus venu d'un parcours public ne partait à personne. Il part désormais
+  aux mêmes destinataires, et dans la langue de chacun.
+- Ni la signature ni le refus ne tombent si l'avis échoue (point de sauvegarde).
+- 🔴 La copie du courriel « Document signé » ne nomme plus `__system__`. Son
+  `email_cc` nommait `create_uid.email` ; le contact de `__system__` porte
+  souvent l'adresse générique des soumissions de formulaire, donc une demande créée par un cron,
+  par un assistant ou par un script copiait une boîte collective, et cette copie passait pour
+  « le demandeur est averti ». La copie se calcule désormais à l'envoi, par
+  `_notice_completion_cc()`, et surcharge celle du gabarit.
+  🔴 **Le gabarit livré n'est PAS réécrit, et c'est délibéré** : il est `noupdate`,
+  donc une valeur écrite en base survit à tout retour arrière du code. Un `email_cc` qui
+  appellerait une méthode du module ferait alors échouer le rendu, donc `send_mail`, donc
+  `_finalize` : plus un seul courriel de signature (les signataires perdent leur copie
+  aussi), une erreur affichée à chaque signataire, et un document pourtant scellé et
+  journalisé. Un essai garde la valeur livrée du gabarit.
+  ⚠️ **Conséquence pour qui administre un locataire** : l'`email_cc` du gabarit
+  « Document signé » est désormais **ignoré**, surchargé à l'envoi. L'éditer ne change
+  plus rien ; `email_to`, lui, reste au locataire et reste lu.
+- `email_to` reste au locataire et il est **lu** (valeur rendue), jamais supposé : qui ce
+  courriel atteint ne reçoit pas un second avis.
+- Un `res_model` nommant un modèle **abstrait ou transitoire** ne désigne plus rien.
+  Ce champ est du texte libre écrit par RPC ; un tel modèle passait le test d'existence,
+  puis la première lecture levait `UndefinedTable`, une erreur de BASE qui emportait le
+  scellement. La garde vit dans `_sign_source_model()`, que `_sign_source_record()` et
+  `_sign_source_record_for_notice()` partagent : elle ferme donc aussi ce chemin dans
+  `_notify_source_signed`, qui précède ce lot et n'a pas de point de sauvegarde.
+- Le crochet par défaut de `bf.sign.mixin` ne devine plus sur `user_id` : il rend le
+  **créateur** de l'enregistrement source, et rien d'autre. `user_id` est un nom de champ,
+  pas une sémantique : sur `project.document.distribution` c'est « l'employé devant
+  accuser réception », donc le destinataire. Un modèle dont le responsable n'est pas son
+  créateur déclare son propre crochet.
+- L'avis porte un corps au fil (`body`, et pas seulement `body_html`) : son entrée de
+  chatter était blanche. Et son `email_from` n'est posé que s'il vaut quelque chose,
+  comme le fait `send_mail_batch`.
+
+## 18.0.3.31.0
+
+Défauts relevés lors d'une campagne de captures de la démonstration.
+
+- La colonne de la date de signature d'un signataire s'intitulait « Signed On », le
+  seul mot anglais d'une liste française : le champ `signed_on` n'avait pas de
+  libellé et Odoo le fabriquait depuis le nom du champ. Il dit « Signé le », sans
+  toucher au « Finalisé le » de la demande, qui ne veut pas dire la même chose.
+- « Relancer ce signataire » ne s'offre plus au signataire d'une demande
+  séquentielle dont le tour n'est pas venu. L'action refusait déjà le geste ; c'est
+  le bouton qui l'offrait, et le clic répondait par une erreur. La vue et l'action
+  lisent maintenant la même garde ENTIÈRE (`_resend_blocker`), fenêtre d'une heure
+  comprise : la vue ne peut plus offrir un geste que l'action refuse.
+- La piste de vérification nomme la méthode d'identité (« Lien unique par
+  courriel ») au lieu d'afficher son code (`email_link_token`). ⚠️ La valeur
+  stockée entre dans la chaîne d'empreintes : elle n'est pas touchée, le libellé
+  est calculé à côté et le code reste au menu des colonnes.
+- La liste des signataires ne tronque plus les noms et les adresses : les colonnes
+  « Ouvert le » et « Relances » passent au menu des colonnes facultatives.
+- Page de signature : l'étiquette d'un pavé (« Nom », « Fonction », « Date ») ne
+  passe plus sous la pastille numérotée du pavé.
+
 ## 18.0.3.30.0
 
 Ordre séquentiel et formulaires qui répètent une case.

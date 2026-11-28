@@ -74,7 +74,7 @@ class BfSignSigner(models.Model):
         ],
         string="État", default="pending", copy=False, readonly=True,
     )
-    signed_on = fields.Datetime(readonly=True, copy=False)
+    signed_on = fields.Datetime(string="Signé le", readonly=True, copy=False)
     # Opening the document is tracked on the record itself, not only in the
     # audit trail: "has this person even looked at it yet" is a follow-up
     # question, and it should not require reading the journal to answer.
@@ -110,6 +110,17 @@ class BfSignSigner(models.Model):
 
     field_ids = fields.One2many("bf.sign.field", "signer_id", string="Pavés")
     field_count = fields.Integer(compute="_compute_field_count")
+    # Le bouton « Relancer ce signataire » de la liste se cachait sur l'état de
+    # la DEMANDE seulement, donc il s'offrait au 3e signataire d'une demande
+    # séquentielle dont le tour n'est pas venu. ``action_resend_invitation``
+    # garde déjà le geste et lève hors tour : ce qui manquait, c'est que la vue
+    # sache ce que l'action sait.
+    can_resend_invitation = fields.Boolean(
+        string="Relançable", compute="_compute_can_resend_invitation",
+        help="Vrai quand une relance individuelle partirait vraiment : demande "
+             "envoyée et encore ouverte, signataire ni signé ni refusé, en "
+             "signature séquentielle son tour venu, et pas de relance dans la "
+             "dernière heure.")
     signing_url = fields.Char(
         string="Lien de signature", compute="_compute_signing_url",
         groups="base.group_system")
@@ -124,6 +135,48 @@ class BfSignSigner(models.Model):
                 rec.signing_url = False
     has_initials = fields.Boolean(compute="_compute_field_kinds")
     has_signature = fields.Boolean(compute="_compute_field_kinds")
+
+    def _resend_blocker(self):
+        """Ce qui empêche une relance individuelle, en UN SEUL endroit.
+
+        Rend le message qui explique le refus, ou False si la relance partirait.
+        L'action le lève, la vue en fait son `invisible` : les deux ne peuvent
+        plus divergera. 🔴 C'est par là qu'un bouton s'offrait pour rien : la
+        première version de ce champ relisait `_signer_can_sign` et oubliait la
+        fenêtre d'une heure, que l'action a toujours eue. Après une relance, le
+        bouton restait donc offert et le clic suivant répondait par une erreur —
+        le symptôme même qu'on corrige, avec une autre cause.
+        """
+        self.ensure_one()
+        demande = self.request_id
+        if self.state == "signed":
+            return _("%s a déjà signé.") % self.name
+        if self.state == "refused":
+            return _("%s a refusé de signer.") % self.name
+        if not demande or not demande._signer_can_sign(self):
+            if demande and demande.signing_order == "sequential":
+                return _("La signature est séquentielle et ce n'est pas au tour "
+                         "de %s. Relancez plutôt le signataire courant.") % self.name
+            return _("La demande doit être envoyée et encore ouverte pour "
+                     "relancer un signataire.")
+        if self.last_reminder_on and (
+                fields.Datetime.now() - self.last_reminder_on) < timedelta(hours=1):
+            return _("%s vient d'être relancé. Réessayez dans une heure.") % self.name
+        return False
+
+    @api.depends("state", "sequence", "last_reminder_on", "request_id.state",
+                 "request_id.signing_order", "request_id.signer_ids.state",
+                 "request_id.signer_ids.sequence")
+    def _compute_can_resend_invitation(self):
+        """La même question que l'action, posée par la vue.
+
+        ⚠️ La fenêtre d'une heure dépend de l'HEURE, que rien ne déclare en
+        dépendance : le bouton ne réapparaît donc pas tout seul au bout de
+        l'heure, il réapparaît à la relecture de la fiche. Le champ n'étant pas
+        stocké, un rafraîchissement suffit.
+        """
+        for rec in self:
+            rec.can_resend_invitation = not rec._resend_blocker()
 
     @api.depends("field_ids")
     def _compute_field_count(self):
@@ -272,24 +325,12 @@ class BfSignSigner(models.Model):
         """
         self.ensure_one()
         request = self.request_id
-        if self.state == "signed":
-            raise UserError(_("%s a déjà signé.") % self.name)
-        if self.state == "refused":
-            raise UserError(_("%s a refusé de signer.") % self.name)
-        if not request._signer_can_sign(self):
-            if request.signing_order == "sequential":
-                raise UserError(_(
-                    "La signature est séquentielle et ce n'est pas au tour de "
-                    "%s. Relancez plutôt le signataire courant.") % self.name)
-            raise UserError(_(
-                "La demande doit être envoyée et encore ouverte pour relancer "
-                "un signataire."))
-        # Same debounce as the request-level reminder: the button is a human
-        # decision, but nothing should let it mail the same person in a loop.
-        if self.last_reminder_on and (
-                fields.Datetime.now() - self.last_reminder_on) < timedelta(hours=1):
-            raise UserError(_(
-                "%s vient d'être relancé. Réessayez dans une heure.") % self.name)
+        # La garde ENTIÈRE vit dans `_resend_blocker()`, que la vue lit aussi
+        # pour cacher le bouton : impossible d'offrir un geste que l'action
+        # refuse, ni de refuser un geste que la vue offre.
+        blocage = self._resend_blocker()
+        if blocage:
+            raise UserError(blocage)
         request._email_signer(self, "bf_sign.mail_template_sign_reminder",
                               mark_invited=False)
         self.sudo().write({

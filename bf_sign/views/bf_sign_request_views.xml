@@ -79,18 +79,19 @@
                                     <field name="sequence" widget="handle"/>
                                     <field name="name"/>
                                     <field name="email"/>
-                                    <field name="partner_id"/>
+                                    <field name="partner_id" optional="hide"/>
                                     <field name="field_count" string="Pavés"/>
                                     <field name="state"/>
-                                    <field name="first_viewed_on" string="Ouvert le"/>
-                                    <field name="reminder_count" string="Relances" optional="show"/>
+                                    <field name="first_viewed_on" string="Ouvert le" optional="hide"/>
+                                    <field name="reminder_count" string="Relances" optional="hide"/>
                                     <field name="last_reminder_on" optional="hide"/>
                                     <field name="view_count" string="Ouvertures" optional="hide"/>
                                     <field name="last_viewed_on" optional="hide"/>
                                     <field name="signed_on"/>
+                                    <field name="can_resend_invitation" column_invisible="True"/>
                                     <button name="action_resend_invitation" type="object"
                                             string="Relancer ce signataire" icon="fa-paper-plane"
-                                            invisible="parent.state not in ('sent','in_progress') or state in ('signed','refused')"/>
+                                            invisible="not can_resend_invitation"/>
                                     <button name="action_reveal_signing_link" type="object"
                                             string="Copier le lien" icon="fa-link"
                                             groups="bf_sign.group_sign_manager"
@@ -167,7 +168,8 @@
                                     <field name="event"/>
                                     <field name="actor"/>
                                     <field name="ip_address"/>
-                                    <field name="identity_method"/>
+                                    <field name="identity_method_label"/>
+                                    <field name="identity_method" optional="hide"/>
                                     <field name="entry_hash"/>
                                 </list>
                             </field>

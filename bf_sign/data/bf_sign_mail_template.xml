@@ -70,6 +70,12 @@
             <field name="subject">Document signé : {{ object.name }}</field>
             <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
             <field name="email_to">{{ ','.join(object.signer_ids.mapped('email')) }}</field>
+            <!-- ⚠️ La copie est SURCHARGÉE à l'envoi par `_notice_completion_cc()`
+                 : `__system__` porte souvent l'adresse
+                 générique des soumissions de formulaire, et son contact ne doit
+                 pas recevoir les documents signés. Rien n'est réécrit ici : une
+                 valeur `noupdate` qui appellerait une méthode du module ferait
+                 échouer TOUT envoi de signature après un retour arrière du code. -->
             <field name="email_cc">{{ object.create_uid.email or '' }}</field>
             <field name="body_html" type="html">
                 <t t-set="company" t-value="object.company_id"/>
@@ -108,6 +114,35 @@
                             (<t t-out="refused.email"/>)</t>.</p>
                         <p style="color:#777; font-size:12px;">Le détail et le motif éventuel figurent dans la piste de vérification de la demande.</p>
                         <p>— <t t-out="company.name"/></p>
+            </field>
+            <field name="lang">{{ object.create_uid.lang or 'fr_CA' }}</field>
+            <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+
+        <!-- Internal notice (sent to whoever answers for the request inside,
+             when the completion mail does not already reach them) -->
+        <record id="mail_template_sign_completed_internal" model="mail.template">
+            <field name="name">Signature : avis interne de signature</field>
+            <field name="model_id" ref="model_bf_sign_request"/>
+            <field name="subject">Document signé : {{ object.name }}{{ object.title and (' (%s)' % object.title) or '' }}</field>
+            <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ ','.join(object._internal_notice_users().mapped('partner_id.email')) }}</field>
+            <field name="body_html" type="html">
+                <t t-set="company" t-value="object.company_id"/>
+                <t t-set="source" t-value="object._notice_source_label()"/>
+                <p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Document signé</p>
+<p>Bonjour,</p>
+                        <p>Le document <strong t-out="object.name"/><t t-if="object.title"> (<t t-out="object.title"/>)</t>
+                            a été signé par tous les signataires<t t-if="object._notice_signers_label()"> :
+                            <t t-out="object._notice_signers_label()"/></t>.</p>
+                        <p t-if="source">Il est rattaché à <strong t-out="source"/>.</p>
+                        <p>Vous recevez cet avis parce que vous répondez de ce document à l'interne.
+                            Le document signé et son certificat sont en pièces jointes.</p>
+                        <p><a t-att-href="object._notify_get_action_link('view')">Ouvrir la demande dans Odoo</a></p>
+                        <p style="color:#777; font-size:12px;">Empreinte SHA-256 du document scellé :<br/>
+                            <span style="font-family:monospace; word-break:break-all;" t-out="object.hash_signed or ''"/></p>
+                        <p><t t-out="company.name"/></p>
             </field>
             <field name="lang">{{ object.create_uid.lang or 'fr_CA' }}</field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>

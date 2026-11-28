@@ -12,8 +12,9 @@ import babel.dates
 import pytz
 from markupsafe import Markup, escape
 
-from odoo import api, fields, models, _
+from odoo import SUPERUSER_ID, api, fields, models, _
 from odoo.exceptions import AccessError, UserError
+from odoo.tools import email_normalize, email_split
 from odoo.tools.pdf import merge_pdf
 
 from .bf_sign_field import VALUE_TYPES
@@ -1460,9 +1461,18 @@ class BfSignRequest(models.Model):
         self.env["bf.sign.log"]._append(
             self, "refused", actor=signer.email, ip_address=ip, user_agent=user_agent,
             identity_method="email_link_token", note=note)
-        template = self.env.ref("bf_sign.mail_template_sign_refused", raise_if_not_found=False)
-        if template:
-            template.send_mail(self.id, force_send=True)
+        # L'`email_to` du gabarit ne nomme que le créateur, et une
+        # demande née d'un parcours public est créée par l'usager public, qui
+        # n'a pas d'adresse — le refus ne partait alors à personne. Même choix
+        # de destinataires que l'avis de signature, et dans la langue de
+        # chacun. Un envoi qui échoue ne doit pas défaire le refus lui-même.
+        try:
+            with self.env.cr.savepoint():
+                self._notify_internal("bf_sign.mail_template_sign_refused")
+        except Exception as exc:  # noqa: BLE001
+            _logger.warning(
+                "bf_sign: avis interne de refus non parti pour %s : %s",
+                self.name, exc)
         self._sign_call_source_hook("_sign_on_refused", signer, reason)
         return True
 
@@ -1591,10 +1601,36 @@ class BfSignRequest(models.Model):
             body=_("Document signé par tous les signataires. Empreinte SHA-256 : %s") % hash_signed,
             attachment_ids=[att_signed.id, att_cert.id])
         template = self.env.ref("bf_sign.mail_template_sign_completed", raise_if_not_found=False)
+        # La copie se calcule ICI et surcharge celle du gabarit.
+        # Elle n'est pas écrite DANS le gabarit : `noupdate` fait survivre une
+        # valeur de données à tout retour arrière du code, et un `email_cc` qui
+        # appellerait une méthode du module ferait alors échouer le rendu, donc
+        # `send_mail`, donc `_finalize` — plus un seul courriel de signature,
+        # ni aux signataires ni à l'interne, et une erreur au signataire sur une
+        # signature pourtant scellée.
+        copie = self._notice_completion_cc()
         if template:
             template.send_mail(self.id, force_send=True, email_values={
-                "attachment_ids": [(6, 0, [att_signed.id, att_cert.id])]})
+                "attachment_ids": [(6, 0, [att_signed.id, att_cert.id])],
+                "email_cc": copie})
         self._notify_source_signed()
+        # Le message ci-dessus est une note interne (aucun abonné
+        # notifié), et le gabarit « Document signé » n'atteint que les
+        # signataires et qui son `email_cc` nomme, lu et non supposé.
+        # Une demande née d'un parcours public est créée par l'usager public :
+        # personne à l'interne n'apprenait alors que le document était signé.
+        # Comme `_notify_source_signed`, un avis ne doit jamais faire tomber
+        # une signature déjà scellée.
+        try:
+            with self.env.cr.savepoint():
+                self._notify_internal(
+                    "bf_sign.mail_template_sign_completed_internal",
+                    attachment_ids=[att_signed.id, att_cert.id],
+                    deja=self._notice_already_served(template, email_cc=copie))
+        except Exception as exc:  # noqa: BLE001
+            _logger.warning(
+                "bf_sign: avis interne de signature non parti pour %s : %s",
+                self.name, exc)
 
     def _sign_source_record(self):
         """Resolve the source record (res_model/res_id) this request was created
@@ -1602,9 +1638,10 @@ class BfSignRequest(models.Model):
         record is only returned when the request creator could actually write it
         — never let a sudo finalize touch an arbitrary record."""
         self.ensure_one()
-        if not (self.res_model and self.res_id) or self.res_model not in self.env:
+        source = self._sign_source_model()
+        if source is None:
             return None
-        record = self.env[self.res_model].sudo().browse(self.res_id).exists()
+        record = source.sudo().browse(self.res_id).exists()
         if not record:
             return None
         try:
@@ -1612,6 +1649,257 @@ class BfSignRequest(models.Model):
         except Exception:  # noqa: BLE001 — fail closed on any access error
             return None
         return record
+
+    # ── Avis aux personnes internes ─────────────────────────────────────────
+    @staticmethod
+    def _notice_email_key(adresse):
+        """Une adresse ramenée à ce qui permet de dire « c'est la même ».
+
+        Elle arrive parfois habillée : sur une base réelle, le contact de
+        `__system__` porte littéralement `"Nom" <adresse>` dans son champ
+        `email`. Comparer les
+        chaînes brutes ferait passer deux fois la même personne.
+        """
+        return email_normalize(adresse or "") or (adresse or "").strip().lower()
+
+    def _notice_completion_cc(self):
+        """L'adresse en copie du courriel « Document signé ».
+
+        Le créateur, QUAND c'est une personne interne joignable. `__system__`
+        n'en est pas une, et son contact porte souvent l'adresse
+        générique des soumissions de formulaire : une demande créée par un cron,
+        par un assistant ou par un script copiait donc une boîte collective,
+        et cette copie passait pour « le demandeur est averti ». Qui n'est pas
+        en copie ici reçoit l'avis interne, qui sait à qui écrire.
+
+        ⚠️ Appelée depuis `_finalize`, jamais depuis le gabarit : voir le
+        commentaire de l'appel, et `data/bf_sign_mail_template.xml`.
+        """
+        self.ensure_one()
+        joignable = self._notice_user_reachable(self.sudo().create_uid)
+        return ",".join(joignable.mapped("partner_id.email"))
+
+    def _notice_already_served(self, template, email_cc=None):
+        """Les adresses que ``template`` atteint pour cette demande.
+
+        **Rendues, pas supposées**, pour tout ce que le locataire maîtrise :
+        `email_to` est une expression du gabarit, et les gabarits sont
+        `noupdate`, donc une montée ne la réécrit jamais et elle peut avoir été
+        changée. Écrire ici « le gabarit écrit aux signataires » serait vrai
+        chez nous et faux chez qui l'a redirigé.
+
+        ``email_cc`` nomme la copie RÉELLEMENT posée à l'envoi quand l'appelant
+        la surcharge (`_notice_completion_cc`) : c'est elle qui part, pas celle
+        du gabarit.
+        """
+        self.ensure_one()
+        if not template:
+            # 🔴 Un gabarit qui n'existe pas n'atteint PERSONNE, donc rien n'est
+            # « déjà servi ». Rendre la copie calculée ici écartait le créateur
+            # d'un avis que rien ne lui avait envoyé : `_finalize` n'envoie le
+            # courriel « Document signé » que `if template`. Mesuré, gabarit
+            # supprimé et créateur interne joignable : zéro courriel, personne
+            # d'avisé. C'est le défaut d'origine rejoué par son correctif.
+            return []
+        adresses = []
+        champs = ["email_to"] if email_cc is not None else ["email_to", "email_cc"]
+        for champ in champs:
+            try:
+                rendu = template.sudo()._render_field(champ, self.ids)[self.id]
+            except Exception as exc:  # noqa: BLE001 (au pire, un avis en double)
+                _logger.warning(
+                    "bf_sign: %s du gabarit %s illisible pour %s : %s",
+                    champ, template.id, self.name, exc)
+                continue
+            adresses.extend(email_split(rendu or ""))
+        if email_cc is not None:
+            adresses.extend(email_split(email_cc or ""))
+        return adresses
+
+    def _notice_signers_label(self):
+        """Les signataires, tels qu'un avis interne les nomme.
+
+        Le nom et l'adresse, et l'adresse SEULE quand le nom n'est que
+        l'adresse : le parcours public nomme souvent un signataire par son
+        courriel, et l'avis répétait alors deux fois la même chaîne.
+        """
+        self.ensure_one()
+        noms = []
+        for signer in self.signer_ids:
+            nom = (signer.name or "").strip()
+            courriel = (signer.email or "").strip()
+            if nom and courriel and nom.lower() != courriel.lower():
+                noms.append(f"{nom} ({courriel})")
+            elif nom or courriel:
+                noms.append(nom or courriel)
+        return ", ".join(noms)
+
+    def _notice_source_label(self):
+        """L'enregistrement d'où vient la demande, nommé, ou une chaîne vide.
+
+        Le modèle source peut se nommer autrement que par son `display_name` :
+        l'entente d'un transfert sécurisé est portée par la ligne d'audience,
+        dont le nom affiché est l'identité du VISITEUR, pas ce qui attend la
+        signature. Un modèle qui déclare `_sign_notice_label` tranche lui-même.
+
+        Lu en sudo : l'avis part depuis le parcours public, dont la session
+        n'a le droit de lire ni un devis ni un transfert.
+        """
+        self.ensure_one()
+        source = self._sign_source_record_for_notice()
+        if source is None:
+            return ""
+        try:
+            if hasattr(source, "_sign_notice_label"):
+                return source._sign_notice_label(self) or ""
+            return source.display_name or ""
+        except Exception:  # noqa: BLE001 (un nom manquant ne retient pas l'avis)
+            return ""
+
+    def _sign_source_record_for_notice(self):
+        """La source, lue en sudo, dans le seul but de NOMMER qui aviser.
+
+        ``_sign_source_record`` exige en plus un droit d'écriture au nom du
+        créateur : une demande née d'un parcours public est créée par l'usager
+        public, qui n'écrit nulle part, et la source y est donc toujours
+        ``None``. C'est précisément le cas où personne à l'interne n'apprenait
+        qu'un document avait été signé.
+
+        Ici on ne fait que LIRE, et le seul usage de ce qu'on lit est d'appeler
+        ``_sign_notice_users`` : ``res_model``/``res_id`` s'écrivent par RPC,
+        donc un modèle qui ne déclare pas ce crochet ne désigne personne, et
+        pointer une demande sur un enregistrement quelconque ne peut pas faire
+        partir un avis, ni ses pièces, vers le responsable de celui-là.
+        """
+        self.ensure_one()
+        source = self._sign_source_model()
+        if source is None:
+            return None
+        return source.sudo().browse(self.res_id).exists() or None
+
+    def _sign_source_model(self):
+        """Le modèle que `res_model` nomme, s'il a une table, sinon ``None``.
+
+        `res_model` est du texte libre qu'un usager de la signature peut écrire
+        par RPC. Un modèle ABSTRAIT ou TRANSITOIRE y passe le simple test
+        d'existence, puis la première lecture lève `UndefinedTable` (mesuré :
+        `relation "mail_thread" does not exist`). Cette erreur-là est une erreur
+        de BASE : elle empoisonne le curseur, donc elle emporterait la signature
+        scellée, qui est écrite avant.
+        """
+        self.ensure_one()
+        if not (self.res_model and self.res_id) or self.res_model not in self.env:
+            return None
+        modele = self.env[self.res_model]
+        if modele._abstract or modele._transient:
+            return None
+        return modele
+
+    @api.model
+    def _notice_user_reachable(self, users):
+        """Les personnes internes joignables parmi ``users``.
+
+        Écartés : les comptes de partage (portail, usager public), les comptes
+        désactivés, ceux dont le contact n'a pas d'adresse, et `__system__`
+        (uid 1), qui n'est pas quelqu'un. Ce dernier compte porte souvent
+        l'adresse générique des soumissions de formulaire : le retenir ferait
+        partir l'avis vers une boîte collective et, pire, il court-circuiterait
+        la question posée à l'enregistrement source.
+        """
+        return users.filtered(
+            lambda u: u.id != SUPERUSER_ID and u.active and not u.share
+            and u.partner_id.email)
+
+    def _internal_notice_users(self):
+        """Les personnes internes qui répondent de cette demande.
+
+        Le créateur quand c'est une personne interne joignable ; sinon le
+        responsable que l'enregistrement source désigne lui-même.
+        """
+        self.ensure_one()
+        interne = self._notice_user_reachable
+        users = interne(self.sudo().create_uid)
+        if users:
+            return users
+        source = self._sign_source_record_for_notice()
+        if source is None or not hasattr(source, "_sign_notice_users"):
+            return self.env["res.users"]
+        try:
+            with self.env.cr.savepoint():
+                return interne(source._sign_notice_users(self))
+        except Exception as exc:  # noqa: BLE001 (un avis ne casse pas une signature)
+            _logger.warning(
+                "bf_sign: _sign_notice_users a échoué pour %s (%s,%s) : %s",
+                self.name, self.res_model, self.res_id, exc)
+            return self.env["res.users"]
+
+    def _notify_internal(self, template_xmlid, attachment_ids=(), deja=()):
+        """Avise par courriel, nominativement, les personnes internes.
+
+        Un courriel ADRESSÉ, et non une notification du fil : le message posé
+        au fil à la finalisation est une note interne, qui ne notifie aucun
+        abonné, et le passer en commentaire ne tiendrait pas davantage :
+        un avis de fil ne part par courriel que si le destinataire a réglé ses
+        notifications sur « courriel », et les usagers internes
+        sont souvent tous à « cloche ». Le courriel adressé
+        part dans tous les cas.
+
+        ``deja`` nomme les adresses que le gabarit de l'événement atteint déjà
+        (les signataires, le créateur en copie) : elles ne reçoivent pas un
+        second avis. ``auto_delete`` reste faux : un échec SMTP doit rester
+        lisible, pas disparaître avec le message.
+        """
+        self.ensure_one()
+        template = self.env.ref(template_xmlid, raise_if_not_found=False)
+        if not template:
+            return self.env["res.users"]
+        servis = {self._notice_email_key(e) for e in deja} - {"", False}
+        users = self._internal_notice_users().filtered(
+            lambda u: self._notice_email_key(u.partner_id.email) not in servis)
+        if not users:
+            return users
+        tmpl = template.sudo()
+        company = self.company_id or self.env.company
+        pieces = [(6, 0, [a for a in attachment_ids if a])]
+        for user in users:
+            lang = user.lang or self.env.context.get("lang") or "fr_CA"
+            body = tmpl._render_field("body_html", self.ids, set_lang=lang)[self.id]
+            subject = tmpl._render_field("subject", self.ids, set_lang=lang)[self.id]
+            if tmpl.email_layout_xmlid:
+                body = dress_mail_body(self.env, body, company, record=self, lang=lang,
+                                       layout=tmpl.email_layout_xmlid)
+            # RENDU, comme le ferait `send_mail` : `tmpl.email_from` est une
+            # expression, et la poser telle quelle ferait partir un courriel
+            # dont l'expéditeur est littéralement « {{ … }} ».
+            expediteur = tmpl._render_field("email_from", self.ids,
+                                            set_lang=lang)[self.id]
+            vals = {
+                "subject": subject,
+                "email_to": user.partner_id.email_formatted,
+                # `body` AUSSI : `mail.mail` hérite de `mail.message`, et
+                # `send_mail_batch` recopie `body_html` dans `body`. Sans lui,
+                # l'avis est bien rattaché à la demande mais son entrée au fil
+                # est BLANCHE (mesuré : 0 caractère contre 9 005 pour le
+                # courriel « Document signé » du même scellement).
+                "body": body,
+                "body_html": body,
+                "model": self._name,
+                "res_id": self.id,
+                "attachment_ids": pieces,
+                "auto_delete": False,
+            }
+            # Posée seulement si le gabarit en rend une, exactement comme
+            # `send_mail_batch`, qui RETIRE la clé quand elle est vide. Deux
+            # raisons de ne pas inventer de repli ici, mesurées à l'essai :
+            # `email_from: False` écrit explicitement EMPÊCHE `mail.mail` de
+            # chercher l'adresse lui-même (clé absente : « Nom
+            # <adresse@…> » ; clé à False : False), et
+            # `company.email_formatted` n'est jamais vide — une société sans
+            # adresse rend `"Nom" <>`, une adresse sans adresse.
+            if expediteur:
+                vals["email_from"] = expediteur
+            self.env["mail.mail"].sudo().create(vals).send()
+        return users
 
     def _sign_call_source_hook(self, hook, *args):
         """Call a ``bf.sign.mixin`` lifecycle hook on the source record.

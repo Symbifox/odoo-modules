@@ -24,6 +24,7 @@ GABARITS = {
     "mail_template_sign_request": "Signature requise",
     "mail_template_sign_reminder": "Signature en attente",
     "mail_template_sign_completed": "Document signé",
+    "mail_template_sign_completed_internal": "Document signé",
     "mail_template_sign_refused": "Signature refusée",
 }
 COMMUNE = "bf_onboarding_base.bf_mail_layout"
@@ -101,7 +102,7 @@ class TestMiseEnPage(BaseNeuve, TransactionCase):
         self.env.cr.execute("SELECT body_html FROM mail_template WHERE id = %s", [template.id])
         return self.env.cr.fetchone()[0] or {}
 
-    def test_les_quatre_gabarits_pointent_la_mise_en_page_commune(self):
+    def test_les_gabarits_pointent_la_mise_en_page_commune(self):
         for xmlid in GABARITS:
             with self.subTest(gabarit=xmlid):
                 self.assertEqual(self.env.ref("bf_sign." + xmlid).email_layout_xmlid, COMMUNE)

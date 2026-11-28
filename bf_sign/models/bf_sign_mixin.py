@@ -70,6 +70,30 @@ class BfSignMixin(models.AbstractModel):
         """Called when a signer declines, after the request is marked refused."""
         return
 
+    def _sign_notice_users(self, request):
+        """Qui, à l'interne, répond de cette demande, quand son créateur ne
+        le peut pas.
+
+        Une demande créée depuis Odoo l'est par une personne interne, et c'est
+        elle qu'on avise ; ce crochet ne sert que lorsqu'elle est née d'un
+        parcours public, donc créée par l'usager public.
+
+        Par défaut, **celui qui a créé l'enregistrement source**, et rien
+        d'autre. ⚠️ Le défaut lisait d'abord `user_id` quand le champ existait :
+        c'est un nom de champ, pas une sémantique. Sur
+        `project.document.distribution`, `user_id` est « l'employé devant
+        accuser réception du document », donc le DESTINATAIRE : l'avis aurait
+        dit « vous répondez de ce document à l'interne » à la personne qui
+        venait de le signer. Un modèle dont le responsable n'est pas son
+        créateur déclare son propre crochet, comme le fait
+        `bf_securetransfer_sign`.
+
+        ``bf.sign.request._internal_notice_users`` écarte ensuite ce qui n'est
+        pas une personne interne joignable.
+        """
+        self.ensure_one()
+        return self.create_uid
+
     # ── Actions ──────────────────────────────────────────────────────────────
     def action_send_for_signature(self):
         """Create a draft signature request from this record and open it so the

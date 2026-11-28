@@ -10,7 +10,7 @@ way DocuSeal does it).
 - **Licence**: **BUSL-1.1**. Production use is allowed for your **own internal
   business operations**; providing the module as a product or service to third
   parties (hosted, managed or resold) requires a written agreement. Converts to
-  **LGPL-3.0-or-later** on **2030-10-27**. See [`LICENSE`](LICENSE). It does not
+  **LGPL-3.0-or-later** on **2030-11-28**. See [`LICENSE`](LICENSE). It does not
   cover embedded third-party works (typefaces): see
   [`THIRD-PARTY.md`](THIRD-PARTY.md).
 - **Threat model & non-guarantees**: see [`SECURITY.md`](SECURITY.md).
@@ -97,6 +97,7 @@ signed document is then **posted back into the source record's thread**.
 - **Opening tracked on the record** (first/last seen, count) and rolled up on the request as a status shown in the list, so "has this person looked at it" does not mean reading the journal.
 - **Branded emails** (invitation, completion with attachments, refusal, OTP code) through `bf_onboarding_base` (company colours/logo) plus `bf_lexend`.
 - **Automatic link expiry** (daily cron), a **reminder cron**, and an **onboarding wizard** (`bf_onboarding_base`).
+- **The people inside learn that a document was signed** (3.32): see "Internal notice of signature" below.
 
 ---
 
@@ -192,6 +193,42 @@ because the date was written after the certificate was rendered.
   older certificate, the public verification page says that its "Finalised on",
   "Signed on" and "Attested time" headings may show local time, and that the UTC
   times listed on the page are authoritative.
+
+## Internal notice of signature (3.32)
+
+A request signed through a public journey (a form on the website, a secure
+transfer's confidentiality agreement) is created by the public user, who has no
+address. The note posted in the request's thread is an internal note, which
+notifies no follower: the document was signed and sealed, and nobody inside
+learned it.
+
+- At finalisation, the internal people who answer for the request receive an
+  **addressed email** (template "Signature : avis interne de signature") with the
+  sealed document, its certificate and a link to the request. An email, not a
+  thread comment: a thread notice only goes out by email to people whose
+  notifications are set to "email".
+- **Who is notified**: the creator when they are a reachable internal person,
+  otherwise the person the source record designates through the
+  `_sign_notice_users(request)` hook (default on `bf.sign.mixin`: the source
+  record's creator, nothing else). "Reachable" excludes share accounts,
+  deactivated accounts, accounts without an address, and `__system__`.
+  `_sign_notice_label(request)` lets a bridge choose what the notice names.
+- Whoever the "Document signé" email already reaches (signers, the creator in
+  copy) does not get a second notice. The **refusal** notice follows the same
+  rules, in each recipient's language.
+- Neither the signature nor the refusal falls if the notice fails (savepoint).
+- The copy of the "Document signé" email is computed at sending time by
+  `_notice_completion_cc()` and never names `__system__`. ⚠️ The shipped template
+  is not rewritten (it is `noupdate`), so its `email_cc` is now **ignored**;
+  `email_to` stays the tenant's and is read.
+- A `res_model` naming an abstract or transient model designates nobody instead of
+  raising `UndefinedTable` during sealing.
+
+Also in 3.31: the signer list says "Signé le" for its signature date, no longer
+offers "Relancer ce signataire" to a sequential signer whose turn has not come,
+shows the identity method by its label in the audit trail (the stored code, part
+of the hash chain, is untouched) and no longer truncates names and addresses; on
+the signing page a pad's label no longer slides under its numbered badge.
 
 ## Dependencies
 
@@ -335,7 +372,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-10-27, this version converts automatically to
+- **Change Date**: on 2030-11-28, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 Embedded third-party works (typefaces) remain under their own licences: see

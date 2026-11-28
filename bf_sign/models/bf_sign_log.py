@@ -5,8 +5,24 @@ from datetime import datetime, timezone
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.tools.translate import LazyTranslate
 
 _logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
+
+# Les six méthodes que le module écrit dans la piste. Déclarées en traduction
+# PARESSEUSE : le libellé se fige à la lecture, dans la langue du lecteur, et
+# les six termes entrent au catalogue (`.pot`) pour la traduction anglaise du
+# module. Un code absent de la table se rend TEL QUEL :
+# une piste de vérification ne cache rien à qui la lit.
+METHODES_IDENTITE = {
+    "internal_user": _lt("Usager interne (session Odoo)"),
+    "email_link_token": _lt("Lien unique par courriel"),
+    "email_otp": _lt("Code à usage unique par courriel"),
+    "system": _lt("Système"),
+    "cron": _lt("Tâche planifiée"),
+    "rfc3161": _lt("Horodatage RFC 3161"),
+}
 
 
 class BfSignLog(models.Model):
@@ -60,7 +76,14 @@ class BfSignLog(models.Model):
     actor = fields.Char(string="Acteur", readonly=True)
     ip_address = fields.Char(string="Adresse IP", readonly=True)
     user_agent = fields.Char(string="Agent utilisateur", readonly=True)
-    identity_method = fields.Char(string="Méthode d'identité", readonly=True)
+    # ⚠️ La valeur STOCKÉE entre dans la chaîne d'empreintes de la piste
+    # (``_append``) : elle ne se traduit pas et ne se renomme pas. Le libellé
+    # lisible vit à côté, calculé, et la vue montre le libellé en gardant le
+    # code atteignable pour qui vérifie une empreinte.
+    identity_method = fields.Char(
+        string="Code de la méthode", readonly=True)
+    identity_method_label = fields.Char(
+        string="Méthode d'identité", compute="_compute_identity_method_label")
     hash_before = fields.Char(string="Empreinte (avant)", readonly=True)
     hash_after = fields.Char(string="Empreinte (après)", readonly=True)
     note = fields.Text(string="Note", readonly=True)
@@ -68,6 +91,17 @@ class BfSignLog(models.Model):
     # Hash chain — tamper-evidence within the trail itself.
     prev_entry_hash = fields.Char(string="Empreinte précédente", readonly=True)
     entry_hash = fields.Char(string="Empreinte de l'entrée", readonly=True, index=True)
+
+    @api.depends("identity_method")
+    def _compute_identity_method_label(self):
+        for rec in self:
+            # ⚠️ PAS de `.strip()` : la valeur stockée entre telle quelle dans
+            # la chaîne d'empreintes. Afficher une forme normalisée d'une valeur
+            # hachée, c'est offrir un écart à qui contesterait la piste. Une
+            # valeur inattendue se rend donc brute, ce qui est le but.
+            code = rec.identity_method or ""
+            libelle = METHODES_IDENTITE.get(code)
+            rec.identity_method_label = self.env._(libelle) if libelle else code
 
     @api.model
     def _append(self, request, event, **kw):
