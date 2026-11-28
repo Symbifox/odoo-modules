@@ -248,7 +248,7 @@ msgstr "Entente de confidentialité.pdf"
 #. odoo-python
 #: code:addons/bf_securetransfer_sign/models/secure_transfer_audience.py:0
 msgid "NDA: %s"
-msgstr "Entente de confidentialité — %s"
+msgstr "Entente de confidentialité : %s"
 
 #. module: bf_securetransfer_sign
 #: model:ir.model.fields,field_description:bf_securetransfer_sign.field_secure_transfer_send_wizard__nda_available

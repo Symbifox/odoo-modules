@@ -12,7 +12,7 @@ applies to a send with named recipients.
 - **Licence**: **BUSL-1.1** — production use allowed for your own internal
   business operations; providing the module as a product or service to third
   parties (hosted, managed or resold) requires a written agreement. Converts to
-  **LGPL-3.0-or-later** on **2029-07-20**. See [`LICENSE`](LICENSE).
+  **LGPL-3.0-or-later** on **2030-11-28**. See [`LICENSE`](LICENSE).
 - **Dependencies**: `bf_securetransfer`, `bf_sign`.
 
 ---
@@ -100,6 +100,25 @@ Each send may then keep or drop the requirement from the wizard.
 `test_nda_gate.py` covers the gate on both surfaces (page and file route), the
 per-visitor agreement, the refusal of a mobile identity, and the invariant that
 a gate never returns the URL of the page that calls it.
+`test_avis_interne.py` covers the internal notice (1.4.0), and
+`test_brouillon_garde_pont.py` proves that the bridge's refusals also hold on
+the draft path ("Keep as draft" goes through `action_send()`, so every override
+of a bridge protects it).
+
+## Internal notice of signature (v18.0.1.4.0)
+
+When a visitor signs the agreement, the internal person waiting for it now
+learns it, through `bf_sign`'s internal notice (requires `bf_sign`
+18.0.3.32.0 or later). The signature request is created by the public user,
+so `bf_sign` found nobody to notify, and the note posted on the transfer is an
+internal note that notifies no follower. The bridge answers `bf_sign`'s
+`_sign_notice_users(request)` hook: the transfer's creator when it is a
+reachable internal person, otherwise the internal user who carries the
+transfer's sender address (a transfer can also come from a drop page, created
+by the public user). The hook only answers for the agreement of its own
+audience line, and `_sign_notice_label(request)` makes the notice name the
+transfer rather than the visitor.
+
 
 ## Languages (v18.0.1.3.0)
 

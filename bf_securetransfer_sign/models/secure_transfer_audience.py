@@ -9,6 +9,7 @@ import base64
 import logging
 
 from odoo import _, api, fields, models
+from odoo.tools import email_normalize
 
 _logger = logging.getLogger(__name__)
 
@@ -103,6 +104,64 @@ class SecureTransferAudience(models.Model):
             _logger.exception(
                 "bf_securetransfer_sign: dépôt de l'entente signée au fil de "
                 "%s impossible", transfer.name)
+
+    # ------------------------------------------------------------------ qui aviser
+    def _sign_notice_users(self, request):
+        """Qui, à l'interne, attend l'entente signée par ce visiteur.
+
+        L'audience n'a pas de fil, et la demande de signature est créée par
+        l'usager public (le visiteur n'a pas de compte) : bf_sign ne trouvait
+        donc personne à aviser, et la note posée au fil du transfert est une
+        note interne, qui ne notifie aucun abonné. L'entente était signée sans
+        que personne ne l'apprenne.
+
+        C'est l'expéditeur du transfert qui l'attend : celui qui l'a créé quand
+        c'est une personne interne, sinon la personne interne qui porte
+        l'adresse d'expédition (un transfert peut naître d'une page de dépôt,
+        donc de l'usager public lui aussi). bf_sign écarte ensuite ce qui n'est
+        pas une personne interne joignable.
+        """
+        self.ensure_one()
+        # Fermé par construction : on ne nomme quelqu'un que pour L'ENTENTE DE
+        # CETTE LIGNE. `res_model`/`res_id` d'une demande sont du texte libre
+        # écrit par RPC ; aujourd'hui l'ORM empêche d'en changer le créateur
+        # (`create_uid` est retiré des valeurs écrites), donc le crochet n'est
+        # jamais consulté pour une demande qu'un usager a créée. Cette garde
+        # tient le jour où ce ne sera plus vrai.
+        if not self.sudo().nda_request_id or request != self.sudo().nda_request_id:
+            return self.env["res.users"]
+        transfer = self.sudo().transfer_id
+        if not transfer:
+            return self.env["res.users"]
+        # Joignable ET quelqu'un : un transfert repris par `__system__` a bien
+        # un créateur interne, mais ce n'est personne. Le même filtre que
+        # bf_sign, appliqué ICI, pour que le repli sur l'adresse d'expédition
+        # ait lieu au lieu d'être court-circuité.
+        createur = request._notice_user_reachable(transfer.create_uid)
+        if createur:
+            return createur
+        adresse = email_normalize(transfer.sender_email or "")
+        if not adresse:
+            return self.env["res.users"]
+        return self.env["res.users"].sudo().search([
+            ("active", "=", True), ("share", "=", False),
+            ("email_normalized", "=", adresse),
+        ], limit=1)
+
+    def _sign_notice_label(self, request):
+        """Ce que l'avis interne doit nommer : le TRANSFERT, pas le visiteur.
+
+        Le nom affiché d'une ligne d'audience est l'identité du visiteur ; un
+        avis qui disait « rattaché à visiteur@… » ne renseignait personne.
+
+        Même garde que `_sign_notice_users` : on ne nomme que pour l'entente de
+        CETTE ligne. Inatteignable aujourd'hui par l'autre chemin, mais une
+        asymétrie entre deux crochets voisins finit toujours par servir.
+        """
+        self.ensure_one()
+        if not self.sudo().nda_request_id or request != self.sudo().nda_request_id:
+            return ""
+        return self.sudo().transfer_id.display_name or ""
 
     # ------------------------------------------------------------------ création
     def _nda_ensure_request(self, ip=None, ua=None):

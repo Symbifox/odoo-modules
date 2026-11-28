@@ -4,7 +4,9 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    'version': '18.0.1.3.0',
+    # 18.0.1.4.0: la personne interne qui attend une entente apprend qu'elle
+    #   est signée (avis de bf_sign 18.0.3.32.0, requis).
+    'version': '18.0.1.4.0',
     'category': 'Website',
     'summary': "Pont bf_securetransfer × bf_sign : exiger la signature d'une "
                "entente de confidentialité avant l'accès au contenu d'un transfert",
