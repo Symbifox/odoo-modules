@@ -4,7 +4,7 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.5.4",
+    "version": "18.0.1.5.6",
     "category": "Project",
     "summary": "Fédérer deux instances : partager un objet d'un Symbifox à l'autre, avec "
                "les messages et les pièces jointes qui suivent. Le socle porte la tâche ; "
@@ -51,6 +51,7 @@ qui remplissent le contrat de `federation.federable`.
     "data": [
         "security/federation_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/federation_cron.xml",
         "views/federation_link_views.xml",
         "views/federation_outbox_views.xml",

@@ -1,6 +1,6 @@
 {
     "name": "Symbifox École : service de garde",
-    "version": "18.0.1.0.1",
+    "version": "18.0.1.0.2",
     "category": "Education/School",
     "summary": "School child care: periods and places, regular registrations, occasional bookings, "
                "daily sheets with arrivals and departures, who may pick up a child, leaving alone",
@@ -41,6 +41,7 @@ Attendance only: what child care costs is billed by another module.
     "data": [
         "security/bf_school_childcare_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/mail_template.xml",
         "views/childcare_views.xml",
         "views/portal_templates.xml",

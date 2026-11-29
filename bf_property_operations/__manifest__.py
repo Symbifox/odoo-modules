@@ -1,7 +1,7 @@
 {
     "name": "Immeubles : exploitation",
     "summary": "Le bâti et les équipes : où se trouve un équipement, et qui répond de l'immeuble",
-    "version": "18.0.7.5.1",
+    "version": "18.0.7.5.2",
     "category": "Services/Property",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -177,6 +177,7 @@ l'exploitation sans les assemblées, le budget et le fonds de prévoyance.
     "data": [
         "security/bf_property_operations_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/bf_property_maintenance_plan_cron.xml",
         "views/maintenance_equipment_views.xml",
         "views/maintenance_team_views.xml",

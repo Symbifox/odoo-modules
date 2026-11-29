@@ -117,6 +117,23 @@ act as pillars, and give each one a target share.
 
 Labels and messages are written in English in the source; the French ships in `i18n/fr_CA.po`. Before this version they read in French for every user, including users set to English. What the workshop writes for someone reads in that person's language: the language-slot status lines, the mix report of a calendar, the repair report and the note left when slots move in one action (sentence and status in the same language, even from an XML-RPC call). When the scheduled job refuses a planned publication, the activity and the chatter message are written in the language of the entry's owner, not the job's. What the workshop freezes and compares is computed in the company's language (English when the company has none): the QA findings, the problems a waiver covers, and the checklist lines copied from templates. A waiver signed in one language therefore still covers when someone else, or the scheduled job, re-reads the entry in another, and re-applying the templates does not duplicate a line already copied.
 
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `bf.editorial.proposal`
+- `bf.editorial.proposal.line`
+- `bf.editorial.waiver`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
+
 ## Licence
 
 BUSL-1.1. Internal use is free; providing a product or service to third parties

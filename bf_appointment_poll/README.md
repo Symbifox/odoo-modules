@@ -130,6 +130,21 @@ install.
 
 Labels and messages are written in English in the source; the French ships in `i18n/fr_CA.po`. Before this version they read in French for every user, including users set to English. The four poll emails (invitation, reminder, access code, confirmation) are written in English and translated, and each goes out in the language of its participant. What the module writes with nobody behind it is written for its readers: the calendar-hold note follows the language of whoever opens the poll; the closing note and the tracked status change written by the scheduled job follow the language of the poll's organizer, so two polls with organizers of different languages, closed in the same pass, each read in their own; the note left when someone signs up through the shared link is in the organizer's language, not the visitor's. The vote summary and the schedule wizard preview punctuate according to the language. On upgrade, the four email templates and the scheduled job name move to the English source only where the database still carries the delivered text: a value edited by hand keeps its edit.
 
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `appointment.poll.schedule.wizard`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
+
 ## Licence
 
 Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
@@ -139,10 +154,14 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-10-17, this version converts automatically to
+- **Change Date**: on 2030-11-29, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Changelog
+
+### 18.0.1.18.2
+
+- Each wizard is readable by its author only (see « Wizards are owner-scoped »).
 
 ### 18.0.1.18.1
 

@@ -1,6 +1,6 @@
 {
     "name": "Symbifox École : horaire",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "category": "Education/School",
     "summary": "The timetable in a cycle of school days, rooms with no double booking, the family's "
                "week in the portal and a calendar link for each child",
@@ -24,6 +24,7 @@ Timetable
     "depends": ["bf_school_gradebook", "bf_school_portal"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "security/bf_school_timetable_security.xml",
         "report/group_timetable.xml",
         "views/timetable_views.xml",

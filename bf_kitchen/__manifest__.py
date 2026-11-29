@@ -1,6 +1,6 @@
 {
     "name": "Symbifox: kitchen",
-    "version": "18.0.1.4.0",
+    "version": "18.0.1.4.1",
     "category": "Inventory/Inventory",
     "summary": "Kitchen management for restaurants, caterers and kitchens: recipes and plate cost from "
                "the last vendor bill, kitchen counts and losses, theoretical/actual variance, supplier orders, "
@@ -55,6 +55,7 @@ The stock valuation stays Odoo's: the module never writes the product cost.
     "data": [
         "security/kitchen_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/kitchen_data.xml",
         "data/kitchen_weekdays.xml",
         "views/product_views.xml",

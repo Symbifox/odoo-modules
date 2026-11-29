@@ -1,6 +1,6 @@
 {
     "name": "Symbifox Keys",
-    "version": "18.0.1.0.15",
+    "version": "18.0.1.0.16",
     "category": "Human Resources",
     "summary": "Who holds which key, card or remote of the premises, which doors each one "
                "opens, and nothing forgotten when someone leaves",
@@ -44,6 +44,7 @@ when, which doors each one opens, and what must come back when someone leaves.
     "data": [
         "security/bf_key_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/bf_key_data.xml",
         "report/bf_key_reports.xml",
         "wizard/bf_key_wizard_views.xml",

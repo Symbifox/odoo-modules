@@ -44,7 +44,7 @@
     #   recevait une erreur d'accès au lieu de ses sommes. L'assistant
     #   « Link subscriptions » (aperçu nominatif, écriture dans le registre en
     #   sudo) demande désormais le registre, et son menu aussi.
-    "version": "18.0.1.4.1",
+    "version": "18.0.1.4.2",
     "category": "Accounting/Accounting",
     "summary": "Les abonnements deviennent un calendrier d'engagements datés, et le théorique s'y appuie",
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -79,6 +79,7 @@ deux choses que le socle ne peut pas faire seul.
 """,
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "wizard/bf_budget_subscription_link_wizard_views.xml",
         "views/subscription_subscription_views.xml",
         "views/bf_budget_line_views.xml",

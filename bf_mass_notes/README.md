@@ -61,3 +61,18 @@ feature is available from every chatter-bearing list view.
 ## Languages (v18.0.1.1.0)
 
 Labels and messages are written in English in the source; the French ships in `i18n/fr_CA.po`. Before this version they read in French for every user, including users set to English. The **Add a note (in bulk)** action carries its name in every language installed when the module is installed or upgraded: the install hook writes them, since no catalogue reaches records it creates. The wizard window is titled in the user's language. On upgrade, actions still carrying the delivered French name are renamed.
+
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `bf.mass.note.wizard`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.

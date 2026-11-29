@@ -150,6 +150,22 @@ every `-u bf_studio_light`.
 | Daily integrity cron                     | `data/studio_light_data.xml`                          |
 | Locked models                            | `models/studio_light_field.py:LOCKED_*`               |
 
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `studio.light.smart.button.wizard`
+- `studio.light.wizard`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
+
 ## Licence
 
 Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
@@ -159,7 +175,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-08-26, this version converts automatically to
+- **Change Date**: on 2030-11-29, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 Versions up to and including 18.0.6.1.0 were released under LGPL-3 and stay

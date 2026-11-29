@@ -46,7 +46,7 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.5.0",
+    "version": "18.0.1.5.1",
     "category": "Accounting/Accounting",
     "summary": "Budget d'exploitation par poste du grand livre, comparé au réel et à l'engagé",
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -99,6 +99,7 @@ saisie préalable.
     "data": [
         "security/bf_budget_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/bf_budget_alert_data.xml",
         "views/bf_budget_position_views.xml",
         "views/bf_budget_views.xml",

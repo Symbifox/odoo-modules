@@ -1,6 +1,6 @@
 {
     "name": "Symbifox École : bulletins",
-    "version": "18.0.1.0.1",
+    "version": "18.0.1.0.2",
     "category": "Education/School",
     "summary": "Elementary and secondary report cards from the gradebook, sealed when issued, "
                "shown to the families with a read receipt, and the written communications "
@@ -30,6 +30,7 @@ Preschool report cards (statements, not percentages) are not covered.
     "depends": ["bf_school_gradebook", "bf_school_record", "bf_school_portal"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "security/bf_school_report_card_security.xml",
         "report/report_card.xml",
         "data/report_card_data.xml",

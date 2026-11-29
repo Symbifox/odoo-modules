@@ -16,7 +16,7 @@
     #   éditeur de modèles.
     # 18.0.2.2.1 : le corps de la lettre n'est plus suivi (tracking). Odoo 18 ne suit
     #   pas un champ HTML : chaque écriture du corps levait au flush.
-    'version': '18.0.2.2.1',
+    'version': '18.0.2.2.2',
     'category': 'Tools',
     'summary': "Rédaction de lettres officielles brandées : en-tête, fusion de champs, modèles et blocs réutilisables",
     'description': """
@@ -49,6 +49,7 @@ Fonctionnalités
         # Security first
         'security/letter_security.xml',
         'security/ir.model.access.csv',
+        'security/bf_wizard_owner_rules.xml',
         # Sequences
         'data/letter_sequence.xml',
         # Reports

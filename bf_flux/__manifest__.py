@@ -3,7 +3,7 @@
     "name": "Flux RSS",
     "summary": "Des flux RSS relevés, dédoublonnés et triés par règles, "
                "diffusés par service ou par projet dans Discuss et par courriel",
-    "version": "18.0.1.2.3",
+    "version": "18.0.1.2.4",
     "category": "Productivity",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -18,6 +18,7 @@
     "data": [
         "security/bf_flux_groups.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "security/bf_flux_rules.xml",
         "data/ir_cron.xml",
         "data/mail_template.xml",

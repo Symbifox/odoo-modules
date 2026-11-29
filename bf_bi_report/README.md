@@ -112,12 +112,28 @@ Source labels are in English; French comes from `i18n/fr_CA.po`.
 
 ## Version history
 
+- **18.0.1.0.4**: Each wizard is readable by its author only (see « Wizards are owner-scoped »).
 - **18.0.1.0.2**: measures on an external source of `bf_bi` (18.0.1.8.0 or later)
   are split by month, quarter, year and customer like Odoo measures; a customer
   name is shown only to people allowed to read that contact.
 - **18.0.1.0.1**: labels of their own (no collision with other modules'
   translations), translated messages, page names kept by versions.
 - **18.0.1.0.0**: first public version.
+
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `bf.bi.report.template.wizard`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
 
 ## License
 

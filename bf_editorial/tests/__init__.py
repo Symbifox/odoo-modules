@@ -8,3 +8,4 @@ from . import test_reparation
 from . import test_derogation
 from . import test_cases_de_langue
 from . import test_langue
+from . import test_wizard_owner

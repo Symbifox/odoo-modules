@@ -34,7 +34,7 @@
     #   un usager de PORTAIL ne doit pas exempter la garde d'identité, un poste
     #   téléphonique collé au numéro sans mot, et une raison sociale à un mot
     #   près. Aucun changement de comportement.
-    "version": "18.0.2.6.1",
+    "version": "18.0.2.6.4",
     "category": "Contacts",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -49,6 +49,7 @@
     "data": [
         "security/bf_contact_enrichment_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/bf_contact_enrichment_cron.xml",
         "wizard/bf_contact_wizard_views.xml",
         "views/server_actions.xml",

@@ -2,6 +2,23 @@
 
 Rich quick notes for Odoo 18, with multi-record links, one-click activity conversion, keyboard shortcuts, and a systray icon.
 
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `bf.note.activity.wizard`
+- `bf.note.reroute`
+- `bf.note.task.wizard`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
+
 ## License
 
 LGPL-3 — see `LICENSE`.
@@ -199,6 +216,10 @@ odoo -d <db> -u bf_bloc_notes --test-enable --test-tags /bf_bloc_notes --stop-af
 More than 300 tests cover: auto-title, multi-link, batch count, RPC whitelist, private/shared visibility (read + write), per-link activity creation, unlinked-note guard, compatible-model selection (+ allowlist), rerouting (replace / add / bulk / idempotence / archived note), quick-link resolution (technical reference, shorthand, bare id, Odoo 18 URL, legacy `/web#` URL, incompatible target), the `target_ref` picker on the link row, and, since 18.0.4.6.0, named sharing (the three kinds of recipient, write per line, scope under a `base.group_system` account, attachments of a shared note, the screen's domains, files carried by a task, read-only list and form, the thread, service accounts, the Share… button, the received-note banner and card mention, the Sharing tab, the reroute refusal, the creation message and the formal French catalogue, and the `/notes` page's received notes: the payload's rights and author, the shared preference, the scope of the page's routes under an administrator account and the cleanup of notes that left your reach).
 
 ## Changelog
+
+### 18.0.4.6.5
+
+- Each wizard is readable by its author only (see « Wizards are owner-scoped »).
 
 ### 18.0.4.6.4
 - **Reminders on the desktop follow the server.** On a note shared with you, *Today*, *Tomorrow*,

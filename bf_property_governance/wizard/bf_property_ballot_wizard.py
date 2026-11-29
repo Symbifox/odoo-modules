@@ -72,7 +72,9 @@ class BfPropertyBallotIssue(models.TransientModel):
     @api.model
     def _purge_for(self, resolution):
         """Balaie ce qu'une fenêtre abandonnée aurait laissé sur ce scrutin."""
-        leftovers = self.search([("resolution_id", "=", resolution.id)])
+        # En sudo : la règle de propriétaire cacherait la liste laissée par un
+        # AUTRE officier, et elle survivrait au scrutin.
+        leftovers = self.sudo().search([("resolution_id", "=", resolution.id)])
         count = len(leftovers)
         leftovers.unlink()
         return count

@@ -65,6 +65,22 @@ counts the meals and builds the report.
 - The 50 % restriction of input tax credits on meals and entertainment is the
   company's tax file, not this module.
 
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `bf.expense.folio.line`
+- `bf.expense.folio.wizard`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
+
 ## Licence
 
 Business Source License 1.1, see `LICENSE`.

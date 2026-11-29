@@ -1,6 +1,6 @@
 {
     "name": "Symbifox École : transmission à Charlemagne",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "category": "Education/School",
     "summary": "The student headcount, the local results and the ministerial exams sent to the "
                "Ministry of Education's Charlemagne system: XML, signed and encrypted, by SFTP",
@@ -37,6 +37,7 @@ there, and the answer says why.
     "depends": ["bf_school_gradebook", "bf_school_record", "bf_policy"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "security/bf_school_charlemagne_security.xml",
         "data/charlemagne_data.xml",
         "views/charlemagne_views.xml",

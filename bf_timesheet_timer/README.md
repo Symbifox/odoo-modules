@@ -2,6 +2,21 @@
 
 A modern, OWL 2-based global timesheet timer for Odoo 18 Community & Enterprise. Provides a navbar systray widget with live counters, multi-timer support, quick task selection, and a smart stop dialog with automatic rounding.
 
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `bf.timer.stop.wizard`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
+
 ## License
 
 LGPL-3 — see [LICENSE](#license-text) below.
@@ -394,6 +409,10 @@ bf_timesheet_timer/
 ```
 
 ## Changelog
+
+### 18.0.1.14.1
+
+- Each wizard is readable by its author only (see « Wizards are owner-scoped »).
 
 ### 18.0.1.14.0
 - **Much lighter on the server.** The systray and the timer page each refreshed every 5 seconds, in every tab, visible or not. One 30-second rhythm now serves both; it pauses while the tab is in the background and catches up when the tab comes back. A timer stopped elsewhere (another tab, the phone) can take up to 30 seconds to show.

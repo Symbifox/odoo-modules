@@ -156,7 +156,7 @@
     #   n'est pas active : sur une base en_US seule, `env.lang` levait et
     #   l'anonymisation d'une réservation qui a un sondage tombait, cron
     #   compris. Repli sur la langue de l'environnement, sinon l'anglais.
-    "version": "18.0.1.18.1",
+    "version": "18.0.1.18.2",
     "category": "Appointments",
     "summary": "Proposer plusieurs créneaux, récolter les disponibilités, "
                "puis fixer la rencontre",
@@ -207,6 +207,7 @@ ne référence aucun modèle d'ici.
     "depends": ["bf_appointment"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/poll_cron.xml",
         "data/poll_mail_templates.xml",
         "views/appointment_poll_views.xml",

@@ -553,6 +553,10 @@ This module follows Odoo 18 best practices:
 
 ## Changelog
 
+### 18.0.13.6.4
+
+- Each wizard is readable by its author only (see « Wizards are owner-scoped »).
+
 ### 18.0.13.6.0
 
 - **Fix**: a document whose released versions did not all carry a release date became unreadable. The current-version compute sorted released versions on `release_date` with no fallback, so a version released without one made Python compare a boolean to a date. The error surfaced at flush time, not on write, so the whole write was refused and the field recomputed on every read. Sorting now falls back to the effective date, then to the record id.
@@ -773,6 +777,23 @@ Contributions are welcome! Please ensure:
 2. New features include appropriate tests
 3. Documentation is updated
 
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `knowledge.matrix.send.wizard`
+- `project.document.release.wizard`
+- `project.knowledge.import.wizard`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
+
 ## License
 
 Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
@@ -782,7 +803,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-10-21, this version converts automatically to
+- **Change Date**: on 2030-11-29, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Credits

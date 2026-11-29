@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Codes QR gérés",
-    "version": "18.0.1.0.2",
+    "version": "18.0.1.0.4",
     "category": "Productivity",
     "summary": "Des planches de codes QR imprimées d'avance, associées au premier scan, "
                "et dont Odoo garde la destination",
@@ -39,6 +39,7 @@ consigner un passage, menu), du journal et des gardes du socle.
     "data": [
         "security/bf_qr_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/bf_qr_gesture_data.xml",
         "data/bf_qr_label_format_data.xml",
         "views/bf_qr_label_format_views.xml",

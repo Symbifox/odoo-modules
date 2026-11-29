@@ -58,7 +58,7 @@
     #   bouton passe APRÈS le texte et dit où il mène, l'avis de début ne promet
     #   plus un journal encore vide, l'avis de fin porte le résumé, et le défaut
     #   livré avise à la fin aussi..
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.2",
     "category": "Administration",
     "summary": "See Symbifox as one of your users, read-only by default, with a reason, "
                "a time limit, a notice to the person and a journal no access right can rewrite",
@@ -95,6 +95,7 @@ exactly what that person sees: menus, access rights, preferences, data.
     "data": [
         "security/bf_impersonate_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/ir_cron.xml",
         "data/mail_layout.xml",
         "report/bf_impersonate_session_report.xml",

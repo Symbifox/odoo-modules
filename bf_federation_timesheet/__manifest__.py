@@ -4,7 +4,7 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.0.2",
+    "version": "18.0.1.0.4",
     "category": "Project",
     "summary": "Le relevé des heures d'une période, remis au partenaire comme un livrable, avec son accusé de réception",
     "description": """
@@ -35,6 +35,7 @@ le remet comme un livrable fédéré.
     "depends": ["bf_federation_document", "hr_timesheet"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "report/timesheet_statement_report.xml",
         "wizard/timesheet_statement_views.xml",
         "views/project_project_views.xml",

@@ -431,6 +431,7 @@ The same audit revealed weaknesses in `calendar_nextcloud_sync` and `contacts_ne
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 18.0.1.6.4 | 2026-11-29 | Each wizard is readable by its author only (see « Wizards are owner-scoped »). |
 | 18.0.1.6.2 | 2026-11-02 | French typography (space before the colon, "ex."), three translations fixed; the upgrade reloads the French catalogue. |
 | 18.0.1.6.1 | 2026-11-01 | French translation: accents restored; the upgrade reloads the French catalogue over the existing translations. |
 | 18.0.1.6.0 | 2026-10-21 | Labels and messages are written in English in the source; the French ships in `i18n/fr_CA.po`. Share and upload notes render their formatting and follow the user who acts; the change check writes in the language of the document's owner, passing over a deactivated language; a download network failure keeps its cause. See the Languages section. |
@@ -438,6 +439,21 @@ The same audit revealed weaknesses in `calendar_nextcloud_sync` and `contacts_ne
 | 18.0.1.3.0 | 2026-06-21 | Synchronisation documentation et métadonnées (licence/LICENSE). Voir l'historique git pour le détail des correctifs intermédiaires. |
 | 18.0.1.1.0 | 2026-03-08 | "Lien interne NC" replaces "Ouvrir dans Nextcloud"; share password removed from chatter (notification only); folder browse opens NC directly; NC file changes create draft version records with changelog; fix double HTML escaping in chatter (`body_is_html=True`); relax filename constraint (allow `'` and `&`); LGPL-3 license |
 | 18.0.1.0.0 | 2026-03-07 | Initial release: config model, WebDAV PROPFIND/GET/PUT/MKCOL, OCS share API, document form integration, upload wizard, daily modification cron, project folder mapping, security hardening |
+
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `document.nc.upload.wizard`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
 
 ## License
 

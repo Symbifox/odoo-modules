@@ -1,7 +1,7 @@
 {
     "name": "Copropriété : assemblées",
     "summary": "Assemblées de copropriétaires : convocation, quorum, vote pondéré et majorités",
-    "version": "18.0.2.5.0",
+    "version": "18.0.2.5.1",
     "category": "Services/Property",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -100,6 +100,7 @@ le résultat révisable à la main. Il ne rend pas d'avis juridique.
     ],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/ir_cron_data.xml",
         "views/bf_property_organisation_views.xml",
         "views/bf_property_assembly_views.xml",

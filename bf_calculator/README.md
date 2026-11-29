@@ -115,6 +115,7 @@ French (`fr_CA`) is complete.
 
 ## Changelog
 
+- **18.0.1.3.2**: Each wizard is readable by its author only (see « Wizards are owner-scoped »).
 - **18.0.1.3.1**: a tax word at the head of a calculation (`tvq * 2`, `tvq + 100`)
   is refused by name. It used to name the wrong culprit ("a number is missing") or,
   worse, pass for a label and return the amount unchanged. A word that labels a
@@ -127,3 +128,18 @@ French (`fr_CA`) is complete.
   database fall back to an active language of the same family instead of
   failing.
 - **18.0.1.2.0**: first public release.
+
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `bf.calculator.post`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.

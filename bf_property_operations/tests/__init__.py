@@ -7,3 +7,4 @@ from . import test_repair_scope
 from . import test_workshop_menus
 from . import test_reader_language
 from . import test_building_visibility
+from . import test_wizard_owner

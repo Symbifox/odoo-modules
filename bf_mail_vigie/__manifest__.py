@@ -4,7 +4,7 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.2.4.0",
+    "version": "18.0.2.4.1",
     "category": "Productivity/Email",
     "summary": "Bouton 'Re-router' sur bf.email pour d\u00e9placer un courriel mal rout\u00e9",
     "description": """
@@ -20,6 +20,7 @@ notification.
     "depends": ["mail", "bf_email_management", "bf_onboarding_base", "bf_chatter_target"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "wizard/reroute_wizard_views.xml",
         "views/bf_email_views.xml",
         "data/bf_onboarding.xml",

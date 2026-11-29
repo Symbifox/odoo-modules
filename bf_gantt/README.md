@@ -137,6 +137,7 @@ Labels and messages are written in English in the source; the French ships in `i
 
 | Version | Notes |
 |---|---|
+| 18.0.1.7.2 | Each wizard is readable by its author only (see « Wizards are owner-scoped »). |
 | 18.0.1.7.0 | A published project timeline carries its own token instead of the project's `access_token`, which also opened `/my/projects/<id>` and each task, description included, to anyone holding the timeline link. The token is readable only by the manage group. On upgrade, every project whose timeline was ever published (still published, or published then removed, which kept its token) has its `access_token` cleared, along with those of its tasks and of their attachments, which the leaked task pages handed out; Odoo makes new ones when needed. This also ends the anonymous links Odoo itself sent for these projects (share wizard, "View" buttons in notifications): signed-in users are not affected, and the next mail carries a fresh link. Projects still published get a new timeline token: **addresses handed out before stop working; hand out the one shown by "Show the full address"**. A signed-in portal customer opens the timeline from their project page without any token, through the record rules. |
 | 18.0.1.6.1 | The portal footer no longer doubles the full stop after a company name that already ends with one ("Inc.."); the upgrade removes the stray leading full stop the French translation kept from the previous wording. A lane's progress is the average of its bars (a closed bar counts as 100 %), instead of the share of closed lines only, which showed 0 % on a lane whose lines were well under way. |
 | 18.0.1.6.0 | Labels written in English in the source, French in `i18n/fr_CA.po`; the drawn schedule follows the reader's language (see *Languages*). |
@@ -157,8 +158,24 @@ Labels and messages are written in English in the source; the French ships in `i
 | 18.0.1.1.0 | Adjustable display size, 100 % to 250 %, remembered per browser and carried in the portal address. |
 | 18.0.1.0.0 | First release. |
 
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `bf.gantt.import`
+- `bf.gantt.import.line`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
+
 ## Licence
 
-BUSL-1.1, Change Date **2030-10-24**, Change Licence LGPL-3.0-or-later. Internal
+BUSL-1.1, Change Date **2030-11-29**, Change Licence LGPL-3.0-or-later. Internal
 use stays free; reselling or hosting it for a third party needs a written
 agreement. See `LICENSE`.

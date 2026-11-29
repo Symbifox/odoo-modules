@@ -10,7 +10,7 @@
     #   fr_CA.po porte le français au lieu de le recopier. Odoo ne traduit
     #   jamais vers en_US, qui est la langue source : un usager réglé en
     #   anglais lisait le module en français.
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.1",
     "category": "Sales/CRM",
     "summary": "Reconnaître les répondeurs d'absence reçus et proposer la "
                "période au lieu de l'écrire",
@@ -55,6 +55,7 @@ pont n'a lieu que si la socket répond. Rien ne quitte le serveur autrement.
     "depends": ["bf_contact_absence", "bf_email_management", "bf_ai_bridge"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/bf_absence_scan_cron.xml",
         "views/bf_absence_suggestion_views.xml",
         "views/bf_absence_backfill_wizard_views.xml",

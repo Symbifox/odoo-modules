@@ -4,7 +4,7 @@
     "summary": "A business trip gathers its receipts, its meal allowances, its mileage and its "
                "hotel folio into one expense report, and an assistant can prepare it",
     # 18.0.1.0.1: the module icon.
-    "version": "18.0.1.0.1",
+    "version": "18.0.1.0.2",
     "category": "Human Resources/Expenses",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -75,6 +75,7 @@ company's tax file.
     "depends": ["hr_expense", "bf_expense_mileage"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "security/bf_expense_trip_security.xml",
         "data/product_data.xml",
         "wizard/bf_expense_folio_wizard_views.xml",

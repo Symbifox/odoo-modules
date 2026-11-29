@@ -26,7 +26,7 @@
     #   not found », code 255. Le menuitem rejoint les autres menus ; son
     #   identifiant XML ne change pas, donc une montée chez un client existant
     #   ne recrée rien.
-    "version": "18.0.1.1.3",
+    "version": "18.0.1.1.4",
     "category": "Services/Property",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -77,6 +77,7 @@ identifiant d'annuaire) l'est. Aucune biométrie.
     "data": [
         "security/bf_property_access_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/ir_cron_data.xml",
         "wizard/bf_property_access_departure_views.xml",
         "views/bf_property_access_point_views.xml",

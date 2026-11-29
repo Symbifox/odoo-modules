@@ -1,6 +1,6 @@
 {
     "name": "Symbifox École : contenus de cours",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     'auto_install': True,
     "category": "Education/School",
     "summary": "Course contents in the eLearning app, given to the students of school groups "
@@ -25,6 +25,7 @@ Course contents
     "data": [
         "security/bf_school_slides_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/ir_cron.xml",
         "wizard/renew_course_views.xml",
         "views/slide_channel_views.xml",

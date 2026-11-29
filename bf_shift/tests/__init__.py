@@ -6,3 +6,4 @@ from . import test_flows_rules
 from . import test_retention
 from . import test_access
 from . import test_couleurs
+from . import test_wizard_owner

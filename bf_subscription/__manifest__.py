@@ -24,7 +24,7 @@
     #   destinataires du récapitulatif se choisissent parmi qui a le registre ;
     #   le récapitulatif saute qui l'a perdu, l'alerte de hausse n'assigne plus
     #   rien à l'acheteur qui en est privé.
-    'version': '18.0.1.10.0',
+    'version': '18.0.1.10.2',
     'category': 'Accounting/Accounting',
     'summary': "Gestion des abonnements payants et corrélation avec la facturation fournisseur",
     'description': """
@@ -58,6 +58,7 @@ Fonctionnalités:
         # Security first
         'security/subscription_security.xml',
         'security/ir.model.access.csv',
+        'security/bf_wizard_owner_rules.xml',
         # Reports
         'report/subscription_report_paperformat.xml',
         'report/subscription_report_templates.xml',

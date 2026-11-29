@@ -1,6 +1,6 @@
 {
     "name": "Reprise après migration Enterprise",
-    "version": "18.0.1.0.2",
+    "version": "18.0.1.0.3",
     "category": "Productivity",
     "summary": "Récupérer les données qu'une migration Enterprise vers Community "
                "a laissées de côté, et contrôler ce qui reste à régler",
@@ -76,6 +76,7 @@ Ce que ce module ne fait pas
     "data": [
         "security/bf_oe2oc_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "views/bf_oe2oc_views.xml",
         "views/bf_oe2oc_check_views.xml",
         "views/bf_oe2oc_menus.xml",

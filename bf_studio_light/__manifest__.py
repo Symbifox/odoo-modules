@@ -1,7 +1,7 @@
 {
     "name": "Symbifox — Forge",
     "summary": "Field builder for Odoo Community: add custom fields, smart buttons and inject them in views without writing a module. Survives -u all upgrades.",
-    "version": "18.0.7.1.0",
+    "version": "18.0.7.1.2",
     "category": "Customization",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -14,6 +14,7 @@
     "data": [
         "security/studio_light_groups.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/studio_light_data.xml",
         "data/bf_onboarding.xml",
         "views/studio_light_field_views.xml",

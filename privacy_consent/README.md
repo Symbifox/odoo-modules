@@ -699,6 +699,25 @@ the following data-only modules (they depend only on `privacy_consent`):
 
 ---
 
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `privacy.consent.request.wizard`
+- `privacy.consent.withdraw.wizard`
+- `privacy.dashboard`
+- `privacy.docuseal.send.wizard`
+- `privacy.libresign.send.wizard`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
+
 ## Licence
 
 Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
@@ -708,7 +727,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-17, this version converts automatically to
+- **Change Date**: on 2030-11-29, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Disclaimer
@@ -730,6 +749,7 @@ open a ticket in the repository.
 
 | Version | Date | Description |
 |---------|------|-------------|
+| 18.0.6.0.2 | 2026-11-29 | Each wizard is readable by its author only (see « Wizards are owner-scoped »). |
 | 18.0.6.0.0 | 2026-11-16 | Anonymisation becomes a contract: the engine asks the model to anonymise itself (`_privacy_anonymize()`) and raises when the model does not declare the method or clears nothing, so the document lands in "Documents NOT destroyed" with its reason instead of being certified. Three anonymisers ship with the module (`ir.attachment`, `res.partner`, `privacy.consent.evidence`) and `privacy.consent` refuses, its subject being required; `res.partner` also refuses a record that carries a user account or an accounted journal entry naming it. The register receives the real scope — an anonymisation is recorded as partial with the cleared fields listed, and a guard on `create()` refuses an "Anonymisation" entry that claims a whole record, or a partial scope naming no field; the entry carries the name after anonymisation, not before. Nothing is certified for nothing: a request or a campaign line whose execution removed nothing is no longer certified or recorded, the certificate counts only the categories actually reached, and an execution that removed nothing writes no register entry at all, its trace staying in the execution log, the thread and a review activity. Migration: the shipped `CST-001` rule switches from "Anonymise" to "Delete" where it still holds the shipped value |
 | 18.0.5.6.0 | 2026-10-08 | Designated privacy officer on organisation contacts (person, reception address, public page), tracked and reserved to privacy managers; such contacts cannot be deleted while referenced nor merged except by an administrator. The company's privacy emails prefer the designated address. Used by `privacy_breach_notice` to address legal notices |
 | 18.0.5.5.0 | 2026-10-02 | Emails: every email that carries the public link extends it by 90 days with the same token, including an email written in the composer (from the record or in bulk from the list); the links in earlier emails come back to life with it. New "Your link" template (`mail_template_consent_link`), whose text and button follow the consent's state: it serves the new link requested from an expired link's page and the "Envoyer lien portail" button, which both sent the request even for a granted consent. Reminders, the renewal confirmation and the link go through the same sending path as the request: for a minor, to those legal guardians who have an email address, never to the child. The templates' "To" field gives the same recipients for a manual send (the six `noupdate` templates are migrated only while they still hold the shipped value). The chatter note records an SMTP failure as a failure, and a reminder that did not go out is not counted |

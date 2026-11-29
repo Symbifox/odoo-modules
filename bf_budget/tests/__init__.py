@@ -9,3 +9,4 @@ from . import test_langue
 from . import test_alerts
 from . import test_revision
 from . import test_gel
+from . import test_wizard_owner

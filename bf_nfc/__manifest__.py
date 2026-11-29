@@ -4,7 +4,7 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.2.6.5",
+    "version": "18.0.2.6.7",
     "category": "Productivity",
     "summary": "Une pastille, un geste, et le nom de la personne qui a tape",
     "description": """
@@ -52,6 +52,7 @@ Ce que le module refuse de faire
     "data": [
         "security/bf_nfc_groups.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/bf_nfc_gesture_data.xml",
         "data/bf_nfc_cron.xml",
         "views/bf_nfc_gesture_views.xml",

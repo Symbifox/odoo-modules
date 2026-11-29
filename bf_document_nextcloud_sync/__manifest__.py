@@ -10,7 +10,7 @@
     # 18.0.1.6.2: typographie de la traduction française : une espace avant le deux-points, « ex. »,
     #   et des coquilles (« ID de fichier Nextcloud », « Archivé », « Connexion réussie. »,
     #   nom du travail planifié).
-    "version": "18.0.1.6.2",
+    "version": "18.0.1.6.4",
     "category": "Services/Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -27,6 +27,7 @@
     "data": [
         # Security
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         # Wizard
         "wizard/document_nc_upload_wizard_views.xml",
         # Views

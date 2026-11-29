@@ -4,7 +4,7 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    'version': '18.0.3.2.0',
+    'version': '18.0.3.2.2',
     'category': 'Services/Project',
     'summary': 'Coffre d\'identifiants chiffrés par projet, avec rotation et expiration',
     'description': """
@@ -92,6 +92,7 @@ un seul facteur, pas deux. Les champs du registre refusent une adresse
         # Sécurité d'abord
         'security/credential_security.xml',
         'security/ir.model.access.csv',
+        'security/bf_wizard_owner_rules.xml',
         # Données de référence
         'data/credential_type_data.xml',
         'data/credential_vault_data.xml',

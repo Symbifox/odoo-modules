@@ -74,3 +74,18 @@ Since 18.0.1.1.0 the source strings are **English** and `i18n/fr_CA.po` carries
 the French, like the rest of the contact absences family. Upgrading from
 18.0.1.0.x reloads the French catalogue; a scheduled job renamed by hand keeps
 its name.
+
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `bf.absence.backfill.wizard`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.

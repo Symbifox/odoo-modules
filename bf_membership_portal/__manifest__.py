@@ -2,7 +2,7 @@
     "name": "Membres : portail, adhésion en ligne et répertoire",
     "summary": "Le membre voit son adhésion, renouvelle et paie en ligne, imprime sa carte ; "
                "formulaire public d'adhésion ; répertoire des membres sur consentement",
-    "version": "18.0.1.2.1",
+    "version": "18.0.1.2.2",
     "category": "Association",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -56,6 +56,7 @@ Ce qu'il ne fait pas
     ],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "security/portal_security.xml",
         "data/ir_cron.xml",
         "data/mail_template.xml",

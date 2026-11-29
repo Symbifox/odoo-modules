@@ -7,7 +7,7 @@
     #   en français.
     # 18.0.1.5.1: les activités de relance sont créées dans la langue de
     #   l'assigné, bornée aux langues installées.
-    "version": "18.0.1.5.1",
+    "version": "18.0.1.5.3",
     "category": "Sales/CRM",
     "summary": "Suivi des campagnes de démarchage par appels et courriels, avec cadence de relance",
     "description": """
@@ -43,6 +43,7 @@ Fonctionnalités
         # Sécurité d'abord
         "security/outreach_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         # Données
         "data/outreach_stage_data.xml",
         "data/outreach_cron.xml",

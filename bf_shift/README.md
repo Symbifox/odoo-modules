@@ -299,6 +299,22 @@ without the ORM; `tests/test_flows.py`, `tests/test_flows_rules.py`,
 play the flows under real Employee and Manager accounts, including what an
 employee cannot do by calling the server directly.
 
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `bf.shift.generate.wizard`
+- `bf.shift.publish.wizard`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
+
 ## Licence
 
 Business Source License 1.1 (see `LICENSE`): free for your own internal use;

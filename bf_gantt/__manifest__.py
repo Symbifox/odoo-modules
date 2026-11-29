@@ -54,7 +54,7 @@ seule bibliothèque capable de lire le ``.mpp`` exige une machine virtuelle Java
     #   barres.
     # 18.0.1.7.0 : le lien publié porte un jeton propre à l'échéancier, plus l'access_token
     #   du projet, qui ouvrait aussi /my/projects et chaque tâche à qui recevait le lien.
-    "version": "18.0.1.7.0",
+    "version": "18.0.1.7.2",
     "category": "Services/Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -72,6 +72,7 @@ seule bibliothèque capable de lire le ``.mpp`` exige une machine virtuelle Java
     "data": [
         "security/bf_gantt_groups.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "security/bf_gantt_rules.xml",
         "views/bf_gantt_plan_views.xml",
         "views/project_task_views.xml",

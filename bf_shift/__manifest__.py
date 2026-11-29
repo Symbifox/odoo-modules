@@ -1,6 +1,6 @@
 {
     "name": "Symbifox Quarts de travail",
-    "version": "18.0.1.2.1",
+    "version": "18.0.1.2.2",
     "category": "Human Resources/Employees",
     "summary": "Shift scheduling for regular and unionised employees: labour standards checks, "
                "premiums, call lists, swaps, taxable benefits, payroll export",
@@ -40,6 +40,7 @@ Work schedules for regular and unionised employees in Québec.
     "data": [
         "security/bf_shift_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/bf_shift_weekday.xml",
         "data/bf_shift_data.xml",
         "views/agreement_views.xml",

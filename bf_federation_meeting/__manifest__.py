@@ -1,6 +1,6 @@
 {
     "name": "Fédération : ordres du jour",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.1",
     "category": "Project",
     "summary": "L'ordre du jour d'une rencontre paraît chez le pair, qui peut y proposer un sujet",
     "description": """
@@ -38,6 +38,7 @@ Le compte rendu, lui aussi
     "depends": ["bf_federation", "bf_meeting"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "views/meeting_agenda_views.xml",
         "views/meeting_record_views.xml",
     ],

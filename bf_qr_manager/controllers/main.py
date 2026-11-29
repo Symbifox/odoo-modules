@@ -56,8 +56,11 @@ class PorteQr(http.Controller):
     @http.route("/bf_qr/planche/<int:assistant_id>", type="http", auth="user", methods=["GET"])
     def planche(self, assistant_id, **kw):
         # ⚠️ Un modèle transitoire ne se lit que par qui l'a créé : un identifiant
-        # deviné ne sort pas les étiquettes de quelqu'un d'autre.
-        assistant = request.env["bf.qr.imprimer"].browse(assistant_id).exists()
+        # deviné ne sort pas les étiquettes de quelqu'un d'autre. search() et
+        # non browse().exists() : avec la règle de propriétaire, exists() voit
+        # la ligne d'autrui et sa lecture lèverait un 403 qui avoue qu'elle
+        # existe ; search() la tait, d'où le 404.
+        assistant = request.env["bf.qr.imprimer"].search([("id", "=", assistant_id)])
         if not assistant or assistant.create_uid != request.env.user:
             raise NotFound()
         pdf = assistant._pdf()

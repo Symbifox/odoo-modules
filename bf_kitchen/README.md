@@ -204,9 +204,33 @@ allergens. The interface is in English with a French (Canada) translation.
 - 18.0.1.4.0: menu engineering (popularity and margin by section, from the sales of every source),
   the food cost of the period in the variance report (theoretical and actual, as a share of the food
   sales), and the effect of an ingredient price increase on the dishes.
+- 18.0.1.4.1: Each wizard is readable by its author only (see « Wizards are owner-scoped »).
+
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `bf.kitchen.attach.line`
+- `bf.kitchen.loss`
+- `bf.kitchen.prepared`
+- `bf.kitchen.variance`
+- `bf.kitchen.variance.line`
+- `bf.kitchen.menu`
+- `bf.kitchen.menu.line`
+- `bf.kitchen.price.impact`
+- `bf.kitchen.price.impact.line`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
 
 ## Licence
 
 Business Source License 1.1 (see `LICENSE`). Each version converts to LGPL-3 on
-its Change Date: 2030-11-01 for this one. In the meantime, use in production for
+its Change Date: 2030-11-29 for this one. In the meantime, use in production for
 your own internal business operations is permitted.

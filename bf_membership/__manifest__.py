@@ -2,7 +2,7 @@
     "name": "Membres",
     "summary": "Registre des membres d'une association, d'un OBNL ou d'un "
                "regroupement : catégories, adhésions, renouvellements, délégués",
-    "version": "18.0.1.0.6",
+    "version": "18.0.1.0.7",
     "category": "Association",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -65,6 +65,7 @@ Ce qu'il ne fait pas
     "data": [
         "security/membership_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/ir_sequence.xml",
         "data/ir_cron.xml",
         "data/mail_template.xml",

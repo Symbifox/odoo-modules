@@ -10,3 +10,4 @@ from . import test_document
 from . import test_delta
 from . import test_ressource_piece
 from . import test_langue
+from . import test_wizard_owner

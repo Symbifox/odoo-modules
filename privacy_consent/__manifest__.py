@@ -1,6 +1,6 @@
 {
     "name": "Suivi des consentements (Loi 25)",
-    "version": "18.0.6.0.0",
+    "version": "18.0.6.0.2",
     "category": "Privacy/Compliance",
     "summary": "Vie privée, consentements et destruction documentaire (Loi 25)",
     "description": """
@@ -42,6 +42,7 @@ Destruction et anonymisation documentaire :
         # Sécurité en premier
         "security/privacy_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         # Données
         "data/privacy_framework_loi25_data.xml",
         "data/privacy_retention_calendar_data.xml",

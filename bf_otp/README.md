@@ -180,6 +180,10 @@ Les libellés et les messages sont écrits en anglais dans la source ; le franç
 
 ## Historique
 
+### 18.0.12.3.3 — owner-scoped wizards
+
+- Chaque assistant n'est lisible que par son auteur (voir « Wizards are owner-scoped »).
+
 ### 18.0.12.3.1 — thème sombre
 
 Sous le thème sombre `bf_dark_mode`, l'application gardait son fond gris pâle
@@ -215,6 +219,22 @@ d'intégrité. Essais : `tests/test_isolation_menage.py`.
 * « Vu la dernière fois » s'écrit hors de la transaction de la requête : deux
   appels simultanés du même téléphone ne s'annulent plus.
 * Essais : `tests/test_coupe_circuit.py`.
+
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `bf.otp.group.wizard`
+- `bf.otp.group.wizard.line`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
 
 ## Licence
 

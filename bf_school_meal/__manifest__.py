@@ -1,6 +1,6 @@
 {
     "name": "Symbifox École : repas",
-    "version": "18.0.1.1.1",
+    "version": "18.0.1.1.2",
     "category": "Education/School",
     "summary": "Caterer menus, meal orders on the family portal, prepaid balance or monthly invoice, "
                "food allergies checked at the order and on the kitchen list",
@@ -32,6 +32,7 @@ tax. The school's accountant confirms before going live.
     "depends": ["bf_school_portal", "account_payment", "bf_food_allergen"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/meal_data.xml",
         "views/meal_views.xml",
         "views/portal_templates.xml",

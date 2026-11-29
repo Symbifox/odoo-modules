@@ -92,6 +92,21 @@ there.
 
 Labels and messages are written in English in the source; the French ships in `i18n/fr_CA.po`. Before this version they read in French for every user, including users set to English. Each text is written for its reader. The price-increase alert and the renewal-notice activity are in the language of the subscription's responsible person, or the company's when there is none. The digest is rendered once per recipient language: subject, body, footer and PDF. A rebill invoice's description and note are in the language of the client it is issued to, while the line left on the subscription's chatter is in the language of whoever issued it. The alert and the rebill line keep their link and emphasis in the chatter instead of showing the HTML tags.
 
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `subscription.rebill.wizard`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
+
 ## Licence
 
 Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
@@ -101,10 +116,14 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-26, this version converts automatically to
+- **Change Date**: on 2030-11-29, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Changelog
+
+### 18.0.1.10.2
+
+- Each wizard is readable by its author only (see « Wizards are owner-scoped »).
 
 ### 18.0.1.10.0
 

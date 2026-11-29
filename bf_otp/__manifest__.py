@@ -4,7 +4,7 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    'version': '18.0.12.3.1',
+    'version': '18.0.12.3.3',
     'category': 'Productivity',
     'summary': "Coffre de tokens OTP dont le serveur ne peut lire aucune graine",
     'description': """
@@ -74,6 +74,7 @@ Ce que le module ne fait PAS encore
     'data': [
         'security/otp_security.xml',
         'security/ir.model.access.csv',
+        'security/bf_wizard_owner_rules.xml',
         'views/otp_views.xml',
         'views/otp_group_wizard_views.xml',
         'data/cron.xml',

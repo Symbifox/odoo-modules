@@ -46,7 +46,7 @@
     #   "model,id"; they now show the person's name and the badge's name.
     # 18.0.3.2.0: a celebration (caught-up fox, complete card, badge, level up) shows once, in
     #   the tab the person is looking at, whatever the number of open tabs, windows or devices.
-    "version": "18.0.3.2.0",
+    "version": "18.0.3.2.3",
     "category": "Human Resources",
     'website': 'https://symbifox.com',
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -77,6 +77,7 @@
         # Security
         "security/gamification_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         # Data
         "data/gamification_level_data.xml",
         "data/gamification_badge_category_data.xml",

@@ -4,3 +4,4 @@ from . import test_cron
 from . import test_import
 from . import test_access
 from . import test_delegates
+from . import test_wizard_owner

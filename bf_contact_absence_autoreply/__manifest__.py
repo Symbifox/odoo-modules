@@ -10,7 +10,7 @@
     #   fr_CA.po porte le français au lieu de le recopier. Odoo ne traduit
     #   jamais vers en_US, qui est la langue source : un usager réglé en
     #   anglais lisait le module en français.
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.1",
     "category": "Productivity/Discuss",
     "summary": "Se déclarer absent une fois, et que le répondeur, l'agenda et "
                "le rappel de retour suivent",
@@ -60,6 +60,7 @@ contact reste ce qu'elle est : une connaissance utile au moment d'écrire.
     "depends": ["bf_contact_absence", "bf_email_management"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/bf_absence_house_message_data.xml",
         "views/bf_absence_house_message_views.xml",
         "views/bf_partner_absence_views.xml",

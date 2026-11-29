@@ -9,7 +9,7 @@
     #   scheduled on a map were invisible on the map, and an activity on a
     #   model without the mixin takes the activity board down: see
     #   `bf_activity_board_guard`.
-    "version": "18.0.5.2.0",
+    "version": "18.0.5.2.1",
     "category": "Services/Project",
     "summary": "Cartographies BPMN vivantes : le modèle est la vérité, le PDF et"
                " les deux XML n'en sont que des rendus",
@@ -99,6 +99,7 @@ Limites assumées
     "data": [
         "security/bf_process_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "views/bf_process_views.xml",
         "views/bf_process_diagram_views.xml",
         "views/bf_process_node_views.xml",

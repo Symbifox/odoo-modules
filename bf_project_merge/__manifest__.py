@@ -4,7 +4,7 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.2",
     "category": "Services/Project",
     "summary": "Regrouper des tâches en réattribuant leur contenu (conversation, "
     "activités, heures, dépendances) vers la tâche conservée, puis archiver le reste.",
@@ -35,6 +35,7 @@ dépendances, etc.).
     "depends": ["project"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "wizard/task_merge_wizard_views.xml",
     ],
     "installable": True,

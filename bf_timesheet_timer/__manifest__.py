@@ -4,7 +4,7 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.14.0",
+    "version": "18.0.1.14.1",
     "category": "Services/Timesheets",
     "summary": "Timer global de feuilles de temps avec multi-timer et interface OWL",
     'author': 'Les services de consultation Blue Fox, Inc.',
@@ -14,6 +14,7 @@
     "data": [
         "security/bf_timer_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "wizard/bf_timer_stop_wizard_views.xml",
         "data/bf_timer_preset_data.xml",
         "data/bf_onboarding.xml",

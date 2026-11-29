@@ -1,6 +1,6 @@
 {
     "name": "BF Calculatrice",
-    "version": "18.0.1.3.1",
+    "version": "18.0.1.3.2",
     "category": "Productivity",
     "summary": "Calculatrice de barre du haut : historique, descriptifs, taxes, heures, versement au chatter",
     "description": """
@@ -30,6 +30,7 @@ chatter de la fiche ouverte.
     "depends": ["web", "mail", "bf_chatter_target"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "security/bf_calculator_security.xml",
         "data/ir_config_parameter.xml",
         "data/ir_cron.xml",

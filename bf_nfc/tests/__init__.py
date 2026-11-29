@@ -15,3 +15,4 @@ from . import test_gravure
 from . import test_accord_appariement
 from . import test_suivi_et_reglages
 from . import test_deux_langues
+from . import test_wizard_owner

@@ -18,7 +18,7 @@ import re
 from datetime import datetime, timedelta
 
 from odoo.exceptions import UserError, ValidationError
-from odoo.tests.common import TransactionCase, tagged
+from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 RECEIPT_RE = re.compile(r"[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}")
 
@@ -691,6 +691,32 @@ class TestRemoteAndSecretBallot(TransactionCase):
         resolution.action_reset_ballot()
         resolution.action_load_ballot()
         self.assertFalse(wizard.exists())
+
+    def test_reopening_sweeps_a_window_left_by_another_officer(self):
+        """La liste abandonnée par un officier est effacée quand un AUTRE rouvre.
+
+        La règle de propriétaire rend la liste d'un collègue invisible : la purge
+        doit la chercher en sudo, sinon le lien personne / bulletin survit.
+        """
+        assembly = self._assembly()
+        self._set_present(assembly, self.owners)
+        resolution, wizard = self._secret_resolution(assembly)
+        groupe = "base.group_user,bf_property_core.group_bf_property_manager"
+        premier = new_test_user(self.env, login="officier-premier", groups=groupe)
+        second = new_test_user(self.env, login="officier-second", groups=groupe)
+        self.env.flush_all()
+        self.env.cr.execute(
+            "UPDATE bf_property_ballot_issue SET create_uid = %s WHERE id = %s",
+            (premier.id, wizard.id),
+        )
+        self.env.invalidate_all()
+        Issue = self.env["bf.property.ballot.issue"].with_user(second)
+        Issue._purge_for(resolution)
+        self.env.flush_all()
+        self.env.cr.execute(
+            "SELECT count(*) FROM bf_property_ballot_issue WHERE id = %s", (wizard.id,)
+        )
+        self.assertEqual(self.env.cr.fetchone()[0], 0)
 
     def test_a_deposited_receipt_does_not_sit_next_to_its_choice(self):
         """🔴 Le danger n'était pas le code seul : c'était le code ET le choix

@@ -1,6 +1,6 @@
 {
     "name": "BF BI Reports",
-    "version": "18.0.1.0.2",
+    "version": "18.0.1.0.4",
     "category": "Productivity/Dashboard",
     "summary": "Power BI style reports on named measures: slicers, cross-filtering, drill-through, rich visuals",
     "description": """
@@ -27,6 +27,7 @@ under their own access rights. Charts use Chart.js, which ships with Odoo.
     "data": [
         "security/bf_bi_report_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "views/bf_bi_report_views.xml",
     ],
     "assets": {

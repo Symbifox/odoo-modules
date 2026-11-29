@@ -5,7 +5,7 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.11.0",
+    "version": "18.0.1.11.2",
     "category": "Marketing",
     "summary": "Calendrier éditorial, cadence mesurée et contrôles de publication"
                " pour le blogue — l'état se calcule, seules les décisions se stockent",
@@ -78,6 +78,7 @@ Limites assumées
     "data": [
         "security/bf_editorial_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/bf_editorial_data.xml",
         "views/bf_editorial_calendar_views.xml",
         "views/bf_editorial_entry_views.xml",

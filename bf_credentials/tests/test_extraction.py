@@ -28,6 +28,10 @@ MODELES = [
 # Nés ici, jamais passés par le socle : la migration n'a rien à en faire, et
 # les lister l'obligerait à prétendre déplacer un identifiant inexistant.
 NES_ICI = {
+    # Règle de propriétaire de l'assistant de rotation : née ici, le socle
+    # ne l'a jamais portée.
+    'project_credential_rotate_wizard_rule_owner',
+
     # Le bouton intelligent était DANS la vue du socle, pas dans une vue à lui.
     # Le socle a perdu le bouton ; ce module en crée un neuf, dans une vue qui
     # hérite de la sienne.

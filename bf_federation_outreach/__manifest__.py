@@ -7,7 +7,7 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.0.3",
+    "version": "18.0.1.0.5",
     "category": "Sales",
     "summary": "L'agence qui démarche pour son client lui montre ses cibles et ses touches, et le client peut en écarter",
     "description": """
@@ -40,6 +40,7 @@ Ce module fait traverser un **suivi** de la campagne, pas la campagne.
     "depends": ["bf_federation"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "security/federation_outreach_security.xml",
         "data/federation_outreach_cron.xml",
         "views/federation_outreach_views.xml",

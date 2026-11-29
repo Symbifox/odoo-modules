@@ -280,6 +280,7 @@ rules) are refused at the RPC entry point.
 
 ## Changelog
 
+- **18.0.1.1.2**: Each wizard is readable by its author only (see « Wizards are owner-scoped »).
 - **18.0.1.1.0**: the journal reads. A summary grouped by record and by action, built
   on the writes that really happened rather than on the method called; the names the
   records carried at the time; plumbing left out; a session report to download as a
@@ -315,3 +316,18 @@ rules) are refused at the RPC entry point.
   `mail.message` and `mail.mail`; other tabs are veiled at once and reload with a
   spread-out delay.
 - **18.0.1.0.0**: first version.
+
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `bf.impersonate.wizard`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.

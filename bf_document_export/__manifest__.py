@@ -3,7 +3,7 @@
     "summary": "Reproduce the policy and procedure registry as a folder tree: "
                "ZIP export with best-practice templates, classification plans, "
                "master list and manifest",
-    "version": "18.0.1.1.2",
+    "version": "18.0.1.1.4",
     "description": """
 Export du registre en fichiers
 ==============================
@@ -63,6 +63,7 @@ livraison incomplète.
     "depends": ["project_knowledge_matrix", "mail"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "security/security.xml",
         "data/classification_data.xml",
         "data/export_template_data.xml",

@@ -4,3 +4,4 @@ from . import test_kitchen_stock
 from . import test_kitchen_variance
 from . import test_kitchen_purchase
 from . import test_kitchen_menu
+from . import test_wizard_owner

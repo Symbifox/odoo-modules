@@ -197,7 +197,7 @@
     #   d'action) restes au tutoiement en base malgre les catalogues 4.6.2 et
     #   4.6.3, remplaces s'ils portent encore l'ancien texte. Deux traductions
     #   de code tutoyaient aussi (« Choisis… », « Saisis… »).
-    "version": "18.0.4.6.4",
+    "version": "18.0.4.6.5",
     "category": "Productivity",
     "summary": "Notes rapides riches, multi-liens, conversion en activité, raccourcis et systray",
     'author': 'Les services de consultation Blue Fox, Inc.',
@@ -206,6 +206,7 @@
     "depends": ["web", "mail", "project", "crm", "contacts", "bf_onboarding_base", "bf_chatter_target", "bf_color"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "security/bf_note_security.xml",
         "security/bf_note_share_security.xml",
         "data/bf_note_tag_data.xml",

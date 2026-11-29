@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Signets partagés",
-    "version": "18.0.1.5.4",
+    "version": "18.0.1.5.5",
     "category": "Productivity",
     "summary": "Les signets d'entreprise, d'équipe et perso, gardés dans Odoo et "
                "portés au navigateur par l'extension Symbifox",
@@ -62,6 +62,7 @@ au même endroit n'est pas recréé.
     "data": [
         "security/bf_bookmarks_groups.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "security/bf_bookmarks_rules.xml",
         "data/ir_cron.xml",
         "wizard/bookmark_import_views.xml",

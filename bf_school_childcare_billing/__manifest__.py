@@ -1,6 +1,6 @@
 {
     "name": "Symbifox École : facturation du service de garde",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "category": "Education/School",
     "summary": "Child care billed each month to the adults who pay: rates, monthly tiers, late pick-up, "
                "books of tickets, and the Relevé 24",
@@ -25,6 +25,7 @@ Child care billing
     "depends": ["bf_school_childcare", "bf_school_billing", "bf_school_rl24", "account_payment"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "security/bf_school_childcare_billing_security.xml",
         "data/ir_cron.xml",
         "views/billing_views.xml",

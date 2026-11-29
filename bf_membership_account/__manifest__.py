@@ -2,7 +2,7 @@
     "name": "Membres : facturation et reçus fiscaux",
     "summary": "Facture la cotisation dans Odoo, suit son paiement sur l'adhésion, et délivre "
                "le reçu fiscal d'un organisme de bienfaisance (reçu partiel, CSP-M05)",
-    "version": "18.0.1.0.2",
+    "version": "18.0.1.0.3",
     "category": "Association",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -51,6 +51,7 @@ Ce qu'il ne fait pas
     ],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "security/receipt_security.xml",
         "data/ir_cron.xml",
         "report/receipt_report.xml",

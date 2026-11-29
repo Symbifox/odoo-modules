@@ -1,6 +1,6 @@
 {
     'name': 'Project Knowledge Matrix',
-    'version': '18.0.13.6.1',
+    'version': '18.0.13.6.4',
     'category': 'Services/Project',
     'summary': 'Base de connaissances projets, politiques et documentation',
     'description': """
@@ -46,6 +46,7 @@ Fonctionnalités:
         # Security first
         'security/knowledge_security.xml',
         'security/ir.model.access.csv',
+        'security/bf_wizard_owner_rules.xml',
         'security/document_body_security.xml',
         # Reference data
         'data/knowledge_section_data.xml',
