@@ -462,6 +462,20 @@ single copy addressed to it and on no other, and the `To:` / `Cc:` headers are
 written with normalised addresses so a refused copy cannot shift its
 neighbours.
 
+**Recipients (18.0.11.77.4).** `to`, `cc` and `bcc` (here, in `/compose` and in
+`/draft/save`) are lists, one item per address (`"Name" <address>` accepted). A
+string is accepted too and read as a `To:` header: `"a@b.c, \"Exemple, Noémie\"
+<n@x.ca>"` gives two recipients. Any entry that is not a valid email address
+refuses the whole message (400, the received entry quoted in `error`), and
+nothing is created. "Valid" means: the parsed address appears verbatim in the
+entry (the parsers glue spaces together), it is already in normal form apart
+from case (`lise exemple@x.ca` is refused, not repaired into `exemple@x.ca`),
+and it carries no invisible character. Bounds: 25,600 characters and 200 parsed
+entries for a string, 200 items and 512 characters per item for a list; a
+repeated address counts once. `/contacts` and `/draft` return the address in
+normal form (never `"Name" <address>`), to be wrapped as is. Up to 18.0.11.77.3,
+a string was walked one character at a time.
+
 Recipients default to what the desktop buttons compute: reply → original
 sender; reply_all → sender in To, other thread participants in Cc minus your
 own addresses and the tenant's catchall/bounce aliases. Forward has no default

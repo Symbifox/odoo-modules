@@ -4,6 +4,40 @@ All notable changes to `bf_email_management` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This module follows Odoo's `MAJOR.MINOR.PATCH` convention prefixed with the Odoo series (`18.0.X.Y.Z`).
 
+## [18.0.11.77.4] - 2026-11-28
+
+### Fixed
+
+- **A recipient sent as a string is no longer read one character at a time.**
+  The mobile API expects lists of addresses in `to`, `cc` and `bcc`. A client
+  that sent a string (`"to": "a@b.c"`), or a form-encoded body, had the string
+  walked letter by letter: one contact per character, an email to addresses
+  that do not exist, and `{"ok": true}` all the same. The Symbifox Mobile app
+  always sends a list and was not affected. A string is now read as a `To:`
+  header (split on commas, quotes respected) on `/compose`, `/reply` and
+  `/draft/save`. Any entry that is not a valid email address refuses the whole
+  message with a 400 that quotes the entry as received, before a single
+  contact is created: a send silently missing a recipient would be worse than
+  a refusal.
+- **Stricter reading of addresses, for lists and strings alike**, because
+  Python's address parsers repair what they read without saying so:
+  - `lise exemple@client.ca` normalised to `exemple@client.ca`, somebody
+    else; `jean@client.c a` read as `jean@client.ca`. The address kept must
+    now appear verbatim in what was received, and stay the same once
+    normalised (case aside).
+  - An unreadable entry (`a@b.c; d@e.f` in a single item) used to drop that
+    recipient without a word. It is refused.
+  - Control and invisible characters are refused.
+  - The contact lookup escapes `_` and `%`: `lise_exemple@…` used to match
+    the contact of `lise.exemple@…`.
+  - A string over 25,600 characters or that reads as more than 200 entries, a
+    list over 200 items, or an item over 512 characters is refused. A repeated
+    address is resolved once.
+- **Contacts and drafts served to the phone carry the normalised address.** A
+  contact whose email field held `"Name" <address>` became, on the phone, a
+  `"Name" <"Name" <address>>` chip that nothing could read: that recipient was
+  silently skipped on send.
+
 ## [18.0.11.77.3] - 2026-11-27
 
 ### Fixed

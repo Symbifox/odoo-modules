@@ -66,6 +66,20 @@ PREVIEW_CHARS = 160
 # reply-all to a sixty-person thread — which on a phone is one tap away and
 # cannot be recalled.
 MAX_RECIPIENTS = 50
+# Longueur d'une entrée de destinataire, nom compris. Une adresse tient en 254
+# caractères ; la borne protège la lecture, pas la syntaxe.
+MAX_ADDRESS_CHARS = 512
+
+
+def _trop_de_destinataires(env):
+    # `env._` et non `_` : hors d'une méthode, `_` ne trouve pas la langue.
+    return env._("Trop de destinataires (maximum %d depuis le téléphone).") \
+        % MAX_RECIPIENTS
+
+
+def _json_court(valeur):
+    """Une valeur reçue, citable dans un refus sans le faire lever."""
+    return json.dumps(valeur, ensure_ascii=False, default=repr)[:200]
 
 # Ce que le composeur du téléphone sait faire, annoncé dans `/config`.
 # 2 : réponse préparée (destinataires visibles et modifiables), adresse
@@ -1306,22 +1320,151 @@ class BfEmailMobile(models.Model):
                 % {"count": total, "max": MAX_RECIPIENTS})
 
     @api.model
+    def _mobile_address_pairs(self, addresses):
+        """Les destinataires reçus de l'API, en paires ``(nom, adresse)`` validées.
+
+        🔴 Une chaîne n'est PAS une liste. Parcourue telle quelle,
+        ``"to": "a@b.c"`` donnait un destinataire par CARACTÈRE : une fiche
+        contact « a », « @ », « b »…, un envoi vers des adresses qui n'existent
+        pas, et ``{"ok": true}`` quand même. L'app envoie toujours une liste ;
+        un client tiers de l'API envoie volontiers une chaîne, et un corps posté
+        en formulaire (que ``_body`` accepte) n'a QUE des chaînes.
+
+        - **Liste** : un élément, une adresse, comme avant.
+        - **Chaîne** : lue comme un en-tête To:, découpée aux virgules par
+          ``getaddresses``, qui respecte les guillemets de
+          ``"Exemple, Noémie" <n@x.ca>``.
+
+        Toute entrée qui n'est pas une adresse fait refuser le message ENTIER
+        (400 au téléphone), avant qu'une seule fiche soit créée : un envoi
+        amputé en silence d'un destinataire est pire qu'un refus.
+
+        ⚠️ ``getaddresses`` et ``parseaddr`` PERDENT du texte sans le dire :
+        ``"pas une adresse"`` rend ``pas``, et ``"a@b.c; d@e.f"`` ne rend
+        qu'une paire vide. D'où les deux règles : une paire vide refuse la
+        chaîne, et le refus cite l'entrée telle qu'elle a été REÇUE, pas ce
+        que l'analyseur en a gardé.
+
+        ⚠️ On rend des paires, pas des chaînes reformatées : voir
+        ``split_address_list`` (un nom accentué repassé par ``formataddr``
+        revient encodé en RFC 2047).
+        """
+        if addresses is None or addresses is False or addresses == "":
+            return []
+        if isinstance(addresses, str):
+            pairs = self._mobile_address_read_header(addresses)
+        elif isinstance(addresses, (list, tuple)):
+            pairs = self._mobile_address_read_list(addresses)
+        else:
+            raise UserError(_(
+                "Les destinataires doivent être une liste d'adresses courriel "
+                "(reçu : %s).") % _json_court(addresses))
+        for _nom, bare, recu in pairs:
+            # 🔴 Non vide ne suffit pas : `email_normalize` RÉPARE ce qu'il lit.
+            # « lise exemple@client.ca » lui donne « exemple@client.ca », une
+            # autre personne, et c'est cette adresse-là que l'envoi aurait
+            # visée. On exige donc que la forme normale soit l'adresse reçue,
+            # à la casse près — des DEUX côtés : `email_normalize` ne baisse
+            # que les parties locales ASCII, et « ÉRIC@x.ca » lui revient tel
+            # quel. `isprintable` écarte en plus les caractères de
+            # contrôle, invisibles (espace sans chasse) et les demi-paires.
+            # 🔴 Et l'adresse lue doit figurer TELLE QUELLE dans ce qui a été
+            # reçu : `getaddresses` et `parseaddr` recollent les espaces, et
+            # « jean@client.c a » devient « jean@client.ca » — valide, autre.
+            normale = tools.email_normalize(bare) if bare else False
+            if (not normale or normale.lower() != bare.lower()
+                    or len(bare) > MAX_ADDRESS_CHARS
+                    or not bare.isprintable() or bare not in recu):
+                raise UserError(
+                    _("« %s » n'est pas une adresse courriel valide.")
+                    % recu.strip()[:200])
+        # Une adresse, une fois : la garde compte les adresses distinctes, et
+        # c'est sur ces seules adresses que porte ensuite la résolution.
+        vues, uniques = set(), []
+        for nom, bare, _recu in pairs:
+            if bare.lower() not in vues:
+                vues.add(bare.lower())
+                uniques.append((nom, bare))
+        return uniques
+
+    @api.model
+    def _mobile_address_read_header(self, header):
+        """Une chaîne lue comme un en-tête To: → ``[(nom, adresse, reçu)]``.
+
+        Rien n'est validé ici : voir ``_mobile_address_pairs``.
+        """
+        # Bornée AVANT toute lecture : rien de légitime n'approche cette
+        # taille, et le coût de la lecture croît avec elle.
+        if len(header) > MAX_RECIPIENTS * MAX_ADDRESS_CHARS:
+            raise UserError(_trop_de_destinataires(self.env))
+        # Une virgule en tête ou en queue (« a@b.c, ») est une saisie
+        # banale, pas une adresse vide : on l'ôte avant de lire.
+        # 🔴 `str.strip` et non une expression régulière : `^[\s,]+|[\s,]+$`
+        # revient en arrière à chaque position d'une longue suite
+        # d'espaces qui n'est pas en queue, et le temps croît comme le
+        # CARRÉ de sa longueur (11 s pour 40 000 espaces, mesuré).
+        entete = header.strip(" \t\r\n,")
+        try:
+            lues = email.utils.getaddresses([entete]) if entete else []
+        except RecursionError:
+            # 🔴 Groupes et commentaires se lisent par récursion : « :::… »
+            # ou « ((( … ))) » de mille caractères épuisent la pile, et
+            # l'erreur, qui n'est pas un refus, ferait un 500.
+            lues = [("", "")]
+        # Le nombre d'entrées LUES, doublons compris : chacune coûte une
+        # recherche de fiche, et « a@b, » répété 6 400 fois tient dans la
+        # borne de longueur.
+        if len(lues) > MAX_RECIPIENTS * 4:
+            raise UserError(_trop_de_destinataires(self.env))
+        return [((name or "").strip(), (bare or "").strip(), header)
+                for name, bare in lues]
+
+    @api.model
+    def _mobile_address_read_list(self, addresses):
+        """Une liste, un élément par adresse → ``[(nom, adresse, reçu)]``.
+
+        Rien n'est validé ici : voir ``_mobile_address_pairs``.
+        """
+        if len(addresses) > MAX_RECIPIENTS * 4:
+            raise UserError(_trop_de_destinataires(self.env))
+        pairs = []
+        for raw in addresses:
+            if raw is None or raw is False:
+                continue
+            if not isinstance(raw, str):
+                raise UserError(_(
+                    "Chaque destinataire doit être une adresse courriel "
+                    "(reçu : %s).") % _json_court(raw))
+            if len(raw) > MAX_ADDRESS_CHARS:
+                raise UserError(_("Adresse trop longue : %s…") % raw[:80])
+            if not raw.strip():
+                continue
+            try:
+                name, bare = email.utils.parseaddr(raw)
+            except RecursionError:
+                name, bare = "", ""
+            pairs.append(((name or "").strip(), (bare or "").strip(), raw))
+        return pairs
+
+    @api.model
     def _mobile_partners_from_addresses(self, addresses):
-        """['a@b.c', …] → partner ids, creating contacts for unknowns.
+        """['a@b.c', …] (ou « a@b.c, … ») → partner ids, creating contacts for
+        unknowns.
 
         Same lookup order as ``_build_reply_recipients``: exact email, then
         normalized, then create. Reused rather than re-derived so a manually
         typed recipient resolves to the same contact the Reply button would
-        have picked.
+        have picked. The addresses are read and checked by
+        ``_mobile_address_pairs`` first.
         """
         Partner = self.env["res.partner"].sudo()
         ids = []
-        for raw in addresses or []:
-            display_name, bare = email.utils.parseaddr(raw or "")
-            bare = (bare or "").strip()
-            if not bare:
-                continue
-            partner = Partner.search([("email", "=ilike", bare)], limit=1)
+        for display_name, bare in self._mobile_address_pairs(addresses):
+            # 🔴 `=ilike` est un LIKE : `_` et `%` y sont des jokers.
+            # « lise_exemple@… » trouvait « lise.exemple@… », et « %@% » la
+            # première fiche venue qui porte un courriel. Échappés.
+            partner = Partner.search(
+                [("email", "=ilike", tools.escape_psql(bare))], limit=1)
             if not partner:
                 partner = Partner.search(
                     [("email_normalized", "=", bare.lower())], limit=1)
@@ -1436,9 +1579,13 @@ class BfEmailMobile(models.Model):
         utile de 5 000 adresses remplirait la base même si l'envoi était
         refusé ensuite.
         """
+        # Les adresses LUES, et non les éléments reçus : une chaîne en porte
+        # plusieurs, et compter ses caractères n'aurait aucun sens. La lecture
+        # refuse aussi, ici et avant toute création, une entrée invalide.
         raw = set()
         for addresses in lists:
-            raw |= set(addresses or [])
+            raw |= {bare.lower()
+                    for _nom, bare in self._mobile_address_pairs(addresses)}
         if len(raw) > MAX_RECIPIENTS:
             raise UserError(
                 _("Trop de destinataires (maximum %d depuis le téléphone).")
@@ -1671,7 +1818,9 @@ class BfEmailMobile(models.Model):
         contacts = [{
             "id": partner.id,
             "name": partner.display_name or "",
-            "email": partner.email or "",
+            # La forme normale : certaines fiches portent « "Nom" <adresse> »
+            # dans `email`, et l'app l'envelopperait encore dans « "Nom" <…> ».
+            "email": partner.email_normalized or partner.email or "",
             # A company's people are worth telling apart from the company.
             "company": partner.parent_id.display_name or "",
         } for partner in partners]
@@ -1714,7 +1863,7 @@ class BfEmailMobile(models.Model):
                 "members": [{
                     "id": partner.id,
                     "name": partner.display_name or "",
-                    "email": partner.email or "",
+                    "email": partner.email_normalized or partner.email or "",
                 } for partner in members],
             })
         return out
@@ -1877,7 +2026,8 @@ class BfEmailMobile(models.Model):
         liste — voir ``mobile_draft_save``, qui ne réécrit que ce qu'on lui
         donne.
         """
-        return [p.email for p in partners if p.email]
+        # La forme normale, comme les contacts : voir `mobile_search_contacts`.
+        return [p.email_normalized or p.email for p in partners if p.email]
 
     @api.model
     def _mobile_draft_dict(self, draft, full=False):
@@ -2066,13 +2216,11 @@ class BfEmailMobile(models.Model):
                     "refusé. Décocher « Fil cité attendu » si la citation n'a pas "
                     "lieu d'être, puis réessayer ; sinon, retoucher au poste."))
         if to is not None:
-            addresses = [a for a in (to or []) if (a or "").strip()]
-            if len(addresses) > MAX_RECIPIENTS:
-                raise UserError(
-                    _("Trop de destinataires (maximum %d depuis le téléphone).")
-                    % MAX_RECIPIENTS)
+            # Même lecture que l'envoi : une chaîne est un en-tête To:, pas une
+            # suite de caractères, et une adresse invalide refuse la sauvegarde.
+            self._mobile_guard_raw_count(to)
             vals["partner_ids"] = [
-                (6, 0, self._mobile_partners_from_addresses(addresses))]
+                (6, 0, self._mobile_partners_from_addresses(to))]
         if attachment_ids is not None:
             vals["attachment_ids"] = [
                 (6, 0, self._mobile_draft_attachments(

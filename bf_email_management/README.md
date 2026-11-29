@@ -785,6 +785,16 @@ API as the phone, with the same device pairing and bearer token:
   PKCE and the CSRF token remain required, and both pages warn never to copy
   the code at someone's request (11.77.2).
 
+### Recipients sent to the mobile API (11.77.4)
+
+`to`, `cc` and `bcc` take a list of addresses; a string is now read as a `To:`
+header instead of being walked one character at a time (which created one
+contact per character). Every entry must be a real address, kept exactly as
+received: the server refuses the whole message with a 400 rather than repair
+`lise exemple@x.ca` into somebody else's address or drop an unreadable
+recipient in silence. Contacts and drafts served to the phone carry the
+normalised address. Details in `MOBILE_API.md`.
+
 ### Mail client autoconfiguration (11.70+)
 `/.well-known/autoconfig/mail/config-v1.1.xml` serves the Mozilla
 autoconfiguration file, so a mail client set up with an address finds its IMAP
