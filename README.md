@@ -260,7 +260,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_hosting_patch` | Hébergement — Mises à jour du système | 18.0.4.6.0 | LGPL-3 | Fleet update state per installed system — pending packages, kernel, reboots — and applies updates on command via a queue the machines poll |
 | `bf_hosting_patch_digest` | Hébergement — Mises à jour système : section du digest | 18.0.1.2.0 | LGPL-3 | Fleet update section for the daily digest: silent when all is well, always present when a machine stops reporting |
 | `bf_hosting_status` | Hosting Status Page | 18.0.1.4.1 | BUSL-1.1 | A status page per hosted client, opened by a private link: services, versions, health and recent updates. |
-| `bf_hour_bank` | Banque d'heures | 18.0.1.17.1 | BUSL-1.1 | Automated tracking of client hour banks with threshold-based proactive notifications (unbilled hours, % of allocated budget, balance floor) |
+| `bf_hour_bank` | Banque d'heures | 18.0.1.17.2 | BUSL-1.1 | Automated tracking of client hour banks with threshold-based proactive notifications (unbilled hours, % of allocated budget, balance floor) |
 | `bf_hour_bank_daily_digest` | Banque d'heures — section du digest quotidien | 18.0.1.0.5 | LGPL-3 | Ajoute une section « Paliers franchis » au digest quotidien |
 | `bf_household_base` | Household Base | 18.0.1.0.0 | LGPL-3 | The household group of a Symbifox Personal instance: who belongs to the household, at most ten accounts, and never an administrator among them |
 | `bf_household_family` | Household Family | 18.0.1.1.0 | LGPL-3 | The family of a household instance: members and their roles, children, family papers and emergency cards |
@@ -349,7 +349,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_preferred_name_partner_legal_name` | Symbifox Noms d'usage et pronoms — pont Partner Legal Name | 18.0.1.0.0 | BUSL-1.1 | One legal name on a person's contact: the protected one; the company legal name stays for companies |
 | `bf_preferred_name_persona` | Symbifox Noms d'usage et pronoms — pont Persona | 18.0.1.0.1 | BUSL-1.1 | The recipients' pronouns in the email composer banner |
 | `bf_preferred_name_receipt` | Symbifox Noms d'usage et pronoms — pont Reçus de dons | 18.0.1.0.0 | BUSL-1.1 | The official donation receipt carries the donor's legal name |
-| `bf_preferred_name_sign` | Symbifox Noms d'usage et pronoms — pont Signature | 18.0.1.0.0 | BUSL-1.1 | The signer's legal name on the signed act, their preferred name everywhere else |
+| `bf_preferred_name_sign` | Symbifox Noms d'usage et pronoms — pont Signature | 18.0.1.0.1 | BUSL-1.1 | The signer's legal name on the signed act, their preferred name everywhere else |
 | `bf_preferred_name_sign_sale` | Symbifox Noms d'usage et pronoms — pont Signature des devis | 18.0.1.0.0 | BUSL-1.1 | A quotation's "Signed by" carries the frozen legal name of the signer |
 | `bf_preferred_name_signature` | Symbifox Noms d'usage et pronoms — pont Signatures | 18.0.1.0.0 | BUSL-1.1 | The email signature shows the pronouns from the person's contact |
 | `bf_process` | Cartographie de processus | 18.0.5.2.0 | BUSL-1.1 | Living process maps stored as records, not files: BPMN 2.0 and diagrams.net export, an in-app SVG viewer and editor, per-activity validation sign-off, versioning with freeze and diff, BPMN re-import, an assembled deliverable (cover, contents, appendices), and a target process whose gap to the current state is seeded, owned and tracked |

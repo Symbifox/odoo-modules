@@ -1,6 +1,17 @@
 from odoo import models
 
 
+def _like_exact(text):
+    """La valeur d'un `=ilike` qui ne doit rien attraper d'autre qu'elle-même.
+
+    🔴 `_` et `%` sont des jokers : sans échappement, « jean_paul@exemple.test »
+    rapprocherait aussi « jeanXpaul@exemple.test » (même échappement que
+    bf_membership).
+    """
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+
 class BfSignRequest(models.Model):
     _inherit = "bf.sign.request"
 
@@ -34,6 +45,7 @@ class BfSignRequest(models.Model):
             # du signataire.
             Partner = self.env["res.partner"].sudo().with_context(active_test=False)
             ambigus = sans_fiche.filtered(lambda s: Partner.search_count([
-                ("email", "=ilike", s.email), ("is_company", "=", False)]) != 1)
+                ("email", "=ilike", _like_exact(s.email)),
+                ("is_company", "=", False)]) != 1)
             self.signer_ids._bf_freeze_act_name(ambiguous=ambigus)
         return res

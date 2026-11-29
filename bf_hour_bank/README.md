@@ -288,6 +288,13 @@ docker exec <container> odoo -d <db> -i bf_hour_bank --stop-after-init --no-http
 
 ## Changelog
 
+### 18.0.1.17.2
+
+- The branded email envelope escapes every value it reads from the company (name, email,
+  phone, website, brand colours). The template used to be formatted first and wrapped as
+  markup afterwards, so an administrator's company name or colour went into the HTML
+  as is.
+
 ### 18.0.1.17.1
 
 - The « Configure » onboarding step opens the list of banks and describes what can be set

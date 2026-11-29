@@ -119,8 +119,9 @@ class HourBankSendWizard(models.TransientModel):
                                ('brand_terms_url', env._("Terms"))):
             url = company[champ] if champ in company else False
             if url:
-                liens.append('<a href="%s" %s>%s</a>' % (escape(url), style, escape(libelle)))
-        return '<span style="color:#9CA3AF;"> | </span>'.join(liens)
+                # Markup % échappe l'adresse et le libellé ; le style est du code.
+                liens.append(Markup('<a href="%s" %s>%s</a>') % (url, Markup(style), libelle))
+        return Markup('<span style="color:#9CA3AF;"> | </span>').join(liens)
 
     def _wrap_branded_body(self, inner_html):
         """Wrap inner message HTML with the company-branded email layout.
@@ -132,17 +133,21 @@ class HourBankSendWizard(models.TransientModel):
         env = self.env
         email = company.email or 'service@example.com'
         phone = company.phone or '555-555-5555'
-        lien = '<a href="%s:%s" style="color:%s;text-decoration:none;">%s</a>'
+        # 🔴 Gabarit en Markup, valeurs en paramètres : Markup % et Markup.format
+        # échappent chaque `str` qu'on leur passe. Formater d'abord puis
+        # envelopper (`Markup(gabarit % x)`) laissait passer le nom, le site et
+        # les couleurs de la société tels quels.
+        lien = Markup('<a href="%s:%s" style="color:%s;text-decoration:none;">%s</a>')
         primary = company.report_brand_primary or '#714B67'
         # Le texte vient du catalogue, échappé ; les deux liens s'y glissent
         # ensuite par leurs paramètres nommés.
         contact = escape(env._(
             "If you have any questions, contact us at %(email)s or call %(phone)s."
         )) % {
-            'email': Markup(lien % ('mailto', escape(email), primary, escape(email))),
-            'phone': Markup(lien % ('tel', escape(phone), primary, escape(phone))),
+            'email': lien % ('mailto', email, primary, email),
+            'phone': lien % ('tel', phone, primary, phone),
         }
-        return Markup(_BRANDED_WRAPPER.format(
+        return Markup(_BRANDED_WRAPPER).format(
             title=escape(env._("Hour bank")),
             contact=contact,
             signature=escape(env._("Hour bank by %(company)s", company=company.name or '')),
@@ -156,8 +161,10 @@ class HourBankSendWizard(models.TransientModel):
             tagline=escape(company['brand_email_tagline'] or '')
             if 'brand_email_tagline' in company else '',
             legal_links=self._legal_links(company, env),
-            content=str(inner_html or ''),
-        ))
+            # Le corps est déjà du HTML (Markup des appelants, ou champ Html
+            # nettoyé) : il passe tel quel, comme avant.
+            content=Markup(inner_html or ''),
+        )
 
     def action_preview_pdf(self):
         """Generate PDF preview and re-open wizard with download link."""

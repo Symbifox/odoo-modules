@@ -47,9 +47,11 @@ Installs itself when both are present.
 
 ## Changelog
 
+- **18.0.1.0.1**: A signer's email address is matched exactly: `_` and `%` are no longer
+  wildcards when the bridge looks for the signer's contact.
 - **18.0.1.0.0**: First release.
 
 ## Licence
 
 Business Source License 1.1 (`LICENSE`). Each version converts to
-LGPL-3.0-or-later on its Change Date: 2030-10-29 for this version.
+LGPL-3.0-or-later on its Change Date: 2030-11-28 for this version.

@@ -4,7 +4,9 @@
     # 18.0.1.0.0: premier jet. Un acte signé porte le
     #   nom légal du signataire ; les courriels et le portail gardent son nom
     #   d'usage.
-    "version": "18.0.1.0.0",
+    # 18.0.1.0.1: une adresse qui porte `_` ou `%` ne rapproche plus
+    #   d'autres contacts au moment de juger un signataire ambigu.
+    "version": "18.0.1.0.1",
     "category": "Productivity",
     "summary": "Le nom légal du signataire sur l'acte, son nom d'usage partout ailleurs",
     "description": """

@@ -259,8 +259,8 @@ def _apply_locale_from_request():
     # by redirecting, and the prefix then speaks for itself.
     current = request.env.context.get("lang")
     # Each term is validated against the languages the SITE publishes, and the
-    # last one is the site's own default: a mono-lingual tenant (PMEC and BSI
-    # ship fr_CA only) ends up asking for the language it already serves, so the
+    # last one is the site's own default: a mono-lingual tenant (one that
+    # ships fr_CA only) ends up asking for the language it already serves, so the
     # whole block is inert there - asking for an absent language would 400, and
     # serving one the site does not publish strands the visitor on a page whose
     # selector cannot get them out.
