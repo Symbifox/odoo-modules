@@ -24,15 +24,26 @@ def _jaccard(a, b):
     return len(a & b) / len(a | b)
 
 
+def _like_exact(text):
+    """La valeur d'un `=ilike` qui ne doit rien attraper d'autre qu'elle-même.
+
+    🔴 `_` et `%` sont des jokers : sans échappement, « jean_paul@exemple.test »
+    rapprocherait aussi « jeanXpaul@exemple.test » (même échappement que
+    bf_membership).
+    """
+    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+
 class HelpdeskTicketDuplicate(models.Model):
     _name = "helpdesk.ticket.duplicate"
     _inherit = ["bf.helpdesk.onchange.guard"]
-    _description = "Doublon possible d'un billet"
+    _description = "Possible ticket duplicate"
     _order = "score desc, id"
 
     ticket_id = fields.Many2one("helpdesk.ticket", required=True, index=True,
                                 ondelete="cascade")
-    candidate_id = fields.Many2one("helpdesk.ticket", string="Billet semblable",
+    candidate_id = fields.Many2one("helpdesk.ticket", string="Similar ticket",
                                    required=True, ondelete="cascade")
     # Lus avec les droits de l'usager : en sudo (le défaut d'Odoo), un onchange
     # sur un candidat quelconque en rendait le sujet, le numéro et le client.
@@ -40,25 +51,25 @@ class HelpdeskTicketDuplicate(models.Model):
     candidate_name = fields.Char(related="candidate_id.name", related_sudo=False)
     candidate_partner_id = fields.Many2one(related="candidate_id.partner_id", related_sudo=False)
     candidate_create_date = fields.Datetime(related="candidate_id.create_date", related_sudo=False)
-    score = fields.Integer(string="Ressemblance (%)")
-    same_contact = fields.Boolean(string="Même contact")
+    score = fields.Integer(string="Similarity (%)")
+    same_contact = fields.Boolean(string="Same contact")
     state = fields.Selection(
-        [("suggested", "Suggéré"), ("merged", "Fusionné"),
-         ("linked", "Rattaché à un incident"), ("dismissed", "Écarté")],
+        [("suggested", "Suggested"), ("merged", "Merged"),
+         ("linked", "Linked to an incident"), ("dismissed", "Dismissed")],
         default="suggested", required=True, index=True,
     )
     recommendation = fields.Char(compute="_compute_recommendation")
 
     _sql_constraints = [
-        ("pair_uniq", "unique(ticket_id, candidate_id)", "Suggestion déjà faite."),
+        ("pair_uniq", "unique(ticket_id, candidate_id)", "Suggestion already made."),
     ]
 
     @api.depends("same_contact")
     def _compute_recommendation(self):
         for dup in self:
             dup.recommendation = (
-                "Même demande ? Fusionner." if dup.same_contact
-                else "Même cause, autre demandeur ? Rattacher à un incident."
+                self.env._("Same request? Merge.") if dup.same_contact
+                else self.env._("Same cause, different requester? Link to an incident.")
             )
 
     def action_merge(self):
@@ -68,7 +79,7 @@ class HelpdeskTicketDuplicate(models.Model):
         keep = tickets.sorted("id")[:1]
         return {
             "type": "ir.actions.act_window",
-            "name": "Fusionner les billets",
+            "name": self.env._("Merge tickets"),
             "res_model": "helpdesk.ticket.merge",
             "view_mode": "form",
             "target": "new",
@@ -93,10 +104,10 @@ class HelpdeskTicket(models.Model):
     _inherit = "helpdesk.ticket"
 
     duplicate_ids = fields.One2many(
-        "helpdesk.ticket.duplicate", "ticket_id", string="Doublons possibles")
+        "helpdesk.ticket.duplicate", "ticket_id", string="Possible duplicates")
     duplicate_open_ids = fields.One2many(
         "helpdesk.ticket.duplicate", compute="_compute_duplicate_open",
-        string="Doublons à trancher")
+        string="Duplicates to review")
     duplicate_open_count = fields.Integer(compute="_compute_duplicate_open")
 
     @api.depends("duplicate_ids.state")
@@ -126,7 +137,7 @@ class HelpdeskTicket(models.Model):
             if org and org != partner:
                 scope.append(("partner_id", "child_of", org.id))
             if email:
-                scope.append(("partner_email", "=ilike", email))
+                scope.append(("partner_email", "=ilike", _like_exact(email)))
             if not scope:
                 continue
             domain = ["|"] * (len(scope) - 1) + scope

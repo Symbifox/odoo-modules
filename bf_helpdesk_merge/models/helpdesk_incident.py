@@ -17,12 +17,12 @@ class HelpdeskTicket(models.Model):
     _inherit = "helpdesk.ticket"
 
     parent_incident_id = fields.Many2one(
-        "helpdesk.ticket", string="Incident parent", index=True, copy=False,
+        "helpdesk.ticket", string="Parent incident", index=True, copy=False,
         ondelete="set null", tracking=True, groups="base.group_user",
         domain="[('id', '!=', id), ('parent_incident_id', '=', False)]",
     )
     child_incident_ids = fields.One2many(
-        "helpdesk.ticket", "parent_incident_id", string="Billets de l'incident")
+        "helpdesk.ticket", "parent_incident_id", string="Incident tickets")
     child_incident_count = fields.Integer(compute="_compute_child_incident_count")
 
     def _bf_check_parent(self, parent_ids):
@@ -51,13 +51,14 @@ class HelpdeskTicket(models.Model):
         for ticket in self:
             if ticket.parent_incident_id and (
                     ticket.parent_incident_id.parent_incident_id or ticket.child_incident_ids):
-                raise UserError(_("Un incident n'a qu'un niveau : un parent et ses billets."))
+                raise UserError(_("An incident has only one level: a "
+                                  "parent and its tickets."))
 
     def action_open_incident_link(self, tickets=None):
         tickets = tickets or self
         return {
             "type": "ir.actions.act_window",
-            "name": _("Rattacher à un incident"),
+            "name": _("Link to an incident"),
             "res_model": "helpdesk.incident.link",
             "view_mode": "form",
             "target": "new",
@@ -68,10 +69,10 @@ class HelpdeskTicket(models.Model):
     def action_incident_reply(self):
         self.ensure_one()
         if not self.child_incident_ids:
-            raise UserError(_("Cet incident n'a aucun billet rattaché."))
+            raise UserError(_("This incident has no linked tickets."))
         return {
             "type": "ir.actions.act_window",
-            "name": _("Répondre aux billets de l'incident"),
+            "name": _("Reply to incident tickets"),
             "res_model": "helpdesk.incident.reply",
             "view_mode": "form",
             "target": "new",
@@ -82,7 +83,7 @@ class HelpdeskTicket(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Billets de l'incident"),
+            "name": _("Incident tickets"),
             "res_model": "helpdesk.ticket",
             "view_mode": "list,form",
             "domain": [("parent_incident_id", "=", self.id)],
@@ -92,17 +93,17 @@ class HelpdeskTicket(models.Model):
 class HelpdeskIncidentLink(models.TransientModel):
     _name = "helpdesk.incident.link"
     _inherit = ["bf.helpdesk.onchange.guard"]
-    _description = "Rattacher des billets à un incident"
+    _description = "Link tickets to an incident"
 
-    ticket_ids = fields.Many2many("helpdesk.ticket", string="Billets", required=True)
+    ticket_ids = fields.Many2many("helpdesk.ticket", string="Tickets", required=True)
     mode = fields.Selection(
-        [("existing", "Incident existant"), ("new", "Nouvel incident")],
+        [("existing", "Existing incident"), ("new", "New incident")],
         default="new", required=True)
     parent_id = fields.Many2one(
         "helpdesk.ticket", string="Incident",
         domain="[('parent_incident_id', '=', False), ('stage_id.closed', '=', False)]")
-    name = fields.Char(string="Titre de l'incident")
-    team_id = fields.Many2one("helpdesk.ticket.team", string="Équipe")
+    name = fields.Char(string="Incident title")
+    team_id = fields.Many2one("helpdesk.ticket.team", string="Team")
 
     @api.model
     def default_get(self, fields_list):
@@ -112,7 +113,8 @@ class HelpdeskIncidentLink(models.TransientModel):
         if tickets:
             res.setdefault("ticket_ids", [(6, 0, tickets.ids)])
             res.setdefault("team_id", tickets[:1].team_id.id)
-            res.setdefault("name", self.env.context.get("default_name") or _("Incident : %s", tickets[:1].name))
+            res.setdefault("name", self.env.context.get("default_name") or _("Incident: "
+                                                                             "%s", tickets[:1].name))
             parents = tickets.parent_incident_id
             if len(parents) == 1:
                 res.update({"mode": "existing", "parent_id": parents.id})
@@ -123,13 +125,14 @@ class HelpdeskIncidentLink(models.TransientModel):
         if self.mode == "existing":
             parent = self.parent_id
             if not parent:
-                raise UserError(_("Choisissez l'incident."))
+                raise UserError(_("Choose the incident."))
         else:
             parent = self.env["helpdesk.ticket"].create({
                 "name": self.name or _("Incident"),
                 "team_id": self.team_id.id,
                 "description": Markup("<p>%s</p>") % _(
-                    "Incident ouvert pour regrouper %s billet(s) de même cause.",
+                    "Incident opened to group %s ticket(s) with the same "
+                    "cause.",
                     len(self.ticket_ids)),
                 "channel_id": self.env.ref(
                     "helpdesk_mgmt.helpdesk_ticket_channel_other", raise_if_not_found=False).id,
@@ -138,11 +141,11 @@ class HelpdeskIncidentLink(models.TransientModel):
         children.write({"parent_incident_id": parent.id})
         numbers = ", ".join(children.mapped("number"))
         parent.message_post(
-            body=Markup("<p>%s</p>") % _("Billets rattachés à l'incident : %s.", numbers),
+            body=Markup("<p>%s</p>") % _("Tickets linked to the incident: %s.", numbers),
             message_type="notification", subtype_xmlid="mail.mt_note")
         for child in children:
             child.message_post(
-                body=Markup("<p>%s</p>") % _("Rattaché à l'incident %s.", parent.number),
+                body=Markup("<p>%s</p>") % _("Linked to incident %s.", parent.number),
                 message_type="notification", subtype_xmlid="mail.mt_note")
         dup_id = self.env.context.get("bf_hd_duplicate_id")
         if dup_id:
@@ -163,13 +166,13 @@ class HelpdeskIncidentLink(models.TransientModel):
 class HelpdeskIncidentReply(models.TransientModel):
     _name = "helpdesk.incident.reply"
     _inherit = ["bf.helpdesk.onchange.guard"]
-    _description = "Réponse groupée aux billets d'un incident"
+    _description = "Grouped reply to an incident's tickets"
 
     parent_id = fields.Many2one("helpdesk.ticket", required=True, string="Incident")
-    body = fields.Html(string="Message au client", required=True, sanitize=True)
-    close_children = fields.Boolean(string="Fermer les billets en même temps")
+    body = fields.Html(string="Message to the customer", required=True, sanitize=True)
+    close_children = fields.Boolean(string="Close the tickets at the same time")
     close_stage_id = fields.Many2one(
-        "helpdesk.ticket.stage", string="Étape de fermeture",
+        "helpdesk.ticket.stage", string="Closing stage",
         domain="[('closed', '=', True)]")
     child_count = fields.Integer(related="parent_id.child_incident_count", related_sudo=False)
 
@@ -177,7 +180,7 @@ class HelpdeskIncidentReply(models.TransientModel):
         """Poster la réponse sur chaque billet ouvert de l'incident, dans son propre fil."""
         self.ensure_one()
         if self.close_children and not self.close_stage_id:
-            raise UserError(_("Choisissez l'étape de fermeture."))
+            raise UserError(_("Choose the closing stage."))
         children = self.parent_id.child_incident_ids.filtered(lambda t: not t.stage_id.closed)
         for child in children:
             # Fermer AVANT de poster : le message devient la résolution, envoi
@@ -197,8 +200,8 @@ class HelpdeskIncidentReply(models.TransientModel):
             )
         self.parent_id.message_post(
             body=Markup("<p>%s</p>%s") % (
-                _("Réponse envoyée à %s billet(s) de l'incident%s :",
-                  len(children), _(", fermés") if self.close_children else ""),
+                _("Reply sent to %s incident ticket(s)%s:",
+                  len(children), _(", now closed") if self.close_children else ""),
                 self.body),
             message_type="notification", subtype_xmlid="mail.mt_note")
         return {"type": "ir.actions.act_window_close"}
@@ -214,7 +217,7 @@ class HelpdeskTheme(models.Model):
         tickets = self.with_context(active_test=False).ticket_ids.filtered(
             lambda t: (t.closed_date or t.create_date) >= since and not t.parent_incident_id)
         if not tickets:
-            raise UserError(_("Aucun billet récent de ce thème à relier."))
+            raise UserError(_("No recent ticket in this theme to link."))
         action = tickets[:1].action_open_incident_link(tickets)
-        action["context"]["default_name"] = _("Problème : %s", self.name)
+        action["context"]["default_name"] = _("Problem: %s", self.name)
         return action

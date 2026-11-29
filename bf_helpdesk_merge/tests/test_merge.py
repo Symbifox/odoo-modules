@@ -12,6 +12,10 @@ class MergeCommon:
     @classmethod
     def _setup(cls):
         cls.env["res.lang"]._activate_lang("fr_CA")
+        # Les libellés sont anglais dans la source : le français vient du catalogue,
+        # qu'une base où fr_CA arrive après le module n'a pas encore chargé.
+        cls.env["ir.module.module"]._load_module_terms(
+            ["bf_helpdesk_merge"], ["fr_CA"], overwrite=True)
         cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True,
                                        mail_notify_force_send=False, lang="fr_CA"))
         cls.env.company.partner_id.lang = "fr_CA"

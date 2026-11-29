@@ -40,7 +40,7 @@ others. This module adds:
   as a public message emailed to the clients of both tickets. A notice stays on
   the merged ticket as a trace.
 - **Trace on both sides**: a "merged into" banner on the merged ticket, a
-  "Fusionnés (n)" button on the kept one.
+  "Merged here (n)" button on the kept one.
 - A clean HTML description combining both tickets.
 - A survey scheduled on the merged ticket is cancelled, and its "waiting for
   client" state is lifted (no more reminders).
@@ -59,7 +59,7 @@ others. This module adds:
 
 - A ticket can be the parent incident of other tickets, on one level only.
 - Link tickets from the form, from the duplicate banner, or in bulk from the
-  ticket list (action "Rattacher à un incident"), to an existing or a new
+  ticket list (action "Link to an incident"), to an existing or a new
   incident.
 - **Grouped reply** from the incident: the message is posted on each open child
   ticket, **in each client's own thread**. No collective email, no client sees
@@ -69,14 +69,14 @@ others. This module adds:
   client who muted the request, and no second closing email follows. A summary
   note is left on the incident.
 - **Create a problem from a theme**: on a helpdesk theme (Reports › Thèmes, from
-  `bf_helpdesk`'s weekly themes), "Créer un problème" links the theme's recent
+  `bf_helpdesk`'s weekly themes), "Create a problem" links the theme's recent
   tickets to a parent incident.
 
 ### Related tickets
 
 `helpdesk_ticket_related` (OCA) adds symmetric "related tickets" links, with no
 hierarchy, for everything that is neither a duplicate nor an incident. Its tab is
-labelled "Billets liés", in line with the rest of the French ticket form.
+labelled "Related tickets" ("Billets liés" in French, from the catalogue).
 
 ## Dependencies
 
@@ -94,9 +94,16 @@ None. Once installed:
 - the "Merge" action is available from the ticket list;
 - the incident buttons appear on the ticket form, and the bulk "link to an
   incident" action in the list;
-- "Créer un problème" appears on helpdesk themes.
+- "Create a problem" appears on helpdesk themes.
 
 Duplicate suggestions follow the company of the ticket (company record rule).
+
+## Languages (v18.0.1.3.4)
+
+The source of the module is English, and `i18n/fr_CA.po` carries the French. Odoo never
+translates towards `en_US`, the source language: before this version a user set to English
+read the module in French. The upgrade reloads the French catalogue over the translations
+already installed.
 
 ## License
 
@@ -110,6 +117,8 @@ terms, [talk to us](https://symbifox.com).
 
 | Version | Change |
 |---|---|
+| 18.0.1.3.4 | Labels are written in English in the source and French lives in `i18n/fr_CA.po`: a user set to English now reads the module in English. A migration converts the terms already installed. |
+| 18.0.1.3.3 | Duplicate suggestions match the ticket's email address exactly: `_` and `%` in an address submitted from a public form no longer act as wildcards, so a crafted address cannot pull in other customers' tickets. |
 | 18.0.1.3.2 | Linking a ticket to a parent incident requires read access on that incident. |
 | 18.0.1.3.1 | The client and company checks of a merge include the destination ticket: merging into another client's ticket is refused. |
 | 18.0.1.3.0 | Onchange calls on duplicates, incident wizards and the merge wizard refuse tickets the user cannot read. Incident and merge wizard rows are visible to their creator only. The merged-into and parent-incident links are not readable from the portal. The Merge button of the duplicates list is shown only to agents allowed to merge. |

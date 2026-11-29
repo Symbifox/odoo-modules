@@ -30,7 +30,8 @@ class HelpdeskTicketMerge(models.TransientModel):
         if not self.create_new_ticket:
             merged |= self.dst_ticket_id
         if len(merged.company_id) > 1:
-            raise UserError(_("On ne fusionne pas des billets de sociétés différentes."))
+            raise UserError(_("Tickets from different companies cannot be "
+                              "merged."))
         # Deux clients différents : la fusion abonnerait l'un au billet de
         # l'autre et lui en montrerait les messages, au portail puis par
         # l'historique cité des courriels.
@@ -44,8 +45,9 @@ class HelpdeskTicketMerge(models.TransientModel):
                 clients.add(key)
         if len(clients) > 1:
             raise UserError(_(
-                "Ces billets viennent de clients différents : les fusionner montrerait "
-                "à l'un les messages de l'autre. Rattachez-les plutôt à un incident."))
+                "These tickets come from different customers: merging "
+                "them would show each one the other's messages. Link them "
+                "to an incident instead."))
         existing_dst = False if self.create_new_ticket else self.dst_ticket_id
         sources = self.ticket_ids - existing_dst if existing_dst else self.ticket_ids
         # Relevé avant : l'OCA archive les sources, et un billet archivé ne se
@@ -70,7 +72,7 @@ class HelpdeskTicketMerge(models.TransientModel):
         if "helpdesk.ticket.csat" in self.env:
             self.env["helpdesk.ticket.csat"].sudo().search([
                 ("ticket_id", "in", sources.ids), ("state", "=", "scheduled"),
-            ])._cancel(_("billet fusionné"))
+            ])._cancel(_("ticket merged"))
         dup_id = self.env.context.get("bf_hd_duplicate_id")
         if dup_id:
             # Le contexte vient de l'appelant : on ne clôt que la paire qui
@@ -81,8 +83,8 @@ class HelpdeskTicketMerge(models.TransientModel):
                 dup.state = "merged"
         dst.sudo().message_post(
             body=Markup("<p>%s</p>") % _(
-                "Fusion : %(n)s billet(s) versé(s) ici avec leurs messages, "
-                "pièces jointes, abonnés et %(h)s feuille(s) de temps.",
+                "Merge: %(n)s ticket(s) moved here with their messages, "
+                "attachments, followers and %(h)s timesheet(s).",
                 n=len(sources), h=len(timesheets)),
             message_type="notification",
             subtype_xmlid="mail.mt_note",
@@ -94,8 +96,8 @@ class HelpdeskTicketMerge(models.TransientModel):
         for ticket in tickets:
             blocks.append(
                 Markup("<p><strong>%s</strong></p>%s") % (
-                    _("Description du billet %s :", ticket.number or ticket.name),
-                    ticket.description or Markup("<p>%s</p>") % _("(aucune)"),
+                    _("Description of ticket %s:", ticket.number or ticket.name),
+                    ticket.description or Markup("<p>%s</p>") % _("(none)"),
                 )
             )
         return Markup("").join(blocks)
@@ -108,8 +110,8 @@ class HelpdeskTicketMerge(models.TransientModel):
         les messages des billets fondus sauf ceux-là : c'est ce qui laisse la
         trace sur le billet d'origine.
         """
-        text = (_("Ce billet a été fusionné dans %s.") if way == self.env._("to")
-                else _("Billets fusionnés ici : %s."))
+        text = (_("This ticket was merged into %s.") if way == self.env._("to")
+                else _("Tickets merged here: %s."))
         # L'OCA joint des liens déjà échappés (Markup) avec ", ".join : le
         # résultat redevient une chaîne ordinaire, qu'il faut remarquer comme
         # du HTML sûr, sinon les liens sortent échappés dans la note.
