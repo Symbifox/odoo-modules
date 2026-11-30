@@ -1,0 +1,80 @@
+# Tailored courses (`bf_tailored_course`)
+
+One eLearning course per learner, composed from a lesson bank: only the lessons of the apps
+installed on this database, pre-ticked from the menus the learner sees.
+
+## Features
+
+- **A lesson bank** (**eLearning › Configuration › Lesson bank**) holds the lessons a course is
+  composed from. Each lesson carries its text, its quiz and its certification questions, in
+  French and in English. This module ships no lesson: the Symbifox bank (the basics of the
+  interface, one video lesson per Symbifox module, written lessons for the apps without a
+  video) comes with the instances Symbifox hosts, in a data module of its own. Elsewhere, a
+  manager writes the lessons, or a data module loads a bank.
+- **A tailored course** (**eLearning › Courses › Tailored courses**) names its learners and
+  lists the lessons that fit this database: a lesson shows only when the modules it teaches
+  are installed here.
+- **Pre-ticked from the menus**: a lesson is ticked when at least one learner sees a menu that
+  leads to what it teaches. A written lesson steps back when its chapter has a video lesson.
+  The person who builds the course then ticks and unticks freely.
+- **Build the course** composes an eLearning course in the language chosen: one section per
+  family, one lesson per choice with its video, its subtitles, its exercise and its quiz, and
+  a certification that draws its questions from the lessons chosen (between 10 and 20
+  questions, every section represented, pass mark 80 %, answers hidden, no limit of attempts).
+- **Build again** updates the course in place after the choice or the bank changed. A lesson
+  taken away is archived, not deleted: what the learners did stays, and the lesson comes back
+  with its progress if it is ticked again. A lesson someone added to the course by hand is
+  left alone. A certification a learner has started or finished is left as it is; opening it
+  without answering, or trying it as its responsible, does not freeze it.
+- **Publish and enrol** shows the course to its learners only. No email is sent, neither to
+  the learners nor to the responsible: the course appears in their courses.
+- **Your own lessons**: a manager writes lessons in the bank, or duplicates a Symbifox lesson
+  to adapt it. A lesson of the Symbifox bank itself is rewritten whenever the bank changes it.
+
+## How the bank is loaded
+
+A data module ships a JSON file and calls `bf.tailored.lesson._load_bank_file` with its path
+from a `<function>` of its data, so the bank is loaded at each of its installs and upgrades.
+A lesson that did not change is left alone; a lesson the bank no longer carries is archived, since courses already built
+still point to it, and comes back with the bank. A lesson a manager archived by hand stays
+archived. A lesson written here that holds a key of the bank is skipped, with a warning in
+the log.
+
+Videos are not stored in the database. A lesson names a file, played from the address held
+by the system parameter `bf_tailored_course.media_base_url` (by default
+`https://symbifox.com/videos/`). Subtitles are copied into the database as public
+attachments: a browser refuses a subtitle track read from another site.
+
+## Security
+
+- eLearning **officers** create tailored courses and read the bank; **managers** write the
+  bank. An officer works on the tailored courses they created or are responsible for, a
+  manager on all of them.
+- Building and publishing check the right to write the tailored course, then run as the
+  system: an officer publishes lessons only in the courses they are responsible for and
+  cannot create a survey, while a tailored course is built for someone else by design.
+- The course and the certification survey of a tailored course are set by the build alone: a
+  value sent from outside is refused, whether in the values, in the context or in a personal
+  default, and the build and the publication write only in the course and the survey the
+  tailored course created itself. The form says who asked for the last build.
+- The text of a lesson is sanitised again when the course is composed.
+- A tailored course is shown to its attendees only (`Course Attendees`, on invitation). Odoo
+  enrols the responsible of a course in it.
+- In a database where every internal user is an eLearning manager (Odoo's default for new
+  users), every internal user can compose a tailored course and enrol colleagues in it.
+
+## What it does not do
+
+- A learner taken away from a tailored course stays enrolled in the course already published:
+  remove the attendee in the course itself.
+- The text of a lesson edited by hand in the built course is rewritten only when its lesson of
+  the bank changes; its title follows the bank at each build. The settings of the course and of
+  the certification (visibility, attempts, email on success) are set once, then left alone.
+- The module does not send any email, neither on publication nor on completion nor on success,
+  and the course gives no karma: a rank reached would send Odoo's own "new rank" email. To send
+  the certificate by email, set a template on the certification survey.
+- Where Odoo's skills app is installed, enrolling a learner logs a note on their employee
+  record: that is Odoo's trace, the module adds none.
+- A bank lesson a course holds cannot be deleted: archive it.
+- The exercises of the module lessons were written as read-only steps: they ask the learner
+  to open a screen and look, never to change a record.

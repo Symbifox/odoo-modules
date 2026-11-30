@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_tailored_course" name="Tailored courses"
+              parent="website_slides.website_slides_menu_courses" action="action_tailored_course"
+              groups="website_slides.group_website_slides_officer" sequence="5"/>
+    <menuitem id="menu_tailored_bank" name="Lesson bank"
+              parent="website_slides.website_slides_menu_configuration" sequence="60"
+              groups="website_slides.group_website_slides_officer"/>
+    <menuitem id="menu_tailored_lesson" name="Lessons" parent="menu_tailored_bank"
+              action="action_tailored_lesson" sequence="10"/>
+    <menuitem id="menu_tailored_family" name="Families" parent="menu_tailored_bank"
+              action="action_tailored_family" sequence="20"/>
+</odoo>

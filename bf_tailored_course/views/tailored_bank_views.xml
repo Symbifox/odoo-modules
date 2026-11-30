@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tailored_lesson_list" model="ir.ui.view">
+        <field name="name">bf.tailored.lesson.list</field>
+        <field name="model">bf.tailored.lesson</field>
+        <field name="arch" type="xml">
+            <list string="Lessons">
+                <field name="family_id"/>
+                <field name="sequence" widget="handle"/>
+                <field name="display_name" string="Lesson"/>
+                <field name="kind"/>
+                <field name="module_names" optional="show"/>
+                <field name="duration" widget="float_time"/>
+                <field name="quiz_count" optional="show"/>
+                <field name="certification_count" optional="show"/>
+                <field name="is_installed"/>
+                <field name="origin" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tailored_lesson_form" model="ir.ui.view">
+        <field name="name">bf.tailored.lesson.form</field>
+        <field name="model">bf.tailored.lesson</field>
+        <field name="arch" type="xml">
+            <form string="Lesson">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="alert alert-info" role="alert" invisible="origin != 'symbifox'">
+                        This lesson comes from the Symbifox bank: it is rewritten each time the bank is
+                        loaded. Duplicate it to keep a version of your own.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="key" readonly="origin == 'symbifox'"/>
+                            <field name="family_id" readonly="origin == 'symbifox'"/>
+                            <field name="kind" readonly="origin == 'symbifox'"/>
+                            <field name="sequence" readonly="origin == 'symbifox'"/>
+                            <field name="duration" widget="float_time" readonly="origin == 'symbifox'"/>
+                        </group>
+                        <group>
+                            <field name="origin"/>
+                            <field name="active" invisible="1"/>
+                            <field name="chapter_code" readonly="origin == 'symbifox'"/>
+                            <field name="module_names" readonly="origin == 'symbifox'"/>
+                            <field name="module_match" readonly="origin == 'symbifox'"/>
+                            <field name="menu_xmlids" readonly="origin == 'symbifox'"/>
+                            <field name="is_installed"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="French" name="fr">
+                            <group>
+                                <field name="name_fr" readonly="origin == 'symbifox'"/>
+                                <field name="chapter_fr" readonly="origin == 'symbifox'"/>
+                                <field name="video_fr" readonly="origin == 'symbifox'"/>
+                                <field name="poster_fr" readonly="origin == 'symbifox'"/>
+                            </group>
+                            <field name="body_fr" readonly="origin == 'symbifox'"/>
+                            <group string="Subtitles">
+                                <field name="subtitles_fr" nolabel="1" colspan="2" readonly="origin == 'symbifox'"/>
+                            </group>
+                        </page>
+                        <page string="English" name="en">
+                            <group>
+                                <field name="name_en" readonly="origin == 'symbifox'"/>
+                                <field name="chapter_en" readonly="origin == 'symbifox'"/>
+                                <field name="video_en" readonly="origin == 'symbifox'"/>
+                                <field name="poster_en" readonly="origin == 'symbifox'"/>
+                            </group>
+                            <field name="body_en" readonly="origin == 'symbifox'"/>
+                            <group string="Subtitles">
+                                <field name="subtitles_en" nolabel="1" colspan="2" readonly="origin == 'symbifox'"/>
+                            </group>
+                        </page>
+                        <page string="Questions" name="questions">
+                            <field name="question_ids" readonly="origin == 'symbifox'">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="usage"/>
+                                    <field name="question_fr"/>
+                                    <field name="question_en"/>
+                                </list>
+                                <form string="Question">
+                                    <group>
+                                        <field name="usage"/>
+                                        <field name="question_fr"/>
+                                        <field name="question_en"/>
+                                    </group>
+                                    <field name="answer_ids">
+                                        <list editable="bottom">
+                                            <field name="sequence" widget="handle"/>
+                                            <field name="text_fr"/>
+                                            <field name="text_en"/>
+                                            <field name="is_correct"/>
+                                            <field name="comment_fr" optional="show"/>
+                                            <field name="comment_en" optional="show"/>
+                                        </list>
+                                    </field>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tailored_lesson_search" model="ir.ui.view">
+        <field name="name">bf.tailored.lesson.search</field>
+        <field name="model">bf.tailored.lesson</field>
+        <field name="arch" type="xml">
+            <search string="Lessons">
+                <field name="display_name" string="Lesson"
+                       filter_domain="['|', '|', ('name_fr', 'ilike', self), ('name_en', 'ilike', self), ('key', 'ilike', self)]"/>
+                <field name="module_names"/>
+                <field name="family_id"/>
+                <filter name="offered" string="Offered here" domain="[('is_installed', '=', True)]"/>
+                <filter name="not_offered" string="Not offered here" domain="[('is_installed', '=', False)]"/>
+                <separator/>
+                <filter name="base" string="Basics" domain="[('kind', '=', 'base')]"/>
+                <filter name="module" string="Module videos" domain="[('kind', '=', 'module')]"/>
+                <filter name="chapter" string="Written lessons" domain="[('kind', '=', 'chapter')]"/>
+                <separator/>
+                <filter name="local" string="Written here" domain="[('origin', '=', 'local')]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <filter name="group_family" string="Family" context="{'group_by': 'family_id'}"/>
+                <filter name="group_kind" string="Kind" context="{'group_by': 'kind'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tailored_lesson" model="ir.actions.act_window">
+        <field name="name">Lesson bank</field>
+        <field name="res_model">bf.tailored.lesson</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_family': 1}</field>
+    </record>
+
+    <record id="view_tailored_family_list" model="ir.ui.view">
+        <field name="name">bf.tailored.family.list</field>
+        <field name="model">bf.tailored.family</field>
+        <field name="arch" type="xml">
+            <list string="Families" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name_fr"/>
+                <field name="name_en"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_tailored_family" model="ir.actions.act_window">
+        <field name="name">Lesson families</field>
+        <field name="res_model">bf.tailored.family</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

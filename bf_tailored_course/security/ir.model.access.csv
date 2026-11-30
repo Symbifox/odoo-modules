@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_tailored_family_officer,bf.tailored.family officer,model_bf_tailored_family,website_slides.group_website_slides_officer,1,0,0,0
+access_bf_tailored_family_manager,bf.tailored.family manager,model_bf_tailored_family,website_slides.group_website_slides_manager,1,1,1,1
+access_bf_tailored_lesson_officer,bf.tailored.lesson officer,model_bf_tailored_lesson,website_slides.group_website_slides_officer,1,0,0,0
+access_bf_tailored_lesson_manager,bf.tailored.lesson manager,model_bf_tailored_lesson,website_slides.group_website_slides_manager,1,1,1,1
+access_bf_tailored_question_officer,bf.tailored.question officer,model_bf_tailored_question,website_slides.group_website_slides_officer,1,0,0,0
+access_bf_tailored_question_manager,bf.tailored.question manager,model_bf_tailored_question,website_slides.group_website_slides_manager,1,1,1,1
+access_bf_tailored_answer_officer,bf.tailored.answer officer,model_bf_tailored_answer,website_slides.group_website_slides_officer,1,0,0,0
+access_bf_tailored_answer_manager,bf.tailored.answer manager,model_bf_tailored_answer,website_slides.group_website_slides_manager,1,1,1,1
+access_bf_tailored_course_officer,bf.tailored.course officer,model_bf_tailored_course,website_slides.group_website_slides_officer,1,1,1,1
+access_bf_tailored_course_line_officer,bf.tailored.course.line officer,model_bf_tailored_course_line,website_slides.group_website_slides_officer,1,1,1,1
