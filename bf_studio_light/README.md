@@ -166,6 +166,23 @@ rows either. (A file uploaded in a wizard before it is saved is stored as an
 attachment with `res_id` 0: Odoo lets its uploader and system administrators
 read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
 
+## Orphan view cleanup keeps the module's own views (18.0.7.1.3)
+
+The nightly "Forge: integrity check" removes the `ir.ui.view` rows an injection
+generated and no longer claims. It looked for them with `name =like
+'studio_light.%'`, and `_` is a single-character wildcard in SQL: the pattern
+also matched the module's own views (`studio.light.field.form` and the rest),
+which no injection claims, so every pass deleted them and the Forge screens
+opened as Odoo's generic form.
+
+- The underscore is now escaped, so only generated views (`studio_light.<model>.<type>.<id>`)
+  are candidates.
+- A view that carries an XML id of this module is never treated as an orphan.
+- Upgrading to this version recreates the deleted views.
+
+Tests: `tests/test_nettoyage_vues_orphelines.py` (the module's views survive a
+cleanup; a generated orphan is still removed).
+
 ## Licence
 
 Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
@@ -175,7 +192,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-29, this version converts automatically to
+- **Change Date**: on 2030-11-30, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 Versions up to and including 18.0.6.1.0 were released under LGPL-3 and stay

@@ -442,7 +442,15 @@ class StudioLightViewInjection(models.Model):
             self.with_context(active_test=False).search([])
             .mapped("ir_view_id").ids
         )
-        candidates = Views.search([("name", "=like", "studio_light.%")])
+        # `_` est un joker SQL : sans l'échapper, « studio_light.% » attrapait aussi
+        # les vues du module (« studio.light.field.form »…) et les effaçait. Et une
+        # vue qui porte un identifiant XML du module n'est jamais une orpheline.
+        propres = self.env["ir.model.data"].sudo().search([
+            ("module", "=", "bf_studio_light"), ("model", "=", "ir.ui.view"),
+        ]).mapped("res_id")
+        candidates = Views.search([
+            ("name", "=like", "studio\\_light.%"), ("id", "not in", propres),
+        ])
         orphans = candidates.filtered(lambda v: v.id not in claimed_ids)
         if not orphans:
             return
