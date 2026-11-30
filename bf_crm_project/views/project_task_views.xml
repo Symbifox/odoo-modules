@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Task form: Opportunity under the customer, in every project. -->
+    <record id="project_task_form_view_bf_opportunity" model="ir.ui.view">
+        <field name="name">project.task.form.bf_crm_project</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id'][hasclass('o_task_customer_field')]" position="after">
+                <field name="bf_opportunity_partner_id" invisible="1"/>
+                <field name="opportunity_id"
+                       invisible="not project_id"
+                       options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Task lists: an optional Opportunity column next to the customer. -->
+    <record id="project_task_list_view_bf_opportunity" model="ir.ui.view">
+        <field name="name">project.task.list.bf_crm_project</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.project_task_view_tree_main_base"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="opportunity_id" optional="hide" options="{'no_open': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Task search: by opportunity. -->
+    <record id="project_task_search_view_bf_opportunity" model="ir.ui.view">
+        <field name="name">project.task.search.bf_crm_project</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_search_form_base"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="opportunity_id"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Kanban card: the next deadline of an open task, next to the activities. -->
+    <record id="crm_lead_kanban_view_bf_tasks" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.bf_crm_project</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//templates" position="before">
+                <field name="bf_next_task_overdue" groups="project.group_project_user"/>
+            </xpath>
+            <xpath expr="//field[@name='activity_ids']" position="after">
+                <span t-if="record.bf_next_task_deadline.raw_value"
+                      groups="project.group_project_user"
+                      class="o_bf_next_task_deadline ms-2 small text-nowrap"
+                      t-att-class="record.bf_next_task_overdue.raw_value ? 'text-danger' : 'text-muted'"
+                      title="Next deadline of an open task">
+                    <i class="fa fa-tasks me-1" role="img" aria-label="Next task deadline"/>
+                    <field name="bf_next_task_deadline"/>
+                </span>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Form: the Tasks smart button. -->
+    <record id="crm_lead_form_view_bf_tasks" model="ir.ui.view">
+        <field name="name">crm.lead.form.bf_crm_project</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_bf_tasks" type="object"
+                        class="oe_stat_button" icon="fa-tasks"
+                        groups="project.group_project_user"
+                        invisible="not id or type == 'lead'">
+                    <field name="bf_open_task_count" widget="statinfo" string="Tasks"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Search: "No next action". Its own group (separator before and after):
+         it narrows whatever else is selected, it never widens a facet. -->
+    <record id="crm_lead_search_view_bf_tasks" model="ir.ui.view">
+        <field name="name">crm.lead.search.bf_crm_project</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='filter_lost']" position="after">
+                <separator/>
+                <filter string="No Next Action" name="bf_no_next_action"
+                        domain="[('bf_no_next_action', '=', True)]"
+                        groups="project.group_project_user"
+                        help="Open opportunities with neither an activity nor an open task that has a deadline"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,133 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_crm_project
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_crm_project 18.0.1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-30 06:28+0000\n"
+"PO-Revision-Date: 2026-11-30 06:28+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_crm_project
+#: model_terms:ir.ui.view,arch_db:bf_crm_project.crm_lead_kanban_view_bf_tasks
+msgid "<i class=\"fa fa-tasks me-1\" role=\"img\" aria-label=\"Next task deadline\"/>"
+msgstr ""
+
+#. module: bf_crm_project
+#: model:ir.model.fields,help:bf_crm_project.field_crm_lead__bf_no_next_action
+msgid ""
+"An open opportunity with neither an activity nor an open task that has a "
+"deadline."
+msgstr ""
+
+#. module: bf_crm_project
+#: model:ir.model.fields,field_description:bf_crm_project.field_project_task__bf_opportunity_partner_id
+msgid "Company of the customer"
+msgstr ""
+
+#. module: bf_crm_project
+#: model:ir.model,name:bf_crm_project.model_crm_lead
+msgid "Lead/Opportunity"
+msgstr ""
+
+#. module: bf_crm_project
+#: model_terms:ir.ui.view,arch_db:bf_crm_project.crm_lead_kanban_view_bf_tasks
+msgid "Next deadline of an open task"
+msgstr ""
+
+#. module: bf_crm_project
+#: model:ir.model.fields,field_description:bf_crm_project.field_crm_lead__bf_next_task_deadline
+msgid "Next task deadline"
+msgstr ""
+
+#. module: bf_crm_project
+#: model:ir.model.fields,field_description:bf_crm_project.field_crm_lead__bf_next_task_overdue
+msgid "Next task deadline is past"
+msgstr ""
+
+#. module: bf_crm_project
+#: model_terms:ir.ui.view,arch_db:bf_crm_project.crm_lead_search_view_bf_tasks
+msgid "No Next Action"
+msgstr ""
+
+#. module: bf_crm_project
+#: model:ir.model.fields,field_description:bf_crm_project.field_crm_lead__bf_no_next_action
+msgid "No next action"
+msgstr ""
+
+#. module: bf_crm_project
+#: model_terms:ir.ui.view,arch_db:bf_crm_project.crm_lead_search_view_bf_tasks
+msgid ""
+"Open opportunities with neither an activity nor an open task that has a "
+"deadline"
+msgstr ""
+
+#. module: bf_crm_project
+#: model:ir.model.fields,field_description:bf_crm_project.field_crm_lead__bf_open_task_count
+msgid "Open tasks"
+msgstr ""
+
+#. module: bf_crm_project
+#: model:ir.model.fields,field_description:bf_crm_project.field_project_task__opportunity_id
+msgid "Opportunity"
+msgstr ""
+
+#. module: bf_crm_project
+#: model:ir.model,name:bf_crm_project.model_project_task
+msgid "Task"
+msgstr ""
+
+#. module: bf_crm_project
+#. odoo-python
+#: code:addons/bf_crm_project/models/crm_lead.py:0
+#: model:ir.model.fields,field_description:bf_crm_project.field_crm_lead__task_ids
+#: model_terms:ir.ui.view,arch_db:bf_crm_project.crm_lead_form_view_bf_tasks
+msgid "Tasks"
+msgstr ""
+
+#. module: bf_crm_project
+#: model:ir.model.fields,help:bf_crm_project.field_project_task__bf_opportunity_partner_id
+msgid ""
+"Technical: the company of the task's customer, which narrows the "
+"opportunities offered."
+msgstr ""
+
+#. module: bf_crm_project
+#: model:ir.model.fields,help:bf_crm_project.field_project_task__opportunity_id
+msgid ""
+"The CRM opportunity this task follows up. A task created with a customer "
+"whose company has exactly one open opportunity is linked to it on its own, "
+"when the task's project has no customer of its own."
+msgstr ""
+
+#. module: bf_crm_project
+#: model:ir.model.fields,help:bf_crm_project.field_crm_lead__bf_next_task_deadline
+msgid ""
+"The earliest deadline among the open tasks of this opportunity, whatever "
+"their project."
+msgstr ""
+
+#. module: bf_crm_project
+#. odoo-python
+#: code:addons/bf_crm_project/models/crm_lead.py:0
+msgid "Unsupported search on %s."
+msgstr ""
+
+#. module: bf_crm_project
+#: model:ir.module.module,shortdesc:base.module_bf_crm_project
+msgid "Tasks linked to opportunities"
+msgstr ""
+
+#. module: bf_crm_project
+#: model:ir.module.module,summary:base.module_bf_crm_project
+msgid ""
+"Link project tasks to CRM opportunities: Opportunity field on the task, "
+"Tasks button and next task deadline on the opportunity"
+msgstr ""

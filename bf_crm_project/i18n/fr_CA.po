@@ -1,0 +1,147 @@
+# Translation of Tasks linked to opportunities - French (Canada).
+# The source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+# This file contains the translation of the following modules:
+# 	* bf_crm_project
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_crm_project 18.0.1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-30 06:28+0000\n"
+"PO-Revision-Date: 2026-11-30 06:28+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_crm_project
+#: model_terms:ir.ui.view,arch_db:bf_crm_project.crm_lead_kanban_view_bf_tasks
+msgid "<i class=\"fa fa-tasks me-1\" role=\"img\" aria-label=\"Next task deadline\"/>"
+msgstr ""
+"<i class=\"fa fa-tasks me-1\" role=\"img\" aria-label=\"Prochaine échéance "
+"de tâche\"/>"
+
+#. module: bf_crm_project
+#: model:ir.model.fields,help:bf_crm_project.field_crm_lead__bf_no_next_action
+msgid ""
+"An open opportunity with neither an activity nor an open task that has a "
+"deadline."
+msgstr "Opportunité ouverte qui n'a ni activité ni tâche ouverte datée."
+
+#. module: bf_crm_project
+#: model:ir.model.fields,field_description:bf_crm_project.field_project_task__bf_opportunity_partner_id
+msgid "Company of the customer"
+msgstr "Société du client"
+
+#. module: bf_crm_project
+#: model:ir.model,name:bf_crm_project.model_crm_lead
+msgid "Lead/Opportunity"
+msgstr ""
+
+#. module: bf_crm_project
+#: model_terms:ir.ui.view,arch_db:bf_crm_project.crm_lead_kanban_view_bf_tasks
+msgid "Next deadline of an open task"
+msgstr "Prochaine échéance d'une tâche ouverte"
+
+#. module: bf_crm_project
+#: model:ir.model.fields,field_description:bf_crm_project.field_crm_lead__bf_next_task_deadline
+msgid "Next task deadline"
+msgstr "Prochaine échéance de tâche"
+
+#. module: bf_crm_project
+#: model:ir.model.fields,field_description:bf_crm_project.field_crm_lead__bf_next_task_overdue
+msgid "Next task deadline is past"
+msgstr "Échéance de tâche dépassée"
+
+#. module: bf_crm_project
+#: model_terms:ir.ui.view,arch_db:bf_crm_project.crm_lead_search_view_bf_tasks
+msgid "No Next Action"
+msgstr "Sans prochaine action"
+
+#. module: bf_crm_project
+#: model:ir.model.fields,field_description:bf_crm_project.field_crm_lead__bf_no_next_action
+msgid "No next action"
+msgstr "Sans prochaine action"
+
+#. module: bf_crm_project
+#: model_terms:ir.ui.view,arch_db:bf_crm_project.crm_lead_search_view_bf_tasks
+msgid ""
+"Open opportunities with neither an activity nor an open task that has a "
+"deadline"
+msgstr "Opportunités ouvertes qui n'ont ni activité ni tâche ouverte datée"
+
+#. module: bf_crm_project
+#: model:ir.model.fields,field_description:bf_crm_project.field_crm_lead__bf_open_task_count
+msgid "Open tasks"
+msgstr "Tâches ouvertes"
+
+#. module: bf_crm_project
+#: model:ir.model.fields,field_description:bf_crm_project.field_project_task__opportunity_id
+msgid "Opportunity"
+msgstr "Opportunité"
+
+#. module: bf_crm_project
+#: model:ir.model,name:bf_crm_project.model_project_task
+msgid "Task"
+msgstr ""
+
+#. module: bf_crm_project
+#. odoo-python
+#: code:addons/bf_crm_project/models/crm_lead.py:0
+#: model:ir.model.fields,field_description:bf_crm_project.field_crm_lead__task_ids
+#: model_terms:ir.ui.view,arch_db:bf_crm_project.crm_lead_form_view_bf_tasks
+msgid "Tasks"
+msgstr "Tâches"
+
+#. module: bf_crm_project
+#: model:ir.model.fields,help:bf_crm_project.field_project_task__bf_opportunity_partner_id
+msgid ""
+"Technical: the company of the task's customer, which narrows the "
+"opportunities offered."
+msgstr ""
+"Technique : la société du client de la tâche, qui restreint les opportunités"
+" offertes."
+
+#. module: bf_crm_project
+#: model:ir.model.fields,help:bf_crm_project.field_project_task__opportunity_id
+msgid ""
+"The CRM opportunity this task follows up. A task created with a customer "
+"whose company has exactly one open opportunity is linked to it on its own, "
+"when the task's project has no customer of its own."
+msgstr ""
+"L'opportunité du CRM que cette tâche suit. Une tâche créée avec un client "
+"dont la société a une seule opportunité ouverte s'y rattache d'elle-même, "
+"quand le projet de la tâche n'a pas de client à lui."
+
+#. module: bf_crm_project
+#: model:ir.model.fields,help:bf_crm_project.field_crm_lead__bf_next_task_deadline
+msgid ""
+"The earliest deadline among the open tasks of this opportunity, whatever "
+"their project."
+msgstr ""
+"La plus proche échéance parmi les tâches ouvertes de cette opportunité, quel"
+" que soit leur projet."
+
+#. module: bf_crm_project
+#. odoo-python
+#: code:addons/bf_crm_project/models/crm_lead.py:0
+msgid "Unsupported search on %s."
+msgstr "Recherche non prise en charge sur %s."
+
+#. module: bf_crm_project
+#: model:ir.module.module,shortdesc:base.module_bf_crm_project
+msgid "Tasks linked to opportunities"
+msgstr "Tâches liées aux opportunités"
+
+#. module: bf_crm_project
+#: model:ir.module.module,summary:base.module_bf_crm_project
+msgid ""
+"Link project tasks to CRM opportunities: Opportunity field on the task, "
+"Tasks button and next task deadline on the opportunity"
+msgstr ""
+"Lie les tâches de projet aux opportunités du CRM : champ Opportunité sur la "
+"tâche, accès Tâches et prochaine échéance sur l'opportunité"
