@@ -1,6 +1,8 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 import logging
 
+import pytz
+
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -31,6 +33,32 @@ class DonationDonation(models.Model):
         return product
 
     @api.model
+    def _web_donation_tz(self):
+        """Fuseau de l'organisme, pour dater un don fait sur le site.
+
+        Le formulaire tourne sous l'usager public, qui n'a pas de fuseau :
+        `context_today` y rend la date d'UTC, soit le lendemain dès 19 h à
+        Montréal (20 h en été). La validation, elle, compare avec la date de
+        l'équipe, et refuse alors un don « dans le futur ». On date donc dans
+        le fuseau de la société, sinon celui de `bf_timezone` s'il est réglé,
+        sinon celui de l'administrateur.
+        """
+        admin = self.env.ref("base.user_admin", raise_if_not_found=False)
+        candidates = (
+            self.env.company.sudo().partner_id.tz,
+            self.env["ir.config_parameter"].sudo().get_param("bf_timezone.default_tz"),
+            admin.sudo().tz if admin else False,
+        )
+        for tz in candidates:
+            if tz and tz in pytz.all_timezones_set:
+                return tz
+        return "UTC"
+
+    @api.model
+    def _web_donation_today(self):
+        return fields.Date.context_today(self.with_context(tz=self._web_donation_tz()))
+
+    @api.model
     def create_web_donation(self, partner_id, amount, fund_id=False, campaign_id=False):
         """Create a draft donation from the public web form. Staff validate it
         later (which posts the entry and issues + emails the receipt)."""
@@ -46,7 +74,7 @@ class DonationDonation(models.Model):
             )
         vals = {
             "partner_id": partner_id,
-            "donation_date": fields.Date.context_today(self),
+            "donation_date": self._web_donation_today(),
             "is_web_donation": True,
             "tax_receipt_option": "each",
             "line_ids": [

@@ -43,6 +43,14 @@ Labels and messages are written in English in the source; the French ships in `i
 
 ## Changelog
 
+### 18.0.1.1.1
+
+- A donation made on the website late in the evening is dated in the
+  organization's time zone (the company's, else `bf_timezone`'s default,
+  else the administrator's) instead of UTC. Staff can now validate it the
+  same evening; before, Odoo refused it as a donation in the future.
+  New regression test.
+
 ### 18.0.1.1.0
 
 - The donation form, the donor portal and the module's labels are written in English in the source; the French ships in `i18n/fr_CA.po`. See the Languages section.
