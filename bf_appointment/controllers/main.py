@@ -647,13 +647,9 @@ class AppointmentController(Controller):
             return request.redirect(
                 f"/appointment/{slug}?error={quote_plus(_msg('Veuillez remplir tous les champs obligatoires.', 'Please fill in every required field.'))}"
             )
-        # Loi 25, explicit consent required for personal information collection.
-        # The form has client-side `required`, but a tampered submission could
-        # bypass that, so we enforce server-side too.
-        if not kwargs.get("bf_consent"):
-            return request.redirect(
-                f"/appointment/{slug}?error={quote_plus(_msg('Veuillez accepter la politique de confidentialité pour soumettre votre demande.', 'Please accept the privacy policy to submit your request.'))}"
-            )
+        # Pas de case de consentement à la réservation : organiser la rencontre demandée
+        # est la fin même de la collecte (finalité « Prise de rendez-vous »,
+        # requires_consent=False) ; la page porte une mention d'information.
         # If in-person without fixed location, the booker must provide one
         if booking_type.is_in_person and not booking_type.location and not location_input:
             return request.redirect(

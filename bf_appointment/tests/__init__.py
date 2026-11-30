@@ -27,3 +27,4 @@ from . import test_facade_reglages
 from . import test_langue_lien_personnel
 from . import test_presence_demandeur
 from . import test_wizard_owner
+from . import test_mention_sans_case

@@ -325,25 +325,19 @@
                                             </div>
                                         </div>
                                     </t>
-                                    <div class="form-check mt-3 mb-2">
-                                        <input type="checkbox"
-                                               class="form-check-input"
-                                               id="bf_consent"
-                                               name="bf_consent"
-                                               value="1"
-                                               required="required"/>
-                                        <label class="form-check-label small" for="bf_consent">
-                                            <span class="text-danger">*</span>
-                                            <t t-if="_en">
-                                                I agree that <t t-out="_company_name"/> may keep my name, email and the information I provide in this form so we can schedule and follow up on this meeting.
-                                                <a t-att-href="_privacy_url" target="_blank" rel="noopener">Privacy policy</a>.
-                                            </t>
-                                            <t t-else="">
-                                                J’accepte que <t t-out="_company_name"/> conserve mon nom, mon courriel et les informations fournies dans ce formulaire afin de planifier et faire le suivi de cette rencontre.
-                                                <a t-att-href="_privacy_url" target="_blank" rel="noopener">Politique de confidentialité</a>.
-                                            </t>
-                                        </label>
-                                    </div>
+                                    <!-- La prise de rendez-vous ne demande pas de consentement (finalité « Prise de rendez-vous »,
+                                         requires_consent=False). Une case obligatoire était un consentement qu'on ne pouvait pas
+                                         refuser sans perdre la réservation : une mention d'information la remplace. -->
+                                    <p class="small text-muted mt-3 mb-2" id="bf_privacy_notice">
+                                        <t t-if="_en">
+                                            <t t-out="_company_name"/> uses your name, your email and the information in this form only to schedule and follow up on this meeting.
+                                            <a t-att-href="_privacy_url" target="_blank" rel="noopener">Privacy policy</a>.
+                                        </t>
+                                        <t t-else="">
+                                            <t t-out="_company_name"/> utilise votre nom, votre courriel et les informations de ce formulaire uniquement pour planifier et faire le suivi de cette rencontre.
+                                            <a t-att-href="_privacy_url" target="_blank" rel="noopener">Politique de confidentialité</a>.
+                                        </t>
+                                    </p>
 
                                     <!-- C2 - Recording + AI transcription consent. Required when the
                                          type ships with a meeting report as part of the service. Loi 25

@@ -522,7 +522,13 @@
     #   migration pose le bouton dans les gabarits de rappel existants, dans
     #   chaque langue stockée. Assistants réservés à leur auteur
     #   (`security/bf_wizard_owner_rules.xml`).
-    "version": "18.0.2.69.2",
+    # 18.0.2.70.0 : la page de réservation ne demande plus de case de consentement.
+    #   La finalité « Prise de rendez-vous » est déclarée sans consentement : une case
+    #   obligatoire était un consentement qu'on ne pouvait pas refuser sans perdre la
+    #   réservation. Elle cède la place à une mention d'information, et le serveur
+    #   n'exige plus `bf_consent`. Les consentements d'enregistrement et d'infolettre
+    #   ne changent pas. Essais : `tests/test_mention_sans_case.py`.
+    "version": "18.0.2.70.0",
     "category": "Appointments",
     "summary": "Public self-service booking pages extending Resource Booking",
     'author': 'Les services de consultation Blue Fox, Inc.',

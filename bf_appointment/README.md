@@ -509,6 +509,22 @@ rows either. (A file uploaded in a wizard before it is saved is stored as an
 attachment with `res_id` 0: Odoo lets its uploader and system administrators
 read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
 
+## No consent box on the booking page (18.0.2.70.0)
+
+The purpose "Prise de rendez-vous" is declared without consent: organizing the meeting
+the person asks for is the very reason for the collection. The public page nevertheless
+required a checkbox ("I agree that … may keep my name, email and the information I
+provide"), a consent nobody could refuse without losing the booking, which would also
+blur the real consents of the form.
+
+- The checkbox is replaced by an information notice (`#bf_privacy_notice`) that says
+  what the details are used for, with the privacy-policy link.
+- The server no longer requires `bf_consent`; a request without it books normally.
+- The recording and newsletter consents are unchanged, and so is their evidence.
+
+Tests: `tests/test_mention_sans_case.py` (the page carries the notice and no box; a
+request without the box creates the booking).
+
 ## Notes on the confirmation links
 
 Booking, cancellation, guest-confirmation and attendance links travel by email and by
@@ -532,5 +548,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-28, this version converts automatically to
+- **Change Date**: on 2030-11-30, this version converts automatically to
   **LGPL-3.0-or-later**.

@@ -62,9 +62,9 @@ function bfAppointmentInit() {
     // Consent smart-skip: when the booker types an email that already has
     // active consents on file, hide the corresponding checkbox row and show
     // a "deja au dossier" banner instead. Only fires on the public intake
-    // form (presence of #email + #bf_consent).
+    // form (presence of #email + #bf_privacy_notice).
     const emailField = document.getElementById("email");
-    const baselineConsent = document.getElementById("bf_consent");
+    const baselineConsent = document.getElementById("bf_privacy_notice");
     if (emailField && baselineConsent) {
         const slugField = document.querySelector('input[name="bf_slug"]');
         const slug = slugField ? slugField.value : "";
