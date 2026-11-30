@@ -47,7 +47,7 @@ class MrpBom(models.Model):
         return boms
 
     def write(self, vals):
-        if "type" in vals and not self.env.su and not self.env.context.get("bf_kitchen_stock_switch") is HOLD \
+        if "type" in vals and not self.env.su and self.env.context.get("bf_kitchen_stock_switch") is not HOLD \
                 and any(bom.bf_kitchen_type in ("preparation", "dish") for bom in self):
             raise UserError(_("A kitchen recipe changes type through Hold in stock or Make it on the fly, "
                               "on a preparation only."))

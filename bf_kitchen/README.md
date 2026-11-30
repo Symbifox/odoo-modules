@@ -205,6 +205,7 @@ allergens. The interface is in English with a French (Canada) translation.
   the food cost of the period in the variance report (theoretical and actual, as a share of the food
   sales), and the effect of an ingredient price increase on the dishes.
 - 18.0.1.4.1: Each wizard is readable by its author only (see « Wizards are owner-scoped »).
+- 18.0.1.4.2: Code style only (an identity test written `is not`); no change in behaviour.
 
 ## Wizards are owner-scoped
 
@@ -232,5 +233,5 @@ read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
 ## Licence
 
 Business Source License 1.1 (see `LICENSE`). Each version converts to LGPL-3 on
-its Change Date: 2030-11-29 for this one. In the meantime, use in production for
+its Change Date: 2030-11-30 for this one. In the meantime, use in production for
 your own internal business operations is permitted.

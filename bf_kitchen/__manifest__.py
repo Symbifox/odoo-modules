@@ -1,6 +1,6 @@
 {
     "name": "Symbifox: kitchen",
-    "version": "18.0.1.4.1",
+    "version": "18.0.1.4.2",
     "category": "Inventory/Inventory",
     "summary": "Kitchen management for restaurants, caterers and kitchens: recipes and plate cost from "
                "the last vendor bill, kitchen counts and losses, theoretical/actual variance, supplier orders, "
