@@ -24,16 +24,10 @@ Bundle meta-module for consulting/MSP operations on Odoo 18 CE. Brings together 
 
 Installing `bf_ops_pack` installs all of the above. Uninstalling it does **not** cascade.
 
-> All bundled modules are self-contained and depend only on Odoo CE and other public Symbifox modules in this repo. `bf_helpdesk`'s optional AI triage reads an Anthropic key via `ir.config_parameter` and degrades gracefully when unconfigured, so the bundle installs without any private/proprietary dependency.
+> All bundled modules are self-contained and depend only on Odoo CE and other public Symbifox modules in this repo. `bf_helpdesk`'s optional AI triage reads an Anthropic key via `ir.config_parameter` and degrades gracefully when unconfigured, so the bundle needs nothing outside this repository and the OCA.
 
 ## License
 
-Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
-[`LICENSE`](LICENSE) file for the exact parameters.
+LGPL-3.0-or-later. See the [`LICENSE`](LICENSE) file. Until 2026-11-30, this version and earlier ones were distributed under the Business Source License 1.1 (BUSL-1.1).
 
-- **Allowed without an agreement**: production use for your own internal
-  business operations.
-- **Requires a written agreement**: providing the module as a product or
-  service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-08-12, this version converts automatically to
-  **LGPL-3.0-or-later**.
+The pack holds no code. The modules it installs keep their own licences: five of the ten it lists are BUSL-1.1, four are LGPL-3, and `bf_helpdesk` is AGPL-3 (it brings in the OCA's `helpdesk_mgmt`).

@@ -5,7 +5,7 @@
     #   Apps (ir.module.module, identifiant base.module_bf_ops_pack).
     "version": "18.0.1.1.0",
     "category": "Productivity",
-    "license": "Other proprietary",
+    "license": "LGPL-3",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
     "depends": [

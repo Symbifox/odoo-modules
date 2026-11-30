@@ -28,7 +28,7 @@ compte qu'elle désigne : c'est le cas du client qui n'a pas de compte.
 """,
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
-    "license": "Other proprietary",
+    "license": "LGPL-3",
     "depends": ["bf_nfc", "helpdesk_mgmt"],
     "data": [
         "data/bf_nfc_helpdesk_data.xml",

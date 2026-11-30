@@ -7,13 +7,13 @@ Custom Odoo 18 Community Edition modules developed by [Les services de consultat
 Every module in this repository ships its full source. What differs is what you
 may do with it, and there are three regimes.
 
-**109 modules are LGPL-3.** Use them, modify them, redistribute them, build a
+**111 modules are LGPL-3.** Use them, modify them, redistribute them, build a
 product on them. Nothing is asked in return. These are the single-purpose
 modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**328 modules are BUSL-1.1.** The source is published and auditable, and **you
+**325 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -25,7 +25,7 @@ already BUSL keep their earlier date, and anything flipped since converts four
 years from its own release. The `LICENSE` file inside each module states its
 exact parameters, and it governs.
 
-**7 modules are AGPL-3**, and not by choice: the fundraising, donation-receipt
+**8 modules are AGPL-3**, and not by choice: the fundraising, donation-receipt
 and helpdesk modules extend Odoo Community Association code that is itself AGPL-3, so they
 inherit it.
 
@@ -76,7 +76,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | Bundle | Licence | Includes | Use case |
 |---|---|---|---|
 | `bf_productivity_pack` | **LGPL-3** | Universal search, bloc-notes, bureau, timesheet timer, daily digest, Lexend, dark mode, branding | Daily-use productivity + UI polish — the free one, start here |
-| `bf_ops_pack` | BUSL-1.1 | Email management, meeting, persona, helpdesk, hour bank, chatter + mail glue | Consulting/MSP operations cockpit |
+| `bf_ops_pack` | LGPL-3 (installs BUSL and AGPL modules) | Email management, meeting, persona, helpdesk, hour bank, chatter + mail glue | Consulting/MSP operations cockpit |
 | `bf_loi25_suite` | BUSL-1.1 | `audit_ti`, `privacy_consent`, `project_knowledge_matrix` | Quebec Loi 25 compliance stack |
 
 ## Modules
@@ -179,7 +179,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_cx_digest` | Expérience client - digest quotidien | 18.0.1.2.0 | BUSL-1.1 | Customer-experience section (follow-ups, complaints, NPS) in the daily digest |
 | `bf_cx_fundraising` | Expérience client : sondage donateur | 18.0.1.1.0 | AGPL-3 | Donor experience survey after a donation is confirmed (fundraising suite) |
 | `bf_cx_gamification` | Expérience client : XP Fox Quest | 18.0.1.1.0 | BUSL-1.1 | Fox Quest XP for closed-loop follow-ups and resolved complaints |
-| `bf_cx_helpdesk` | Expérience client - pont Helpdesk | 18.0.1.2.0 | BUSL-1.1 | Helpdesk tickets from complaints and detractor feedback, with a dedicated Complaints team |
+| `bf_cx_helpdesk` | Expérience client - pont Helpdesk | 18.0.1.2.0 | AGPL-3 | Helpdesk tickets from complaints and detractor feedback, with a dedicated Complaints team |
 | `bf_cx_hosting` | Expérience client : CSAT post-maintenance | 18.0.1.2.0 | BUSL-1.1 | CSAT request after a completed planned maintenance (opt-in) |
 | `bf_cx_mass_mailing` | Expérience client : exclusion des boucles ouvertes (mailing) | 18.0.1.1.0 | BUSL-1.1 | Option to exclude open-CX-loop contacts from a mass mailing |
 | `bf_cx_meeting` | Expérience client - feedback post-rencontre | 18.0.1.3.0 | BUSL-1.1 | Three-smiley feedback request after a meeting report is sent to the client |
@@ -314,7 +314,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_nfc` | Gestes par pastille NFC | 18.0.2.6.7 | BUSL-1.1 | NFC tags that play a gesture in Odoo: three doors (app token, browser session, NTAG 424 signed tag), menus and questions, bounded offline taps, QR label twin, tag templates and a setup wizard. Signed chips are written from the app with the server driving, so the AES keys never leave Odoo |
 | `bf_nfc_event` | Pastilles NFC : la présence à une séance | 18.0.1.0.2 | BUSL-1.1 | Tap the room's tag to record attendance at the session in progress, registration created if missing |
 | `bf_nfc_gen` | Pastilles NFC : les skills de Gen | 18.0.1.0.3 | BUSL-1.1 | A tag that asks Gen to prepare a meeting's agenda or refine its minutes, from a list the administrator ticks |
-| `bf_nfc_helpdesk` | Pastilles NFC : signaler un problème | 18.0.1.1.1 | BUSL-1.1 | A tag on a customer's equipment opens a ticket already filled in: customer, place, reporter, time |
+| `bf_nfc_helpdesk` | Pastilles NFC : signaler un problème | 18.0.1.1.1 | LGPL-3 | A tag on a customer's equipment opens a ticket already filled in: customer, place, reporter, time |
 | `bf_nfc_inspection` | Pastilles NFC : relevés et registres | 18.0.1.0.3 | BUSL-1.1 | A checklist filled in at every tap, non-conformities followed to their correction, and the register that comes out of it |
 | `bf_nfc_loan` | Pastilles NFC : le prêt d'équipement | 18.0.1.2.1 | BUSL-1.1 | Equipment loans by tag: free you take it, yours you return it, someone else's asks first; reminders past a delay |
 | `bf_nfc_meeting` | Pastilles NFC : la présence à une rencontre | 18.0.1.0.2 | BUSL-1.1 | Tap the meeting room's tag to be marked present at the meeting in progress you are invited to |
@@ -568,31 +568,32 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **328 modules: BUSL-1.1.** Production use for your own internal business
+- **325 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later four years after its release**.
-- **109 modules: LGPL-3.** Use, modify and redistribute them freely. The
+- **111 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
-- **7 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
+- **8 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
   Community Association code that is itself AGPL-3. Four are the fundraising
   and donation-receipt modules; `bf_helpdesk` is a fork-style extension of
-  OCA `helpdesk_mgmt`.
+  OCA `helpdesk_mgmt`, and three bridges extend it or `helpdesk_mgmt`.
 
-Five permissively licensed modules list a BUSL-1.1 module among their
-dependencies, and each says so in its own README with the reason.
+Some modules outside BUSL-1.1 list a BUSL-1.1 module among their
+dependencies. That module keeps its own licence.
 
 Where the dependency was a convenience it has already been made optional and
 resolved at runtime, so the module installs on its own: `daily_todo_digest`,
 `bf_bureau` and `bf_chatter_chronological` no longer require one. Where it is
 structural — an inherited model, an extended view, a typed relation —
-`bf_helpdesk`, `bf_cx_fundraising` and `bf_document_nextcloud_sync` cannot be
-detached without removing the feature. And `bf_email_systray` and
+`bf_helpdesk`, `bf_cx_fundraising`, `bf_cx_helpdesk`, `bf_nfc_helpdesk` and
+`bf_document_nextcloud_sync` cannot be detached without removing the feature.
+And `bf_email_systray` and
 `bf_nextcloud_browser` could technically drop theirs, but the BUSL module *is*
 what they are for, so a detached build would install cleanly and do nothing;
 the dependency is kept on purpose.
 
-In all five cases the permissive licence covers that module's own source, and
+In every such case the permissive licence covers that module's own source, and
 a working install still needs terms for the BUSL one.
 
 ## Credits

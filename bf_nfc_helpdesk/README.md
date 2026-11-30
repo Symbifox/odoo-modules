@@ -29,4 +29,6 @@ Labels and messages are written in English in the source; the French ships in `i
 
 ## License
 
-Business Source License 1.1, see [LICENSE](LICENSE).
+LGPL-3.0-or-later. See the [`LICENSE`](LICENSE) file. Until 2026-11-30, this version and earlier ones were distributed under the Business Source License 1.1 (BUSL-1.1).
+
+The module requires `bf_nfc`, under BUSL-1.1, and the OCA's `helpdesk_mgmt`, under AGPL-3. Each keeps its own licence.

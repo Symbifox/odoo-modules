@@ -20,3 +20,11 @@ Labels and messages are written in English in the source; the French ships in `i
 |---|---|
 | 18.0.1.2.0 | Labels and messages are written in English in the source; the French ships in `i18n/fr_CA.po`. Tickets from complaints and detractor feedback are named and described in the customer's language, and the unsent survey note in the assignee's. See the Languages section. |
 | 18.0.1.1.1 | The closing satisfaction survey of `bf_helpdesk` is sent again in every module load order: when `bf_helpdesk` loaded after this bridge, the guardrail check returned without sending anything. The guardrail itself is unchanged. |
+
+## License
+
+AGPL-3. See the [`LICENSE`](LICENSE) file. The bridge extends the `helpdesk.ticket` model of the OCA `helpdesk_mgmt` module, which is AGPL-3, so it inherits that licence. Until 2026-11-30, this version and earlier ones were distributed under the Business Source License 1.1 (BUSL-1.1).
+
+**Practical limitation on redistribution.** The bridge also depends on `bf_cx`, which is BUSL-1.1. That dependency is structural, not a convenience: the bridge imports code from `bf_cx` and extends its feedback model, so it cannot be detected at runtime and made optional.
+
+The AGPL-3 text therefore applies to this module's own source, but you cannot exercise the redistribution it grants without also obtaining terms for `bf_cx`. If that is what you need, [talk to us](https://symbifox.com).
