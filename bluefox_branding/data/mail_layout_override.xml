@@ -11,9 +11,12 @@
     <!-- layout works on any tenant.                                         -->
     <!-- ================================================================== -->
     <template id="bf_mail_layout" name="Branded transactional mail layout">
-        <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
+        <t t-set="brand_primary" t-value="(company and company._bf_couleur_sure(company.report_brand_primary, '#714B67')) or '#714B67'"/>
         <t t-set="brand_frame" t-value="company._brand_frame_mail() if company else {'card': '16px', 'button': '10px', 'rule': '2px', 'shadow': '0 4px 24px rgba(0,0,0,0.08)'}"/>
-        <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
+        <t t-set="brand_dark" t-value="(company and company._bf_couleur_sure(company.report_brand_dark, '#212529')) or '#212529'"/>
+        <t t-set="brand_site" t-value="(company and company._bf_url_sure(company.website)) or ''"/>
+        <t t-set="brand_confidentialite" t-value="(company and company._bf_url_sure(company.brand_privacy_url)) or ''"/>
+        <t t-set="brand_conditions" t-value="(company and company._bf_url_sure(company.brand_terms_url)) or ''"/>
         <t t-set="brand_font_stack" t-value="((company and company.font) or 'Lexend') + &quot;,'Segoe UI',Arial,sans-serif&quot;"/>
         <t t-set="brand_tagline" t-value="(company and (company.brand_email_tagline or company.report_header)) or ''"/>
         <t t-set="brand_footer_html" t-value="company and company.brand_email_footer_html"/>
@@ -46,7 +49,7 @@
                                                     <tr>
                                                         <td align="left">
                                                             <t t-if="company">
-                                                                <a t-att-href="company.website or '#'" style="text-decoration:none;">
+                                                                <a t-att-href="brand_site or '#'" style="text-decoration:none;">
                                                                     <img t-attf-src="/brand/logo/{{ company.id }}/brand" t-att-alt="company.name" style="height:44px;width:auto;display:block;border:0;" height="44"/>
                                                                 </a>
                                                             </t>
@@ -153,16 +156,16 @@
                                                                 <a t-if="company.email" t-attf-href="mailto:{{ company.email }}" t-attf-style="color:{{ brand_primary }};text-decoration:none;" t-out="company.email"/>
                                                                 <t t-if="company.email and company.phone"><span style="color:#D1D5DB;"> &#183; </span></t>
                                                                 <a t-if="company.phone" t-attf-href="tel:{{ company.phone }}" t-attf-style="color:{{ brand_primary }};text-decoration:none;" t-out="company.phone"/>
-                                                                <t t-if="(company.email or company.phone) and company.website"><span style="color:#D1D5DB;"> &#183; </span></t>
-                                                                <a t-if="company.website" t-att-href="company.website" t-attf-style="color:{{ brand_primary }};text-decoration:none;" t-out="company.website"/>
+                                                                <t t-if="(company.email or company.phone) and brand_site"><span style="color:#D1D5DB;"> &#183; </span></t>
+                                                                <a t-if="brand_site" t-att-href="brand_site" t-attf-style="color:{{ brand_primary }};text-decoration:none;" t-out="brand_site"/>
                                                             </t>
                                                         </td>
                                                     </tr>
-                                                    <tr t-if="company and (company.brand_privacy_url or company.brand_terms_url)">
+                                                    <tr t-if="brand_confidentialite or brand_conditions">
                                                         <td t-attf-style="padding-top:12px;font-family:{{ brand_font_stack }};font-size:11px;">
-                                                            <a t-if="company.brand_privacy_url" t-att-href="company.brand_privacy_url" style="color:#9CA3AF;text-decoration:underline;">Privacy</a>
-                                                            <t t-if="company.brand_privacy_url and company.brand_terms_url"><span style="color:#D1D5DB;"> | </span></t>
-                                                            <a t-if="company.brand_terms_url" t-att-href="company.brand_terms_url" style="color:#9CA3AF;text-decoration:underline;">Terms</a>
+                                                            <a t-if="brand_confidentialite" t-att-href="brand_confidentialite" style="color:#9CA3AF;text-decoration:underline;">Privacy</a>
+                                                            <t t-if="brand_confidentialite and brand_conditions"><span style="color:#D1D5DB;"> | </span></t>
+                                                            <a t-if="brand_conditions" t-att-href="brand_conditions" style="color:#9CA3AF;text-decoration:underline;">Terms</a>
                                                         </td>
                                                     </tr>
                                                     <tr t-if="show_footer">

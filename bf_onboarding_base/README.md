@@ -16,10 +16,11 @@ Labels are written in English in the source; the French ships in `i18n/fr_CA.po`
 Odoo never translates into `en_US`, its source language, so a user set to English
 used to read this module's labels in French.
 
-The fallback email layout below is generated from `bluefox_branding` and keeps its
-French words ("Aucun", "Confidentialité", "Conditions", "Se désabonner") until that
-module's own source switches to English. A database with `bluefox_branding`
-installed never shows this copy.
+The fallback email layout below is generated from `bluefox_branding`. Since
+v18.0.2.3.0 its labels are English in the source ("None", "Privacy", "Terms",
+"Unfollow") and French in the catalogue, and the unfollow link sits in
+`<span id="mail_unfollow">` so Odoo removes it for a recipient with nothing to
+unfollow. A database with `bluefox_branding` installed never shows this copy.
 
 ## Common email layout (v18.0.2.1.1)
 
@@ -37,6 +38,14 @@ The module now depends on `mail` (the layout calls `mail.notification_preview`).
 Since v18.0.2.1.2 the dark header asks for the logo for dark backgrounds
 (`/brand/logo/<company>/brand`: `report_brand_logo`, or the regular logo when the
 company has none), like the `bluefox_branding` layout it is generated from.
+
+Since v18.0.2.3.1 the copy follows `bluefox_branding` 18.0.3.34.1: the company's
+website enters a link only when it is `http://` or `https://`, and the brand colours
+enter a `style` only as `#` + 3 or 6 hexadecimal digits (otherwise the default
+colours). Escaping alone does not make an attribute safe: `javascript:` stays a live
+link, and `;` opens another style declaration. When `bluefox_branding` is installed
+its own checks (`_bf_url_sure`, `_bf_couleur_sure`) and frame shape apply; the copy
+only calls them when they exist.
 
 ## Public company logo route (v18.0.2.0.1)
 

@@ -1,4 +1,5 @@
 import base64
+import logging
 import re
 from urllib.parse import urlsplit
 
@@ -6,73 +7,22 @@ from markupsafe import Markup, escape
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.tools import is_html_empty
 
-# Branded email wrapper. Colors substituted at render time from
-# company.report_brand_primary / report_brand_dark (bf_lexend). Its texts
-# ({title}, {contact}, {signature}, legal links) come from the catalogue, in the
-# language of the context. Placeholders:
-#   {primary}      → company.report_brand_primary
-#   {dark}         → company.report_brand_dark
-#   {company_name} → company.name
-#   {content}      → inner message HTML
-_BRANDED_WRAPPER = """\
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" \
-width="100%" style="background-color:#F8FAFC;">\
-<tbody><tr><td align="center" style="padding:24px;">\
-<table cellspacing="0" cellpadding="0" border="0" width="100%" \
-align="center" role="presentation"><tbody><tr><td><br/>\
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" \
-width="600" style="width:600px;max-width:600px;margin:0 auto;\
-background-color:#ffffff;border-radius:12px;border:1px solid #e5e7eb;\
-border-collapse:collapse;"><tbody>\
-<tr><td style="background-color:{dark};padding:16px 24px;\
-border-radius:12px 12px 0 0;">\
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" \
-border="0"><tbody><tr>\
-<td align="left" style="color:#FFFFFF;font-family:'Lexend','Segoe UI',\
-Arial,sans-serif;font-size:16px;font-weight:600;">\
-<a href="{company_website}" style="text-decoration:none;">\
-<img src="{logo_url}" alt="{company_name}" style="height:48px;width:auto;\
-display:block;border:0;"/></a></td>\
-<td align="right" style="color:#E6EDF3;font-family:'Lexend','Segoe UI',\
-Arial,sans-serif;font-size:22px;font-weight:800;letter-spacing:0.2px;">\
-{title}</td>\
-</tr></tbody></table></td></tr>\
-<tr><td style="height:4px;line-height:4px;background-color:{primary};">\
-&nbsp;</td></tr>\
-<tr><td style="padding:24px;font-family:'Lexend','Segoe UI',Arial,\
-sans-serif;">\
-{content}\
-<p style="font-size:13px;line-height:20px;color:#6B7280;\
-margin:16px 0 0 0;">\
-{contact}</p>\
-</td></tr>\
-<tr><td style="height:1px;line-height:1px;background-color:#E5E7EB;">\
-&nbsp;</td></tr>\
-<tr><td style="padding:16px 24px 24px 24px;background-color:#FFFFFF;\
-border-radius:0 0 12px 12px;">\
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" \
-border="0"><tbody><tr>\
-<td style="font-family:'Lexend','Segoe UI',Arial,sans-serif;\
-font-size:12px;color:#6B7280;">\
-<strong style="color:{dark};">{signature}</strong><br/>\
-{tagline}</td>\
-<td align="right" style="font-family:'Lexend','Segoe UI',Arial,sans-serif;\
-font-size:12px;color:#9CA3AF;">\
-{legal_links}\
-</td></tr></tbody></table></td></tr>\
-</tbody></table>\
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" \
-width="600" style="width:600px;max-width:600px;margin:12px auto 0;">\
-<tbody><tr>\
-<td style="height:3px;line-height:3px;background-color:{primary};\
-width:50%;">&nbsp;</td>\
-<td style="height:3px;line-height:3px;background-color:{dark};\
-width:50%;">&nbsp;</td>\
-</tr></tbody></table>\
-</td></tr></tbody></table>\
-</td></tr></tbody></table>"""
+_logger = logging.getLogger(__name__)
 
+# La mise en page commune des courriels maison. bluefox_branding
+# la remplace par la sienne (relais `bf_mail_layout_relais`) ; sans lui, la copie de
+# secours de bf_onboarding_base sert.
+# Le corps ne porte plus que le CONTENU : plus de coquille (fond, carte de 600 px,
+# en-tête au logo, pied de marque, liens légaux, double filet). Elle sortait à
+# l'ancien habillage, et les liens légaux et le slogan, que la mise en page porte,
+# s'y seraient trouvés deux fois.
+MISE_EN_PAGE = 'bf_onboarding_base.bf_mail_layout'
+
+_TITRE = Markup('<h2 style="font-size:22px;font-weight:400;margin:0 0 16px 0;">%s</h2>')
+_CONTACT = Markup('<p style="font-size:13px;line-height:20px;color:#6B7280;margin:16px 0 0 0;">%s</p>')
+_PIED = Markup('<p style="margin:24px 0 0 0;font-size:12px;line-height:18px;color:#6B7280;">%s</p>')
 
 # Échapper ne suffit pas dans un attribut : `javascript:` reste un lien
 # actif dans un `href`, et `;` ouvre une autre déclaration dans un `style`. Ces
@@ -91,6 +41,8 @@ def _url_sure(valeur):
 
     `urlsplit` retire les tabulations et retours de ligne avant de lire le schéma,
     comme le navigateur : « java\tscript: » se lit bien « javascript ».
+    Depuis la 18.0.1.18.1, ce module n'écrit plus lui-même ni le site ni les liens légaux
+    (la mise en page commune les porte) ; la fonction reste pour qui l'importe.
     """
     valeur = (valeur or "").strip()
     try:
@@ -134,38 +86,24 @@ class HourBankSendWizard(models.TransientModel):
                 rec._onchange_hour_bank_id()
         return records
 
-    @staticmethod
-    def _legal_links(company, env):
-        """Les liens légaux que la société a déclarés, et eux seuls.
+    def _wrap_branded_body(self, inner_html, company=None, record=None):
+        """Le courriel complet : le contenu, habillé par la mise en page commune.
 
-        Même règle que le gabarit du courriel : un lien bâti sur le site
-        (« <site>/r/politique-de-confidentialite ») menait chez l'éditeur, ou nulle
-        part chez un locataire qui n'a pas cette page."""
-        style = 'style="color:#9CA3AF;text-decoration:underline;"'
-        liens = []
-        for champ, libelle in (('brand_privacy_url', env._("Privacy policy")),
-                               ('brand_terms_url', env._("Terms"))):
-            url = _url_sure(company[champ]) if champ in company else False
-            if url:
-                # Markup % échappe l'adresse et le libellé ; le style est du code.
-                liens.append(Markup('<a href="%s" %s>%s</a>') % (url, Markup(style), libelle))
-        return Markup('<span style="color:#9CA3AF;"> | </span>').join(liens)
-
-    def _wrap_branded_body(self, inner_html):
-        """Wrap inner message HTML with the company-branded email layout.
-        Colors pulled from bf_lexend company fields; falls back to canonical hex.
-        Logo, website, and policy/terms URLs are tenant-aware so each company
-        in the database sends emails with its own visual identity."""
-        company = self.env.company
-        website = _url_sure(company.website) or company.get_base_url()
+        `company` et `record` sont ceux du dossier qui envoie (la banque d'heures) : la
+        mise en page lit la société pour son en-tête, ses couleurs et son pied, comme
+        `mail.template.send_mail` le fait par `_mail_get_companies`. À défaut, la société
+        de la session, comme avant. Les textes viennent du catalogue, dans la langue du
+        contexte, et la mise en page se rend dans cette même langue.
+        """
+        company = company or self.env.company
         env = self.env
         email = company.email or 'service@example.com'
         phone = company.phone or '555-555-5555'
         # 🔴 Gabarit en Markup, valeurs en paramètres : Markup % et Markup.format
         # échappent chaque `str` qu'on leur passe. Formater d'abord puis
-        # envelopper (`Markup(gabarit % x)`) laissait passer le nom, le site et
-        # les couleurs de la société tels quels. Le site et les couleurs sont en
-        # plus filtrés sur leur forme : voir `_url_sure`.
+        # envelopper (`Markup(gabarit % x)`) laissait passer le nom, le courriel,
+        # le téléphone, le site et les couleurs de la société tels quels.
+        # La couleur est en plus filtrée sur sa forme : voir `_couleur_sure`.
         lien = Markup('<a href="%s:%s" style="color:%s;text-decoration:none;">%s</a>')
         primary = _couleur_sure(company.report_brand_primary, '#714B67')
         # Le texte vient du catalogue, échappé ; les deux liens s'y glissent
@@ -176,24 +114,50 @@ class HourBankSendWizard(models.TransientModel):
             'email': lien % ('mailto', email, primary, email),
             'phone': lien % ('tel', phone, primary, phone),
         }
-        return Markup(_BRANDED_WRAPPER).format(
-            title=escape(env._("Hour bank")),
-            contact=contact,
-            signature=escape(env._("Hour bank by %(company)s", company=company.name or '')),
-            primary=primary,
-            dark=_couleur_sure(company.report_brand_dark, '#212529'),
-            company_name=company.name or '',
-            company_email=company.email or 'service@example.com',
-            company_phone=company.phone or '555-555-5555',
-            company_website=website,
-            logo_url='/web/image/res.company/%d/logo' % company.id,
-            tagline=escape(company['brand_email_tagline'] or '')
-            if 'brand_email_tagline' in company else '',
-            legal_links=self._legal_links(company, env),
-            # Le corps est déjà du HTML (Markup des appelants, ou champ Html
-            # nettoyé) : il passe tel quel, comme avant.
-            content=Markup(inner_html or ''),
-        )
+        corps = Markup('').join([
+            _TITRE % env._("Hour bank"),
+            # Le corps du message est déjà du HTML (Markup des appelants, ou champ
+            # Html nettoyé) : il passe tel quel, comme avant.
+            Markup(inner_html or ''),
+            _CONTACT % contact,
+            # Le pied propre à ce courriel ; le slogan et les liens légaux de la
+            # société sont ceux de la mise en page.
+            _PIED % env._("Hour bank by %(company)s", company=company.name or ''),
+        ])
+        return self._bf_mise_en_page(corps, company, record)
+
+    def _bf_mise_en_page(self, corps, company, record=None):
+        """Rendre `corps` dans la mise en page commune, comme `send_mail` le fait.
+
+        Même contexte que `mail.template.send_mail_batch` (Odoo 18) : ces courriels
+        partent par `mail.mail.create`, avec plusieurs pièces jointes par destinataire,
+        et ne passent donc pas par un gabarit. Sans la vue (module retiré), le corps
+        part nu, avec un avertissement, comme `send_mail` le ferait.
+        """
+        env = self.env
+        valeurs = {
+            'message': env['mail.message'].sudo().new({
+                'body': corps,
+                'record_name': record.display_name if record else False,
+            }),
+            'subtype': env['mail.message.subtype'].sudo(),
+            'model_description': env['ir.model']._get(record._name).display_name if record else False,
+            'record': record,
+            'record_name': False,
+            'subtitles': False,
+            'company': company,
+            'email_add_signature': False,
+            'signature': '',
+            'website_url': '',
+            'is_html_empty': is_html_empty,
+        }
+        html = env['ir.qweb']._render(MISE_EN_PAGE, valeurs, minimal_qcontext=True,
+                                      raise_if_not_found=False)
+        if not html:
+            _logger.warning("bf_hour_bank : mise en page %s introuvable, courriel envoyé "
+                            "sans elle", MISE_EN_PAGE)
+            return corps
+        return Markup(env['mail.render.mixin']._replace_local_links(html))
 
     def action_preview_pdf(self):
         """Generate PDF preview and re-open wizard with download link."""
@@ -256,8 +220,9 @@ class HourBankSendWizard(models.TransientModel):
             'res_id': hb.id,
         })
 
-        # Wrap body with branded layout
-        body_html = self.with_context(lang=bank.env.lang)._wrap_branded_body(self.body or '')
+        # Le corps dans la mise en page commune, à la société de la banque
+        body_html = self.with_context(lang=bank.env.lang)._wrap_branded_body(
+            self.body or '', company=hb.company_id, record=hb)
 
         # Send email to each recipient individually
         for partner in self.recipient_ids:

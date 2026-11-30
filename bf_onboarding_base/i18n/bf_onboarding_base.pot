@@ -52,6 +52,11 @@ msgid ""
 msgstr ""
 
 #. module: bf_onboarding_base
+#: model_terms:ir.ui.view,arch_db:bf_onboarding_base.bf_mail_layout
+msgid "None"
+msgstr ""
+
+#. module: bf_onboarding_base
 #: model:ir.model,name:bf_onboarding_base.model_onboarding_onboarding_step
 msgid "Onboarding Step"
 msgstr ""
@@ -59,4 +64,19 @@ msgstr ""
 #. module: bf_onboarding_base
 #: model:ir.model.fields,field_description:bf_onboarding_base.field_res_company__report_brand_primary
 msgid "Primary colour (brand)"
+msgstr ""
+
+#. module: bf_onboarding_base
+#: model_terms:ir.ui.view,arch_db:bf_onboarding_base.bf_mail_layout
+msgid "Privacy"
+msgstr ""
+
+#. module: bf_onboarding_base
+#: model_terms:ir.ui.view,arch_db:bf_onboarding_base.bf_mail_layout
+msgid "Terms"
+msgstr ""
+
+#. module: bf_onboarding_base
+#: model_terms:ir.ui.view,arch_db:bf_onboarding_base.bf_mail_layout
+msgid "Unfollow"
 msgstr ""

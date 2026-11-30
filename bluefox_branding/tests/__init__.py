@@ -7,3 +7,5 @@ from . import test_forme_du_cadre
 from . import test_couleur_par_societe
 from . import test_barre_de_titre
 from . import test_assistant_mise_en_page
+from . import test_surcharges_sans_coquille
+from . import test_liens_et_couleurs_surs

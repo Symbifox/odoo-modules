@@ -8,3 +8,4 @@ from . import test_cx_testimonial_optin
 from . import test_couleur_libre
 from . import test_cx_page_publique
 from . import test_cx_langue
+from . import test_cx_mise_en_page

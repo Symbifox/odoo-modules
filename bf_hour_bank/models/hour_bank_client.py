@@ -855,7 +855,8 @@ class HourBankClient(models.Model):
             })
             attachments |= pdf_att | xlsx_att
             body_html = self.env['hour.bank.send.wizard'].with_context(
-                lang=lang)._wrap_branded_body(bank._bf_report_body(self.company_id.name or ''))
+                lang=lang)._wrap_branded_body(bank._bf_report_body(self.company_id.name or ''),
+                                              company=self.company_id, record=self)
             subject = bank.env._("Hour bank statement — %(client)s",
                                  client=self.partner_id.name)
             for partner in partners:
@@ -1315,7 +1316,8 @@ class HourBankClient(models.Model):
             lien,
             p % ('0', Markup('%s<br/>%s') % (env._("Kind regards,"), self.company_id.name or '')),
         ])
-        return self.env['hour.bank.send.wizard'].with_context(lang=env.lang)._wrap_branded_body(inner)
+        return self.env['hour.bank.send.wizard'].with_context(lang=env.lang)._wrap_branded_body(
+            inner, company=self.company_id, record=self)
 
     def action_check_thresholds_now(self):
         """Manual button: evaluate thresholds and show how many fired."""

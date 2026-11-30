@@ -2,6 +2,17 @@
 <odoo>
     <data noupdate="1">
 
+        <!-- Deux habillages, choisis à l'envoi.
+             Une marque blanche (`powered_by` faux, vendue à un client) garde SA coquille :
+             logo, nom, couleurs et pied de la marque, comme avant. Une marque « Propulsé
+             par » passe par la mise en page commune des courriels maison : le code d'envoi
+             (`secure.transfer._mise_en_page_commune`) pose alors la clé de contexte
+             `bf_mise_en_page_commune` et `email_layout_xmlid=bf_onboarding_base.bf_mail_layout`,
+             seulement si cette vue existe : sans elle, la coquille reste et rien ne part nu.
+             Le gabarit ne porte donc PAS d'`email_layout_xmlid`. Le contenu est écrit une
+             fois (`t-set` « contenu »), puis posé dans l'un ou l'autre habillage. Gabarits
+             noupdate : la migration 18.0.1.27.0 (end-) convertit les corps déjà en base. -->
+
         <!-- ── Share link (sent to the recipients → model secure.transfer) ──
              The sender identity is displayed prominently (anti-phishing: the
              recipient must recognize who is sharing before clicking) and the
@@ -20,18 +31,9 @@
                 <t t-set="dark" t-value="visuals['dark']"/>
                 <t t-set="logo_src" t-value="visuals['logo_url'] and (visuals['logo_url'].startswith('http') and visuals['logo_url'] or base + visuals['logo_url']) or False"/>
                 <t t-set="share" t-value="object._share_url()"/>
-                <div style="font-family:Lexend,system-ui,Arial,sans-serif; color:#2E3132; font-size:14px; line-height:1.55; max-width:600px; margin:0 auto;">
-                    <div t-attf-style="background:#{dark}; padding:18px 24px; border-radius:10px 10px 0 0;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tbody><tr>
-                            <td align="left" style="vertical-align:middle;">
-                                <img t-if="logo_src" t-att-src="logo_src" t-att-alt="visuals['name']" style="height:36px; display:block; border:0;"/>
-                                <span t-else="" style="color:#ffffff; font-size:18px; font-weight:700;" t-out="visuals['name']"/>
-                            </td>
-                            <td align="right" style="vertical-align:middle; color:#ffffff; font-family:Lexend,system-ui,Arial,sans-serif; font-size:20px; font-weight:700;">Shared files</td>
-                        </tr></tbody></table>
-                    </div>
-                    <div t-attf-style="height:4px; background:#{primary};"/>
-                    <div style="background:#ffffff; border:1px solid #e3e7eb; border-top:0; padding:24px; border-radius:0 0 10px 10px;">
+<t t-set="commune" t-value="ctx.get('bf_mise_en_page_commune')"></t>
+<t t-set="bouton" t-value="dark if commune else primary"></t>
+<t t-set="contenu">
                         <p>Hello,</p>
                         <div t-if="object.subject" style="font-size:18px; font-weight:700; color:#2E3132; margin:0 0 14px;" t-out="object.subject"/>
                         <div style="background:#f4f6f8; border:1px solid #e3e7eb; border-radius:8px; padding:12px 16px; margin:0 0 16px;">
@@ -51,7 +53,7 @@
                         </table>
                         <p style="margin:24px 0;">
                             <a t-att-href="share"
-                               t-attf-style="background:#{primary}; color:#ffffff; text-decoration:none; padding:12px 26px; border-radius:8px; font-weight:600; display:inline-block;">
+                               t-attf-style="background-color:#{bouton}; color:#ffffff; text-decoration:none; padding:12px 26px; border-radius:8px; font-weight:600; display:inline-block;">
                                 Download the files</a>
                         </p>
                         <p t-if="object.has_password" style="background:#fff8e6; border:1px solid #f2e3b3; border-radius:8px; padding:10px 14px;">
@@ -61,13 +63,34 @@
                         <p style="color:#777; font-size:12px;">If the button does not work, copy this link into your browser:<br/>
                             <a t-att-href="share" t-out="share"/></p>
                         <p style="color:#777; font-size:12px;">You do not know this sender? Do not open the files and delete this email.</p>
+</t>
+<t t-if="commune">
+<h2 style="font-size:22px;font-weight:400;margin:0 0 16px 0;">Shared files</h2>
+<t t-out="contenu"></t>
+<p style="margin:24px 0 0 0;font-size:12px;line-height:18px;color:#6B7280;"><t t-if="visuals['powered_by']">Powered by <t t-out="visuals['powered_by_name']"/></t></p>
+</t>
+<t t-else="">
+<div style="font-family:Lexend,system-ui,Arial,sans-serif; color:#2E3132; font-size:14px; line-height:1.55; max-width:600px; margin:0 auto;">
+                    <div t-attf-style="background:#{dark}; padding:18px 24px; border-radius:10px 10px 0 0;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tbody><tr>
+                            <td align="left" style="vertical-align:middle;">
+                                <img t-if="logo_src" t-att-src="logo_src" t-att-alt="visuals['name']" style="height:36px; display:block; border:0;"/>
+                                <span t-else="" style="color:#ffffff; font-size:18px; font-weight:700;" t-out="visuals['name']"/>
+                            </td>
+                            <td align="right" style="vertical-align:middle; color:#ffffff; font-family:Lexend,system-ui,Arial,sans-serif; font-size:20px; font-weight:700;">Shared files</td>
+                        </tr></tbody></table>
                     </div>
+                    <div t-attf-style="height:4px; background:#{primary};"/>
+                    <div style="background:#ffffff; border:1px solid #e3e7eb; border-top:0; padding:24px; border-radius:0 0 10px 10px;">
+<t t-out="contenu"></t>
+</div>
                     <div style="text-align:center; color:#9aa4ad; font-size:12px; padding:14px;">
                         <div t-if="visuals['tagline']" style="margin-bottom:6px;" t-out="visuals['tagline']"/>
                         <t t-if="visuals['powered_by']">Powered by <t t-out="visuals['powered_by_name']"/></t>
                         <div t-if="visuals['footer_html']" style="margin-top:8px; color:#9aa4ad;" t-out="visuals['footer_html']"/>
                     </div>
                 </div>
+</t>
             </field>
             <field name="auto_delete" eval="False"/>
         </record>
@@ -94,18 +117,9 @@
                 <t t-set="dark" t-value="visuals['dark']"/>
                 <t t-set="logo_src" t-value="visuals['logo_url'] and (visuals['logo_url'].startswith('http') and visuals['logo_url'] or base + visuals['logo_url']) or False"/>
                 <t t-set="share" t-value="object._share_url()"/>
-                <div style="font-family:Lexend,system-ui,Arial,sans-serif; color:#2E3132; font-size:14px; line-height:1.55; max-width:600px; margin:0 auto;">
-                    <div t-attf-style="background:#{dark}; padding:18px 24px; border-radius:10px 10px 0 0;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tbody><tr>
-                            <td align="left" style="vertical-align:middle;">
-                                <img t-if="logo_src" t-att-src="logo_src" t-att-alt="visuals['name']" style="height:36px; display:block; border:0;"/>
-                                <span t-else="" style="color:#ffffff; font-size:18px; font-weight:700;" t-out="visuals['name']"/>
-                            </td>
-                            <td align="right" style="vertical-align:middle; color:#ffffff; font-family:Lexend,system-ui,Arial,sans-serif; font-size:20px; font-weight:700;">Secure message</td>
-                        </tr></tbody></table>
-                    </div>
-                    <div t-attf-style="height:4px; background:#{primary};"/>
-                    <div style="background:#ffffff; border:1px solid #e3e7eb; border-top:0; padding:24px; border-radius:0 0 10px 10px;">
+<t t-set="commune" t-value="ctx.get('bf_mise_en_page_commune')"></t>
+<t t-set="bouton" t-value="dark if commune else primary"></t>
+<t t-set="contenu">
                         <p>Hello,</p>
                         <div t-if="object.subject" style="font-size:18px; font-weight:700; color:#2E3132; margin:0 0 14px;" t-out="object.subject"/>
                         <div style="background:#f4f6f8; border:1px solid #e3e7eb; border-radius:8px; padding:12px 16px; margin:0 0 16px;">
@@ -120,20 +134,41 @@
                         <p t-if="object.has_password" style="background:#fff8e6; border:1px solid #f2e3b3; border-radius:8px; padding:10px 14px;">Access is also <strong>password-protected</strong>. The sender will share it with you separately (it never appears in this email).</p>
                         <p style="margin:24px 0;">
                             <a t-att-href="share"
-                               t-attf-style="background:#{primary}; color:#ffffff; text-decoration:none; padding:12px 26px; border-radius:8px; font-weight:600; display:inline-block;">
+                               t-attf-style="background-color:#{bouton}; color:#ffffff; text-decoration:none; padding:12px 26px; border-radius:8px; font-weight:600; display:inline-block;">
                                 Read the secure message</a>
                         </p>
                         <p>This link will expire on <strong t-out="format_date(object.expiry_date, lang_code=object.locale)"/>.</p>
                         <p style="color:#777; font-size:12px;">If the button does not work, copy this link into your browser:<br/>
                             <a t-att-href="share" t-out="share"/></p>
                         <p style="color:#777; font-size:12px;">Weren't expecting this message? Don't access it and delete this email.</p>
+</t>
+<t t-if="commune">
+<h2 style="font-size:22px;font-weight:400;margin:0 0 16px 0;">Secure message</h2>
+<t t-out="contenu"></t>
+<p style="margin:24px 0 0 0;font-size:12px;line-height:18px;color:#6B7280;"><t t-if="visuals['powered_by']">Powered by <t t-out="visuals['powered_by_name']"/></t></p>
+</t>
+<t t-else="">
+<div style="font-family:Lexend,system-ui,Arial,sans-serif; color:#2E3132; font-size:14px; line-height:1.55; max-width:600px; margin:0 auto;">
+                    <div t-attf-style="background:#{dark}; padding:18px 24px; border-radius:10px 10px 0 0;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tbody><tr>
+                            <td align="left" style="vertical-align:middle;">
+                                <img t-if="logo_src" t-att-src="logo_src" t-att-alt="visuals['name']" style="height:36px; display:block; border:0;"/>
+                                <span t-else="" style="color:#ffffff; font-size:18px; font-weight:700;" t-out="visuals['name']"/>
+                            </td>
+                            <td align="right" style="vertical-align:middle; color:#ffffff; font-family:Lexend,system-ui,Arial,sans-serif; font-size:20px; font-weight:700;">Secure message</td>
+                        </tr></tbody></table>
                     </div>
+                    <div t-attf-style="height:4px; background:#{primary};"/>
+                    <div style="background:#ffffff; border:1px solid #e3e7eb; border-top:0; padding:24px; border-radius:0 0 10px 10px;">
+<t t-out="contenu"></t>
+</div>
                     <div style="text-align:center; color:#9aa4ad; font-size:12px; padding:14px;">
                         <div t-if="visuals['tagline']" style="margin-bottom:6px;" t-out="visuals['tagline']"/>
                         <t t-if="visuals['powered_by']">Powered by <t t-out="visuals['powered_by_name']"/></t>
                         <div t-if="visuals['footer_html']" style="margin-top:8px; color:#9aa4ad;" t-out="visuals['footer_html']"/>
                     </div>
                 </div>
+</t>
             </field>
             <field name="auto_delete" eval="False"/>
         </record>
@@ -152,18 +187,9 @@
                 <t t-set="dark" t-value="visuals['dark']"/>
                 <t t-set="logo_src" t-value="visuals['logo_url'] and (visuals['logo_url'].startswith('http') and visuals['logo_url'] or base + visuals['logo_url']) or False"/>
                 <t t-set="share" t-value="object._share_url()"/>
-                <div style="font-family:Lexend,system-ui,Arial,sans-serif; color:#2E3132; font-size:14px; line-height:1.55; max-width:600px; margin:0 auto;">
-                    <div t-attf-style="background:#{dark}; padding:18px 24px; border-radius:10px 10px 0 0;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tbody><tr>
-                            <td align="left" style="vertical-align:middle;">
-                                <img t-if="logo_src" t-att-src="logo_src" t-att-alt="visuals['name']" style="height:36px; display:block; border:0;"/>
-                                <span t-else="" style="color:#ffffff; font-size:18px; font-weight:700;" t-out="visuals['name']"/>
-                            </td>
-                            <td align="right" style="vertical-align:middle; color:#ffffff; font-family:Lexend,system-ui,Arial,sans-serif; font-size:20px; font-weight:700;">Transfer sent</td>
-                        </tr></tbody></table>
-                    </div>
-                    <div t-attf-style="height:4px; background:#{primary};"/>
-                    <div style="background:#ffffff; border:1px solid #e3e7eb; border-top:0; padding:24px; border-radius:0 0 10px 10px;">
+<t t-set="commune" t-value="ctx.get('bf_mise_en_page_commune')"></t>
+<t t-set="bouton" t-value="dark if commune else primary"></t>
+<t t-set="contenu">
                         <p>Hello <t t-out="object.sender_name or ''"/>,</p>
                         <div t-if="object.subject" style="font-size:18px; font-weight:700; color:#2E3132; margin:0 0 14px;" t-out="object.subject"/>
                         <p>Your transfer <strong t-out="object.name"/> is online.
@@ -180,7 +206,7 @@
                         </table>
                         <p style="margin:24px 0;">
                             <a t-att-href="share"
-                               t-attf-style="background:#{primary}; color:#ffffff; text-decoration:none; padding:12px 26px; border-radius:8px; font-weight:600; display:inline-block;">
+                               t-attf-style="background-color:#{bouton}; color:#ffffff; text-decoration:none; padding:12px 26px; border-radius:8px; font-weight:600; display:inline-block;">
                                 View the transfer</a>
                         </p>
                         <p style="color:#777; font-size:12px;">Share link:<br/>
@@ -188,13 +214,34 @@
                         <p t-if="object.has_password" style="color:#777; font-size:12px;">
                             Reminder: this transfer is password-protected. Share it with the recipients through another channel (phone, text…), never by email.</p>
                         <p>Expiry date: <strong t-out="format_date(object.expiry_date, lang_code=object.locale)"/> (the files will then be deleted automatically and permanently).</p>
+</t>
+<t t-if="commune">
+<h2 style="font-size:22px;font-weight:400;margin:0 0 16px 0;">Transfer sent</h2>
+<t t-out="contenu"></t>
+<p style="margin:24px 0 0 0;font-size:12px;line-height:18px;color:#6B7280;"><t t-if="visuals['powered_by']">Powered by <t t-out="visuals['powered_by_name']"/></t></p>
+</t>
+<t t-else="">
+<div style="font-family:Lexend,system-ui,Arial,sans-serif; color:#2E3132; font-size:14px; line-height:1.55; max-width:600px; margin:0 auto;">
+                    <div t-attf-style="background:#{dark}; padding:18px 24px; border-radius:10px 10px 0 0;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tbody><tr>
+                            <td align="left" style="vertical-align:middle;">
+                                <img t-if="logo_src" t-att-src="logo_src" t-att-alt="visuals['name']" style="height:36px; display:block; border:0;"/>
+                                <span t-else="" style="color:#ffffff; font-size:18px; font-weight:700;" t-out="visuals['name']"/>
+                            </td>
+                            <td align="right" style="vertical-align:middle; color:#ffffff; font-family:Lexend,system-ui,Arial,sans-serif; font-size:20px; font-weight:700;">Transfer sent</td>
+                        </tr></tbody></table>
                     </div>
+                    <div t-attf-style="height:4px; background:#{primary};"/>
+                    <div style="background:#ffffff; border:1px solid #e3e7eb; border-top:0; padding:24px; border-radius:0 0 10px 10px;">
+<t t-out="contenu"></t>
+</div>
                     <div style="text-align:center; color:#9aa4ad; font-size:12px; padding:14px;">
                         <div t-if="visuals['tagline']" style="margin-bottom:6px;" t-out="visuals['tagline']"/>
                         <t t-if="visuals['powered_by']">Powered by <t t-out="visuals['powered_by_name']"/></t>
                         <div t-if="visuals['footer_html']" style="margin-top:8px; color:#9aa4ad;" t-out="visuals['footer_html']"/>
                     </div>
                 </div>
+</t>
             </field>
             <field name="auto_delete" eval="False"/>
         </record>
@@ -212,7 +259,21 @@
                 <t t-set="primary" t-value="visuals['primary']"/>
                 <t t-set="dark" t-value="visuals['dark']"/>
                 <t t-set="logo_src" t-value="visuals['logo_url'] and (visuals['logo_url'].startswith('http') and visuals['logo_url'] or base + visuals['logo_url']) or False"/>
-                <div style="font-family:Lexend,system-ui,Arial,sans-serif; color:#2E3132; font-size:14px; line-height:1.55; max-width:600px; margin:0 auto;">
+<t t-set="commune" t-value="ctx.get('bf_mise_en_page_commune')"></t>
+<t t-set="bouton" t-value="dark if commune else primary"></t>
+<t t-set="contenu">
+                        <p>Hello <t t-out="object.sender_name or ''"/>,</p>
+                        <p>Your shared files (<strong t-out="object.name"/>) have just been downloaded.</p>
+                        <p style="color:#777; font-size:12px;">This transfer remains available until it expires on
+                            <strong t-out="format_date(object.expiry_date, lang_code=object.locale)"/>.</p>
+</t>
+<t t-if="commune">
+<h2 style="font-size:22px;font-weight:400;margin:0 0 16px 0;">Download notice</h2>
+<t t-out="contenu"></t>
+<p style="margin:24px 0 0 0;font-size:12px;line-height:18px;color:#6B7280;"><t t-if="visuals['powered_by']">Powered by <t t-out="visuals['powered_by_name']"/></t></p>
+</t>
+<t t-else="">
+<div style="font-family:Lexend,system-ui,Arial,sans-serif; color:#2E3132; font-size:14px; line-height:1.55; max-width:600px; margin:0 auto;">
                     <div t-attf-style="background:#{dark}; padding:18px 24px; border-radius:10px 10px 0 0;">
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tbody><tr>
                             <td align="left" style="vertical-align:middle;">
@@ -224,17 +285,15 @@
                     </div>
                     <div t-attf-style="height:4px; background:#{primary};"/>
                     <div style="background:#ffffff; border:1px solid #e3e7eb; border-top:0; padding:24px; border-radius:0 0 10px 10px;">
-                        <p>Hello <t t-out="object.sender_name or ''"/>,</p>
-                        <p>Your shared files (<strong t-out="object.name"/>) have just been downloaded.</p>
-                        <p style="color:#777; font-size:12px;">This transfer remains available until it expires on
-                            <strong t-out="format_date(object.expiry_date, lang_code=object.locale)"/>.</p>
-                    </div>
+<t t-out="contenu"></t>
+</div>
                     <div style="text-align:center; color:#9aa4ad; font-size:12px; padding:14px;">
                         <div t-if="visuals['tagline']" style="margin-bottom:6px;" t-out="visuals['tagline']"/>
                         <t t-if="visuals['powered_by']">Powered by <t t-out="visuals['powered_by_name']"/></t>
                         <div t-if="visuals['footer_html']" style="margin-top:8px; color:#9aa4ad;" t-out="visuals['footer_html']"/>
                     </div>
                 </div>
+</t>
             </field>
             <field name="auto_delete" eval="False"/>
         </record>

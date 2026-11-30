@@ -30,3 +30,4 @@ from . import test_brouillon_correctifs
 from . import test_propulse_par
 from . import test_wizard_owner
 from . import test_filet_seau
+from . import test_mise_en_page_commune

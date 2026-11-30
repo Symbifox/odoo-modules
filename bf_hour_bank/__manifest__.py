@@ -3,7 +3,8 @@
     # 18.0.1.17.1: source passée à l'anglais (le français vit dans fr_CA.po) ; courriels, classeur et PDF dans la langue du lecteur ; l'étape d'accueil « Configurer » ouvre la liste des banques.
     # 18.0.1.17.2: l'enveloppe des courriels échappe ce qu'elle lit sur la société (nom, courriel, téléphone, site, couleurs).
     # 18.0.1.17.3: le site et les liens légaux n'entrent dans les courriels que s'ils sont http(s), les couleurs que si elles sont hexadécimales.
-    'version': '18.0.1.17.3',
+    # 18.0.1.18.1: les courriels (gabarit « Hour bank: report », et l'enveloppe du rapport planifié, de l'assistant et de l'alerte de palier) ne dessinent plus leur propre coquille : bf_onboarding_base.bf_mail_layout les habille. La migration (end-) découpe le gabarit en base, toutes langues ; le catalogue suit.
+    'version': '18.0.1.18.1',
     'category': 'Services/Project',
     'summary': 'Suivi automatisé des banques d\'heures client',
     'description': """

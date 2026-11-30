@@ -15,31 +15,14 @@
             <field name="partner_to">{{ object.partner_id.id }}</field>
             <field name="lang">{{ object.partner_id.lang or user.company_id.partner_id.lang }}</field>
             <field name="auto_delete" eval="True"/>
+            <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
             <field name="body_html" type="html">
 <t t-set="company" t-value="(object.company_id if hasattr(object, 'company_id') and object.company_id else user.company_id)"/>
-<t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#29ABE2'"/>
 <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#2E3132'"/>
+<t t-set="button_color" t-value="(company and company.report_brand_primary and hasattr(company, '_brand_primary_on_white') and company._brand_primary_on_white()) or brand_dark"/>
 <t t-set="subject_name" t-value="object.bf_cx_wave_id.subject_user_id.name or ''"/>
 <t t-set="hidden" t-value="object.bf_cx_wave_id.program_id.hide_respondent"/>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#F8FAFC;">
-    <tbody><tr><td align="center" style="padding:24px;">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px; max-width:600px; margin:0 auto; background-color:#ffffff; border-radius:12px; border:1px solid #e5e7eb; border-collapse:collapse;">
-            <tbody>
-                <tr>
-                    <td t-attf-style="background-color:{{ brand_dark }}; padding:16px 24px; border-radius:12px 12px 0 0;">
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tbody><tr>
-                            <td align="left">
-                                <img t-att-src="'/brand/logo/%d' % company.id" alt="Logo" style="height:40px; width:auto; display:block; border:0;"/>
-                            </td>
-                            <td align="right" style="color:#E6EDF3; font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:22px; font-weight:800; letter-spacing:0.2px;">
-                                Feedback
-                            </td>
-                        </tr></tbody></table>
-                    </td>
-                </tr>
-                <tr><td t-attf-style="height:4px; line-height:4px; background-color:{{ brand_primary }};">&amp;nbsp;</td></tr>
-                <tr>
-                    <td style="padding:24px; font-family:'Lexend','Segoe UI',Arial,sans-serif; color:#2E3132;">
+                        <h2 style="font-size:22px;font-weight:400;margin:0 0 16px 0;">Feedback</h2>
                         <p style="font-size:15px; margin:0 0 12px 0;">
                             Hello <t t-out="object.partner_id.name or ''"/>,
                         </p>
@@ -56,7 +39,7 @@
                         </p>
                         <div style="text-align:center; margin:28px 0;">
                             <a t-att-href="object.get_start_url()"
-                               t-attf-style="background-color:{{ brand_primary }}; color:#FFFFFF; text-decoration:none; padding:12px 28px; border-radius:6px; font-size:15px; display:inline-block;">
+                               t-attf-style="background-color:{{ button_color }}; color:#FFFFFF; text-decoration:none; padding:12px 28px; border-radius:6px; font-size:15px; display:inline-block;">
                                 Give my feedback
                             </a>
                         </div>
@@ -74,25 +57,6 @@
                                 Your name comes with your answer.
                             </t>
                         </p>
-                    </td>
-                </tr>
-                <tr>
-                    <td style="padding:16px 24px 20px 24px; background-color:#FFFFFF; border-radius:0 0 12px 12px;">
-                        <p style="font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:12px; color:#6B7280; margin:0;">
-                            <t t-if="company.name"><t t-out="company.name"/></t>
-                        </p>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px; max-width:600px; margin:12px auto 0;">
-            <tbody><tr>
-                <td t-attf-style="height:3px; line-height:3px; background-color:{{ brand_primary }}; width:50%;">&amp;nbsp;</td>
-                <td t-attf-style="height:3px; line-height:3px; background-color:{{ brand_dark }}; width:50%;">&amp;nbsp;</td>
-            </tr></tbody>
-        </table>
-    </td></tr></tbody>
-</table>
             </field>
         </record>
 

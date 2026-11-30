@@ -183,6 +183,15 @@ The email tagline and the custom footer are translatable, and the layout reads
 the company in the language the email is rendered in, on both of Odoo's paths
 (a template's `send_mail` and the chatter notifications).
 
+**Links and colours are checked for their shape (v18.0.3.34.1).** Escaping is not
+enough inside an attribute: `javascript:` stays a live link in an `href`, and `;` opens
+another declaration in a `style`. The layouts (`bf_mail_layout`, its signature variant,
+`bf_mail_card`, the light layout override and the three access views) put in an `href`
+only a safe link (`http(s)://` with a host, `mailto:`, `tel:`, or a local path;
+`res.company._bf_url_sure`, otherwise no link) and in a `style` only a `#` + 3 or 6
+hexadecimal colour (`_bf_couleur_sure`, otherwise the fallback colour). The "View"
+button of core notifications follows the same rule.
+
 ### Odoo's system emails (v18.0.3.26.0)
 
 Part of what Odoo sends never goes through a `mail.template`, so no template
@@ -255,7 +264,19 @@ French body carrying its own "Activate my account" button and
 `email_layout_xmlid = bluefox_branding.bf_mail_layout`. A migration replays the
 hook so the template is written in every active language.
 
-> Note: the followup / calendar / survey templates are self-contained for
+Since v18.0.3.34.1 the four payment followups, the calendar's update notice and the
+survey invitation carry their content only too: the header title becomes an `<h2>`, the
+calendar keeps its own footer line at the end of the body, and
+`bluefox_branding.bf_mail_layout` dresses them through `email_layout_xmlid` (followups
+through `send_mail`, the update notice through the composer). The survey invitation is
+sent by the survey's own wizard under the light layout, already branded: this module
+used to take that layout away (the body carried its shell) and no longer does. The
+survey button and the calendar's date badges sit on `_brand_primary_on_white()`. These
+templates are `noupdate` in their origin module, so the upgrade does not replay the
+hook (it would erase a tenant's rewording): an `end-` migration cuts the shell out of
+each stored language, all or nothing per template.
+
+> Note (history): the followup / calendar / survey templates were self-contained for
 > historical reasons, not because wrapping would not work. Measured on
 > 2026-11-12: `mail.template.send_mail()` **does** apply
 > `email_layout_xmlid` in Odoo 18. The late-invoice notice relies on it since
@@ -359,10 +380,19 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-27, this version converts automatically to
+- **Change Date**: on 2030-11-30, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Changelog
+
+### 18.0.3.34.1
+
+- Six overridden templates lose their own shell (the four `om_account_followup` levels, the
+  calendar update notice, the survey invitation) and go out in `bf_mail_layout`; the survey
+  wizard keeps its branded light layout. Stored bodies are cut by an `end-` migration, in
+  every language, without replaying the hook.
+- The layouts accept only safe links (`http(s)`, `mailto:`, `tel:`, local path) and
+  hexadecimal colours from the company's settings; the "View" button too.
 
 ### 18.0.3.33.1
 

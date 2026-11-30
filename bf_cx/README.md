@@ -30,8 +30,10 @@ else is installed:
 A dedicated dashboard (date selector, NPS/satisfaction/complaints/response
 rate, monthly trends, themes) ships as standard.
 
-Client emails: branded shell (company logo, accent, Lexend), a signed
-unsubscribe link in the footer, and bilingual FR/EN content (the `en_CA` slot).
+Client emails: content only (title, text, button, a signed unsubscribe link at the
+end of the body), dressed at send time by the common layout
+`bf_onboarding_base.bf_mail_layout` (replaced by `bluefox_branding`'s own layout when
+that module is installed), and bilingual FR/EN content. See « Email layout ».
 
 ## Solicitation guardrails
 
@@ -236,6 +238,32 @@ source was French, so English-speaking users read it in French whatever the cata
 - Program names are translatable. On upgrade, the migration switches templates, surveys,
   programs and scheduled jobs to the English source only while they still carry the text the
   module shipped; anything edited by hand is left as it is, and its French stays readable.
+
+## Email layout (18.0.1.14.1)
+
+The invitation, the reminder, the complaint acknowledgement and the 360 invitation no
+longer draw their own shell (background, 600 px card, header with the logo and title,
+company footer, bottom band). Each keeps its content, the header title becomes an `<h2>`
+at the top of the body, and the template names `bf_onboarding_base.bf_mail_layout`,
+which `send_mail` applies. The button sits on the accent darkened just enough to carry
+white text (`res.company._brand_primary_on_white`, from `bluefox_branding`), else on the
+dark brand colour: white on the raw default accent reads at 2.6:1.
+
+Rating requests: the core sends every `rating_send_request` under
+`mail.mail_notification_light`, whatever the template says. A template that names its
+own layout (the bridges `bf_cx_appointment`, `bf_cx_hosting`, `bf_cx_meeting`,
+`bf_cx_sign`) is now sent under that layout. The request stays a note (followers are
+not mailed), but the layout is not told so, so its hidden preview does not read
+"Internal communication:" to the client, and it gets no record header (access button,
+record name): the email already carries its own buttons. A template without a layout
+keeps the core's light layout.
+
+On upgrade, the templates are `noupdate`: an `end-` migration cuts the shell out of each
+stored language with `bf_cx.coquille`, the same tool that cut the source, so a local edit
+of the text survives. All or nothing per template: a language whose shell cannot be read
+leaves the whole template as it is, rather than send one language framed twice. Replayed,
+it finds no shell and changes nothing. A `pre-` migration refuses the upgrade when the
+common layout is missing from the database.
 
 ## Architecture
 

@@ -8,8 +8,8 @@ artefact), **automatic purging**, **multi-brand** resolution by hostname,
 **personal drop pages** (`/to/<slug>`), **anti-piggyback allowlists** and
 **automatic suspension on abuse reports**.
 
-- **Version**: `18.0.1.26.0`.
-- **Licence**: **BUSL-1.1** — production use allowed for your own internal business operations; providing the module as a product or service to third parties (hosted, managed or resold) requires a written agreement. Converts to **LGPL-3.0-or-later** on **2030-11-28**. See [`LICENSE`](LICENSE).
+- **Version**: `18.0.1.27.0`.
+- **Licence**: **BUSL-1.1** — production use allowed for your own internal business operations; providing the module as a product or service to third parties (hosted, managed or resold) requires a written agreement. Converts to **LGPL-3.0-or-later** on **2030-11-30**. See [`LICENSE`](LICENSE).
 - **Threat model & non-guarantees**: see [`SECURITY.md`](SECURITY.md).
 - **Multiple tiers**: the multi-brand system supports a limited free tier
   (default brand, optional "Powered by" mention) and a paid white-label tier on
@@ -121,6 +121,15 @@ artefact), **automatic purging**, **multi-brand** resolution by hostname,
 
 - **Branded emails** (the link to recipients, a receipt to the sender), with
   visuals shared with the pages through `brand._visuals()`.
+- **Two dressings (v18.0.1.27.0)**: for a brand with the "Powered by" box ticked, the
+  four emails go out in the common layout `bf_onboarding_base.bf_mail_layout` (replaced
+  by `bluefox_branding`'s own when installed), under a title and the "Powered by" line;
+  a white-label brand keeps its own shell (logo, name, colours, footer). The choice is
+  made at send time (`secure.transfer._mise_en_page_commune`), and only when that
+  layout's view exists and the stored template carries both dressings: otherwise the
+  brand shell stays, so an email never goes out bare nor framed twice. The templates
+  carry no `email_layout_xmlid`. On upgrade an `end-` migration converts every stored
+  language, keeping a tenant's edits; a template it cannot read is left as it is.
 - **Language follows the contact**: if the address matches a `res.partner`
   record, the email goes out in `partner.lang`; otherwise in the visitor's
   locale. Sent individually per recipient.
@@ -608,5 +617,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-28, this version converts automatically to
+- **Change Date**: on 2030-11-30, this version converts automatically to
   **LGPL-3.0-or-later**.

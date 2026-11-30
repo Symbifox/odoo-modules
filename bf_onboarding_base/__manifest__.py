@@ -5,7 +5,17 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    'version': '18.0.2.2.0',
+    # 18.0.2.3.0: la copie de secours de la mise en page n'écrit plus ses
+    #   textes en dur en français : « Confidentialité », « Conditions »,
+    #   « Se désabonner » et deux « Aucun » (valeur suivie absente). La source
+    #   passe à l'anglais, fr_CA.po porte le français, et le lien d'arrêt de
+    #   suivi est enveloppé dans <span id="mail_unfollow"> pour qu'Odoo puisse
+    #   le retirer quand le destinataire n'a rien à ne plus suivre.
+    # 18.0.2.3.1: la copie de secours est régénérée depuis bluefox_branding
+    #   18.0.3.34.1 : le site n'entre dans un lien que s'il est http(s), les
+    #   couleurs dans un style que si elles sont hexadécimales (« # » + 3 ou 6
+    #   chiffres), et la forme du cadre suit bluefox_branding quand il est là.
+    'version': '18.0.2.3.1',
     'summary': 'Shared helpers for Symbifox per-module onboarding panels.',
     'description': """
 Foundation module for Symbifox onboarding wizards.

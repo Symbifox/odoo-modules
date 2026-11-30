@@ -9,8 +9,12 @@
          mise en page : c'est elle qui fait foi. Sans lui, cette copie de sa
          dernière version connue s'applique. -->
     <template id="bf_mail_layout" name="Mise en page de secours des courriels (copie de bluefox_branding)">
-        <t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
-        <t t-set="brand_dark" t-value="(company and company.report_brand_dark) or '#212529'"/>
+        <t t-set="brand_primary" t-value="((company._bf_couleur_sure(company.report_brand_primary, '#714B67') if 'brand_privacy_url' in company else ((company.report_brand_primary or '').strip() if len((company.report_brand_primary or '').strip()) in (4, 7) and (company.report_brand_primary or '').strip()[:1] == '#' and not (company.report_brand_primary or '').strip()[1:].strip('0123456789abcdefABCDEF') else '#714B67')) if company else '#714B67') or '#714B67'"/>
+        <t t-set="brand_frame" t-value="company._brand_frame_mail() if company and 'brand_privacy_url' in company else {'card': '16px', 'button': '10px', 'rule': '2px', 'shadow': '0 4px 24px rgba(0,0,0,0.08)'}"/>
+        <t t-set="brand_dark" t-value="((company._bf_couleur_sure(company.report_brand_dark, '#212529') if 'brand_privacy_url' in company else ((company.report_brand_dark or '').strip() if len((company.report_brand_dark or '').strip()) in (4, 7) and (company.report_brand_dark or '').strip()[:1] == '#' and not (company.report_brand_dark or '').strip()[1:].strip('0123456789abcdefABCDEF') else '#212529')) if company else '#212529') or '#212529'"/>
+        <t t-set="brand_site" t-value="((company._bf_url_sure(company.website) if 'brand_privacy_url' in company else ((company.website or '').strip() if (company.website or '').strip().lower().startswith(('http://', 'https://')) else '')) if company else '') or ''"/>
+        <t t-set="brand_confidentialite" t-value="(company and 'brand_privacy_url' in company and company._bf_url_sure(company.brand_privacy_url)) or ''"/>
+        <t t-set="brand_conditions" t-value="(company and 'brand_privacy_url' in company and 'brand_terms_url' in company and company._bf_url_sure(company.brand_terms_url)) or ''"/>
         <t t-set="brand_font_stack" t-value="((company and 'font' in company and company.font) or 'Lexend') + &quot;,'Segoe UI',Arial,sans-serif&quot;"/>
         <t t-set="brand_tagline" t-value="(company and (('brand_email_tagline' in company and company.brand_email_tagline) or company.report_header)) or ''"/>
         <t t-set="brand_footer_html" t-value="company and 'brand_email_footer_html' in company and company.brand_email_footer_html"/>
@@ -32,18 +36,18 @@
                         <td align="center" style="padding:32px 16px;">
 
                             <!-- Card -->
-                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px;max-width:600px;margin:0 auto;background-color:#ffffff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,0.08);">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" t-attf-style="width:600px;max-width:600px;margin:0 auto;background-color:#ffffff;border-radius:{{ brand_frame['card'] }};box-shadow:{{ brand_frame['shadow'] }};">
                                 <tbody>
 
                                     <!-- Header -->
                                     <tr>
-                                        <td t-attf-style="background-color:{{ brand_dark }};padding:20px 32px;border-radius:16px 16px 0 0;">
+                                        <td t-attf-style="background-color:{{ brand_dark }};padding:20px 32px;border-radius:{{ brand_frame['card'] }} {{ brand_frame['card'] }} 0 0;">
                                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                                                 <tbody>
                                                     <tr>
                                                         <td align="left">
                                                             <t t-if="company">
-                                                                <a t-att-href="company.website or '#'" style="text-decoration:none;">
+                                                                <a t-att-href="brand_site or '#'" style="text-decoration:none;">
                                                                     <img t-attf-src="/brand/logo/{{ company.id }}/brand" t-att-alt="company.name" style="height:44px;width:auto;display:block;border:0;" height="44"/>
                                                                 </a>
                                                             </t>
@@ -76,7 +80,7 @@
                                                 <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                                                     <tbody>
                                                         <tr>
-                                                            <td t-attf-style="border-radius:10px;background-color:{{ brand_primary }};text-align:center;">
+                                                            <td t-attf-style="border-radius:{{ brand_frame['button'] }};background-color:{{ brand_primary }};text-align:center;">
                                                                 <a t-att-href="button_access['url']" t-attf-style="display:inline-block;padding:10px 20px;font-family:{{ brand_font_stack }};font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none !important;">
                                                                     <t t-out="button_access['title']"/>
                                                                 </a>
@@ -106,9 +110,9 @@
                                                 <t t-foreach="tracking_values" t-as="tracking">
                                                     <li style="margin-bottom:4px;">
                                                         <t t-out="tracking[0]"/>:
-                                                        <t t-if="tracking[1]" t-out="tracking[1]"/><em t-else="" style="color:#9CA3AF;">Aucun</em>
+                                                        <t t-if="tracking[1]" t-out="tracking[1]"/><em t-else="" style="color:#9CA3AF;">None</em>
                                                         &#8594;
-                                                        <t t-if="tracking[2]"><strong t-out="tracking[2]"/></t><em t-else="" style="color:#9CA3AF;">Aucun</em>
+                                                        <t t-if="tracking[2]"><strong t-out="tracking[2]"/></t><em t-else="" style="color:#9CA3AF;">None</em>
                                                     </li>
                                                 </t>
                                             </ul>
@@ -150,21 +154,24 @@
                                                                 <a t-if="company.email" t-attf-href="mailto:{{ company.email }}" t-attf-style="color:{{ brand_primary }};text-decoration:none;" t-out="company.email"/>
                                                                 <t t-if="company.email and company.phone"><span style="color:#D1D5DB;"> &#183; </span></t>
                                                                 <a t-if="company.phone" t-attf-href="tel:{{ company.phone }}" t-attf-style="color:{{ brand_primary }};text-decoration:none;" t-out="company.phone"/>
-                                                                <t t-if="(company.email or company.phone) and company.website"><span style="color:#D1D5DB;"> &#183; </span></t>
-                                                                <a t-if="company.website" t-att-href="company.website" t-attf-style="color:{{ brand_primary }};text-decoration:none;" t-out="company.website"/>
+                                                                <t t-if="(company.email or company.phone) and brand_site"><span style="color:#D1D5DB;"> &#183; </span></t>
+                                                                <a t-if="brand_site" t-att-href="brand_site" t-attf-style="color:{{ brand_primary }};text-decoration:none;" t-out="brand_site"/>
                                                             </t>
                                                         </td>
                                                     </tr>
-                                                    <tr t-if="company and 'brand_privacy_url' in company and 'brand_terms_url' in company and (company.brand_privacy_url or company.brand_terms_url)">
+                                                    <tr t-if="brand_confidentialite or brand_conditions">
                                                         <td t-attf-style="padding-top:12px;font-family:{{ brand_font_stack }};font-size:11px;">
-                                                            <a t-if="company.brand_privacy_url" t-att-href="company.brand_privacy_url" style="color:#9CA3AF;text-decoration:underline;">Confidentialit&#233;</a>
-                                                            <t t-if="company.brand_privacy_url and company.brand_terms_url"><span style="color:#D1D5DB;"> | </span></t>
-                                                            <a t-if="company.brand_terms_url" t-att-href="company.brand_terms_url" style="color:#9CA3AF;text-decoration:underline;">Conditions</a>
+                                                            <a t-if="brand_confidentialite" t-att-href="brand_confidentialite" style="color:#9CA3AF;text-decoration:underline;">Privacy</a>
+                                                            <t t-if="brand_confidentialite and brand_conditions"><span style="color:#D1D5DB;"> | </span></t>
+                                                            <a t-if="brand_conditions" t-att-href="brand_conditions" style="color:#9CA3AF;text-decoration:underline;">Terms</a>
                                                         </td>
                                                     </tr>
                                                     <tr t-if="show_footer">
                                                         <td t-attf-style="padding-top:12px;font-family:{{ brand_font_stack }};font-size:11px;">
-                                                            <a href="/mail/unfollow" style="color:#9CA3AF;text-decoration:underline;">Se d&#233;sabonner</a>
+                                                            <!-- Odoo personalises this link for a follower who may unfollow, and removes
+                                                                 the span for everyone else (mail.mail._personalize_outgoing_body).
+                                                                 No span inside it: the removal stops at the first closing span. -->
+                                                            <span id="mail_unfollow"><a href="/mail/unfollow" style="color:#9CA3AF;text-decoration:underline;">Unfollow</a></span>
                                                         </td>
                                                     </tr>
                                                 </tbody>
@@ -179,8 +186,8 @@
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px;max-width:600px;margin:12px auto 0;">
                                 <tbody>
                                     <tr>
-                                        <td t-attf-style="height:3px;line-height:3px;background-color:{{ brand_primary }};width:50%;border-radius:2px 0 0 2px;">&#160;</td>
-                                        <td t-attf-style="height:3px;line-height:3px;background-color:{{ brand_dark }};width:50%;border-radius:0 2px 2px 0;">&#160;</td>
+                                        <td t-attf-style="height:3px;line-height:3px;background-color:{{ brand_primary }};width:50%;border-radius:{{ brand_frame['rule'] }} 0 0 {{ brand_frame['rule'] }};">&#160;</td>
+                                        <td t-attf-style="height:3px;line-height:3px;background-color:{{ brand_dark }};width:50%;border-radius:0 {{ brand_frame['rule'] }} {{ brand_frame['rule'] }} 0;">&#160;</td>
                                     </tr>
                                 </tbody>
                             </table>

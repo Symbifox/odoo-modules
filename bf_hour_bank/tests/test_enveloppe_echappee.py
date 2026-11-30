@@ -4,6 +4,11 @@
 Le gabarit était formaté PUIS enveloppé dans Markup : le nom, le site et les
 couleurs de la société y entraient tels quels. Le site et les couleurs sont
 de plus filtrés sur leur forme.
+
+Depuis la 18.0.1.18.1, l'enveloppe est la mise en page commune des courriels maison : le
+site, le logo, les liens légaux et la couleur foncée sont ceux de
+`bluefox_branding.bf_mail_layout`, qui les filtre (`res.company._bf_url_sure`,
+`_bf_couleur_sure`). Ces essais lisent le courriel ENTIER, tel qu'il part.
 """
 from markupsafe import Markup
 
@@ -76,7 +81,9 @@ class TestEnveloppeEchappee(TransactionCase):
         self.assertNotIn("javascript:", corps.lower())
         self.assertNotIn("java\tscript", corps)
         self.assertNotIn("background:url", corps)
-        self.assertIn('href="%s"' % societe.get_base_url(), corps)
+        # L'ancienne enveloppe se repliait sur l'adresse de la base ; la mise en page
+        # commune retire le lien (« # » sur le logo) plutôt que de le deviner.
+        self.assertNotIn('href="JavaScript', corps)
         if couleurs:
             self.assertIn("#714B67", corps)
             self.assertIn("#212529", corps)

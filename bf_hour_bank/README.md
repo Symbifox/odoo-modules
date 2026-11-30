@@ -288,6 +288,19 @@ docker exec <container> odoo -d <db> -i bf_hour_bank --stop-after-init --no-http
 
 ## Changelog
 
+### 18.0.1.18.1
+
+- The emails go out in the common layout. The « Hour bank: report » template and the
+  envelope of the three real sends (scheduled report, send wizard, threshold alert) drew
+  their own shell (600 px card, logo, brand footer, legal links). They now carry their
+  content only (an `<h2>` title, the message, the contact line and the « Hour bank by … »
+  footer in small grey text), and `bf_onboarding_base.bf_mail_layout` dresses them, read
+  for the bank's company. The website, logo, legal links and colours are therefore the
+  layout's, which checks their shape (with `bluefox_branding` 18.0.3.34.1 or later).
+- The template is `noupdate`: an `end-` migration cuts the shell out of every stored
+  language, keeping a local edit of the text; a language whose shell cannot be read
+  leaves the template as it is. The `body_html` entries of the catalogue follow.
+
 ### 18.0.1.17.3
 
 - Escaping alone does not make an attribute safe, so the email envelope also checks the

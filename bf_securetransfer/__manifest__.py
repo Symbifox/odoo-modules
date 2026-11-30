@@ -1,5 +1,13 @@
 {
     'name': 'Transfert sécurisé (Secure Transfer)',
+    # 18.0.1.27.0: deux habillages pour les quatre courriels. Une marque blanche
+    #   (`powered_by` faux) garde SA coquille (logo, nom, couleurs, pied de la
+    #   marque) ; une marque « Propulsé par » sort à la mise en page commune
+    #   `bf_onboarding_base.bf_mail_layout`, posée à l'envoi par
+    #   `_mise_en_page_commune` seulement si sa vue existe (sinon la coquille
+    #   reste : rien ne part nu). Le gabarit porte les deux, sans
+    #   `email_layout_xmlid`. La migration (end-) convertit chaque langue en
+    #   base ; le catalogue fr_CA suit.
     # 18.0.1.26.0: le filet de cycle de vie du seau suit la plus longue
     #   rétention. Relever la rétention d'une marque, ou un défaut de palier,
     #   déclenche une tâche planifiée qui repose la règle d'expiration du
@@ -22,7 +30,7 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    'version': '18.0.1.26.0',
+    'version': '18.0.1.27.0',
     'category': 'Website',
     'summary': "Transfert de fichiers sécurisé : téléversement direct navigateur → S3, "
                "liens tokenisés avec expiration et mot de passe, journal d'accès "

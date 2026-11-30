@@ -2160,6 +2160,36 @@ class SecureTransfer(models.Model):
                 "serving the plain redirect", self.name, file.id)
             return None
 
+    # La mise en page commune des courriels maison.
+    _MISE_EN_PAGE_COMMUNE = "bf_onboarding_base.bf_mail_layout"
+
+    def _mise_en_page_commune(self, gabarit=None):
+        """(contexte, mise en page) d'un courriel de ce transfert, pour ce gabarit.
+
+        Règle : une marque blanche (`powered_by` faux,
+        vendue à un client) garde SA coquille, à son logo, son nom, ses couleurs et son
+        pied ; une marque « Propulsé par » sort à la mise en page commune. Les gabarits
+        portent les deux habillages et choisissent par la clé de contexte
+        `bf_mise_en_page_commune` ; ils n'ont pas d'`email_layout_xmlid`.
+
+        La mise en page n'est demandée que si sa vue existe : sans bf_onboarding_base
+        (aucune dépendance dure), `send_mail` enverrait le corps NU, sans en-tête ni
+        pied. La coquille de la marque reste alors, comme pour une marque blanche.
+
+        Et seulement si le corps STOCKÉ du gabarit porte les deux habillages : une migration
+        interrompue (version inscrite, `end-` jamais joué) ou un gabarit retouché que la
+        migration a refusé garde l'ancien corps, qui ignore la clé ; la mise en page
+        commune l'envelopperait quand même, d'où deux cadres. La coquille reste alors.
+        """
+        self.ensure_one()
+        if not self.brand_id.powered_by:
+            return {}, False
+        if not self.env.ref(self._MISE_EN_PAGE_COMMUNE, raise_if_not_found=False):
+            return {}, False
+        if gabarit is not None and "bf_mise_en_page_commune" not in (gabarit.sudo().body_html or ""):
+            return {}, False
+        return {"bf_mise_en_page_commune": True}, self._MISE_EN_PAGE_COMMUNE
+
     def _notify_download(self):
         """Queue the 'your transfer was downloaded' notice to the sender."""
         self.ensure_one()
@@ -2171,9 +2201,11 @@ class SecureTransfer(models.Model):
             return
         lang = self._lang_for_email(self.sender_email)
         subject = self.with_context(lang=lang)._email_subject_line("notice")
-        tmpl.sudo().with_context(lang=lang).send_mail(
+        contexte, mise_en_page = self._mise_en_page_commune(tmpl)
+        tmpl.sudo().with_context(lang=lang, **contexte).send_mail(
             self.id, force_send=False,
             email_values={"subject": subject} if subject else None,
+            email_layout_xmlid=mise_en_page,
         )
         self._wake_mail_queue()
         self._log("notified", actor="system",
@@ -2441,6 +2473,7 @@ class SecureTransfer(models.Model):
             use_secure = (rec._recipient_otp_required() or message_only) and secure_tmpl
             tmpl = secure_tmpl if use_secure else link_tmpl
             reply_to = rec._reply_to_sender()
+            contexte, mise_en_page = rec._mise_en_page_commune(tmpl) if tmpl else ({}, False)
             if tmpl:
                 # One email per recipient so each renders in their own language.
                 for r in recipients:
@@ -2452,14 +2485,17 @@ class SecureTransfer(models.Model):
                         "secure" if use_secure else "link")
                     if subject:
                         values["subject"] = subject
-                    tmpl.sudo().with_context(lang=lang).send_mail(
-                        rec.id, force_send=False, email_values=values)
+                    tmpl.sudo().with_context(lang=lang, **contexte).send_mail(
+                        rec.id, force_send=False, email_values=values,
+                        email_layout_xmlid=mise_en_page)
             if receipt_tmpl and not recipients_only:
                 lang = rec._lang_for_email(rec.sender_email)
                 subject = rec.with_context(lang=lang)._email_subject_line("receipt")
-                receipt_tmpl.sudo().with_context(lang=lang).send_mail(
+                ctx_accuse, mise_en_page_accuse = rec._mise_en_page_commune(receipt_tmpl)
+                receipt_tmpl.sudo().with_context(lang=lang, **ctx_accuse).send_mail(
                     rec.id, force_send=False,
-                    email_values={"subject": subject} if subject else None)
+                    email_values={"subject": subject} if subject else None,
+                    email_layout_xmlid=mise_en_page_accuse)
             actor = rec.env.context.get("st_resend_actor")
             kind = rec.env.context.get("st_resend_kind")
             log_env = rec._log_env()

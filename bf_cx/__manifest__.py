@@ -5,7 +5,13 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.13.2",
+    # 18.0.1.14.1: les quatre courriels n'ont plus de coquille ; la mise en page
+    #   commune bf_onboarding_base.bf_mail_layout les habille, et le rail des
+    #   évaluations suit la mise en page du gabarit. Le découpage des corps
+    #   stockés joue en end-migrate (après la bascule anglaise de la 18.0.1.13.2,
+    #   elle aussi en end-) ; pre-migrate refuse la montée si la mise en page
+    #   commune manque.
+    "version": "18.0.1.14.1",
     "post_init_hook": "post_init_hook",
     "category": "Marketing/Customer Experience",
     "author": "Les services de consultation Blue Fox, Inc.",

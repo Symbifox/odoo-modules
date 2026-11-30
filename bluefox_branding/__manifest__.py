@@ -89,7 +89,22 @@
     #   ouverture : Odoo rend web.styles_company_report avec company_ids =
     #   l'assistant, et le cadre du PDF (18.0.3.32.0) y appelait une méthode de
     #   res.company. L'aperçu se passe de l'arrondi du cadre ; les PDF le gardent.
-    "version": "18.0.3.33.1",
+    # 18.0.3.34.1: six surcharges perdent leur coquille : les quatre relances
+    #   d'om_account_followup, la mise à jour du calendrier et l'invitation au
+    #   sondage passent par `bluefox_branding.bf_mail_layout` (`email_layout_xmlid`).
+    #   L'invitation au sondage part par l'assistant du sondage, qui pose le
+    #   gabarit light (déjà à la marque) : la surcharge qui l'en retirait
+    #   (`survey_survey.py`) disparaît. Bouton du sondage et pastilles du
+    #   calendrier sur `_brand_primary_on_white()`. La migration (end-) découpe
+    #   chaque langue en base, sans rejouer le crochet. La mise en page
+    #   (`bf_mail_layout`, sa variante à signature, `bf_mail_card`, la mise en
+    #   page légère et les trois vues d'accès) ne met plus dans un `href` que des
+    #   liens sûrs (http(s)://, mailto:, tel:, chemin local :
+    #   `res.company._bf_url_sure`) et dans un `style` que des couleurs `#` + 3
+    #   ou 6 chiffres hexadécimaux (`_bf_couleur_sure`, sinon le repli) ; le
+    #   bouton « Voir » des avis aussi. Échapper ne suffisait pas : `javascript:`
+    #   restait un lien actif et `;` ouvrait une autre déclaration de style.
+    "version": "18.0.3.34.1",
     "category": "Tools",
     "summary": "White-label branding panel + branded email templates",
     "description": """

@@ -1,5 +1,6 @@
 import base64
 import re
+from urllib.parse import urlsplit
 
 from odoo import api, fields, models
 from odoo.http import request
@@ -19,6 +20,13 @@ BRAND_MANIFEST_MIMETYPES = ("image/png", "image/jpeg", "image/webp")
 # restée sur l'un des deux n'a donc PAS d'accent — voir
 # `_brand_email_button_color`, le seul endroit où ce départage se fait.
 BRAND_ACCENTS_PAR_DEFAUT = ("#714b67", "#875a7b")
+
+# Ce qu'un courriel accepte d'une valeur écrite par un administrateur (même
+# logique que `_couleur_sure` de bf_hour_bank 18.0.1.17.3). Échapper ne suffit
+# pas dans un attribut : `javascript:` reste un lien actif dans un `href`, et `;` ouvre
+# une autre déclaration dans un `style`.
+COULEUR_SURE = re.compile(r"#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})")
+SCHEMAS_SURS = ("http", "https", "mailto", "tel")
 
 
 class ResCompany(models.Model):
@@ -119,6 +127,43 @@ class ResCompany(models.Model):
             return company
         return self.browse(chosen)
 
+    # -- Liens et couleurs qu'un courriel peut recevoir ----------------------
+
+    @api.model
+    def _bf_couleur_sure(self, valeur, repli):
+        """`valeur` si c'est `#` + 3 ou 6 chiffres hexadécimaux, sinon `repli`.
+
+        Pour un `style` de courriel : une couleur écrite « red;background:url(…) »
+        ouvrirait d'autres déclarations, et Odoo n'échappe que les guillemets.
+        """
+        valeur = (valeur or "").strip() if isinstance(valeur, str) else ""
+        return valeur if COULEUR_SURE.fullmatch(valeur) else repli
+
+    @api.model
+    def _bf_url_sure(self, valeur):
+        """`valeur` si c'est un lien sûr, sinon la chaîne vide (pas de lien).
+
+        Sûr : http(s):// avec un hôte, mailto:, tel:, ou un chemin local (« /… »,
+        jamais « // » qui changerait d'hôte). Un caractère de contrôle n'y entre
+        jamais : le navigateur retire tabulations et retours de ligne avant de lire
+        le schéma, « java\tscript: » se lirait « javascript: ».
+        """
+        valeur = (valeur or "").strip() if isinstance(valeur, str) else ""
+        if not valeur or any(ord(c) < 32 or ord(c) == 127 for c in valeur):
+            return ""
+        if valeur.startswith("/"):
+            return "" if valeur.startswith(("//", "/\\")) else valeur
+        try:
+            parties = urlsplit(valeur)
+        except ValueError:
+            return ""
+        schema = parties.scheme.lower()
+        if schema not in SCHEMAS_SURS:
+            return ""
+        if schema in ("http", "https") and not (parties.netloc and valeur[len(schema):].startswith("://")):
+            return ""
+        return valeur
+
     # -- Accent utilisable comme fond sous du texte blanc --------------------
 
     def _brand_primary_on_white(self):
@@ -193,7 +238,9 @@ class ResCompany(models.Model):
         accent = (self.report_brand_primary or '').strip()
         if accent.lower() in BRAND_ACCENTS_PAR_DEFAUT:
             accent = ''
-        return accent or (self.email_secondary_color or '').strip() or '#875A7B'
+        # Ce bouton peint un `style` : une valeur qui n'est pas une couleur retombe sur le
+        # mauve d'Odoo (même filtre que la mise en page).
+        return self._bf_couleur_sure(accent or (self.email_secondary_color or '').strip(), '#875A7B')
 
     # -- Title bar of the installed application ------------------------------
 
