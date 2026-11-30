@@ -288,6 +288,16 @@ docker exec <container> odoo -d <db> -i bf_hour_bank --stop-after-init --no-http
 
 ## Changelog
 
+### 18.0.1.17.3
+
+- Escaping alone does not make an attribute safe, so the email envelope also checks the
+  shape of what it reads from the company. The website and the legal links (privacy
+  policy, terms) go into a link only when they are `http` or `https`; anything else
+  (`javascript:` and the like) falls back to the instance's base address, or the link is
+  left out. The brand colours go into a `style` only as a hexadecimal colour; anything
+  else falls back to the default colours. The same colour check now covers the
+  "Open the bank in Odoo" link of the threshold alert email.
+
 ### 18.0.1.17.2
 
 - The branded email envelope escapes every value it reads from the company (name, email,

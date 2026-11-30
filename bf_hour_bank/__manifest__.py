@@ -2,7 +2,8 @@
     'name': 'Banque d\'heures',
     # 18.0.1.17.1: source passée à l'anglais (le français vit dans fr_CA.po) ; courriels, classeur et PDF dans la langue du lecteur ; l'étape d'accueil « Configurer » ouvre la liste des banques.
     # 18.0.1.17.2: l'enveloppe des courriels échappe ce qu'elle lit sur la société (nom, courriel, téléphone, site, couleurs).
-    'version': '18.0.1.17.2',
+    # 18.0.1.17.3: le site et les liens légaux n'entrent dans les courriels que s'ils sont http(s), les couleurs que si elles sont hexadécimales.
+    'version': '18.0.1.17.3',
     'category': 'Services/Project',
     'summary': 'Suivi automatisé des banques d\'heures client',
     'description': """

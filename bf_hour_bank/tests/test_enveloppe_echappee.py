@@ -2,7 +2,8 @@
 """L'enveloppe du courriel échappe ce qu'elle lit sur la société.
 
 Le gabarit était formaté PUIS enveloppé dans Markup : le nom, le site et les
-couleurs de la société y entraient tels quels.
+couleurs de la société y entraient tels quels. Le site et les couleurs sont
+de plus filtrés sur leur forme.
 """
 from markupsafe import Markup
 
@@ -55,3 +56,59 @@ class TestEnveloppeEchappee(TransactionCase):
         # rendue comme avant le correctif : le corps est de confiance.
         self.assertIn("<p>brut</p>", self._corps("<p>brut</p>"))
         self.assertIn("<table", self._corps(""))
+
+    def test_site_et_couleurs_hors_forme_ecartes(self):
+        # Échapper ne suffit pas dans un attribut : `javascript:` reste un lien
+        # actif dans un href, et `;` ouvre une autre déclaration dans un style.
+        # Seuls http(s) et l'hexadécimal entrent ; sinon le repli.
+        societe = self.env.company
+        # Sans espace en tête : `res.partner._clean_website` préfixerait « http:// »
+        # en base, et l'essai ne mordrait plus que par le cache.
+        valeurs = {"website": "JavaScript:alert(1)"}
+        couleurs = [c for c in ("report_brand_primary", "report_brand_dark") if c in societe]
+        for champ in couleurs:
+            valeurs[champ] = "red;background:url(https://exemple.test/x)"
+        liens = [c for c in ("brand_privacy_url", "brand_terms_url") if c in societe]
+        for champ in liens:
+            valeurs[champ] = "java\tscript:alert(2)"
+        societe.write(valeurs)
+        corps = self._corps()
+        self.assertNotIn("javascript:", corps.lower())
+        self.assertNotIn("java\tscript", corps)
+        self.assertNotIn("background:url", corps)
+        self.assertIn('href="%s"' % societe.get_base_url(), corps)
+        if couleurs:
+            self.assertIn("#714B67", corps)
+            self.assertIn("#212529", corps)
+
+    def test_site_et_couleurs_valides_gardes(self):
+        societe = self.env.company
+        valeurs = {"website": "https://exemple.test/accueil"}
+        if "report_brand_primary" in societe:
+            valeurs["report_brand_primary"] = "#29abe2"
+        if "report_brand_dark" in societe:
+            valeurs["report_brand_dark"] = "#2E3132"
+        if "brand_privacy_url" in societe:
+            valeurs["brand_privacy_url"] = "http://exemple.test/vie-privee"
+        societe.write(valeurs)
+        corps = self._corps()
+        self.assertIn('href="https://exemple.test/accueil"', corps)
+        if "report_brand_primary" in societe:
+            self.assertIn("#29abe2", corps)
+        if "report_brand_dark" in societe:
+            self.assertIn("#2E3132", corps)
+        if "brand_privacy_url" in societe:
+            self.assertIn('href="http://exemple.test/vie-privee"', corps)
+
+    def test_lien_d_alerte_couleur_filtree(self):
+        # Le courriel d'alerte de palier met la couleur dans le `style` de son
+        # lien vers la banque, avant l'enveloppe : même filtre.
+        societe = self.env.company
+        if "report_brand_primary" not in societe:
+            self.skipTest("pas de couleur de marque sur cette base")
+        societe.write({"report_brand_primary": "red;background:url(https://exemple.test/x)"})
+        banque = self.env["hour.bank.client"].new({"company_id": societe.id})
+        corps = str(banque._bf_alert_body("10 h", "8 h", 2.0, "https://exemple.test/banque"))
+        self.assertIn("https://exemple.test/banque", corps)
+        self.assertNotIn("background:url", corps)
+        self.assertIn("#714B67", corps)

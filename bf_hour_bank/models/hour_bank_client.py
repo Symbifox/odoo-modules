@@ -1289,9 +1289,11 @@ class HourBankClient(models.Model):
         ligne = Markup('<tr><td style="color:#6B7280;">%s</td><td><strong>%s</strong></td></tr>')
         lien = Markup('')
         if bank_url:
+            from ..wizard.hour_bank_send_wizard import _couleur_sure
             lien = Markup('<p style="font-size:14px;line-height:22px;margin:0 0 20px 0;">'
                           '<a href="%s" style="color:%s;">%s</a></p>') % (
-                bank_url, self.company_id.report_brand_primary or '#714B67',
+                # Même filtre que l'enveloppe : une couleur hexadécimale seulement.
+                bank_url, _couleur_sure(self.company_id.report_brand_primary, '#714B67'),
                 env._("Open the bank in Odoo"))
         inner = Markup('').join([
             p % ('0 0 16px 0', env._("Hello,")),
