@@ -21,14 +21,19 @@ tuple unpacking, ``for _ in``, ``with ... as _``, walrus, augmented assignment,
 ``except ... as _``, ``import ... as _``, a local ``def _``, and a ``_()`` called
 only from a closure or a lambda.
 
-One binding is not an offence: ``_ = self.env._`` (any ``<expr>._``) written
-as a statement of the function body itself, before ANY read of ``_`` in it,
-nested functions, lambdas and their default values included (a closure called
-before the binding raises ``NameError``, a default ``UnboundLocalError``).
-That is the Odoo 18 way to translate into the language of a record's own
-environment, and it has to keep the name ``_``: Odoo extracts the terms to
-translate from ``_()`` calls only. Flagged once, in ``bf_meeting``, where it
-held the lint job, and so every test run behind it, red for a whole day.
+Two bindings are not an offence, when written as a statement of the function
+body itself, before ANY read of ``_`` in it, nested functions, lambdas and
+their default values included (a closure called before the binding raises
+``NameError``, a default ``UnboundLocalError``):
+
+- ``_ = self.env._`` (any ``<expr>._``). That is the Odoo 18 way to translate
+  into the language of a record's own environment, and it has to keep the name
+  ``_``: Odoo extracts the terms to translate from ``_()`` calls only. Flagged
+  once, in ``bf_meeting``, where it held the lint job, and so every test run
+  behind it, red for a whole day.
+- ``from <module> import _``, by a helper that also runs outside Odoo and
+  reaches the translator only when Odoo calls it. Flagged in
+  ``bf_claude_chat/pieces_jointes.py``, which held the lint job red the same way.
 
     python3 tools/check_gettext_shadow.py [path ...]
 """
@@ -69,13 +74,22 @@ def body_nodes(func):
 
 
 def is_translator_rebind(node, func):
-    """``_ = <expr>._`` as a direct statement of ``func``'s body.
+    """``_ = <expr>._`` or ``from <module> import _`` as a direct statement of
+    ``func``'s body.
 
     Only at the top of the body: inside an ``if`` the binding may not run, and
     a later ``_()`` would then raise exactly what this check exists to catch.
+    The import form is how a helper that also runs outside Odoo (a subprocess,
+    a script) reaches the translator only when Odoo calls it:
+    ``bf_claude_chat/pieces_jointes.py`` does exactly that. Only the name ``_``
+    itself qualifies, never ``import gettext as _``.
     """
-    return (node in func.body
-            and isinstance(node, ast.Assign)
+    if node not in func.body:
+        return False
+    if isinstance(node, ast.ImportFrom):
+        return all(alias.name == "_" and alias.asname in (None, "_")
+                   for alias in node.names if (alias.asname or alias.name) == "_")
+    return (isinstance(node, ast.Assign)
             and len(node.targets) == 1
             and isinstance(node.targets[0], ast.Name)
             and node.targets[0].id == "_"
