@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**325 modules are BUSL-1.1.** The source is published and auditable, and **you
+**326 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -449,6 +449,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_sms_archive` | SMS & Calls | 18.0.5.27.4 | BUSL-1.1 | Two-way live SMS/MMS messaging via VOIP.ms (chat workspace + systray) plus Android SMS/call-log archiving, search, PDF/CSV export and task linking |
 | `bf_sms_privacy` | SMS et appels — pont Vie privée (Loi 25) | 18.0.1.1.1 | BUSL-1.1 | Rétention et destruction des messages SMS/MMS et des journaux d'appels, adossées au calendrier de conservation, avec inscription au registre |
 | `bf_softphone` | Symbifox — Téléphone SIP | 18.0.2.11.1 | LGPL-3 | WebRTC softphone (JsSIP) in the web client, backed by an Asterisk PBX, with PBX-dialled calls for clients without a SIP stack and a push wake for a phone whose app is closed |
+| `bf_statement_import_desjardins` | Symbifox: Desjardins OFX import (new platform) | 18.0.1.1.1 | BUSL-1.1 | Recognise the OFX files of Desjardins' new credit card platform and import them right |
 | `bf_stepbystep_beneficiary` | Step-by-Step: beneficiary on the client page | 18.0.1.0.1 | BUSL-1.1 | The progress page names the beneficiary of the mandate, speaks its language and sends it the access code, when someone else orders and pays |
 | `bf_stepbystep_clients` | Step-by-Step — Suivi d'accompagnement client | 18.0.2.9.0 | BUSL-1.1 | Internal dashboard tracking each client mandate's linear step-by-step progression, plus a token-protected client portal where the client sees their steps, deposits the expected documents and opens the links set on each step. |
 | `bf_stepbystep_securetransfer` | Progression: deposit through secure transfer storage | 18.0.1.0.2 | BUSL-1.1 | Client portal deposits go straight to the S3 storage of the secure transfer when it is configured; large files stay there. |
@@ -568,7 +569,7 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **325 modules: BUSL-1.1.** Production use for your own internal business
+- **326 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later four years after its release**.

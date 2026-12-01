@@ -1,0 +1,144 @@
+# Translation of Odoo Server.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-29 05:00+0000\n"
+"PO-Revision-Date: 2026-10-29 05:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_statement_import_desjardins
+#: model:ir.model.fields,field_description:bf_statement_import_desjardins.field_account_journal__bf_desjardins_ofx_ref
+msgid "Desjardins OFX identifier"
+msgstr "Identifiant OFX Desjardins"
+
+#. module: bf_statement_import_desjardins
+#: model:ir.model.fields,help:bf_statement_import_desjardins.field_account_journal__bf_desjardins_ofx_ref
+msgid "Account identifier written in the OFX files of Desjardins' new platform (e.g. 7351), which is not the card number. Learned the first time such a file is imported from this journal."
+msgstr "Identifiant de compte inscrit dans les fichiers OFX de la nouvelle plateforme Desjardins (p. ex. 7351), qui n'est pas le numéro de la carte. Appris au premier import d'un tel fichier lancé depuis ce journal."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "Several journals carry the Desjardins OFX identifier %(ref)s: %(names)s. Keep it on the card's journal only."
+msgstr "Plusieurs journaux portent l'identifiant OFX Desjardins %(ref)s : %(names)s. Ne le laissez que sur le journal de la carte."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "This Desjardins file (identifier %(ref)s) belongs to the journal %(journal)s, not to the journal the import was started from."
+msgstr "Ce fichier Desjardins (identifiant %(ref)s) appartient au journal %(journal)s, pas au journal depuis lequel l'import a été lancé."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "This file comes from Desjardins' new credit card platform: it gives the account as %(ref)s instead of the card number, so no journal matches it. Import it once from the card's journal (Import button on the accounting dashboard), or set %(ref)s as the Desjardins OFX identifier of that journal."
+msgstr "Ce fichier vient de la nouvelle plateforme de cartes de crédit Desjardins : il donne le compte %(ref)s au lieu du numéro de la carte, donc aucun journal ne lui correspond. Importez-le une première fois depuis le journal de la carte (bouton Importer du tableau de bord Comptabilité), ou inscrivez %(ref)s comme identifiant OFX Desjardins de ce journal."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "The journal %(journal)s has no account number: set the card number on it before importing this Desjardins file."
+msgstr "Le journal %(journal)s n'a pas de numéro de compte : inscrivez-y le numéro de la carte avant d'importer ce fichier Desjardins."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "Desjardins new-platform file (identifier %(ref)s), imported into %(journal)s: file balance ignored."
+msgstr "Fichier de la nouvelle plateforme Desjardins (identifiant %(ref)s), importé dans %(journal)s : solde du fichier ignoré."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "The identifier %(ref)s is now stored on this journal."
+msgstr "L'identifiant %(ref)s est maintenant inscrit sur ce journal."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "%(count)s transaction(s) already imported under the old format were skipped:"
+msgstr "%(count)s transaction(s) déjà importée(s) sous l'ancien format, écartée(s) :"
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "The journal %(journal)s carries the account number %(number)s, which is not a credit card number: import this Desjardins file from the card's journal, or set %(ref)s by hand as the Desjardins OFX identifier of that journal."
+msgstr "Le journal %(journal)s porte le numéro de compte %(number)s, qui n'est pas un numéro de carte de crédit : importez ce fichier Desjardins depuis le journal de la carte, ou inscrivez vous-même %(ref)s comme identifiant OFX Desjardins de ce journal."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "The journal %(journal)s already carries the Desjardins OFX identifier %(known)s, so it cannot take %(ref)s as well. Import the account %(ref)s from its own card's journal, or clear the identifier on %(journal)s if the card was replaced."
+msgstr "Le journal %(journal)s porte déjà l'identifiant OFX Desjardins %(known)s : il ne peut pas recevoir aussi %(ref)s. Importez le compte %(ref)s depuis le journal de sa propre carte, ou effacez l'identifiant du journal %(journal)s si la carte a été remplacée."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "This Desjardins file holds several cards that no journal knows yet: %(refs)s. Set each identifier as the Desjardins OFX identifier of its card's journal, then import the file again."
+msgstr "Ce fichier Desjardins contient plusieurs cartes qu'aucun journal ne connaît encore : %(refs)s. Inscrivez chaque identifiant comme identifiant OFX Desjardins du journal de sa carte, puis importez de nouveau le fichier."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "Signs reversed (purchases as debits): the transactions already in the journal carry the opposite amounts."
+msgstr "Signes inversés (achats en débit) : les transactions déjà dans le journal portent les montants contraires."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "Signs reversed (purchases as debits): the file gives the card payments as negative amounts."
+msgstr "Signes inversés (achats en débit) : le fichier donne les paiements de la carte en montants négatifs."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "Signs kept as in the file: the transactions already in the journal carry the same amounts."
+msgstr "Signes gardés tels que dans le fichier : les transactions déjà dans le journal portent les mêmes montants."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "Signs kept as in the file: the file gives the card payments as positive amounts."
+msgstr "Signes gardés tels que dans le fichier : le fichier donne les paiements de la carte en montants positifs."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "Signs kept as in the file, without anything to check them against (no known transaction, no card payment): check that purchases are negative."
+msgstr "Signes gardés tels que dans le fichier, sans rien pour les vérifier (aucune transaction connue, aucun paiement de la carte) : vérifiez que les achats sont négatifs."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "This Desjardins file (identifier %(ref)s) was not imported: the lines already in %(journal)s disagree on the direction of its amounts. Same amount as in the file: %(keep)s. Opposite amount: %(reverse)s. Correct the amount of the wrong-signed lines, or delete them, then import the file again. Do not cancel them: a cancelled line keeps its import identifier, and its transaction would never come back."
+msgstr "Ce fichier Desjardins (identifiant %(ref)s) n'a pas été importé : les lignes déjà dans %(journal)s se contredisent sur le sens de ses montants. Même montant que dans le fichier : %(keep)s. Montant contraire : %(reverse)s. Corrigez le montant des lignes au mauvais signe, ou supprimez-les, puis importez le fichier de nouveau. Ne les annulez pas : une ligne annulée garde son identifiant d'import, et sa transaction ne reviendrait jamais."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "The card payments of the file agree with the lines of the same amount."
+msgstr "Les paiements de la carte du fichier donnent raison aux lignes de même montant."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "The card payments of the file agree with the lines of the opposite amount."
+msgstr "Les paiements de la carte du fichier donnent raison aux lignes de montant contraire."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "This Desjardins file (identifier %(ref)s) was not imported: none of its transactions is in %(journal)s yet, and its card payments disagree on the direction of its amounts. Positive: %(keep)s. Negative: %(reverse)s. Import first a period without the returned payment: the next files will then be checked against the journal's lines."
+msgstr "Ce fichier Desjardins (identifiant %(ref)s) n'a pas été importé : aucune de ses transactions n'est encore dans %(journal)s, et ses paiements de carte se contredisent sur le sens de ses montants. Positifs : %(keep)s. Négatifs : %(reverse)s. Importez d'abord une période sans le paiement retourné : les fichiers suivants seront alors vérifiés contre les lignes du journal."
+
+#. module: bf_statement_import_desjardins
+#. odoo-python
+#: code:addons/bf_statement_import_desjardins/wizard/account_statement_import.py:0
+msgid "Yet the card payments of the file say the opposite (%(payments)s): check the journal's lines of the same transactions, one of them may carry the wrong sign."
+msgstr "Pourtant, les paiements de la carte du fichier disent l'inverse (%(payments)s) : vérifiez les lignes du journal pour ces mêmes transactions, l'une d'elles porte peut-être le mauvais signe."

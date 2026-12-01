@@ -1,0 +1,7 @@
+// The notice after a statement import lists one transaction per line: keep the line
+// breaks Odoo's notification would collapse, and scroll a long list.
+.o_notification.o_bf_statement_import_notice .o_notification_content {
+    white-space: pre-line;
+    max-height: 60vh;
+    overflow-y: auto;
+}
