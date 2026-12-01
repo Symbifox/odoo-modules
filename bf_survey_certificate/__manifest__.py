@@ -1,8 +1,10 @@
 {
     "name": "Branded Course Certificates",
+    # 18.0.1.2.0: /certificat and /certificate without a number show a form to type
+    #   the number in; /certifications leads there.
     # 18.0.1.1.1: the module icon, in the suite's family (the former one was a flat
     #   certificate on an opaque black square).
-    "version": "18.0.1.1.1",
+    "version": "18.0.1.2.0",
     "category": "Marketing/Surveys",
     "summary": "Certification documents in the company's own brand: a branded PDF, "
                "a verifiable certificate number with its public page, and a branded "
@@ -31,6 +33,8 @@ course:
   certificate number; anyone holding the number can check the certificate
   at /certificat/<number> (or /certificate/<number>), which shows the
   holder's name, the course, the completion date and the issuing company;
+  /certificat and /certificate alone offer a form to type the number in,
+  and /certifications leads to that form;
 - a branded success email, wrapped in the house email layout, carries the
   PDF and the verification link, with a body matching the chosen layout.
   It is installed turned off: pick it as the survey's "Certified Email

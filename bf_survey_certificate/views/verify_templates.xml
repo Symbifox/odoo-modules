@@ -4,7 +4,9 @@
     <!-- Public verification page, standalone on purpose: no website layout,
          no assets bundle, so the module works without the website module and
          the page shows nothing but what it means to show. The title comes
-         from the controller: QWeb never translates <title>. -->
+         from the controller: QWeb never translates <title>.
+         Three states: the form alone (lookup), a certificate found, and no
+         certificate for the number (the form follows, to try again). -->
     <template id="certificate_verify_page">
         <html t-att-lang="lang_short">
             <head>
@@ -22,7 +24,16 @@
                     td { padding: 7px 0; vertical-align: top; }
                     td.k { color: #5e686c; width: 40%; padding-right: 14px; }
                     .foot { color: #5e686c; font-size: 12.5px; text-align: center; margin: 0 auto 40px auto; }
-                    @media (max-width: 600px) { .card { margin: 16px; } .pad { padding: 20px 18px; } }
+                    .foot a, .again a { color: #2e3132; }
+                    .again { font-size: 14px; margin: 20px 0 0 0; }
+                    form.lookup { margin: 18px 0 0 0; }
+                    form.lookup label { display: block; font-size: 14px; color: #5e686c; margin: 0 0 6px 0; }
+                    form.lookup .row { display: flex; gap: 10px; }
+                    form.lookup input { flex: 1; min-width: 0; font: inherit; font-size: 17px; letter-spacing: 0.06em; text-transform: uppercase; padding: 9px 12px; border: 1px solid #9aa5aa; border-radius: 4px; color: #2e3132; background: #ffffff; }
+                    form.lookup input:focus { outline: 2px solid #2e3132; outline-offset: 1px; }
+                    form.lookup button { font: inherit; font-size: 15px; font-weight: 600; padding: 9px 18px; border: 0; border-radius: 4px; background: #2e3132; color: #ffffff; cursor: pointer; }
+                    form.lookup button:focus-visible { outline: 2px solid #2e3132; outline-offset: 2px; }
+                    @media (max-width: 600px) { .card { margin: 16px; } .pad { padding: 20px 18px; } form.lookup .row { flex-direction: column; } }
                 </style>
             </head>
             <body>
@@ -47,14 +58,38 @@
                             </table>
                         </div>
                     </div>
-                    <p class="foot" t-out="v['domain_label']"/>
+                    <p class="foot">
+                        <t t-if="v['domain_label']"><t t-out="v['domain_label']"/> · </t>
+                        <a t-att-href="form_action">Verify another number</a>
+                    </p>
                 </t>
                 <t t-else="">
                     <div class="card">
                         <div style="height:8px;background:#9aa5aa;"/>
                         <div class="pad">
-                            <p style="font-size:17px;font-weight:600;margin:0 0 10px 0;">No certificate matches this number.</p>
-                            <p style="color:#5e686c;margin:0;">Check the number as printed on the document, dashes included or not.</p>
+                            <t t-if="lookup">
+                                <h1 style="font-size:19px;font-weight:600;margin:0 0 10px 0;">Verify a certificate</h1>
+                                <p style="color:#5e686c;margin:0;">Enter the number printed on the certificate, with or without the dashes.</p>
+                            </t>
+                            <t t-else="">
+                                <p style="font-size:17px;font-weight:600;margin:0 0 10px 0;">No certificate matches this number.</p>
+                                <p style="color:#5e686c;margin:0;">Check the number as printed on the document, dashes included or not.</p>
+                            </t>
+                            <!-- GET on purpose: no session, no token, and the
+                                 controller answers with the verification
+                                 page's own address. Nothing typed is echoed
+                                 back into the page. -->
+                            <form class="lookup" method="get" t-att-action="form_action" role="search">
+                                <label for="bf-certificate-code">Certificate number</label>
+                                <div class="row">
+                                    <input id="bf-certificate-code" name="code" type="text"
+                                           required="required" maxlength="40"
+                                           autocomplete="off" autocapitalize="characters"
+                                           spellcheck="false" placeholder="XXXX-XXXX-XXXX"
+                                           t-att-autofocus="'autofocus' if lookup else None"/>
+                                    <button type="submit">Verify</button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 </t>

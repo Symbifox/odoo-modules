@@ -88,6 +88,7 @@ msgstr ""
 
 #. module: bf_survey_certificate
 #: model:ir.model.fields,field_description:bf_survey_certificate.field_survey_user_input__bf_certificate_code
+#: model_terms:ir.ui.view,arch_db:bf_survey_certificate.certificate_verify_page
 #: model_terms:ir.ui.view,arch_db:bf_survey_certificate.mail_body_certification
 #: model_terms:ir.ui.view,arch_db:bf_survey_certificate.survey_user_input_view_form
 msgid "Certificate number"
@@ -196,6 +197,12 @@ msgid "Course"
 msgstr ""
 
 #. module: bf_survey_certificate
+#: model_terms:ir.ui.view,arch_db:bf_survey_certificate.certificate_verify_page
+msgid ""
+"Enter the number printed on the certificate, with or without the dashes."
+msgstr ""
+
+#. module: bf_survey_certificate
 #: model:ir.model.fields,help:bf_survey_certificate.field_res_company__bf_certificate_signature
 msgid ""
 "Handwritten signature printed on course certificates. Ideally dark ink on a "
@@ -279,6 +286,23 @@ msgid "Verification page"
 msgstr ""
 
 #. module: bf_survey_certificate
+#: model_terms:ir.ui.view,arch_db:bf_survey_certificate.certificate_verify_page
+msgid "Verify"
+msgstr ""
+
+#. module: bf_survey_certificate
+#. odoo-python
+#: code:addons/bf_survey_certificate/controllers/main.py:0
+#: model_terms:ir.ui.view,arch_db:bf_survey_certificate.certificate_verify_page
+msgid "Verify a certificate"
+msgstr ""
+
+#. module: bf_survey_certificate
+#: model_terms:ir.ui.view,arch_db:bf_survey_certificate.certificate_verify_page
+msgid "Verify another number"
+msgstr ""
+
+#. module: bf_survey_certificate
 #: model_terms:ir.ui.view,arch_db:bf_survey_certificate.mail_body_certification
 msgid "Verify authenticity"
 msgstr ""
@@ -299,6 +323,11 @@ msgstr ""
 #. module: bf_survey_certificate
 #: model_terms:ir.ui.view,arch_db:bf_survey_certificate.survey_user_input_view_form
 msgid "Withdraw the certificate number"
+msgstr ""
+
+#. module: bf_survey_certificate
+#: model_terms:ir.ui.view,arch_db:bf_survey_certificate.certificate_verify_page
+msgid "XXXX-XXXX-XXXX"
 msgstr ""
 
 #. module: bf_survey_certificate

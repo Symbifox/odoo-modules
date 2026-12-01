@@ -90,6 +90,7 @@ msgstr "Attestation n°"
 
 #. module: bf_survey_certificate
 #: model:ir.model.fields,field_description:bf_survey_certificate.field_survey_user_input__bf_certificate_code
+#: model_terms:ir.ui.view,arch_db:bf_survey_certificate.certificate_verify_page
 #: model_terms:ir.ui.view,arch_db:bf_survey_certificate.mail_body_certification
 #: model_terms:ir.ui.view,arch_db:bf_survey_certificate.survey_user_input_view_form
 msgid "Certificate number"
@@ -343,3 +344,25 @@ msgstr "pour la réussite du cours"
 #: model:mail.template,subject:bf_survey_certificate.mail_template_certification_branded
 msgid "{{ object.bf_certificate_course_name }}: your certificate"
 msgstr "{{ object.bf_certificate_course_name }} : votre attestation"
+
+#. module: bf_survey_certificate
+#: model_terms:ir.ui.view,arch_db:bf_survey_certificate.certificate_verify_page
+msgid "Enter the number printed on the certificate, with or without the dashes."
+msgstr "Saisissez le numéro imprimé sur l'attestation, avec ou sans les tirets."
+
+#. module: bf_survey_certificate
+#: model_terms:ir.ui.view,arch_db:bf_survey_certificate.certificate_verify_page
+msgid "Verify"
+msgstr "Vérifier"
+
+#. module: bf_survey_certificate
+#. odoo-python
+#: code:addons/bf_survey_certificate/controllers/main.py:0
+#: model_terms:ir.ui.view,arch_db:bf_survey_certificate.certificate_verify_page
+msgid "Verify a certificate"
+msgstr "Vérifier une attestation"
+
+#. module: bf_survey_certificate
+#: model_terms:ir.ui.view,arch_db:bf_survey_certificate.certificate_verify_page
+msgid "Verify another number"
+msgstr "Vérifier un autre numéro"

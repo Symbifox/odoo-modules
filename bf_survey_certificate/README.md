@@ -35,6 +35,13 @@ choices, built from the company that owns the course.
   completion date and the issuing company - and answers the same way for a
   wrong number and a malformed one. Certifications passed before the module
   was installed get their number at install.
+- **Typing the number in**: `/certificat` (French) and `/certificate`
+  (English), without a number, show a form for whoever holds the paper
+  document. A typed number leads to its verification page - the same
+  address the QR code opens - and anything that cannot be a number gets the
+  page's answer to a malformed one, without being echoed back.
+  `/certifications`, the address people guess, leads to the form in the
+  browser's language (French or English).
 - **Branded email**: a success email wrapped in the house email layout
   carries the PDF and the verification link, with a body matching the
   survey's chosen layout. It is installed turned off: pick it as the
