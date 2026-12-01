@@ -1856,3 +1856,9 @@ msgid ""
 msgstr ""
 "Vos papiers sont à vous : vous partagez chacun exprès. Un rappel arrive "
 "avant l'échéance (six mois pour un passeport)."
+
+#. module: bf_household_family
+#. odoo-python
+#: code:addons/bf_household_family/models/emergency.py:0
+msgid "Emergency cards (health)"
+msgstr "Cartes d'urgence (santé)"

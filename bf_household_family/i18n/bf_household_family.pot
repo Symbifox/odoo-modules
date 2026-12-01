@@ -1796,3 +1796,9 @@ msgid ""
 "Your papers are yours: you share each one on purpose. A reminder comes "
 "before it expires (six months for a passport)."
 msgstr ""
+
+#. module: bf_household_family
+#. odoo-python
+#: code:addons/bf_household_family/models/emergency.py:0
+msgid "Emergency cards (health)"
+msgstr ""

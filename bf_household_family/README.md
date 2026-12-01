@@ -68,6 +68,15 @@ personal records transfer, which ships with the hosted service only.
   expired or withdrawn link gets the same 404 page.
 - With the Healthy Fox bridge, the person can tick « Add the medications and conditions
   from Healthy Fox ».
+- **Gen lock (18.0.1.2.0)**: a card carries health information (allergies, blood type,
+  medications typed by hand). The card, the babysitter link and its wizard declare Healthy Fox's
+  health scope themselves (`_gen_scope = "bf_health"`, a plain class attribute: no dependency on
+  Healthy Fox nor on Gen). Where Gen (`bf_claude_chat` 18.0.1.46.0 and later) is installed, its
+  external API reads them only with the person's consent and their turn token, calls nothing but
+  read methods on them, and returns only the cards the person holds (`_gen_owner_field`: their own
+  card, or a child's card when they are the primary parent). Without Gen these attributes do
+  nothing. The babysitter's page (superuser) and the screen are unchanged. On upgrade, Gen
+  conversations already linked to a card or a link become private.
 
 ## License
 

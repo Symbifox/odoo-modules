@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Household Family",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.2.0",
     "category": "Productivity",
     "summary": "The family of a household instance: members and their roles, children, "
                "family papers and emergency cards",

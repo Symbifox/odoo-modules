@@ -21,6 +21,18 @@ transféré, aperçu de messagerie, historique) ouvre la fiche. D'où :
 * un journal des ouvertures que les titulaires de la fiche lisent ;
 * la même page « introuvable » pour un jeton inconnu, expiré ou retiré : aucune
   réponse ne dit lequel des trois.
+
+🔴 Verrou de Gen : la carte porte
+des renseignements de santé (allergies, groupe sanguin, médicaments saisis à la
+main). La carte, l'assistant du lien et le lien déclarent donc eux-mêmes la
+portée santé de Healthy Fox (la chaîne ``bf_health``, sans en dépendre) : sans
+le pont Healthy Fox, la carte reste fermée à Gen. Par l'API externe, Gen n'en
+appelle que la lecture, et seulement avec le consentement de la personne et le
+jeton de son tour (``bf_claude_chat/models/gen_sensitive.py``) ; il ne lit
+alors que les cartes dont la personne est titulaire (``_gen_owner_field``) :
+la sienne, et celle de l'enfant dont elle tient les fiches (parent principal).
+Sans Gen, ces attributs ne font rien. La page publique (superutilisateur) et
+l'écran ne changent pas.
 """
 import hashlib
 import secrets
@@ -28,6 +40,7 @@ from datetime import timedelta
 
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
+from odoo.tools.translate import LazyTranslate
 
 from .common import is_household_member, neutral_env
 from .document import text_holds_sin
@@ -42,6 +55,16 @@ BLOOD_TYPES = [
 LINK_MAX_HOURS = 168
 LINK_ROUTE = "/family/emergency/"
 
+_lt = LazyTranslate(__name__)
+
+#: La portée du verrou de Gen : celle de la santé de Healthy Fox, par sa chaîne.
+GEN_SCOPE = "bf_health"
+GEN_SCOPE_LABEL = _lt("Emergency cards (health)")
+#: Le titulaire d'une carte pour Gen : la personne de la carte, ou le parent qui
+#: tient les fiches de l'enfant (le parent principal). Jamais le second parent ni
+#: un autre membre du foyer, qui lisent pourtant la carte à l'écran.
+GEN_CARD_OWNER = ("holder_user_id", "child_id.primary_parent_id")
+
 
 def token_hash(token):
     return hashlib.sha256((token or "").encode()).hexdigest()
@@ -51,6 +74,9 @@ class HouseholdEmergencyCard(models.Model):
     _name = "bf.household.emergency.card"
     _description = "Emergency card"
     _order = "name, id"
+    _gen_scope = GEN_SCOPE
+    _gen_scope_label = GEN_SCOPE_LABEL
+    _gen_owner_field = GEN_CARD_OWNER
 
     name = fields.Char(string="Person", compute="_compute_name", store=True)
     holder_user_id = fields.Many2one(
@@ -227,6 +253,10 @@ class HouseholdEmergencyLink(models.Model):
     _name = "bf.household.emergency.link"
     _description = "Emergency card link for a babysitter"
     _order = "create_date desc, id desc"
+    _gen_scope = GEN_SCOPE
+    _gen_scope_label = GEN_SCOPE_LABEL
+    # Le lien naît en superutilisateur (``_bf_create_for``) : son auteur n'en dit rien.
+    _gen_owner_field = tuple("card_id." + champ for champ in GEN_CARD_OWNER)
 
     card_id = fields.Many2one(
         "bf.household.emergency.card", string="Card", required=True, ondelete="cascade", index=True,
