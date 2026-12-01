@@ -15,6 +15,7 @@ import unittest
 import xmlrpc.client
 from datetime import timedelta
 
+import odoo
 from odoo import fields
 from odoo.tests import HttpCase, new_test_user, tagged
 
@@ -251,41 +252,54 @@ class TestVerrouGen(_Base):
                 appel()
         self.assertEqual(self.entree.sudo().note, "SECRET-NOTE-A")
 
-    # -- 2. Les deux portes --------------------------------------------------
-    def test_consentement_seul_ne_suffit_pas(self):
-        """Instance fermée : la personne ne peut même pas consentir, et un
-        consentement présent (posé en superutilisateur) n'ouvre rien."""
+    # -- 2. Les trois portes : instance, consentement, jeton ------
+    def test_consentement_refuse_quand_l_instance_est_fermee(self):
         r = self.consentir_a_l_ecran(self.a, "humeur_http_a")
         self.assertIn("error", r)
-        self.env["bf.gen.consent"].sudo().create({"user_id": self.a.id, "scope": "bf_health.mood"})
-        self.lecture_refusee(self.a, self.cle_a, "health.mood.entry", self.entree.id)
+        self.assertFalse(self.env["bf.gen.consent"].sudo().search([("user_id", "=", self.a.id)]))
 
     def test_instance_seule_ne_suffit_pas(self):
         self.ouvrir_instance("bf_health.mood", "bf_health")
         self.lecture_refusee(self.a, self.cle_a, "health.mood.entry", self.entree.id)
 
-    def test_instance_et_consentement_ouvrent_la_lecture_puis_le_retrait_referme(self):
+    def test_instance_et_consentement_sans_jeton_ne_lisent_rien(self):
+        """🔴 Sous l'identité partagée, un consentement évalué seul
+        ouvrirait les fiches de la personne qui consent à quiconque parle à Gen."""
         self.ouvrir_instance("bf_health.mood")
         r = self.consentir_a_l_ecran(self.a, "humeur_http_a")
         self.assertNotIn("error", r)
+        self.lecture_refusee(self.a, self.cle_a, "health.mood.entry", self.entree.id)
+
+    def test_les_trois_ouvrent_la_lecture_puis_le_retrait_referme(self):
+        self.ouvrir_instance("bf_health.mood")
+        self.consentir_a_l_ecran(self.a, "humeur_http_a")
+        _s, _p, charge = self._tour(self.a, None)
+        ctx = {"bf_gen_grant": charge["gen_grant"]["token"]}
         lu = self.rpc(self.a, self.cle_a, "health.mood.entry", "search_read",
-                      [("id", "=", self.entree.id)], ["note"])
+                      [("id", "=", self.entree.id)], ["note"], context=ctx)
         self.assertEqual(lu[0]["note"], "SECRET-NOTE-A")
         # La santé reste fermée : une autre portée.
-        self.lecture_refusee(self.a, self.cle_a, "health.vital", self.vital.id)
+        self.lecture_refusee(self.a, self.cle_a, "health.vital", self.vital.id, **ctx)
         # B, lui, ne lit toujours rien de A.
         self.assertEqual(self.rpc(self.b, self.cle_b, "health.mood.entry", "search",
-                                  [("id", "=", self.entree.id)]), [])
-        # Le retrait passe même par l'API, et referme.
+                                  [("id", "=", self.entree.id)], context=ctx), [])
+        # Le retrait passe même par l'API, date sans effacer, et referme.
         consent = self.rpc(self.a, self.cle_a, "bf.gen.consent", "search", [])
-        self.rpc(self.a, self.cle_a, "bf.gen.consent", "unlink", consent)
-        self.lecture_refusee(self.a, self.cle_a, "health.mood.entry", self.entree.id)
+        with self.assertRaises(xmlrpc.client.Fault):
+            self.rpc(self.a, self.cle_a, "bf.gen.consent", "unlink", consent)
+        self.rpc(self.a, self.cle_a, "bf.gen.consent", "write", consent,
+                 {"withdrawn_date": "2026-11-30 12:00:00"})
+        self.lecture_refusee(self.a, self.cle_a, "health.mood.entry", self.entree.id, **ctx)
+        ligne = self.env["bf.gen.consent"].sudo().browse(consent)
+        self.assertTrue(ligne.exists() and ligne.withdrawn_date, "la preuve reste, datée")
 
     def test_fermer_l_instance_referme_meme_avec_consentement(self):
         self.ouvrir_instance("bf_health.mood")
         self.consentir_a_l_ecran(self.a, "humeur_http_a")
+        _s, _p, charge = self._tour(self.a, None)
         self.ouvrir_instance()
-        self.lecture_refusee(self.a, self.cle_a, "health.mood.entry", self.entree.id)
+        self.lecture_refusee(self.a, self.cle_a, "health.mood.entry", self.entree.id,
+                             bf_gen_grant=charge["gen_grant"]["token"])
 
     def test_gen_ne_se_donne_pas_le_consentement(self):
         self.ouvrir_instance("bf_health.mood")
@@ -306,42 +320,52 @@ class TestVerrouGen(_Base):
         self.assertEqual({c["user_id"][0] for c in r["result"]}, {admin.id},
                          "l'administrateur ne voit pas les consentements d'autrui")
 
-    # -- 3. La conversation lancée depuis une fiche -------------------------
+    # -- 3. Le tour et son jeton ---------------------------------------------
     def _tour(self, user, fiche, etat="pending"):
-        """Un tour comme le prépare le contrôleur : conversation sur la fiche,
-        message en cours, jeton dans la charge."""
+        """Un tour comme le prépare le contrôleur : conversation (sur la fiche,
+        s'il y en a une), message en cours, jeton dans la charge."""
         from odoo.addons.bf_claude_chat.models import gen_sensitive
         Session = self.env["claude.chat.session"].sudo()
-        session = Session.create({"user_id": user.id, "name": "x", "origin": "web",
-                                  "res_model": fiche._name, "res_id": fiche.id})
+        vals = {"user_id": user.id, "name": "x", "origin": "web"}
+        if fiche:
+            vals.update(res_model=fiche._name, res_id=fiche.id)
+        session = Session.create(vals)
         pending = self.env["claude.chat.message"].sudo().create({
             "session_id": session.id, "role": "assistant", "content": "…", "state": etat,
             "runner_heartbeat": fields.Datetime.now()})
         charge = {}
+        if fiche:
+            charge["context"] = {"model": fiche._name, "res_id": fiche.id, "display_name": "NOM"}
         gen_sensitive.preparer_tour(self.env, session, pending, charge)
         return session, pending, charge
 
-    def test_jeton_de_tour_ouvre_la_fiche_seule(self):
+    def test_sans_consentement_la_fiche_d_origine_n_ouvre_rien(self):
+        """Le jeton de la seule fiche (sans consentement) a disparu."""
         self.ouvrir_instance("bf_health.mood")
+        session, pending, charge = self._tour(self.a, self.entree)
+        self.assertNotIn("gen_grant", charge)
+        self.assertNotIn("context", charge, "le nom de la fiche ne part pas au modèle")
+        self.assertTrue(session.gen_private)
+        self.lecture_refusee(self.a, self.cle_a, "health.mood.entry", self.entree.id)
+
+    def test_jeton_ouvre_la_portee_consentie_en_lecture_seule(self):
+        self.ouvrir_instance("bf_health.mood")
+        self.consentir_a_l_ecran(self.a, "humeur_http_a")
         autre = self.env["health.mood.entry"].with_user(self.a).create({"level": "5", "note": "AUTRE"})
         session, pending, charge = self._tour(self.a, self.entree)
-        jeton = charge["gen_grant"]["token"]
-        self.assertTrue(session.gen_private)
-        lu = self.rpc(self.a, self.cle_a, "health.mood.entry", "search_read", [], ["note"],
-                      context={"bf_gen_grant": jeton})
-        self.assertEqual([x["note"] for x in lu], ["SECRET-NOTE-A"], "cette fiche, et elle seule")
-        ctx = {"bf_gen_grant": jeton}
-        self.assertEqual(self.rpc(self.a, self.cle_a, "health.mood.entry", "search",
-                                  [("id", "=", autre.id)], context=ctx), [])
-        with self.assertRaises(xmlrpc.client.Fault):
-            self.rpc(self.a, self.cle_a, "health.mood.entry", "read", [autre.id], ["note"], context=ctx)
-        self.lecture_refusee(self.a, self.cle_a, "health.mood.activity", self.sport.id, bf_gen_grant=jeton)
+        self.assertEqual(charge["gen_grant"]["scopes"], ["bf_health.mood"])
+        self.assertEqual(charge["context"]["display_name"], "NOM")
+        ctx = {"bf_gen_grant": charge["gen_grant"]["token"]}
+        notes = {x["note"] for x in self.rpc(self.a, self.cle_a, "health.mood.entry", "search_read",
+                                              [], ["note"], context=ctx)}
+        self.assertEqual(notes, {"SECRET-NOTE-A", "AUTRE"}, "toute la portée consentie")
         with self.assertRaises(xmlrpc.client.Fault):
             self.rpc(self.a, self.cle_a, "health.mood.entry", "write", [self.entree.id], {"note": "x"},
-                     context={"bf_gen_grant": jeton})
+                     context=ctx)
 
     def test_jeton_refuse_ailleurs(self):
         self.ouvrir_instance("bf_health.mood")
+        self.consentir_a_l_ecran(self.a, "humeur_http_a")
         session, pending, charge = self._tour(self.a, self.entree)
         jeton = charge["gen_grant"]["token"]
         # Par B : le jeton est lié à la propriétaire de la conversation.
@@ -356,6 +380,7 @@ class TestVerrouGen(_Base):
 
     def test_jeton_perime_sans_signe_de_vie(self):
         self.ouvrir_instance("bf_health.mood")
+        self.consentir_a_l_ecran(self.a, "humeur_http_a")
         session, pending, charge = self._tour(self.a, self.entree)
         pending.sudo().write({"runner_heartbeat": fields.Datetime.now() - timedelta(minutes=10)})
         self.lecture_refusee(self.a, self.cle_a, "health.mood.entry", self.entree.id,
@@ -384,31 +409,43 @@ class TestVerrouGen(_Base):
         with patch.object(turns.transport, "stream", side_effect=faux_flux):
             self.url_open("/claude-chat/stream", data=json.dumps({
                 "message": "Que dit mon journal ?", "context": {
-                    "model": fiche._name, "res_id": fiche.id, "display_name": "x",
+                    "model": fiche._name, "res_id": fiche.id, "display_name": "NOM-DE-LA-FICHE",
                     "view_type": "form", "url": "/odoo"}}),
                 headers={"Content-Type": "application/json", "X-Claude-Stream": "1"}, timeout=30)
         session = self.env["claude.chat.session"].sudo().search(
             [("user_id", "=", self.a.id), ("res_model", "=", fiche._name)], order="id desc", limit=1)
         return session, recu
 
-    def test_tour_au_bureau_depuis_une_fiche_porte_un_jeton(self):
+    def test_tour_au_bureau_avec_consentement_porte_un_jeton(self):
         self.ouvrir_instance("bf_health.mood")
+        self.consentir_a_l_ecran(self.a, "humeur_http_a")
         session, recu = self._tour_au_bureau(self.entree)
         self.assertTrue(session, "la conversation est rattachée à la fiche (canal écran)")
         self.assertTrue(session.gen_private)
         self.assertTrue(recu, "le pont simulé n'a rien reçu : l'essai ne prouve rien")
         grant = recu[0].get("gen_grant") or {}
-        self.assertEqual((grant.get("model"), grant.get("res_id")), ("health.mood.entry", self.entree.id))
+        self.assertEqual(grant.get("scopes"), ["bf_health.mood"])
         self.assertGreaterEqual(len(grant.get("token", "")), 40)
+        self.assertTrue(recu[0].get("gen_private"), "le pont coupe l'auto-mémoire")
         # Le tour est fini : le jeton ne vaut plus.
         self.lecture_refusee(self.a, self.cle_a, "health.mood.entry", self.entree.id,
                              bf_gen_grant=grant["token"])
+
+    def test_tour_au_bureau_sans_consentement_ni_jeton_ni_nom(self):
+        self.ouvrir_instance("bf_health.mood")
+        session, recu = self._tour_au_bureau(self.entree)
+        self.assertTrue(session.gen_private)
+        self.assertTrue(recu)
+        self.assertNotIn("gen_grant", recu[0])
+        self.assertNotIn("NOM-DE-LA-FICHE", json.dumps(recu[0]))
+        self.assertTrue(recu[0].get("gen_private"))
 
     def test_tour_au_bureau_instance_fermee_sans_jeton(self):
         session, recu = self._tour_au_bureau(self.entree)
         self.assertTrue(session.gen_private)
         self.assertTrue(recu)
         self.assertNotIn("gen_grant", recu[0])
+        self.assertNotIn("NOM-DE-LA-FICHE", json.dumps(recu[0]))
 
     def test_gen_ne_rattache_pas_une_conversation_a_une_fiche_sensible(self):
         with self.assertRaises(xmlrpc.client.Fault):
@@ -471,8 +508,14 @@ class TestVerrouGen(_Base):
         self.ouvrir_instance("bf_health.mood", "bf_health")
         self.consentir_a_l_ecran(self.a, "humeur_http_a", "bf_health.mood")
         self.consentir_a_l_ecran(self.a, "humeur_http_a", "bf_health")
+        _s, _p, charge = self._tour(self.a, None)
+        ctx = {"bf_gen_grant": charge["gen_grant"]["token"]}
         self.assertEqual(self.rpc(self.a, self.cle_a, "health.daily.log.wizard", "search",
-                                  [("id", "=", w.id)]), [], "un assistant n'est jamais ouvert à Gen")
+                                  [("id", "=", w.id)], context=ctx), [],
+                         "un assistant n'est jamais ouvert à Gen")
+        self.assertEqual(self.rpc(self.a, self.cle_a, "health.mood.entry", "search",
+                                  [("id", "=", self.entree.id)], context=ctx), [self.entree.id],
+                         "contre-épreuve : le jeton ouvre bien les portées consenties")
 
     def test_detour_tableau_de_bord_en_sql(self):
         """Le tableau de bord lit la santé en SQL brut : il refuse lui-même.
@@ -483,7 +526,11 @@ class TestVerrouGen(_Base):
         self.assertIn("error", ferme)
         self.ouvrir_instance("bf_health")
         self.consentir_a_l_ecran(self.a, "humeur_http_a", "bf_health")
-        ouvert = self.jsonrpc(self.a, self.cle_a, "health.dashboard", "get_dashboard_data")
+        ferme = self.jsonrpc(self.a, self.cle_a, "health.dashboard", "get_dashboard_data")
+        self.assertIn("error", ferme, "consentement sans jeton : fermé")
+        _s, _p, charge = self._tour(self.a, None)
+        ouvert = self.jsonrpc(self.a, self.cle_a, "health.dashboard", "get_dashboard_data",
+                              context={"bf_gen_grant": charge["gen_grant"]["token"]})
         self.assertIn("med_compliance", ouvert.get("result", {}))
 
     def test_jsonrpc_meme_verrou(self):
@@ -533,9 +580,11 @@ class TestVerrouGen(_Base):
         self.ouvrir_instance("bf_health.mood")
         self.consentir_a_l_ecran(self.a, "humeur_http_a")
         self.opener.cookies.pop("session_id", None)
+        # Cette route ne porte pas de contexte, donc jamais de jeton de
+        # tour. Consentie et ouverte, elle reste fermée.
         r = self.url_open("/json/1/action-bf_health.health_mood_entry_action",
                           headers={"Authorization": "Bearer %s" % self.cle_a}, allow_redirects=True)
-        self.assertIn("SECRET-NOTE-A", r.text, "contre-épreuve : ouvert, la route lit")
+        self.assertNotIn("SECRET-NOTE-A", r.text)
 
     def test_repli_sur_l_administrateur_ne_lit_pas_autrui(self):
         """Sans clé d'opérateur, Gen retombe sur l'administrateur. Même
@@ -547,3 +596,78 @@ class TestVerrouGen(_Base):
         self.consentir_a_l_ecran(admin, "humeur_http_admin2")
         self.assertEqual(self.rpc(admin, cle, "health.mood.entry", "search",
                                   [("id", "=", self.entree.id)]), [])
+
+    def test_repli_sur_l_administrateur_le_jeton_d_autrui_n_ouvre_pas_ses_fiches(self):
+        """Jeton non lié à la personne, par de vrais appels XML-RPC.
+        L'administrateur (l'identité partagée de Gen sans clé d'opérateur)
+        consent et tient SON journal ; un tour de A émet un jeton ; Gen appelle
+        sous l'administrateur avec ce jeton. Le tour n'est pas le sien : rien."""
+        admin = new_test_user(self.env, login="humeur_http_admin3", password="humeur_http_admin3",
+                              groups=GROUPES + ",base.group_system")
+        cle = self.env["res.users.apikeys"].with_user(admin).sudo()._generate(None, "gen-admin3", None)
+        entree_admin = self.env["health.mood.entry"].with_user(admin).create(
+            {"level": "3", "note": "SECRET-NOTE-ADMIN"})
+        self.ouvrir_instance("bf_health.mood")
+        self.assertNotIn("error", self.consentir_a_l_ecran(admin, "humeur_http_admin3"))
+        self.assertNotIn("error", self.consentir_a_l_ecran(self.a, "humeur_http_a"))
+        _s, _p, charge_admin = self._tour(admin, None)
+        _s, _p, charge_a = self._tour(self.a, None)
+        jeton_admin = charge_admin["gen_grant"]["token"]
+        jeton_a = charge_a["gen_grant"]["token"]
+        self.lecture_refusee(admin, cle, "health.mood.entry", entree_admin.id, bf_gen_grant=jeton_a)
+        lu = self.rpc(admin, cle, "health.mood.entry", "search_read", [("id", "=", entree_admin.id)],
+                      ["note"], context={"bf_gen_grant": jeton_admin})
+        self.assertEqual([x["note"] for x in lu], ["SECRET-NOTE-ADMIN"],
+                         "témoin : sous son propre jeton, l'administrateur lit son journal")
+
+    # -- 5. L'incarnation ne consent pas ---------------------------------------
+    def _incarner(self, user, mdp):
+        """Une session web qui sert ``user`` ET porte la marque d'incarnation
+        (``bf_impersonate``). Module présent : une vraie incarnation en écriture,
+        ouverte par une aide qui en a le droit. Absent : la clé posée dans la
+        session de la personne, la seule chose que Gen y lit."""
+        if "bf.impersonate.wizard" not in self.env:
+            self.authenticate(user.login, mdp, session_extra={"bf_impersonate": {
+                "target_uid": user.id, "mode": "write"}})
+            return
+        aide = new_test_user(self.env, login="humeur_http_aide", password="humeur_http_aide",
+                             groups=GROUPES + ",bf_impersonate.group_impersonate_write")
+        self.authenticate("humeur_http_aide", "humeur_http_aide")
+        r = self.appel_web("bf.impersonate.wizard", "create", [{
+            "target_user_id": user.id, "mode": "write", "duration": 30,
+            "reason": "Essai : l'incarnation ne consent pas à Gen"}])
+        self.json("/web/dataset/call_button/bf.impersonate.wizard/action_start", {
+            "model": "bf.impersonate.wizard", "method": "action_start",
+            "args": [[r["result"]]], "kwargs": {}})
+
+    def _session_en_magasin(self):
+        # Le sid ne change pas pendant une incarnation (aucune rotation).
+        return odoo.http.root.session_store.get(self.session.sid)
+
+    def test_incarnation_ne_consent_pas_a_l_ecran(self):
+        """Incarnation : la session sert la personne elle-même (même uid), mais
+        elle porte la marque d'incarnation. Le consentement est refusé, avec la
+        phrase de Gen ; la même session, la marque retirée, consent (témoin)."""
+        from odoo.tools.translate import code_translations
+        self.ouvrir_instance("bf_health.mood")
+        self._incarner(self.a, "humeur_http_a")
+        session = self._session_en_magasin()
+        self.assertEqual(session.uid, self.a.id, "la session doit servir A elle-même")
+        self.assertTrue(session.get("bf_impersonate"), "la marque d'incarnation doit y être")
+        r = self.appel_web("bf.gen.consent", "create", [{"scope": "bf_health.mood"}])
+        self.assertIn("error", r, "l'incarnation a consenti au nom de A")
+        source = ("Consent to Gen is given on screen, by the person. It cannot be "
+                  "given through the API.")
+        langues = self.env["res.lang"].search([("active", "=", True)]).mapped("code")
+        attendues = {source} | {
+            code_translations.get_python_translations("bf_claude_chat", lang).get(source, source)
+            for lang in langues}
+        self.assertIn(r["error"]["data"]["message"], attendues, "le refus doit être celui de Gen")
+        self.assertFalse(self.env["bf.gen.consent"].sudo().search([("user_id", "=", self.a.id)]))
+        # Témoin : la MÊME session (même sid, même uid), la marque retirée.
+        session.pop("bf_impersonate")
+        odoo.http.root.session_store.save(session)
+        r = self.appel_web("bf.gen.consent", "create", [{"scope": "bf_health.mood"}])
+        self.assertNotIn("error", r, "témoin : sans la marque, A consent à l'écran")
+        self.assertTrue(self.env["bf.gen.consent"].sudo().search(
+            [("user_id", "=", self.a.id), ("scope", "=", "bf_health.mood")]))

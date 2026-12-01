@@ -865,6 +865,11 @@ class HealthShare(models.Model):
     _order = "parent_id, categorie"
     _gen_scope = PORTEE_SANTE
     _gen_scope_label = LIBELLE_SANTE
+    # Verrou de Gen : le partage est à l'ado qui partage, jamais
+    # au parent qui le reçoit. Les autres modèles de Healthy Fox gardent le
+    # titulaire par défaut, l'auteur de la fiche (``create_uid``), que le passage
+    # et l'échange des parents réécrivent.
+    _gen_owner_field = "owner_id"
 
     owner_id = fields.Many2one(
         "res.users", string="Partagé par", required=True, readonly=True, index=True, ondelete="cascade",

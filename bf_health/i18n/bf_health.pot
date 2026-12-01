@@ -5135,3 +5135,41 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:bf_health.health_screening_view_search
 msgid "État"
 msgstr ""
+
+#. module: bf_health
+#: model:ir.model.fields,field_description:bf_health.field_health_mood_settings__gen_consent_text
+msgid "Texte du consentement à Gen (humeur)"
+msgstr ""
+
+#. module: bf_health
+#: model:ir.model.fields,field_description:bf_health.field_health_mood_settings__gen_consent_health_text
+msgid "Texte du consentement à Gen (santé)"
+msgstr ""
+
+#. module: bf_health
+#: model_terms:ir.ui.view,arch_db:bf_health.health_mood_settings_view_form
+msgid ""
+"Gen ne lit rien de Healthy Fox sans deux permissions : celle de cette\n"
+"                            instance, réservée à son administration, puis la vôtre, distincte pour\n"
+"                            chaque journal. Sans la vôtre, Gen ne lit rien, même dans une conversation\n"
+"                            ouverte depuis une fiche."
+msgstr ""
+
+#. module: bf_health
+#: model:ir.model.fields,help:bf_health.field_health_mood_settings__gen_consent
+msgid ""
+"Sans cette permission, Gen ne lit jamais votre journal, même dans une "
+"conversation lancée depuis une fiche du journal. Avec elle, Gen le lit "
+"seulement pendant vos propres conversations, sans le garder en mémoire. Vous"
+" pouvez la retirer en tout temps : le retrait est daté et rien n'est effacé."
+msgstr ""
+
+#. module: bf_health
+#: model:ir.model.fields,help:bf_health.field_health_mood_settings__gen_consent_health
+msgid ""
+"Médicaments, signes vitaux, analyses, examens, symptômes, consommation, "
+"entraînement, alimentation, et la fiche d'urgence du foyer. Gen les lit "
+"seulement pendant vos propres conversations, sans les garder en mémoire. "
+"Vous pouvez la retirer en tout temps : le retrait est daté et rien n'est "
+"effacé."
+msgstr ""

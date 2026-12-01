@@ -5299,3 +5299,53 @@ msgstr ""
 #: code:addons/bf_health/models/activation_consent.py:0
 msgid "La case de l'avis se coche à l'écran, par la personne elle-même."
 msgstr "The notice's box is ticked on screen, by the person themselves."
+
+#. module: bf_health
+#: model:ir.model.fields,field_description:bf_health.field_health_mood_settings__gen_consent_text
+msgid "Texte du consentement à Gen (humeur)"
+msgstr "Gen consent text (mood)"
+
+#. module: bf_health
+#: model:ir.model.fields,field_description:bf_health.field_health_mood_settings__gen_consent_health_text
+msgid "Texte du consentement à Gen (santé)"
+msgstr "Gen consent text (health)"
+
+#. module: bf_health
+#: model_terms:ir.ui.view,arch_db:bf_health.health_mood_settings_view_form
+msgid ""
+"Gen ne lit rien de Healthy Fox sans deux permissions : celle de cette\n"
+"                            instance, réservée à son administration, puis la vôtre, distincte pour\n"
+"                            chaque journal. Sans la vôtre, Gen ne lit rien, même dans une conversation\n"
+"                            ouverte depuis une fiche."
+msgstr ""
+"Gen reads nothing from Healthy Fox without two permissions: this\n"
+"                            instance's, reserved to its administrators, then yours, separate for\n"
+"                            each journal. Without yours, Gen reads nothing, even in a conversation\n"
+"                            opened from a record."
+
+#. module: bf_health
+#: model:ir.model.fields,help:bf_health.field_health_mood_settings__gen_consent
+msgid ""
+"Sans cette permission, Gen ne lit jamais votre journal, même dans une "
+"conversation lancée depuis une fiche du journal. Avec elle, Gen le lit "
+"seulement pendant vos propres conversations, sans le garder en mémoire. Vous"
+" pouvez la retirer en tout temps : le retrait est daté et rien n'est effacé."
+msgstr ""
+"Without this permission, Gen never reads your journal, even in a "
+"conversation started from a journal record. With it, Gen reads it only "
+"during your own conversations, without keeping it in memory. You can "
+"withdraw it at any time: the withdrawal is dated and nothing is erased."
+
+#. module: bf_health
+#: model:ir.model.fields,help:bf_health.field_health_mood_settings__gen_consent_health
+msgid ""
+"Médicaments, signes vitaux, analyses, examens, symptômes, consommation, "
+"entraînement, alimentation, et la fiche d'urgence du foyer. Gen les lit "
+"seulement pendant vos propres conversations, sans les garder en mémoire. "
+"Vous pouvez la retirer en tout temps : le retrait est daté et rien n'est "
+"effacé."
+msgstr ""
+"Medications, vital signs, lab tests, screenings, symptoms, consumption, "
+"workouts, food, and the household emergency card. Gen reads them only during"
+" your own conversations, without keeping them in memory. You can withdraw it"
+" at any time: the withdrawal is dated and nothing is erased."

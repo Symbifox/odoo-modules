@@ -194,14 +194,23 @@ class HealthMoodSettings(models.Model):
     gen_consent = fields.Boolean(
         string="Gen peut lire mon journal d'humeur",
         compute="_compute_gen", inverse="_inverse_gen_consent",
-        help="Sans cette permission, Gen ne lit votre journal que dans une conversation "
-             "que vous lancez depuis une fiche du journal, et seulement cette fiche. "
-             "Vous pouvez la retirer en tout temps.")
+        help="Sans cette permission, Gen ne lit jamais votre journal, même dans une "
+             "conversation lancée depuis une fiche du journal. Avec elle, Gen le lit "
+             "seulement pendant vos propres conversations, sans le garder en mémoire. "
+             "Vous pouvez la retirer en tout temps : le retrait est daté et rien n'est effacé.")
     gen_consent_health = fields.Boolean(
         string="Gen peut lire mes autres données Healthy Fox",
         compute="_compute_gen", inverse="_inverse_gen_consent_health",
         help="Médicaments, signes vitaux, analyses, examens, symptômes, consommation, "
-             "entraînement, alimentation. Vous pouvez la retirer en tout temps.")
+             "entraînement, alimentation, et la fiche d'urgence du foyer. Gen les lit "
+             "seulement pendant vos propres conversations, sans les garder en mémoire. "
+             "Vous pouvez la retirer en tout temps : le retrait est daté et rien n'est effacé.")
+    # Le texte exact auquel la personne consent : son empreinte est gardée avec
+    # le consentement, il doit donc être celui qu'elle lit ici.
+    gen_consent_text = fields.Text(
+        string="Texte du consentement à Gen (humeur)", compute="_compute_gen")
+    gen_consent_health_text = fields.Text(
+        string="Texte du consentement à Gen (santé)", compute="_compute_gen")
     entry_count = fields.Integer(string="Saisies", compute="_compute_resume")
     average_30 = fields.Float(string="Moyenne sur 30 jours", compute="_compute_resume", digits=(3, 1))
     correlation_html = fields.Html(
@@ -245,6 +254,10 @@ class HealthMoodSettings(models.Model):
             rec.gen_instance_health_open = present and Consent._gen_instance_open(PORTEE_SANTE)
             rec.gen_consent = present and Consent._gen_has_consent(PORTEE_HUMEUR, personne)
             rec.gen_consent_health = present and Consent._gen_has_consent(PORTEE_SANTE, personne)
+            # Gen d'avant le registre daté n'a pas ce texte : rien à montrer.
+            texte = getattr(Consent, "_gen_consent_text", None) if present else None
+            rec.gen_consent_text = texte(PORTEE_HUMEUR) if texte else False
+            rec.gen_consent_health_text = texte(PORTEE_SANTE) if texte else False
 
     def _bf_poser_consentement(self, portee, valeur):
         if "bf.gen.consent" not in self.env:

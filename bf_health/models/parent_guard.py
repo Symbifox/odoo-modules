@@ -90,12 +90,13 @@ def fermee_a_cet_appel(env, modeles):
     ``modeles`` pour l'appelant.
 
     Sert aux lectures en SQL brut, qui passent à côté des règles : le verrou
-    de Gen (``bf_claude_chat``) ajoute un domaine faux sur le canal API sans
-    permission, ou ``[('id', 'in', …)]`` pour la seule fiche d'un jeton de
-    tour. 🔴 Relecture adverse du 2026-10-08 : ne tester que le domaine faux
-    laissait un jeton tiré d'UNE fiche de signes vitaux ouvrir tout le tableau.
-    Healthy Fox ne dépend pas de Gen : on lit la règle calculée. Aucune règle de
-    Healthy Fox ne borne par ``id``."""
+    de Gen (``bf_claude_chat``) ajoute un domaine faux sur le canal API à
+    toute portée que l'appel n'ouvre pas (l'instance, le consentement de la
+    personne et le jeton de son tour, depuis Gen 18.0.1.46.0). On refuse aussi
+    tout domaine qui borne par ``id`` : un
+    jeton tiré d'UNE fiche (forme retirée depuis) ouvrait sinon tout le
+    tableau. Healthy Fox ne dépend pas de Gen : on lit la règle calculée.
+    Aucune règle de Healthy Fox ne borne par ``id``."""
     if env.su:
         return False
     if isinstance(modeles, str):

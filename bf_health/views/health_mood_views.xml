@@ -162,17 +162,21 @@
                         <field name="gen_instance_health_open" invisible="1"/>
                         <div colspan="2" class="text-muted">
                             Gen ne lit rien de Healthy Fox sans deux permissions : celle de cette
-                            instance, réservée à son administration, puis la vôtre. Une conversation
-                            que vous ouvrez depuis une fiche ne lui montre que cette fiche, et
-                            seulement si l'instance le permet.
+                            instance, réservée à son administration, puis la vôtre, distincte pour
+                            chaque journal. Sans la vôtre, Gen ne lit rien, même dans une conversation
+                            ouverte depuis une fiche.
                         </div>
                         <field name="gen_consent" widget="boolean_toggle" readonly="not gen_instance_open"/>
+                        <field name="gen_consent_text" colspan="2" nolabel="1" class="text-muted"
+                               invisible="not gen_instance_open"/>
                         <div colspan="2" class="text-muted" invisible="gen_instance_open">
                             Gen est fermé au journal d'humeur sur cette instance : votre permission ne
                             peut pas l'ouvrir.
                         </div>
                         <field name="gen_consent_health" widget="boolean_toggle"
                                readonly="not gen_instance_health_open"/>
+                        <field name="gen_consent_health_text" colspan="2" nolabel="1" class="text-muted"
+                               invisible="not gen_instance_health_open"/>
                         <div colspan="2" class="text-muted" invisible="gen_instance_health_open">
                             Gen est fermé aux données de santé sur cette instance.
                         </div>

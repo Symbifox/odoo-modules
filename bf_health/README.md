@@ -105,21 +105,28 @@ A personal health tracking module for Odoo 18 that centralizes medications, vita
 - JSON routes run under the person's web session: the "screen" channel of the Gen lock
 - Pattern: `bf_bloc_notes` `/notes` (no asset bundle, no OWL)
 
-### Gen lock (honoured by `bf_claude_chat` 18.0.1.36.0 and later, not yet published; optional)
+### Gen lock (honoured by `bf_claude_chat` 18.0.1.46.0 and later; optional)
 Every Healthy Fox model declares a Gen scope (`_gen_scope`, `models/gen_portees.py`), read by the
-generic lock of `bf_claude_chat` from 18.0.1.36.0. Healthy Fox does not depend on Gen. The
-published `bf_claude_chat` (18.0.1.35.0) and earlier versions ignore these declarations: with one
-of them installed, Gen reads health records like any other record the person can read. The rest of
-this section describes the lock as 18.0.1.36.0 applies it.
+generic lock of `bf_claude_chat` from 18.0.1.46.0. Healthy Fox does not depend on Gen. Earlier
+versions of `bf_claude_chat` ignore these declarations: with one of them installed, Gen reads
+health records like any other record the person can read. The rest of this section describes the
+lock as 18.0.1.46.0 applies it.
 - `bf_health`: health data (medications, vitals, lab tests, screenings, conditions, symptoms,
   substance use, reduction, workouts, nutrition)
 - `bf_health.mood`: the mood journal
 - `bf_health.saisie`: entry wizards, which mix both before saving: never offered to Gen
 Gen reads a scope only if the **instance** opens it (system parameter
-`bf_claude_chat.sensitive_open_scopes`, empty by default) **and** the person consents on screen
-(toggles in "Mon journal d'humeur"), or, for a single record, in a conversation launched from that
-record. Never writes. The dashboard, which reads health data in raw SQL, refuses itself when the
+`bf_claude_chat.sensitive_open_scopes`, empty by default) **and** the person consents on screen,
+separately for each scope (toggles in "Mon journal d'humeur", which show the exact text consented
+to), **and** only during that person's own turn (a turn token Gen's bridge passes along). Without
+consent nothing opens, not even in a conversation launched from a health record. Consent is dated,
+versioned and fingerprinted; withdrawing it dates it and erases nothing. Never writes. The dashboard, which reads health data in raw SQL, refuses itself when the
 lock closes the scope to the caller.
+Even then, Gen reads only the records the person **holds** (their author, `create_uid`, which the
+move at 14 and « swap parents » rewrite): never records a teen shares with them (`health.share`
+names the teen as its holder, `_gen_owner_field = "owner_id"`), nor a child's records held by the
+other parent. Companion records (activities, messages, attachments, followers) stay closed to Gen
+even with consent.
 
 ### Privacy measures (18.0.2.5.0, from a privacy impact assessment)
 - **Internal notes only on health records**: every Healthy Fox model with a chatter inherits
