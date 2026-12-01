@@ -1,5 +1,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.tools.translate import LazyTranslate
+
+_lt = LazyTranslate(__name__)
 
 
 class Allergen(models.Model):
@@ -34,6 +37,15 @@ class Allergy(models.Model):
     _name = "bf.ex.allergy"
     _description = "Declared allergy"
     _order = "employee_id, severity desc"
+    # Verrou de Gen : un simple attribut, lu par ``bf_claude_chat``
+    # s'il est installé (ce module ne dépend pas de Gen). Par l'API externe, Gen
+    # ne lit une allergie qu'avec le consentement distinct de la personne et le
+    # jeton de son tour, n'en appelle que la lecture, et ne lit que les siennes :
+    # la titulaire est la personne de la fiche d'employé, jamais l'administration
+    # qui l'a saisie.
+    _gen_scope = "bf_employee_experience_health"
+    _gen_scope_label = _lt("Employee Experience: allergies")
+    _gen_owner_field = "employee_id.user_id"
 
     employee_id = fields.Many2one(
         "hr.employee", string="Employee", required=True, ondelete="cascade", index=True,

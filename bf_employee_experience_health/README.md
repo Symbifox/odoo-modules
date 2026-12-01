@@ -83,6 +83,18 @@ odoo -d <database> -u bf_employee_experience_health --test-enable \
 
 Labels and messages are written in English in the source; the French ships in `i18n/fr_CA.po`. Before this version they read in French for every user, including users set to English. The catering list's summary (allergen, number of people, highest severity) is written in the language of the user who opens it. The *My allergies* menu now goes through a method of the module, so the message shown to a user with no employee record is translated. On upgrade, the allergen names and the catering action still carrying the delivered French switch to English; a name edited by hand is kept, in every installed language.
 
+## Gen lock (v18.0.1.4.0)
+
+An allergy is health information: `bf.ex.allergy` declares a sensitive scope for Gen, the
+instance's AI assistant (`_gen_scope = "bf_employee_experience_health"`, label « Employee
+Experience: allergies »), as a plain class attribute: this module does not depend on Gen.
+Where Gen (`bf_claude_chat` 18.0.1.46.0 and later) is installed, its external API (XML-RPC,
+JSON-RPC, the channel of its MCP server) reads an allergy only when the instance opens the
+scope, the person consents and the call carries their turn token; it then returns only the
+person's own declarations (`_gen_owner_field = "employee_id.user_id"`), never a colleague's,
+even for the administration. Only read methods pass: `catering_constraints` and the actions
+are refused there. The screen is unchanged. Without Gen the attributes do nothing.
+
 ## Licence
 
-LGPL-3.
+Business Source License 1.1 (see `LICENSE`). Each version converts to LGPL-3.0-or-later on its Change Date, set in `LICENSE`.

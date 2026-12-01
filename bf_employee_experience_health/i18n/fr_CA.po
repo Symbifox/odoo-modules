@@ -356,3 +356,9 @@ msgstr "Ce qu'il est utile de savoir : seuil, forme, quoi faire."
 #: model:bf.ex.allergen,name:bf_employee_experience_health.allergen_wheat
 msgid "Wheat and triticale"
 msgstr "Blé et triticale"
+
+#. module: bf_employee_experience_health
+#. odoo-python
+#: code:addons/bf_employee_experience_health/models/health.py:0
+msgid "Employee Experience: allergies"
+msgstr "Expérience employé : allergies"
