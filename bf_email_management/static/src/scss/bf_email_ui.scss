@@ -261,3 +261,19 @@
         }
     }
 }
+
+// Pièces jointes d'un aperçu (boîte et liste). Sans plafond, quarante
+// .eml repoussaient le ruban et le corps hors du panneau. Dépliée, la liste
+// garde environ trois rangées et défile : quatre ne laissaient que 75 px de
+// corps dans le panneau bas à 820 px de haut. Un nom trop
+// long se coupe au lieu d'élargir le panneau (le nom entier reste dans
+// l'infobulle).
+.o_bf_email_attachment_chips {
+    max-height: 5rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+
+    > .badge {
+        max-width: 100%;
+    }
+}

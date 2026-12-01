@@ -797,15 +797,10 @@
                                 <strong>Dossier :</strong>
                                 <a href="#" t-on-click.prevent="openSourceRecord" t-esc="state.preview.record_name"/>
                             </div>
-                            <div t-if="state.preview.attachments.length" class="d-flex flex-wrap gap-1 mt-1">
-                                <a t-foreach="state.preview.attachments" t-as="att" t-key="att.id"
-                                   class="badge bg-light text-dark border text-decoration-none"
-                                   t-att-href="attachmentUrl(att)"
-                                   t-att-title="att.name"
-                                   target="_blank" rel="noopener">
-                                    <i class="fa fa-paperclip me-1"/><t t-esc="att.name"/>
-                                </a>
-                            </div>
+                            <t t-call="bf_email_management.AttachmentChips">
+                                <t t-set="atts" t-value="state.preview.attachments"/>
+                                <t t-set="attsOpen" t-value="state.attachmentsOpen"/>
+                            </t>
                             <div t-att-class="ribbonClass">
                                 <button class="btn btn-sm btn-primary"
                                         t-att-disabled="state.acting"
@@ -859,15 +854,10 @@
                                 <strong>Dossier :</strong>
                                 <a href="#" t-on-click.prevent="openSourceRecord" t-esc="state.preview.record_name"/>
                             </div>
-                            <div t-if="state.preview.attachments.length" class="d-flex flex-wrap gap-1 mt-1">
-                                <a t-foreach="state.preview.attachments" t-as="att" t-key="att.id"
-                                   class="badge bg-light text-dark border text-decoration-none"
-                                   t-att-href="attachmentUrl(att)"
-                                   t-att-title="att.name"
-                                   target="_blank" rel="noopener">
-                                    <i class="fa fa-paperclip me-1"/><t t-esc="att.name"/>
-                                </a>
-                            </div>
+                            <t t-call="bf_email_management.AttachmentChips">
+                                <t t-set="atts" t-value="state.preview.attachments"/>
+                                <t t-set="attsOpen" t-value="state.attachmentsOpen"/>
+                            </t>
                             <div t-att-class="ribbonClass">
                                 <button class="btn btn-sm btn-primary"
                                         t-att-disabled="state.acting"

@@ -73,15 +73,10 @@
                                     <strong>Dossier :</strong>
                                     <a href="#" t-on-click.prevent="openPreviewSourceRecord" t-esc="previewState.record.record_name"/>
                                 </div>
-                                <div t-if="previewState.record.attachments.length" class="d-flex flex-wrap gap-1 mt-1">
-                                    <a t-foreach="previewState.record.attachments" t-as="att" t-key="att.id"
-                                       class="badge bg-light text-dark border text-decoration-none"
-                                       t-att-href="attachmentUrl(att)"
-                                       t-att-title="att.name"
-                                       target="_blank" rel="noopener">
-                                        <i class="fa fa-paperclip me-1"/><t t-esc="att.name"/>
-                                    </a>
-                                </div>
+                                <t t-call="bf_email_management.AttachmentChips">
+                                    <t t-set="atts" t-value="previewState.record.attachments"/>
+                                    <t t-set="attsOpen" t-value="previewState.attachmentsOpen"/>
+                                </t>
                             </div>
                             <!-- Actions -->
                             <div class="d-flex flex-wrap gap-1 mt-2">
@@ -135,6 +130,35 @@
             </div>
         </xpath>
 
+    </t>
+
+    <!-- Les pièces jointes d'un aperçu. Elles passaient AVANT le ruban
+         et le corps, sans plafond : quarante .eml remplissaient le panneau et le
+         courriel restait invisible. Au-delà de trois, une seule ligne qui se
+         déplie ; dépliée, la liste a une hauteur bornée et défile.
+         Le composant appelant fournit `atts`, `attsOpen`, `toggleAttachments`
+         et `attachmentUrl`. -->
+    <t t-name="bf_email_management.AttachmentChips">
+        <div t-if="atts and atts.length" class="mt-1 o_bf_email_attachments">
+            <button t-if="atts.length gt 3" type="button"
+                    class="btn btn-sm btn-light border py-0 px-2 o_bf_email_attachments_toggle"
+                    t-att-aria-expanded="attsOpen ? 'true' : 'false'"
+                    t-att-title="attsOpen ? 'Replier la liste des pièces jointes' : 'Voir les pièces jointes'"
+                    t-on-click="toggleAttachments">
+                <i class="fa fa-paperclip me-1"/><t t-esc="atts.length"/> pièces jointes
+                <i t-att-class="attsOpen ? 'fa fa-angle-up ms-1' : 'fa fa-angle-down ms-1'"/>
+            </button>
+            <div t-if="atts.length lte 3 or attsOpen"
+                 t-att-class="'d-flex flex-wrap gap-1 o_bf_email_attachment_chips' + (atts.length gt 3 ? ' mt-1' : '')">
+                <a t-foreach="atts" t-as="att" t-key="att.id"
+                   class="badge bg-light text-dark border text-decoration-none text-truncate"
+                   t-att-href="attachmentUrl(att)"
+                   t-att-title="att.name"
+                   target="_blank" rel="noopener">
+                    <i class="fa fa-paperclip me-1"/><t t-esc="att.name"/>
+                </a>
+            </div>
+        </div>
     </t>
 
 </templates>

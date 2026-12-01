@@ -138,7 +138,9 @@ export class BfEmailInbox extends Component {
             // Objet simple pour la réactivité OWL : clés = ids, valeurs = true.
             selectedIds: {},
             preview: null,
-            // : la grille des raccourcis, ouverte par « ? ».
+            // Pièces jointes de l'aperçu dépliées (au-delà de trois).
+            attachmentsOpen: false,
+            // La grille des raccourcis, ouverte par « ? ».
             showShortcuts: false,
             // Lecture par conversation. Retenue avec les autres préférences
             // d'affichage : c'est une habitude, pas un état de session.
@@ -791,7 +793,7 @@ export class BfEmailInbox extends Component {
      * Demande au serveur de rendre le corps avec ses images distantes.
      * Un geste par message : rien n'est retenu, parce que « j'ai fait
      * confiance à celui-là » ne veut pas dire « je fais confiance aux
-     * suivants »..
+     * suivants ».
      */
     /**
      * Défait la dernière action défaisable (`z`, comme Gmail).
@@ -1051,6 +1053,8 @@ export class BfEmailInbox extends Component {
         this.state.genText = null;
         this.state.genKind = null;
         this.state.preview = null;
+        // Chaque aperçu ouvre ses pièces jointes repliées.
+        this.state.attachmentsOpen = false;
         try {
             if (this.isDraftFolder) {
                 const brouillon = await this.orm.call(
@@ -1933,10 +1937,11 @@ export class BfEmailInbox extends Component {
      * Replié, le ruban devient une seule ligne d'icônes : sur un aperçu placé
      * sous la liste, les douze boutons libellés retombent sur deux ou trois
      * rangées et mangent une bonne part de la hauteur qui devrait servir à
-     * lire le courriel. L'en-tête (objet, De, À, date, dossier, pièces
-     * jointes) ne se replie pas — c'est le contexte du message, pas une
-     * option — et aucune action ne disparaît : les infobulles et les
-     * raccourcis clavier restent.
+     * lire le courriel. L'en-tête (objet, De, À, date, dossier) ne se
+     * replie pas — c'est le contexte du message, pas une option — et aucune
+     * action ne disparaît : les infobulles et les raccourcis clavier
+     * restent. Les pièces jointes, elles, se replient au-delà de trois
+     * (`toggleAttachments`), indépendamment du ruban.
      */
     get ribbonCollapsed() {
         return !!this.state.settings.ribbonCollapsed;
@@ -1988,6 +1993,10 @@ export class BfEmailInbox extends Component {
 
     attachmentUrl(att) {
         return `/web/content/${att.id}?download=true`;
+    }
+
+    toggleAttachments() {
+        this.state.attachmentsOpen = !this.state.attachmentsOpen;
     }
 
     // ------------------------------------------------------------------

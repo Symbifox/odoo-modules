@@ -71,6 +71,8 @@ export class BfEmailPreviewListController extends ListController {
             mode: ["right", "bottom"].includes(mode) ? mode : null,
             loading: false,
             record: null,
+            // Pièces jointes de l'aperçu dépliées (au-delà de trois).
+            attachmentsOpen: false,
             dragging: false,
             size: { right: savedSize("right"), bottom: savedSize("bottom") },
         });
@@ -250,6 +252,7 @@ export class BfEmailPreviewListController extends ListController {
         }
         this._previewDatapoint = record;
         this.previewState.loading = true;
+        this.previewState.attachmentsOpen = false;
         try {
             const [data] = await this.orm.read(
                 "bf.email",
@@ -433,6 +436,10 @@ export class BfEmailPreviewListController extends ListController {
 
     attachmentUrl(att) {
         return `/web/content/${att.id}?download=true`;
+    }
+
+    toggleAttachments() {
+        this.previewState.attachmentsOpen = !this.previewState.attachmentsOpen;
     }
 
     formatPreviewDate(dateStr) {

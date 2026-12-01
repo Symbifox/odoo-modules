@@ -4,6 +4,23 @@ All notable changes to `bf_email_management` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This module follows Odoo's `MAJOR.MINOR.PATCH` convention prefixed with the Odoo series (`18.0.X.Y.Z`).
 
+## [18.0.11.77.5] - 2026-12-01
+
+### Fixed
+
+- **An email with many attachments shows its body again.** The attachment
+  badges sat in the preview header, above the action ribbon and the body,
+  with no height limit: forty attached `.eml` files filled the whole pane,
+  pushed the ribbon off screen and left none of the email visible. Beyond
+  three attachments the preview now shows a single "📎 N attachments" line,
+  folded every time a message is opened; one click unfolds the list, which
+  then keeps about three rows and scrolls. A long file name is cut with an
+  ellipsis, the full name stays in the tooltip. Three attachments or fewer
+  display as before. The fix covers the three places the list was drawn:
+  received messages and scheduled drafts in the inbox, and the reading pane
+  of the list view, which now share one template
+  (`bf_email_management.AttachmentChips`).
+
 ## [18.0.11.77.4] - 2026-11-28
 
 ### Fixed
