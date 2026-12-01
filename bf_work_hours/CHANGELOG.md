@@ -1,5 +1,14 @@
 # Changelog
 
+## 18.0.1.1.1 (2026-11-30)
+
+- **Gen reads only the person's own records**: each model now names the person who
+  holds a record for Gen's sensitive-data lock (`_gen_owner_field`: `user_id`, `owner_id` for a
+  share). With a consent, `bf_claude_chat` 18.0.1.46.0 and later return only the person's own
+  days, traces, choices and shares, never the days a colleague shares with them. Days are
+  created by a scheduled job as superuser: their author says nothing about whose they are.
+  Without Gen nothing changes.
+
 ## 18.0.1.1.0 (2026-10-12)
 
 - **My earlier days**: a third switch, a consent of its own with its own notice, to take in the

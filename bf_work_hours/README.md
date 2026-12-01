@@ -96,6 +96,12 @@ seen.
   the person sees on it: the hours and their bounds, what they rest on, source by
   source, the hours entered in timesheets (with the timesheet bridge), and the indicators if
   they turned them on.
+- **Gen** (`bf_claude_chat` 18.0.1.46.0 and later), the instance's AI assistant:
+  every model of this module declares a sensitive scope (`_gen_scope`), closed by
+  default. With the instance's opening and the person's consent, Gen reads only the
+  person's own days, traces, choices and shares (`_gen_owner_field`, 18.0.1.1.1: the
+  person of the record, never its author, since days are computed by a scheduled
+  job), never the days a colleague shares with them.
 - **Nobody else.** No manager view, no score, no ranking, and nothing is
   decided automatically from these figures. The employer's record of working
   hours remains the timesheet the person enters and approves.

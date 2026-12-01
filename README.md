@@ -496,7 +496,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_work_category_meeting` | BF Work Category - Meetings | 18.0.1.0.1 | BUSL-1.1 | Work category on meeting records, from their project |
 | `bf_work_category_notes` | BF Work Category - Notes | 18.0.1.0.1 | LGPL-3 | Work category on notes, from the record they are attached to |
 | `bf_work_category_timesheet` | BF Work Category - Timesheets | 18.0.1.0.2 | LGPL-3 | Work category on timesheet lines, from their task or their project |
-| `bf_work_hours` | BF Working Hours | 18.0.1.1.0 | LGPL-3 | Each person's real working time, reconstructed from their own traces with an uncertainty band, seen by the person and the colleagues they name; off until the person turns it on |
+| `bf_work_hours` | BF Working Hours | 18.0.1.1.1 | LGPL-3 | Each person's real working time, reconstructed from their own traces with an uncertainty band, seen by the person and the colleagues they name; off until the person turns it on |
 | `bf_work_hours_claude_chat` | BF Working Hours - Gen | 18.0.1.0.1 | BUSL-1.1 | Prompts a person sends to Gen count as traces of their working time |
 | `bf_work_hours_email` | BF Working Hours - Email | 18.0.1.0.0 | BUSL-1.1 | Emails a person sends from their mail client count as traces of their working time |
 | `bf_work_hours_meeting` | BF Working Hours - Meetings | 18.0.1.0.0 | BUSL-1.1 | Meeting reports where a person was present count as meetings in their working time |

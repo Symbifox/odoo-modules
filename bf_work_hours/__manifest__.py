@@ -1,6 +1,6 @@
 {
     "name": "BF Working Hours",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.1",
     "category": "Human Resources",
     "summary": "Each person's real working time, reconstructed from their own traces with an uncertainty band, "
                "seen by the person and the colleagues they name; off until the person turns it on",

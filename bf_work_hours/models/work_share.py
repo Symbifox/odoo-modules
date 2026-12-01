@@ -19,6 +19,9 @@ class WorkShare(models.Model):
     _rec_name = "viewer_id"
     # bf_impersonate hides these from whoever impersonates the person.
     _gen_scope = "bf_work_hours"
+    # Verrou de Gen : le consentement n'ouvre que les fiches de la
+    # personne, titulaire par ce champ (jamais les jours qu'on lui partage).
+    _gen_owner_field = "owner_id"
 
     owner_id = fields.Many2one("res.users", string="Shared by", required=True, readonly=True, index=True,
                                ondelete="cascade", default=lambda self: self.env.user)
