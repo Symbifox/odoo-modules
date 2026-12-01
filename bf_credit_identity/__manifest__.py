@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Credit & Identity",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.1",
     "category": "Productivity",
     "summary": "Check your credit files and protect your identity: a guide to "
                "your rights in Quebec and Canada, with private reminders",

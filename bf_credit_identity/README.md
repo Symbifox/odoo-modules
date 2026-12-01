@@ -69,7 +69,10 @@ that read it, without depending on them: the next versions of `daily_todo_digest
 reminders out. ⚠️ The published `daily_todo_digest` (18.0.2.3.0) does not read it yet:
 installed next to this module, it lists each person's own credit reminders in their
 daily email, including "after a breach" in their names, and the queued email can be
-read by an administrator until it is sent.
+read by an administrator until it is sent. Since 18.0.1.1.1 the model also names the
+person who holds a reminder for Gen (`_gen_owner_field = "user_id"`): with a consent,
+`bf_claude_chat` 18.0.1.46.0 and later read only the person's own reminders, whoever
+created them (a scheduled job, the *After a breach* wizard).
 
 The limit: the superuser (`sudo()`, scheduled actions) is not bound by the rule,
 and a system administrator can change the security rules themselves. The privacy

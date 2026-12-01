@@ -116,6 +116,9 @@ class CreditReminder(models.Model):
     # suivantes).
     _gen_scope = "bf_credit_identity"
     _gen_scope_label = _lt("Credit & Identity: reminders")
+    # Verrou de Gen : la personne du rappel, jamais son auteur (un
+    # rappel peut naître d'une tâche planifiée ou de l'assistant d'une fuite).
+    _gen_owner_field = "user_id"
 
     name = fields.Char(required=True)
     kind = fields.Selection(KINDS, required=True, default="other")
