@@ -266,7 +266,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_household_base` | Household Base | 18.0.1.0.0 | LGPL-3 | The household group of a Symbifox Personal instance: who belongs to the household, at most ten accounts, and never an administrator among them |
 | `bf_household_family` | Household Family | 18.0.1.2.0 | LGPL-3 | The family of a household instance: members and their roles, children, family papers and emergency cards |
 | `bf_household_family_celebrations` | Household Family: Celebrations | 18.0.1.0.1 | LGPL-3 | The birthdays of the household's children, in Celebrations and the calendar |
-| `bf_household_family_health` | Household Family: Healthy Fox | 18.0.1.0.2 | LGPL-3 | A child of the household is one record, in the family and in Healthy Fox |
+| `bf_household_family_health` | Household Family: Healthy Fox | 18.0.1.2.0 | LGPL-3 | A child of the household is one record, in the family and in Healthy Fox |
 | `bf_impersonate` | Impersonate a User | 18.0.1.1.2 | LGPL-3 | See Symbifox as one of your users, read-only by default, with a reason, a time limit, a notice to the person and a journal no access right can rewrite |
 | `bf_impersonate_privacy` | Incarnation — pont Vie privée (Loi 25) | 18.0.1.0.0 | BUSL-1.1 | Finalité, calendrier de conservation et purge du journal des incarnations, avec inscription au registre de destruction |
 | `bf_invoice_followup` | Relances de factures | 18.0.1.3.1 | BUSL-1.1 | Suivi et relances des factures clients en retard (statut manuel, activités automatiques, digest hebdomadaire) |

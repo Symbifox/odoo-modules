@@ -9,9 +9,13 @@
   Tant que la santé de l'enfant est suivie, sa naissance ne change donc pas par la
   fiche du foyer non plus. Le jour de naissance, que Healthy Fox ne lit pas, reste
   libre.
+* 🔴 Verrou de Gen : par l'API externe, ni le prénom ni les
+  parents ne changent, et « Échanger les parents » est refusé (``gen_api.py``).
 """
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
+
+from .gen_api import CHAMPS_DU_TITULAIRE, refuser_a_l_api_externe
 
 SUIVI = ("suivi", "offert")
 
@@ -25,6 +29,8 @@ class HouseholdChild(models.Model):
         return self.sudo().mapped("health_dependent_ids").filtered(lambda d: d.state in SUIVI)
 
     def write(self, vals):
+        if CHAMPS_DU_TITULAIRE & set(vals):
+            refuser_a_l_api_externe(self.env)
         sync = self.env.context.get("bf_family_sync")
         if not self.env.su and not sync and {"birth_month", "birth_year"} & set(vals):
             for enfant in self:
@@ -44,3 +50,7 @@ class HouseholdChild(models.Model):
                 if "name" in vals and dependant.name != lu.name:
                     dependant.with_context(bf_family_sync=True).write({"name": lu.name})
         return res
+
+    def action_swap_parents(self):
+        refuser_a_l_api_externe(self.env)
+        return super().action_swap_parents()

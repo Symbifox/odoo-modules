@@ -8,6 +8,20 @@ carte. Pour un enfant, ce sont les fiches que ses parents tiennent pour lui.
 🔴 La case ouvre ces lignes à tout le foyer et aux liens de la gardienne : c'est
 le choix de la personne (ou du parent), et de personne d'autre. Seuls ceux qui
 tiennent la carte la cochent (règle d'écriture de la carte).
+
+🔴 Verrou de Gen : le résumé santé est calculé en superutilisateur,
+donc hors de toute règle. Lue par l'API, la carte rendait à Gen les médicaments
+et les conditions que Healthy Fox lui ferme. La carte, l'assistant du lien de
+la gardienne et le lien prennent la portée de la santé : Gen ne les lit qu'avec
+le consentement de la personne et un jeton de tour, n'en appelle que la
+lecture, et ne lit que les cartes dont la personne est titulaire (voir
+``bf_claude_chat/models/gen_sensitive.py``).
+
+Depuis la 18.0.1.2.0, ces déclarations
+vivent dans ``bf_household_family`` lui-même (18.0.1.2.0) : la carte est fermée
+à Gen même sans ce pont. Ce pont garde ce qui lui est propre : le résumé tiré
+de Healthy Fox, le rattrapage des conversations (``hooks.py``) et le refus des
+gestes de la famille qui changent le titulaire des fiches (``gen_api.py``).
 """
 from odoo import _, models
 

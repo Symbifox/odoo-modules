@@ -80,3 +80,13 @@ msgstr ""
 #: model:ir.model.constraint,message:bf_household_family_health.constraint_health_dependent_bf_health_dependent_child_unique
 msgid "This child is already followed in Healthy Fox."
 msgstr "Cet enfant est déjà suivi dans Healthy Fox."
+
+#. module: bf_household_family_health
+#. odoo-python
+#: code:addons/bf_household_family_health/models/gen_api.py:0
+msgid ""
+"Through the external API, the parents of a child and the members of the "
+"household do not change: this call is refused. Do it on screen."
+msgstr ""
+"Par l'API externe, les parents d'un enfant et les membres du foyer ne "
+"changent pas : cet appel est refusé. Faites-le à l'écran."

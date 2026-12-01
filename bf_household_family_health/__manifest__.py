@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Household Family: Healthy Fox",
-    "version": "18.0.1.0.2",
+    "version": "18.0.1.2.0",
     "category": "Productivity",
     "summary": "A child of the household is one record, in the family and in Healthy Fox",
     "description": """
@@ -18,6 +18,11 @@ Bridge between Household Family (``bf_household_family``) and Healthy Fox
 * An emergency card can show the person's active medications and conditions from
   Healthy Fox, only when the box is ticked. Healthy Fox has no allergy record:
   allergies are typed on the card.
+* Gen's sensitive-data lock: the emergency card, the babysitter link and its
+  wizard take Healthy Fox's health scope. Through the external API, Gen reads
+  them only with the person's consent and a turn token, and calls nothing else
+  on them. Gen conversations already linked to one become private at install
+  and upgrade.
 
 Labels are written in English; French (Canada) comes from ``i18n/fr_CA.po``.
     """,
@@ -32,4 +37,5 @@ Labels are written in English; French (Canada) comes from ``i18n/fr_CA.po``.
     "installable": True,
     "application": False,
     "auto_install": True,
+    "post_init_hook": "post_init_hook",
 }
