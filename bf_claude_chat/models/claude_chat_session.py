@@ -8,6 +8,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
 from ..closure import closure_note
+from . import gen_sensitive
 
 _logger = logging.getLogger(__name__)
 
@@ -244,7 +245,45 @@ class ClaudeChatSession(models.Model):
         "list_date", "followup_date", "link_task_id", "link_proposed",
         "archive_date", "archive_source", "closure_later_count",
         "closure_later_date",
+        # Une conversation privée ne redevient jamais visible à
+        # l'administration par un appel RPC (Gen lui-même pourrait le faire).
+        "gen_private", "gen_read_scopes",
     })
+
+    # La portée sensible de la fiche d'origine (voir
+    # models/gen_sensitive.py). Une conversation lancée depuis une telle fiche
+    # reçoit un jeton de tour, et devient privée.
+    gen_scope = fields.Char(
+        string="Sensitive Journal", compute="_compute_gen_scope", store=True,
+        readonly=True, copy=False)
+    # Privée : les règles « l'administrateur voit tout » l'excluent, la poussée
+    # au téléphone ne porte plus le texte, la relance ne laisse pas de note sur
+    # la fiche, et le suivi quotidien ne la nomme pas. Posée par le serveur au
+    # départ d'un tour, jamais retirée.
+    gen_private = fields.Boolean(
+        string="Private Conversation", default=False, readonly=True, copy=False)
+    # Les portées sensibles que la conversation a pu lire (sa fiche, et chaque
+    # jeton émis pour ses tours), triées et jointes par des virgules. L'API
+    # externe ne la rend que si le jeton présenté les ouvre toutes.
+    gen_read_scopes = fields.Char(
+        string="Journals Gen Could Read", readonly=True, copy=False)
+
+    @api.depends("res_model")
+    def _compute_gen_scope(self):
+        portees = gen_sensitive.portees_sensibles(self.env)
+        for rec in self:
+            rec.gen_scope = portees.get(rec.res_model) or False
+
+    def _check_sensitive_link(self):
+        """🔴 Sur le canal API, rattacher une conversation à une fiche sensible
+        ferait tirer un jeton au tour suivant : Gen s'ouvrirait la porte lui-même.
+        Le rattachement passe par l'écran (`_validated_context_ref`)."""
+        if self.env.su or gen_sensitive.canal(self.env) != gen_sensitive.CANAL_API:
+            return
+        portees = gen_sensitive.portees_sensibles(self.env)
+        if any(portees.get(rec.res_model) for rec in self):
+            raise AccessError(_(
+                "A Gen conversation is linked to a sensitive record on screen only."))
 
     def _check_closure_fields(self, vals_list):
         if self.env.su:
@@ -281,12 +320,18 @@ class ClaudeChatSession(models.Model):
                 raise AccessError(_(
                     "Only the server may set these fields on a Gen conversation: %s",
                     ", ".join(sorted(forges))))
+        # Après la création, un `default_res_model` du contexte s'ajoute dans
+        # super().create(), après tout contrôle des valeurs.
+        records._check_sensitive_link()
         return records
 
     def write(self, vals):
         self._check_closure_fields([vals])
         if "active" not in vals:
-            return super().write(vals)
+            res = super().write(vals)
+            if "res_model" in vals:
+                self._check_sensitive_link()
+            return res
         # Seules les conversations qui CHANGENT d'état reçoivent
         # la date ; réarchiver une archivée ne la déplace pas.
         bascule = self.filtered(lambda s: s.active != bool(vals["active"]))
@@ -299,6 +344,8 @@ class ClaudeChatSession(models.Model):
                 source = "other"
             bascule.sudo().write({"archive_date": fields.Datetime.now(),
                                   "archive_source": source})
+        if "res_model" in vals:
+            self._check_sensitive_link()
         return res
 
     # Un nom donné à la main n'est plus jamais réécrit, ni par le
@@ -454,6 +501,9 @@ class ClaudeChatSession(models.Model):
         # L'activité, pas `write_date`, que la passe de nuit
         # fait bouger sans que personne ait parlé.
         candidates = self.search([
+            # Aucune passe automatique sur
+            # une conversation privée ; le titre renvoie son contenu au pont.
+            ("gen_private", "=", False),
             ("origin", "in", ("web", "mobile")), ("name_manual", "=", False),
             ("last_activity", ">=", depuis),
         ], order="last_activity desc", limit=RETITLE_BATCH * 5)
@@ -810,10 +860,52 @@ class ClaudeChatSession(models.Model):
         return rows
 
     @api.model
-    def _to_follow_domain(self):
-        """Ce qui attend quelque chose : à fermer, t'attend, dort, ou relancé."""
+    def _to_follow_screen_domain(self):
+        """Ce qui attend quelque chose : à fermer, t'attend, dort, ou relancé.
+
+        Pour l'écran de la personne (filtre « À suivre » du panneau et du
+        téléphone) : ses conversations privées comprises, elle seule les voit."""
         return ["|", ("closure_state", "in", ("done", "waiting", "idle")),
                 "&", ("closure_state", "=", "open"), ("followup_date", "!=", False)]
+
+    @api.model
+    def _to_follow_domain(self):
+        """Comme `_to_follow_screen_domain`, sans les conversations privées.
+
+        Ce domaine nourrit le courriel quotidien (nom et raison de
+        chaque conversation, `bf_claude_chat_digest`) et la notification du
+        téléphone, qui sortent tous deux de l'instance. 🔴 L'écran ne s'en sert plus, la personne y perdait ses
+        propres conversations privées."""
+        return [("gen_private", "=", False)] + self._to_follow_screen_domain()
+
+    @api.model
+    def _bf_gen_rafraichir_portees(self):
+        """Relit la portée sensible des conversations déjà rattachées à une fiche
+        et rend privées celles qui en ont une. Rend le nombre rendues privées.
+
+        🔴 `gen_private` n'est posé qu'au
+        départ d'un tour. Une conversation ouverte avant le verrou sur une fiche
+        sensible (le topo automatique suffit) restait lisible par
+        l'administration ; et si Gen monte avant le module sensible,
+        `gen_scope` est calculé vide et jamais recalculé (il ne dépend que de
+        `res_model`). Appelée en fin de montée par Gen ET par le module
+        sensible (`end-migrate`), quel que soit l'ordre des deux."""
+        portees = gen_sensitive.portees_sensibles(self.env)
+        if not portees:
+            return 0
+        sessions = self.sudo().with_context(active_test=False).search(
+            [("res_model", "in", sorted(portees))])
+        self.env.add_to_compute(self._fields["gen_scope"], sessions)
+        sessions.flush_recordset(["gen_scope"])
+        a_rendre = sessions.filtered(lambda s: s.gen_scope and not s.gen_private)
+        a_rendre.write({"gen_private": True})
+        # Elles ont pu lire la portée de leur fiche.
+        for session in sessions.filtered("gen_scope"):
+            lues = gen_sensitive.lire_portees(session.gen_read_scopes)
+            if session.gen_scope not in lues:
+                session.write({"gen_read_scopes": gen_sensitive.joindre_portees(
+                    lues | {session.gen_scope})})
+        return len(a_rendre)
 
     @api.model
     def _closure_counts(self, user):
@@ -895,6 +987,9 @@ class ClaudeChatSession(models.Model):
             return 0
         limite = fields.Datetime.now() - timedelta(days=FOLLOWUP_IDLE_DAYS)
         candidates = self.search([
+            # Pas de relance de nuit sur une
+            # conversation privée.
+            ("gen_private", "=", False),
             ("origin", "in", CLOSURE_ORIGINS),
             ("closure_state", "in", (False, "open", "waiting")),
             # Déjà relancée et rien n'a bougé depuis : dehors, EN BASE, sinon
@@ -956,6 +1051,9 @@ class ClaudeChatSession(models.Model):
         signée OdooBot, jamais à son nom : c'est un robot qui écrit (et une gamification peut créditer l'auteur d'une note).
         """
         if not (self.res_model and self.res_id) or self.res_model not in self.env:
+            return
+        if self.gen_private:
+            # La raison de Gen résume une conversation privée.
             return
         Modele = self.env[self.res_model]
         if not hasattr(Modele, "message_post"):

@@ -3132,5 +3132,176 @@ msgstr ""
 msgid ""
 "The plan switch this form read points to an account this instance no longer "
 "lists (%s): reload the settings."
-msgstr "Le formulaire a lu une bascule vers un compte que cette instance ne liste "
+msgstr ""
+"Le formulaire a lu une bascule vers un compte que cette instance ne liste "
 "plus (%s) : recharger les paramètres."
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/claude_chat_session.py:0
+msgid "A Gen conversation is linked to a sensitive record on screen only."
+msgstr ""
+"Une conversation Gen ne se rattache à une fiche sensible qu'à l'écran."
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/gen_sensitive.py:0
+msgid "A consent to Gen is withdrawn, never changed."
+msgstr "Un consentement à Gen se retire, il ne se modifie jamais."
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/gen_sensitive.py:0
+msgid ""
+"A consent to Gen is withdrawn, not deleted: the record keeps the proof of "
+"what was allowed and when."
+msgstr ""
+"Un consentement à Gen se retire, il ne s'efface pas : la fiche garde la "
+"preuve de ce qui a été permis, et quand."
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/gen_sensitive.py:0
+msgid ""
+"Consent to Gen is given on screen, by the person. It cannot be given through"
+" the API."
+msgstr ""
+"Le consentement à Gen se donne à l'écran, par la personne elle-même. Il ne "
+"peut pas être donné par l'API."
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_bf_gen_consent__text_sha256
+msgid "Fingerprint of the text read"
+msgstr "Empreinte du texte lu"
+
+#. module: bf_claude_chat
+#: model:ir.model,name:bf_claude_chat.model_bf_gen_consent
+msgid "Gen consent to a sensitive journal"
+msgstr "Consentement à Gen pour un journal sensible"
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/gen_sensitive.py:0
+msgid ""
+"Gen is closed to this journal on this instance. Your consent cannot open it."
+msgstr ""
+"Gen est fermé à ce journal sur cette instance. Votre consentement ne peut "
+"pas l'ouvrir."
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_bf_gen_consent__given_date
+msgid "Given on"
+msgstr "Donné le"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_message__gen_grant_hash
+msgid "Grant Fingerprint"
+msgstr "Empreinte du jeton"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_message__gen_grant_scope
+msgid "Grant Journal"
+msgstr "Journaux du jeton"
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/gen_sensitive.py:0
+msgid ""
+"I allow Gen, the AI assistant of this instance, to read %(journal)s, only "
+"during my own conversations with it. Gen does not keep what it read in its "
+"memory. I can withdraw this permission at any time: from then on Gen reads "
+"nothing more, and what it already answered stays in my conversations."
+msgstr ""
+"J'autorise Gen, l'assistant IA de cette instance, à lire %(journal)s, "
+"seulement pendant mes propres conversations avec lui. Gen ne garde pas en "
+"mémoire ce qu'il a lu. Je peux retirer cette permission en tout temps : Gen "
+"ne lit alors plus rien, et ce qu'il a déjà répondu reste dans mes "
+"conversations."
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_bf_gen_consent__active_consent
+msgid "In force"
+msgstr "En vigueur"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_bf_gen_consent__scope
+msgid "Journal"
+msgstr "Journal"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_bf_gen_consent__lang
+msgid "Language"
+msgstr "Langue"
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/controllers/mobile_api.py:0
+msgid "New answer from Gen."
+msgstr "Nouvelle réponse de Gen."
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/gen_sensitive.py:0
+msgid "Only the person withdraws their own consent."
+msgstr "Seule la personne retire son propre consentement."
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_bf_gen_consent__user_id
+msgid "Person"
+msgstr "Personne"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_session__gen_private
+msgid "Private Conversation"
+msgstr "Conversation privée"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_session__gen_scope
+msgid "Sensitive Journal"
+msgstr "Journal sensible"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_bf_gen_consent__version
+msgid "Text version"
+msgstr "Version du texte"
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/gen_sensitive.py:0
+msgid "Unknown journal: %s"
+msgstr "Journal inconnu : %s"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_bf_gen_consent__scope_label
+msgid "What Gen may read"
+msgstr "Ce que Gen peut lire"
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/gen_sensitive.py:0
+msgid ""
+"Which journals Gen may read on this instance is set on screen, not through "
+"the API."
+msgstr ""
+"Les journaux que Gen peut lire sur cette instance se règlent à l'écran, pas "
+"par l'API."
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_bf_gen_consent__withdrawn_date
+msgid "Withdrawn on"
+msgstr "Retiré le"
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/gen_sensitive.py:0
+msgid ""
+"Through the external API, a sensitive journal is read only: this call is "
+"refused."
+msgstr ""
+"Par l'API externe, un journal sensible se lit seulement : cet appel est "
+"refusé."
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_session__gen_read_scopes
+msgid "Journals Gen Could Read"
+msgstr "Journaux que Gen a pu lire"

@@ -24,19 +24,29 @@
         <field name="perm_unlink" eval="True"/>
     </record>
 
-    <!-- Admins can see all sessions -->
+    <!-- Admins can see all sessions, except the private ones of others
+         (a conversation that touched a sensitive journal stays
+         with its owner, administrators included). -->
     <record id="rule_claude_session_admin" model="ir.rule">
-        <field name="name">Claude Chat: admin sees all sessions</field>
+        <field name="name">Claude Chat: admin sees all non-private sessions</field>
         <field name="model_id" ref="model_claude_chat_session"/>
-        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="domain_force">['|', ('gen_private', '=', False), ('user_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('base.group_system'))]"/>
     </record>
 
     <record id="rule_claude_message_admin" model="ir.rule">
-        <field name="name">Claude Chat: admin sees all messages</field>
+        <field name="name">Claude Chat: admin sees all non-private messages</field>
         <field name="model_id" ref="model_claude_chat_message"/>
-        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="domain_force">['|', ('session_id.gen_private', '=', False), ('session_id.user_id', '=', user.id)]</field>
         <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+
+    <!-- Consent to Gen, private to each person, administrators
+         included (global rule, no group). -->
+    <record id="rule_bf_gen_consent_own" model="ir.rule">
+        <field name="name">Gen consent: own only, administrators included</field>
+        <field name="model_id" ref="model_bf_gen_consent"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
     </record>
 
     <!-- Steering instructions: everyone reads the shared ones plus their own,

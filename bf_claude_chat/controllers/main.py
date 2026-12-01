@@ -26,6 +26,7 @@ from . import pieces as _pieces
 from .. import pieces_jointes as _pj
 from ..closure import ClosureFilter, strip_closure
 from . import viewer_slots
+from ..models import gen_sensitive
 
 _logger = logging.getLogger(__name__)
 
@@ -303,9 +304,28 @@ def _viewer_full(session_id, turn_id):
     ]))
 
 
+def _conversation_privee(db_name, session_id):
+    """Vrai si la conversation est privée (ou introuvable) : relu en base, sous un
+    curseur neuf, au moment de demander le titre."""
+    registry = Registry(db_name)
+    with registry.cursor() as cr:
+        env = odoo.api.Environment(cr, odoo.SUPERUSER_ID, {})
+        session = env["claude.chat.session"].browse(session_id).exists()
+        return not session or bool(session.gen_private)
+
+
 def _generate_smart_title(db_name, session_id, fallback, user_msg, asst_resp, api_key, socket_path):
-    """Background thread: call /generate-title and update session name."""
+    """Background thread: call /generate-title and update session name.
+
+    🔴 Une conversation
+    privée ne demande JAMAIS de titre au pont (sa question et le début de la
+    réponse partiraient vers le modèle hors du tour). Elle garde le titre tiré
+    de la question de la personne, ou celui qu'elle a donné. Vérifié ici, le
+    seul point par lequel passent les deux routes (`turns.py`, `send_message`),
+    et à chaque appelant."""
     try:
+        if _conversation_privee(db_name, session_id):
+            return
         payload = {
             "user_message": user_msg[:300],
             "assistant_response": asst_resp[:300],
@@ -627,6 +647,9 @@ def launch_background_turn(env, session, question, settings, *, internal=False,
 
     # La clé d'API n'est pas stockée : le fil la relit au départ.
     reglages = turns.turn_settings(env)
+    # Conversation privée, et jeton si la fiche est sensible.
+    # Avant `turn_payload` : le jeton voyage dans la charge.
+    gen_sensitive.preparer_tour(env, session, pending, payload)
     pending.sudo().write({
         "turn_key": turns.new_turn_key(env.cr.dbname, pending.id),
         "turn_payload": json.dumps(payload),
@@ -739,6 +762,9 @@ class ClaudeChatController(http.Controller):
             request.env, bridge_payload,
             bridge_payload.get("context", {}).get("model"),
         )
+        # Sans flux, pas de message en cours, donc pas de jeton ;
+        # la conversation devient privée quand même.
+        gen_sensitive.preparer_tour(request.env, session, None, bridge_payload)
 
         # Call bridge service via Unix socket
         try:
@@ -774,6 +800,7 @@ class ClaudeChatController(http.Controller):
             session.write({"claude_session_id": data["session_id"]})
 
         # Auto-title on first exchange: set fallback immediately, then try smart title
+        # (never for a private conversation: see _generate_smart_title).
         if session.name == "New Chat" and data.get("response"):
             fallback = message.strip()[:60]
             if len(message.strip()) > 60:
@@ -787,11 +814,12 @@ class ClaudeChatController(http.Controller):
             socket_path = settings["socket"]
             user_msg = message.strip()
             asst_resp = data.get("response", "")
-            threading.Thread(
-                target=_generate_smart_title,
-                args=(db_name, session_id, fallback, user_msg, asst_resp, api_key, socket_path),
-                daemon=True,
-            ).start()
+            if not session.sudo().gen_private:
+                threading.Thread(
+                    target=_generate_smart_title,
+                    args=(db_name, session_id, fallback, user_msg, asst_resp, api_key, socket_path),
+                    daemon=True,
+                ).start()
 
         # Save assistant message
         assistant_msg = Message.create({
@@ -991,6 +1019,9 @@ class ClaudeChatController(http.Controller):
             "state": "pending", "client_token": client_token or False,
         })
         reglages = turns.turn_settings(request.env)
+        # Conversation privée, et jeton de tour si la fiche est
+        # sensible. Avant `turn_payload` : le jeton voyage dans la charge.
+        gen_sensitive.preparer_tour(request.env, session, pending, bridge_payload)
         pending.sudo().write({
             "turn_key": turns.new_turn_key(request.env.cr.dbname, pending.id),
             "turn_payload": json.dumps(bridge_payload),
@@ -1330,7 +1361,7 @@ class ClaudeChatController(http.Controller):
         Session = request.env["claude.chat.session"]
         order = "list_date desc, id desc"
         if to_follow:
-            domain += Session._to_follow_domain()
+            domain += Session._to_follow_screen_domain()
         elif archived:
             Session = Session.with_context(active_test=False)
             domain.append(("active", "=", False))

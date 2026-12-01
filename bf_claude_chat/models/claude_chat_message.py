@@ -99,6 +99,13 @@ class ClaudeChatMessage(models.Model):
         help="What the turn sent to the bridge, without the API key: an "
              "automatic resume starts again from it, even when the cron runs it.",
     )
+    # L'empreinte du jeton de tour (jamais le jeton) et la portée
+    # sensible qu'il ouvre, le temps du tour. Voir models/gen_sensitive.py.
+    gen_grant_hash = fields.Char(
+        string="Grant Fingerprint", copy=False, readonly=True, index=True,
+        groups="base.group_system")
+    gen_grant_scope = fields.Char(
+        string="Grant Journal", copy=False, readonly=True, groups="base.group_system")
     end_reason = fields.Char(
         string="End Reason", copy=False, readonly=True,
         help="Why the turn did not end normally, as the bridge said it "
@@ -150,6 +157,7 @@ class ClaudeChatMessage(models.Model):
         # 🔴 Le cadenas AUSSI : un cadenas que l'usager peut écrire lui-même
         # par RPC ne prouve rien. Seul le fil du tour, en sudo, le pose.
         "masque", "masque_constate",
+        "gen_grant_hash", "gen_grant_scope",
     })
 
     def _check_turn_fields(self, vals_list):
@@ -185,7 +193,8 @@ class ClaudeChatMessage(models.Model):
                     # d'un `ir.default` personnel, que tout employé peut poser (droits
                     # 1,1,1,1 sur `ir.default` pour `base.group_user`). Sans cette
                     # ligne, un usager se fabriquait une réponse « Masqué · constaté ».
-                    or rec.masque or rec.masque_constate):
+                    or rec.masque or rec.masque_constate
+                    or rec.gen_grant_hash or rec.gen_grant_scope):
                 raise AccessError(_(
                     "Only the server may set these fields on a Gen message: %s",
                     "state"))

@@ -394,6 +394,51 @@ cron cleared it. A global rule (`security/bf_wizard_owner_rules.xml`) restricts 
 to its creator on the four operations, administrators included. A test lists the
 module's wizards open to everyone: a new one without a rule fails it.
 
+### Sensitive data lock (1.46.0)
+
+Some modules hold data Gen should not read on its own: health, an emergency card, work
+hours, credit identity. A model declares itself sensitive with a plain class attribute,
+`_gen_scope = "<scope>"` (no dependency on Gen), and optionally names the person who holds
+a record with `_gen_owner_field` (a path to `res.users`, or a tuple of paths; `create_uid`
+by default). Gen enforces the declaration where it reads: in a record rule computed per
+call (`models/gen_sensitive.py`), on the channel its MCP server uses (XML-RPC, JSON-RPC,
+`/json/`). The person's own screen is not affected.
+
+- **Closed by default.** A sensitive model, and every companion record that points at it
+  (activities, messages, attachments, followers, tracking values, calendar events,
+  scheduled messages), is closed to the external API.
+- **Opening one takes three things**: the instance allows the scope (system parameter
+  `bf_claude_chat.sensitive_open_scopes`, empty by default, which cannot be set through
+  the API), the person consents on screen, and the call carries the token of that
+  person's current turn. The token is born when the turn starts and only counts while the
+  turn lives and under the identity of the person who holds the conversation; the message
+  keeps only its fingerprint. Without it, a Gen speaking under a shared administrator
+  identity would read that administrator's records for anyone.
+- **The person's own records only.** An open scope returns only the records the person
+  holds, never another household member's card, a record a teen shares with a parent, or
+  a colleague's shared days. Companion records stay closed even with consent: Gen reads
+  the records, not their thread.
+- **Reading only.** On a sensitive model the external API accepts read methods only
+  (`search`, `read`, `search_read`, `read_group`, `fields_get`, `name_search` and their
+  kin), token or not: a public method that writes as superuser would bypass any rule. The
+  refusal names no record.
+- **Consent** is kept in `bf.gen.consent` the way an activation notice is: date, text
+  version, language and fingerprint of the text read. Only the person reads it,
+  administrators included. It is given on screen by the person in their own session,
+  never through the API, as superuser or while impersonating; withdrawing it takes effect
+  at the next call, even mid-turn, and dates the line without erasing it.
+- **Private conversations.** A conversation started from a sensitive record, or held by a
+  person who consented, becomes private (`gen_private`): administrators no longer read it,
+  the phone push carries neither its title nor its answer, no nightly pass (title,
+  follow-up, note on the record) touches it, the daily follow-up does not name it, and the
+  bridge runs its turns without auto-memory. Read through the external API it is found
+  only by a token that opens every scope it has read (`gen_read_scopes`). Conversations
+  already linked to a sensitive record become private on upgrade.
+
+⚠️ Limits: the superuser (`sudo`, the Odoo shell) is not subject to a record rule, nor is
+an administrator who writes code through the API. Where Gen has a shell on the host, it
+can read the database without going through Odoo, and the lock does not hold there.
+
 ### Mobile API
 
 `/bf_claude_chat/mobile/v1/*` serves the companion mobile app. A turn is
@@ -636,13 +681,15 @@ the text of `result` is not.
 | Conversations aim to close | False | End-of-turn judgment, the "Archive?" proposal, the nightly follow-up and the daily notification (parameter `bf_claude_chat.closure_enabled`) |
 | Plan / conversation tokens / cost visible to | (empty) | Three groups: who sees the plan windows, the tokens of a conversation, its cost at API rates. Empty means every internal user (1.37.0) |
 | Plan paying for Gen | (empty) | Shown only when the bridge offers a `/bascule` route: another Max account (`claude.account`) pays the Gen turns of the users listed, or of everyone. Read and written through the bridge, never copied into the database; a form left open does not undo a switch made elsewhere (1.37.0). A save that does not carry both fields leaves the missing one unchanged instead of emptying it, so it can no longer turn a switch limited to some users into one for the whole instance; removing a switch while the bridge does not answer shows the bridge's error instead of a silent "saved"; a switch whose users include an archived or deleted one shows as an error instead of becoming global (1.45.2) |
+| Scopes Gen may read (parameter `bf_claude_chat.sensitive_open_scopes`) | (empty) | Comma-separated sensitive scopes the instance opens to Gen, each still subject to the person's consent and turn token. System administrators only; cannot be set through the external API (1.46.0) |
 | Gen's personality | (empty) | How Gen speaks here (name, tu/vous, language, length, self-presentation), composed before the steering instructions as `context.identity`. Tone only, 2,000 characters at most; what Gen may do stays on the bridge |
 
 ## Security
 
 - Each user sees only their own sessions and messages (`ir.rule`)
 - **Administrators (`base.group_system`) see every session and every message**,
-  through the admin rules and the cockpit. Conversations often contain business
+  through the admin rules and the cockpit, except other people's private
+  conversations (1.46.0). Conversations often contain business
   data pasted by the user: treat that access the way you treat mailbox access.
 - Users cannot delete messages (`perm_unlink=0`)
 - Renaming content is sanitised (HTML stripped, max 120 chars)
@@ -674,6 +721,9 @@ the text of `result` is not.
   access for ordinary users or portal users; it is created only by the mobile
   route, which checks that the answer belongs to the caller, and read by
   administrators. The module sends nothing outside the instance
+- **Sensitive models are closed to Gen's channel** (1.46.0): opening one needs the
+  instance, the person's consent and their live turn token, and returns only their
+  own records, read-only (see "Sensitive data lock")
 
 ## Technical note: the overlay portal pattern
 
@@ -795,4 +845,4 @@ After updating, force a browser asset reload: `Ctrl+Shift+R`.
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2030-11-28).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2030-12-01).

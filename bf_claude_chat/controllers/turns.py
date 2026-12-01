@@ -819,6 +819,8 @@ def _finalize(db_name, message_id, progress, final, usage, claude_sid, stopped,
                 "session_id": session.id,
                 "mobile": session.origin == "mobile",
                 "titre": titre,
+                # Pas de titre demandé au pont.
+                "prive": bool(session.gen_private),
                 "closure": session._closure_payload(),
                 # Ce que la personne voit de la consommation.
                 "meters": session.user_id._gen_meters_shown(),
@@ -858,7 +860,7 @@ def _finalize(db_name, message_id, progress, final, usage, claude_sid, stopped,
     api_key = etat.get("api_key") or ""
     session_id = enregistre["session_id"]
     nouveau_titre = enregistre["titre"]
-    if session_was_new and nouveau_titre:
+    if session_was_new and nouveau_titre and not enregistre.get("prive"):
         threading.Thread(
             target=_generate_smart_title,
             args=(db_name, session_id, nouveau_titre, question, contenu, api_key,

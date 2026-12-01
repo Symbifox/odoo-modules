@@ -1,5 +1,86 @@
 # Changelog - Gen (bf_claude_chat)
 
+## 18.0.1.46.0 - 2026-11-30
+
+Gen ne lit plus une donnée sensible sans le consentement distinct de la personne.
+Un verrou générique, déclaré par les modules eux-mêmes.
+
+### Le verrou
+
+- **Fermé par défaut, sur le canal de Gen.** Tout modèle qui déclare `_gen_scope` (Healthy
+  Fox, son journal d'humeur, la fiche d'urgence du foyer, les heures de travail, l'identité de
+  crédit) est fermé aux appels de l'API externe (XML-RPC, JSON-RPC, `/json/`), celui du MCP de
+  Gen. Les fiches compagnes (activités, messages, pièces jointes, abonnés, valeurs suivies,
+  rendez-vous et participations, notes programmées) perdent ce qui pointe vers elles (une
+  valeur suivie, par son message et par son champ). L'écran
+  de la personne n'est pas touché.
+- **Une ouverture exige trois choses** : l'instance l'autorise (paramètre
+  `bf_claude_chat.sensitive_open_scopes`, vide par défaut, qui ne s'ouvre pas par l'API), la
+  personne y consent, et l'appel présente le jeton du tour en cours de cette personne. Le
+  jeton naît au départ du tour et ne vaut que tant que le tour vit et que sous l'identité de
+  la personne qui tient la conversation. Le message en cours n'en garde que l'empreinte ; le
+  jeton lui-même voyage en clair dans la charge du tour (`turn_payload`, réservée à
+  l'administration système), dont une reprise automatique a besoin, et que la fin du tour
+  vide. Sans lui, un Gen qui parle sous l'identité partagée (aucune clé d'opérateur) aurait
+  lu les fiches de l'administrateur pour n'importe qui.
+- La lecture seulement : rien ne s'écrit par ce chemin. À l'entrée de l'API externe, un
+  modèle sensible n'accepte que les méthodes de lecture (`search`, `read`, `search_read`,
+  `read_group`, `fields_get`, `name_search` et leurs semblables), jeton ou non : une méthode
+  publique qui écrit en superutilisateur passait à côté des règles (le lien de la gardienne
+  publiait la carte d'urgence, « Effacer » effaçait une personne suivie). Le refus ne nomme
+  aucune fiche.
+- Sans consentement, rien ne s'ouvre, même dans une conversation lancée depuis une fiche
+  sensible, et le nom de la fiche ne part pas au modèle.
+
+### Le consentement
+
+- Un registre (`bf.gen.consent`) tenu comme celui de l'avis d'activation de Healthy Fox : date,
+  version du texte, langue, empreinte du texte lu. Seule la personne le lit, administrateurs
+  compris. Il se donne à l'écran, par la personne elle-même, sous sa propre session : jamais
+  par l'API, jamais en superutilisateur, jamais pendant une incarnation.
+- Le retrait passe par tous les canaux, prend effet au prochain appel (même au milieu d'un
+  tour), et date la ligne sans l'effacer. L'effacement reste une procédure sur demande.
+
+### Les conversations
+
+- Une conversation lancée depuis une fiche sensible, ou tenue par une personne qui a consenti,
+  devient privée : l'administration ne la lit plus, la poussée au téléphone ne porte ni son
+  titre ni sa réponse, aucune passe de nuit (titre, relance, note sur la fiche) ne la touche, et
+  le suivi quotidien ne la nomme pas. Les conversations déjà rattachées à une fiche sensible le
+  deviennent à la montée.
+- Lue par l'API externe sans jeton, une conversation privée est introuvable. Elle retient les
+  portées qu'elle a pu lire (celle de sa fiche, et celles de chaque jeton émis pour ses
+  tours) : un jeton ne la rend que s'il les ouvre toutes. L'écran et le téléphone de la
+  personne la gardent.
+- Deux consentements donnés au même instant (deux onglets) ne lèvent plus d'erreur.
+- Le pont lance les tours d'une conversation privée sans auto-mémoire : la mémoire de Gen est
+  commune au locataire, une donnée sensible n'y entre pas.
+
+### Ses propres fiches, jamais leur fil
+
+- **Ses propres fiches seulement.** Ouverte, une portée ne rend plus le modèle entier : Gen
+  ne lit que les fiches dont la personne est TITULAIRE. Le consentement d'une personne n'ouvre plus la
+  carte d'urgence d'un autre membre du foyer, ni les fiches qu'un ado partage avec son parent, ni celles d'un
+  enfant tenues par l'autre parent. Le titulaire se déclare par un attribut de classe
+  facultatif, `_gen_owner_field` (un chemin vers `res.users`, ou un tuple de chemins ; par
+  défaut `create_uid`). Le nom d'une fiche sensible dont la personne n'est pas titulaire ne
+  part pas au modèle non plus.
+- **Les compagnons restent fermés même avec le consentement** : Gen lit les fiches de la
+  personne, pas leur fil (activités, messages, pièces jointes, abonnés, valeurs suivies,
+  rendez-vous, notes programmées).
+- **Pas de titre demandé au pont pour une conversation privée** : sa question et le début de
+  la réponse partaient au modèle hors du tour. Elle garde le titre tiré de la question de la
+  personne, ou celui qu'elle a donné.
+- **Une pièce jointe en attente** (téléversée, pas encore envoyée) n'est lisible, à l'API
+  externe, que par celle ou celui qui l'a créée, administrateurs compris. L'écran ne change
+  pas (préexistant).
+- Le libellé d'une portée déclarée par plusieurs modules est celui du module qui porte le nom
+  de la portée : le texte du consentement ne dépend plus de l'ordre du registre.
+
+⚠️ Limites : le superutilisateur (`sudo`, coquille Odoo) n'est pas concerné par une règle ; un
+administrateur qui écrit du code par l'API non plus. Là où Gen a une coquille sur l'hôte, il lit
+la base sans passer par Odoo.
+
 ## 18.0.1.45.3 - 2026-11-28
 
 Deux durcissements des pièces jointes.

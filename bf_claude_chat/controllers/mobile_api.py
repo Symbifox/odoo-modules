@@ -102,11 +102,14 @@ def _push(env, user, session, text):
     model = "sms.archive.unifiedpush"
     if model not in env:
         return
+    # La poussée sort de l'instance (UnifiedPush). Une conversation
+    # privée n'y laisse ni son titre ni sa réponse.
+    prive = bool(session.sudo().gen_private)
     try:
         env[model].sudo()._send(user, {
             "type": "genfox",
-            "title": session.name or "Gen",
-            "body": text[:180],
+            "title": "Gen" if prive else (session.name or "Gen"),
+            "body": env._("New answer from Gen.") if prive else text[:180],
             "session_id": session.id,
         })
     except Exception:  # noqa: BLE001
@@ -191,7 +194,7 @@ class BfClaudeChatMobileApi(http.Controller):
         if requete:
             domaine += Session._search_domain(requete)
         if kw.get("follow") in ("1", "true", "True"):
-            domaine += Session._to_follow_domain()
+            domaine += Session._to_follow_screen_domain()
         try:
             limite = max(1, min(int(kw.get("limit") or 30), 100))
             decalage = max(0, int(kw.get("offset") or 0))
