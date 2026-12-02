@@ -303,6 +303,14 @@ portal. Internal projects, hour banks, templates and personal projects have no
 such stage and no longer appear in the cards or the counters. To bring a
 mandate onto the dashboard, number its stages (see *Configuration*).
 
+## Kept off the dashboard (v18.0.2.10.0)
+
+A template to duplicate, or a test project, carries numbered stages like a real
+mandate, so the rule above lists it. Check **Hidden from the progression
+dashboard** in the project's *Client portal* tab to keep it off the cards and
+the counters. The box is not copied: a mandate created by duplicating a
+template appears on the dashboard without anyone unchecking it.
+
 ## Readable notice list (v18.0.2.8.3)
 
 **Progress > Configuration > Client action notices** shows what happened and how
@@ -367,5 +375,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-27, this version converts automatically to
+- **Change Date**: on 2030-12-01, this version converts automatically to
   **LGPL-3.0-or-later**.

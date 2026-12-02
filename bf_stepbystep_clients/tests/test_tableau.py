@@ -90,6 +90,29 @@ class TestBudgetDuTableau(TransactionCase):
         detail = self.tableau.get_client_detail(projet.id)["project"]
         self.assertEqual(detail["remaining_hours"], 150)
 
+    def test_projet_hors_du_tableau(self):
+        """Un gabarit coché « hors du tableau » sort des cartes ET des compteurs,
+        et sa copie, qui est un mandat, y paraît sans qu'on décoche."""
+        avant = self.tableau.get_dashboard_data()["summary"]
+        gabarit = self._projet("(MODÈLE) Volet à dupliquer", 6, 9)
+        gabarit.progression_dashboard_hidden = True
+        donnees = self.tableau.get_dashboard_data()
+        self.assertNotIn(gabarit.id, [p["id"] for p in donnees["projects"]])
+        for compteur in ("total_projects", "over_budget", "inactive_count", "stale_count"):
+            self.assertEqual(donnees["summary"][compteur], avant[compteur], compteur)
+
+        copie = gabarit.copy({"name": "Volet 1 - Entreprise"})
+        self.assertFalse(copie.progression_dashboard_hidden)
+        if not copie.type_ids:
+            self._parcours(copie)
+        donnees = self.tableau.get_dashboard_data()
+        self.assertIn(copie.id, [p["id"] for p in donnees["projects"]])
+        self.assertNotIn(gabarit.id, [p["id"] for p in donnees["projects"]])
+        self.assertEqual(donnees["summary"]["total_projects"], avant["total_projects"] + 1)
+
+        gabarit.progression_dashboard_hidden = False
+        self.assertIn(gabarit.id, [p["id"] for p in self.tableau.get_dashboard_data()["projects"]])
+
     def test_tableau_refuse_au_portail(self):
         """Le tableau lit projets, clients et heures en SQL brut : un usager du portail
         qui appelle la méthode par RPC n'en reçoit rien."""

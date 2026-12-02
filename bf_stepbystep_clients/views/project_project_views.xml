@@ -50,6 +50,11 @@
                         <field name="progression_confidentiality_note"
                                placeholder="e.g. The documents of this mandate are confidential and stay between you and us."/>
                     </group>
+                    <!-- Sortir du tableau un gabarit ou un essai. Pas de
+                         groupe : la case n'ouvre aucun accès. -->
+                    <group name="bf_stepbystep_dashboard" string="Progression dashboard">
+                        <field name="progression_dashboard_hidden"/>
+                    </group>
                     <field name="progression_deposit_ids" readonly="1" groups="project.group_project_user">
                         <list create="0" delete="0">
                             <field name="deposited_at"/>

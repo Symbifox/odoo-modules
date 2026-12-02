@@ -73,7 +73,10 @@
     #   adresse https, consigne ; rendu en bouton à une étape faite ou en cours,
     #   à part des pièces. Rien ne s'y dépose. Les pièces existantes restent
     #   des pièces.
-    "version": "18.0.2.9.0",
+    # 18.0.2.10.0: case « Hors du tableau de progression » sur le projet :
+    #   un gabarit à dupliquer ou un projet d'essai sort des cartes
+    #   et des compteurs. Une copie repart décochée.
+    "version": "18.0.2.10.0",
     "category": "Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

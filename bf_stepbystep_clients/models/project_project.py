@@ -59,6 +59,17 @@ class ProjectProject(models.Model):
         readonly=True,
         groups=GROUPE_PUBLICATION,
     )
+    # Un gabarit « à dupliquer » ou un projet d'essai porte des étapes numérotées
+    # comme un vrai mandat : rien dans le projet ne le distingue, et il gonflait
+    # les compteurs du tableau. `copy=False` : la copie d'un gabarit est
+    # un mandat, elle doit paraître sans qu'on pense à décocher.
+    progression_dashboard_hidden = fields.Boolean(
+        string="Hidden from the progression dashboard",
+        copy=False,
+        help="Keeps this project off the progression dashboard, its cards and "
+             "its counters. For a template to duplicate or a test project. A "
+             "copy of the project starts unchecked.",
+    )
 
     # ------------------------------------------------------------------
     # Ce que le mandat écrit sur la page

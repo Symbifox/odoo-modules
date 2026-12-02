@@ -1764,3 +1764,24 @@ msgstr "Les liens s'affichent dans leur propre bloc, après les pièces de l'ét
 msgid "\"%(nom)s\" has already received documents from clients: it cannot become a link. Add a new link instead."
 msgstr "« %(nom)s » a déjà reçu des pièces de clients : elle ne peut pas devenir un lien. Ajoutez plutôt un nouveau lien."
 
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_dashboard_hidden
+msgid "Hidden from the progression dashboard"
+msgstr "Hors du tableau de progression"
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,help:bf_stepbystep_clients.field_project_project__progression_dashboard_hidden
+msgid ""
+"Keeps this project off the progression dashboard, its cards and its "
+"counters. For a template to duplicate or a test project. A copy of the "
+"project starts unchecked."
+msgstr ""
+"Garde ce projet hors du tableau de progression, de ses cartes et de "
+"ses compteurs. Pour un gabarit à dupliquer ou un projet d'essai. Une "
+"copie du projet repart décochée."
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_portal
+msgid "Progression dashboard"
+msgstr "Tableau de progression"

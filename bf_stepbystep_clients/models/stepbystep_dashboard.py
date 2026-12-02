@@ -544,8 +544,13 @@ class BfStepbystepDashboard(models.AbstractModel):
         A project counts as a client mandate when at least one of its stages
         carries a progression step number and is visible on the client portal.
         Internal projects, hour banks, templates and personal projects have no
-        such stage and stay off the dashboard (18.0.2.4.6).
+        such stage and stay off the dashboard (18.0.2.4.6). A project that has
+        such stages but is checked "Hidden from the progression dashboard" (a
+        template to duplicate, a test project) stays off too (18.0.2.10.0).
         """
+        # Le SQL brut ne voit pas une écriture encore en cache dans la même
+        # transaction (une case cochée juste avant, un essai).
+        self.env["project.project"].flush_model()
         self.env.cr.execute("""
             SELECT pp.id,
                    COALESCE(pp.name->>%(lang)s, pp.name->>'en_US',
@@ -566,6 +571,7 @@ class BfStepbystepDashboard(models.AbstractModel):
             FROM project_project pp
             LEFT JOIN res_partner rp ON rp.id = pp.partner_id
             WHERE pp.active = true
+              AND NOT COALESCE(pp.progression_dashboard_hidden, false)
               AND (pp.date IS NULL OR pp.date >= CURRENT_DATE)
               AND (pp.company_id IS NULL OR pp.company_id = ANY(%(companies)s))
               AND EXISTS (
