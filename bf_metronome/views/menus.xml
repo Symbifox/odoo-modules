@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_bf_metronome_root" name="Metronome" sequence="96"
+              web_icon="bf_metronome,static/description/icon.png"/>
+    <menuitem id="menu_bf_metronome_routines" name="My routines" parent="menu_bf_metronome_root"
+              action="action_bf_metronome_routine" sequence="10"/>
+    <menuitem id="menu_bf_metronome_weeks" name="My weeks" parent="menu_bf_metronome_root"
+              action="action_bf_metronome_week" sequence="20"/>
+    <menuitem id="menu_bf_metronome_team" name="Set up for a team" parent="menu_bf_metronome_root"
+              action="action_bf_metronome_team_routine" sequence="90" groups="base.group_system"/>
+</odoo>

@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_metronome_routine_user,bf.metronome.routine user,model_bf_metronome_routine,base.group_user,1,1,1,1
+access_bf_metronome_week_user,bf.metronome.week user,model_bf_metronome_week,base.group_user,1,0,0,0
+access_bf_metronome_pomodoro_user,bf.metronome.pomodoro user,model_bf_metronome_pomodoro,base.group_user,1,0,0,1
+access_bf_metronome_team_routine_admin,bf.metronome.team.routine admin,model_bf_metronome_team_routine,base.group_system,1,1,1,1

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The warning to whoever invites during a protected slot.
+         It does not block: the meeting can still be saved. -->
+    <record id="view_calendar_event_form_bf_metronome" model="ir.ui.view">
+        <field name="name">calendar.event.form.bf_metronome</field>
+        <field name="model">calendar.event</field>
+        <field name="inherit_id" ref="calendar.view_calendar_event_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/div[hasclass('oe_title')]" position="before">
+                <div class="alert alert-warning mb-2" role="status" invisible="not bf_metronome_protected_warning">
+                    <i class="fa fa-shield me-1" title="Protected time"/>
+                    <field name="bf_metronome_protected_warning" class="d-inline" readonly="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_calendar_event_form_quick_create_bf_metronome" model="ir.ui.view">
+        <field name="name">calendar.event.form.quick_create.bf_metronome</field>
+        <field name="model">calendar.event</field>
+        <field name="inherit_id" ref="calendar.view_calendar_event_form_quick_create"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/div[hasclass('o_row')]" position="before">
+                <div class="alert alert-warning mb-2" role="status" invisible="not bf_metronome_protected_warning">
+                    <i class="fa fa-shield me-1" title="Protected time"/>
+                    <field name="bf_metronome_protected_warning" class="d-inline" readonly="1"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

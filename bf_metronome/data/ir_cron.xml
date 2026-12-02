@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Every 5 minutes: a routine due at 23:55 posts its block before midnight. -->
+    <record id="cron_bf_metronome_post" model="ir.cron">
+        <field name="name">Metronome: post the blocks of the routines</field>
+        <field name="model_id" ref="model_bf_metronome_routine"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_bf_metronome_post()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="cron_bf_metronome_weeks" model="ir.cron">
+        <field name="name">Metronome: weekly readings, and the purge</field>
+        <field name="model_id" ref="model_bf_metronome_week"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_bf_metronome_weeks()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_metronome_routine_list" model="ir.ui.view">
+        <field name="name">bf.metronome.routine.list</field>
+        <field name="model">bf.metronome.routine</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="block_type_id"/>
+                <field name="end_mode"/>
+                <field name="start_time" widget="float_time"/>
+                <field name="end_time" widget="float_time" invisible="end_mode == 'whole_day'"/>
+                <field name="tz"/>
+                <field name="assigned_by_id" optional="hide"/>
+                <field name="last_result" optional="show"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_metronome_routine_form" model="ir.ui.view">
+        <field name="name">bf.metronome.routine.form</field>
+        <field name="model">bf.metronome.routine</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_events" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <field name="event_count" widget="statinfo" string="Blocks posted"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Protected morning"/></h1>
+                    </div>
+                    <group>
+                        <group string="What">
+                            <field name="preset"/>
+                            <field name="block_type_id" options="{'no_create': True}"/>
+                            <field name="end_mode" widget="radio"/>
+                        </group>
+                        <group string="When">
+                            <field name="start_time" widget="float_time"/>
+                            <field name="end_time" widget="float_time" invisible="end_mode == 'whole_day'"/>
+                            <field name="min_minutes" invisible="end_mode != 'first_meeting'"/>
+                            <field name="run_time" widget="float_time"/>
+                            <field name="tz_mode" widget="radio"/>
+                            <field name="company_id" invisible="tz_mode != 'organization'"
+                                   options="{'no_create': True}" groups="base.group_multi_company"/>
+                            <field name="tz"/>
+                        </group>
+                    </group>
+                    <group string="Days">
+                        <div class="d-flex flex-wrap gap-3" colspan="2">
+                            <span><field name="mon"/> <label for="mon"/></span>
+                            <span><field name="tue"/> <label for="tue"/></span>
+                            <span><field name="wed"/> <label for="wed"/></span>
+                            <span><field name="thu"/> <label for="thu"/></span>
+                            <span><field name="fri"/> <label for="fri"/></span>
+                            <span><field name="sat"/> <label for="sat"/></span>
+                            <span><field name="sun"/> <label for="sun"/></span>
+                        </div>
+                    </group>
+                    <div class="alert alert-secondary" role="status" invisible="not assigned_by_id">
+                        Set up for your team by <field name="assigned_by_id" class="d-inline" readonly="1"/>.
+                        It is yours: change it or archive it as you like.
+                    </div>
+                    <div class="alert alert-info" role="status">
+                        Every night at the posting time, the routine reads your calendar and posts the block
+                        of the next day. It is posted over what is already there: nothing is moved or declined,
+                        and a colleague can still invite you during a block.
+                    </div>
+                    <group>
+                        <group string="This week">
+                            <field name="week_protected_hours" widget="float_time"/>
+                            <field name="week_kept_hours" widget="float_time"/>
+                        </group>
+                        <group string="Last posting">
+                            <field name="last_target_date"/>
+                            <field name="last_result"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_metronome_routine_search" model="ir.ui.view">
+        <field name="name">bf.metronome.routine.search</field>
+        <field name="model">bf.metronome.routine</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="block_type_id"/>
+                <filter name="from_team" string="Set up for my team" domain="[('assigned_by_id', '!=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_metronome_routine" model="ir.actions.act_window">
+        <field name="name">My routines</field>
+        <field name="res_model">bf.metronome.routine</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Protect your calendar every night</p>
+            <p>A routine posts a work block in your calendar the night before: until your first meeting,
+               the whole day, or until a fixed time. Start from a preset: protected morning, no-meeting day,
+               daily focus or weekly review.</p>
+        </field>
+    </record>
+</odoo>

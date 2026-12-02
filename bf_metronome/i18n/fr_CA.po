@@ -1,0 +1,1178 @@
+# Translation of bf_metronome - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 11:40+0000\n"
+"PO-Revision-Date: 2026-12-02 11:40+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/wizard/team_routine.py:0
+msgid ""
+"%(created)s routine(s) set up; %(skipped)s person(s) already had one (kept "
+"as they are, archived or not)."
+msgstr ""
+"%(created)s routine(s) mise(s) en place ; %(skipped)s personne(s) en avaient"
+" déjà une (laissée telle quelle, archivée ou non)."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+msgid "%(day)s: a meeting is already under way at the start of the block."
+msgstr "%(day)s : une rencontre est déjà en cours au début de la plage."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+msgid "%(day)s: blocked all day."
+msgstr "%(day)s : bloqué toute la journée."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+msgid "%(day)s: blocked from %(start)s to %(stop)s."
+msgstr "%(day)s : bloqué de %(start)s à %(stop)s."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+msgid "%(day)s: the block would already be over."
+msgstr "%(day)s : la plage serait déjà terminée."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+msgid "%(day)s: the first meeting leaves less than %(minutes)s minutes."
+msgstr "%(day)s : la première rencontre laisse moins de %(minutes)s minutes."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/calendar_event.py:0
+msgid ""
+"%s has protected this time for focused work. The meeting can still be saved."
+msgstr ""
+"%s protège ce créneau pour du travail concentré. La rencontre peut quand "
+"même être enregistrée."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/calendar_event.py:0
+msgid ""
+"%s have protected this time for focused work. The meeting can still be "
+"saved."
+msgstr ""
+"%s protègent ce créneau pour du travail concentré. La rencontre peut quand "
+"même être enregistrée."
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_routine_form
+msgid ""
+".\n"
+"                        It is yours: change it or archive it as you like."
+msgstr ""
+".\n"
+"                        Elle est à vous : modifiez-la ou archivez-la à votre guise."
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_calendar_event_form_bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_calendar_event_form_quick_create_bf_metronome
+msgid "<i class=\"fa fa-shield me-1\" title=\"Protected time\"/>"
+msgstr "<i class=\"fa fa-shield me-1\" title=\"Temps protégé\"/>"
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_week__protected_kept_hours
+msgid ""
+"A block is posted over what is already there: a meeting can still land in "
+"it."
+msgstr ""
+"La plage est posée par-dessus ce qui est déjà là : une rencontre peut encore"
+" y tomber."
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_res_users__bf_metronome_short_meetings
+msgid ""
+"A meeting you create in the calendar with someone else ends a little early: "
+"25 minutes instead of 30, 40 instead of 45, 50 instead of 60, then 10 "
+"minutes less per half hour. It leaves a break before the next one. Only the "
+"meetings you create from now on, from the calendar's form; never your own "
+"work blocks, nor the events that come from a synchronization."
+msgstr ""
+"Une rencontre que vous créez dans l'agenda avec quelqu'un d'autre finit un "
+"peu plus tôt : 25 minutes au lieu de 30, 40 au lieu de 45, 50 au lieu de 60,"
+" puis 10 minutes de moins par demi-heure. Ça laisse une pause avant la "
+"suivante. Seulement les rencontres que vous créez à partir de maintenant, "
+"depuis le formulaire de l'agenda ; jamais vos propres plages de travail, ni "
+"les événements qui viennent d'une synchronisation."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+msgid "A routine belongs to the person whose calendar it protects."
+msgstr "Une routine appartient à la personne dont elle protège l'agenda."
+
+#. module: bf_metronome
+#: model_terms:ir.actions.act_window,help:bf_metronome.action_bf_metronome_routine
+msgid ""
+"A routine posts a work block in your calendar the night before: until your first meeting,\n"
+"               the whole day, or until a fixed time. Start from a preset: protected morning, no-meeting day,\n"
+"               daily focus or weekly review."
+msgstr ""
+"Une routine pose une plage de travail dans votre agenda la veille : jusqu'à votre première rencontre,\n"
+"               toute la journée ou jusqu'à une heure fixe. Partez d'un préréglage : matin protégé, journée sans rencontre,\n"
+"               concentration quotidienne ou revue hebdomadaire."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+msgid "A routine posts a work block: choose a work block type."
+msgstr ""
+"Une routine pose une plage de travail : choisissez un type de plage de "
+"travail."
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_routine__preset
+msgid ""
+"A starting point taken from a time management system. Choosing one fills the"
+" routine; everything can still be changed."
+msgstr ""
+"Un point de départ tiré d'un système de gestion du temps. En choisir un "
+"remplit la routine ; tout reste modifiable."
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__active
+msgid "Active"
+msgstr "Active"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_team_routine__already_count
+msgid "Already set up"
+msgstr "Déjà en place"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_routine_form
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_routine_search
+msgid "Archived"
+msgstr "Archivée"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__start_time
+msgid "Block starts at"
+msgstr "Début de la plage"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__block_type_id
+msgid "Block type"
+msgstr "Type de plage"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__end_mode
+msgid "Block until"
+msgstr "Plage jusqu'à"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__event_ids
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_routine_form
+msgid "Blocks posted"
+msgstr "Plages posées"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/js/pomodoro_systray.js:0
+msgid "Break over. Ready to focus?"
+msgstr "Pause terminée. Place à la concentration ?"
+
+#. module: bf_metronome
+#: model:ir.model,name:bf_metronome.model_calendar_event
+msgid "Calendar Event"
+msgstr "Événement du calendrier"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_team_routine_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+msgid "Choose at least one day."
+msgstr "Choisissez au moins un jour."
+
+#. module: bf_metronome
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_pomodoro__state__done
+msgid "Completed"
+msgstr "Terminée"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__create_uid
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__create_uid
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_team_routine__create_uid
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__create_date
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__create_date
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_team_routine__create_date
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_metronome
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_routine__preset__custom
+msgid "Custom"
+msgstr "Sur mesure"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_routine__preset__daily_focus
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_team_routine__preset__daily_focus
+msgid "Daily focus"
+msgstr "Concentration quotidienne"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_team_routine__weekday
+msgid "Day"
+msgstr "Jour"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_routine_form
+msgid "Days"
+msgstr "Jours"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__days_read
+msgid "Days read"
+msgstr "Jours lus"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__display_name
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__display_name
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_team_routine__display_name
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/js/pomodoro_systray.js:0
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_pomodoro__intention_done__yes
+msgid "Done"
+msgstr "Fait"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+msgid "Durations"
+msgstr "Durées"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_team_routine_form
+msgid ""
+"Each member receives their own routine, marked with your name. They see it in\n"
+"                    My routines and can change or archive it. You will not see their routines afterwards.\n"
+"                    Applying again never recreates a routine someone archived or deleted."
+msgstr ""
+"Chaque membre reçoit sa propre routine, marquée de votre nom. La personne la voit dans\n"
+"                    Mes routines et peut la modifier ou l'archiver. Vous ne verrez pas leurs routines ensuite.\n"
+"                    Réappliquer ne recrée jamais une routine que quelqu'un a archivée ou supprimée."
+
+#. module: bf_metronome
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_team_routine__tz_mode__person
+msgid "Each person's time zone"
+msgstr "Le fuseau de chaque personne"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_week_form
+msgid "Emails"
+msgstr "Courriels"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__emails_sent
+msgid "Emails sent"
+msgstr "Courriels envoyés"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__date_stop
+msgid "Ended"
+msgstr "Terminée"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__end_time
+msgid "Ends at"
+msgstr "Fin"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__event_count
+msgid "Event Count"
+msgstr "Nombre de plages"
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_team_routine__group_id
+msgid "Every active internal member of this group receives the routine."
+msgstr "Chaque membre interne actif de ce groupe reçoit la routine."
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_routine_form
+msgid ""
+"Every night at the posting time, the routine reads your calendar and posts the block\n"
+"                        of the next day. It is posted over what is already there: nothing is moved or declined,\n"
+"                        and a colleague can still invite you during a block."
+msgstr ""
+"Chaque nuit à l'heure de pose, la routine lit votre agenda et pose la plage\n"
+"                        du lendemain. Elle est posée par-dessus ce qui est déjà là : rien n'est déplacé ni refusé,\n"
+"                        et un collègue peut encore vous inviter pendant une plage."
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/js/pomodoro_systray.js:0
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_pomodoro__phase__focus
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_week_form
+msgid "Focus"
+msgstr "Concentration"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_res_users__bf_pomodoro_focus_minutes
+msgid "Focus (minutes)"
+msgstr "Concentration (minutes)"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/js/pomodoro_systray.js:0
+msgid "Focus done. Time for a break."
+msgstr "Concentration terminée. Place à la pause."
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/js/pomodoro_systray.js:0
+msgid "Focus done: “%s”. Done?"
+msgstr "Concentration terminée : « %s ». Fait ?"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__fri
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_team_routine__weekday__fri
+msgid "Friday"
+msgstr "Vendredi"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__focus_window_hours
+msgid "Hours in those windows"
+msgstr "Heures dans ces fenêtres"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__protected_hours
+msgid "Hours protected by routines"
+msgstr "Heures protégées par les routines"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__hours_delta
+msgid "Hours vs. the week before"
+msgstr "Heures par rapport à la semaine d'avant"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__id
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__id
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_team_routine__id
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__meeting_hours
+msgid "In meetings"
+msgstr "En rencontre"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__intention
+msgid "Intention"
+msgstr "Intention"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+msgid "Intention for this Pomodoro"
+msgstr "Intention de ce Pomodoro"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__intention_done
+msgid "Intention met"
+msgstr "Intention tenue"
+
+#. module: bf_metronome
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_pomodoro__state__interrupted
+msgid "Interrupted"
+msgstr "Interrompue"
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_calendar_event__bf_metronome_protected_warning
+msgid ""
+"Invitees who protected this time with a work block. Nothing is blocked: the "
+"meeting can still be saved."
+msgstr ""
+"Les invités qui protègent ce créneau par une plage de travail. Rien n'est "
+"bloqué : la rencontre peut quand même être enregistrée."
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_routine__company_id
+msgid ""
+"Its time zone is used when the routine follows the organization's time."
+msgstr "Son fuseau sert quand la routine suit l'heure de l'organisation."
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__week_kept_hours
+msgid "Kept free of meetings"
+msgstr "Gardées libres de rencontres"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__write_uid
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__write_uid
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_team_routine__write_uid
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__write_date
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__write_date
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_team_routine__write_date
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__last_target_date
+msgid "Last day handled"
+msgstr "Dernier jour traité"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_routine_form
+msgid "Last posting"
+msgstr "Dernière pose"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__last_result
+msgid "Last result"
+msgstr "Dernier résultat"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/js/pomodoro_systray.js:0
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_pomodoro__phase__long_break
+msgid "Long break"
+msgstr "Longue pause"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_res_users__bf_pomodoro_long_minutes
+msgid "Long break (minutes)"
+msgstr "Longue pause (minutes)"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_res_users__bf_pomodoro_long_every
+msgid "Long break every"
+msgstr "Longue pause toutes les"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__longest_session_hours
+msgid "Longest stretch"
+msgstr "Plus long bloc"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_week_form
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_users_form_simple_modif_bf_metronome
+msgid "Meetings"
+msgstr "Rencontres"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__meeting_hours_delta
+msgid "Meetings vs. the week before"
+msgstr "Rencontres par rapport à la semaine d'avant"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__back_to_back_meetings
+msgid "Meetings without a 10-minute break"
+msgstr "Rencontres sans pause de 10 minutes"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_team_routine__member_count
+msgid "Members"
+msgstr "Membres"
+
+#. module: bf_metronome
+#: model:ir.ui.menu,name:bf_metronome.menu_bf_metronome_root
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_users_form_simple_modif_bf_metronome
+msgid "Metronome"
+msgstr "Métronome"
+
+#. module: bf_metronome
+#: model:ir.model,name:bf_metronome.model_bf_metronome_pomodoro
+msgid "Metronome: Pomodoro session"
+msgstr "Métronome : séance Pomodoro"
+
+#. module: bf_metronome
+#: model:ir.model,name:bf_metronome.model_bf_metronome_routine
+msgid "Metronome: calendar routine"
+msgstr "Métronome : routine d'agenda"
+
+#. module: bf_metronome
+#: model:ir.actions.server,name:bf_metronome.cron_bf_metronome_post_ir_actions_server
+msgid "Metronome: post the blocks of the routines"
+msgstr "Métronome : poser les plages des routines"
+
+#. module: bf_metronome
+#: model:ir.model,name:bf_metronome.model_bf_metronome_team_routine
+msgid "Metronome: set up a routine for a team"
+msgstr "Métronome : mettre en place une routine d'équipe"
+
+#. module: bf_metronome
+#: model:ir.model,name:bf_metronome.model_bf_metronome_week
+msgid "Metronome: weekly reading"
+msgstr "Métronome : lecture hebdomadaire"
+
+#. module: bf_metronome
+#: model:ir.actions.server,name:bf_metronome.cron_bf_metronome_weeks_ir_actions_server
+msgid "Metronome: weekly readings, and the purge"
+msgstr "Métronome : lectures hebdomadaires et purge"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__minutes
+msgid "Minutes"
+msgstr "Minutes"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__mon
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_team_routine__weekday__mon
+msgid "Monday"
+msgstr "Lundi"
+
+#. module: bf_metronome
+#: model:ir.actions.act_window,name:bf_metronome.action_bf_metronome_routine
+#: model:ir.ui.menu,name:bf_metronome.menu_bf_metronome_routines
+msgid "My routines"
+msgstr "Mes routines"
+
+#. module: bf_metronome
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_routine__tz_mode__person
+msgid "My time zone"
+msgstr "Mon fuseau horaire"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+#: model:ir.actions.act_window,name:bf_metronome.action_bf_metronome_week
+#: model:ir.ui.menu,name:bf_metronome.menu_bf_metronome_weeks
+msgid "My weeks"
+msgstr "Mes semaines"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: bf_metronome
+#: model_terms:ir.actions.act_window,help:bf_metronome.action_bf_metronome_week
+msgid "No weekly reading yet"
+msgstr "Aucune lecture hebdomadaire pour l'instant"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_week_form
+msgid ""
+"No working schedule is known for you: windows of focus are not measured."
+msgstr ""
+"Aucun horaire de travail n'est connu pour vous : les fenêtres de "
+"concentration ne sont pas mesurées."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_routine__preset__no_meeting_day
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_team_routine__preset__no_meeting_day
+msgid "No-meeting day"
+msgstr "Journée sans rencontre"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+msgid "Not posted: %s"
+msgstr "Non posée : %s"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/js/pomodoro_systray.js:0
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_pomodoro__intention_done__no
+msgid "Not yet"
+msgstr "Pas encore"
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_res_users__bf_pomodoro_long_every
+msgid "Number of focus sessions before a long break."
+msgstr "Nombre de séances de concentration avant une longue pause."
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__intentions_done
+msgid "Of which done"
+msgstr "Dont tenues"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__protected_kept_hours
+msgid "Of which kept free of meetings"
+msgstr "Dont gardées libres de rencontres"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__emails_sent_outside
+msgid "Of which outside working hours"
+msgstr "Dont hors des heures de travail"
+
+#. module: bf_metronome
+#: model:ir.model.constraint,message:bf_metronome.constraint_bf_metronome_week_user_week_unique
+msgid "One reading per person and week."
+msgstr "Une lecture par personne et par semaine."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/calendar_event.py:0
+msgid "Only a routine links a block to itself."
+msgstr "Seule une routine relie une plage à elle-même."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/wizard/team_routine.py:0
+msgid "Only an administrator sets up a routine for a team."
+msgstr "La routine d'équipe est réservée aux comptes d'administration."
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__company_id
+msgid "Organization"
+msgstr "Organisation"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__outside_hours
+msgid "Outside working hours"
+msgstr "Hors des heures de travail"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__user_id
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__user_id
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__user_id
+msgid "Person"
+msgstr "Personne"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__phase
+msgid "Phase"
+msgstr "Phase"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__date_planned_stop
+msgid "Planned end"
+msgstr "Fin prévue"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/js/pomodoro_systray.js:0
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_users_form_simple_modif_bf_metronome
+msgid "Pomodoro"
+msgstr "Pomodoro"
+
+#. module: bf_metronome
+#: model:ir.model.constraint,message:bf_metronome.constraint_res_users_bf_pomodoro_positive
+msgid "Pomodoro durations and the cycle must be at least 1."
+msgstr "Les durées du Pomodoro et le cycle valent au moins 1."
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__pomodoros_done
+msgid "Pomodoros completed"
+msgstr "Pomodoros terminés"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__pomodoros_interrupted
+msgid "Pomodoros interrupted"
+msgstr "Pomodoros interrompus"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__intentions_set
+msgid "Pomodoros with an intention"
+msgstr "Pomodoros avec une intention"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__run_time
+msgid "Posted at"
+msgstr "Posée à"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_calendar_event__bf_metronome_routine_id
+msgid "Posted by routine"
+msgstr "Posée par la routine"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+msgid ""
+"Posted by your routine “%(name)s” (Metronome > My routines). Delete this "
+"block or change the routine as you like."
+msgstr ""
+"Posée par votre routine « %(name)s » (Métronome > Mes routines). Supprimez "
+"cette plage ou modifiez la routine à votre guise."
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__preset
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_team_routine__preset
+msgid "Preset"
+msgstr "Préréglage"
+
+#. module: bf_metronome
+#: model_terms:ir.actions.act_window,help:bf_metronome.action_bf_metronome_routine
+msgid "Protect your calendar every night"
+msgstr "Protégez votre agenda chaque nuit"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_routine__preset__protected_morning
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_team_routine__preset__protected_morning
+msgid "Protected morning"
+msgstr "Matin protégé"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__week_protected_hours
+msgid "Protected this week"
+msgstr "Protégées cette semaine"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_calendar_event__bf_metronome_protected_warning
+msgid "Protected time"
+msgstr "Temps protégé"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_week_form
+msgid "Read from"
+msgstr "Lue à partir de"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__hours
+msgid "Reconstructed hours"
+msgstr "Heures reconstituées"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_week_list
+msgid "Refresh my last weeks"
+msgstr "Recalculer mes dernières semaines"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_calendar_event__bf_metronome_date
+msgid "Routine day"
+msgstr "Jour de la routine"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_week_form
+msgid "Routines"
+msgstr "Routines"
+
+#. module: bf_metronome
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_pomodoro__state__running
+msgid "Running"
+msgstr "En cours"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__sat
+msgid "Saturday"
+msgstr "Samedi"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__schedule_known
+msgid "Schedule Known"
+msgstr "Horaire connu"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_team_routine_form
+msgid "Set up"
+msgstr "Mettre en place"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__assigned_by_id
+msgid "Set up by"
+msgstr "Mise en place par"
+
+#. module: bf_metronome
+#: model:ir.actions.act_window,name:bf_metronome.action_bf_metronome_team_routine
+#: model:ir.ui.menu,name:bf_metronome.menu_bf_metronome_team
+msgid "Set up for a team"
+msgstr "Mettre en place pour une équipe"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_routine_search
+msgid "Set up for my team"
+msgstr "Mises en place pour mon équipe"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_routine_form
+msgid "Set up for your team by"
+msgstr "Mise en place pour votre équipe par"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__meeting_share
+msgid "Share in meetings (%)"
+msgstr "Part en rencontre (%)"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/js/pomodoro_systray.js:0
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_pomodoro__phase__short_break
+msgid "Short break"
+msgstr "Courte pause"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_res_users__bf_pomodoro_short_minutes
+msgid "Short break (minutes)"
+msgstr "Courte pause (minutes)"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_res_users__bf_metronome_short_meetings
+msgid "Shorten my meetings"
+msgstr "Écourter mes rencontres"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__min_minutes
+msgid "Shortest block (minutes)"
+msgstr "Plage la plus courte (minutes)"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+msgid "Start:"
+msgstr "Démarrer :"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/js/pomodoro_systray.js:0
+msgid "Start: %s"
+msgstr "Démarrer : %s"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__date_start
+msgid "Started"
+msgstr "Démarrée"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_pomodoro__state
+msgid "State"
+msgstr "État"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+msgid "Stop"
+msgstr "Arrêter"
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_week__focus_windows
+msgid ""
+"Stretches of the working schedule of 2 hours or more without any meeting."
+msgstr ""
+"Les blocs de 2 heures et plus de l'horaire de travail sans aucune rencontre."
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__sun
+msgid "Sunday"
+msgstr "Dimanche"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_team_routine__group_id
+msgid "Team"
+msgstr "Équipe"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__team_key
+msgid "Team preset"
+msgstr "Préréglage d'équipe"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/wizard/team_routine.py:0
+msgid "Team routine"
+msgstr "Routine d'équipe"
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_routine__assigned_by_id
+msgid ""
+"The administrator who set this routine up for a team. It is still yours: "
+"change it or archive it as you like."
+msgstr ""
+"Le compte d'administration qui a mis cette routine en place pour une équipe."
+" Elle reste à vous : modifiez-la ou archivez-la à votre guise."
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_routine__week_kept_hours
+msgid ""
+"The block is posted over what is already there: a meeting can still land in "
+"it."
+msgstr ""
+"La plage est posée par-dessus ce qui est déjà là : une rencontre peut encore"
+" y tomber."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+msgid "The block must end after it starts."
+msgstr "La plage doit finir après son début."
+
+#. module: bf_metronome
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_routine__tz_mode__organization
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_team_routine__tz_mode__organization
+msgid "The organization's time zone"
+msgstr "Le fuseau de l'organisation"
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_routine__team_key
+msgid ""
+"The preset an administrator gave the team. It does not follow later changes "
+"of the routine: applying the preset again recognizes the routine by it."
+msgstr ""
+"Le préréglage donné à l'équipe par un compte d'administration. Il ne suit "
+"pas les changements faits ensuite à la routine : réappliquer le préréglage "
+"reconnaît la routine grâce à lui."
+
+#. module: bf_metronome
+#: model:ir.model.constraint,message:bf_metronome.constraint_bf_metronome_routine_min_minutes_positive
+msgid "The shortest block cannot be negative."
+msgstr "La plage la plus courte ne peut pas être négative."
+
+#. module: bf_metronome
+#: model_terms:ir.actions.act_window,help:bf_metronome.action_bf_metronome_week
+msgid ""
+"The weekly reading is made of your Working Time. It appears once you turn on\n"
+"               \"Propose my hours\" and \"My indicators\" in your preferences, under Working time."
+msgstr ""
+"La lecture hebdomadaire est faite de votre Temps de travail. Elle apparaît une fois que vous activez\n"
+"               « Me proposer mes heures » et « Mes indicateurs » dans vos préférences, sous Temps de travail."
+
+#. module: bf_metronome
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_routine__end_mode__whole_day
+msgid "The whole day"
+msgstr "Toute la journée"
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_routine__block_type_id
+msgid ""
+"The work block posted in the calendar. Its availability decides whether "
+"online booking still offers that time."
+msgstr ""
+"La plage de travail posée dans l'agenda. Sa disponibilité décide si la prise"
+" de rendez-vous en ligne offre encore ce temps."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/wizard/team_routine.py:0
+msgid "This group has no active internal member."
+msgstr "Ce groupe n'a aucun membre interne actif."
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_routine_form
+msgid "This week"
+msgstr "Cette semaine"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+msgid "This week:"
+msgstr "Cette semaine :"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__thu
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_team_routine__weekday__thu
+msgid "Thursday"
+msgstr "Jeudi"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_week_form
+msgid "Time"
+msgstr "Temps"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__tz_mode
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_team_routine__tz_mode
+msgid "Time zone"
+msgstr "Fuseau horaire"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__tz
+msgid "Time zone used"
+msgstr "Fuseau utilisé"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+msgid "Times are between 00:00 and 23:59."
+msgstr "Les heures vont de 00 h 00 à 23 h 59."
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+msgid "Today:"
+msgstr "Aujourd'hui :"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__tue
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_team_routine__weekday__tue
+msgid "Tuesday"
+msgstr "Mardi"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/pomodoro.py:0
+msgid "Unknown Pomodoro phase."
+msgstr "Phase de Pomodoro inconnue."
+
+#. module: bf_metronome
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_routine__end_mode__fixed
+msgid "Until a fixed time"
+msgstr "Jusqu'à une heure fixe"
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_routine__end_time
+msgid ""
+"Until a fixed time: the end of the block. Until my first meeting: the latest"
+" end, used when the day has no meeting before it."
+msgstr ""
+"Jusqu'à une heure fixe : la fin de la plage. Jusqu'à ma première rencontre :"
+" la fin au plus tard, utilisée quand la journée n'a aucune rencontre avant."
+
+#. module: bf_metronome
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_routine__end_mode__first_meeting
+msgid "Until my first meeting"
+msgstr "Jusqu'à ma première rencontre"
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_routine__min_minutes
+msgid ""
+"Until my first meeting: no block is posted when the meeting leaves less than"
+" this."
+msgstr ""
+"Jusqu'à ma première rencontre : aucune plage n'est posée quand la rencontre "
+"laisse moins que ceci."
+
+#. module: bf_metronome
+#: model:ir.model,name:bf_metronome.model_res_users
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__wed
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_team_routine__weekday__wed
+msgid "Wednesday"
+msgstr "Mercredi"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__week_start
+msgid "Week of"
+msgstr "Semaine du"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/week.py:0
+msgid "Week of %s"
+msgstr "Semaine du %s"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_routine__preset__weekly_review
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_team_routine__preset__weekly_review
+msgid "Weekly review"
+msgstr "Revue hebdomadaire"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_routine_form
+msgid "What"
+msgstr "Quoi"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+msgid "What, precisely?"
+msgstr "Quoi, précisément ?"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_routine_form
+msgid "When"
+msgstr "Quand"
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_routine__run_time
+msgid ""
+"When the routine reads the calendar and posts the block. A posting time "
+"later than the start of the block posts it for the next day."
+msgstr ""
+"Quand la routine lit l'agenda et pose la plage. Une heure de pose plus "
+"tardive que le début de la plage la pose pour le lendemain."
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__focus_windows
+msgid "Windows of 2 hours or more"
+msgstr "Fenêtres de 2 heures et plus"
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__focus_windows_delta
+msgid "Windows vs. the week before"
+msgstr "Fenêtres par rapport à la semaine d'avant"
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_routine__week_protected_hours
+msgid "Working hours covered by this routine's blocks this week."
+msgstr ""
+"Heures de travail couvertes cette semaine par les plages de cette routine."
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+msgid "before a long break)"
+msgstr "avant une longue pause)"
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_week_form
+msgid ""
+"day(s) of Working Time that carry\n"
+"                        your indicators. Only you see this reading."
+msgstr ""
+"jour(s) du Temps de travail qui portent\n"
+"                        vos indicateurs. Personne d'autre que vous ne voit cette lecture."
+
+#. module: bf_metronome
+#: model_terms:ir.ui.view,arch_db:bf_metronome.view_bf_metronome_routine_form
+msgid "e.g. Protected morning"
+msgstr "ex. Matin protégé"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+msgid "kept free of meetings"
+msgstr "gardées libres de rencontres"
+
+#. module: bf_metronome
+#. odoo-javascript
+#: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
+msgid "protected,"
+msgstr "protégées,"

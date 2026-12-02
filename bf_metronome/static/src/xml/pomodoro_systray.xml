@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="bf_metronome.PomodoroSystray">
+        <Dropdown position="'bottom-end'" onOpened="() => this.loadWeek()">
+            <button class="btn d-flex align-items-center gap-1 bf-pomodoro-toggle" title="Pomodoro">
+                <span class="bf-pomodoro-glyph" aria-hidden="true">🍅</span>
+                <t t-if="running">
+                    <span t-att-class="'fw-bold bf-pomodoro-time ' + (running.phase === 'focus' ? 'bf-pomodoro-focus' : 'bf-pomodoro-break')"
+                          t-esc="display"/>
+                </t>
+            </button>
+            <t t-set-slot="content">
+                <div class="p-2 bf-pomodoro-dropdown">
+                    <t t-if="running">
+                        <div class="small text-muted mb-1" t-esc="phaseLabels[running.phase]"/>
+                        <div class="fs-3 fw-bold mb-1" t-esc="display"/>
+                        <div class="small mb-2 text-break" t-if="running.intention">
+                            <i class="fa fa-crosshairs me-1" title="Intention"/><t t-esc="running.intention"/>
+                        </div>
+                        <DropdownItem onSelected="() => this.stop()">
+                            <i class="fa fa-stop me-2"/>Stop
+                        </DropdownItem>
+                    </t>
+                    <t t-else="">
+                        <div class="px-3 pb-2" t-if="!state.data or state.data.next_phase === 'focus'">
+                            <input type="text" class="form-control form-control-sm" maxlength="200"
+                                   placeholder="What, precisely?" aria-label="Intention for this Pomodoro"
+                                   t-model="state.intention" t-on-keydown="onIntentionKeydown"/>
+                        </div>
+                        <DropdownItem onSelected="() => this.start()">
+                            <i class="fa fa-play me-2"/>Start: <t t-esc="nextLabel"/>
+                        </DropdownItem>
+                    </t>
+                    <div class="dropdown-divider"/>
+                    <DropdownItem onSelected="() => this.start('focus')">Focus</DropdownItem>
+                    <DropdownItem onSelected="() => this.start('short_break')">Short break</DropdownItem>
+                    <DropdownItem onSelected="() => this.start('long_break')">Long break</DropdownItem>
+                    <div class="dropdown-divider"/>
+                    <div class="small text-muted px-3 py-1" t-if="state.data">
+                        Today: <t t-esc="state.data.focus_today"/> 🍅
+                        (<t t-esc="state.data.focus_in_cycle"/>/<t t-esc="state.data.settings.long_every"/>
+                        before a long break)
+                    </div>
+                    <div class="small text-muted px-3 py-1" t-if="week and week.protected">
+                        This week: <t t-esc="formatHours(week.protected)"/> protected,
+                        <t t-esc="formatHours(week.kept)"/> kept free of meetings
+                    </div>
+                    <DropdownItem onSelected="() => this.openWeeks()">
+                        <i class="fa fa-line-chart me-2"/>My weeks
+                    </DropdownItem>
+                    <DropdownItem onSelected="() => this.openSettings()">
+                        <i class="fa fa-cog me-2"/>Durations
+                    </DropdownItem>
+                </div>
+            </t>
+        </Dropdown>
+    </t>
+</templates>

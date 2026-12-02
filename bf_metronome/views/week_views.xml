@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_metronome_week_list" model="ir.ui.view">
+        <field name="name">bf.metronome.week.list</field>
+        <field name="model">bf.metronome.week</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_bf_refresh_mine" type="object" string="Refresh my last weeks"
+                            display="always" class="btn-secondary"/>
+                </header>
+                <field name="week_start"/>
+                <field name="days_read" optional="hide"/>
+                <field name="hours" widget="float_time"/>
+                <field name="meeting_hours" widget="float_time"/>
+                <field name="meeting_share"/>
+                <field name="focus_windows"/>
+                <field name="protected_hours" widget="float_time"/>
+                <field name="protected_kept_hours" widget="float_time"/>
+                <field name="pomodoros_done"/>
+                <field name="outside_hours" widget="float_time" optional="show"/>
+                <field name="emails_sent_outside" optional="show"/>
+                <field name="hours_delta" widget="float_time" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_metronome_week_form" model="ir.ui.view">
+        <field name="name">bf.metronome.week.form</field>
+        <field name="model">bf.metronome.week</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <div class="oe_title"><h1><field name="display_name"/></h1></div>
+                    <p class="text-muted">
+                        Read from <field name="days_read" class="oe_inline"/> day(s) of Working Time that carry
+                        your indicators. Only you see this reading.
+                    </p>
+                    <group>
+                        <group string="Time">
+                            <field name="hours" widget="float_time"/>
+                            <field name="hours_delta" widget="float_time"/>
+                            <field name="outside_hours" widget="float_time"/>
+                            <field name="longest_session_hours" widget="float_time"/>
+                        </group>
+                        <group string="Meetings">
+                            <field name="meeting_hours" widget="float_time"/>
+                            <field name="meeting_hours_delta" widget="float_time"/>
+                            <field name="meeting_share"/>
+                            <field name="back_to_back_meetings"/>
+                        </group>
+                        <group string="Focus">
+                            <field name="schedule_known" invisible="1"/>
+                            <field name="focus_windows" invisible="not schedule_known"/>
+                            <field name="focus_windows_delta" invisible="not schedule_known"/>
+                            <field name="focus_window_hours" widget="float_time" invisible="not schedule_known"/>
+                            <div colspan="2" class="text-muted" invisible="schedule_known">
+                                No working schedule is known for you: windows of focus are not measured.
+                            </div>
+                            <field name="pomodoros_done"/>
+                            <field name="pomodoros_interrupted"/>
+                            <field name="intentions_set"/>
+                            <field name="intentions_done"/>
+                        </group>
+                        <group string="Routines">
+                            <field name="protected_hours" widget="float_time"/>
+                            <field name="protected_kept_hours" widget="float_time"/>
+                        </group>
+                        <group string="Emails">
+                            <field name="emails_sent"/>
+                            <field name="emails_sent_outside" invisible="not schedule_known"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_metronome_week_graph" model="ir.ui.view">
+        <field name="name">bf.metronome.week.graph</field>
+        <field name="model">bf.metronome.week</field>
+        <field name="arch" type="xml">
+            <graph type="line">
+                <field name="week_start" interval="week"/>
+                <field name="meeting_hours" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_bf_metronome_week" model="ir.actions.act_window">
+        <field name="name">My weeks</field>
+        <field name="res_model">bf.metronome.week</field>
+        <field name="view_mode">list,form,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">No weekly reading yet</p>
+            <p>The weekly reading is made of your Working Time. It appears once you turn on
+               "Propose my hours" and "My indicators" in your preferences, under Working time.</p>
+        </field>
+    </record>
+
+    <record id="view_users_form_simple_modif_bf_metronome" model="ir.ui.view">
+        <field name="name">res.users.preferences.bf_metronome</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='page_account_security']" position="after">
+                <page string="Metronome" name="bf_metronome_pomodoro">
+                    <group name="bf_metronome_pomodoro_group" string="Pomodoro">
+                        <group>
+                            <field name="bf_pomodoro_focus_minutes" readonly="0"/>
+                            <field name="bf_pomodoro_short_minutes" readonly="0"/>
+                        </group>
+                        <group>
+                            <field name="bf_pomodoro_long_minutes" readonly="0"/>
+                            <field name="bf_pomodoro_long_every" readonly="0"/>
+                        </group>
+                    </group>
+                    <group name="bf_metronome_meetings_group" string="Meetings">
+                        <field name="bf_metronome_short_meetings" readonly="0"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

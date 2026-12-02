@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_metronome_team_routine_form" model="ir.ui.view">
+        <field name="name">bf.metronome.team.routine.form</field>
+        <field name="model">bf.metronome.team.routine</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="alert alert-info" role="status">
+                    Each member receives their own routine, marked with your name. They see it in
+                    My routines and can change or archive it. You will not see their routines afterwards.
+                    Applying again never recreates a routine someone archived or deleted.
+                </div>
+                <group>
+                    <group>
+                        <field name="group_id" options="{'no_create': True}"/>
+                        <field name="preset"/>
+                        <field name="weekday" invisible="preset not in ('no_meeting_day', 'weekly_review')"
+                               required="preset in ('no_meeting_day', 'weekly_review')"/>
+                        <field name="tz_mode" widget="radio"/>
+                    </group>
+                    <group>
+                        <field name="member_count"/>
+                        <field name="already_count"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Set up" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bf_metronome_team_routine" model="ir.actions.act_window">
+        <field name="name">Set up for a team</field>
+        <field name="res_model">bf.metronome.team.routine</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="groups_id" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+</odoo>

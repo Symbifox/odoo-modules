@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Global rules: they bind administrators too. A routine writes in one
+         person's calendar, and the readings are made of that person's working
+         time: only server code running as superuser reaches someone else's. -->
+    <record id="rule_bf_metronome_routine_own" model="ir.rule">
+        <field name="name">Metronome: own routines only</field>
+        <field name="model_id" ref="model_bf_metronome_routine"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="global" eval="True"/>
+    </record>
+    <record id="rule_bf_metronome_week_own" model="ir.rule">
+        <field name="name">Metronome: own weekly readings only</field>
+        <field name="model_id" ref="model_bf_metronome_week"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="global" eval="True"/>
+    </record>
+    <record id="rule_bf_metronome_pomodoro_own" model="ir.rule">
+        <field name="name">Metronome: own Pomodoro sessions only</field>
+        <field name="model_id" ref="model_bf_metronome_pomodoro"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="global" eval="True"/>
+    </record>
+    <!-- A transient model without a rule is read by the neighbour: own wizard only. -->
+    <record id="rule_bf_metronome_team_routine_own" model="ir.rule">
+        <field name="name">Metronome: own team wizard only</field>
+        <field name="model_id" ref="model_bf_metronome_team_routine"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="global" eval="True"/>
+    </record>
+</odoo>
