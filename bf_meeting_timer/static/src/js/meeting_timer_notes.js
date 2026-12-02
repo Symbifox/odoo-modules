@@ -153,11 +153,11 @@ export class MeetingTimerNotes extends Component {
         const html = registry.category("fields").get("html");
         this.HtmlField = editeurDesNotes(html.component);
         this.propsEditeur = html.extractProps(
-            { attrs: { placeholder: _t("Notes de ce sujet, prises pendant la rencontre…") }, options: {} },
+            { attrs: { placeholder: _t("Notes on this topic, taken during the meeting…") }, options: {} },
             {}
         );
         this.propsGeneral = html.extractProps(
-            { attrs: { placeholder: _t("Ce qui ne va à aucun sujet : tour de table, annonces…") }, options: {} },
+            { attrs: { placeholder: _t("Whatever fits no topic: round table, announcements…") }, options: {} },
             {}
         );
 
@@ -260,14 +260,14 @@ export class MeetingTimerNotes extends Component {
             const d = this.props.record.data;
             const objectifs = (d.objectives || "").trim();
             const blocs = [
-                objectifs && { cle: "objectifs", titre: _t("Objectifs"), texte: objectifs },
-                texteDe(d.context_html) && { cle: "contexte", titre: _t("Contexte"), html: d.context_html },
-                texteDe(d.preparation_html) && { cle: "preparation", titre: _t("Préparation"), html: d.preparation_html },
+                objectifs && { cle: "objectifs", titre: _t("Objectives"), texte: objectifs },
+                texteDe(d.context_html) && { cle: "contexte", titre: _t("Context"), html: d.context_html },
+                texteDe(d.preparation_html) && { cle: "preparation", titre: _t("Preparation"), html: d.preparation_html },
             ].filter(Boolean);
             const longueur = objectifs.length + texteDe(d.context_html).length + texteDe(d.preparation_html).length;
             return {
                 blocs,
-                vide: _t("L'ordre du jour n'a ni objectifs, ni contexte, ni préparation."),
+                vide: _t("The agenda has no objectives, context or preparation."),
                 long: longueur > DETAIL_LONG,
             };
         }
@@ -276,7 +276,7 @@ export class MeetingTimerNotes extends Component {
         const texte = texteDe(html);
         return {
             blocs: texte ? [{ cle: "description", html }] : [],
-            vide: _t("L'ordre du jour ne dit rien de plus sur ce sujet."),
+            vide: _t("The agenda says nothing more about this topic."),
             long: texte.length > DETAIL_LONG,
         };
     }
@@ -395,6 +395,24 @@ export class MeetingTimerNotes extends Component {
 
     estCourant(sujet) {
         return Boolean(this.payload && this.payload.current_topic_id === sujet.id);
+    }
+
+    /**
+     * Les textes que le gabarit choisissait par une expression : une chaîne
+     * dans une expression OWL ne se traduit jamais, elle passe donc par `_t`.
+     */
+    titreSujet(sujet) {
+        return this.estCourant(sujet)
+            ? _t("Topic currently on the timer")
+            : _t("Open this topic’s notes (the timer does not move)");
+    }
+
+    get libelleLargeurSujets() {
+        return _t("Width of the topic list");
+    }
+
+    get libelleLargeurDetail() {
+        return _t("Width of the details");
     }
 
     /** Commettre ce que l'éditeur ouvert a en mémoire, avant de le démonter. */

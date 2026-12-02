@@ -286,11 +286,10 @@ export class MeetingTimerPanel extends Component {
 
     async effacer() {
         this.dialog.add(ConfirmationDialog, {
-            title: _t("Effacer le chronomètre"),
-            body: _t(
-                "Le temps déjà mesuré sur chaque sujet sera perdu. Une rencontre ne se rejoue pas : ce geste sert à sortir d'un départ pressé par erreur."
+            title: _t("Clear the timer"),
+            body: _t("The time already measured on each topic will be lost. A meeting cannot be replayed: this is for backing out of a start pressed by mistake."
             ),
-            confirmLabel: _t("Effacer"),
+            confirmLabel: _t("Clear"),
             confirm: () => this.geste("action_timer_reset"),
             cancel: () => {},
         });
@@ -394,10 +393,10 @@ export class MeetingTimerPanel extends Component {
             return "";
         }
         return {
-            idle: _t("Non démarré"),
-            running: _t("En cours"),
-            paused: _t("En pause"),
-            done: _t("Terminé"),
+            idle: _t("Timer not started"),
+            running: _t("In progress"),
+            paused: _t("Timer paused"),
+            done: _t("Finished"),
         }[p.state];
     }
 
@@ -408,6 +407,22 @@ export class MeetingTimerPanel extends Component {
     /** La ligne du sujet ouvert, celle dont le nom s'affiche sur le chronomètre. */
     get ligneCourante() {
         return this.lignes.find((l) => l.is_current) || null;
+    }
+
+    /**
+     * Les textes que le gabarit choisissait par une expression : une chaîne
+     * dans une expression OWL ne se traduit jamais, elle passe donc par `_t`.
+     */
+    get titreReduire() {
+        return this.state.reduit ? _t("Expand the timer") : _t("Collapse the timer");
+    }
+
+    libellePassage(n) {
+        return _t("visit %s", n);
+    }
+
+    titreLigne(ligne) {
+        return this.joignable(ligne) ? _t("Go back to this topic") : "";
     }
 
     /** Un sujet qu'on peut ouvrir ou rouvrir d'un clic. */

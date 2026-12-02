@@ -18,28 +18,29 @@ class ResCompany(models.Model):
 
     meeting_timer_placement = fields.Selection(
         [
-            ('above', "Au-dessus des onglets"),
-            ('tab', "Dans l'onglet « Notes en direct »"),
+            ('above', "Above the tabs"),
+            ('tab', "In the “Live notes” tab"),
         ],
-        string='Place du chronomètre de rencontre',
+        string="Meeting timer position",
         default=PLACEMENT_DEFAUT,
-        help="Au-dessus des onglets : le chronomètre est visible quel que soit "
-             "l'onglet ouvert. Dans l'onglet : il reste avec les notes prises "
-             "en direct, et il faut ouvrir l'onglet pour le voir.",
+        help="Above the tabs: the timer is visible whichever tab is open. "
+             "In the tab: it stays with the live notes, and the tab must "
+             "be opened to see it.",
     )
     # Les notes tapées dans le fil continu n'allaient jamais aux points
     # du compte rendu, qui ne lisent que les notes de chaque sujet.
     meeting_notes_layout = fields.Selection(
         [
-            ('split', "Par sujet, en trois volets"),
-            ('flow', "Un fil continu"),
+            ('split', "By topic, in three panes"),
+            ('flow', "One continuous stream"),
         ],
-        string='Notes en direct',
+        string="Live notes",
         default=NOTES_DEFAUT,
-        help="Par sujet : les sujets à gauche, les notes du sujet choisi au "
-             "milieu, ce que l'ordre du jour en dit à droite ; les notes vont "
-             "aux points du compte rendu, sujet par sujet. "
-             "Le chronomètre choisit le sujet, un clic à gauche en ouvre un autre "
-             "sans toucher au chronomètre. Fil continu : une seule zone de notes, "
-             "qui va au résumé du compte rendu.",
+        help="By topic: the topics on the left, the chosen topic’s notes "
+             "in the middle, what the agenda says about it on the right; "
+             "the notes go to the points of the minutes, topic by topic. "
+             "The timer picks the topic; a click on the left opens "
+             "another one without touching the timer. Continuous stream: "
+             "a single notes area, which goes to the summary of the "
+             "minutes.",
     )

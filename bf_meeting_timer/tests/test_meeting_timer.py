@@ -373,7 +373,7 @@ class TestMeetingTimer(TransactionCase):
         self.assertFalse(lignes[1]['covered'])
         self.assertFalse(lignes[2]['covered'])
         corps = self._recaps(agenda).body
-        self.assertIn('non abordé', corps)
+        self.assertTrue('non abordé' in corps or 'not covered' in corps, corps)
 
     def test_les_minutes_s_ecrivent_dans_la_langue(self):
         """« 18.5 min » sur un compte rendu français."""
@@ -675,7 +675,11 @@ class TestMeetingTimer(TransactionCase):
     # Terminer, c'est terminer la rencontre
     # ------------------------------------------------------------------
     def _recaps(self, agenda):
-        return agenda.message_ids.filtered(lambda m: 'min courues' in (m.body or ''))
+        # Le récapitulatif s'écrit dans la langue de qui termine : la base de
+        # l'essai décide (OdooBot), d'où les deux formes. Les deux langues
+        # sont épinglées une à une dans test_langue_du_chronometre.py.
+        return agenda.message_ids.filtered(
+            lambda m: any(mot in (m.body or '') for mot in ('min courues', 'min run')))
 
     def test_terminer_au_chronometre_termine_l_ordre_du_jour(self):
         for depart, pause in (('draft', False), ('confirmed', False), ('confirmed', True)):

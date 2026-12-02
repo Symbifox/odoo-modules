@@ -6,7 +6,7 @@
              t-att-class="{ 'o_bf_meeting_timer_reduit': state.reduit }">
 
             <div t-if="!resId" class="alert alert-info mb-0" role="alert">
-                Enregistrez l'ordre du jour, puis le chronomètre pourra partir.
+                Save the agenda, then the timer can start.
             </div>
 
             <t t-elif="state.payload">
@@ -19,13 +19,13 @@
 
                     <button type="button" class="btn btn-link text-muted p-0 o_bf_meeting_timer_reduire"
                             t-on-click="() => this.basculerReduit()"
-                            t-att-title="state.reduit ? 'Déployer le chronomètre' : 'Réduire le chronomètre'"
+                            t-att-title="titreReduire"
                             t-att-aria-expanded="state.reduit ? 'false' : 'true'">
                         <i t-att-class="state.reduit ? 'fa fa-chevron-right' : 'fa fa-chevron-down'"/>
                     </button>
 
                     <div class="d-flex flex-column">
-                        <span class="text-muted small text-uppercase" t-if="!state.reduit">Écoulé</span>
+                        <span class="text-muted small text-uppercase" t-if="!state.reduit">Elapsed</span>
                         <span class="o_bf_meeting_timer_clock" t-esc="duree(ecoule)"/>
                     </div>
 
@@ -37,7 +37,7 @@
                     -->
                     <div class="d-flex flex-column o_bf_meeting_timer_sujet"
                          t-if="ligneCourante">
-                        <span class="text-muted small text-uppercase" t-if="!state.reduit">Sujet en cours</span>
+                        <span class="text-muted small text-uppercase" t-if="!state.reduit">Current topic</span>
                         <span class="fw-bold text-truncate"
                               t-att-class="state.reduit ? '' : 'fs-5'"
                               t-att-title="ligneCourante.name"
@@ -49,10 +49,10 @@
                               t-att-class="depasse(ligneCourante) ? 'text-danger fw-bold' : 'text-muted'">
                             <t t-esc="duree(secondesDuSujet(ligneCourante))"/>
                             <t t-if="ligneCourante.planned_minutes">
-                                sur <t t-esc="duree(ligneCourante.planned_minutes * 60)"/>
+                                of <t t-esc="duree(ligneCourante.planned_minutes * 60)"/>
                             </t>
                             <t t-if="ligneCourante.visits > 1">
-                                (<t t-esc="ligneCourante.visits"/><sup>e</sup> passage)
+                                (<t t-esc="libellePassage(ligneCourante.visits)"/>)
                             </t>
                         </span>
                     </div>
@@ -61,30 +61,30 @@
                     <div class="d-flex flex-column text-nowrap" t-if="state.payload.state !== 'idle'">
                         <!-- Une rencontre terminée n'a plus de fin PROJETÉE : elle a une fin. -->
                         <span class="text-muted small text-uppercase" t-if="!state.reduit">
-                            <t t-if="state.payload.state === 'done'">Fin</t>
-                            <t t-else="">Fin projetée</t>
+                            <t t-if="state.payload.state === 'done'">End</t>
+                            <t t-else="">Projected end</t>
                         </span>
                         <span t-att-class="(state.reduit ? '' : 'fs-5 ') + (enRetard ? 'text-danger fw-bold' : 'fw-bold')">
                             <!-- Réduit, l'heure garde un mot : seule, une heure
                                  rouge ne dit pas ce qu'elle est. -->
                             <span class="text-muted small fw-normal me-1" t-if="state.reduit">
-                                <t t-if="state.payload.state === 'done'">fin</t>
-                                <t t-else="">fin projetée</t>
+                                <t t-if="state.payload.state === 'done'">end</t>
+                                <t t-else="">projected end</t>
                             </span>
                             <t t-esc="finProjetee"/>
                         </span>
                         <span class="text-muted small" t-if="state.payload.planned_end and !state.reduit">
-                            prévu <t t-esc="heure(state.payload.planned_end)"/>
+                            planned <t t-esc="heure(state.payload.planned_end)"/>
                         </span>
                     </div>
 
                     <div class="d-flex flex-column text-nowrap" t-if="state.payload.state !== 'idle' and !state.reduit">
-                        <span class="text-muted small text-uppercase">Écart cumulé</span>
+                        <span class="text-muted small text-uppercase">Cumulative gap</span>
                         <span class="fs-5" t-att-class="classeEcart(ecart)" t-esc="signe(ecart)"/>
                     </div>
 
                     <div class="d-flex flex-column text-nowrap" t-if="(state.payload.state === 'running' or state.payload.state === 'paused') and !state.reduit">
-                        <span class="text-muted small text-uppercase">Reste alloué</span>
+                        <span class="text-muted small text-uppercase">Allotted time left</span>
                         <span class="fs-5" t-esc="duree(state.payload.remaining_planned_seconds)"/>
                     </div>
 
@@ -97,55 +97,55 @@
                         <button t-if="state.payload.state === 'idle'"
                                 class="btn btn-primary" t-on-click="() => this.demarrer()"
                                 t-att-disabled="state.busy">
-                            <i class="fa fa-play me-1"/>Démarrer
+                            <i class="fa fa-play me-1"/>Start timer
                         </button>
 
                         <button t-if="state.payload.state === 'running'"
                                 class="btn btn-primary text-nowrap" t-on-click="() => this.geste('action_timer_split')"
                                 t-att-disabled="state.busy"
-                                title="Sujet suivant (Alt+Maj+S)">
-                            <i class="fa fa-step-forward me-1"/>Sujet suivant
+                                title="Next topic (Alt+Shift+S)">
+                            <i class="fa fa-step-forward me-1"/>Next topic
                         </button>
 
                         <button t-if="state.payload.state === 'running' or state.payload.state === 'paused'"
                                 class="btn btn-secondary text-nowrap" t-on-click="() => this.varia()"
                                 t-att-disabled="state.busy"
-                                title="Ouvrir le sujet Varia (créé au premier clic) et y poser le curseur">
+                                title="Open the Varia topic (created on the first click) and put the cursor in it">
                             <i class="fa fa-plus me-1"/>Varia
                         </button>
 
                         <button t-if="state.payload.state === 'running'"
                                 class="btn btn-secondary" t-on-click="() => this.geste('action_timer_skip')"
                                 t-att-disabled="state.busy"
-                                title="Passer : marquer le sujet en cours comme non couvert"
-                                aria-label="Passer">
+                                title="Skip: mark the current topic as not covered"
+                                aria-label="Skip">
                             <i class="fa fa-share"/>
                         </button>
 
                         <button t-if="state.payload.state === 'running'"
                                 class="btn btn-secondary" t-on-click="() => this.geste('action_timer_pause')"
-                                t-att-disabled="state.busy" title="Pause (Alt+Maj+P)" aria-label="Pause">
+                                t-att-disabled="state.busy" title="Pause (Alt+Shift+P)" aria-label="Pause timer">
                             <i class="fa fa-pause"/>
                         </button>
 
                         <button t-if="state.payload.state === 'paused'"
                                 class="btn btn-primary text-nowrap" t-on-click="() => this.geste('action_timer_resume')"
-                                t-att-disabled="state.busy" title="Reprendre (Alt+Maj+P)">
-                            <i class="fa fa-play me-1"/>Reprendre
+                                t-att-disabled="state.busy" title="Resume (Alt+Shift+P)">
+                            <i class="fa fa-play me-1"/>Resume
                         </button>
 
                         <button t-if="state.payload.state === 'running' or state.payload.state === 'paused'"
                                 class="btn btn-outline-secondary" t-on-click="() => this.terminer()"
                                 t-att-disabled="state.busy"
-                                title="Terminer la rencontre : arrête le chronomètre et passe l'ordre du jour à « Terminé »"
-                                aria-label="Terminer la rencontre">
+                                title="End the meeting: stops the timer and sets the agenda to “Done”"
+                                aria-label="End the meeting">
                             <i class="fa fa-stop"/>
                         </button>
 
                         <button t-if="state.payload.state !== 'idle' and !state.reduit"
                                 class="btn btn-link text-muted px-1" t-on-click="() => this.effacer()"
-                                t-att-disabled="state.busy" title="Effacer le chronomètre"
-                                aria-label="Effacer le chronomètre">
+                                t-att-disabled="state.busy" title="Clear the timer"
+                                aria-label="Clear the timer">
                             <i class="fa fa-eraser"/>
                         </button>
                     </div>
@@ -155,10 +155,10 @@
                 <table class="table table-sm o_bf_meeting_timer_list mt-2 mb-0">
                     <thead>
                         <tr>
-                            <th>Sujet</th>
-                            <th class="text-end" style="width: 6rem;">Prévu</th>
-                            <th class="text-end" style="width: 6rem;">Réel</th>
-                            <th class="text-end" style="width: 6rem;">Écart</th>
+                            <th>Topic</th>
+                            <th class="text-end text-nowrap" style="width: 6rem;">Planned time</th>
+                            <th class="text-end text-nowrap" style="width: 6rem;">Actual time</th>
+                            <th class="text-end text-nowrap" style="width: 6rem;">Gap</th>
                             <th style="width: 7rem;"/>
                         </tr>
                     </thead>
@@ -168,13 +168,13 @@
                                 'table-active fw-bold': ligne.is_current,
                                 'o_bf_meeting_timer_joignable': joignable(ligne),
                             }"
-                            t-att-title="joignable(ligne) ? 'Revenir à ce sujet' : ''"
+                            t-att-title="titreLigne(ligne)"
                             t-on-click="() => this.ouvrirLigne(ligne)">
                             <td>
                                 <t t-esc="ligne.name"/>
-                                <span t-if="ligne.state === 'skipped'" class="badge text-bg-light ms-1">sauté</span>
+                                <span t-if="ligne.state === 'skipped'" class="badge text-bg-light ms-1">skipped</span>
                                 <span t-if="ligne.visits > 1" class="badge text-bg-light ms-1">
-                                    <t t-esc="ligne.visits"/> passages
+                                    <t t-esc="ligne.visits"/> visits
                                 </span>
                             </td>
                             <!-- Prévu et réel s'écrivent dans la MÊME unité : deux
@@ -195,8 +195,8 @@
                                         t-on-click.stop="() => this.ouvrirLigne(ligne)"
                                         t-att-disabled="state.busy">
                                     <i class="fa fa-undo me-1" t-if="ligne.visits"/>
-                                    <t t-if="ligne.visits">Revenir</t>
-                                    <t t-else="">Ouvrir</t>
+                                    <t t-if="ligne.visits">Back to topic</t>
+                                    <t t-else="">Open topic</t>
                                 </button>
                             </td>
                         </tr>
@@ -205,7 +205,7 @@
                 </div>
 
                 <div t-if="!lignes.length and !state.reduit" class="text-muted small mt-2">
-                    Aucun sujet accepté à l'ordre du jour : le chronomètre n'aurait rien à découper.
+                    No accepted topic on the agenda: the timer would have nothing to split.
                 </div>
             </t>
         </div>

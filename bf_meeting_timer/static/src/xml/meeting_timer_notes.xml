@@ -7,11 +7,11 @@
              t-ref="racine">
 
             <div t-if="!resId" class="alert alert-info mb-0" role="alert">
-                Enregistrez l'ordre du jour, puis les notes par sujet seront disponibles.
+                Save the agenda, then notes by topic will be available.
             </div>
 
             <t t-else="">
-                <nav class="o_bf_meeting_timer_notes_sujets list-group" aria-label="Sujets"
+                <nav class="o_bf_meeting_timer_notes_sujets list-group" aria-label="Topics"
                      t-att-style="styleSujets()">
                     <t t-foreach="sujets" t-as="sujet" t-key="sujet.id">
                         <button type="button"
@@ -19,12 +19,12 @@
                                 t-att-class="{ 'active': state.choisi === sujet.id }"
                                 t-att-aria-current="state.choisi === sujet.id ? 'true' : 'false'"
                                 t-on-click="() => this.choisir(sujet.id, { curseur: true })"
-                                t-att-title="estCourant(sujet) ? 'Sujet en cours au chronomètre' : 'Ouvrir les notes de ce sujet (le chronomètre ne bouge pas)'">
+                                t-att-title="titreSujet(sujet)">
                             <i t-if="estCourant(sujet)" class="fa fa-clock-o mt-1"/>
                             <i t-else="" class="fa fa-fw mt-1"/>
                             <span class="flex-grow-1">
                                 <t t-esc="sujet.name"/>
-                                <span t-if="sujet.state === 'skipped'" class="badge text-bg-light ms-1">sauté</span>
+                                <span t-if="sujet.state === 'skipped'" class="badge text-bg-light ms-1">skipped</span>
                             </span>
                         </button>
                     </t>
@@ -32,32 +32,32 @@
                             class="list-group-item list-group-item-action d-flex align-items-start gap-2 fst-italic"
                             t-att-class="{ 'active': state.choisi === 'general' }"
                             t-on-click="() => this.choisir('general', { curseur: true })"
-                            title="Ce qui ne va à aucun sujet. Va au résumé du compte rendu.">
+                            title="Whatever fits no topic. Goes to the summary of the minutes.">
                         <i class="fa fa-fw fa-sticky-note-o mt-1"/>
-                        <span class="flex-grow-1">Notes générales</span>
+                        <span class="flex-grow-1">General notes</span>
                     </button>
                 </nav>
 
                 <t t-if="!empile" t-call="bf_meeting_timer.NotesPoignee">
                     <t t-set="volet" t-value="'sujets'"/>
-                    <t t-set="libelle" t-value="'Largeur de la liste des sujets'"/>
+                    <t t-set="libelle" t-value="libelleLargeurSujets"/>
                 </t>
 
                 <section class="o_bf_meeting_timer_notes_zone flex-grow-1">
                     <t t-if="recordChoisi">
                         <div class="d-flex align-items-baseline gap-2 mb-2">
                             <h4 class="mb-0">
-                                <t t-if="state.choisi === 'general'">Notes générales</t>
+                                <t t-if="state.choisi === 'general'">General notes</t>
                                 <t t-else="" t-esc="sujetChoisi.name"/>
                             </h4>
                             <span t-if="sujetChoisi and estCourant(sujetChoisi)" class="badge text-bg-primary">
-                                en cours
+                                current
                             </span>
                             <button t-if="state.volets.replie" type="button"
                                     class="btn btn-link btn-sm ms-auto p-0 o_bf_meeting_timer_notes_afficher"
                                     t-on-click="basculerDetail"
-                                    title="Afficher ce que l'ordre du jour dit de ce sujet">
-                                <i class="fa fa-columns me-1"/>Afficher le détail
+                                    title="Show what the agenda says about this topic">
+                                <i class="fa fa-columns me-1"/>Show details
                             </button>
                         </div>
                         <t t-if="empile and !state.volets.replie" t-call="bf_meeting_timer.NotesDetail"/>
@@ -70,14 +70,14 @@
                         </div>
                     </t>
                     <div t-else="" class="text-muted">
-                        Aucun sujet accepté à l'ordre du jour.
+                        No accepted topic on the agenda.
                     </div>
                 </section>
 
                 <t t-if="!empile and !state.volets.replie and recordChoisi">
                     <t t-call="bf_meeting_timer.NotesPoignee">
                         <t t-set="volet" t-value="'detail'"/>
-                        <t t-set="libelle" t-value="'Largeur du détail'"/>
+                        <t t-set="libelle" t-value="libelleLargeurDetail"/>
                     </t>
                     <t t-call="bf_meeting_timer.NotesDetail"/>
                 </t>
@@ -95,7 +95,7 @@
              t-att-aria-label="libelle"
              t-att-aria-valuenow="largeurs and largeurs[volet]"
              t-att-data-volet="volet"
-             title="Tirer pour élargir ou rétrécir. Double-clic : largeur par défaut."
+             title="Drag to widen or narrow. Double-click: default width."
              t-on-pointerdown="(ev) => this.commencerGlisse(ev, volet)"
              t-on-keydown="(ev) => this.toucheGlisse(ev, volet)"
              t-on-dblclick="() => this.reinitialiser(volet)"/>
@@ -112,14 +112,14 @@
                t-att-class="{ 'o_bf_meeting_timer_notes_detail_empile mb-2': empile,
                               'o_bf_meeting_timer_notes_detail_court': empile and d.long and !state.detailDeplie }"
                t-att-style="styleDetail()"
-               aria-label="Détail à l'ordre du jour">
+               aria-label="Agenda details">
             <div class="d-flex align-items-center gap-2 mb-1">
-                <span class="o_bf_meeting_timer_notes_detail_titre">À l'ordre du jour</span>
+                <span class="o_bf_meeting_timer_notes_detail_titre">On the agenda</span>
                 <button type="button" class="btn btn-link btn-sm ms-auto p-0 text-muted"
                         t-on-click="basculerDetail"
-                        title="Replier le détail (l'éditeur prend la place)">
+                        title="Collapse the details (the editor takes the space)">
                     <i t-att-class="empile ? 'fa fa-angle-up' : 'fa fa-angle-double-right'"/>
-                    <span class="visually-hidden">Replier le détail</span>
+                    <span class="visually-hidden">Collapse the details</span>
                 </button>
             </div>
             <div class="o_bf_meeting_timer_notes_detail_corps" t-key="cleEditeur">
@@ -134,8 +134,8 @@
             </div>
             <button t-if="empile and d.long" type="button" class="btn btn-link btn-sm p-0"
                     t-on-click="basculerDeplie">
-                <t t-if="state.detailDeplie">Réduire</t>
-                <t t-else="">Voir tout</t>
+                <t t-if="state.detailDeplie">Collapse</t>
+                <t t-else="">Show all</t>
             </button>
         </aside>
     </t>

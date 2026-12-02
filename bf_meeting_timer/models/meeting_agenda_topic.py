@@ -13,42 +13,42 @@ class MeetingAgendaTopic(models.Model):
     _inherit = 'meeting.agenda.topic'
 
     timer_seconds = fields.Integer(
-        string='Temps réel (secondes)',
+        string="Actual time (seconds)",
         default=0,
         copy=False,
-        help="Somme des passages sur ce sujet, hors pauses.",
+        help="Sum of the visits to this topic, excluding pauses.",
     )
     timer_visits = fields.Integer(
-        string='Passages',
+        string="Visits",
         default=0,
         copy=False,
     )
     timer_state = fields.Selection(
         [
-            ('pending', 'À venir'),
-            ('current', 'En cours'),
-            ('done', 'Fait'),
-            ('skipped', 'Sauté'),
+            ('pending', "Upcoming"),
+            ('current', "In progress"),
+            ('done', "Done"),
+            ('skipped', "Skipped"),
         ],
-        string='État au chronomètre',
+        string="Timer status",
         default='pending',
         required=True,
         copy=False,
     )
     timer_first_at = fields.Datetime(
-        string='Premier passage',
+        string="First visit",
         copy=False,
     )
     timer_minutes = fields.Float(
-        string='Temps réel (min)',
+        string="Actual time (min)",
         compute='_compute_timer_minutes',
-        help="Le temps déjà versé. Le sujet ouvert porte en plus la tranche en "
-             "cours, que seul le panneau affiche en direct.",
+        help="Time already recorded. The open topic also carries the "
+             "running slice, which only the panel shows live.",
     )
     timer_delta_minutes = fields.Float(
-        string='Écart (min)',
+        string="Gap (min)",
         compute='_compute_timer_minutes',
-        help="Temps réel moins temps alloué. Positif : le sujet a débordé.",
+        help="Actual time minus allotted time. Positive: the topic ran over.",
     )
 
     @api.depends('timer_seconds', 'duration_planned')

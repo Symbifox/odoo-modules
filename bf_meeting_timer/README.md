@@ -95,14 +95,28 @@ meilleurs, ni record à battre. La seule comparaison est le plan.
 Le tableau du rapport de compte rendu suit la langue du compte rendu, comme le
 reste du PDF (`bf_meeting` 18.0.3.68.0 et plus) : ses libellés sont écrits en
 anglais dans la source (« Time per agenda topic ») et traduits en français dans
-`i18n/fr_CA.po`. Le reste de l'interface est encore écrit en français dans la
-source.
+`i18n/fr_CA.po`.
 
 ## Minutes (18.0.1.5.2)
 
 Les minutes du tableau du rapport et de la note au fil de discussion s'écrivent
 comme la langue les écrit (« 22,5 min » en français), sans « -0 » pour un écart
 arrondi à zéro.
+
+## Toute l'interface en source anglaise (18.0.1.6.0)
+
+Le module entier est désormais écrit en anglais dans la source, et son français vit
+dans `i18n/fr_CA.po` : le panneau de l'ordre du jour, les notes par sujet, les
+réglages de la fiche société, les messages et la note de récapitulatif. Une personne
+dont la langue est l'anglais voit donc la fiche société et le panneau en anglais, et
+plus aucun libellé français. La montée recharge le catalogue pour chaque langue
+installée, ce qui remplace le français que l'ancienne source avait rangé en base.
+
+Les libellés courts du panneau (« Planned time », « Start timer », « Open topic »…)
+sont propres au module : le client web fusionne les traductions JavaScript de tous
+les modules installés, et un mot court comme « Planned » prenait le français d'un
+autre module. Un essai vérifie qu'aucun module installé ne traduit autrement un des
+textes du chronomètre.
 
 ## Dépendances
 

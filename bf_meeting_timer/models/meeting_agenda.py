@@ -40,64 +40,64 @@ class MeetingAgenda(models.Model):
     # jamais emporter le temps d'une autre rencontre.
     timer_state = fields.Selection(
         [
-            ('idle', 'Non démarré'),
-            ('running', 'En cours'),
-            ('paused', 'En pause'),
-            ('done', 'Terminé'),
+            ('idle', "Not started"),
+            ('running', "In progress"),
+            ('paused', "Paused"),
+            ('done', "Finished"),
         ],
-        string='Chronomètre',
+        string="Timer",
         default='idle',
         required=True,
         copy=False,
         index=True,
     )
     timer_started_at = fields.Datetime(
-        string='Départ du chronomètre',
+        string="Timer start",
         copy=False,
-        help="Le moment où on a pressé Démarrer, pas la date prévue de la rencontre.",
+        help="When Start was pressed, not the scheduled date of the meeting.",
     )
-    timer_ended_at = fields.Datetime(string='Fin du chronomètre', copy=False)
+    timer_ended_at = fields.Datetime(string="Timer end", copy=False)
     timer_elapsed_seconds = fields.Integer(
-        string='Écoulé (secondes)',
+        string="Elapsed (seconds)",
         default=0,
         copy=False,
-        help="Temps couru hors pauses, versé à chaque transition.",
+        help="Time run excluding pauses, recorded at each transition.",
     )
     timer_segment_since = fields.Datetime(
-        string='Tranche en cours depuis',
+        string="Current slice since",
         copy=False,
-        help="Début de la tranche qui n'est pas encore versée. Vide dès que le "
-             "chronomètre n'avance pas.",
+        help="Start of the slice not recorded yet. Empty whenever the "
+             "timer is not running.",
     )
     timer_current_topic_id = fields.Many2one(
         'meeting.agenda.topic',
-        string='Sujet en cours',
+        string="Current topic",
         copy=False,
         ondelete='set null',
     )
     timer_previous_topic_id = fields.Many2one(
         'meeting.agenda.topic',
-        string='Sujet ouvert avant le sujet en cours',
+        string="Topic opened before the current topic",
         copy=False,
         ondelete='set null',
-        help="Sert au retour arrière : revenir aussitôt à ce sujet annule "
-             "le dernier « Sujet suivant » au lieu de compter un passage.",
+        help="Used to go back: returning to this topic right away undoes "
+             "the last “Next topic” instead of counting a visit.",
     )
     timer_notes_layout = fields.Selection(
         related='company_id.meeting_notes_layout',
-        string='Mise en page des notes en direct',
+        string="Live notes layout",
         readonly=True,
-        help="Sert uniquement à la vue. Le repli vaut « par sujet » : une "
-             "société dont la colonne est restée nulle n'a pas deux zones de "
-             "notes qui disparaissent.",
+        help="Used by the view only. The fallback is “by topic”: a "
+             "company whose column was left empty does not lose both note "
+             "areas.",
     )
     timer_panel_placement = fields.Selection(
         related='company_id.meeting_timer_placement',
-        string='Place du chronomètre',
+        string="Timer position",
         readonly=True,
-        help="Sert uniquement à la vue, qui décide où poser le panneau. Le repli "
-             "vaut « au-dessus des onglets » : une société dont la colonne est "
-             "restée nulle n'a pas de panneau qui disparaît.",
+        help="Used by the view only, to decide where to place the panel. "
+             "The fallback is “above the tabs”: a company whose column "
+             "was left empty does not lose the panel.",
     )
 
     # ------------------------------------------------------------------
@@ -228,9 +228,9 @@ class MeetingAgenda(models.Model):
     def action_timer_start(self):
         self._timer_guard()
         if self.timer_state != 'idle':
-            raise UserError(_("Le chronomètre est déjà parti."))
+            raise UserError(_("The timer has already started."))
         if self.state == 'cancelled':
-            raise UserError(_("Cette rencontre est annulée."))
+            raise UserError(_("This meeting is cancelled."))
         now = self._timer_now()
         self.write({
             'timer_state': 'running',
@@ -248,7 +248,7 @@ class MeetingAgenda(models.Model):
         """Sujet suivant : le sujet en cours est fait, le prochain commence."""
         self._timer_guard()
         if self.timer_state != 'running':
-            raise UserError(_("Le chronomètre n'avance pas."))
+            raise UserError(_("The timer is not running."))
         now = self._timer_now()
         self._timer_close_slice(now)
         if self.timer_current_topic_id:
@@ -268,12 +268,12 @@ class MeetingAgenda(models.Model):
         """
         self._timer_guard()
         if self.timer_state not in ('running', 'paused'):
-            raise UserError(_("Le chronomètre n'est pas parti."))
+            raise UserError(_("The timer has not started."))
         topic = self.env['meeting.agenda.topic'].browse(int(topic_id)).exists()
         if not topic or topic.agenda_id != self:
-            raise UserError(_("Ce sujet n'appartient pas à cet ordre du jour."))
+            raise UserError(_("This topic does not belong to this agenda."))
         if topic.moderation_state != 'accepted':
-            raise UserError(_("Ce sujet n'est pas encore accepté."))
+            raise UserError(_("This topic has not been accepted yet."))
         now = self._timer_now()
         self._timer_close_slice(now)
         previous = self.timer_current_topic_id
@@ -344,7 +344,7 @@ class MeetingAgenda(models.Model):
         """
         self._timer_guard()
         if self.timer_state not in ('running', 'paused'):
-            raise UserError(_("Le chronomètre n'est pas parti."))
+            raise UserError(_("The timer has not started."))
         varia = self._timer_topics().filtered(
             lambda t: (t.name or '').strip().lower() == 'varia')[:1]
         if not varia:
@@ -371,7 +371,7 @@ class MeetingAgenda(models.Model):
         """
         self._timer_guard()
         if self.timer_state != 'running':
-            raise UserError(_("Le chronomètre n'avance pas."))
+            raise UserError(_("The timer is not running."))
         now = self._timer_now()
         self._timer_close_slice(now)
         if self.timer_current_topic_id:
@@ -385,7 +385,7 @@ class MeetingAgenda(models.Model):
     def action_timer_pause(self):
         self._timer_guard()
         if self.timer_state != 'running':
-            raise UserError(_("Le chronomètre n'avance pas."))
+            raise UserError(_("The timer is not running."))
         self._timer_close_slice()
         self.timer_state = 'paused'
         return self.timer_payload()
@@ -393,7 +393,7 @@ class MeetingAgenda(models.Model):
     def action_timer_resume(self):
         self._timer_guard()
         if self.timer_state != 'paused':
-            raise UserError(_("Le chronomètre n'est pas en pause."))
+            raise UserError(_("The timer is not paused."))
         self.write({
             'timer_state': 'running',
             'timer_segment_since': self._timer_now(),
@@ -412,7 +412,7 @@ class MeetingAgenda(models.Model):
         """
         self._timer_guard()
         if self.timer_state not in ('running', 'paused'):
-            raise UserError(_("Le chronomètre n'est pas parti."))
+            raise UserError(_("The timer has not started."))
         self._timer_finish()
         if self.state in ('draft', 'confirmed'):
             try:
@@ -633,20 +633,20 @@ class MeetingAgenda(models.Model):
         total = round(self.timer_elapsed_seconds / 60.0)
         prevu = self.duration_planned or 0
         corps = Markup('<p>%s</p>') % _(
-            "Chronomètre : %(total)s min courues, %(prevu)s min prévues.",
+            "Timer: %(total)s min run, %(prevu)s min planned.",
             total=total, prevu=prevu)
         items = Markup('')
         for ligne in lignes:
             if not ligne['covered']:
-                mention = _(" (non abordé)")
+                mention = _(" (not covered)")
             elif ligne['state'] == 'skipped':
-                mention = _(" (sauté)")
+                mention = _(" (skipped)")
             elif ligne['visits'] > 1:
-                mention = _(" (%s passages)", ligne['visits'])
+                mention = _(" (%s visits)", ligne['visits'])
             else:
                 mention = ''
             items += Markup('<li>%s</li>') % _(
-                "%(nom)s : %(reel)s min pour %(prevu)s prévues%(mention)s",
+                "%(nom)s: %(reel)s min of %(prevu)s planned%(mention)s",
                 nom=ligne['name'], reel=self._timer_fmt_min(ligne['minutes']),
                 prevu=ligne['planned_minutes'], mention=mention)
         # 🔴 La trace ne doit JAMAIS emporter la mesure. Un `message_post` peut

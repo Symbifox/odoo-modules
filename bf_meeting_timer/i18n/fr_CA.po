@@ -1,10 +1,12 @@
-#
+# Translation of Chronomètre de rencontre - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_meeting_timer 18.0.1.5.1\n"
+"Project-Id-Version: bf_meeting_timer 18.0.1.6.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-12 08:36+0000\n"
-"PO-Revision-Date: 2026-10-12 08:36+0000\n"
+"POT-Creation-Date: 2026-12-02 17:49+0000\n"
+"PO-Revision-Date: 2026-12-02 17:49+0000\n"
 "Last-Translator: \n"
 "Language-Team: French (Canada)\n"
 "Language: fr_CA\n"
@@ -12,6 +14,30 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_agenda.py:0
+msgid " (%s visits)"
+msgstr " (%s passages)"
+
+#. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_agenda.py:0
+msgid " (not covered)"
+msgstr " (non abordé)"
+
+#. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_agenda.py:0
+msgid " (skipped)"
+msgstr " (sauté)"
+
+#. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_agenda.py:0
+msgid "%(nom)s: %(reel)s min of %(prevu)s planned%(mention)s"
+msgstr "%(nom)s : %(reel)s min pour %(prevu)s prévues%(mention)s"
 
 #. module: bf_meeting_timer
 #: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
@@ -24,22 +50,515 @@ msgid "(skipped)"
 msgstr "(sauté)"
 
 #. module: bf_meeting_timer
+#: model:ir.model.fields.selection,name:bf_meeting_timer.selection__res_company__meeting_timer_placement__above
+msgid "Above the tabs"
+msgstr "Au-dessus des onglets"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,help:bf_meeting_timer.field_res_company__meeting_timer_placement
+msgid ""
+"Above the tabs: the timer is visible whichever tab is open. In the tab: it "
+"stays with the live notes, and the tab must be opened to see it."
+msgstr ""
+"Au-dessus des onglets : le chronomètre est visible quel que soit l'onglet "
+"ouvert. Dans l'onglet : il reste avec les notes prises en direct, et il faut"
+" ouvrir l'onglet pour le voir."
+
+#. module: bf_meeting_timer
 #. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
 #: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
 msgid "Actual time"
 msgstr "Réel"
 
 #. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_agenda_topic__timer_minutes
+msgid "Actual time (min)"
+msgstr "Temps réel (min)"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_agenda_topic__timer_seconds
+msgid "Actual time (seconds)"
+msgstr "Temps réel (secondes)"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,help:bf_meeting_timer.field_meeting_agenda_topic__timer_delta_minutes
+msgid "Actual time minus allotted time. Positive: the topic ran over."
+msgstr "Temps réel moins temps alloué. Positif : le sujet a débordé."
+
+#. module: bf_meeting_timer
 #. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+msgid "Agenda details"
+msgstr "Détail à l'ordre du jour"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Allotted time left"
+msgstr "Reste alloué"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Back to topic"
+msgstr "Revenir"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields.selection,name:bf_meeting_timer.selection__res_company__meeting_notes_layout__split
+msgid "By topic, in three panes"
+msgstr "Par sujet, en trois volets"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,help:bf_meeting_timer.field_res_company__meeting_notes_layout
+msgid ""
+"By topic: the topics on the left, the chosen topic’s notes in the middle, "
+"what the agenda says about it on the right; the notes go to the points of "
+"the minutes, topic by topic. The timer picks the topic; a click on the left "
+"opens another one without touching the timer. Continuous stream: a single "
+"notes area, which goes to the summary of the minutes."
+msgstr ""
+"Par sujet : les sujets à gauche, les notes du sujet choisi au milieu, ce que"
+" l'ordre du jour en dit à droite ; les notes vont aux points du compte "
+"rendu, sujet par sujet. Le chronomètre choisit le sujet, un clic à gauche en"
+" ouvre un autre sans toucher au chronomètre. Fil continu : une seule zone de"
+" notes, qui va au résumé du compte rendu."
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_panel.js:0
+msgid "Clear"
+msgstr "Effacer"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_panel.js:0
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Clear the timer"
+msgstr "Effacer le chronomètre"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+msgid "Collapse"
+msgstr "Réduire"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+msgid "Collapse the details"
+msgstr "Replier le détail"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+msgid "Collapse the details (the editor takes the space)"
+msgstr "Replier le détail (l'éditeur prend la place)"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_panel.js:0
+msgid "Collapse the timer"
+msgstr "Réduire le chronomètre"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_notes.js:0
+msgid "Context"
+msgstr "Contexte"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Cumulative gap"
+msgstr "Écart cumulé"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_agenda__timer_segment_since
+msgid "Current slice since"
+msgstr "Tranche en cours depuis"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_agenda__timer_current_topic_id
+msgid "Current topic"
+msgstr "Sujet en cours"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields.selection,name:bf_meeting_timer.selection__meeting_agenda_topic__timer_state__done
+msgid "Done"
+msgstr "Fait"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+msgid "Drag to widen or narrow. Double-click: default width."
+msgstr "Tirer pour élargir ou rétrécir. Double-clic : largeur par défaut."
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Elapsed"
+msgstr "Écoulé"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_agenda__timer_elapsed_seconds
+msgid "Elapsed (seconds)"
+msgstr "Écoulé (secondes)"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "End"
+msgstr "Fin"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "End the meeting"
+msgstr "Terminer la rencontre"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "End the meeting: stops the timer and sets the agenda to “Done”"
+msgstr ""
+"Terminer la rencontre : arrête le chronomètre et passe l'ordre du jour à « "
+"Terminé »"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_panel.js:0
+msgid "Expand the timer"
+msgstr "Déployer le chronomètre"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_panel.js:0
+#: model:ir.model.fields.selection,name:bf_meeting_timer.selection__meeting_agenda__timer_state__done
+msgid "Finished"
+msgstr "Terminé"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_agenda_topic__timer_first_at
+msgid "First visit"
+msgstr "Premier passage"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
 #: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
 msgid "Gap"
 msgstr "Écart"
 
 #. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_agenda_topic__timer_delta_minutes
+msgid "Gap (min)"
+msgstr "Écart (min)"
+
+#. module: bf_meeting_timer
 #. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+msgid "General notes"
+msgstr "Notes générales"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_panel.js:0
+msgid "Go back to this topic"
+msgstr "Revenir à ce sujet"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_panel.js:0
+#: model:ir.model.fields.selection,name:bf_meeting_timer.selection__meeting_agenda__timer_state__running
+#: model:ir.model.fields.selection,name:bf_meeting_timer.selection__meeting_agenda_topic__timer_state__current
+msgid "In progress"
+msgstr "En cours"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields.selection,name:bf_meeting_timer.selection__res_company__meeting_timer_placement__tab
+msgid "In the “Live notes” tab"
+msgstr "Dans l'onglet « Notes en direct »"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_res_company__meeting_notes_layout
+msgid "Live notes"
+msgstr "Notes en direct"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_agenda__timer_notes_layout
+msgid "Live notes layout"
+msgstr "Mise en page des notes en direct"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_res_company__meeting_timer_placement
+msgid "Meeting timer position"
+msgstr "Place du chronomètre de rencontre"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Next topic"
+msgstr "Sujet suivant"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Next topic (Alt+Shift+S)"
+msgstr "Sujet suivant (Alt+Maj+S)"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+msgid "No accepted topic on the agenda."
+msgstr "Aucun sujet accepté à l'ordre du jour."
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid ""
+"No accepted topic on the agenda: the timer would have nothing to split."
+msgstr ""
+"Aucun sujet accepté à l'ordre du jour : le chronomètre n'aurait rien à "
+"découper."
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields.selection,name:bf_meeting_timer.selection__meeting_agenda__timer_state__idle
+msgid "Not started"
+msgstr "Non démarré"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_notes.js:0
+msgid "Notes on this topic, taken during the meeting…"
+msgstr "Notes de ce sujet, prises pendant la rencontre…"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_notes.js:0
+msgid "Objectives"
+msgstr "Objectifs"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+msgid "On the agenda"
+msgstr "À l'ordre du jour"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields.selection,name:bf_meeting_timer.selection__res_company__meeting_notes_layout__flow
+msgid "One continuous stream"
+msgstr "Un fil continu"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid ""
+"Open the Varia topic (created on the first click) and put the cursor in it"
+msgstr "Ouvrir le sujet Varia (créé au premier clic) et y poser le curseur"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_notes.js:0
+msgid "Open this topic’s notes (the timer does not move)"
+msgstr "Ouvrir les notes de ce sujet (le chronomètre ne bouge pas)"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Open topic"
+msgstr "Ouvrir"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Pause (Alt+Shift+P)"
+msgstr "Pause (Alt+Maj+P)"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Pause timer"
+msgstr "Pause"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields.selection,name:bf_meeting_timer.selection__meeting_agenda__timer_state__paused
+msgid "Paused"
+msgstr "En pause"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
 #: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
 msgid "Planned time"
 msgstr "Prévu"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_notes.js:0
+msgid "Preparation"
+msgstr "Préparation"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Projected end"
+msgstr "Fin projetée"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Resume"
+msgstr "Reprendre"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Resume (Alt+Shift+P)"
+msgstr "Reprendre (Alt+Maj+P)"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+msgid "Save the agenda, then notes by topic will be available."
+msgstr ""
+"Enregistrez l'ordre du jour, puis les notes par sujet seront disponibles."
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Save the agenda, then the timer can start."
+msgstr "Enregistrez l'ordre du jour, puis le chronomètre pourra partir."
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+msgid "Show all"
+msgstr "Voir tout"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+msgid "Show details"
+msgstr "Afficher le détail"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+msgid "Show what the agenda says about this topic"
+msgstr "Afficher ce que l'ordre du jour dit de ce sujet"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Skip"
+msgstr "Passer"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Skip: mark the current topic as not covered"
+msgstr "Passer : marquer le sujet en cours comme non couvert"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields.selection,name:bf_meeting_timer.selection__meeting_agenda_topic__timer_state__skipped
+msgid "Skipped"
+msgstr "Sauté"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,help:bf_meeting_timer.field_meeting_agenda__timer_segment_since
+msgid ""
+"Start of the slice not recorded yet. Empty whenever the timer is not "
+"running."
+msgstr ""
+"Début de la tranche qui n'est pas encore versée. Vide dès que le chronomètre"
+" n'avance pas."
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Start timer"
+msgstr "Démarrer"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,help:bf_meeting_timer.field_meeting_agenda_topic__timer_seconds
+msgid "Sum of the visits to this topic, excluding pauses."
+msgstr "Somme des passages sur ce sujet, hors pauses."
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_notes.js:0
+msgid "The agenda has no objectives, context or preparation."
+msgstr "L'ordre du jour n'a ni objectifs, ni contexte, ni préparation."
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_notes.js:0
+msgid "The agenda says nothing more about this topic."
+msgstr "L'ordre du jour ne dit rien de plus sur ce sujet."
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_panel.js:0
+msgid ""
+"The time already measured on each topic will be lost. A meeting cannot be "
+"replayed: this is for backing out of a start pressed by mistake."
+msgstr ""
+"Le temps déjà mesuré sur chaque sujet sera perdu. Une rencontre ne se rejoue"
+" pas : ce geste sert à sortir d'un départ pressé par erreur."
+
+#. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_agenda.py:0
+msgid "The timer has already started."
+msgstr "Le chronomètre est déjà parti."
+
+#. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_agenda.py:0
+msgid "The timer has not started."
+msgstr "Le chronomètre n'est pas parti."
+
+#. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_agenda.py:0
+msgid "The timer is not paused."
+msgstr "Le chronomètre n'est pas en pause."
+
+#. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_agenda.py:0
+msgid "The timer is not running."
+msgstr "Le chronomètre n'avance pas."
+
+#. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_agenda.py:0
+msgid "This meeting is cancelled."
+msgstr "Cette rencontre est annulée."
+
+#. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_agenda.py:0
+msgid "This topic does not belong to this agenda."
+msgstr "Ce sujet n'appartient pas à cet ordre du jour."
+
+#. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_agenda.py:0
+msgid "This topic has not been accepted yet."
+msgstr "Ce sujet n'est pas encore accepté."
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,help:bf_meeting_timer.field_meeting_agenda_topic__timer_minutes
+msgid ""
+"Time already recorded. The open topic also carries the running slice, which "
+"only the panel shows live."
+msgstr ""
+"Le temps déjà versé. Le sujet ouvert porte en plus la tranche en cours, que "
+"seul le panneau affiche en direct."
 
 #. module: bf_meeting_timer
 #: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
@@ -47,10 +566,205 @@ msgid "Time per agenda topic"
 msgstr "Temps par sujet de l'ordre du jour"
 
 #. module: bf_meeting_timer
+#: model:ir.model.fields,help:bf_meeting_timer.field_meeting_agenda__timer_elapsed_seconds
+msgid "Time run excluding pauses, recorded at each transition."
+msgstr "Temps couru hors pauses, versé à chaque transition."
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_agenda__timer_state
+msgid "Timer"
+msgstr "Chronomètre"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_agenda__timer_ended_at
+msgid "Timer end"
+msgstr "Fin du chronomètre"
+
+#. module: bf_meeting_timer
 #. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_panel.js:0
+msgid "Timer not started"
+msgstr "Non démarré"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_panel.js:0
+msgid "Timer paused"
+msgstr "En pause"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_agenda__timer_panel_placement
+msgid "Timer position"
+msgstr "Place du chronomètre"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_agenda__timer_started_at
+msgid "Timer start"
+msgstr "Départ du chronomètre"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_agenda_topic__timer_state
+msgid "Timer status"
+msgstr "État au chronomètre"
+
+#. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_agenda.py:0
+msgid "Timer: %(total)s min run, %(prevu)s min planned."
+msgstr "Chronomètre : %(total)s min courues, %(prevu)s min prévues."
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
 #: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
 msgid "Topic"
 msgstr "Sujet"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_notes.js:0
+msgid "Topic currently on the timer"
+msgstr "Sujet en cours au chronomètre"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_agenda__timer_previous_topic_id
+msgid "Topic opened before the current topic"
+msgstr "Sujet ouvert avant le sujet en cours"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+msgid "Topics"
+msgstr "Sujets"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields.selection,name:bf_meeting_timer.selection__meeting_agenda_topic__timer_state__pending
+msgid "Upcoming"
+msgstr "À venir"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,help:bf_meeting_timer.field_meeting_agenda__timer_panel_placement
+msgid ""
+"Used by the view only, to decide where to place the panel. The fallback is "
+"“above the tabs”: a company whose column was left empty does not lose the "
+"panel."
+msgstr ""
+"Sert uniquement à la vue, qui décide où poser le panneau. Le repli vaut « "
+"au-dessus des onglets » : une société dont la colonne est restée nulle n'a "
+"pas de panneau qui disparaît."
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,help:bf_meeting_timer.field_meeting_agenda__timer_notes_layout
+msgid ""
+"Used by the view only. The fallback is “by topic”: a company whose column "
+"was left empty does not lose both note areas."
+msgstr ""
+"Sert uniquement à la vue. Le repli vaut « par sujet » : une société dont la "
+"colonne est restée nulle n'a pas deux zones de notes qui disparaissent."
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,help:bf_meeting_timer.field_meeting_agenda__timer_previous_topic_id
+msgid ""
+"Used to go back: returning to this topic right away undoes the last “Next "
+"topic” instead of counting a visit."
+msgstr ""
+"Sert au retour arrière : revenir aussitôt à ce sujet annule le dernier « "
+"Sujet suivant » au lieu de compter un passage."
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "Varia"
+msgstr "Varia"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_agenda_topic__timer_visits
+msgid "Visits"
+msgstr "Passages"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+msgid "Whatever fits no topic. Goes to the summary of the minutes."
+msgstr "Ce qui ne va à aucun sujet. Va au résumé du compte rendu."
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_notes.js:0
+msgid "Whatever fits no topic: round table, announcements…"
+msgstr "Ce qui ne va à aucun sujet : tour de table, annonces…"
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,help:bf_meeting_timer.field_meeting_agenda__timer_started_at
+msgid "When Start was pressed, not the scheduled date of the meeting."
+msgstr ""
+"Le moment où on a pressé Démarrer, pas la date prévue de la rencontre."
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_notes.js:0
+msgid "Width of the details"
+msgstr "Largeur du détail"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_notes.js:0
+msgid "Width of the topic list"
+msgstr "Largeur de la liste des sujets"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+msgid "current"
+msgstr "en cours"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "end"
+msgstr "fin"
+
+#. module: bf_meeting_timer
+#: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
+msgid "min"
+msgstr "min"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "of"
+msgstr "sur"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "planned"
+msgstr "prévu"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "projected end"
+msgstr "fin projetée"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "skipped"
+msgstr "sauté"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/js/meeting_timer_panel.js:0
+msgid "visit %s"
+msgstr "%se passage"
+
+#. module: bf_meeting_timer
+#. odoo-javascript
+#: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
+msgid "visits"
+msgstr "passages"
 
 #. module: bf_meeting_timer
 #: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
