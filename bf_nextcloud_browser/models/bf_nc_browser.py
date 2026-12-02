@@ -220,7 +220,7 @@ class BfNcBrowser(models.TransientModel):
         except (TypeError, ValueError):
             raise UserError(_("Invalid ID."))
 
-    def _check_access(self):
+    def _bf_nc_check_access(self):
         if not self.env.user.has_group(GROUP):
             raise AccessError(_("Access to the Nextcloud browser is not "
                                 "allowed."))
@@ -259,7 +259,7 @@ class BfNcBrowser(models.TransientModel):
 
     def _resolve_root(self, model, res_id):
         """Return (config, root_path) for a record, or raise if not configured."""
-        self._check_access()
+        self._bf_nc_check_access()
         record, config = self._record_config(model, res_id)
         if not config:
             raise UserError(_("No Nextcloud configuration available."))
@@ -301,7 +301,7 @@ class BfNcBrowser(models.TransientModel):
     # (defence against accidentally exposing the whole service-account NC).
     # ------------------------------------------------------------------
     def _resolve_root_standalone(self):
-        self._check_access()
+        self._bf_nc_check_access()
         config = self._default_config()
         if not config:
             raise UserError(_("No Nextcloud configuration available."))
@@ -376,7 +376,7 @@ class BfNcBrowser(models.TransientModel):
         then reopens where it was. Nothing new is exposed: the standalone
         browser already reaches everything under the root.
         """
-        self._check_access()
+        self._bf_nc_check_access()
         empty = {"rel_path": "", "label": ""}
         try:
             _config, root = self._resolve_root_standalone()
@@ -443,7 +443,7 @@ class BfNcBrowser(models.TransientModel):
         }
 
     def _scope_config(self, model=None, res_id=None):
-        self._check_access()
+        self._bf_nc_check_access()
         if model:
             _record, config = self._record_config(model, res_id)
         else:
@@ -1175,7 +1175,7 @@ class BfNcBrowser(models.TransientModel):
     @api.model
     def thread_attachments(self, model, res_id):
         """What can be filed from this chatter."""
-        self._check_access()
+        self._bf_nc_check_access()
         record = self._chatter_record(model, res_id)
         tz = self._tz()
         out = []

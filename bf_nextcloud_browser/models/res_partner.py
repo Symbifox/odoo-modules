@@ -91,7 +91,7 @@ class ResPartner(models.Model):
         for linking: the company itself is not written."""
         self.ensure_one()
         browser = self.env["bf.nc.browser"]
-        browser._check_access()
+        browser._bf_nc_check_access()
         partner = self.commercial_partner_id
         if partner != self:
             raise UserError(_("The folder is linked to the company: %s.") % partner.display_name)

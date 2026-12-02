@@ -44,7 +44,7 @@ class BfNcFolderPick(models.TransientModel):
     @api.model
     def _open_for(self, record):
         browser = self.env["bf.nc.browser"]
-        browser._check_access()
+        browser._bf_nc_check_access()
         if record._name not in PICK_MODELS:
             raise UserError(_("Model not supported: %s") % record._name)
         record.check_access(_needed_access(record))
@@ -161,7 +161,7 @@ class BfNcFolderPickLine(models.TransientModel):
     def action_choose(self):
         self.ensure_one()
         pick = self.pick_id
-        self.env["bf.nc.browser"]._check_access()
+        self.env["bf.nc.browser"]._bf_nc_check_access()
         if pick.res_model not in PICK_MODELS:
             raise UserError(_("Model not supported: %s") % pick.res_model)
         record = self.env[pick.res_model].browse(pick.res_id).exists()

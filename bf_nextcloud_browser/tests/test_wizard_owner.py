@@ -49,7 +49,7 @@ CONTEXTS = {}
 # Wizards whose behaviour cannot be exercised here, with the reason. Their rule
 # is still checked by the first test; only the two behaviour tests skip them.
 UNBUILT = {
-    "bf.nc.browser": "an RPC facade with no field of its own: its _check_access() shadows the ORM's, so only the superuser can create a row, and none exists",
+    "bf.nc.browser": "an RPC facade with no field of its own: its access is decided by _bf_nc_check_access() at each call, and no row is ever stored",
 }
 
 
