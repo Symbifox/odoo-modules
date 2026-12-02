@@ -1,0 +1,213 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_wheel_membership_assembly
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 10:31+0000\n"
+"PO-Revision-Date: 2026-12-02 10:31+0000\n"
+"Last-Translator: Les services de consultation Blue Fox, Inc.\n"
+"Language-Team: Les services de consultation Blue Fox, Inc.\n"
+"Language: en_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_wheel_membership_assembly
+#. odoo-python
+#: code:addons/bf_wheel_membership_assembly/models/bf_wheel.py:0
+msgid ""
+"%(ligne)s a donné une procuration pour « %(assemblee)s », et elle reste "
+"inscrite. Pour voter vous-même, adressez-vous au secrétariat."
+msgstr ""
+"%(ligne)s gave a proxy for “%(assemblee)s”, and it stays on record. To vote "
+"yourself, please speak to the secretary."
+
+#. module: bf_wheel_membership_assembly
+#. odoo-python
+#: code:addons/bf_wheel_membership_assembly/models/bf_wheel.py:0
+msgid "%(n)s membre votant"
+msgstr "%(n)s voting member"
+
+#. module: bf_wheel_membership_assembly
+#. odoo-python
+#: code:addons/bf_wheel_membership_assembly/models/bf_wheel.py:0
+msgid "%(n)s membres votants"
+msgstr "%(n)s voting members"
+
+#. module: bf_wheel_membership_assembly
+#: model:ir.model.fields,field_description:bf_wheel_membership_assembly.field_bf_wheel__assembly_id
+msgid "Assemblée"
+msgstr "Assembly"
+
+#. module: bf_wheel_membership_assembly
+#. odoo-python
+#: code:addons/bf_wheel_membership_assembly/models/bf_wheel_attendee.py:0
+msgid ""
+"Inscription remise sur la roue « %(roue)s » par %(qui)s : présence sur place"
+" notée de nouveau (%(noms)s)."
+msgstr ""
+"Entry restored on the wheel “%(roue)s” by %(qui)s: on-site attendance "
+"recorded again (%(noms)s)."
+
+#. module: bf_wheel_membership_assembly
+#. odoo-python
+#: code:addons/bf_wheel_membership_assembly/models/bf_wheel_attendee.py:0
+msgid ""
+"Inscription retirée de la roue « %(roue)s » par %(qui)s : la présence notée "
+"par le code QR revient à l'absence (%(noms)s)."
+msgstr ""
+"Entry removed from the wheel “%(roue)s” by %(qui)s: the attendance recorded "
+"by the QR code goes back to absent (%(noms)s)."
+
+#. module: bf_wheel_membership_assembly
+#. odoo-python
+#: code:addons/bf_wheel_membership_assembly/models/bf_wheel.py:0
+msgid ""
+"La présence à « %(assemblee)s » ne se note pas par ce code en ce moment "
+"(%(ligne)s) : adressez-vous au secrétariat."
+msgstr ""
+"Attendance at “%(assemblee)s” cannot be recorded with this code right now "
+"(%(ligne)s): please speak to the secretary."
+
+#. module: bf_wheel_membership_assembly
+#: model:ir.model.fields,help:bf_wheel_membership_assembly.field_bf_wheel_attendee__voter_ids
+msgid ""
+"Les lignes de la liste des votants que CE code QR a notées sur place. Le "
+"retrait de l'inscription les remet à « Absence »."
+msgstr ""
+"The voter list lines that THIS QR code marked on site. Removing the entry "
+"sets them back to “Absent”."
+
+#. module: bf_wheel_membership_assembly
+#. odoo-python
+#: code:addons/bf_wheel_membership_assembly/models/bf_wheel.py:0
+msgid ""
+"Membre de l'organisme? Connectez-vous à votre compte pour que votre présence"
+" compte aussi à l'assemblée « %(assemblee)s »."
+msgstr ""
+"A member of the organization? Sign in to your account so your attendance "
+"also counts at the assembly “%(assemblee)s”."
+
+#. module: bf_wheel_membership_assembly
+#: model:ir.model.fields,field_description:bf_wheel_membership_assembly.field_bf_wheel_attendee__is_member
+msgid "Membre votant"
+msgstr "Voting member"
+
+#. module: bf_wheel_membership_assembly
+#: model:ir.model.fields,field_description:bf_wheel_membership_assembly.field_bf_wheel_attendee__voter_ids
+msgid "Présence notée à l'assemblée"
+msgstr "Attendance recorded at the assembly"
+
+#. module: bf_wheel_membership_assembly
+#. odoo-python
+#: code:addons/bf_wheel_membership_assembly/models/bf_wheel.py:0
+msgid "Présence notée à l'assemblée « %(assemblee)s » : %(ligne)s."
+msgstr "Attendance recorded at the assembly “%(assemblee)s”: %(ligne)s."
+
+#. module: bf_wheel_membership_assembly
+#. odoo-python
+#: code:addons/bf_wheel_membership_assembly/models/bf_wheel.py:0
+msgid ""
+"Présence sur place notée par le code QR de la roue « %(roue)s » : %(noms)s."
+msgstr ""
+"On-site attendance recorded by the QR code of the wheel “%(roue)s”: "
+"%(noms)s."
+
+#. module: bf_wheel_membership_assembly
+#: model:ir.model.fields,field_description:bf_wheel_membership_assembly.field_bf_wheel_attendee__assembly_checked
+msgid "Présence à l'assemblée examinée"
+msgstr "Assembly attendance checked"
+
+#. module: bf_wheel_membership_assembly
+#: model:ir.model,name:bf_wheel_membership_assembly.model_bf_wheel_attendee
+msgid "Présence à une roue de fortune"
+msgstr "Prize wheel attendance"
+
+#. module: bf_wheel_membership_assembly
+#: model:ir.model,name:bf_wheel_membership_assembly.model_bf_wheel
+msgid "Roue de fortune"
+msgstr "Prize wheel"
+
+#. module: bf_wheel_membership_assembly
+#: model:ir.model.fields,help:bf_wheel_membership_assembly.field_bf_wheel__assembly_id
+msgid ""
+"Un membre connecté à son compte qui scanne le code QR est aussi noté « sur "
+"place » à la liste des votants de cette assemblée. Une personne sans compte "
+"compte pour le tirage seulement."
+msgstr ""
+"A member signed in to their account who scans the QR code is also marked “on"
+" site” on the voter list of this assembly. A person without an account "
+"counts for the draw only."
+
+#. module: bf_wheel_membership_assembly
+#. odoo-python
+#: code:addons/bf_wheel_membership_assembly/models/bf_wheel.py:0
+msgid ""
+"Votre compte ne figure pas à la liste des votants de « %(assemblee)s » : "
+"votre présence compte pour le tirage seulement."
+msgstr ""
+"Your account is not on the voter list of “%(assemblee)s”: your attendance "
+"counts for the draw only."
+
+#. module: bf_wheel_membership_assembly
+#. odoo-python
+#: code:addons/bf_wheel_membership_assembly/models/bf_wheel.py:0
+msgid "quorum : %(voix)s voix sur %(requis)s"
+msgstr "quorum: %(voix)s votes of %(requis)s"
+
+#. module: bf_wheel_membership_assembly
+#. odoo-python
+#: code:addons/bf_wheel_membership_assembly/models/bf_wheel.py:0
+msgid "quorum atteint"
+msgstr "quorum reached"
+
+#. module: bf_wheel_membership_assembly
+#. odoo-python
+#: code:addons/bf_wheel_membership_assembly/models/bf_wheel.py:0
+msgid ""
+"En confirmant, votre présence SUR PLACE est aussi notée à l'assemblée « "
+"%(assemblee)s ». Si vous suivez l'assemblée à distance, adressez-vous au "
+"secrétariat plutôt."
+msgstr ""
+"By confirming, you are also recorded as present IN THE ROOM at the meeting "
+"“%(assemblee)s”. If you are attending remotely, please speak to the "
+"secretary instead."
+
+#. module: bf_wheel_membership_assembly
+#. odoo-python
+#: code:addons/bf_wheel_membership_assembly/models/bf_wheel.py:0
+msgid ""
+"La roue « %(roue)s » a déjà des inscriptions : videz la liste des présences "
+"avant de changer d'assemblée."
+msgstr ""
+"The wheel “%(roue)s” already has sign-ins: clear the attendance list before "
+"changing the meeting."
+
+#. module: bf_wheel_membership_assembly
+#: model:ir.model.fields,help:bf_wheel_membership_assembly.field_bf_wheel_attendee__reverted_voter_ids
+msgid ""
+"Les lignes que le RETRAIT de cette inscription a remises à l'absence : "
+"seules celles-là reviennent sur place si l'inscription est remise."
+msgstr ""
+"The lines that REMOVING this sign-in set back to absent: only those return "
+"to in the room if the sign-in is restored."
+
+#. module: bf_wheel_membership_assembly
+#: model:ir.model.fields,field_description:bf_wheel_membership_assembly.field_bf_wheel_attendee__reverted_voter_ids
+msgid "Présence défaite au retrait"
+msgstr "Attendance undone on removal"
+
+#. module: bf_wheel_membership_assembly
+#. odoo-python
+#: code:addons/bf_wheel_membership_assembly/models/bf_wheel_attendee.py:0
+msgid ""
+"Inscription retirée de la roue « %(roue)s » par %(qui)s : %(nom)s porte des "
+"procurations, sa présence n'est pas défaite. Au secrétariat de la corriger "
+"s'il y a lieu."
+msgstr ""
+"Sign-in removed from the wheel “%(roue)s” by %(qui)s: %(nom)s holds proxies,"
+" so their attendance is not undone. The secretary may correct it if needed."

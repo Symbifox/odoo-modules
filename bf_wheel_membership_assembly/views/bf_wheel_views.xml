@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_wheel_form_assembly" model="ir.ui.view">
+        <field name="name">bf.wheel.form.assembly</field>
+        <field name="model">bf.wheel</field>
+        <field name="inherit_id" ref="bf_wheel.view_bf_wheel_form"/>
+        <field name="arch" type="xml">
+            <field name="guest_identity" position="after">
+                <field name="assembly_id" invisible="source != 'presence'"
+                       options="{'no_create': True}"/>
+            </field>
+            <xpath expr="//field[@name='attendee_ids']/list/field[@name='drawn']" position="before">
+                <field name="is_member"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_bf_wheel_attendee_list_assembly" model="ir.ui.view">
+        <field name="name">bf.wheel.attendee.list.assembly</field>
+        <field name="model">bf.wheel.attendee</field>
+        <field name="inherit_id" ref="bf_wheel.view_bf_wheel_attendee_list"/>
+        <field name="arch" type="xml">
+            <field name="drawn" position="before">
+                <field name="is_member"/>
+                <field name="voter_ids" widget="many2many_tags" optional="hide"
+                       groups="bf_membership.group_membership_user"/>
+            </field>
+        </field>
+    </record>
+</odoo>
