@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_simple_modif_bf_metronome_dnd" model="ir.ui.view">
+        <field name="name">res.users.preferences.bf_metronome_dnd</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="bf_metronome.view_users_form_simple_modif_bf_metronome"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='bf_metronome_meetings_group']" position="after">
+                <group name="bf_metronome_dnd_group" string="Do not disturb">
+                    <field name="bf_metronome_dnd_pomodoro" readonly="0"/>
+                    <field name="bf_metronome_dnd_blocks" readonly="0"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

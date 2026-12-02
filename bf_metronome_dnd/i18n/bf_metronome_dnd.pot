@@ -1,0 +1,68 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_metronome_dnd
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 11:41+0000\n"
+"PO-Revision-Date: 2026-12-02 11:41+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_metronome_dnd
+#: model_terms:ir.ui.view,arch_db:bf_metronome_dnd.view_users_form_simple_modif_bf_metronome_dnd
+msgid "Do not disturb"
+msgstr ""
+
+#. module: bf_metronome_dnd
+#: model:ir.model.fields,field_description:bf_metronome_dnd.field_res_users__bf_metronome_dnd_pomodoro
+msgid "Do not disturb during a focus Pomodoro"
+msgstr ""
+
+#. module: bf_metronome_dnd
+#: model:ir.model.fields,field_description:bf_metronome_dnd.field_res_users__bf_metronome_dnd_blocks
+msgid "Do not disturb during my Focus blocks"
+msgstr ""
+
+#. module: bf_metronome_dnd
+#: model:ir.model,name:bf_metronome_dnd.model_bf_metronome_pomodoro
+msgid "Metronome: Pomodoro session"
+msgstr ""
+
+#. module: bf_metronome_dnd
+#: model:ir.model,name:bf_metronome_dnd.model_bf_dnd
+msgid "Mode « ne pas déranger »"
+msgstr ""
+
+#. module: bf_metronome_dnd
+#: model:ir.model.fields,help:bf_metronome_dnd.field_res_users__bf_metronome_dnd_pomodoro
+msgid ""
+"On-screen notices (new email, calendar reminder) are held while a focus "
+"Pomodoro runs, and summed up at its end. Only if Do not disturb is turned on"
+" for the organization."
+msgstr ""
+
+#. module: bf_metronome_dnd
+#: model:ir.model.fields,help:bf_metronome_dnd.field_res_users__bf_metronome_dnd_blocks
+msgid ""
+"The same during your Focus blocks, until 15 minutes before their end so the "
+"reminder of the meeting that follows comes through. A reminder set earlier "
+"than that is held and named in the summary."
+msgstr ""
+
+#. module: bf_metronome_dnd
+#: model:ir.model,name:bf_metronome_dnd.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: bf_metronome_dnd
+#. odoo-python
+#: code:addons/bf_metronome_dnd/models/res_users.py:0
+msgid "concentration"
+msgstr ""
