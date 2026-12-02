@@ -106,6 +106,11 @@ class MetronomePomodoro(models.Model):
         last = self.sudo().search([("user_id", "=", self.env.uid), ("state", "!=", "running")], limit=1)
         if not last or last.phase != "focus" or last.state != "done":
             return "focus"
+        # A new day starts with focus: the cycle is counted from local midnight, so
+        # yesterday's last focus would otherwise count as a full cycle (0 % 4) and
+        # offer a long break first thing in the morning.
+        if last.date_start < self._bf_local_midnight(now):
+            return "focus"
         every = self._bf_settings()["long_every"]
         return "long_break" if self._bf_focus_in_cycle(now) % every == 0 else "short_break"
 

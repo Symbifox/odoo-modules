@@ -70,6 +70,11 @@ class TestPomodoro(MetronomeCase):
             self.past(self.alice, "focus", minutes_ago)
         self.assertEqual(self.as_alice().bf_pomodoro_state()["next_phase"], "long_break")
 
+    def test_a_new_day_starts_with_focus(self):
+        """Yesterday's last focus does not make this morning a long break."""
+        self.past(self.alice, "focus", 60 * 30)
+        self.assertEqual(self.as_alice().bf_pomodoro_state()["next_phase"], "focus")
+
     def test_answer_only_ones_own(self):
         mine = self.as_alice().bf_pomodoro_start("focus", "Plan")["running"]["id"]
         self.Pomodoro.with_user(self.bob).bf_pomodoro_answer(mine, True)

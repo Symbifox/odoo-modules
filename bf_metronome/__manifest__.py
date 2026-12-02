@@ -14,7 +14,9 @@
     #   with an intention per session; a warning to whoever invites during a
     #   protected slot; shortened meetings; a team routine set up by an
     #   administrator. "Do not disturb" lives in the bf_metronome_dnd bridge.
-    "version": "18.0.1.0.0",
+    # 18.0.1.0.1: Pomodoro, a new day starts with focus (the first session of the
+    #   morning offered a long break after a focus session the day before).
+    "version": "18.0.1.0.1",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",
