@@ -30,5 +30,16 @@ Installs itself when both are present.
 
 ## Licence
 
-Business Source License 1.1 (`LICENSE`). Each version converts to
-LGPL-3.0-or-later on its Change Date: 2030-10-29 for this version.
+AGPL-3. See the [`LICENSE`](LICENSE) file. The bridge extends the donation
+receipt template of the OCA's `donation_base`, through `bf_receipt_ca`, and both
+are AGPL-3, so it inherits that licence. Until 2026-12-02, this version was
+distributed under the Business Source License 1.1 (BUSL-1.1).
+
+**Practical limitation on redistribution.** The bridge also depends on
+`bf_preferred_name`, which is BUSL-1.1. That dependency is structural, not a
+convenience: the receipt prints the legal name that `bf_preferred_name` stores
+and computes, so it cannot be detected at runtime and made optional.
+
+The AGPL-3 text therefore applies to this module's own source, but you cannot
+exercise the redistribution it grants without also obtaining terms for
+`bf_preferred_name`. If that is what you need, [talk to us](https://symbifox.com).

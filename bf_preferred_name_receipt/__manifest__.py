@@ -17,7 +17,7 @@ d'usage.
 """,
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
-    "license": "Other proprietary",
+    "license": "AGPL-3",
     "depends": ["bf_preferred_name", "bf_receipt_ca"],
     "data": [
         "views/bf_receipt_ca_templates.xml",

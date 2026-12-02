@@ -7,13 +7,13 @@ Custom Odoo 18 Community Edition modules developed by [Les services de consultat
 Every module in this repository ships its full source. What differs is what you
 may do with it, and there are three regimes.
 
-**113 modules are LGPL-3.** Use them, modify them, redistribute them, build a
+**114 modules are LGPL-3.** Use them, modify them, redistribute them, build a
 product on them. Nothing is asked in return. These are the single-purpose
 modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**327 modules are BUSL-1.1.** The source is published and auditable, and **you
+**324 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -25,9 +25,9 @@ already BUSL keep their earlier date, and anything flipped since converts four
 years from its own release. The `LICENSE` file inside each module states its
 exact parameters, and it governs.
 
-**8 modules are AGPL-3**, and not by choice: the fundraising, donation-receipt
-and helpdesk modules extend Odoo Community Association code that is itself AGPL-3, so they
-inherit it.
+**10 modules are AGPL-3**, and not by choice: the fundraising, donation-receipt,
+helpdesk and Desjardins statement-import modules extend Odoo Community Association code
+that is itself AGPL-3, so they inherit it.
 
 Odoo manifests show BUSL modules as `Other proprietary` because the manifest
 schema has no BUSL value. The `LICENSE` file governs, not the manifest.
@@ -351,7 +351,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_preferred_name_nextcloud` | Symbifox Noms d'usage et pronoms — pont Contacts Nextcloud | 18.0.1.0.0 | BUSL-1.1 | Pronouns and grammatical gender in the cards pushed to Nextcloud Contacts |
 | `bf_preferred_name_partner_legal_name` | Symbifox Noms d'usage et pronoms — pont Partner Legal Name | 18.0.1.0.0 | BUSL-1.1 | One legal name on a person's contact: the protected one; the company legal name stays for companies |
 | `bf_preferred_name_persona` | Symbifox Noms d'usage et pronoms — pont Persona | 18.0.1.0.1 | BUSL-1.1 | The recipients' pronouns in the email composer banner |
-| `bf_preferred_name_receipt` | Symbifox Noms d'usage et pronoms — pont Reçus de dons | 18.0.1.0.0 | BUSL-1.1 | The official donation receipt carries the donor's legal name |
+| `bf_preferred_name_receipt` | Symbifox Noms d'usage et pronoms — pont Reçus de dons | 18.0.1.0.0 | AGPL-3 | The official donation receipt carries the donor's legal name |
 | `bf_preferred_name_sign` | Symbifox Noms d'usage et pronoms — pont Signature | 18.0.1.0.1 | BUSL-1.1 | The signer's legal name on the signed act, their preferred name everywhere else |
 | `bf_preferred_name_sign_sale` | Symbifox Noms d'usage et pronoms — pont Signature des devis | 18.0.1.0.0 | BUSL-1.1 | A quotation's "Signed by" carries the frozen legal name of the signer |
 | `bf_preferred_name_signature` | Symbifox Noms d'usage et pronoms — pont Signatures | 18.0.1.0.0 | BUSL-1.1 | The email signature shows the pronouns from the person's contact |
@@ -451,7 +451,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_sms_archive` | SMS & Calls | 18.0.5.27.4 | BUSL-1.1 | Two-way live SMS/MMS messaging via VOIP.ms (chat workspace + systray) plus Android SMS/call-log archiving, search, PDF/CSV export and task linking |
 | `bf_sms_privacy` | SMS et appels — pont Vie privée (Loi 25) | 18.0.1.1.1 | BUSL-1.1 | Rétention et destruction des messages SMS/MMS et des journaux d'appels, adossées au calendrier de conservation, avec inscription au registre |
 | `bf_softphone` | Symbifox — Téléphone SIP | 18.0.2.11.1 | LGPL-3 | WebRTC softphone (JsSIP) in the web client, backed by an Asterisk PBX, with PBX-dialled calls for clients without a SIP stack and a push wake for a phone whose app is closed |
-| `bf_statement_import_desjardins` | Symbifox: Desjardins OFX import (new platform) | 18.0.1.1.1 | BUSL-1.1 | Recognise the OFX files of Desjardins' new credit card platform and import them right |
+| `bf_statement_import_desjardins` | Symbifox: Desjardins OFX import (new platform) | 18.0.1.1.1 | AGPL-3 | Recognise the OFX files of Desjardins' new credit card platform and import them right |
 | `bf_stepbystep_beneficiary` | Step-by-Step: beneficiary on the client page | 18.0.1.0.1 | BUSL-1.1 | The progress page names the beneficiary of the mandate, speaks its language and sends it the access code, when someone else orders and pays |
 | `bf_stepbystep_clients` | Step-by-Step — Suivi d'accompagnement client | 18.0.2.10.0 | BUSL-1.1 | Internal dashboard tracking each client mandate's linear step-by-step progression, plus a token-protected client portal where the client sees their steps, deposits the expected documents and opens the links set on each step. |
 | `bf_stepbystep_securetransfer` | Progression: deposit through secure transfer storage | 18.0.1.0.2 | BUSL-1.1 | Client portal deposits go straight to the S3 storage of the secure transfer when it is configured; large files stay there. |
@@ -518,7 +518,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `personal_budget` | Personal Budget | 18.0.2.1.2 | LGPL-3 | Household budget: personal or shared budgets, subscriptions and dashboard |
 | `privacy_breach_notice` | Vie privée : avis de violation au responsable | 18.0.1.0.1 | BUSL-1.1 | A service provider notifies a client's privacy officer of a breach or attempted breach (Law 25, s. 18.3): structured content, signed and fingerprinted PDF, acknowledgement with a one-time code, and a thread kept as a register |
 | `privacy_breach_notice_hosting` | Vie privée : avis de violation depuis l'hébergement | 18.0.1.0.0 | BUSL-1.1 | Qualifies a hosting security event for privacy and prepares one draft breach notice per affected organisation |
-| `privacy_breach_notice_mail_tracking` | Vie privée : avis de violation et suivi des courriels | 18.0.1.0.0 | BUSL-1.1 | Keeps the email tracking of breach notices and incident records to the privacy role, within the record's company |
+| `privacy_breach_notice_mail_tracking` | Vie privée : avis de violation et suivi des courriels | 18.0.1.0.0 | LGPL-3 | Keeps the email tracking of breach notices and incident records to the privacy role, within the record's company |
 | `privacy_breach_notice_sms` | Avis de violation : pas de SMS | 18.0.1.0.0 | BUSL-1.1 | A breach notice never goes out by SMS: the email to the designated address is the record |
 | `privacy_consent` | Suivi des consentements (Loi 25) | 18.0.6.0.2 | BUSL-1.1 | Privacy suite: consents with purposes, SHA-256 versioned notices, minors and legal guardians, forensic evidence capture, renewal chains; self-service portal plus no-login token pages to view, grant, refuse, withdraw and renew; contact preference centre with `mail.blacklist` sync; retention calendar and document classification; destruction requests, bulk campaigns, anonymisation assessments and a hash-chained immutable destruction register with integrity cron; consent and destruction certificates (PDF); 20-KPI dashboard with drill-downs; configurable email sequences and 8 crons; DocuSeal and LibreSign e-signature integrations with webhooks; ships 18 purposes and 19 bilingual notices; framework engine with Loi 25 built in (GDPR, UK GDPR, PIPEDA, NZ via companion modules) |
 | `privacy_framework_gdpr` | Cadre de confidentialité — GDPR (UE) | 18.0.1.0.1 | BUSL-1.1 | GDPR (EU) regulatory-framework pack for the Privacy module |
@@ -572,16 +572,18 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **327 modules: BUSL-1.1.** Production use for your own internal business
+- **324 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later four years after its release**.
-- **113 modules: LGPL-3.** Use, modify and redistribute them freely. The
+- **114 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
-- **8 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
-  Community Association code that is itself AGPL-3. Four are the fundraising
+- **10 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
+  Community Association code that is itself AGPL-3. Five are the fundraising
   and donation-receipt modules; `bf_helpdesk` is a fork-style extension of
-  OCA `helpdesk_mgmt`, and three bridges extend it or `helpdesk_mgmt`.
+  OCA `helpdesk_mgmt`, and three bridges extend it or `helpdesk_mgmt`;
+  `bf_statement_import_desjardins` extends `account_statement_import_ofx` and
+  `account_statement_import_file_reconcile_oca`.
 
 Some modules outside BUSL-1.1 list a BUSL-1.1 module among their
 dependencies. That module keeps its own licence.
@@ -590,7 +592,8 @@ Where the dependency was a convenience it has already been made optional and
 resolved at runtime, so the module installs on its own: `daily_todo_digest`,
 `bf_bureau` and `bf_chatter_chronological` no longer require one. Where it is
 structural — an inherited model, an extended view, a typed relation —
-`bf_helpdesk`, `bf_cx_fundraising`, `bf_cx_helpdesk`, `bf_nfc_helpdesk` and
+`bf_helpdesk`, `bf_cx_fundraising`, `bf_cx_helpdesk`, `bf_nfc_helpdesk`,
+`bf_preferred_name_receipt` and
 `bf_document_nextcloud_sync` cannot be detached without removing the feature.
 And `bf_email_systray` and
 `bf_nextcloud_browser` could technically drop theirs, but the BUSL module *is*

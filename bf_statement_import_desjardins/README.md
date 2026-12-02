@@ -74,5 +74,7 @@ The interface is in English, with a French (`fr_CA`) translation.
 
 ## Licence
 
-Business Source License 1.1 (see `LICENSE`). Production use for your own internal operations is
-granted; this version converts to LGPL-3.0-or-later on its Change Date, 2030-12-01.
+AGPL-3. See the [`LICENSE`](LICENSE) file. The module overrides `import_file_and_reconcile_button`,
+defined by the OCA's `account_statement_import_file_reconcile_oca`, and extends the OFX parsing of the
+OCA's `account_statement_import_ofx`. Both are AGPL-3, so it inherits that licence. Until 2026-12-02, this version was distributed under the Business
+Source License 1.1 (BUSL-1.1).

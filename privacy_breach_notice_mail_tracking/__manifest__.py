@@ -17,7 +17,7 @@ sans toucher aux autres suivis.
 """,
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
-    "license": "Other proprietary",
+    "license": "LGPL-3",
     "depends": ["privacy_breach_notice", "privacy_incident", "mail_tracking"],
     "data": ["security/mail_tracking_security.xml"],
     "installable": True,

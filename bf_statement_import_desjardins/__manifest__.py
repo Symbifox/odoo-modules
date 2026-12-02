@@ -21,7 +21,7 @@ balance, and skips the transactions that were already imported under the old for
 """,
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
-    "license": "Other proprietary",  # Business Source License 1.1, see LICENSE
+    "license": "AGPL-3",
     "depends": [
         "account_statement_import_ofx",
         # Its "Import and start reconciling" button shows the same notice.
