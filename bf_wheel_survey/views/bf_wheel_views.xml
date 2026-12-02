@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="bf_wheel.view_bf_wheel_form"/>
         <field name="arch" type="xml">
             <field name="source" position="after">
-                <field name="survey_id" invisible="source == 'manual'"
+                <field name="survey_id" invisible="source not in ('session', 'answers')"
                        required="source in ['session', 'answers']"/>
                 <field name="question_id" invisible="source != 'answers'"
                        required="source == 'answers'"/>

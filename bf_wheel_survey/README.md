@@ -22,7 +22,9 @@ Two more fillings for the wheel:
   slice as wide as the answer is frequent. The wheel becomes the map of what
   the room answered.
 
-A *Prize Wheel* button appears on the survey while the session runs.
+A *Prize Wheel* button appears on the survey while the session runs. The
+*Survey* field is hidden on a wheel that draws among people present by QR code
+(18.0.1.1.1), where it has no use.
 
 ## What is measured and not guessed
 
@@ -39,6 +41,6 @@ A *Prize Wheel* button appears on the survey while the session runs.
 
 ## License
 
-BUSL-1.1, Change Date **2030-11-08**, Change Licence LGPL-3.0-or-later. Internal
+BUSL-1.1, Change Date **2030-12-02**, Change Licence LGPL-3.0-or-later. Internal
 use stays free; reselling or hosting it for a third party needs a written
 agreement. See `LICENSE`.

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Roue de fortune : les participants d'une séance",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.1",
     "category": "Marketing/Surveys",
     "summary": "La roue tire parmi les gens qui ont rejoint la séance en direct, "
                "ou parmi les réponses d'une question",
