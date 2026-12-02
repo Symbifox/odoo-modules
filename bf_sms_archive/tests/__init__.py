@@ -22,3 +22,4 @@ from . import test_isolation_restes
 from . import test_langue
 from . import test_langue_lecteur
 from . import test_appels_fiche_contact
+from . import test_wizard_owner

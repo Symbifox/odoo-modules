@@ -28,7 +28,7 @@
     #   trouvait jamais), seulement s'il y en a UN (ou l'entreprise dont c'est le
     #   standard) ; la fiche contact montre ses appels (bouton « Appels ») ; la
     #   montée rattache les fils restés sans contact.
-    "version": "18.0.5.27.4",
+    "version": "18.0.5.27.9",
     "category": "Tools",
     'author': 'Les services de consultation Blue Fox, Inc.',
     'website': 'https://symbifox.com',
@@ -49,6 +49,7 @@
     "data": [
         "security/sms_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "report/sms_paperformat.xml",
         "report/sms_report_templates.xml",
         "wizard/import_wizard_views.xml",

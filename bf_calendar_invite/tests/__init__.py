@@ -6,3 +6,4 @@ from . import test_calendar_cancel_series
 from . import test_calendar_change_notice
 from . import test_mise_en_page
 from . import test_confirm_reminder
+from . import test_wizard_owner

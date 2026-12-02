@@ -334,3 +334,22 @@ same path in each person's tree (see *Identity*).
   18.0.4.1.0). Such names do occur in real accounts.
 - The cloud button is in the chatter's quick composer, not in the full-page
   email composer.
+
+## Wizards are owner-scoped
+
+Each wizard of this module carries a global record rule,
+`[('create_uid', '=', user.id)]`, on read, write, create and unlink:
+
+- `bf.nc.browser` (a service model: its methods are called without a
+  stored row, so the rule guards a table that stays empty)
+- `bf.nc.folder.pick`, `bf.nc.folder.pick.line` and
+  `bf.nc.client.folder.create`, whose rules ship in
+  `security/bf_nc_folder_pick_security.xml`
+
+A transient model is a real table, and Odoo 18 does not restrict it to its
+creator on its own: without the rule, any internal user could read a
+colleague's wizard until the autovacuum cron cleared it. The rule is global,
+like core's own wizard rules, so administrators do not read others' wizard
+rows either. (A file uploaded in a wizard before it is saved is stored as an
+attachment with `res_id` 0: Odoo lets its uploader and system administrators
+read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.

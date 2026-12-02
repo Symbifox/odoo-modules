@@ -56,7 +56,7 @@
     #   l'opérateur apprenait qu'il faut regarder sans apprendre quoi. Et le vert de
     #   vivacité seule n'affirme plus que « rien n'est connu de ce qu'il sert » : l'agent
     #   lit la file des relais de courrier et dépose son compte dans ce même détail.
-    "version": "18.0.2.68.5",
+    "version": "18.0.2.68.9",
     "category": "Services",
     'website': 'https://symbifox.com',
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -78,6 +78,7 @@
         # Security
         "security/hosting_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         # Data
         "data/hosting_sequence.xml",
         "data/mail_activity_type.xml",

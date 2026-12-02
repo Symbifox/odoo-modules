@@ -1,6 +1,6 @@
 {
     'name': 'Rencontres',
-    'version': '18.0.3.72.3',
+    'version': '18.0.3.72.9',
     'category': 'Services/Meetings',
     'summary': 'Gestion des rencontres, ordres du jour et comptes rendus',
     'description': """
@@ -66,6 +66,7 @@ compte rendu.
     'data': [
         'security/meeting_security.xml',
         'security/ir.model.access.csv',
+        'security/bf_wizard_owner_rules.xml',
         'report/meeting_report_paperformat.xml',
         'report/meeting_agenda_report_templates.xml',
         'report/meeting_report_templates.xml',

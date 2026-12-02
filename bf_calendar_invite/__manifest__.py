@@ -121,7 +121,7 @@
     #   screen that carries the arming finally has a menu entry — core keeps
     #   "Meeting Types" for developer mode, so the person meant to arm a tag
     #   could not open it.
-    "version": "18.0.7.0.1",
+    "version": "18.0.7.0.9",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -135,6 +135,7 @@
     ],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/report_ics.xml",
         "data/mail_body.xml",
         "data/mail_template.xml",

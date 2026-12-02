@@ -14,7 +14,7 @@
     # 18.0.4.4.1: la traduction française retrouve ses accents (« Modifié », « tâche »,
     #   « fenêtre »…), rechargée en écrasant à la montée.
     # 18.0.4.4.2: typographie de la traduction française : une espace avant le deux-points, « ex. » au lieu de « ex: ».
-    "version": "18.0.4.4.2",
+    "version": "18.0.4.4.9",
     "category": "Services/Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -32,6 +32,7 @@
     "data": [
         "security/bf_nc_browser_security.xml",
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "security/bf_nc_user_credential_security.xml",
         "security/bf_nc_folder_pick_security.xml",
         "views/nextcloud_document_config_views.xml",

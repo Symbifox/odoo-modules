@@ -43,6 +43,7 @@ GROUPS = "base.group_user,bf_school_core.group_school_manager"
 # a dict, or a callable taking the test case and returning one.
 VALUES = {
     "bf.school.term": lambda test: (lambda year: (lambda seq: {"year_id": year.id, "sequence": seq, "date_start": year.date_start, "date_end": max(year.date_start, year._legal_deadline(seq) - datetime.timedelta(days=14)), "report_deadline": year._legal_deadline(seq)})(min({1, 2, 3} - set(year.sudo().term_ids.mapped("sequence")) or {3})))(test._target("bf.school.year")),
+    "bf.school.year": lambda test: (lambda y: {"date_start": datetime.date(y, 8, 25), "date_end": datetime.date(y + 1, 6, 30)})(datetime.date.today().year - (datetime.date.today().month < 7)),
 }
 
 # Context a wizard needs to open (its active record), per model: a dict, or a

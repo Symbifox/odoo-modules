@@ -23,3 +23,4 @@ from . import test_route_agent
 from . import test_ntfy_priorite
 from . import test_assignee_vivant
 from . import test_avis_responsable_archive
+from . import test_wizard_owner
