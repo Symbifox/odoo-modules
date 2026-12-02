@@ -2,10 +2,10 @@
 # The module's source strings are written in English.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_contact_absence_calendar 18.0.1.1.0\n"
+"Project-Id-Version: bf_contact_absence_calendar 18.0.1.2.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-14 03:27+0000\n"
-"PO-Revision-Date: 2026-09-14 03:27+0000\n"
+"POT-Creation-Date: 2026-12-02 18:34+0000\n"
+"PO-Revision-Date: 2026-12-02 18:34+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -43,6 +43,11 @@ msgid "Active"
 msgstr ""
 
 #. module: bf_contact_absence_calendar
+#: model:ir.model.fields,help:bf_contact_absence_calendar.field_bf_absence_calendar_source__odoo_calendar_key
+msgid "An Odoo calendar served by the CalDAV server of Odoo."
+msgstr ""
+
+#. module: bf_contact_absence_calendar
 #: model:ir.model.fields,help:bf_contact_absence_calendar.field_bf_absence_calendar_source__days_back
 msgid "An absence noted more than four months ago is already over."
 msgstr ""
@@ -66,6 +71,11 @@ msgstr ""
 #. module: bf_contact_absence_calendar
 #: model:ir.model.fields,field_description:bf_contact_absence_calendar.field_bf_absence_calendar_source__calendar_slug
 msgid "Calendar identifier"
+msgstr ""
+
+#. module: bf_contact_absence_calendar
+#: model:ir.model.fields,field_description:bf_contact_absence_calendar.field_bf_absence_calendar_source__source_kind
+msgid "Calendar kind"
 msgstr ""
 
 #. module: bf_contact_absence_calendar
@@ -109,6 +119,12 @@ msgstr ""
 #. module: bf_contact_absence_calendar
 #: model:ir.model.fields,help:bf_contact_absence_calendar.field_bf_absence_calendar_source__name
 msgid "For you. For example \"Client holidays\"."
+msgstr ""
+
+#. module: bf_contact_absence_calendar
+#. odoo-python
+#: code:addons/bf_contact_absence_calendar/models/bf_absence_calendar_source.py:0
+msgid "Give the calendar identifier: the last part of its Nextcloud address."
 msgstr ""
 
 #. module: bf_contact_absence_calendar
@@ -171,6 +187,11 @@ msgid "Name"
 msgstr ""
 
 #. module: bf_contact_absence_calendar
+#: model:ir.model.fields.selection,name:bf_contact_absence_calendar.selection__bf_absence_calendar_source__source_kind__nextcloud
+msgid "Nextcloud calendar (CalDAV)"
+msgstr ""
+
+#. module: bf_contact_absence_calendar
 #. odoo-python
 #: code:addons/bf_contact_absence_calendar/models/bf_absence_calendar_source.py:0
 msgid ""
@@ -196,6 +217,25 @@ msgid "Nothing new."
 msgstr ""
 
 #. module: bf_contact_absence_calendar
+#: model:ir.model.fields,field_description:bf_contact_absence_calendar.field_bf_absence_calendar_source__odoo_calendar_key
+#: model:ir.model.fields.selection,name:bf_contact_absence_calendar.selection__bf_absence_calendar_source__source_kind__odoo
+msgid "Odoo calendar"
+msgstr ""
+
+#. module: bf_contact_absence_calendar
+#: model:ir.model.fields,field_description:bf_contact_absence_calendar.field_bf_absence_calendar_source__odoo_calendar_user_id
+msgid "Odoo calendar picked by"
+msgstr ""
+
+#. module: bf_contact_absence_calendar
+#. odoo-python
+#: code:addons/bf_contact_absence_calendar/models/bf_absence_calendar_source.py:0
+msgid ""
+"Odoo calendars are not installed here (CalDAV server of Odoo): choose a "
+"Nextcloud calendar instead."
+msgstr ""
+
+#. module: bf_contact_absence_calendar
 #: model:ir.model.fields.selection,name:bf_contact_absence_calendar.selection__bf_absence_calendar_source__nature__other
 msgid "Other"
 msgstr ""
@@ -204,6 +244,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_contact_absence_calendar/models/bf_absence_calendar_source.py:0
 msgid "Pick the Nextcloud connection before reading the calendar."
+msgstr ""
+
+#. module: bf_contact_absence_calendar
+#. odoo-python
+#: code:addons/bf_contact_absence_calendar/models/bf_absence_calendar_source.py:0
+msgid "Pick the Odoo calendar to read."
 msgstr ""
 
 #. module: bf_contact_absence_calendar
@@ -299,6 +345,14 @@ msgid ""
 msgstr ""
 
 #. module: bf_contact_absence_calendar
+#. odoo-python
+#: code:addons/bf_contact_absence_calendar/models/bf_absence_calendar_source.py:0
+msgid ""
+"The person who picked this Odoo calendar can no longer open it: pick it "
+"again."
+msgstr ""
+
+#. module: bf_contact_absence_calendar
 #: model:ir.model.fields,help:bf_contact_absence_calendar.field_bf_absence_calendar_alias__label
 msgid ""
 "The shortcut as it appears, for example initials. Case and accents do not "
@@ -347,13 +401,33 @@ msgid "What to read"
 msgstr ""
 
 #. module: bf_contact_absence_calendar
+#: model:ir.model.fields,help:bf_contact_absence_calendar.field_bf_absence_calendar_source__source_kind
+msgid ""
+"Where the calendar lives. A calendar moved from Nextcloud into Odoo keeps "
+"its entries and their identifiers."
+msgstr ""
+
+#. module: bf_contact_absence_calendar
 #: model_terms:ir.ui.view,arch_db:bf_contact_absence_calendar.view_bf_absence_calendar_source_form
 msgid "Where to read"
 msgstr ""
 
 #. module: bf_contact_absence_calendar
+#: model:ir.model.fields,help:bf_contact_absence_calendar.field_bf_absence_calendar_source__odoo_calendar_user_id
+msgid ""
+"Whoever picked the Odoo calendar. Each read checks that this person can "
+"still open it."
+msgstr ""
+
+#. module: bf_contact_absence_calendar
 #: model:ir.model.fields,field_description:bf_contact_absence_calendar.field_bf_absence_calendar_alias__label
 msgid "Written in the calendar"
+msgstr ""
+
+#. module: bf_contact_absence_calendar
+#. odoo-python
+#: code:addons/bf_contact_absence_calendar/models/bf_absence_calendar_source.py:0
+msgid "You can only read an Odoo calendar you can open yourself."
 msgstr ""
 
 #. module: bf_contact_absence_calendar

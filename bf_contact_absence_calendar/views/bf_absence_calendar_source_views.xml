@@ -7,8 +7,10 @@
         <field name="arch" type="xml">
             <list>
                 <field name="name"/>
-                <field name="calendar_slug"/>
-                <field name="config_key"/>
+                <field name="source_kind"/>
+                <field name="calendar_slug" optional="show"/>
+                <field name="config_key" optional="show"/>
+                <field name="odoo_calendar_key" optional="show"/>
                 <field name="nature"/>
                 <field name="last_run"/>
                 <field name="last_message"/>
@@ -34,8 +36,14 @@
                     <group>
                         <group string="Where to read">
                             <field name="name"/>
-                            <field name="config_key"/>
-                            <field name="calendar_slug" placeholder="migrated-vacances-cts"/>
+                            <field name="source_kind" widget="radio"/>
+                            <field name="odoo_calendar_key" invisible="source_kind != 'odoo'"
+                                   required="source_kind == 'odoo'"/>
+                            <field name="odoo_calendar_user_id" invisible="source_kind != 'odoo'"/>
+                            <field name="config_key" invisible="source_kind != 'nextcloud'"/>
+                            <field name="calendar_slug" placeholder="migrated-vacances-cts"
+                                   invisible="source_kind != 'nextcloud'"
+                                   required="source_kind == 'nextcloud'"/>
                             <field name="active" invisible="1"/>
                         </group>
                         <group string="What to read">

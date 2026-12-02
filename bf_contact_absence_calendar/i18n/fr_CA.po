@@ -388,3 +388,69 @@ msgstr "Écrit dans le calendrier"
 #: model_terms:ir.ui.view,arch_db:bf_contact_absence_calendar.view_bf_absence_calendar_source_form
 msgid "migrated-vacances-cts"
 msgstr "migrated-vacances-cts"
+
+#. module: bf_contact_absence_calendar
+#: model:ir.model.fields,field_description:bf_contact_absence_calendar.field_bf_absence_calendar_source__source_kind
+msgid "Calendar kind"
+msgstr "Type de calendrier"
+
+#. module: bf_contact_absence_calendar
+#: model:ir.model.fields.selection,name:bf_contact_absence_calendar.selection__bf_absence_calendar_source__source_kind__nextcloud
+msgid "Nextcloud calendar (CalDAV)"
+msgstr "Calendrier Nextcloud (CalDAV)"
+
+#. module: bf_contact_absence_calendar
+#: model:ir.model.fields.selection,name:bf_contact_absence_calendar.selection__bf_absence_calendar_source__source_kind__odoo
+#: model:ir.model.fields,field_description:bf_contact_absence_calendar.field_bf_absence_calendar_source__odoo_calendar_key
+msgid "Odoo calendar"
+msgstr "Agenda Odoo"
+
+#. module: bf_contact_absence_calendar
+#: model:ir.model.fields,help:bf_contact_absence_calendar.field_bf_absence_calendar_source__source_kind
+msgid "Where the calendar lives. A calendar moved from Nextcloud into Odoo keeps its entries and their identifiers."
+msgstr "Où vit le calendrier. Un calendrier versé de Nextcloud dans Odoo garde ses entrées et leurs identifiants."
+
+#. module: bf_contact_absence_calendar
+#: model:ir.model.fields,help:bf_contact_absence_calendar.field_bf_absence_calendar_source__odoo_calendar_key
+msgid "An Odoo calendar served by the CalDAV server of Odoo."
+msgstr "Un agenda Odoo servi par le serveur CalDAV d'Odoo."
+
+#. module: bf_contact_absence_calendar
+#. odoo-python
+#: code:addons/bf_contact_absence_calendar/models/bf_absence_calendar_source.py:0
+msgid "Odoo calendars are not installed here (CalDAV server of Odoo): choose a Nextcloud calendar instead."
+msgstr "Les agendas Odoo ne sont pas installés ici (serveur CalDAV d'Odoo) : choisir plutôt un calendrier Nextcloud."
+
+#. module: bf_contact_absence_calendar
+#. odoo-python
+#: code:addons/bf_contact_absence_calendar/models/bf_absence_calendar_source.py:0
+msgid "Pick the Odoo calendar to read."
+msgstr "Choisir l'agenda Odoo à lire."
+
+#. module: bf_contact_absence_calendar
+#. odoo-python
+#: code:addons/bf_contact_absence_calendar/models/bf_absence_calendar_source.py:0
+msgid "Give the calendar identifier: the last part of its Nextcloud address."
+msgstr "Indiquer l'identifiant du calendrier : la dernière partie de son adresse Nextcloud."
+
+#. module: bf_contact_absence_calendar
+#. odoo-python
+#: code:addons/bf_contact_absence_calendar/models/bf_absence_calendar_source.py:0
+msgid "You can only read an Odoo calendar you can open yourself."
+msgstr "On ne peut lire qu'un agenda Odoo qu'on ouvre soi-même."
+
+#. module: bf_contact_absence_calendar
+#: model:ir.model.fields,field_description:bf_contact_absence_calendar.field_bf_absence_calendar_source__odoo_calendar_user_id
+msgid "Odoo calendar picked by"
+msgstr "Agenda Odoo choisi par"
+
+#. module: bf_contact_absence_calendar
+#: model:ir.model.fields,help:bf_contact_absence_calendar.field_bf_absence_calendar_source__odoo_calendar_user_id
+msgid "Whoever picked the Odoo calendar. Each read checks that this person can still open it."
+msgstr "La personne qui a choisi l'agenda Odoo. Chaque lecture vérifie qu'elle peut encore l'ouvrir."
+
+#. module: bf_contact_absence_calendar
+#. odoo-python
+#: code:addons/bf_contact_absence_calendar/models/bf_absence_calendar_source.py:0
+msgid "The person who picked this Odoo calendar can no longer open it: pick it again."
+msgstr "La personne qui a choisi cet agenda Odoo ne peut plus l'ouvrir : le choisir de nouveau."

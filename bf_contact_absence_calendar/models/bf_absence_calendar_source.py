@@ -34,7 +34,7 @@ from datetime import date, timedelta
 import requests
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -77,6 +77,21 @@ class BfAbsenceCalendarSource(models.Model):
                        help="For you. For example \"Client holidays\".")
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
+    source_kind = fields.Selection(
+        selection=[("nextcloud", "Nextcloud calendar (CalDAV)"),
+                   ("odoo", "Odoo calendar")],
+        string="Calendar kind", default="nextcloud", required=True,
+        help="Where the calendar lives. A calendar moved from Nextcloud into "
+             "Odoo keeps its entries and their identifiers.")
+    odoo_calendar_key = fields.Selection(
+        selection="_selection_odoo_calendars",
+        string="Odoo calendar",
+        help="An Odoo calendar served by the CalDAV server of Odoo.")
+    odoo_calendar_user_id = fields.Many2one(
+        "res.users", string="Odoo calendar picked by", readonly=True,
+        copy=False, ondelete="set null",
+        help="Whoever picked the Odoo calendar. Each read checks that this "
+             "person can still open it.")
     config_key = fields.Selection(
         selection="_selection_config",
         string="Nextcloud connection",
@@ -88,7 +103,6 @@ class BfAbsenceCalendarSource(models.Model):
              "asked for.")
     calendar_slug = fields.Char(
         string="Calendar identifier",
-        required=True,
         help="The last part of the calendar address, for example "
              "\"migrated-vacances-cts\".")
     days_back = fields.Integer(
@@ -156,10 +170,169 @@ class BfAbsenceCalendarSource(models.Model):
         return config
 
     # ------------------------------------------------------------------
+    # L'agenda Odoo, trouvé sans en dépendre
+    # ------------------------------------------------------------------
+    MODELE_AGENDA_ODOO = "bf.dav.calendar"
+
+    @api.model
+    def _selection_odoo_calendars(self):
+        """Les agendas Odoo servis en CalDAV que l'usager voit lui-même, ou rien.
+
+        🔴 Comme la connexion Nextcloud : cherché dans le registre, pas exigé
+        au manifeste. bf_dav_server n'est pas posé partout.
+
+        🔴 SANS sudo : bf_dav_server réserve chaque agenda à son propriétaire
+        (l'administrateur les voit tous). Lister en sudo donnait à tout usager
+        interne le nom de tous les agendas de la base, et le moyen d'en lire
+        les titres d'événements privés par une source.
+        """
+        if self.MODELE_AGENDA_ODOO not in self.env:
+            return []
+        try:
+            return [(str(a.id), "%s (%s)" % (a.name, a.owner_id.name or "?"))
+                    for a in self.env[self.MODELE_AGENDA_ODOO].search([])]
+        except Exception:  # noqa: BLE001 - une liste vide vaut mieux qu'un écran mort
+            return []
+
+    # 🔴 Qui a choisi l'agenda ne s'écrit jamais à la main : c'est sous son
+    # nom que chaque lecture revérifie l'accès, et l'écrire soi-même (le
+    # superusager, par exemple) ferait sauter la revérification.
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not self.env.su or "odoo_calendar_user_id" not in vals:
+                vals["odoo_calendar_user_id"] = (
+                    self.env.uid if vals.get("odoo_calendar_key") else False)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if not self.env.su:
+            vals = {k: v for k, v in vals.items() if k != "odoo_calendar_user_id"}
+        if "odoo_calendar_key" in vals and "odoo_calendar_user_id" not in vals:
+            vals = dict(vals, odoo_calendar_user_id=(
+                self.env.uid if vals["odoo_calendar_key"] else False))
+        return super().write(vals)
+
+    @api.model
+    def _odoo_calendar_from_key(self, key):
+        """L'agenda d'une clé, vide si la clé n'en désigne aucun."""
+        Agenda = self.env[self.MODELE_AGENDA_ODOO]
+        if not key or not str(key).isdigit() or int(key) > 2147483647:
+            return Agenda
+        return Agenda.browse(int(key)).exists()
+
+    @api.constrains("source_kind", "odoo_calendar_key")
+    def _check_odoo_calendar_access(self):
+        """On ne branche une source que sur un agenda qu'on ouvre soi-même.
+
+        🔴 Une sélection tirée d'une méthode n'est PAS validée à l'écriture
+        (Odoo 18 : `Selection._selection` vaut None) : sans cette garde, une
+        clé tapée à la main, par l'API, passait. La lecture, elle, tourne en
+        sudo (le travail planifié n'a pas d'usager) : c'est donc ici, au choix
+        de l'agenda, que se tient la frontière.
+        """
+        if self.env.su or self.MODELE_AGENDA_ODOO not in self.env:
+            return
+        for source in self:
+            # 🔴 Quel que soit le type : une clé rangée sous « Nextcloud »
+            # serait déjà choisie le jour où l'on bascule le type.
+            if not source.odoo_calendar_key:
+                continue
+            agenda = self._odoo_calendar_from_key(source.odoo_calendar_key)
+            if not agenda or not agenda.has_access("read"):
+                raise ValidationError(_(
+                    "You can only read an Odoo calendar you can open yourself."))
+
+    def _entries(self):
+        """Les entrées (uid_ics, jour, titre), d'où que vienne le calendrier."""
+        self.ensure_one()
+        if self.source_kind == "odoo":
+            return self._odoo_entries()
+        return self._parse_ics(self._fetch())
+
+    def _odoo_entries(self):
+        """Les événements d'un agenda Odoo, sous la forme que rend _parse_ics.
+
+        ⚠️ Lecture seule. L'identifiant gardé est l'UID iCalendar de
+        l'événement (bf_dav_uid) : un agenda versé depuis Nextcloud garde ses
+        UID, et les suggestions déjà faites ne reviennent donc pas en double.
+        🔴 Une occurrence de série n'a pas d'UID à elle : chaque occurrence
+        générée reçoit un uuid neuf, et la série reconstruite en reçoit
+        d'autres. L'UID iCalendar est celui de la série (calendar.recurrence),
+        suivi du jour d'origine de l'occurrence (RECURRENCE-ID).
+        🔴 Le jour d'un événement minuté se lit dans le fuseau de sa série
+        (event_tz n'existe que pour une série en Odoo 18), sinon dans celui du
+        propriétaire de l'agenda, jamais dans celui de qui lit : le
+        travail planifié lit en UTC, le bouton dans le fuseau de l'usager, et
+        la première lecture fige la date.
+        🔴 Aucune variable locale ne s'appelle uid, user, cr ni context (voir
+        l'en-tête du fichier).
+        """
+        self.ensure_one()
+        if self.MODELE_AGENDA_ODOO not in self.env:
+            raise UserError(_(
+                "Odoo calendars are not installed here (CalDAV server of "
+                "Odoo): choose a Nextcloud calendar instead."))
+        agenda = self.sudo()._odoo_calendar_from_key(self.odoo_calendar_key)
+        if not agenda:
+            raise UserError(_("Pick the Odoo calendar to read."))
+        # 🔴 La garde de l'écriture ne suffit pas : un agenda peut changer de
+        # propriétaire après avoir été choisi. On revérifie donc à chaque
+        # lecture, sous l'usager qui l'a choisi (l'administrateur technique
+        # passe : c'est lui qui a posé les sources d'avant ce champ).
+        choisi_par = self.sudo().odoo_calendar_user_id or self.sudo().create_uid
+        if (not choisi_par or not choisi_par._is_superuser()) and not (
+                choisi_par and agenda.with_user(choisi_par).has_access("read")):
+            raise UserError(_(
+                "The person who picked this Odoo calendar can no longer open "
+                "it: pick it again."))
+        today = fields.Date.context_today(self)
+        debut = today - timedelta(days=max(0, self.days_back))
+        fin = today + timedelta(days=max(1, self.days_ahead))
+        evenements = self.env["calendar.event"].sudo().with_context(active_test=False).search([
+            ("bf_dav_calendar_id", "=", agenda.id),
+            ("active", "=", True),
+            ("start", "<=", fields.Datetime.to_datetime(fin) + timedelta(days=1)),
+            ("stop", ">=", fields.Datetime.to_datetime(debut)),
+        ])
+        sorties = []
+        for ev in evenements:
+            # 🔴 Le privé reste privé : la lecture tourne en sudo, et ce
+            # qu'elle trouve (titres non reconnus, suggestions) est lisible
+            # par les usagers internes. Odoo l'afficherait « Occupé ».
+            if ev.privacy == "private" or (
+                    not ev.privacy
+                    and getattr(ev.user_id, "calendar_default_privacy", False) == "private"):
+                continue
+            if ev.allday and ev.start_date:
+                jour = ev.start_date
+            else:
+                # event_tz d'un événement retombe sur le fuseau de qui lit
+                # quand sa série n'en a pas : lire celui de la série même.
+                fuseau = (ev.recurrence_id.event_tz or agenda.owner_id.tz
+                          or ev.user_id.tz or "UTC")
+                lecteur = self.with_context(tz=fuseau) if fuseau else self
+                jour = fields.Datetime.context_timestamp(lecteur, ev.start).date()
+            if not (debut <= jour <= fin):
+                continue
+            serie = ev.recurrence_id.bf_dav_uid if ev.recurrence_id else False
+            uid_ics = serie or ev.bf_dav_uid or "odoo-calendar-event-%s" % ev.id
+            if ev.bf_dav_recurrence_id:
+                uid_ics = "%s/%s" % (uid_ics, ev.bf_dav_recurrence_id.strftime("%Y%m%dT%H%M%SZ"))
+            titre = (ev.name or "").strip()
+            if titre:
+                sorties.append((uid_ics, jour, titre))
+        return sorted(sorties, key=lambda t: t[1])
+
+    # ------------------------------------------------------------------
     # La lecture CalDAV
     # ------------------------------------------------------------------
     def _url(self):
         self.ensure_one()
+        if not (self.calendar_slug or "").strip():
+            raise UserError(_(
+                "Give the calendar identifier: the last part of its "
+                "Nextcloud address."))
         config = self._config()
         base = (config.nextcloud_base_url or "").rstrip("/")
         compte = config.nextcloud_user or ""
@@ -307,7 +480,7 @@ class BfAbsenceCalendarSource(models.Model):
         Suggestion = self.env["bf.partner.absence.suggestion"]
         total_poses = 0
         for source in self:
-            entrees = source._parse_ics(source._fetch())
+            entrees = source._entries()
             departs, retours = [], []
             for uid_ics, jour, titre in entrees:
                 cle, indices, est_retour = source._cle_personne(titre)
@@ -394,7 +567,16 @@ class BfAbsenceCalendarSource(models.Model):
 
     @api.model
     def _cron_read_all(self):
+        """Chaque source à part : une source en erreur ne fait plus tomber
+        les autres, et son erreur se lit dans son résultat."""
         sources = self.search([])
-        if sources:
-            sources.action_read()
+        for source in sources:
+            try:
+                with self.env.cr.savepoint():
+                    source.action_read()
+            except UserError as erreur:
+                _logger.warning("bf_contact_absence_calendar: %s -> %s",
+                                source.name, erreur)
+                source.write({"last_run": fields.Datetime.now(),
+                              "last_message": str(erreur)[:250]})
         return len(sources)

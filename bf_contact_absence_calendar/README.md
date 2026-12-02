@@ -48,9 +48,42 @@ would send one client's mail to another.
 And like everything machine-sourced here, it **proposes**: a person accepts or
 rejects.
 
+## Or an Odoo calendar
+
+Since 18.0.1.2.0 a source can also read an **Odoo calendar** served by Odoo's
+own CalDAV server (`bf_dav_server`), for a calendar that has moved from
+Nextcloud into Odoo. Pick "Odoo calendar" as the calendar kind, then the
+calendar itself.
+
+- Events keep their iCalendar UID across the move, so **periods already
+  proposed are not proposed again**. An occurrence of a recurring series is
+  keyed by the series UID plus its original start (RECURRENCE-ID), so it stays
+  the same when a single occurrence moves. A series coming from Nextcloud was
+  keyed by its bare UID, so a pending proposal for a whole series can come back
+  once after the move, and so can the future occurrences of a series split with
+  "this and following events".
+- **You only pick a calendar you can open yourself.** The list follows
+  `bf_dav_server`'s rule (your own calendars; an administrator sees them all),
+  and a calendar you cannot see is refused on save, from the form or the API.
+  The source remembers who picked the calendar, and **every read checks again**
+  that this person can still open it: a calendar handed to someone else after
+  being picked stops being read, and the source says so.
+- **Private events are never read**, whether marked private or private by
+  their organiser's default. What a source finds (proposals, unrecognised
+  titles) is visible to internal users, like any other source, so a private
+  event would otherwise have shown up there in clear.
+- A timed event is dated in its series' time zone, else the calendar owner's,
+  never in that of whoever runs the read.
+- The scheduled job reads each source on its own: a source that fails writes
+  its error in its result instead of stopping the others.
+- The CalDAV server is **not a dependency**: it is looked up in the registry.
+  Where it is not installed, the choice lists nothing and the source says so.
+- Reading stays read-only, with the same window (days back, days ahead) and the
+  same matching rules as a Nextcloud calendar.
+
 ## The connection
 
-No new credentials: the module reuses the calendar synchronization
+For a Nextcloud calendar, no new credentials: the module reuses the calendar synchronization
 configuration already in place, meaning the server address, the account and the
 application password already encrypted in the database.
 

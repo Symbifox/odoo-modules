@@ -16,7 +16,26 @@
     #   fr_CA.po porte le français au lieu de le recopier. Odoo ne traduit
     #   jamais vers en_US, qui est la langue source : un usager réglé en
     #   anglais lisait le module en français.
-    "version": "18.0.1.1.0",
+    # 18.0.1.2.0: une source peut aussi lire un agenda Odoo servi par le
+    #   serveur CalDAV d'Odoo (bf_dav_server), et plus seulement un
+    #   calendrier Nextcloud. Un calendrier versé de Nextcloud dans Odoo garde
+    #   les UID de ses événements : les suggestions déjà faites ne reviennent
+    #   pas en double. Le serveur CalDAV est cherché dans le registre, pas
+    #   exigé au manifeste.
+    # 18.0.1.2.1: on ne branche une source que sur un agenda qu'on ouvre
+    #   soi-même. La 1.2.0 listait en sudo tous les agendas de la base, et
+    #   tout usager qui gère les contacts pouvait en lire les titres
+    #   d'événements, privés compris. La liste suit maintenant la règle de
+    #   bf_dav_server (chacun les siens, l'administrateur tous), et une garde
+    #   refuse à l'écriture la clé d'un agenda qu'on ne voit pas. Chaque
+    #   lecture revérifie que celui qui a choisi l'agenda l'ouvre encore (un
+    #   agenda peut changer de propriétaire), et les événements privés ne
+    #   sont pas lus. Une occurrence de série prend l'UID de sa série et son
+    #   RECURRENCE-ID ; un événement minuté se date dans le fuseau de sa
+    #   série ou du propriétaire de l'agenda, pas dans celui de qui lit. Le
+    #   travail planifié lit chaque source à part : une source en erreur
+    #   l'écrit dans son résultat au lieu de faire tomber les autres.
+    "version": "18.0.1.2.1",
     "category": "Sales/CRM",
     "summary": "Proposer les absences notées à la main dans un calendrier "
                "Nextcloud",
@@ -48,6 +67,18 @@ courrier d'un client à un autre.
 
 Et comme tout ce qui vient d'une machine ici, il **propose** : une personne
 accepte ou refuse.
+
+Un agenda Odoo
+--------------
+
+Un calendrier versé de Nextcloud dans Odoo se lit aussi : la source choisit
+alors un agenda servi par le serveur CalDAV d'Odoo. Les événements simples
+gardent leur UID, et ce qui a déjà été proposé ne revient pas ; une occurrence
+de série est reconnue par l'UID de sa série et son début d'origine (une série
+venue de Nextcloud peut donc revenir une fois). On ne choisit qu'un agenda
+qu'on ouvre soi-même ; l'administrateur les voit tous. Chaque lecture le
+revérifie, et les événements privés ne sont jamais lus. Le serveur CalDAV n'est
+pas exigé : sans lui, la liste des agendas Odoo reste vide et la source le dit.
 
 La connexion
 ------------

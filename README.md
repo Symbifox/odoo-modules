@@ -163,7 +163,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_color_project` | BF Color for Projects | 18.0.1.0.0 | LGPL-3 | Free colors on project tags, tasks and projects, and tasks colored by their tags |
 | `bf_contact_absence` | Symbifox Absences des contacts | 18.0.1.1.1 | BUSL-1.1 | Savoir qu'un contact est absent avant de lui écrire, de lui texter ou de l'appeler |
 | `bf_contact_absence_autoreply` | Symbifox Répondeur d'absence sur statut | 18.0.1.1.1 | BUSL-1.1 | Declare yourself away once, and the responder, the calendar and the return all follow |
-| `bf_contact_absence_calendar` | Symbifox Absences des contacts : calendrier Nextcloud | 18.0.1.1.0 | BUSL-1.1 | Proposer les absences notées à la main dans un calendrier Nextcloud |
+| `bf_contact_absence_calendar` | Symbifox Absences des contacts : calendrier Nextcloud | 18.0.1.2.1 | BUSL-1.1 | Proposer les absences notées à la main dans un calendrier Nextcloud |
 | `bf_contact_absence_mail` | Symbifox Absences des contacts : lecture des répondeurs | 18.0.1.1.1 | BUSL-1.1 | Reconnaître les répondeurs d'absence reçus et proposer la période au lieu de l'écrire |
 | `bf_contact_absence_sms` | Symbifox Absences des contacts : Messagerie SMS | 18.0.1.1.0 | BUSL-1.1 | Voir qu'un contact est absent avant de lui texter |
 | `bf_contact_enrichment` | Contact Enrichment | 18.0.2.6.4 | BUSL-1.1 | Business cards (OCR) from the desktop or an installable mobile page, email signatures, LinkedIn profiles, companies completed by an online search by Gen, vCard import, duplicate detection and completeness scoring, powered by Gen |
