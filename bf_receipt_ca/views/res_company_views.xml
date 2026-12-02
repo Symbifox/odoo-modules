@@ -7,7 +7,7 @@
         <field name="inherit_id" ref="base.view_company_form" />
         <field name="arch" type="xml">
             <xpath expr="//sheet" position="inside">
-                <group string="Reçus de dons (bienfaisance)" name="bf_charity">
+                <group string="Donation receipts (charity)" name="bf_charity">
                     <group>
                         <field name="charity_registration_number" />
                         <field name="charity_signatory_name" />

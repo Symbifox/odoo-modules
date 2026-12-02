@@ -10,18 +10,18 @@ class DonationDonation(models.Model):
     _inherit = "donation.donation"
 
     advantage_amount = fields.Monetary(
-        string="Montant de l'avantage",
+        string="Advantage amount",
         currency_field="company_currency_id",
         default=0.0,
         tracking=True,
-        help="Valeur de tout avantage reçu par le donateur (repas, billet…). "
-        "Sera reportée sur le reçu et réduira le montant admissible.",
+        help="Value of any advantage the donor received (meal, ticket…). "
+             "It is shown on the receipt and reduces the eligible amount.",
     )
-    advantage_description = fields.Char(string="Description de l'avantage")
+    advantage_description = fields.Char(string="Advantage description")
     receipt_property_description = fields.Text(
-        string="Description du bien (don en nature)",
-        help="Description du bien donné, reportée sur le reçu pour les dons "
-        "en nature.",
+        string="Property description (gift in kind)",
+        help="Description of the donated property, shown on the receipt "
+             "for gifts in kind.",
     )
 
     @api.constrains("advantage_amount", "tax_receipt_total")
@@ -34,8 +34,9 @@ class DonationDonation(models.Model):
             ):
                 raise ValidationError(
                     _(
-                        "La valeur de l'avantage (%(adv)s) ne peut excéder le "
-                        "montant admissible du don (%(elig)s).",
+                        "The value of the advantage (%(adv)s) cannot "
+                        "exceed the eligible amount of the donation "
+                        "(%(elig)s).",
                         adv=donation.advantage_amount,
                         elig=donation.tax_receipt_total,
                     )

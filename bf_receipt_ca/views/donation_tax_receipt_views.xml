@@ -10,14 +10,14 @@
                 <button
                     name="action_void"
                     type="object"
-                    string="Annuler le reçu"
-                    confirm="Annuler ce reçu officiel ? Le reçu sera conservé pour l'audit mais marqué annulé."
+                    string="Cancel the receipt"
+                    confirm="Cancel this official receipt? It will be kept for audit purposes, marked as cancelled."
                     invisible="state == 'cancelled'"
                 />
                 <button
                     name="action_reissue"
                     type="object"
-                    string="Réémettre"
+                    string="Reissue"
                     class="btn-primary"
                     invisible="state != 'cancelled'"
                 />

@@ -1,14 +1,40 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
 <odoo noupdate="1">
-    <!-- Override the OCA receipt email with a French covering message that
-         references the eligible amount (the PDF report is attached via the
-         template's report_template_ids). -->
+    <!-- Override the OCA receipt email. The PDF (report_template_ids) holds
+         the French receipt, then the English page for an English-speaking
+         donor (bf_receipt_ca_templates.xml). The covering message follows the
+         same rule: French by default, English with a French line for a donor
+         set in English. Both branches live in the source text on purpose:
+         the choice is made by the donor's language, not by a translation, so
+         the body is not meant to carry per-language values. Existing
+         databases get it through migrations/18.0.1.1.0/end-migrate.py. -->
     <record id="donation_base.tax_receipt_email_template" model="mail.template">
-        <field name="subject">{{ object.company_id.name }} — Reçu officiel {{ object.number or '' }}</field>
+        <field name="subject">{{ object.company_id.name }} — {{ 'Official receipt' if object.bf_receipt_lang() == 'en' else 'Reçu officiel' }} {{ object.number or '' }}</field>
         <field name="body_html" type="html">
             <div style="margin:0; padding:0; font-size:13px;">
-                <p>
+                <p t-if="object.bf_receipt_lang() == 'en'">
+                    Hello <t t-out="object.partner_id.name or ''">Donor</t>,
+                    <br /><br />
+                    Thank you very much for your donation.
+                    <br /><br />
+                    Please find attached your <strong>official receipt for income
+                    tax purposes</strong> no.
+                    <strong><t t-out="object.number or ''">REÇU-YYYY-NNNNN</t></strong>,
+                    for an eligible amount of
+                    <strong><t t-out="format_amount(object.eligible_amount, object.currency_id) or ''">$0.00</t></strong>,
+                    issued by <t t-out="object.company_id.name or ''">the charity</t>.
+                    The document opens with the French receipt; the English
+                    version follows it.
+                    <br /><br />
+                    <em>La version française de votre reçu officiel figure en
+                    première page du document joint.</em>
+                    <t t-if="not is_html_empty(user.signature)">
+                        <br /><br />
+                        <t t-out="user.signature or ''">--</t>
+                    </t>
+                </p>
+                <p t-else="">
                     Bonjour <t t-out="object.partner_id.name or ''">Donateur</t>,
                     <br /><br />
                     Merci sincèrement de votre don.

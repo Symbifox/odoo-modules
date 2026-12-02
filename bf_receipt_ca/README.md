@@ -1,8 +1,9 @@
 # Donation receipts — Canada (`bf_receipt_ca`)
 
 Makes the **Donations** module's receipts compliant with **CRA** and **Revenu
-Québec** requirements, **in French**. This is the key differentiator against
-Raiser's Edge, whose receipts follow US rules.
+Québec** requirements, **in French**, with an **English version** for donors
+who use English. This is the key differentiator against Raiser's Edge, whose
+receipts follow US rules.
 
 ## What the official receipt contains
 
@@ -12,11 +13,30 @@ statement, the organisation's legal name and address, the **registration number
 no gaps), the issue date, the donation date/year, the donor's name and address,
 the **donation amount**, the **advantage amount**, the **eligible amount**, an
 authorised signature, and the CRA name plus the address
-`canada.ca/organismesdebienfaisance` (the receipt is issued in French, so it
-carries the French CRA URL).
+`canada.ca/organismesdebienfaisance` (on the French page; the English page
+carries `canada.ca/charities-giving`).
 
 **Gifts in kind**: description of the property, **fair market value**,
 appraiser.
+
+## French first, English for English-speaking donors
+
+Quebec's Charter of the French Language (s. 57) requires receipts in French; a
+version in another language may come with it, provided the French version is
+available on terms at least as favourable. So:
+
+- every receipt has its **French page**, whatever languages the database has
+  installed and whoever prints it;
+- a donor whose language is **English** gets, in the same PDF, an **English
+  page** after the French one, marked as the English version of that receipt
+  (same serial number);
+- the receipt email answers in the donor's language: French, or English with a
+  French line pointing to the French page.
+
+The receipt's wording is fixed in `models/receipt_labels.py` and is not
+translated (the pages are `t-translation="off"`): a tax document must not change
+with a translation catalogue. The module's **screens** (fields, buttons,
+messages) are in English, with their French in `i18n/fr_CA.po`.
 
 ## Specifics
 

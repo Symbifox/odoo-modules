@@ -2,6 +2,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from .receipt_labels import CRA_URL_EN, CRA_URL_FR, RECEIPT_LABELS
+
 
 class DonationTaxReceipt(models.Model):
     """Make the OCA tax receipt CRA/Revenu-Québec compliant: advantage &
@@ -10,42 +12,42 @@ class DonationTaxReceipt(models.Model):
     _inherit = "donation.tax.receipt"
 
     advantage_amount = fields.Monetary(
-        string="Montant de l'avantage",
+        string="Advantage amount",
         currency_field="currency_id",
         default=0.0,
-        help="Valeur de tout avantage reçu par le donateur en contrepartie du "
-        "don (ex. repas, billet). Réduit le montant admissible.",
+        help="Value of any advantage the donor received in return for the "
+             "gift (e.g. a meal, a ticket). Reduces the eligible amount.",
     )
-    advantage_description = fields.Char(string="Description de l'avantage")
+    advantage_description = fields.Char(string="Advantage description")
     eligible_amount = fields.Monetary(
-        string="Montant admissible",
+        string="Eligible amount",
         currency_field="currency_id",
         compute="_compute_eligible_amount",
         store=True,
-        help="Montant admissible du don aux fins de l'impôt = montant reçu "
-        "moins la valeur de l'avantage.",
+        help="Eligible amount of the gift for tax purposes = amount "
+             "received minus the value of the advantage.",
     )
-    in_kind = fields.Boolean(string="Don en nature")
-    property_description = fields.Text(string="Description du bien")
+    in_kind = fields.Boolean(string="Gift in kind")
+    property_description = fields.Text(string="Property description")
     fmv = fields.Monetary(
-        string="Juste valeur marchande", currency_field="currency_id"
+        string="Fair market value", currency_field="currency_id"
     )
-    appraiser_name = fields.Char(string="Nom de l'évaluateur")
-    appraiser_address = fields.Text(string="Adresse de l'évaluateur")
+    appraiser_name = fields.Char(string="Appraiser’s name")
+    appraiser_address = fields.Text(string="Appraiser’s address")
 
     state = fields.Selection(
-        [("issued", "Émis"), ("cancelled", "Annulé")],
-        string="État",
+        [("issued", "Issued"), ("cancelled", "Cancelled")],
+        string="Status",
         default="issued",
         required=True,
         tracking=True,
     )
-    cancel_reason = fields.Char(string="Motif d'annulation")
+    cancel_reason = fields.Char(string="Cancellation reason")
     replaced_receipt_id = fields.Many2one(
-        "donation.tax.receipt", string="Remplace le reçu", readonly=True, copy=False
+        "donation.tax.receipt", string="Replaces receipt", readonly=True, copy=False
     )
     replacement_receipt_id = fields.Many2one(
-        "donation.tax.receipt", string="Remplacé par", readonly=True, copy=False
+        "donation.tax.receipt", string="Replaced by", readonly=True, copy=False
     )
 
     @api.depends("amount", "advantage_amount")
@@ -65,11 +67,12 @@ class DonationTaxReceipt(models.Model):
             ):
                 raise ValidationError(
                     _(
-                        "La valeur de l'avantage (%(adv)s) ne peut excéder le "
-                        "montant du don (%(amount)s) sur le reçu %(num)s.",
+                        "The value of the advantage (%(adv)s) cannot "
+                        "exceed the donation amount (%(amount)s) on "
+                        "receipt %(num)s.",
                         adv=receipt.advantage_amount,
                         amount=receipt.amount,
-                        num=receipt.number or _("(nouveau)"),
+                        num=receipt.number or _("(new)"),
                     )
                 )
 
@@ -81,6 +84,54 @@ class DonationTaxReceipt(models.Model):
         if self.env.ref("bluefox_branding.bf_mail_layout", raise_if_not_found=False):
             return "bluefox_branding.bf_mail_layout"
         return "mail.mail_notification_light"
+
+    # ------------------------------------------------------------------
+    # Language of the receipt. The French page is always printed; a donor set
+    # in English also gets an English page after it (see receipt_labels.py).
+    # These are public (no leading underscore) because the report and the
+    # mail template call them from their sandboxed expressions.
+    # ------------------------------------------------------------------
+    def bf_receipt_lang(self):
+        """``"en"`` for a donor whose language is English, ``"fr"`` otherwise.
+
+        A donor with no language gets French: the French receipt is the one
+        the law requires, so it is the safe default."""
+        self.ensure_one()
+        return "en" if (self.partner_id.lang or "").startswith("en") else "fr"
+
+    def _bf_installed_lang(self, prefix, fallback):
+        codes = [code for code, _label in self.env["res.lang"].get_installed()]
+        if self.partner_id.lang in codes and self.partner_id.lang.startswith(prefix):
+            return self.partner_id.lang
+        for code in (prefix + "_CA", prefix + "_US", prefix + "_FR"):
+            if code in codes:
+                return code
+        same = [code for code in codes if code.startswith(prefix)]
+        return same[0] if same else fallback
+
+    def bf_receipt_render_lang(self, receipt_lang):
+        """Odoo language a page is rendered in: it only formats dates and
+        amounts, the wording comes from receipt_labels.py. An installed
+        language of the page's own family, else whatever the database has."""
+        self.ensure_one()
+        fallback = self.env.lang or "en_US"
+        return self._bf_installed_lang("en" if receipt_lang == "en" else "fr", fallback)
+
+    def bf_receipt_labels(self, receipt_lang):
+        """The wording of one page of the receipt, plus the CRA address."""
+        self.ensure_one()
+        labels = dict(RECEIPT_LABELS["en" if receipt_lang == "en" else "fr"])
+        if labels["version_note"]:
+            labels["version_note"] = labels["version_note"] % (self.number or "")
+        url = (self.company_id.charity_cra_url or CRA_URL_FR).strip()
+        # The default address is the French CRA page; the English page points
+        # to its English twin. An address the charity typed itself is kept.
+        if receipt_lang == "en" and url.lower().removeprefix("https://").removeprefix(
+            "www."
+        ).rstrip("/") == CRA_URL_FR:
+            url = CRA_URL_EN
+        labels["cra_url"] = url
+        return labels
 
     def action_send_tax_receipt(self):
         action = super().action_send_tax_receipt()
@@ -94,14 +145,14 @@ class DonationTaxReceipt(models.Model):
         for receipt in self:
             if receipt.state == "cancelled":
                 raise UserError(
-                    _("Le reçu %s est déjà annulé.") % receipt.number
+                    _("Receipt %s is already cancelled.") % receipt.number
                 )
             receipt.state = "cancelled"
             receipt.message_post(
                 body=_(
-                    "Reçu annulé. Motif : %s"
+                    "Receipt cancelled. Reason: %s"
                 )
-                % (receipt.cancel_reason or _("non précisé"))
+                % (receipt.cancel_reason or _("not specified"))
             )
 
     def action_reissue(self):
@@ -123,7 +174,7 @@ class DonationTaxReceipt(models.Model):
         )
         self.replacement_receipt_id = new_receipt.id
         self.message_post(
-            body=_("Remplacé par le reçu %s.") % new_receipt.number
+            body=_("Replaced by receipt %s.") % new_receipt.number
         )
         return {
             "type": "ir.actions.act_window",
