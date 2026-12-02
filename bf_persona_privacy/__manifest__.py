@@ -11,10 +11,10 @@
     "license": "Other proprietary",
     "application": False,
     "installable": True,
-    # ⚠️ PAS d'auto_install, sur le patron des autres ponts : ce pont mène à des
-    # destructions, et une durée de conservation est une décision d'entreprise,
-    # prise par le responsable de la vie privée de CETTE entreprise-là, inscrite
-    # à SON registre. Installation à la main, base par base.
+    # auto_install : la conformité suit la donnée quand les deux parents sont là.
+    # Le pont ne détruit rien à l'installation (le cron PROPOSE, une campagne
+    # laissée en révision). La durée de PER-001 reste une décision d'entreprise :
+    # le responsable de la vie privée la revoit avant d'approuver une campagne.
     "depends": [
         "bf_persona",
         "privacy_consent",

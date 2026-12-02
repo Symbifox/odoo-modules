@@ -39,8 +39,8 @@ it was refused.
 
 ## Requirements
 
-`bf_subscription` 18.0.1.8.0 or later, and `hr_expense`. The module does not
-auto-install: install it explicitly where both are present.
+`bf_subscription` 18.0.1.8.0 or later, and `hr_expense`. The module installs
+automatically wherever both are installed.
 
 ## Languages
 
@@ -56,7 +56,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-26, this version converts automatically to
+- **Change Date**: on 2030-12-02, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Changelog

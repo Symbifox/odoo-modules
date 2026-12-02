@@ -142,8 +142,15 @@ needs no persona role to run a campaign: approving the campaign is the control.
 
 ## Installation
 
-No `auto_install`: a retention period is a business decision, taken by THIS company's
-privacy officer and recorded in ITS register. Install it by hand, database by database.
+The bridge installs automatically wherever `bf_persona` and `privacy_consent` are both
+installed: the privacy rules follow the data. Installing it destroys nothing. The daily scan
+only proposes personas in a campaign left in review, and nothing goes until the privacy
+officer approves, then runs, that campaign.
+
+The three-year period of rule PER-001 is a default, not a decision. A retention period is
+a business decision, taken by this company's privacy officer and recorded in its register:
+review PER-001 in the retention schedule before approving the first campaign. Archiving the
+rule stops the proposals.
 
 Setting: `bf_persona_privacy.batch_size` (500 by default), the maximum number of personas
 proposed per cron run.
