@@ -167,4 +167,41 @@
     .text-muted {
         color: rgba(255, 255, 255, 0.72) !important;
     }
+
+    // Le code QR du tirage aux présents. 🔴 Sur une plaque BLANCHE avec sa marge :
+    // un code clair sur fond anthracite, ou collé au bord, ne se lit pas de loin.
+    .o_bf_wheel_qr {
+        width: #{"min(32vh, 34vw)"};
+        max-width: 340px;
+    }
+
+    .o_bf_wheel_qr_plate {
+        background: #ffffff;
+        padding: 0.75rem;
+        border-radius: 0.75rem;
+
+        img {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1;
+        }
+    }
+
+    .o_bf_wheel_qr_hint {
+        font-size: clamp(1rem, 1.6vw, 1.35rem);
+        font-weight: 600;
+        color: #ffffff;
+    }
+
+    .o_bf_wheel_qr_url {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.72);
+        word-break: break-all;
+    }
+
+    .o_bf_wheel_qr_closed {
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 1.1rem;
+    }
 }

@@ -24,12 +24,23 @@
                 <header>
                     <button name="action_open_projector" type="object" string="Projeter la roue"
                             class="btn-primary" icon="fa-tv"/>
+                    <button name="action_open_checkin" type="object" string="Ouvrir les inscriptions"
+                            icon="fa-qrcode" invisible="source != 'presence' or checkin_open"/>
+                    <button name="action_close_checkin" type="object" string="Fermer les inscriptions"
+                            invisible="source != 'presence' or not checkin_open"/>
+                    <button name="action_clear_attendees" type="object" string="Vider la liste des présences"
+                            invisible="source != 'presence' or not attendee_ids"
+                            confirm="Toute la liste des présences s'efface et le code QR change : une photo de l'ancien code n'inscrit plus personne. Le registre des tirages ne bouge pas."/>
                     <button name="action_reset_drawn" type="object" string="Remettre tout en jeu"
-                            invisible="available_count == segment_count"
+                            invisible="source not in ('manual', 'presence') or (source == 'manual' and available_count == segment_count)"
                             confirm="Tous les segments retirés reviennent sur la roue. Le registre des tirages ne bouge pas."/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
+                        <button name="action_view_attendees" type="object" class="oe_stat_button" icon="fa-users"
+                                invisible="source != 'presence'">
+                            <field name="attendee_count" widget="statinfo" string="Présences en jeu"/>
+                        </button>
                         <button name="action_view_spins" type="object" class="oe_stat_button" icon="fa-history">
                             <field name="spin_count" widget="statinfo" string="Tirages"/>
                         </button>
@@ -41,15 +52,21 @@
                     <group>
                         <group string="La roue">
                             <field name="source"/>
+                            <field name="guest_identity" invisible="source != 'presence'"/>
+                            <field name="checkin_limit" invisible="source != 'presence'"/>
+                            <field name="checkin_open" invisible="source != 'presence'"/>
+                            <field name="checkin_url" widget="CopyClipboardChar"
+                                   invisible="source != 'presence' or not checkin_token"/>
+                            <field name="checkin_token" invisible="1"/>
                             <field name="remove_drawn"/>
                             <field name="active" invisible="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group string="La personne tirée">
                             <field name="claim_enabled"/>
-                            <field name="claim_retention_days" invisible="not claim_enabled"/>
+                            <field name="claim_retention_days" invisible="not claim_enabled and source != 'presence'"/>
                             <div class="text-muted" colspan="2"
-                                 invisible="not claim_enabled or claim_retention_days > 0">
+                                 invisible="(not claim_enabled and source != 'presence') or claim_retention_days > 0">
                                 À zéro, le nom et la coordonnée de la personne tirée restent
                                 indéfiniment. Un renseignement personnel se garde le temps qu'il sert.
                             </div>
@@ -68,12 +85,59 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Présences" name="attendees" invisible="source != 'presence'">
+                            <p class="text-muted">
+                                Une personne s'inscrit en scannant le code QR projeté : sous le nom de
+                                son compte si elle est connectée, sinon sous le nom qu'elle donne, sans
+                                créer de compte. Un appareil inscrit une seule personne. Retirez ici
+                                l'inscription d'une personne absente.
+                            </p>
+                            <field name="attendee_ids" readonly="1">
+                                <list create="0" delete="0" decoration-muted="not active">
+                                    <field name="create_date" string="Inscrite le"/>
+                                    <field name="name"/>
+                                    <field name="kind"/>
+                                    <field name="drawn"/>
+                                    <field name="active" column_invisible="1"/>
+                                    <button name="action_remove" type="object" string="Retirer"
+                                            icon="fa-user-times" invisible="not active"/>
+                                    <button name="action_restore" type="object" string="Remettre"
+                                            icon="fa-undo" invisible="active"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Note" name="note">
                             <field name="note" placeholder="À quoi sert cette roue, ce qu'on y gagne."/>
                         </page>
                     </notebook>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <record id="view_bf_wheel_attendee_list" model="ir.ui.view">
+        <field name="name">bf.wheel.attendee.list</field>
+        <field name="model">bf.wheel.attendee</field>
+        <field name="arch" type="xml">
+            <list string="Présences" create="0" delete="0" decoration-muted="not active">
+                <header>
+                    <!-- Le retrait en lot : une rafale d'inscriptions indésirables se
+                         retire sans vider la liste, donc sans perdre les vraies. -->
+                    <button name="action_remove" type="object" string="Retirer la sélection"/>
+                </header>
+                <field name="create_date" string="Inscrite le"/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="user_id" optional="hide"/>
+                <field name="drawn"/>
+                <field name="active" column_invisible="1"/>
+                <field name="removed_by_id" optional="hide"/>
+                <field name="removed_date" optional="hide"/>
+                <button name="action_remove" type="object" string="Retirer"
+                        icon="fa-user-times" invisible="not active"/>
+                <button name="action_restore" type="object" string="Remettre"
+                        icon="fa-undo" invisible="active"/>
+            </list>
         </field>
     </record>
 

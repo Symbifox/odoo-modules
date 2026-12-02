@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La page qu'ouvre le code QR projeté. Un téléphone, une main, une salle :
+         une seule colonne, de gros boutons, et rien à lire qui ne serve. -->
+    <template id="checkin_page" name="Roue de fortune : inscription par code QR">
+        <t t-call="web.frontend_layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <t t-set="body_classname" t-value="'bg-light'"/>
+            <div class="o_bf_wheel_checkin container py-4" style="max-width: 30rem;">
+                <div class="text-center mb-4">
+                    <img t-attf-src="/web/binary/company_logo?company={{ company.id }}"
+                         t-att-alt="company.name" style="max-height: 4rem; max-width: 70%;"/>
+                </div>
+                <h1 class="h3 text-center mb-4" t-esc="wheel.name"/>
+
+                <div t-if="error" class="alert alert-danger o_bf_wheel_checkin_error" role="alert" t-esc="error"/>
+
+                <t t-if="etat == 'registered'">
+                    <div class="card border-0 shadow-sm text-center o_bf_wheel_checkin_done">
+                        <div class="card-body p-4">
+                            <p class="display-6 mb-2" aria-hidden="true">✓</p>
+                            <p class="fs-4 fw-semibold mb-2">Votre présence est notée.</p>
+                            <p class="mb-0">Sur la roue, votre nom :</p>
+                            <p class="fs-5 fw-semibold mb-0 o_bf_wheel_checkin_name" t-esc="presence.name"/>
+                            <p t-if="presence.drawn" class="text-muted mt-3 mb-0">
+                                Votre nom est déjà sorti de la roue.
+                            </p>
+                        </div>
+                    </div>
+                    <div t-foreach="notes" t-as="note"
+                         t-attf-class="alert alert-{{ note['kind'] }} mt-3 mb-0 o_bf_wheel_checkin_note"
+                         role="status" t-esc="note['text']"/>
+                    <p t-if="presence.kind == 'guest' and wheel.checkin_open" class="small text-center mt-3 mb-0">
+                        Vous avez un compte?
+                        <a class="o_bf_wheel_checkin_login" t-att-href="login_url">Vous connecter</a>
+                    </p>
+                </t>
+
+                <div t-elif="etat == 'removed'" class="alert alert-warning o_bf_wheel_checkin_removed" role="status">
+                    L'animation a retiré cette inscription de la roue. Pour la faire remettre,
+                    adressez-vous à elle.
+                </div>
+
+                <div t-elif="etat == 'other'" class="alert alert-warning o_bf_wheel_checkin_other" role="status">
+                    Cet appareil a déjà inscrit une autre personne à ce tirage. Un appareil
+                    inscrit une seule personne : inscrivez-vous depuis votre propre téléphone.
+                </div>
+
+                <div t-elif="etat == 'closed'" class="alert alert-secondary text-center o_bf_wheel_checkin_closed" role="status">
+                    Les inscriptions à ce tirage sont fermées.
+                </div>
+
+                <form t-else="" method="post" t-attf-action="/roue/{{ wheel.checkin_token }}/inscrire"
+                      class="card border-0 shadow-sm o_bf_wheel_checkin_form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="card-body p-4">
+                        <t t-if="etat == 'confirm'">
+                            <p t-if="presence" class="small text-muted">
+                                Une inscription sans compte a déjà été faite sur cet appareil, sous
+                                le nom « <t t-esc="presence.name"/> ». En confirmant, cette part
+                                passe sous le nom de votre compte.
+                            </p>
+                            <p class="mb-1">Votre compte est ouvert sur cet appareil :</p>
+                            <p class="fs-5 fw-semibold mb-3 o_bf_wheel_checkin_user" t-esc="user_name"/>
+                            <p class="small text-muted">C'est ce nom qui s'affichera sur la roue, devant la salle.</p>
+                            <div t-foreach="confirm_notes" t-as="note"
+                                 t-attf-class="alert alert-{{ note['kind'] }} o_bf_wheel_checkin_confirm_note"
+                                 role="status" t-esc="note['text']"/>
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                Confirmer ma présence
+                            </button>
+                            <p class="small text-muted text-center mt-3 mb-0">
+                                Ce n'est pas vous?
+                                <a t-attf-href="/web/session/logout?redirect=/roue/{{ wheel.checkin_token }}">Se déconnecter</a>
+                            </p>
+                        </t>
+                        <t t-else="">
+                            <t t-if="guest_identity == 'pseudonym'">
+                                <label class="form-label" for="bf_wheel_pseudonym">Pseudonyme</label>
+                                <input id="bf_wheel_pseudonym" name="pseudonym" type="text" required="required"
+                                       maxlength="60" autocomplete="nickname" class="form-control form-control-lg mb-3"
+                                       t-att-value="form.get('pseudonym')"/>
+                            </t>
+                            <t t-else="">
+                                <label class="form-label" for="bf_wheel_first_name">Prénom</label>
+                                <input id="bf_wheel_first_name" name="first_name" type="text" required="required"
+                                       maxlength="60" autocomplete="given-name" class="form-control form-control-lg mb-3"
+                                       t-att-value="form.get('first_name')"/>
+                                <label class="form-label" for="bf_wheel_last_name">Nom</label>
+                                <input id="bf_wheel_last_name" name="last_name" type="text" required="required"
+                                       maxlength="60" autocomplete="family-name" class="form-control form-control-lg mb-3"
+                                       t-att-value="form.get('last_name')"/>
+                            </t>
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                M'inscrire au tirage
+                            </button>
+                            <p class="small text-muted mt-3 mb-2">
+                                Ce nom s'affichera sur la roue, devant la salle. Aucun compte
+                                n'est créé : il sert à ce tirage seulement.
+                                <t t-if="wheel.claim_retention_days">
+                                    Il s'efface après <t t-esc="wheel.claim_retention_days"/> jours.
+                                </t>
+                                Pour le faire corriger ou retirer, adressez-vous à l'animation.
+                            </p>
+                            <p class="small text-center mb-0">
+                                Vous avez un compte?
+                                <a class="o_bf_wheel_checkin_login" t-att-href="login_url">Vous connecter</a>
+                            </p>
+                        </t>
+                    </div>
+                </form>
+            </div>
+        </t>
+    </template>
+</odoo>

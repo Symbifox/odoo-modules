@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Roue de fortune",
-    "version": "18.0.1.2.2",
+    "version": "18.0.1.3.0",
     "category": "Productivity",
     "summary": "Une roue projetée qui tire au hasard, et le registre de ses tirages",
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -18,6 +18,7 @@
         "views/bf_wheel_views.xml",
         "views/bf_wheel_spin_views.xml",
         "views/bf_wheel_menus.xml",
+        "views/bf_wheel_checkin_templates.xml",
     ],
     "assets": {
         "web.assets_backend": [
@@ -64,6 +65,19 @@ personne tirée s'y ajoutent, et elles seules en repartent.
 ⚠️ Effacer la roue emporte son registre : la cascade se fait dans la base, sous la
 garde du modèle, qui ne la voit pas passer.
 
+Le code QR de présence
+----------------------
+Une roue peut tirer parmi les personnes présentes : elle projette un code QR, chaque
+personne de la salle le scanne et entre sur la roue, et l'écran compte les
+inscriptions à mesure. Une personne connectée à son compte confirme d'un bouton et
+entre sous son nom ; une personne sans compte donne son prénom et son nom (ou un
+pseudonyme, au choix de la roue) pour ce tirage seulement, sans créer de compte.
+
+Un appareil inscrit une personne, un compte aussi : deux contraintes de la base, pas
+seulement une lecture. Ouvrir la page n'inscrit personne ; seul le bouton inscrit.
+L'animation retire une inscription d'une personne absente, et personne n'en ajoute à
+la main. Vider la liste change le code.
+
 Les coordonnées de la personne tirée
 ------------------------------------
 Un tirage qui donne un prix doit pouvoir rejoindre qui l'a gagné. La roue demande donc,
@@ -73,6 +87,7 @@ seule, et non à toute la salle en entrant.
 Ce sont des renseignements personnels : la roue porte un délai de conservation (90 jours
 par défaut). Passé le délai, une tâche planifiée efface le nom, la coordonnée et la liste
 des candidats, et marque la ligne comme élaguée. Le gagnant et le compte restent : c'est
-la preuve du tirage.
+la preuve du tirage. Sur une roue de présences, le gagnant est le nom d'une personne de
+la salle : il cède la place à son rang (« Présence n° 3 »).
 """,
 }

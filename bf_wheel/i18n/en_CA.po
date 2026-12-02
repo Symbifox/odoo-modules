@@ -6,14 +6,14 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20260817\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-04 10:47+0000\n"
+"POT-Creation-Date: 2026-12-02 10:29+0000\n"
 "PO-Revision-Date: 2026-11-04 10:47+0000\n"
 "Last-Translator: Les services de consultation Blue Fox, Inc.\n"
 "Language-Team: Les services de consultation Blue Fox, Inc.\n"
+"Language: en_CA\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
-"Language: en_CA\n"
 "Plural-Forms: \n"
 
 #. module: bf_wheel
@@ -27,15 +27,36 @@ msgid "Active"
 msgstr "Active"
 
 #. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__checkin_url
+msgid "Adresse du code QR"
+msgstr "QR code address"
+
+#. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__device_hash
+msgid "Appareil"
+msgstr "Device"
+
+#. module: bf_wheel
 #: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_search
 msgid "Archivées"
 msgstr "Archived"
 
 #. module: bf_wheel
 #. odoo-javascript
+#: code:addons/bf_wheel/static/src/xml/wheel_projector.xml:0
+msgid "Aucune inscription pour l'instant."
+msgstr "No one has signed in yet."
+
+#. module: bf_wheel
+#. odoo-javascript
 #: code:addons/bf_wheel/static/src/js/wheel_projector.js:0
 msgid "Aucune roue à projeter."
 msgstr "No wheel to project."
+
+#. module: bf_wheel
+#: model:ir.model.fields.selection,name:bf_wheel.selection__bf_wheel_attendee__kind__user
+msgid "Avec son compte"
+msgstr "With their account"
 
 #. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_spin__candidate_count
@@ -49,10 +70,35 @@ msgid "Candidats du tirage"
 msgstr "Draw candidates"
 
 #. module: bf_wheel
+#: model:ir.model.constraint,message:bf_wheel.constraint_bf_wheel_attendee_wheel_user_uniq
+msgid "Ce compte est déjà inscrit à cette roue."
+msgstr "This account is already signed in to this wheel."
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "Ce n'est pas vous?"
+msgstr "Not you?"
+
+#. module: bf_wheel
+#. odoo-python
+#: code:addons/bf_wheel/models/bf_wheel.py:0
+msgid ""
+"Ce navigateur refuse les témoins (cookies) : ils servent à ce qu'un appareil"
+" n'inscrive qu'une personne. Autorisez-les pour cette page."
+msgstr ""
+"This browser refuses cookies: they make sure one device signs in only one "
+"person. Please allow them for this page."
+
+#. module: bf_wheel
 #. odoo-python
 #: code:addons/bf_wheel/models/bf_wheel_spin.py:0
 msgid "Ce tirage a été élagué : ses coordonnées sont parties."
 msgstr "This draw has been pruned: its contact details are gone."
+
+#. module: bf_wheel
+#: model:ir.model.constraint,message:bf_wheel.constraint_bf_wheel_attendee_wheel_device_uniq
+msgid "Cet appareil a déjà inscrit une personne à cette roue."
+msgstr "This device has already signed in someone to this wheel."
 
 #. module: bf_wheel
 #. odoo-javascript
@@ -61,9 +107,25 @@ msgid "Cette roue n'a aucun candidat en jeu."
 msgstr "This wheel has no candidate in play."
 
 #. module: bf_wheel
+#. odoo-javascript
+#: code:addons/bf_wheel/static/src/xml/wheel_projector.xml:0
+msgid "Code QR pour s'inscrire au tirage"
+msgstr "QR code to enter the draw"
+
+#. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__user_id
+msgid "Compte"
+msgstr "Account"
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "Confirmer ma présence"
+msgstr "Confirm I am here"
+
+#. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__claim_retention_days
-msgid "Conserver les coordonnées (jours)"
-msgstr "Keep contact details (days)"
+msgid "Conserver les renseignements personnels (jours)"
+msgstr "Keep personal information (days)"
 
 #. module: bf_wheel
 #. odoo-javascript
@@ -103,7 +165,8 @@ msgid ""
 "Couleur du segment (hex). Laissée vide, elle est prise dans la palette de la"
 " maison au moment de la création, selon le rang du segment."
 msgstr ""
-"Segment colour (hex). Left empty, it is taken from the house palette when the segment is created, according to its rank."
+"Segment colour (hex). Left empty, it is taken from the house palette when "
+"the segment is created, according to its rank."
 
 #. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_segment__text_color
@@ -118,6 +181,7 @@ msgstr "Email or phone"
 
 #. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__create_uid
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__create_uid
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_segment__create_uid
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_spin__create_uid
 msgid "Created by"
@@ -125,6 +189,7 @@ msgstr "Created by"
 
 #. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__create_date
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__create_date
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_segment__create_date
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_spin__create_date
 msgid "Created on"
@@ -164,7 +229,8 @@ msgid ""
 "Demandé à la personne tirée seulement, pour pouvoir la rejoindre.\n"
 "                        Effacé au terme du délai de conservation de la roue."
 msgstr ""
-"Asked of the drawn person only, so they can be reached afterwards. Erased at the end of the wheel's retention period."
+"Asked of the drawn person only, so they can be reached afterwards. Erased at"
+" the end of the wheel's retention period."
 
 #. module: bf_wheel
 #: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_list
@@ -177,7 +243,13 @@ msgid "Dernier tirage"
 msgstr "Last draw"
 
 #. module: bf_wheel
+#: model:ir.model.constraint,message:bf_wheel.constraint_bf_wheel_checkin_token_uniq
+msgid "Deux roues ne partagent pas un jeton de code QR."
+msgstr "Two wheels cannot share a QR code token."
+
+#. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__display_name
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__display_name
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_segment__display_name
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_spin__display_name
 msgid "Display Name"
@@ -195,6 +267,7 @@ msgid "Elle tourne…"
 msgstr "Spinning…"
 
 #. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__active
 #: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_list
 msgid "En jeu"
 msgstr "In play"
@@ -214,12 +287,18 @@ msgid ""
 "Faire tourner une roue demande le groupe « Roue de fortune / Utilisateur » "
 "et le droit de lire cette roue."
 msgstr ""
-"Spinning a wheel requires the \"Prize wheel / User\" group and read access to that wheel."
+"Spinning a wheel requires the \"Prize wheel / User\" group and read access "
+"to that wheel."
 
 #. module: bf_wheel
 #: model:res.groups,comment:bf_wheel.group_bf_wheel_user
 msgid "Fait tourner les roues qu'il voit et lit leur registre."
 msgstr "Spins the wheels they can see and reads their log."
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_form
+msgid "Fermer les inscriptions"
+msgstr "Close sign-in"
 
 #. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_spin__winner_label
@@ -235,6 +314,7 @@ msgstr "Source"
 
 #. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__id
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__id
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_segment__id
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_spin__id
 msgid "ID"
@@ -249,6 +329,65 @@ msgid "Il faut au moins un nom."
 msgstr "At least one name is needed."
 
 #. module: bf_wheel
+#. odoo-python
+#: code:addons/bf_wheel/models/bf_wheel.py:0
+msgid "Il faut un nom."
+msgstr "A name is required."
+
+#. module: bf_wheel
+#. odoo-python
+#: code:addons/bf_wheel/models/bf_wheel.py:0
+msgid "Il faut un prénom et un nom."
+msgstr "A first name and a last name are required."
+
+#. module: bf_wheel
+#. odoo-python
+#: code:addons/bf_wheel/models/bf_wheel.py:0
+msgid "Il faut un pseudonyme."
+msgstr "A nickname is required."
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "Il s'efface après"
+msgstr "It is erased after"
+
+#. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__kind
+msgid "Inscription"
+msgstr "Sign-in"
+
+#. module: bf_wheel
+#. odoo-javascript
+#: code:addons/bf_wheel/static/src/xml/wheel_projector.xml:0
+msgid "Inscriptions fermées"
+msgstr "Sign-in closed"
+
+#. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__checkin_open
+msgid "Inscriptions ouvertes"
+msgstr "Sign-in open"
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_attendee_list
+#: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_form
+msgid "Inscrite le"
+msgstr "Signed in on"
+
+#. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__checkin_token
+msgid "Jeton du code QR"
+msgstr "QR code token"
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid ""
+"L'animation a retiré cette inscription de la roue. Pour la faire remettre,\n"
+"                    adressez-vous à elle."
+msgstr ""
+"The host removed this entry from the wheel. To have it restored, please "
+"speak to the host."
+
+#. module: bf_wheel
 #: model:ir.model.fields,help:bf_wheel.field_bf_wheel_spin__candidates
 msgid "La liste exacte sur laquelle la roue a tiré, telle qu'elle était."
 msgstr "The exact list the wheel drew from, as it stood."
@@ -259,7 +398,9 @@ msgid ""
 "La part de la roue, et la chance de sortir : un poids de 3 occupe trois fois"
 " plus de place qu'un poids de 1 et sort trois fois plus souvent."
 msgstr ""
-"The share of the wheel, and the chance of coming up: a weight of 3 takes three times more room than a weight of 1, and comes up three times more often."
+"The share of the wheel, and the chance of coming up: a weight of 3 takes "
+"three times more room than a weight of 1, and comes up three times more "
+"often."
 
 #. module: bf_wheel
 #: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_form
@@ -274,7 +415,8 @@ msgid ""
 "La personne tirée de « %(tirage)s » est déjà notée. La corriger demande un "
 "responsable."
 msgstr ""
-"The drawn person of \"%(tirage)s\" is already recorded. Correcting it requires a manager."
+"The drawn person of \"%(tirage)s\" is already recorded. Correcting it "
+"requires a manager."
 
 #. module: bf_wheel
 #. odoo-python
@@ -313,7 +455,14 @@ msgid ""
 msgstr "Wheel \"%(name)s\" does not ask the drawn person for contact details."
 
 #. module: bf_wheel
+#. odoo-python
+#: code:addons/bf_wheel/models/bf_wheel.py:0
+msgid "La roue « %(name)s » ne tire pas parmi les personnes présentes."
+msgstr "The wheel “%(name)s” does not draw from the people present."
+
+#. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__write_uid
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__write_uid
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_segment__write_uid
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_spin__write_uid
 msgid "Last Updated by"
@@ -321,6 +470,7 @@ msgstr "Last Updated by"
 
 #. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__write_date
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__write_date
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_segment__write_date
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_spin__write_date
 msgid "Last Updated on"
@@ -348,15 +498,24 @@ msgid ""
 "Les coordonnées et la liste des candidats de ce tirage ont été\n"
 "                        effacées au terme du délai de conservation de la roue."
 msgstr ""
-"The contact details and the candidate list of this draw were erased at the end of the wheel's retention period."
+"The contact details and the candidate list of this draw were erased at the "
+"end of the wheel's retention period."
 
 #. module: bf_wheel
-#: model:ir.model.fields,help:bf_wheel.field_bf_wheel_spin__purged
-msgid ""
-"Les coordonnées et la liste des candidats ont été effacées au terme du délai"
-" de conservation. Le gagnant et les comptes sont restés."
-msgstr ""
-"The contact details and the candidate list were erased at the end of the retention period. The winner and the counts stayed."
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "Les inscriptions à ce tirage sont fermées."
+msgstr "Sign-in for this draw is closed."
+
+#. module: bf_wheel
+#. odoo-python
+#: code:addons/bf_wheel/models/bf_wheel.py:0
+msgid "Les inscriptions à « %(name)s » sont fermées."
+msgstr "Sign-in for “%(name)s” is closed."
+
+#. module: bf_wheel
+#: model:ir.model.fields.selection,name:bf_wheel.selection__bf_wheel__source__presence
+msgid "Les personnes présentes, par code QR"
+msgstr "The people present, by QR code"
 
 #. module: bf_wheel
 #: model:ir.model.fields.selection,name:bf_wheel.selection__bf_wheel__source__manual
@@ -369,12 +528,24 @@ msgstr "The wheel's segments"
 msgid ""
 "Les segments tirés ont été retirés : « Remettre tout en jeu » les ramène."
 msgstr ""
-"The drawn segments were taken out: \"Put everything back in play\" brings them back."
+"The drawn segments were taken out: \"Put everything back in play\" brings "
+"them back."
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "M'inscrire au tirage"
+msgstr "Enter the draw"
 
 #. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__name
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
 msgid "Nom"
 msgstr "Name"
+
+#. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__name
+msgid "Nom affiché"
+msgstr "Displayed name"
 
 #. module: bf_wheel
 #. odoo-javascript
@@ -419,13 +590,9 @@ msgid "Ouvrir la roue"
 msgstr "Open the wheel"
 
 #. module: bf_wheel
-#: model:ir.model.fields,help:bf_wheel.field_bf_wheel__claim_retention_days
-msgid ""
-"Passé ce délai, une tâche planifiée efface le nom, la coordonnée et la liste"
-" des candidats des tirages. Le gagnant et les comptes restent. À zéro, rien "
-"n'est effacé automatiquement."
-msgstr ""
-"Past that period, a scheduled task erases the name, the contact detail and the candidate list of the draws. The winner and the counts stay. At zero, nothing is erased automatically."
+#: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_form
+msgid "Ouvrir les inscriptions"
+msgstr "Open sign-in"
 
 #. module: bf_wheel
 #: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_spin_search
@@ -453,10 +620,49 @@ msgid "Projeter la roue"
 msgstr "Project the wheel"
 
 #. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "Prénom"
+msgstr "First name"
+
+#. module: bf_wheel
 #. odoo-javascript
 #: code:addons/bf_wheel/static/src/xml/wheel_projector.xml:0
 msgid "Prénom et nom"
 msgstr "First and last name"
+
+#. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_spin__attendee_id
+msgid "Présence tirée"
+msgstr "Drawn attendance"
+
+#. module: bf_wheel
+#: model:ir.model,name:bf_wheel.model_bf_wheel_attendee
+msgid "Présence à une roue de fortune"
+msgstr "Prize wheel attendance"
+
+#. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__attendee_ids
+#: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_attendee_list
+#: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_form
+msgid "Présences"
+msgstr "Attendance"
+
+#. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__attendee_count
+#: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_form
+msgid "Présences en jeu"
+msgstr "Attendance in play"
+
+#. module: bf_wheel
+#. odoo-python
+#: code:addons/bf_wheel/models/bf_wheel.py:0
+msgid "Présences à « %(name)s »"
+msgstr "Attendance at “%(name)s”"
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "Pseudonyme"
+msgstr "Nickname"
 
 #. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_spin__winner_index
@@ -476,6 +682,12 @@ msgid "Regrouper par"
 msgstr "Group by"
 
 #. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_attendee_list
+#: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_form
+msgid "Remettre"
+msgstr "Restore"
+
+#. module: bf_wheel
 #: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_form
 msgid "Remettre tout en jeu"
 msgstr "Put everything back in play"
@@ -486,11 +698,28 @@ msgid "Responsable"
 msgstr "Manager"
 
 #. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_attendee_list
+#: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_form
+msgid "Retirer"
+msgstr "Remove"
+
+#. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__remove_drawn
 msgid "Retirer le gagnant de la roue"
 msgstr "Take the winner off the wheel"
 
 #. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__removed_date
+msgid "Retirée le"
+msgstr "Removed on"
+
+#. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__removed_by_id
+msgid "Retirée par"
+msgstr "Removed by"
+
+#. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__wheel_id
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_segment__wheel_id
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_spin__wheel_id
 #: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_spin_search
@@ -519,6 +748,22 @@ msgid "Roues"
 msgstr "Wheels"
 
 #. module: bf_wheel
+#: model:ir.model.fields.selection,name:bf_wheel.selection__bf_wheel_attendee__kind__guest
+msgid "Sans compte"
+msgstr "Without an account"
+
+#. module: bf_wheel
+#. odoo-javascript
+#: code:addons/bf_wheel/static/src/xml/wheel_projector.xml:0
+msgid "Scannez pour vous inscrire au tirage"
+msgstr "Scan to enter the draw"
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "Se déconnecter"
+msgstr "Sign out"
+
+#. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_spin__segment_id
 msgid "Segment"
 msgstr "Segment"
@@ -542,15 +787,31 @@ msgstr "Segments in play"
 
 #. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__company_id
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__company_id
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_segment__company_id
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_spin__company_id
 msgid "Société"
 msgstr "Company"
 
 #. module: bf_wheel
+#: model:ir.model.fields.selection,name:bf_wheel.selection__bf_wheel__guest_identity__full_name
+msgid "Son prénom et son nom"
+msgstr "Their first and last name"
+
+#. module: bf_wheel
+#: model:ir.model.fields,help:bf_wheel.field_bf_wheel_attendee__drawn
+msgid "Sortie de la roue par un tirage, quand la roue retire ses gagnants."
+msgstr "Taken off the wheel by a draw, when the wheel removes its winners."
+
+#. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_segment__sequence
 msgid "Séquence"
 msgstr "Sequence"
+
+#. module: bf_wheel
+#: model:ir.model.fields,help:bf_wheel.field_bf_wheel__checkin_open
+msgid "Tant qu'elles sont ouvertes, le code QR projeté inscrit qui le scanne."
+msgstr "While it is open, the projected QR code signs in whoever scans it."
 
 #. module: bf_wheel
 #: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_spin_form
@@ -593,6 +854,11 @@ msgid "Tiré par"
 msgstr "Drawn by"
 
 #. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__drawn
+msgid "Tirée"
+msgstr "Drawn"
+
+#. module: bf_wheel
 #. odoo-javascript
 #: code:addons/bf_wheel/static/src/xml/wheel_projector.xml:0
 msgid "Tourner"
@@ -607,9 +873,31 @@ msgstr ""
 "Every segment taken out comes back on the wheel. The draw log does not move."
 
 #. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_form
+msgid ""
+"Toute la liste des présences s'efface et le code QR change : une photo de "
+"l'ancien code n'inscrit plus personne. Le registre des tirages ne bouge pas."
+msgstr ""
+"The whole attendance list is erased and the QR code changes: a photo of the "
+"old code no longer signs anyone in. The draw registry does not change."
+
+#. module: bf_wheel
 #: model:ir.model.constraint,message:bf_wheel.constraint_bf_wheel_claim_retention_positive
 msgid "Un délai de conservation ne peut pas être négatif."
 msgstr "A retention period cannot be negative."
+
+#. module: bf_wheel
+#. odoo-python
+#: code:addons/bf_wheel/models/bf_wheel.py:0
+msgid ""
+"Un nom de %(max)s caractères au plus : il s'écrit sur une part de la roue."
+msgstr ""
+"A name of %(max)s characters at most: it is written on a slice of the wheel."
+
+#. module: bf_wheel
+#: model:ir.model.fields.selection,name:bf_wheel.selection__bf_wheel__guest_identity__pseudonym
+msgid "Un pseudonyme"
+msgstr "A nickname"
 
 #. module: bf_wheel
 #. odoo-python
@@ -618,7 +906,8 @@ msgid ""
 "Un tirage ne s'efface pas : c'est la preuve du tirage. Effacer la roue "
 "entière emporte son registre."
 msgstr ""
-"A draw is never erased: it is the proof of the draw. Erasing the whole wheel takes its log with it."
+"A draw is never erased: it is the proof of the draw. Erasing the whole wheel"
+" takes its log with it."
 
 #. module: bf_wheel
 #. odoo-python
@@ -632,18 +921,102 @@ msgid "Un tirage qui donne un prix doit pouvoir rejoindre qui l'a gagné."
 msgstr "A draw that gives a prize must be able to reach whoever won it."
 
 #. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid ""
+"Une inscription sans compte a déjà été faite sur cet appareil, sous\n"
+"                                le nom «"
+msgstr ""
+"An entry without an account was already made on this device, under the name "
+"“"
+
+#. module: bf_wheel
+#: model:ir.model.fields,help:bf_wheel.field_bf_wheel__guest_identity
+msgid ""
+"Une personne connectée s'inscrit sous le nom de son compte. Une personne "
+"sans compte s'inscrit pour ce tirage seulement, sans créer de compte."
+msgstr ""
+"A signed-in person enters under their account name. A person without an "
+"account enters for this draw only, without creating an account."
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_form
+msgid ""
+"Une personne s'inscrit en scannant le code QR projeté : sous le nom de\n"
+"                                son compte si elle est connectée, sinon sous le nom qu'elle donne, sans\n"
+"                                créer de compte. Un appareil inscrit une seule personne. Retirez ici\n"
+"                                l'inscription d'une personne absente."
+msgstr ""
+"People sign in by scanning the projected QR code: under their account name "
+"if they are signed in, otherwise under the name they give, without creating "
+"an account. One device signs in one person. Remove here the entry of someone"
+" who is not present."
+
+#. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__guest_identity
+msgid "Une personne sans compte donne"
+msgstr "A person without an account gives"
+
+#. module: bf_wheel
+#. odoo-python
+#: code:addons/bf_wheel/models/bf_wheel_attendee.py:0
+msgid "Une présence ne se modifie pas : l'animation la retire ou la remet."
+msgstr ""
+"An attendance entry is not edited: the host removes it or restores it."
+
+#. module: bf_wheel
+#: model:ir.model.fields,help:bf_wheel.field_bf_wheel_attendee__active
+msgid ""
+"Une présence retirée par l'animation ne revient pas sur la roue, et "
+"l'appareil qui l'a faite ne peut pas s'inscrire de nouveau."
+msgstr ""
+"An entry removed by the host does not come back on the wheel, and the device"
+" that made it cannot sign in again."
+
+#. module: bf_wheel
+#. odoo-python
+#: code:addons/bf_wheel/models/bf_wheel_attendee.py:0
+msgid "Une présence s'inscrit par le code QR de la roue, pas à la main."
+msgstr "Attendance is recorded through the wheel's QR code, not by hand."
+
+#. module: bf_wheel
 #: model_terms:ir.actions.act_window,help:bf_wheel.action_bf_wheel
 msgid ""
 "Une roue qu'on projette, qu'on fait tourner, et qui s'arrête sur un nom.\n"
 "               Le gagnant est tiré par le serveur et écrit à son registre : l'animation\n"
 "               ne choisit rien."
 msgstr ""
-"A wheel you project, spin, and that stops on a name. The winner is drawn by the server and written to its log: the animation chooses nothing."
+"A wheel you project, spin, and that stops on a name. The winner is drawn by "
+"the server and written to its log: the animation chooses nothing."
 
 #. module: bf_wheel
 #: model:res.groups,name:bf_wheel.group_bf_wheel_user
 msgid "Utilisateur"
 msgstr "User"
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_form
+msgid "Vider la liste des présences"
+msgstr "Clear the attendance list"
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "Votre nom est déjà sorti de la roue."
+msgstr "Your name has already come out of the wheel."
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "Votre présence est notée."
+msgstr "Your attendance is recorded."
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "Vous avez un compte?"
+msgstr "Have an account?"
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "Vous connecter"
+msgstr "Sign in"
 
 #. module: bf_wheel
 #. odoo-javascript
@@ -652,10 +1025,34 @@ msgid "en jeu"
 msgstr "in play"
 
 #. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "jours."
+msgstr "days."
+
+#. module: bf_wheel
+#. odoo-javascript
+#: code:addons/bf_wheel/static/src/xml/wheel_projector.xml:0
+msgid "personne présente"
+msgstr "person present"
+
+#. module: bf_wheel
+#. odoo-javascript
+#: code:addons/bf_wheel/static/src/xml/wheel_projector.xml:0
+msgid "personnes présentes"
+msgstr "people present"
+
+#. module: bf_wheel
 #. odoo-python
 #: code:addons/bf_wheel/models/bf_wheel_segment.py:0
 msgid "« %(value)s » n'est pas une couleur. Attendu : #a1b2c3."
 msgstr "\"%(value)s\" is not a colour. Expected: #a1b2c3."
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid ""
+"». En confirmant, cette part\n"
+"                                passe sous le nom de votre compte."
+msgstr "”. By confirming, this slice moves to your account name."
 
 #. module: bf_wheel
 #: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_form
@@ -668,7 +1065,8 @@ msgid ""
 "À zéro, le nom et la coordonnée de la personne tirée restent\n"
 "                                indéfiniment. Un renseignement personnel se garde le temps qu'il sert."
 msgstr ""
-"At zero, the name and the contact detail of the drawn person stay indefinitely. Personal information is kept as long as it serves."
+"At zero, the name and the contact detail of the drawn person stay "
+"indefinitely. Personal information is kept as long as it serves."
 
 #. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_spin__purged
@@ -684,3 +1082,104 @@ msgstr "Pruned"
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_segment__name
 msgid "Étiquette"
 msgstr "Label"
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "C'est ce nom qui s'affichera sur la roue, devant la salle."
+msgstr "This is the name that will appear on the wheel, in front of the room."
+
+#. module: bf_wheel
+#. odoo-python
+#: code:addons/bf_wheel/models/bf_wheel.py:0
+msgid ""
+"Ce tirage est complet : %(n)s inscriptions. Adressez-vous à l'animation."
+msgstr "This draw is full: %(n)s sign-ins. Please speak to the host."
+
+#. module: bf_wheel
+#: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__checkin_limit
+msgid "Inscriptions au plus"
+msgstr "Maximum sign-ins"
+
+#. module: bf_wheel
+#: model:ir.model.fields,help:bf_wheel.field_bf_wheel__checkin_limit
+msgid ""
+"Passé ce nombre, la page refuse les inscriptions : un script ou une "
+"navigation privée répétée ne remplit pas la roue. À zéro, aucun plafond."
+msgstr ""
+"Past this number, the page refuses sign-ins, so a script or repeated private"
+" browsing cannot fill the wheel. At zero, there is no limit."
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "Pour le faire corriger ou retirer, adressez-vous à l'animation."
+msgstr "To have it corrected or removed, please speak to the host."
+
+#. module: bf_wheel
+#. odoo-python
+#: code:addons/bf_wheel/models/bf_wheel_spin.py:0
+msgid "Présence n° %(rang)s"
+msgstr "Attendee no. %(rang)s"
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.view_bf_wheel_attendee_list
+msgid "Retirer la sélection"
+msgstr "Remove selected"
+
+#. module: bf_wheel
+#: model:ir.model.constraint,message:bf_wheel.constraint_bf_wheel_checkin_limit_positive
+msgid "Un plafond d'inscriptions ne peut pas être négatif."
+msgstr "A sign-in limit cannot be negative."
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid ""
+"Ce nom s'affichera sur la roue, devant la salle. Aucun compte\n"
+"                                n'est créé : il sert à ce tirage seulement."
+msgstr ""
+"This name will appear on the wheel, in front of the room. No account is "
+"created: it is used for this draw only."
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid ""
+"Cet appareil a déjà inscrit une autre personne à ce tirage. Un appareil\n"
+"                    inscrit une seule personne : inscrivez-vous depuis votre propre téléphone."
+msgstr ""
+"This device has already signed in someone else for this draw. One device "
+"signs in one person: please sign in from your own phone."
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "Sur la roue, votre nom :"
+msgstr "On the wheel, your name:"
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "Votre compte est ouvert sur cet appareil :"
+msgstr "Your account is open on this device:"
+
+#. module: bf_wheel
+#: model:ir.model.fields,help:bf_wheel.field_bf_wheel_spin__purged
+msgid ""
+"Les coordonnées et la liste des candidats ont été effacées au terme du délai"
+" de conservation. Le gagnant et les comptes sont restés ; sur une roue de "
+"présences, le nom du gagnant a cédé la place à son rang."
+msgstr ""
+"The contact details and the list of candidates were erased at the end of the"
+" retention period. The winner and the counts remain; on an attendance wheel,"
+" the winner's name gave way to their rank."
+
+#. module: bf_wheel
+#: model:ir.model.fields,help:bf_wheel.field_bf_wheel__claim_retention_days
+msgid ""
+"Passé ce délai, une tâche planifiée efface le nom, la coordonnée et la liste"
+" des candidats des tirages, et la liste des présences. Le gagnant et les "
+"comptes restent, sauf sur une roue de présences, où le gagnant est le nom "
+"d'une personne : il cède la place à son rang. À zéro, rien n'est effacé "
+"automatiquement."
+msgstr ""
+"After this period, a scheduled task erases the name, the contact detail and "
+"the list of candidates of the draws, and the attendance list. The winner and"
+" the counts remain, except on an attendance wheel, where the winner is a "
+"person's name: it gives way to their rank. At zero, nothing is erased "
+"automatically."

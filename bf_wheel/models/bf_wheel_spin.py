@@ -28,6 +28,8 @@ class BfWheelSpin(models.Model):
     winner_label = fields.Char(string="Gagnant", required=True, readonly=True)
     segment_id = fields.Many2one(
         "bf.wheel.segment", string="Segment", readonly=True, ondelete="set null")
+    attendee_id = fields.Many2one(
+        "bf.wheel.attendee", string="Présence tirée", readonly=True, ondelete="set null")
     winner_index = fields.Integer(string="Rang gagnant", readonly=True)
     candidate_count = fields.Integer(string="Candidats", readonly=True)
     weight_total = fields.Integer(string="Poids total", readonly=True)
@@ -42,7 +44,8 @@ class BfWheelSpin(models.Model):
     purged = fields.Boolean(
         string="Élagué", readonly=True, copy=False,
         help="Les coordonnées et la liste des candidats ont été effacées au terme "
-             "du délai de conservation. Le gagnant et les comptes sont restés.")
+             "du délai de conservation. Le gagnant et les comptes sont restés ; sur "
+             "une roue de présences, le nom du gagnant a cédé la place à son rang.")
 
     @api.depends("wheel_id.name", "winner_label", "date")
     def _compute_display_name(self):
@@ -155,5 +158,15 @@ class BfWheelSpin(models.Model):
                     "candidates": False,
                     "purged": True,
                 })
+                # 🔴 Sur une roue de présences, le gagnant EST le nom d'une personne
+                # de la salle (son prénom et son nom, par défaut), et la page lui
+                # promet qu'il s'efface au délai. Il cède la place à son rang ; la
+                # date et les comptes restent la preuve du tirage.
+                for spin in spins.filtered(lambda s: s.source == "presence"):
+                    spin.winner_label = _("Présence n° %(rang)s", rang=spin.winner_index + 1)
                 elagues += len(spins)
+        # La liste des présents part au même délai. La tâche planifiée appelle
+        # cette méthode, livrée en `noupdate` : une tâche à part ne serait jamais
+        # créée sur une base qui avait déjà la roue.
+        self.env["bf.wheel.attendee"]._gc_attendees(now=now)
         return elagues

@@ -6,7 +6,13 @@
         <div class="o_bf_wheel_header d-flex align-items-center justify-content-between p-3">
             <h1 class="o_bf_wheel_title m-0" t-esc="state.name"/>
             <div class="d-flex align-items-center gap-3">
-                <span class="o_bf_wheel_count" t-if="state.candidates.length">
+                <span class="o_bf_wheel_count" t-if="state.presence">
+                    <t t-esc="state.presence.count"/> <t t-if="state.presence.count &gt; 1">personnes présentes</t><t t-else="">personne présente</t>
+                    <t t-foreach="state.presence.lines" t-as="ligne" t-key="ligne_index">
+                        · <t t-esc="ligne"/>
+                    </t>
+                </span>
+                <span class="o_bf_wheel_count" t-elif="state.candidates.length">
                     <t t-esc="state.candidates.length"/> en jeu
                 </span>
                 <button class="btn btn-secondary" t-on-click="() => this.ouvrirRoue()">
@@ -15,11 +21,23 @@
             </div>
         </div>
 
-        <div class="o_bf_wheel_stage flex-grow-1 d-flex flex-column align-items-center justify-content-center p-3">
+        <div class="o_bf_wheel_stage flex-grow-1 d-flex flex-column flex-lg-row align-items-center justify-content-center gap-4 p-3">
+            <aside t-if="state.presence and state.presence.url" class="o_bf_wheel_qr text-center order-lg-last">
+                <div class="o_bf_wheel_qr_plate">
+                    <img t-att-src="qrSrc" alt="Code QR pour s'inscrire au tirage"/>
+                </div>
+                <p class="o_bf_wheel_qr_hint mt-2 mb-0">Scannez pour vous inscrire au tirage</p>
+                <p class="o_bf_wheel_qr_url mb-0" t-esc="state.presence.url"/>
+            </aside>
+            <p t-elif="state.presence and !state.presence.open" class="o_bf_wheel_qr_closed order-lg-last mb-0">
+                Inscriptions fermées
+            </p>
+            <div class="o_bf_wheel_main d-flex flex-column align-items-center">
             <div t-if="state.error" class="alert alert-danger" role="alert" t-esc="state.error"/>
 
             <div t-elif="!state.candidates.length" class="o_bf_wheel_empty text-center">
-                <p class="fs-3 mb-2">Cette roue n'a aucun candidat en jeu.</p>
+                <p class="fs-3 mb-2" t-if="state.presence">Aucune inscription pour l'instant.</p>
+                <p class="fs-3 mb-2" t-else="">Cette roue n'a aucun candidat en jeu.</p>
                 <p class="text-muted mb-0" t-if="state.removeDrawn">
                     Les segments tirés ont été retirés : « Remettre tout en jeu » les ramène.
                 </p>
@@ -40,9 +58,9 @@
                                       class="o_bf_wheel_label"
                                       t-att-fill="part.textColor"
                                       t-attf-transform="rotate({{part.milieu}}) translate(0 {{rayonTexte}}) rotate({{part.sensTexte}})"
-                                      t-attf-font-size="{{part.part &gt;= 24 ? 7 : 5}}"
+                                      t-att-font-size="part.corps"
                                       text-anchor="middle" dominant-baseline="middle">
-                                    <t t-esc="part.label"/>
+                                    <t t-esc="part.texte"/>
                                 </text>
                             </t>
                             <circle cx="0" cy="0" r="12" class="o_bf_wheel_hub"/>
@@ -60,6 +78,7 @@
                     Faire tourner cette roue demande le groupe « Roue de fortune / Utilisateur ».
                 </p>
             </t>
+            </div>
         </div>
 
         <div class="o_bf_wheel_announce" aria-live="polite">

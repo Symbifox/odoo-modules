@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, onWillStart, useState } from "@odoo/owl";
+import { Component, onMounted, onWillStart, onWillUnmount, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
@@ -9,6 +9,8 @@ const RAYON = 100;          // unités du dessin, pas des pixels
 const RAYON_TEXTE = 0.63;   // où l'étiquette se pose sur le rayon
 const TOURS = 6;            // tours complets avant de s'arrêter
 export const DUREE = 4500;  // durée de la rotation, en millisecondes
+// Le rythme auquel l'écran relit les présents pendant que la salle scanne.
+export const CADENCE_PRESENCE = 3000;
 
 const ENCRE_FONCEE = "#2d3031";
 const ENCRE_CLAIRE = "#ffffff";
@@ -39,6 +41,31 @@ export function encre(couleur) {
     return contrasteClair >= contrasteFonce ? ENCRE_CLAIRE : ENCRE_FONCEE;
 }
 
+// La place d'une étiquette le long du rayon, en unités du dessin : du moyeu
+// (rayon 12) au bord (100), centrée à RAYON_TEXTE, moins une marge de chaque côté.
+const PLACE_ETIQUETTE = 70;
+// La largeur moyenne d'un caractère, en fraction du corps (Lexend, gras).
+const CHASSE = 0.6;
+const CORPS_MIN = 3;
+
+/**
+ * Le corps et le texte d'une étiquette, pour qu'elle tienne dans sa part.
+ *
+ * 🔴 Un prénom et un nom (« Léonie Bérubé-Sanchez ») débordaient de la roue au
+ * corps 7 : coupés au bord, et le début mangé côté gauche. Mesuré au navigateur,
+ * invisible aux essais Python. Le corps descend jusqu'à ce que le mot
+ * tienne ; sous le corps minimal, le texte s'abrège d'une ellipse.
+ */
+export function etiquette(label, corpsMax) {
+    const texte = String(label || "");
+    const corps = Math.min(corpsMax, PLACE_ETIQUETTE / (Math.max(texte.length, 1) * CHASSE));
+    if (corps >= CORPS_MIN) {
+        return { corps: Math.round(corps * 100) / 100, texte };
+    }
+    const garde = Math.max(1, Math.floor(PLACE_ETIQUETTE / (CORPS_MIN * CHASSE)) - 1);
+    return { corps: CORPS_MIN, texte: texte.slice(0, garde).trimEnd() + "…" };
+}
+
 /** Un point du cercle, l'angle comptant depuis midi, dans le sens des aiguilles. */
 function point(angle, rayon) {
     const rad = ((angle - 90) * Math.PI) / 180;
@@ -67,9 +94,12 @@ export function parts(candidats) {
             : `M 0 0 L ${x1.toFixed(3)} ${y1.toFixed(3)} `
               + `A ${RAYON} ${RAYON} 0 ${grand} 1 ${x2.toFixed(3)} ${y2.toFixed(3)} Z`;
         debut = fin;
+        const ecrit = etiquette(candidat.label, angle >= 24 ? 7 : 5);
         return {
             index,
             label: candidat.label,
+            texte: ecrit.texte,
+            corps: ecrit.corps,
             weight: candidat.weight || 1,
             color: candidat.color || "#29abe2",
             textColor: candidat.text_color || encre(candidat.color),
@@ -107,8 +137,43 @@ export class WheelProjector extends Component {
             claimContact: "",
             claimDone: false,
             error: "",
+            presence: false,  // { open, url, count, lines } quand la roue tire parmi les présents
         });
         onWillStart(() => this.charger());
+        onMounted(() => {
+            this.minuterie = setInterval(() => this.rafraichirPresence(), CADENCE_PRESENCE);
+        });
+        onWillUnmount(() => clearInterval(this.minuterie));
+    }
+
+    /**
+     * Relit les présents pendant que la salle scanne.
+     *
+     * 🔴 Jamais pendant un tour ni sous le résultat : la roue qu'on regarde
+     * tourner est celle que le serveur a renvoyée avec le tirage, et la
+     * redessiner sous l'aiguille ferait mentir le résultat.
+     */
+    async rafraichirPresence() {
+        if (!this.state.presence || this.state.spinning || this.state.winner || this.enLecture) {
+            return;
+        }
+        this.enLecture = true;
+        try {
+            await this.charger(true);
+        } catch {
+            // Une relecture manquée n'est pas une panne : la suivante part dans
+            // trois secondes. Sans ce filet, une erreur du serveur ouvrait une boîte
+            // d'erreur toutes les trois secondes sur l'écran projeté.
+        } finally {
+            this.enLecture = false;
+        }
+    }
+
+    get qrSrc() {
+        const url = this.state.presence && this.state.presence.url;
+        return url
+            ? `/report/barcode?barcode_type=QR&width=600&height=600&value=${encodeURIComponent(url)}`
+            : "";
     }
 
     _wheelIdFromAction() {
@@ -125,17 +190,22 @@ export class WheelProjector extends Component {
         return -RAYON * RAYON_TEXTE;
     }
 
-    async charger() {
+    async charger(silencieux = false) {
         if (!this.wheelId) {
             this.state.error = _t("Aucune roue à projeter.");
             return;
         }
-        const data = await this.orm.call("bf.wheel", "get_display_data", [[this.wheelId]]);
+        const orm = silencieux ? this.orm.silent : this.orm;
+        const data = await orm.call("bf.wheel", "get_display_data", [[this.wheelId]]);
         this.state.name = data.name;
-        this.state.candidates = data.candidates;
         this.state.canSpin = data.can_spin;
         this.state.claimEnabled = data.claim_enabled;
         this.state.removeDrawn = data.remove_drawn;
+        // Un tour a pu partir pendant la lecture : la liste du tirage l'emporte.
+        if (!this.state.spinning && !this.state.winner) {
+            this.state.candidates = data.candidates;
+        }
+        this.state.presence = data.presence || false;
     }
 
     /**
@@ -197,8 +267,10 @@ export class WheelProjector extends Component {
     }
 
     async fermer() {
-        await this.charger();
+        // Le résultat se retire AVANT la relecture : sous un résultat, la relecture
+        // garde la liste du tirage, et la roue resterait celle d'avant.
         this.state.winner = null;
+        await this.charger();
         this.state.angle = this.state.angle % 360;
     }
 

@@ -46,4 +46,10 @@
         <field name="model_id" ref="model_bf_wheel_spin"/>
         <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
     </record>
+
+    <record id="rule_bf_wheel_attendee_company" model="ir.rule">
+        <field name="name">Présence à une roue : société</field>
+        <field name="model_id" ref="model_bf_wheel_attendee"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
 </odoo>

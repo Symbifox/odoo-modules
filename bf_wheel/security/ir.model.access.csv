@@ -5,3 +5,5 @@ access_bf_wheel_segment_user,bf.wheel.segment utilisateur,model_bf_wheel_segment
 access_bf_wheel_segment_manager,bf.wheel.segment responsable,model_bf_wheel_segment,group_bf_wheel_manager,1,1,1,1
 access_bf_wheel_spin_user,bf.wheel.spin utilisateur,model_bf_wheel_spin,group_bf_wheel_user,1,1,0,0
 access_bf_wheel_spin_manager,bf.wheel.spin responsable,model_bf_wheel_spin,group_bf_wheel_manager,1,1,0,0
+access_bf_wheel_attendee_user,bf.wheel.attendee utilisateur,model_bf_wheel_attendee,group_bf_wheel_user,1,0,0,0
+access_bf_wheel_attendee_manager,bf.wheel.attendee responsable,model_bf_wheel_attendee,group_bf_wheel_manager,1,1,0,1
