@@ -68,10 +68,31 @@ class BfPropertyOrganisation(models.Model):
         modes = dict(Cam["recording_mode"]._description_selection(self.env))
         places = dict(Cam["storage_location"]._description_selection(self.env))
         items = []
+        areas = self.env["bf.property.camera.area"].sudo().search(
+            [("organisation_id", "in", self.ids)])
+        types = dict(self.env["bf.property.camera.area"]._fields["area_type"]
+                     ._description_selection(self.env))
+        for area in areas:
+            items.append(" ".join([
+                _("Aire filmée : %(area)s (%(type)s, %(building)s), %(n)d caméra(s).") % {
+                    "area": area.name, "type": types.get(area.area_type, ""),
+                    "building": area.building_id.name, "n": len(area.camera_ids)},
+                _("Pourquoi la filmer : %s.") % (area.reason or "").strip().rstrip("."),
+                (_("Solutions moins intrusives envisagées : %s.")
+                 % area.alternatives.strip().rstrip(".")
+                 if (area.alternatives or "").strip()
+                 else _("Solutions moins intrusives envisagées : rien n'est déclaré, "
+                        "à compléter.")),
+                (_("Affiche de l'aire posée le %(date)s%(where)s.") % {
+                    "date": fields.Date.to_string(area.sign_date),
+                    "where": (", " + area.sign_location) if area.sign_location else ""}
+                 if area.sign_date else _("Aucune affiche déclarée pour l'aire.")),
+            ]))
         for cam in cams:
+            where = " / ".join(n for n in (cam.access_point_id.name, cam.area_id.name) if n)
             parts = [
                 _("%(cam)s (%(point)s) : filme %(fov)s.") % {
-                    "cam": cam.name, "point": cam.access_point_id.name,
+                    "cam": cam.name, "point": where,
                     "fov": (cam.field_of_view or "").strip()},
                 (_("Exclu du champ : %s.") % cam.field_excluded.strip()
                  if (cam.field_excluded or "").strip()
@@ -87,8 +108,9 @@ class BfPropertyOrganisation(models.Model):
                 (_("Affiche posée le %(date)s%(where)s.") % {
                     "date": fields.Date.to_string(cam.sign_date),
                     "where": (", " + cam.sign_location) if cam.sign_location else ""}
-                 if cam.sign_date else _("Aucune affiche déclarée : à poser avant de "
-                                         "filmer.")),
+                 if cam.sign_date else
+                 _("Affiche : celle de l'aire.") if cam.area_id.sign_date else
+                 _("Aucune affiche déclarée : à poser avant de filmer.")),
                 # Le gabarit ne nomme personne : un nombre, pas des noms.
                 (_("Personnes qui ont accès aux images : %d.") % len(cam.viewer_ids)
                  if cam.viewer_ids else _("Personne n'a accès aux images depuis le "

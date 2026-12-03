@@ -5,3 +5,5 @@ access_camera_log_manager,bf.property.camera.log.manager,model_bf_property_camer
 access_camera_request_user,bf.property.camera.request.user,model_bf_property_camera_request,bf_property_core.group_bf_property_user,1,1,1,0
 access_camera_request_manager,bf.property.camera.request.manager,model_bf_property_camera_request,bf_property_core.group_bf_property_manager,1,1,1,1
 access_camera_open_user,bf.property.camera.open.user,model_bf_property_camera_open,bf_property_core.group_bf_property_user,1,1,1,1
+access_camera_area_user,bf.property.camera.area.user,model_bf_property_camera_area,bf_property_core.group_bf_property_user,1,0,0,0
+access_camera_area_manager,bf.property.camera.area.manager,model_bf_property_camera_area,bf_property_core.group_bf_property_manager,1,1,1,1

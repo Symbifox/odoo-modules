@@ -64,6 +64,11 @@ msgid "A un lien"
 msgstr "Has a link"
 
 #. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_area__area_type__exterior
+msgid "Abords de l'immeuble"
+msgstr "Building grounds"
+
+#. module: bf_property_camera
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
 msgid "Accès aux images"
 msgstr "Access to footage"
@@ -82,12 +87,14 @@ msgstr "Partial access"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_needaction
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__message_needaction
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_needaction
 msgid "Action Needed"
 msgstr "Action Needed"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__active
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__active
 msgid "Active"
 msgstr "Active"
 
@@ -112,9 +119,27 @@ msgid "Activity Type Icon"
 msgstr "Activity Type Icon"
 
 #. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
 msgid "Affiche"
 msgstr "Sign"
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "Affiche : celle de l'aire."
+msgstr "Sign: the area's."
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__area_sign_date
+msgid "Affiche de l'aire posée le"
+msgstr "Area sign posted on"
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "Affiche de l'aire posée le %(date)s%(where)s."
+msgstr "Area sign posted on %(date)s%(where)s."
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__sign_missing
@@ -123,6 +148,7 @@ msgstr "Sign missing"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__sign_date
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__sign_date
 msgid "Affiche posée le"
 msgstr "Sign posted on"
 
@@ -133,22 +159,49 @@ msgid "Affiche posée le %(date)s%(where)s."
 msgstr "Sign posted on %(date)s%(where)s."
 
 #. module: bf_property_camera
+#: model:ir.model,name:bf_property_camera.model_bf_property_camera_area
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__area_id
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_search
+msgid "Aire filmée"
+msgstr "Filmed area"
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "Aire filmée : %(area)s (%(type)s, %(building)s), %(n)d caméra(s)."
+msgstr "Filmed area: %(area)s (%(type)s, %(building)s), %(n)d camera(s)."
+
+#. module: bf_property_camera
+#: model:ir.actions.act_window,name:bf_property_camera.action_camera_area
+#: model:ir.ui.menu,name:bf_property_camera.menu_camera_area
+msgid "Aires filmées"
+msgstr "Filmed areas"
+
+#. module: bf_property_camera
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_open_form
 msgid "Annuler"
 msgstr "Cancel"
 
 #. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
 msgid "Archivée"
 msgstr "Archived"
 
 #. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_search
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_search
 msgid "Archivées"
 msgstr "Archived"
 
 #. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_area__area_type__elevator
+msgid "Ascenseur"
+msgstr "Elevator"
+
+#. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_attachment_count
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__message_attachment_count
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_attachment_count
 msgid "Attachment Count"
 msgstr "Attachment Count"
@@ -166,13 +219,28 @@ msgid "Aucune affiche déclarée : à poser avant de filmer."
 msgstr "No sign declared: to be posted before filming."
 
 #. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "Aucune affiche déclarée pour l'aire."
+msgstr "No sign declared for the area."
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
+msgid ""
+"Aucune affiche n'est déclarée pour cette aire. Les personnes doivent\n"
+"                        être avisées avant d'y entrer."
+msgstr ""
+"No sign is declared for this area. People must be told\n"
+"                        before they enter it."
+
+#. module: bf_property_camera
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
 msgid ""
-"Aucune affiche n'est déclarée. Les personnes doivent être avisées\n"
-"                        avant d'entrer dans le champ de la caméra."
+"Aucune affiche n'est déclarée, ni pour la caméra ni pour son aire. Les\n"
+"                        personnes doivent être avisées avant d'entrer dans le champ de la caméra."
 msgstr ""
-"No sign is declared. People must be told\n"
-"                        before they enter the camera's field."
+"No sign is declared, neither for the camera nor for its area. People\n"
+"                        must be told before they enter the camera's field."
 
 #. module: bf_property_camera
 #. odoo-python
@@ -197,6 +265,11 @@ msgid "Aucune image (déjà effacées ou jamais captées)"
 msgstr "No footage (already erased or never captured)"
 
 #. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_area__area_type__other
+msgid "Autre aire commune"
+msgstr "Other common area"
+
+#. module: bf_property_camera
 #: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_log__reason__other
 #: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_open__reason__other
 msgid "Autre motif"
@@ -206,6 +279,11 @@ msgstr "Other reason"
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__erasure_warning
 msgid "Avertissement"
 msgstr "Warning"
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_area__area_type__laundry
+msgid "Buanderie commune"
+msgstr "Shared laundry"
 
 #. module: bf_property_camera
 #: model:ir.model,name:bf_property_camera.model_bf_property_camera
@@ -220,15 +298,18 @@ msgstr "Camera"
 #: code:addons/bf_property_camera/models/bf_property_organisation.py:0
 #: model:ir.actions.act_window,name:bf_property_camera.action_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_access_point__camera_ids
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__camera_ids
 #: model:ir.ui.menu,name:bf_property_camera.menu_camera
 #: model:ir.ui.menu,name:bf_property_camera.menu_camera_root
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_access_point_form_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
 msgid "Caméras"
 msgstr "Cameras"
 
 #. module: bf_property_camera
 #. odoo-python
 #: code:addons/bf_property_camera/models/bf_property_access_point.py:0
+#: code:addons/bf_property_camera/models/bf_property_camera_area.py:0
 msgid "Caméras : %s"
 msgstr "Cameras: %s"
 
@@ -258,15 +339,20 @@ msgid "Captent le son"
 msgstr "Record sound"
 
 #. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
+msgid "Casiers à code installés en octobre : les vols ont continué"
+msgstr "Code lockers installed in October: the thefts went on"
+
+#. module: bf_property_camera
 #: model_terms:ir.actions.act_window,help:bf_property_camera.action_camera
 msgid ""
-"Ce qu'elle filme et ce qu'elle ne filme pas, l'affiche, la conservation des\n"
-"               images et qui y a accès. Symbifox ne garde aucune image : il tient le registre\n"
+"Ce qu'elle filme et ce qu'elle ne filme pas, la porte ou l'aire commune qu'elle\n"
+"               surveille, l'affiche, la conservation des images et qui y a accès. Symbifox ne garde aucune image : il tient le registre\n"
 "               que la Loi 25 demande de pouvoir montrer."
 msgstr ""
-"What it films and what it does not, the sign, how long footage is kept\n"
-"               and who can see it. Symbifox keeps no footage: it keeps the register\n"
-"               that Law 25 requires you to be able to show."
+"What it films and what it leaves out, the door or the common area it\n"
+"               watches, the sign, how long footage is kept and who may see it. Symbifox keeps no footage: it keeps the register\n"
+"               that Québec's privacy law expects you to be able to show."
 
 #. module: bf_property_camera
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__field_excluded
@@ -435,7 +521,13 @@ msgid "Contact"
 msgstr "Contact"
 
 #. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_area__area_type__corridor
+msgid "Couloir"
+msgstr "Corridor"
+
+#. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__create_uid
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__create_uid
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__create_uid
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__create_uid
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__create_uid
@@ -444,6 +536,7 @@ msgstr "Created by"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__create_date
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__create_date
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__create_date
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__create_date
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__create_date
@@ -482,11 +575,37 @@ msgstr "Requests for access to footage"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__display_name
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__display_name
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__display_name
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__display_name
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__display_name
 msgid "Display Name"
 msgstr "Display Name"
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid ""
+"Dites ce que la caméra %s surveille : un point d'accès (le portier, une "
+"porte) ou une aire filmée (le hall, le stationnement)."
+msgstr ""
+"Say what camera %s watches: an access point (the intercom, a door) or a "
+"filmed area (the lobby, the parking)."
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_area.py:0
+msgid ""
+"Dites pourquoi filmer cette aire : le problème réel que les caméras y "
+"règlent, en une phrase. « Par prudence » ne suffit pas."
+msgstr ""
+"Say why this area is filmed: the real problem the cameras deal with there, "
+"in a sentence. \"Just in case\" is not enough."
+
+#. module: bf_property_camera
+#: model_terms:ir.actions.act_window,help:bf_property_camera.action_camera_area
+msgid "Déclarer une aire filmée"
+msgstr "Declare a filmed area"
 
 #. module: bf_property_camera
 #: model_terms:ir.actions.act_window,help:bf_property_camera.action_camera
@@ -505,6 +624,7 @@ msgstr ""
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__sign_location
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__sign_location
 msgid "Emplacement de l'affiche"
 msgstr "Where the sign is"
 
@@ -542,6 +662,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera__storage_location__local
 msgid "Enregistreur sur place"
 msgstr "Recorder on site"
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_area__area_type__entrance
+msgid "Entrée"
+msgstr "Entrance"
 
 #. module: bf_property_camera
 #. odoo-python
@@ -592,13 +717,26 @@ msgstr ""
 " consent (s. 40)."
 
 #. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
+msgid ""
+"Filmer une aire commune se justifie par un problème réel, et seulement si\n"
+"                        une solution moins intrusive ne suffit pas. Jamais une toilette, une douche\n"
+"                        ni un vestiaire ; dans un couloir, jamais les portes des logements."
+msgstr ""
+"Filming a common area requires a real problem, and only when\n"
+"                        a less intrusive solution is not enough. Never a washroom, a shower\n"
+"                        or a changing room; in a corridor, never the doors of the units."
+
+#. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_follower_ids
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__message_follower_ids
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_follower_ids
 msgid "Followers"
 msgstr "Followers"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_partner_ids
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__message_partner_ids
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_partner_ids
 msgid "Followers (Partners)"
 msgstr "Followers (Partners)"
@@ -620,13 +758,20 @@ msgid "Gestes consignés"
 msgstr "Recorded actions"
 
 #. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_area__area_type__hall
+msgid "Hall"
+msgstr "Lobby"
+
+#. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__has_message
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__has_message
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__has_message
 msgid "Has Message"
 msgstr "Has Message"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__id
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__id
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__id
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__id
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__id
@@ -645,6 +790,7 @@ msgstr "Icon to indicate an exception activity."
 
 #. module: bf_property_camera
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__message_needaction
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_area__message_needaction
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr "If checked, new messages require your attention."
@@ -652,6 +798,8 @@ msgstr "If checked, new messages require your attention."
 #. module: bf_property_camera
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__message_has_error
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__message_has_sms_error
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_area__message_has_error
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_area__message_has_sms_error
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__message_has_error
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
@@ -673,7 +821,9 @@ msgstr "Footage from"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__building_id
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__building_id
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__building_id
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_search
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_search
 msgid "Immeuble"
 msgstr "Immovable"
@@ -692,9 +842,16 @@ msgstr "Enter the date of the answer."
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_is_follower
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__message_is_follower
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_is_follower
 msgid "Is Follower"
 msgstr "Is Follower"
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__area_type
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_area__area_type
+msgid "Jamais l'intérieur d'un logement, une toilette ni un vestiaire."
+msgstr "Never the inside of a unit, a washroom or a changing room."
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__log_ids
@@ -811,6 +968,37 @@ msgid "L'affiche avise les personnes avant qu'elles entrent dans le champ."
 msgstr "The sign tells people before they enter the field."
 
 #. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid ""
+"L'affiche de l'aire vaut pour cette caméra. Une affiche propre à la\n"
+"                                caméra ne se déclare ici que si elle en a une."
+msgstr ""
+"The area's sign covers this camera. Declare a sign here only if\n"
+"                                the camera has its own."
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid "L'aire %(area)s n'est pas dans l'immeuble %(building)s."
+msgstr "Area %(area)s is not in building %(building)s."
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_area.py:0
+msgid ""
+"L'aire %s a encore des caméras actives : archivez-les, ou rattachez-les "
+"ailleurs, avant d'archiver l'aire."
+msgstr ""
+"Area %s still has active cameras: archive them, or attach them elsewhere, "
+"before archiving the area."
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid "L'aire %s est archivée : rattachez la caméra à une aire active."
+msgstr "Area %s is archived: attach the camera to an active area."
+
+#. module: bf_property_camera
 #. odoo-python
 #: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
 msgid ""
@@ -864,12 +1052,24 @@ msgid "La fin de la période précède son début."
 msgstr "The end of the period is before its start."
 
 #. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__area_id
+msgid ""
+"La partie commune que la caméra filme : hall, stationnement, couloir, local "
+"à colis. Elle porte la raison de filmer ce lieu et son affiche. Une caméra "
+"de portier peut s'en passer."
+msgstr ""
+"The common area the camera films: lobby, parking, corridor, parcel room. It "
+"carries the reason for filming the place and its sign. An intercom camera "
+"can do without one."
+
+#. module: bf_property_camera
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__access_point_id
-msgid "La porte ou le portier que la caméra surveille."
-msgstr "The door or intercom the camera watches."
+msgid "La porte ou le portier que la caméra surveille, s'il y en a un."
+msgstr "The door or the intercom the camera watches, if any."
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__write_uid
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__write_uid
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__write_uid
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__write_uid
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__write_uid
@@ -878,6 +1078,7 @@ msgstr "Last Updated by"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__write_date
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__write_date
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__write_date
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__write_date
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__write_date
@@ -920,6 +1121,15 @@ msgstr ""
 "The start of the requested period, plus the shortest retention of the "
 "cameras concerned: on this date, the recorder starts erasing the requested "
 "footage."
+
+#. module: bf_property_camera
+#: model_terms:ir.actions.act_window,help:bf_property_camera.action_camera_area
+msgid ""
+"Le hall, le stationnement, un couloir, le local à colis : pourquoi le filmer,\n"
+"               ce qui a été essayé avant, et l'affiche qui avise avant d'y entrer."
+msgstr ""
+"The lobby, the parking, a corridor, the parcel room: why it is filmed,\n"
+"               what was tried first, and the sign that tells people before they enter."
 
 #. module: bf_property_camera
 #. odoo-python
@@ -989,6 +1199,19 @@ msgid "Le point d'accès %(point)s n'est pas dans l'immeuble %(building)s."
 msgstr "Access point %(point)s is not in immovable %(building)s."
 
 #. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_area__reason
+msgid ""
+"Le problème réel que les caméras règlent ici : vols de colis, intrusions au "
+"stationnement, méfaits répétés. La Loi 25 ne permet de recueillir que ce qui"
+" est nécessaire (LPRPSP, art. 4 et 5) : « par prudence » ne suffit pas. Sans"
+" nommer personne : ce texte est recopié dans l'EFVP."
+msgstr ""
+"The real problem the cameras deal with here: parcel thefts, break-ins in the"
+" parking, repeated vandalism. Québec's privacy law only allows collecting "
+"what is necessary (Private Sector Act, s. 4 and 5): \"just in case\" is not "
+"enough. Name no one: this text is copied into the PIA."
+
+#. module: bf_property_camera
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__records_audio
 msgid ""
 "Le son est plus intrusif que l'image et rarement nécessaire. À justifier "
@@ -1011,6 +1234,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
 msgid "Le vestibule, de la porte extérieure à la porte intérieure"
 msgstr "The vestibule, from the outer door to the inner door"
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_area.py:0
+msgid ""
+"Les caméras de l'aire %s sont dans un autre immeuble : une aire ne change "
+"pas d'immeuble avec ses caméras."
+msgstr ""
+"The cameras of area %s are in another building: an area does not move to "
+"another building with its cameras."
 
 #. module: bf_property_camera
 #. odoo-python
@@ -1044,13 +1277,20 @@ msgid "Lien vers le flux"
 msgstr "Stream link"
 
 #. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_area__area_type__parcel_room
+msgid "Local à colis"
+msgstr "Parcel room"
+
+#. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_has_error
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__message_has_error
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_has_error
 msgid "Message Delivery error"
 msgstr "Message Delivery error"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_ids
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__message_ids
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_ids
 msgid "Messages"
 msgstr "Messages"
@@ -1093,6 +1333,7 @@ msgstr "Next Activity Type"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__name
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__name
 msgid "Nom"
 msgstr "Name"
 
@@ -1108,11 +1349,13 @@ msgstr "Name only, no username"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_access_point__camera_count
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__camera_count
 msgid "Nombre de caméras"
 msgstr "Number of cameras"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__note
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__note
 msgid "Note"
 msgstr "Note"
 
@@ -1133,30 +1376,35 @@ msgstr "Cloud hosted outside Canada"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__message_needaction_counter
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_needaction_counter
 msgid "Number of Actions"
 msgstr "Number of Actions"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__message_has_error_counter
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_has_error_counter
 msgid "Number of errors"
 msgstr "Number of errors"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__message_needaction_counter
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_area__message_needaction_counter
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr "Number of messages requiring action"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__message_has_error_counter
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_area__message_has_error_counter
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr "Number of messages with delivery error"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__organisation_id
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__organisation_id
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__organisation_id
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__organisation_id
 msgid "Organisation"
@@ -1192,6 +1440,11 @@ msgid "Par"
 msgstr "By"
 
 #. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
+msgid "Particularités de l'aire…"
+msgstr "Notes on the area…"
+
+#. module: bf_property_camera
 #. odoo-python
 #: code:addons/bf_property_camera/models/bf_property_organisation.py:0
 msgid "Personne n'a accès aux images depuis le logiciel."
@@ -1210,6 +1463,7 @@ msgstr "People with access to the footage: %d."
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__sign_photo
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__sign_photo
 msgid "Photo de l'affiche"
 msgstr "Photo of the sign"
 
@@ -1239,6 +1493,17 @@ msgstr ""
 "the recourse before the Commission d'accès à l'information."
 
 #. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__reason
+msgid "Pourquoi filmer cette aire"
+msgstr "Why this area is filmed"
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "Pourquoi la filmer : %s."
+msgstr "Why it is filmed: %s."
+
+#. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__images_erased_on
 msgid "Premières images effacées le"
 msgstr "First footage erased on"
@@ -1265,7 +1530,13 @@ msgid "Qui a accès aux images"
 msgstr "Who has access to the footage"
 
 #. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_area__area_type__storage
+msgid "Rangement commun"
+msgstr "Shared storage"
+
+#. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__rating_ids
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__rating_ids
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__rating_ids
 msgid "Ratings"
 msgstr "Ratings"
@@ -1305,6 +1576,7 @@ msgid "Refusée"
 msgstr "Refused"
 
 #. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_search
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_log_search
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_request_search
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_search
@@ -1398,17 +1670,20 @@ msgstr "Answer due on"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__message_has_sms_error
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr "SMS Delivery error"
 
 #. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_search
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_search
 msgid "Sans affiche"
 msgstr "No sign"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__sequence
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__sequence
 msgid "Sequence"
 msgstr "Sequence"
 
@@ -1448,16 +1723,40 @@ msgstr ""
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__company_id
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__company_id
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__company_id
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__company_id
 msgid "Société"
 msgstr "Company"
 
 #. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__alternatives
+msgid "Solutions moins intrusives envisagées"
+msgstr "Less intrusive solutions considered"
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "Solutions moins intrusives envisagées : %s."
+msgstr "Less intrusive solutions considered: %s."
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid ""
+"Solutions moins intrusives envisagées : rien n'est déclaré, à compléter."
+msgstr "Less intrusive solutions considered: none declared, to be completed."
+
+#. module: bf_property_camera
 #. odoo-python
 #: code:addons/bf_property_camera/models/bf_property_organisation.py:0
 msgid "Son capté : à justifier."
 msgstr "Sound recorded: to be justified."
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_area__area_type__parking
+msgid "Stationnement"
+msgstr "Parking"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__activity_state
@@ -1488,6 +1787,18 @@ msgstr ""
 "request is about is kept until the recourses are exhausted."
 
 #. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
+msgid "Trois vols de colis signalés au local depuis septembre"
+msgstr "Three parcel thefts reported in the room since September"
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__area_type
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__area_type
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_search
+msgid "Type d'aire"
+msgstr "Area type"
+
+#. module: bf_property_camera
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr "Type of the exception activity on record."
@@ -1512,6 +1823,68 @@ msgid ""
 msgstr ""
 "An http:// address is only for a recorder on the local network. On the "
 "Internet, the address must be https://."
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__area_sign_date
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_area__sign_date
+msgid ""
+"Une affiche à l'entrée de l'aire avise avant qu'on entre dans le champ de "
+"ses caméras. Elle vaut pour toutes les caméras de l'aire."
+msgstr ""
+"A sign at the entrance of the area tells people before they enter its "
+"cameras' field. It covers every camera of the area."
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_area.py:0
+msgid ""
+"Une aire qui a des caméras ne se supprime pas : archivez-la, ou rattachez "
+"ses caméras ailleurs."
+msgstr ""
+"An area that has cameras cannot be deleted: archive it, or attach its "
+"cameras elsewhere."
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_area.py:0
+msgid ""
+"Une caméra de couloir dit ce qu'elle ne filme pas : les portes des "
+"logements, au moins. Complétez « Ce qui est exclu du champ » de chaque "
+"caméra de l'aire %s."
+msgstr ""
+"A corridor camera says what it does not film: the doors of the units, at "
+"least. Fill in \"What is excluded from the field\" for each camera of area "
+"%s."
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid ""
+"Une caméra de couloir dit ce qu'elle ne filme pas : les portes des "
+"logements, au moins. Nommez-les dans « Ce qui est exclu du champ »."
+msgstr ""
+"A corridor camera says what it does not film: the doors of the units, at "
+"least. Name them under \"Excluded from the field\"."
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid ""
+"Une caméra ne surveille jamais la porte d'un logement (%s) : l'avis aux "
+"résidents le promet."
+msgstr ""
+"A camera never watches the door of a unit (%s): the notice to residents "
+"promises it."
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_access_point.py:0
+msgid ""
+"Une caméra ne surveille jamais la porte d'un logement : ce point a des "
+"caméras, il ne devient pas une porte de logement."
+msgstr ""
+"A camera never watches the door of a unit: this point has cameras, so it "
+"cannot become a unit door."
 
 #. module: bf_property_camera
 #. odoo-python
@@ -1612,12 +1985,14 @@ msgstr "Checking that it works"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__website_message_ids
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_area__website_message_ids
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__website_message_ids
 msgid "Website Messages"
 msgstr "Website Messages"
 
 #. module: bf_property_camera
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__website_message_ids
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_area__website_message_ids
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__website_message_ids
 msgid "Website communication history"
 msgstr "Website communication history"
@@ -1644,6 +2019,21 @@ msgid "p. ex. Service de police, dossier 2026-1234"
 msgstr "e.g. Police service, file 2026-1234"
 
 #. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
+msgid "p. ex. Stationnement intérieur"
+msgstr "e.g. Indoor parking"
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_area.py:0
+msgid ""
+"« %(name)s » nomme un lieu où l'on ne filme jamais (%(word)s) : une "
+"toilette, une douche ou un vestiaire. Une caméra ne s'y déclare pas."
+msgstr ""
+"\"%(name)s\" names a place that is never filmed (%(word)s): a washroom, a "
+"shower or a changing room. No camera can be declared there."
+
+#. module: bf_property_camera
 #. odoo-python
 #: code:addons/bf_property_camera/models/bf_property_organisation.py:0
 msgid ""
@@ -1656,6 +2046,11 @@ msgstr ""
 "provider, if there is one, and an assessment beforehand if the footage is "
 "kept outside Québec (private-sector Act, s. 17); the retention setting in "
 "the recorder itself."
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
+msgid "À l'entrée de l'aire, à hauteur des yeux"
+msgstr "At the entrance of the area, at eye level"
 
 #. module: bf_property_camera
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
@@ -1671,6 +2066,15 @@ msgstr "To answer"
 #: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera__storage_location__unknown
 msgid "À vérifier auprès du fournisseur"
 msgstr "To be checked with the provider"
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_area__alternatives
+msgid ""
+"Éclairage, serrure, casiers, présence d'un concierge : ce qui a été essayé "
+"ou écarté avant de filmer, et pourquoi."
+msgstr ""
+"Lighting, a lock, lockers, a caretaker on site: what was tried or ruled out "
+"before filming, and why."
 
 #. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__state

@@ -8,11 +8,13 @@
             <list decoration-warning="sign_missing">
                 <field name="building_id"/>
                 <field name="name"/>
-                <field name="access_point_id"/>
+                <field name="access_point_id" optional="show"/>
+                <field name="area_id" optional="show"/>
                 <field name="recording_mode" optional="show"/>
                 <field name="retention_days" optional="show"/>
                 <field name="storage_location" optional="hide"/>
                 <field name="sign_date" optional="show"/>
+                <field name="area_sign_date" optional="hide"/>
                 <field name="sign_missing" column_invisible="1"/>
                 <field name="user_id" optional="show"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
@@ -45,8 +47,8 @@
                     <field name="has_stream_url" invisible="1"/>
                     <field name="sign_missing" invisible="1"/>
                     <div class="alert alert-warning" role="alert" invisible="not sign_missing">
-                        Aucune affiche n'est déclarée. Les personnes doivent être avisées
-                        avant d'entrer dans le champ de la caméra.
+                        Aucune affiche n'est déclarée, ni pour la caméra ni pour son aire. Les
+                        personnes doivent être avisées avant d'entrer dans le champ de la caméra.
                     </div>
                     <div class="alert alert-info" role="status" invisible="not records_audio">
                         Cette caméra capte le son. C'est plus intrusif que l'image : la raison
@@ -60,6 +62,7 @@
                         <group>
                             <field name="building_id"/>
                             <field name="access_point_id" context="{'default_building_id': building_id}"/>
+                            <field name="area_id" context="{'default_building_id': building_id}"/>
                             <field name="user_id"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="1"/>
                         </group>
@@ -79,7 +82,12 @@
                             </group>
                         </page>
                         <page string="Affiche" name="sign">
+                            <p class="text-muted" invisible="not area_sign_date">
+                                L'affiche de l'aire vaut pour cette caméra. Une affiche propre à la
+                                caméra ne se déclare ici que si elle en a une.
+                            </p>
                             <group>
+                                <field name="area_sign_date" invisible="not area_id"/>
                                 <field name="sign_date"/>
                                 <field name="sign_location" placeholder="À l'extérieur, à côté du portier"/>
                                 <field name="sign_photo" widget="image" class="oe_avatar"/>
@@ -117,12 +125,17 @@
                 <field name="name"/>
                 <field name="building_id"/>
                 <field name="access_point_id"/>
-                <filter name="sign_missing_f" string="Sans affiche" domain="[('sign_date', '=', False)]"/>
+                <field name="area_id"/>
+                <!-- Sans aire, « area_id.sign_date = False » écarterait la caméra :
+                     d'où le « ou » sur area_id. -->
+                <filter name="sign_missing_f" string="Sans affiche"
+                        domain="['&amp;', ('sign_date', '=', False), '|', ('area_id', '=', False), ('area_id.sign_date', '=', False)]"/>
                 <filter name="audio" string="Captent le son" domain="[('records_audio', '=', True)]"/>
                 <separator/>
                 <filter name="archived" string="Archivées" domain="[('active', '=', False)]"/>
                 <group expand="0" string="Regrouper par">
                     <filter name="group_building" string="Immeuble" context="{'group_by': 'building_id'}"/>
+                    <filter name="group_area" string="Aire filmée" context="{'group_by': 'area_id'}"/>
                 </group>
             </search>
         </field>
@@ -134,9 +147,122 @@
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Déclarer une caméra</p>
-            <p>Ce qu'elle filme et ce qu'elle ne filme pas, l'affiche, la conservation des
-               images et qui y a accès. Symbifox ne garde aucune image : il tient le registre
+            <p>Ce qu'elle filme et ce qu'elle ne filme pas, la porte ou l'aire commune qu'elle
+               surveille, l'affiche, la conservation des images et qui y a accès. Symbifox ne garde aucune image : il tient le registre
                que la Loi 25 demande de pouvoir montrer.</p>
+        </field>
+    </record>
+
+    <!-- ============ Aires filmées ============ -->
+    <record id="view_camera_area_list" model="ir.ui.view">
+        <field name="name">bf.property.camera.area.list</field>
+        <field name="model">bf.property.camera.area</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="not sign_date">
+                <field name="building_id"/>
+                <field name="name"/>
+                <field name="area_type"/>
+                <field name="camera_count"/>
+                <field name="sign_date" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_camera_area_form" model="ir.ui.view">
+        <field name="name">bf.property.camera.area.form</field>
+        <field name="model">bf.property.camera.area</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_cameras" type="object" class="oe_stat_button"
+                                icon="fa-video-camera">
+                            <field name="camera_count" widget="statinfo" string="Caméras"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archivée" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="sign_date or not active">
+                        Aucune affiche n'est déclarée pour cette aire. Les personnes doivent
+                        être avisées avant d'y entrer.
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="p. ex. Stationnement intérieur"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="building_id"/>
+                            <field name="area_type"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="sign_date"/>
+                            <field name="sign_location" placeholder="À l'entrée de l'aire, à hauteur des yeux"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        Filmer une aire commune se justifie par un problème réel, et seulement si
+                        une solution moins intrusive ne suffit pas. Jamais une toilette, une douche
+                        ni un vestiaire ; dans un couloir, jamais les portes des logements.
+                    </p>
+                    <group>
+                        <field name="reason" placeholder="Trois vols de colis signalés au local depuis septembre"/>
+                        <field name="alternatives" placeholder="Casiers à code installés en octobre : les vols ont continué"/>
+                    </group>
+                    <notebook>
+                        <page string="Caméras" name="cameras">
+                            <!-- La corbeille supprimerait la caméra au lieu de la détacher. -->
+                            <field name="camera_ids" context="{'default_building_id': building_id}">
+                                <list delete="0">
+                                    <field name="name"/>
+                                    <field name="access_point_id" optional="show"/>
+                                    <field name="recording_mode"/>
+                                    <field name="retention_days"/>
+                                    <field name="user_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Affiche" name="sign">
+                            <group>
+                                <field name="sign_photo" widget="image" class="oe_avatar"/>
+                            </group>
+                        </page>
+                    </notebook>
+                    <field name="note" placeholder="Particularités de l'aire…"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_camera_area_search" model="ir.ui.view">
+        <field name="name">bf.property.camera.area.search</field>
+        <field name="model">bf.property.camera.area</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="building_id"/>
+                <filter name="no_sign" string="Sans affiche" domain="[('sign_date', '=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archivées" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_building" string="Immeuble" context="{'group_by': 'building_id'}"/>
+                    <filter name="group_type" string="Type d'aire" context="{'group_by': 'area_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_camera_area" model="ir.actions.act_window">
+        <field name="name">Aires filmées</field>
+        <field name="res_model">bf.property.camera.area</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Déclarer une aire filmée</p>
+            <p>Le hall, le stationnement, un couloir, le local à colis : pourquoi le filmer,
+               ce qui a été essayé avant, et l'affiche qui avise avant d'y entrer.</p>
         </field>
     </record>
 
@@ -397,6 +523,8 @@
     <menuitem id="menu_camera_root" name="Caméras" parent="bf_property_access.menu_access_root" sequence="70"/>
     <menuitem id="menu_camera" name="Caméras" parent="menu_camera_root"
               action="action_camera" sequence="10"/>
+    <menuitem id="menu_camera_area" name="Aires filmées" parent="menu_camera_root"
+              action="action_camera_area" sequence="15"/>
     <menuitem id="menu_camera_request" name="Demandes d'accès aux images" parent="menu_camera_root"
               action="action_camera_request" sequence="20"/>
     <menuitem id="menu_camera_log" name="Journal" parent="menu_camera_root"

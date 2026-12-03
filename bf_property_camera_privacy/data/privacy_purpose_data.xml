@@ -14,10 +14,12 @@
             <field name="company_id" eval="False"/>
             <field name="name">Vidéosurveillance de l'immeuble</field>
             <field name="plain_language_summary"><![CDATA[
-                <p>Une caméra peut filmer l'entrée de l'immeuble, notamment au portier. Une
-                affiche vous en avise avant que vous entriez dans son champ, et dit si la
-                caméra capte aussi le son. L'organisation limite le champ de chaque caméra
-                à ce que la sécurité exige, et ne filme pas l'intérieur des logements.</p>
+                <p>Une caméra peut filmer l'entrée de l'immeuble, notamment au portier, et
+                certaines aires communes, par exemple le hall, le stationnement, un couloir
+                ou le local à colis. Une affiche vous en avise avant que vous entriez dans son champ, et
+                dit si la caméra capte aussi le son. L'organisation limite le champ de chaque
+                caméra à ce que la sécurité exige. Elle ne filme jamais l'intérieur des
+                logements ni leurs portes, ni une toilette ou un vestiaire.</p>
                 <p>Les images restent dans l'enregistreur ou chez son fournisseur, et
                 s'effacent d'elles-mêmes après la durée fixée par l'organisation. Le
                 logiciel de gestion ne garde aucune image.</p>
@@ -42,12 +44,16 @@
             <field name="purpose_id" ref="purpose_property_video_surveillance"/>
             <field name="body_fr"><![CDATA[
                 <p>L'organisation qui administre votre immeuble peut filmer l'entrée de
-                l'immeuble, notamment au portier, pour la sécurité des occupants et des
-                biens. Une affiche vous en avise avant que vous entriez dans le champ d'une
-                caméra, et dit si elle capte aussi le son. L'organisation limite le champ
-                de chaque caméra à ce que la sécurité exige et décrit, pour chacune, ce qui
-                est filmé et ce qui ne l'est pas ; elle ne filme pas l'intérieur des
-                logements.</p>
+                l'immeuble, notamment au portier, et certaines aires communes (par exemple
+                le hall, le stationnement, un couloir ou le local à colis), pour la sécurité
+                des occupants
+                et des biens. Elle ne filme une aire commune que pour régler un problème
+                réel, et seulement si une solution moins intrusive ne suffit pas. Une
+                affiche vous en avise avant que vous entriez dans le champ d'une caméra, et
+                dit si elle capte aussi le son. L'organisation limite le champ de chaque
+                caméra à ce que la sécurité exige et décrit, pour chacune, ce qui est filmé
+                et ce qui ne l'est pas ; elle ne filme jamais l'intérieur des logements ni
+                leurs portes, ni une toilette ou un vestiaire.</p>
                 <p>Les images sont gardées dans l'enregistreur ou chez le fournisseur du
                 service, et s'effacent d'elles-mêmes après la durée fixée par
                 l'organisation. Le logiciel de gestion de l'immeuble ne garde aucune
@@ -68,11 +74,15 @@
             ]]></field>
             <field name="body_en"><![CDATA[
                 <p>The organisation that administers your building may film the building
-                entrance, including at the intercom, for the safety of occupants and
-                property. A sign tells you so before you enter a camera's field, and says
-                whether it also records sound. The organisation limits each camera's field
-                to what safety requires and describes, for each one, what is filmed and
-                what is not; it does not film the inside of the units.</p>
+                entrance, including at the intercom, and some common areas (such as the
+                lobby, the parking garage, a corridor or the parcel room), for the safety of
+                occupants and
+                property. It films a common area only to deal with a real problem, and only
+                when a less intrusive solution is not enough. A sign tells you so before you
+                enter a camera's field, and says whether it also records sound. The
+                organisation limits each camera's field to what safety requires and
+                describes, for each one, what is filmed and what is not; it never films the
+                inside of the units or their doors, nor a washroom or a changing room.</p>
                 <p>The footage is kept in the recorder or by the service provider, and
                 erases itself after the period set by the organisation. The building
                 management software keeps no footage. The organisation uses no facial

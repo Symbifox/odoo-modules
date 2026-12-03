@@ -753,3 +753,258 @@ class TestStreamLinkNotClickable(CameraCase):
         for champ in champs:
             self.assertNotIn(champ.get("widget"), ("url", "CopyClipboardURL"),
                              "un widget de lien ouvrirait le flux sans motif ni journal")
+
+
+class AreaCase(CameraCase):
+    """Une aire de stationnement, et une caméra qui ne surveille aucune porte."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.Area = cls.env["bf.property.camera.area"]
+        cls.parking = cls.Area.create({
+            "name": "Stationnement intérieur", "building_id": cls.building.id,
+            "area_type": "parking",
+            "reason": "Deux entrées par effraction dans des voitures depuis l'été.",
+        })
+
+    def area_cam(self, **kw):
+        vals = {"name": "Caméra du stationnement", "building_id": self.building.id,
+                "area_id": self.parking.id, "field_of_view": "La rampe et les allées"}
+        vals.update(kw)
+        return self.Camera.create(vals)
+
+
+@tagged("post_install", "-at_install")
+class TestCommonAreas(AreaCase):
+    """Aires communes : une caméra qui ne surveille aucune porte."""
+
+    def test_a_camera_needs_a_point_or_an_area(self):
+        with self.assertRaises(ValidationError):
+            self.Camera.create({"name": "Nulle part", "building_id": self.building.id,
+                                "field_of_view": "x"})
+        cam = self.area_cam()
+        self.assertFalse(cam.access_point_id)
+        with self.assertRaises(ValidationError):
+            cam.area_id = False
+
+    def test_the_area_must_be_in_the_building(self):
+        other = self.env["bf.property.building"].create(
+            {"name": "Autre immeuble (essai)", "organisation_id": self.org.id})
+        with self.assertRaises(ValidationError):
+            self.area_cam(building_id=other.id)
+        cam = self.area_cam()
+        with self.assertRaises(ValidationError):
+            self.parking.building_id = other
+
+    def test_toilets_and_changing_rooms_are_never_an_area(self):
+        for name in ("Toilettes du hall", "Salle de bain du gym", "Vestiaire de la piscine",
+                     "WC du rez-de-chaussée", "Washroom", "Locker room", "Bathrooms",
+                     "Washrooms", "Restrooms", "Changing rooms", "Locker rooms",
+                     "Salles de bains du gym", "Salle d'eau", "Sanitaires", "W.C.", "Lavabos",
+                     "Cabines d'essayage", "Cabinet d'aisances", "Men's room", "Salledebain",
+                     "Toi\u200blettes", "Vesti\u00adaire", "Chambre de bain",
+                     "Chambres de bains", "Change room", "Changeroom", "Bath room",
+                     "Rest room", "Wash room", "Toil ettes", "Urinoirs", "SDB",
+                     "Dressing room", "Sauna"):
+            with self.assertRaises(ValidationError, msg=name):
+                self.Area.create({"name": name, "building_id": self.building.id,
+                                  "area_type": "other", "reason": "Une raison assez longue."})
+        for name in ("Couloir des logements 201 à 210", "Bainville", "Hall", "Showroom",
+                     "Lockers", "Salle de toilettage", "Restaurant"):
+            self.Area.create({"name": name, "building_id": self.building.id,
+                              "area_type": "other", "reason": "Une raison assez longue."})
+        with self.assertRaises(ValidationError):
+            self.parking.name = "Douches du stationnement"
+
+    def test_filming_an_area_needs_a_reason(self):
+        for reason in ("", "   ", "Prudence", "Par prudence", "Pour sécurité", "Au cas où..",
+                       "..........", "aaaaaaaaaa"):
+            with self.assertRaises(ValidationError, msg=repr(reason)):
+                self.Area.create({"name": "Hall", "building_id": self.building.id,
+                                  "area_type": "hall", "reason": reason})
+
+    def test_a_corridor_camera_says_what_it_does_not_film(self):
+        corridor = self.Area.create({
+            "name": "Couloir du 2e", "building_id": self.building.id,
+            "area_type": "corridor", "reason": "Graffitis répétés dans le couloir."})
+        with self.assertRaises(ValidationError):
+            self.area_cam(area_id=corridor.id)
+        for empty in ("  ", ".", "\u200b", "- -", "Aucune", "Néant", "Rien du tout",
+                      "aaaaa", "12345", "Aucun élément exclu"):
+            with self.assertRaises(ValidationError, msg=repr(empty)):
+                self.area_cam(area_id=corridor.id, field_excluded=empty)
+        cam = self.area_cam(area_id=corridor.id, field_excluded="Les portes des logements")
+        with self.assertRaises(ValidationError):
+            cam.field_excluded = "  "
+        # L'aire qui devient un couloir est tenue à la même règle.
+        bare = self.area_cam(field_excluded="Les places numérotées")
+        with self.assertRaises(ValidationError):
+            self.parking.area_type = "corridor"
+        bare.field_excluded = "Les places numérotées et les portes de l'ascenseur"
+        self.parking.area_type = "corridor"
+        self.area_cam(area_id=corridor.id, field_excluded="The doors of the units")
+
+    def test_the_area_sign_covers_its_cameras(self):
+        cam = self.area_cam()
+        self.assertTrue(cam.sign_missing)
+        self.parking.sign_date = self.today
+        self.assertFalse(cam.sign_missing)
+        self.assertEqual(cam.area_sign_date, self.today)
+        # La caméra du portier, sans aire, garde sa propre affiche.
+        self.assertTrue(self.cam.sign_missing)
+
+    def test_the_area_counts_its_cameras_and_a_used_area_is_kept(self):
+        self.area_cam()
+        self.area_cam(name="Deuxième caméra")
+        self.assertEqual(self.parking.camera_count, 2)
+        with self.assertRaises(UserError):
+            self.parking.unlink()
+        # Même quand ses caméras sont archivées.
+        self.parking.camera_ids.active = False
+        self.assertEqual(self.parking.camera_count, 0)
+        with self.assertRaises(UserError):
+            self.parking.unlink()
+        empty = self.Area.create({"name": "Hall", "building_id": self.building.id,
+                                  "area_type": "hall", "reason": "Une raison assez longue."})
+        empty.with_user(self.manager).unlink()
+        self.assertFalse(empty.exists())
+
+    def test_the_consultation_reads_an_area_but_does_not_write(self):
+        area = self.parking.with_user(self.viewer)
+        self.assertEqual(area.reason, self.parking.reason)
+        with self.assertRaises(AccessError):
+            area.name = "Renommée"
+        with self.assertRaises(AccessError):
+            self.Area.with_user(self.viewer).create({
+                "name": "Hall", "building_id": self.building.id, "area_type": "hall",
+                "reason": "Une raison assez longue."})
+        self.parking.with_user(self.manager).name = "Stationnement souterrain"
+
+    def test_another_company_does_not_see_the_area(self):
+        other = self.env["res.company"].create({"name": "Autre société (essai)"})
+        stranger = new_test_user(
+            self.env, login="aire_etranger", name="Étranger (essai)",
+            groups="base.group_user,bf_property_core.group_bf_property_manager",
+            company_id=other.id, company_ids=[(6, 0, other.ids)])
+        self.assertFalse(self.Area.with_user(stranger).search([("id", "=", self.parking.id)]))
+
+    def test_an_area_camera_works_like_a_door_camera(self):
+        cam = self.area_cam(viewer_ids=[(6, 0, self.viewer.ids)],
+                            stream_url="https://nvr.example.test/camera/2")
+        wiz = self.env["bf.property.camera.open"].with_user(self.viewer).create(
+            {"camera_id": cam.id, "kind": "consultation", "reason": "maintenance"})
+        wiz.action_confirm()
+        log = self.Log.sudo().search([("camera_id", "=", cam.id)])
+        self.assertEqual(len(log), 1)
+        self.assertEqual(log.building_id, self.building)
+        req = self.make_request(camera_ids=[(6, 0, (self.cam | cam).ids)])
+        self.assertEqual(req.camera_ids, self.cam | cam)
+
+    def test_the_efvp_names_the_area_and_its_reason(self):
+        self.area_cam()
+        text = " ".join(next(e for e in self.org._bf_access_efvp_extras()
+                             if e["title"] == "Caméras")["items"])
+        self.assertIn("Aire filmée : Stationnement intérieur (Stationnement", text)
+        self.assertIn("Deux entrées par effraction", text)
+        self.assertIn("Solutions moins intrusives envisagées : rien n'est déclaré", text)
+        self.assertIn("Caméra du stationnement (Stationnement intérieur)", text)
+        self.assertIn("Caméra du portier (Portier nord)", text)
+        self.assertIn("Aucune affiche déclarée pour l'aire", text)
+        self.parking.write({"sign_date": self.today, "alternatives": "Éclairage renforcé"})
+        text = " ".join(next(e for e in self.org._bf_access_efvp_extras()
+                             if e["title"] == "Caméras")["items"])
+        self.assertIn("Affiche : celle de l'aire.", text)
+        self.assertIn("Éclairage renforcé", text)
+
+
+@tagged("post_install", "-at_install")
+class TestCommonAreasHardening(AreaCase):
+    """Les contournements essayés sur les aires communes : chacun a son essai."""
+
+    def test_the_no_sign_filter_keeps_door_cameras(self):
+        from lxml import etree
+        from odoo.tools.safe_eval import safe_eval
+        arch = self.Camera.get_view(view_type="search")["arch"]
+        domain = safe_eval(etree.fromstring(arch).xpath(
+            "//filter[@name='sign_missing_f']")[0].get("domain"))
+        area_no_sign = self.area_cam()
+        area_signed = self.area_cam(name="Couverte")
+        self.parking.sign_date = False
+        signed_area = self.Area.create({
+            "name": "Hall", "building_id": self.building.id, "area_type": "hall",
+            "reason": "Une raison assez longue.", "sign_date": self.today})
+        area_signed.area_id = signed_area
+        found = self.Camera.search(domain + [("building_id", "=", self.building.id)])
+        self.assertIn(self.cam, found, "la caméra de portier sans affiche")
+        self.assertIn(area_no_sign, found)
+        self.assertNotIn(area_signed, found)
+        self.assertEqual(set(found.ids), set(found.filtered("sign_missing").ids))
+
+    def test_an_area_with_active_cameras_is_not_archived(self):
+        cam = self.area_cam()
+        self.parking.sign_date = self.today
+        with self.assertRaises(ValidationError):
+            self.parking.active = False
+        cam.active = False
+        self.parking.active = False
+        # Désarchiver la caméra sur une aire archivée : refusé.
+        with self.assertRaises(ValidationError):
+            cam.active = True
+        hall = self.Area.create({"name": "Hall", "building_id": self.building.id,
+                                 "area_type": "hall", "reason": "Une raison assez longue."})
+        with self.assertRaises(ValidationError):
+            self.area_cam(area_id=self.parking.id, name="Sur une aire archivée")
+        cam.write({"area_id": hall.id, "active": True})
+        self.assertTrue(cam.sign_missing)
+
+    def test_an_archived_camera_does_not_dodge_the_area_guards(self):
+        other = self.env["bf.property.building"].create(
+            {"name": "Autre immeuble (essai)", "organisation_id": self.org.id})
+        cam = self.area_cam()
+        cam.active = False
+        with self.assertRaises(ValidationError):
+            self.parking.building_id = other
+        with self.assertRaises(ValidationError):
+            self.parking.area_type = "corridor"
+        cam.field_excluded = "Les portes de l'ascenseur"
+        self.parking.area_type = "corridor"
+        cam.active = True
+
+    def test_no_camera_on_the_door_of_a_unit(self):
+        door = self.Point.create({
+            "name": "Porte du 101", "building_id": self.building.id,
+            "point_type": "unit_door", "unit_id": self.unit1.id,
+            "user_id": self.concierge.id})
+        with self.assertRaises(ValidationError):
+            self.Camera.create({"name": "Caméra du 101", "building_id": self.building.id,
+                                "access_point_id": door.id, "field_of_view": "x"})
+        with self.assertRaises(ValidationError):
+            self.cam.access_point_id = door
+
+    def test_a_point_with_a_camera_does_not_become_a_unit_door(self):
+        other = self.Point.create({
+            "name": "Local technique", "building_id": self.building.id,
+            "point_type": "other", "user_id": self.concierge.id})
+        cam = self.Camera.create({"name": "Caméra du local", "building_id": self.building.id,
+                                  "access_point_id": other.id, "field_of_view": "x"})
+        with self.assertRaises(ValidationError):
+            other.write({"point_type": "unit_door", "unit_id": self.unit1.id})
+        cam.active = False
+        with self.assertRaises(ValidationError):
+            other.write({"point_type": "unit_door", "unit_id": self.unit1.id})
+
+    def test_an_area_type_is_chosen_not_defaulted(self):
+        self.assertFalse(self.Area.default_get(["area_type"]).get("area_type"))
+        from psycopg2 import IntegrityError
+        from odoo.tools import mute_logger
+        with self.assertRaises(IntegrityError), mute_logger("odoo.sql_db"):
+            with self.env.cr.savepoint():
+                self.Area.create({"name": "Couloir du 3e", "building_id": self.building.id,
+                                  "reason": "Une raison assez longue ici."})
+
+    def test_the_area_list_does_not_delete_a_camera(self):
+        from lxml import etree
+        arch = self.Area.get_view(view_type="form")["arch"]
+        lst = etree.fromstring(arch).xpath("//field[@name='camera_ids']/list")[0]
+        self.assertEqual(lst.get("delete"), "0")

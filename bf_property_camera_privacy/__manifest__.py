@@ -4,7 +4,8 @@
                "son avis et sa conservation, et la durée déclarée comparée à "
                "celle de chaque caméra",
     # 18.0.1.0.0 : premier jet.
-    "version": "18.0.1.0.0",
+    # 18.0.1.1.0 : l'avis et le résumé nomment les aires communes.
+    "version": "18.0.1.1.0",
     "category": "Services/Property",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

@@ -59,6 +59,16 @@ PATH_SECRETS = {
 JWT = re.compile(r"eyJ[\w-]{5,}\.[\w-]{5,}")
 
 
+DOOR_WORDS = {"porte", "portes", "door", "doors"}
+
+
+def excluded_is_declared(text):
+    """L'exclusion d'une caméra de couloir nomme les portes (des logements) :
+    « Aucune », « Néant » ou « . » ne disent pas ce qui est protégé."""
+    from .bf_property_camera_area import words
+    return bool(DOOR_WORDS & set(words(text)))
+
+
 def _is_secret_name(name):
     norm = "".join(c for c in name.lower() if c.isalnum())
     return norm in SECRET_EXACT or any(root in norm for root in SECRET_ROOTS)
@@ -161,11 +171,20 @@ class BfPropertyCamera(models.Model):
         related="building_id.company_id", store=True, string="Société",
     )
     access_point_id = fields.Many2one(
-        "bf.property.access.point", string="Point d'accès", required=True,
+        "bf.property.access.point", string="Point d'accès",
         ondelete="restrict", tracking=True,
         domain="[('building_id', '=', building_id)]",
-        help="La porte ou le portier que la caméra surveille.",
+        help="La porte ou le portier que la caméra surveille, s'il y en a un.",
     )
+    area_id = fields.Many2one(
+        "bf.property.camera.area", string="Aire filmée",
+        ondelete="restrict", index=True, tracking=True,
+        domain="[('building_id', '=', building_id)]",
+        help="La partie commune que la caméra filme : hall, stationnement, "
+             "couloir, local à colis. Elle porte la raison de filmer ce lieu et "
+             "son affiche. Une caméra de portier peut s'en passer.",
+    )
+    area_type = fields.Selection(related="area_id.area_type", string="Type d'aire")
     field_of_view = fields.Text(
         string="Ce qui est filmé", required=True, tracking=True,
         help="Décrire le champ : p. ex. « le vestibule, de la porte extérieure à "
@@ -209,6 +228,7 @@ class BfPropertyCamera(models.Model):
         string="Photo de l'affiche", max_width=1600, max_height=1600, attachment=True,
     )
     sign_missing = fields.Boolean(compute="_compute_sign_missing", string="Affiche manquante")
+    area_sign_date = fields.Date(related="area_id.sign_date", string="Affiche de l'aire posée le")
     user_id = fields.Many2one(
         "res.users", string="Responsable", required=True,
         default=lambda self: self.env.user,
@@ -239,10 +259,11 @@ class BfPropertyCamera(models.Model):
     log_count = fields.Integer(compute="_compute_log_count", string="Consultations")
     note = fields.Text(string="Note")
 
-    @api.depends("sign_date", "active")
+    @api.depends("sign_date", "active", "area_id.sign_date")
     def _compute_sign_missing(self):
+        # L'affiche de l'aire vaut pour toutes ses caméras.
         for cam in self:
-            cam.sign_missing = cam.active and not cam.sign_date
+            cam.sign_missing = cam.active and not (cam.sign_date or cam.area_id.sign_date)
 
     def _compute_has_stream_url(self):
         for cam in self:
@@ -279,6 +300,41 @@ class BfPropertyCamera(models.Model):
                     "Le point d'accès %(point)s n'est pas dans l'immeuble %(building)s.")
                     % {"point": cam.access_point_id.display_name,
                        "building": cam.building_id.display_name})
+
+    @api.constrains("access_point_id", "area_id", "building_id", "active")
+    def _check_place(self):
+        for cam in self:
+            if cam.access_point_id.point_type == "unit_door":
+                raise ValidationError(_(
+                    "Une caméra ne surveille jamais la porte d'un logement (%s) : "
+                    "l'avis aux résidents le promet.") % cam.access_point_id.display_name)
+            if cam.active and cam.area_id and not cam.area_id.active:
+                raise ValidationError(_(
+                    "L'aire %s est archivée : rattachez la caméra à une aire active.")
+                    % cam.area_id.display_name)
+            if not cam.access_point_id and not cam.area_id:
+                raise ValidationError(_(
+                    "Dites ce que la caméra %s surveille : un point d'accès (le "
+                    "portier, une porte) ou une aire filmée (le hall, le "
+                    "stationnement).") % cam.name)
+            if cam.area_id and cam.area_id.building_id != cam.building_id:
+                raise ValidationError(_(
+                    "L'aire %(area)s n'est pas dans l'immeuble %(building)s.")
+                    % {"area": cam.area_id.display_name,
+                       "building": cam.building_id.display_name})
+
+    @api.constrains("area_id", "field_excluded")
+    def _check_corridor_exclusion(self):
+        # Un couloir mène aux logements : la caméra dit ce qu'elle ne filme pas.
+        # Une caméra archivée y est tenue aussi : l'aire qui devient un couloir
+        # la contrôle (_check_corridor_cameras), et désarchiver ne change rien
+        # à ce qu'elle exclut.
+        for cam in self:
+            if cam.area_id.area_type == "corridor" and not excluded_is_declared(cam.field_excluded):
+                raise ValidationError(_(
+                    "Une caméra de couloir dit ce qu'elle ne filme pas : les portes "
+                    "des logements, au moins. Nommez-les dans « Ce qui est exclu du "
+                    "champ »."))
 
     @api.constrains("retention_days")
     def _check_retention(self):

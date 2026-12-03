@@ -9,7 +9,9 @@
     # 18.0.1.0.2 : dates sans les secondes.
     # 18.0.1.0.3 : l'adresse du flux n'est plus un lien ; seul le bouton
     #   « Ouvrir le flux » l'ouvre, avec motif et ligne au journal.
-    "version": "18.0.1.0.3",
+    # 18.0.1.1.0 : les aires communes (hall, stationnement, couloir, local à
+    #   colis) ; le point d'accès devient facultatif.
+    "version": "18.0.1.1.0",
     "category": "Services/Property",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -27,10 +29,17 @@ la Loi 25 et le guide de la Commission d'accès à l'information sur la
 vidéosurveillance demandent de pouvoir montrer.
 
 **La caméra**
-  Rattachée à un point d'accès (le portier, la porte du garage). Ce qu'elle
+  Rattachée à un point d'accès (le portier, la porte du garage), à une aire
+  commune filmée, ou aux deux. Ce qu'elle
   filme et ce qui est exclu du champ, le son, le mode d'enregistrement, la
   conservation des images dans l'enregistreur, où elles sont gardées,
   l'affiche (date, emplacement, photo).
+
+**Les aires filmées**
+  Le hall, le stationnement, un couloir, le local à colis : pourquoi filmer ce
+  lieu, ce qui a été essayé avant, et l'affiche qui vaut pour toutes ses
+  caméras. Jamais une toilette, une douche ni un vestiaire ; une caméra de
+  couloir dit ce qu'elle ne filme pas (les portes des logements).
 
 **Qui a accès aux images**
   Une liste nominative. Seules ces personnes ouvrent le flux depuis Symbifox,

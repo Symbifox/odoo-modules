@@ -1,7 +1,7 @@
 # Buildings: Cameras (`bf_property_camera`)
 
-A camera at a building's front door films residents, visitors, couriers and
-staff. Québec's privacy law and the Commission d'accès à l'information's guide
+A camera at a building's front door, in its lobby, its garage or its parcel
+room films residents, visitors, couriers and staff. Québec's privacy law and the Commission d'accès à l'information's guide
 on video surveillance expect the organisation to be able to show what is
 filmed and what is not, that people are told before they enter the field, how
 long footage is kept, who may watch it, who did, and how a person filmed can
@@ -16,12 +16,13 @@ in with their own account.
 
 | Where | What |
 |---|---|
-| `bf.property.camera` | A camera tied to an access point (the intercom, the garage door) in a building: what it films and what is excluded from its field, whether it records sound, its recording mode, how long the recorder keeps footage, where footage is kept (on site, cloud in Québec, in Canada, abroad), the manufacturer's name, the sign (date posted, where, photo), the person responsible, **who has access to the footage** (a list of named users), and the link to the stream. |
+| `bf.property.camera` | A camera in a building, tied to an access point (the intercom, the garage door), to a filmed common area, or to both: what it films and what is excluded from its field, whether it records sound, its recording mode, how long the recorder keeps footage, where footage is kept (on site, cloud in Québec, in Canada, abroad), the manufacturer's name, the sign (date posted, where, photo), the person responsible, **who has access to the footage** (a list of named users), and the link to the stream. |
+| `bf.property.camera.area` | A filmed common area (entrance, lobby, corridor, parking, parcel room, elevator, shared laundry, shared storage, building grounds, other): **why it is filmed** (required), the less intrusive solutions considered, and the sign at its entrance, which covers all of its cameras. |
 | `bf.property.camera.log` | The journal: each opening of the stream from Symbifox and each extraction of footage recorded: who, when, why (incident, police request, access request, maintenance check, other), which footage, to whom it was handed. Append-only. |
 | `bf.property.camera.request` | A request for access to footage from a person filmed: who, which cameras, which period, received on, answer due 30 days later (s. 32), the answer (given, partial, refused, no footage, withdrawn), its reasons, whether third parties were masked, and whether a recourse before the CAI is pending. |
 | `bf.property.camera.open` | The wizard behind "Open the stream" and "Record an extraction": a reason first, a journal line next. |
 | `bf.property.access.point` | A smart button to its cameras. |
-| `bf.property.organisation` | How long the camera journal is kept (days, default 365), and a "Cameras" section in the privacy impact assessment template of `bf_property_access_privacy`. |
+| `bf.property.organisation` | How long the camera journal is kept (days, default 365), and a "Cameras" section in the privacy impact assessment template of `bf_property_access_privacy`: each filmed area with why it is filmed, the alternatives considered and its sign, then each camera. |
 
 ## The rules it keeps
 
@@ -47,6 +48,24 @@ in with their own account.
   default value), and is never copied to the chatter. It is shown as plain
   text, never as a link: from Odoo, the **Open the stream** button is the only
   way to open it, so every opening carries a reason and a journal line.
+- **A common area is filmed for a reason.** A camera watches an access point,
+  a common area, or both; never neither, and never the door of a unit. An area
+  states the real problem the cameras deal with, in a sentence (fewer than four
+  words, such as "par prudence", is refused), and may state what was tried
+  before. An area named after a washroom, a shower or a changing room is
+  refused, whatever its type: French and English, singular or plural, with or
+  without accents, split or glued, with or without invisible characters
+  (`toilettes`, `WC`, `salles de bains`, `chambre de bain`, `salle d'eau`,
+  `sanitaires`, `vestiaire`, `cabine d'essayage`, `washrooms`, `change room`,
+  `locker room`…). An area's type is chosen, never defaulted. A camera in a
+  corridor must say what it leaves out of its field, and name the doors of the
+  units there ("none" is not an answer); an area that becomes a corridor is held
+  to the same rule, archived cameras included. An access point with a camera
+  cannot become a unit door. The area's sign counts as
+  the sign of each of its cameras; an area with active cameras cannot be
+  archived, and an active camera cannot sit in an archived area. An area with
+  cameras, archived ones included, is archived, not deleted; the list of
+  cameras in the area's form offers no delete button.
 - **The journal is append-only.** The user and the time are always the
   caller's and now, whatever is sent; the building, organisation and company
   are copied from the camera when the line is written, and a camera that has a
@@ -102,7 +121,7 @@ in with their own account.
 
 ## Tests
 
-62 tests. The stream address guard (plain and LAN addresses pass; credentials,
+84 tests. The stream address guard (plain and LAN addresses pass; credentials,
 secret-bearing parameters in the query and the fragment, other schemes,
 malformed addresses refused); the address unreadable by the Consultation group
 and never in the chatter; opening and logging by a named viewer only (not a
@@ -124,8 +143,21 @@ the purge reading the server's closing date, requests born received,
 reopening, the purge context over RPC, the Consultation's own entry, keeping
 footage after a refusal, the activity following the request, a line and its
 request in two organisations, address guard forms and false positives, the
-stream address never rendered as a link. 59
-mutants of the guards, all caught. The module also went through two
+stream address never rendered as a link. For common areas: a camera needs a
+point or an area, and never the door of a unit, from either side (the camera,
+or the point changing type); the area in the same building, on both sides;
+washrooms and changing rooms refused in French and English, plurals, Québec
+usage, split or glued words and invisible characters, while units' corridors
+and look-alike words pass; a reason of a few words refused; an area type
+chosen, never defaulted; the corridor rule on the camera and on the area, with
+the doors named; archived cameras counted by the area's guards; an area with
+active cameras not archived, a camera not reattached to an archived area; the
+"no sign" filter keeping door cameras; the area's sign covering its cameras;
+an area with cameras, archived ones included, not deleted, and no delete
+button in its list; the Consultation reading but not writing an area;
+multi-company; an area camera logged like a door camera; the PIA naming each
+area and its reason. 93 mutants of the guards, all caught (one more was
+equivalent and its trigger removed). Each release went through two
 independent adversarial reviews; every finding has its test.
 
 ## Licence

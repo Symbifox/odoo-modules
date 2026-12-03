@@ -153,15 +153,19 @@ msgstr "Organisation answering for an immovable"
 #. module: bf_property_camera_privacy
 #: model_terms:privacy.purpose,plain_language_summary:bf_property_camera_privacy.purpose_property_video_surveillance
 msgid ""
-"Une caméra peut filmer l'entrée de l'immeuble, notamment au portier. Une\n"
-"                affiche vous en avise avant que vous entriez dans son champ, et dit si la\n"
-"                caméra capte aussi le son. L'organisation limite le champ de chaque caméra\n"
-"                à ce que la sécurité exige, et ne filme pas l'intérieur des logements."
+"Une caméra peut filmer l'entrée de l'immeuble, notamment au portier, et\n"
+"                certaines aires communes, par exemple le hall, le stationnement, un couloir\n"
+"                ou le local à colis. Une affiche vous en avise avant que vous entriez dans son champ, et\n"
+"                dit si la caméra capte aussi le son. L'organisation limite le champ de chaque\n"
+"                caméra à ce que la sécurité exige. Elle ne filme jamais l'intérieur des\n"
+"                logements ni leurs portes, ni une toilette ou un vestiaire."
 msgstr ""
-"A camera may film the building entrance, including at the intercom. A\n"
-"                sign tells you so before you enter its field, and says whether the\n"
-"                camera also records sound. The organisation limits each camera's field\n"
-"                to what safety requires, and does not film the inside of the units."
+"A camera may film the building entrance, including at the intercom, and some\n"
+"                common areas, such as the lobby, the parking garage, a corridor or the parcel\n"
+"                room. A sign tells you so before you enter its field, and says whether the\n"
+"                camera also records sound. The organisation limits each camera's field to what\n"
+"                safety requires. It never films the inside of the units or their doors, nor a\n"
+"                washroom or a changing room."
 
 #. module: bf_property_camera_privacy
 #: model:privacy.purpose,name:bf_property_camera_privacy.purpose_property_video_accountability
