@@ -11,7 +11,7 @@
     #   « Ouvrir le flux » l'ouvre, avec motif et ligne au journal.
     # 18.0.1.1.0 : les aires communes (hall, stationnement, couloir, local à
     #   colis) ; le point d'accès devient facultatif.
-    "version": "18.0.1.1.1",
+    "version": "18.0.1.1.2",
     "category": "Services/Property",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

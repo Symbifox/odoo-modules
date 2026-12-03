@@ -742,6 +742,11 @@ msgid "Font awesome icon e.g. fa-tasks"
 msgstr "Font awesome icon e.g. fa-tasks"
 
 #. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_request_form
+msgid "Gestes consignés au journal"
+msgstr "Actions recorded in the journal"
+
+#. module: bf_property_camera
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__kind
 #: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__kind
 msgid "Geste"

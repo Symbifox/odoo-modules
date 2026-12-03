@@ -1042,3 +1042,37 @@ class TestScreenWording(AreaCase):
         arch = self.Area.get_view(view_type="form")["arch"]
         fld = etree.fromstring(arch).xpath("//field[@name='alternatives']")[0]
         self.assertTrue(fld.get("placeholder", "").startswith("p. ex."))
+
+    def test_the_access_point_is_not_squeezed_by_a_long_label(self):
+        # « Person responsible », le plus long libellé anglais, élargissait la
+        # colonne des libellés du groupe du point d'accès et coupait sa valeur.
+        from lxml import etree
+        arch = etree.fromstring(self.Camera.get_view(view_type="form")["arch"])
+        point = arch.xpath("//field[@name='access_point_id']")[0].getparent()
+        names = {f.get("name") for f in point.xpath("field")}
+        self.assertNotIn("user_id", names)
+        self.assertIn("user_id", {f.get("name") for f in arch.xpath("//group/group/field")})
+
+    def test_the_short_journal_columns_keep_their_width(self):
+        # Le texte libre (« Remises à », le motif) prend le reste : les
+        # colonnes courtes ne doivent pas être coupées pour lui faire place.
+        from lxml import etree
+        Log = self.env["bf.property.camera.log"]
+        lists = [etree.fromstring(Log.get_view(view_type="list")["arch"])]
+        form = etree.fromstring(
+            self.env["bf.property.camera.request"].get_view(view_type="form")["arch"])
+        lists += form.xpath("//field[@name='log_ids']/list")
+        self.assertEqual(len(lists), 2)
+        for lst in lists:
+            for name in ("camera_id", "user_id", "kind"):
+                self.assertTrue(lst.xpath("field[@name='%s']" % name)[0].get("width"), name)
+
+    def test_the_request_actions_have_a_title(self):
+        from lxml import etree
+        form = etree.fromstring(
+            self.env["bf.property.camera.request"].get_view(view_type="form")["arch"])
+        logs = form.xpath("//field[@name='log_ids']")[0]
+        title = logs.getprevious()
+        self.assertEqual(title.tag, "separator")
+        self.assertTrue(title.get("string"))
+        self.assertEqual(title.get("invisible"), logs.get("invisible"))

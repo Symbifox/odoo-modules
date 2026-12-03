@@ -64,10 +64,12 @@
                             <field name="building_id"/>
                             <field name="access_point_id" context="{'default_building_id': building_id}"/>
                             <field name="area_id" context="{'default_building_id': building_id}"/>
-                            <field name="user_id"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="1"/>
                         </group>
+                        <!-- Le responsable à droite : son libellé anglais (« Person responsible »)
+                             élargissait la colonne des libellés de gauche et coupait le point d'accès. -->
                         <group>
+                            <field name="user_id"/>
                             <field name="recording_mode"/>
                             <field name="retention_days"/>
                             <field name="records_audio"/>
@@ -273,11 +275,12 @@
         <field name="model">bf.property.camera.log</field>
         <field name="arch" type="xml">
             <list create="0" edit="0" delete="0">
+                <!-- Largeurs fixes : sans elles, « Remises à » prend la place et coupe les autres. -->
                 <field name="date" options="{'show_seconds': false}"/>
-                <field name="camera_id"/>
-                <field name="building_id" optional="show"/>
-                <field name="user_id"/>
-                <field name="kind"/>
+                <field name="camera_id" width="150px"/>
+                <field name="building_id" optional="show" width="130px"/>
+                <field name="user_id" width="140px"/>
+                <field name="kind" width="160px"/>
                 <field name="reason"/>
                 <field name="request_id" optional="show"/>
                 <field name="recipient" optional="show"/>
@@ -412,13 +415,15 @@
                         <field name="decision_note" placeholder="Pour un refus ou un accès partiel : le motif, la disposition invoquée et le recours devant la Commission d'accès à l'information."/>
                         <field name="third_parties_masked"/>
                     </group>
+                    <separator string="Gestes consignés au journal" invisible="not log_ids"
+                               groups="bf_property_core.group_bf_property_manager"/>
                     <field name="log_ids" readonly="1" invisible="not log_ids"
                            groups="bf_property_core.group_bf_property_manager">
                         <list>
                             <field name="date" options="{'show_seconds': false}"/>
-                            <field name="camera_id"/>
-                            <field name="user_id"/>
-                            <field name="kind"/>
+                            <field name="camera_id" width="150px"/>
+                            <field name="user_id" width="140px"/>
+                            <field name="kind" width="160px"/>
                             <field name="recipient"/>
                         </list>
                     </field>
