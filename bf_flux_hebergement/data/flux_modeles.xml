@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Les sources viennent de la pile : une par logiciel en service qui
+         nomme son dépôt GitHub. « Compléter la liste » ajoute les logiciels
+         arrivés depuis. -->
+    <record id="modele_versions_pile" model="bf.flux.modele">
+        <field name="name">Versions publiées de notre pile</field>
+        <field name="code">versions_pile</field>
+        <field name="sequence">15</field>
+        <field name="description">Les versions que publient les logiciels qui tournent chez nous, tirées de leur dépôt GitHub. Gen fait ressortir les correctifs de sécurité et les fins de support.</field>
+        <field name="categorie_id" ref="bf_flux_hebergement.categorie_veille_techno_pile"/>
+        <field name="generateur">pile_github</field>
+        <field name="ia_actif" eval="True"/>
+        <field name="ia_seuil">0</field>
+        <field name="ia_consigne">Une firme qui héberge ces logiciels pour ses clients. Note haute : une version qui corrige une faille de sécurité, une fin de support, un changement qui casse une mise à jour. Note moyenne : une version majeure. Note basse : une préversion, une version mineure sans sécurité.</field>
+    </record>
+</odoo>

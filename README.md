@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**328 modules are BUSL-1.1.** The source is published and auditable, and **you
+**329 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -244,6 +244,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_flux` | Flux RSS | 18.0.1.4.0 | BUSL-1.1 | RSS and Atom feeds polled at their own pace, de-duplicated by stable id, sorted by rules per list, delivered by department, project or person in Discuss and a twice-daily, daily or weekly digest assembled per delivery category, with a card reader where opened items leave the to-read list, and watched topics (your company, brands, clients) searched in the news with namesakes set aside |
 | `bf_flux_babillard` | Flux RSS : babillard | 18.0.1.0.1 | BUSL-1.1 | Turns a retained feed item into a draft noticeboard post addressed to the list's departments; editors only |
 | `bf_flux_branding` | Flux RSS : bandeau de la maison | 18.0.1.0.1 | BUSL-1.1 | Gives the RSS digest the house mail layout with its own banner title instead of the company name |
+| `bf_flux_hebergement` | Flux RSS : exposition à notre pile | 18.0.1.1.1 | BUSL-1.1 | Crosses each security advisory with the software tracked in Hosting and the services running: installed version against affected version, embedded components by their own version, an alert to Hosting managers when it affects you, a one-click update task, and a Threat Matrix, stack bulletin and per-client view |
 | `bf_flux_ia` | Flux RSS : tri par IA | 18.0.1.3.0 | BUSL-1.1 | Second sort after a list's rules: a language model scores each retained item 0-100 with a one-line reason and flags what cannot wait, sending an email alert behind freshness, one-per-event and daily-cap guards; an outage never blocks delivery |
 | `bf_flux_nextcloud` | Flux RSS : corpus Nextcloud | 18.0.1.0.2 | BUSL-1.1 | Deposits what a list retains into a Nextcloud folder as monthly Markdown files per source, with an index, for a knowledge base read by an agent |
 | `bf_flux_partage` | Flux RSS : partage externe | 18.0.1.0.3 | BUSL-1.1 | Secret share links without login: a public card page and the same items as RSS, one link per recipient, with expiry, visit count and revocation |
@@ -582,7 +583,7 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **328 modules: BUSL-1.1.** Production use for your own internal business
+- **329 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later four years after its release**.

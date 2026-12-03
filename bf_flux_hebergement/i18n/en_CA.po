@@ -1,0 +1,656 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_flux_hebergement
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 08:47+0000\n"
+"PO-Revision-Date: 2026-12-03 08:47+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: en_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_categorie.py:0
+msgid "%(cat)s : %(etat)s (1 élément)"
+msgstr "%(cat)s: %(etat)s (1 item)"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_categorie.py:0
+msgid "%(cat)s : %(etat)s (%(n)s éléments)"
+msgstr "%(cat)s: %(etat)s (%(n)s items)"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid "%(nom)s %(versions)s sur %(n)s service(s) : %(niveau)s"
+msgstr "%(nom)s %(versions)s on %(n)s service(s): %(niveau)s"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid "%s : aucun service en service"
+msgstr "%s: no service running"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_modele.py:0
+msgid "%s : versions publiées"
+msgstr "%s: released versions"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_categorie.py:0
+msgid "%s possible"
+msgstr "%s possible"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_categorie.py:0
+msgid "%s possibles"
+msgstr "%s possible"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_categorie.py:0
+msgid "%s touché"
+msgstr "%s affected"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_categorie.py:0
+msgid "%s touchés"
+msgstr "%s affected"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid "%s, version inconnue"
+msgstr "%s, version unknown"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.bloc_retards
+msgid ""
+"<span style=\"padding: 0 6px; border-radius: 3px; background: #B91C1C; "
+"color: #FFFFFF;\">fin de vie</span>"
+msgstr ""
+"<span style=\"padding: 0 6px; border-radius: 3px; background: #B91C1C; color: #FFFFFF;\">end of life</span>"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_liste__flux_alerte_touche
+msgid "Alerter dès qu'un élément nous touche"
+msgstr "Alert as soon as an item affects us"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid ""
+"Aucun projet pour les tâches de mise à jour : poser l'identifiant du projet "
+"dans le paramètre système « %s »."
+msgstr ""
+"No project for update tasks: set the project ID in the system parameter \"%s\"."
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_categorie_bloc__bloc
+msgid "Bloc"
+msgstr "Block"
+
+#. module: bf_flux_hebergement
+#: model:ir.model,name:bf_flux_hebergement.model_bf_flux_categorie_bloc
+msgid "Bloc d'une catégorie de livraison"
+msgstr "Delivery category block"
+
+#. module: bf_flux_hebergement
+#: model:bf.flux.categorie,name:bf_flux_hebergement.categorie_bulletin_pile
+msgid "Bulletin de la pile"
+msgstr "Stack bulletin"
+
+#. module: bf_flux_hebergement
+#: model:ir.model,name:bf_flux_hebergement.model_bf_flux_categorie
+msgid "Catégorie de livraison de veille"
+msgstr "News watch delivery category"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_modele.py:0
+msgid "Ce modèle lit la pile : il est réservé à la gestion de l'Hébergement."
+msgstr "This template reads the stack: it is reserved to Hosting managers."
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,help:bf_flux_hebergement.field_bf_flux_retenue__exposition
+msgid ""
+"Ce que l'élément touche de notre pile, version installée contre version "
+"touchée. Vide : pas encore évalué."
+msgstr ""
+"What the item affects in our stack, installed version against affected version. Empty: not assessed yet."
+
+#. module: bf_flux_hebergement
+#: model:bf.flux.categorie,consigne_gen:bf_flux_hebergement.categorie_veille_techno_pile
+msgid ""
+"Ce qui change pour les logiciels que nous faisons tourner : nouvelles "
+"versions majeures, changements de licence ou de prix, fins de support "
+"annoncées, migrations à prévoir. Laisse de côté les failles de sécurité : la"
+" Threat Matrix les porte."
+msgstr ""
+"What changes for the software we run: new major versions, licence or price changes, announced end of support, migrations to plan. Leave out security vulnerabilities: the Threat Matrix covers them."
+
+#. module: bf_flux_hebergement
+#: model:bf.flux.categorie,description:bf_flux_hebergement.categorie_veille_techno_pile
+msgid ""
+"Chaque semaine : les nouvelles versions, changements de licence et fins de "
+"support des logiciels que nous faisons tourner, et nos versions en retard."
+msgstr ""
+"Every week: new versions, licence changes and end of support for the software we run, and our outdated versions."
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_retenue__exposition_partner_ids
+msgid "Clients exposés"
+msgstr "Exposed clients"
+
+#. module: bf_flux_hebergement
+#: model:bf.flux.categorie,consigne_gen:bf_flux_hebergement.categorie_threat_matrix
+msgid ""
+"Commence par ce qui touche une version que nous faisons tourner, avec le "
+"service et la version corrigée quand l'avis la donne. Puis ce qui est "
+"possible mais pas tranché, et ce qu'il faudrait vérifier pour trancher. Dis "
+"en une phrase si rien ne nous touche. N'invente aucune version."
+msgstr ""
+"Start with what affects a version we run, with the service and the fixed version when the advisory gives it. Then what is possible but not settled, and what should be checked to settle it. Say in one sentence if nothing affects us. Never make up a version."
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_composant__nom
+msgid "Composant"
+msgstr "Component"
+
+#. module: bf_flux_hebergement
+#: model:ir.model,name:bf_flux_hebergement.model_bf_flux_composant
+msgid "Composant embarqué d'un service, pour la veille"
+msgstr "Component bundled in a service, for the news watch"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_hosting_service__flux_composant_ids
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.hosting_service_form_flux
+msgid "Composants (veille)"
+msgstr "Components (news watch)"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields.selection,name:bf_flux_hebergement.selection__bf_flux_retenue__exposition__corrige
+msgid "Corrigé"
+msgstr "Fixed"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_composant__create_uid
+msgid "Created by"
+msgstr "Created by"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_composant__create_date
+msgid "Created on"
+msgstr "Created on"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.flux_retenue_form_hebergement
+msgid "Créer la tâche de mise à jour"
+msgstr "Create the update task"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid ""
+"Créer une tâche de mise à jour est réservé à la gestion de l'Hébergement."
+msgstr "Creating an update task is reserved to Hosting managers."
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.bloc_pile
+msgid "Dernière"
+msgstr "Latest"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,help:bf_flux_hebergement.field_bf_flux_modele__generateur
+msgid ""
+"Des sources tirées des données du locataire, en plus des sources écrites."
+msgstr ""
+"Sources drawn from the tenant's data, in addition to the written sources."
+
+#. module: bf_flux_hebergement
+#: model:bf.flux.categorie,description:bf_flux_hebergement.categorie_threat_matrix
+msgid ""
+"Deux fois par jour, à heure fixe : chaque avis de sécurité placé selon son "
+"urgence et ce qu'il touche de notre pile (version installée contre version "
+"touchée), avec la synthèse de Gen en tête."
+msgstr ""
+"Twice a day, at set times: each security advisory placed by its urgency and what it affects in our stack (installed version against affected version), with Gen's briefing at the top."
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_composant__display_name
+msgid "Display Name"
+msgstr "Display Name"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_retenue__exposition
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.bloc_pile
+msgid "Exposition"
+msgstr "Exposure"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid "Exposition :"
+msgstr "Exposure:"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_categorie__exposition_min
+msgid "Exposition minimale"
+msgstr "Minimum exposure"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.flux_retenue_search_hebergement
+msgid "Exposition possible"
+msgstr "Possible exposure"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.flux_retenue_form_hebergement
+msgid "Exposition à notre pile"
+msgstr "Stack exposure"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_retenue__exposition_detail
+msgid "Exposition, en clair"
+msgstr "Exposure, in plain words"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields.selection,name:bf_flux_hebergement.selection__bf_flux_categorie__tri__matrice
+msgid "Exposition, puis urgence"
+msgstr "Exposure, then urgency"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_hosting_software__flux_ignorer
+msgid "Hors de la veille"
+msgstr "Excluded from the news watch"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields.selection,name:bf_flux_hebergement.selection__bf_flux_retenue__exposition__hors_pile
+msgid "Hors pile"
+msgstr "Outside our stack"
+
+#. module: bf_flux_hebergement
+#: model:ir.model,name:bf_flux_hebergement.model_hosting_service
+msgid "Hosting service"
+msgstr "Hosting service"
+
+#. module: bf_flux_hebergement
+#: model:ir.model,name:bf_flux_hebergement.model_hosting_software
+msgid "Hosting software catalog"
+msgstr "Hosting software catalog"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_composant__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.bloc_pile
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.bloc_retards
+msgid "Installé"
+msgstr "Installed"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_composant__write_uid
+msgid "Last Updated by"
+msgstr "Last Updated by"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_composant__write_date
+msgid "Last Updated on"
+msgstr "Last Updated on"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,help:bf_flux_hebergement.field_bf_flux_composant__nom
+msgid "Le nom sous lequel la veille le cite (nginx, openssl)."
+msgstr "The name under which the news watch cites it (nginx, openssl)."
+
+#. module: bf_flux_hebergement
+#: model:bf.flux.modele,description:bf_flux_hebergement.modele_versions_pile
+msgid ""
+"Les versions que publient les logiciels qui tournent chez nous, tirées de "
+"leur dépôt GitHub. Gen fait ressortir les correctifs de sécurité et les fins"
+" de support."
+msgstr ""
+"The versions released by the software we run, taken from their GitHub repository. Gen brings out security fixes and end of support."
+
+#. module: bf_flux_hebergement
+#: model:ir.model,name:bf_flux_hebergement.model_bf_flux_liste
+msgid "Liste de distribution de flux"
+msgstr "Feed distribution list"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.bloc_pile
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.bloc_retards
+msgid "Logiciel"
+msgstr "Software"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_retenue__exposition_logiciel_ids
+msgid "Logiciels nommés"
+msgstr "Named software"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields.selection,name:bf_flux_hebergement.selection__bf_flux_categorie_bloc__bloc__matrice
+msgid "Matrice urgence × exposition"
+msgstr "Urgency × exposure matrix"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid "Mise à jour %(logiciels)s : %(sujet)s"
+msgstr "Update %(logiciels)s: %(sujet)s"
+
+#. module: bf_flux_hebergement
+#: model:ir.model,name:bf_flux_hebergement.model_bf_flux_modele
+msgid "Modèle de liste de veille"
+msgstr "News watch list template"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,help:bf_flux_hebergement.field_hosting_software__flux_ignorer
+msgid ""
+"Ne jamais croiser ce logiciel avec la veille (un nom trop courant, un outil "
+"interne)."
+msgstr ""
+"Never match this software against the news watch (a name too common, an internal tool)."
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_hosting_software__flux_alias
+msgid "Noms dans la veille"
+msgstr "Names in the news watch"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.bloc_pile
+msgid "Notre pile dans ce courriel"
+msgstr "Our stack in this email"
+
+#. module: bf_flux_hebergement
+#: model:bf.flux.categorie,name:bf_flux_hebergement.categorie_veille_techno_pile
+msgid "Nouveautés et fins de vie de notre pile"
+msgstr "What's new and end of life in our stack"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_categorie__tri
+msgid "Ordre"
+msgstr "Sort order"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields.selection,name:bf_flux_hebergement.selection__bf_flux_categorie__regroupement__client
+msgid "Par client exposé"
+msgstr "By exposed client"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields.selection,name:bf_flux_hebergement.selection__bf_flux_retenue__exposition__possible
+msgid "Possible"
+msgstr "Possible"
+
+#. module: bf_flux_hebergement
+#: model:ir.model,name:bf_flux_hebergement.model_bf_flux_preference
+msgid "Préférence de réception d'une liste de flux"
+msgstr "Feed list delivery preference"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.bloc_retards
+msgid "Publiée"
+msgstr "Released"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_categorie__regroupement
+msgid "Regroupement"
+msgstr "Grouping"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_composant__releve_le
+msgid "Relevé le"
+msgstr "Recorded on"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.flux_retenue_form_hebergement
+msgid "Relire l'exposition"
+msgstr "Reassess exposure"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid "Relire l'exposition est réservé à la gestion de l'Hébergement."
+msgstr "Reassessing exposure is reserved to Hosting managers."
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields.selection,name:bf_flux_hebergement.selection__bf_flux_retenue__exposition__retire
+msgid "Retiré"
+msgstr "Removed"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_categorie.py:0
+msgid "Sans client nommé"
+msgstr "No named client"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_composant__service_id
+msgid "Service"
+msgstr "Service"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.bloc_pile
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.bloc_retards
+msgid "Services"
+msgstr "Services"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid "Services :"
+msgstr "Services:"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_retenue__exposition_service_ids
+msgid "Services exposés"
+msgstr "Exposed services"
+
+#. module: bf_flux_hebergement
+#: model:bf.flux.categorie,description:bf_flux_hebergement.categorie_bulletin_pile
+msgid ""
+"Seulement ce qui nomme un logiciel que nous faisons tourner, avec l'état de "
+"chacun et les versions en retard."
+msgstr ""
+"Only what names software we run, with the state of each and the outdated versions."
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_modele__generateur
+msgid "Sources calculées"
+msgstr "Computed sources"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields.selection,name:bf_flux_hebergement.selection__bf_flux_categorie_bloc__bloc__pile
+msgid "Tableau de la pile nommée"
+msgstr "Table of the named stack"
+
+#. module: bf_flux_hebergement
+#: model:bf.flux.categorie,name:bf_flux_hebergement.categorie_threat_matrix
+msgid "Threat Matrix"
+msgstr "Threat Matrix"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.flux_retenue_search_hebergement
+msgid "Touche notre pile"
+msgstr "Affects our stack"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid "Touche notre pile : %(detail)s. %(raison)s"
+msgstr "Affects our stack: %(detail)s. %(raison)s"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields.selection,name:bf_flux_hebergement.selection__bf_flux_retenue__exposition__touche
+msgid "Touché"
+msgstr "Affected"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields.selection,name:bf_flux_hebergement.selection__bf_flux_categorie__exposition_min__possible
+msgid "Touché ou possible"
+msgstr "Affected or possible"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields.selection,name:bf_flux_hebergement.selection__bf_flux_categorie__exposition_min__touche
+msgid "Touché seulement"
+msgstr "Affected only"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_retenue__flux_tache_id
+msgid "Tâche de mise à jour"
+msgstr "Update task"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.constraint,message:bf_flux_hebergement.constraint_bf_flux_composant_service_nom_unique
+msgid "Un composant par nom et par service."
+msgstr "One component per name and per service."
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,help:bf_flux_hebergement.field_hosting_software__flux_alias
+msgid ""
+"Un par ligne : les autres noms sous lesquels une CVE ou un avis nomme ce "
+"logiciel ou ce qu'il embarque (nginx et openresty pour Nginx Proxy Manager, "
+"postgresql pour Odoo). Le nom, le code long et l'image Docker sont déjà "
+"cherchés."
+msgstr ""
+"One per line: the other names under which a CVE or an advisory names this software or what it bundles (nginx and openresty for Nginx Proxy Manager, postgresql for Odoo). The name, the long code and the Docker image are already searched."
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,help:bf_flux_hebergement.field_bf_flux_liste__flux_alerte_touche
+msgid ""
+"Un élément dont la version touchée est en service chez nous part tout de "
+"suite aux personnes à alerter qui gèrent l'Hébergement, même si la liste "
+"n'alerte pas autrement et même si Gen ne l'a pas dit urgent. Gen lit "
+"l'exposition : s'il écarte l'élément ou lui donne moins de 50, rien ne part. "
+"À activer liste par liste."
+msgstr ""
+"An item whose affected version is running in our stack goes out right away "
+"to the people to alert who manage Hosting, even if the list does not alert "
+"otherwise and even if Gen did not call it urgent. Gen reads the exposure: if "
+"it sets the item aside or scores it below 50, nothing goes out. Turn on list "
+"by list."
+
+#. module: bf_flux_hebergement
+#: model:bf.flux.modele,ia_consigne:bf_flux_hebergement.modele_versions_pile
+msgid ""
+"Une firme qui héberge ces logiciels pour ses clients. Note haute : une "
+"version qui corrige une faille de sécurité, une fin de support, un "
+"changement qui casse une mise à jour. Note moyenne : une version majeure. "
+"Note basse : une préversion, une version mineure sans sécurité."
+msgstr ""
+"A firm that hosts this software for its clients. High score: a version that fixes a security vulnerability, an end of support, a change that breaks an update. Medium score: a major version. Low score: a pre-release, a minor version with no security content."
+
+#. module: bf_flux_hebergement
+#: model:bf.flux.categorie,description:bf_flux_hebergement.categorie_vue_client
+msgid ""
+"Usage interne seulement : pour chaque client, ce qui touche un service que "
+"nous lui hébergeons et ce que la presse dit de lui."
+msgstr ""
+"Internal use only: for each client, what affects a service we host for them and what the press says about them."
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.hosting_software_form_flux
+msgid "Veille"
+msgstr "News watch"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_composant__version
+msgid "Version"
+msgstr "Version"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid "Version corrigée lue dans l'avis :"
+msgstr "Fixed version read in the advisory:"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.bloc_retards
+msgid "Versions en retard"
+msgstr "Outdated versions"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields.selection,name:bf_flux_hebergement.selection__bf_flux_categorie_bloc__bloc__retards
+msgid "Versions en retard et fins de vie"
+msgstr "Outdated versions and end of life"
+
+#. module: bf_flux_hebergement
+#: model:bf.flux.modele,name:bf_flux_hebergement.modele_versions_pile
+msgid "Versions publiées de notre pile"
+msgstr "Released versions of our stack"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields.selection,name:bf_flux_hebergement.selection__bf_flux_modele__generateur__pile_github
+msgid "Versions publiées des logiciels de notre pile (GitHub)"
+msgstr "Released versions of our stack's software (GitHub)"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,help:bf_flux_hebergement.field_bf_flux_categorie__exposition_min
+msgid ""
+"Vide : pas de filtre. Sinon, seuls les éléments qui nomment un logiciel en "
+"service chez nous sont livrés."
+msgstr ""
+"Empty: no filter. Otherwise, only items that name software running in our stack are delivered."
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.flux_retenue_form_hebergement
+msgid "Voir la tâche de mise à jour"
+msgstr "View the update task"
+
+#. module: bf_flux_hebergement
+#: model:bf.flux.categorie,name:bf_flux_hebergement.categorie_vue_client
+msgid "Vue par client"
+msgstr "Client view"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid "aucune, à vérifier"
+msgstr "none, to be checked"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.hosting_software_form_flux
+msgid ""
+"nginx\n"
+"openresty\n"
+"openssl"
+msgstr ""
+"nginx\n"
+"openresty\n"
+"openssl"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_categorie.py:0
+msgid "rien ne nous touche"
+msgstr "nothing affects us"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid "version inconnue"
+msgstr "version unknown"
+
+#. module: bf_flux_hebergement
+#: model:ir.model,name:bf_flux_hebergement.model_bf_flux_retenue
+msgid "Élément retenu par une liste"
+msgstr "Item retained by a list"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.bloc_pile
+msgid "Éléments"
+msgstr "Items"

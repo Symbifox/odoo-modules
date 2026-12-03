@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Catégories qui croisent la veille avec notre pile. noupdate : on les
+         règle chez soi (listes, heures, blocs). -->
+    <data noupdate="1">
+        <record id="categorie_threat_matrix" model="bf.flux.categorie">
+            <field name="name">Threat Matrix</field>
+            <field name="code">threat_matrix</field>
+            <field name="sequence">20</field>
+            <field name="description">Deux fois par jour, à heure fixe : chaque avis de sécurité placé selon son urgence et ce qu'il touche de notre pile (version installée contre version touchée), avec la synthèse de Gen en tête.</field>
+            <field name="frequence_defaut">biquotidien</field>
+            <field name="heure_1">7.0</field>
+            <field name="heure_2">16.0</field>
+            <field name="tri">matrice</field>
+            <field name="regroupement">aucun</field>
+            <field name="limite">30</field>
+            <field name="envoyer_si_vide" eval="True"/>
+            <field name="interne" eval="True"/>
+            <field name="groupe_id" ref="hosting_management.group_hosting_manager"/>
+            <field name="role_gen">synthese</field>
+            <field name="consigne_gen">Commence par ce qui touche une version que nous faisons tourner, avec le service et la version corrigée quand l'avis la donne. Puis ce qui est possible mais pas tranché, et ce qu'il faudrait vérifier pour trancher. Dis en une phrase si rien ne nous touche. N'invente aucune version.</field>
+            <field name="bloc_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'bloc': 'entete'}),
+                (0, 0, {'sequence': 20, 'bloc': 'synthese_gen'}),
+                (0, 0, {'sequence': 30, 'bloc': 'matrice'}),
+                (0, 0, {'sequence': 40, 'bloc': 'pile'}),
+                (0, 0, {'sequence': 50, 'bloc': 'cartes'}),
+                (0, 0, {'sequence': 90, 'bloc': 'pied'})]"/>
+        </record>
+
+        <record id="categorie_bulletin_pile" model="bf.flux.categorie">
+            <field name="name">Bulletin de la pile</field>
+            <field name="code">bulletin_pile</field>
+            <field name="sequence">30</field>
+            <field name="description">Seulement ce qui nomme un logiciel que nous faisons tourner, avec l'état de chacun et les versions en retard.</field>
+            <field name="frequence_defaut">quotidien</field>
+            <field name="exposition_min">possible</field>
+            <field name="tri">matrice</field>
+            <field name="regroupement">aucun</field>
+            <field name="interne" eval="True"/>
+            <field name="groupe_id" ref="hosting_management.group_hosting_manager"/>
+            <field name="role_gen">note</field>
+            <field name="bloc_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'bloc': 'entete'}),
+                (0, 0, {'sequence': 20, 'bloc': 'pile'}),
+                (0, 0, {'sequence': 30, 'bloc': 'cartes'}),
+                (0, 0, {'sequence': 40, 'bloc': 'retards'}),
+                (0, 0, {'sequence': 90, 'bloc': 'pied'})]"/>
+        </record>
+
+        <record id="categorie_vue_client" model="bf.flux.categorie">
+            <field name="name">Vue par client</field>
+            <field name="code">vue_client</field>
+            <field name="sequence">120</field>
+            <field name="description">Usage interne seulement : pour chaque client, ce qui touche un service que nous lui hébergeons et ce que la presse dit de lui.</field>
+            <field name="frequence_defaut">hebdomadaire</field>
+            <field name="permet_biquotidien" eval="False"/>
+            <field name="tri">matrice</field>
+            <field name="regroupement">client</field>
+            <field name="interne" eval="True"/>
+            <field name="groupe_id" ref="hosting_management.group_hosting_manager"/>
+            <field name="role_gen">note</field>
+            <field name="bloc_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'bloc': 'entete'}),
+                (0, 0, {'sequence': 20, 'bloc': 'sommaire'}),
+                (0, 0, {'sequence': 30, 'bloc': 'cartes'}),
+                (0, 0, {'sequence': 90, 'bloc': 'pied'})]"/>
+        </record>
+
+        <record id="categorie_veille_techno_pile" model="bf.flux.categorie">
+            <field name="name">Nouveautés et fins de vie de notre pile</field>
+            <field name="code">veille_techno_pile</field>
+            <field name="sequence">130</field>
+            <field name="description">Chaque semaine : les nouvelles versions, changements de licence et fins de support des logiciels que nous faisons tourner, et nos versions en retard.</field>
+            <field name="frequence_defaut">hebdomadaire</field>
+            <field name="permet_biquotidien" eval="False"/>
+            <field name="exposition_min">possible</field>
+            <field name="tri">note</field>
+            <field name="regroupement">aucun</field>
+            <field name="envoyer_si_vide" eval="True"/>
+            <field name="interne" eval="True"/>
+            <field name="groupe_id" ref="hosting_management.group_hosting_manager"/>
+            <field name="role_gen">synthese</field>
+            <field name="consigne_gen">Ce qui change pour les logiciels que nous faisons tourner : nouvelles versions majeures, changements de licence ou de prix, fins de support annoncées, migrations à prévoir. Laisse de côté les failles de sécurité : la Threat Matrix les porte.</field>
+            <field name="bloc_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'bloc': 'entete'}),
+                (0, 0, {'sequence': 20, 'bloc': 'synthese_gen'}),
+                (0, 0, {'sequence': 30, 'bloc': 'retards'}),
+                (0, 0, {'sequence': 40, 'bloc': 'cartes'}),
+                (0, 0, {'sequence': 90, 'bloc': 'pied'})]"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,228 @@
+# -*- coding: utf-8 -*-
+"""Composants relevés, alerte sur « touché », objet, tâche, modèle de la pile."""
+import json
+
+from odoo.exceptions import AccessError, UserError
+from odoo.tests.common import tagged
+
+from odoo.addons.bf_flux_ia.tests.test_jugement import FauxModele
+
+from .test_exposition import PileCase
+
+
+@tagged("post_install", "-at_install")
+class TestComposants(PileCase):
+
+    def _expo(self, titre, resume=""):
+        ret = self._retenir(self.liste_a, titre)
+        ret.element_id.resume = resume
+        return ret._flux_evaluer_exposition()
+
+    def test_composant_releve_tranche_l_alias(self):
+        self.env["hosting.service"]._flux_poser_composants({self.srv_npm.id: {"nginx": "1.25.3"}})
+        ret = self._expo("nginx: request smuggling", "Affects nginx before 1.27.4.")
+        self.assertEqual(ret.exposition, "touche")
+        self.assertEqual(ret.exposition_service_ids, self.srv_npm)
+        self.assertIn("(nginx 1.25.3)", ret.exposition_detail)
+        corrige = self._expo("nginx: old flaw", "Affects nginx before 1.20.0.")
+        self.assertEqual(corrige.exposition, "corrige")
+
+    def test_composant_autre_branche_reste_possible(self):
+        """L'avis PostgreSQL AV26-1211 visait psqlODBC « jusqu'à 18.00.0006 » :
+        un serveur 15.19 n'est pas touché pour autant."""
+        self.env["hosting.service"]._flux_poser_composants({self.srv_npm.id: {"nginx": "1.25.3"}})
+        ret = self._expo("Bulletin nginx", "nginx est touché : ngx-odbc, versions jusqu'à la version 18.00.0006")
+        self.assertEqual(ret.exposition, "possible")
+
+    def test_releve_perime_ne_tranche_plus(self):
+        from datetime import timedelta
+        self.env["hosting.service"]._flux_poser_composants({self.srv_npm.id: {"nginx": "1.25.3"}})
+        self.srv_npm.flux_composant_ids.releve_le -= timedelta(days=4)
+        ret = self._expo("nginx: request smuggling", "Affects nginx before 1.27.4.")
+        self.assertEqual(ret.exposition, "possible")
+
+    def test_notes_de_version_ne_sont_pas_une_faille(self):
+        self.nextcloud.github_repo = "nextcloud/server"
+        src = self.env["bf.flux.source"].create({
+            "name": "Versions", "url": "https://github.com/nextcloud/server/releases.atom"})
+        ret = self._retenir(self.liste_a, "Nextcloud Essai v34.0.6")
+        ret.element_id.write({"resume": "Upgrade to 34.0.6 for the fix.", "source_ids": [(6, 0, src.ids)]})
+        self.assertEqual(ret._flux_evaluer_exposition().exposition, "possible")
+
+    def test_sans_releve_reste_possible(self):
+        ret = self._expo("nginx: request smuggling", "Affects nginx before 1.27.4.")
+        self.assertEqual(ret.exposition, "possible")
+        self.assertIn("nginx, version inconnue", ret.exposition_detail)
+
+    def test_poser_composants(self):
+        Service = self.env["hosting.service"]
+        self.assertEqual(Service._flux_poser_composants(
+            {self.srv_npm.id: {"NGINX": "1.25.3", "openssl": "pas une version"}, 999999: {"x": "1.0"}}), 1)
+        self.assertEqual(self.srv_npm.flux_composant_ids.mapped("nom"), ["nginx"], "nom normalisé, version refusée")
+        self.assertEqual(Service._flux_poser_composants({self.srv_npm.id: {"nginx": "1.25.3"}}), 0)
+        Service._flux_poser_composants({self.srv_npm.id: {"openssl": "3.0.15"}})
+        self.assertEqual(len(self.srv_npm.flux_composant_ids), 2, "un relevé partiel n'efface rien")
+
+    def test_a_relever(self):
+        self.srv_npm.write({"docker_container": "npm-essai", "docker_host": "essai-flux.exemple.test"})
+        self.assertNotIn("npm-essai", str(self.env["hosting.service"]._flux_a_relever("ailleurs")))
+        a_relever = self.env["hosting.service"]._flux_a_relever("essai-flux")
+        self.assertIn({"service": self.srv_npm.id, "conteneur": "npm-essai", "noms": ["nginx", "openresty"]},
+                      a_relever)
+
+
+@tagged("post_install", "-at_install")
+class TestAlerteTouche(PileCase):
+
+    def setUp(self):
+        super().setUp()
+        self.env["bf.flux.liste"].search([]).write({"alerte_active": False, "flux_alerte_touche": False})
+        # Le plafond du locataire compte les vraies alertes d'une base copiée.
+        self.env["ir.config_parameter"].sudo().set_param("bf_flux_ia.alertes_par_jour_max", "0")
+        self.gestion_heb = self.env.ref("hosting_management.group_hosting_manager")
+        # u_atelier gère l'Hébergement ; u_gestion, non.
+        for liste in (self.liste_a, self.liste_b):
+            liste.write({"ia_actif": True, "ia_seuil": 0, "flux_alerte_touche": True,
+                         "alerte_user_ids": [(6, 0, (self.u_atelier | self.u_gestion).ids)]})
+
+    def _juger(self, retenues, note=70, urgence="aucune"):
+        modele = FauxModele(lambda m: {"error": None, "text": json.dumps({"elements": [
+            {"id": e["id"], "note": note, "raison": "Peu urgent selon Gen.", "urgence": urgence}
+            for e in json.loads(m.split("Éléments :\n", 1)[1])]})})
+        with self.modele(modele):
+            for ret in retenues:
+                ret._flux_juger()
+
+    def _touche(self, liste, titre="Nextcloud Essai: RCE (CVE-2026-5555)"):
+        ret = self._retenir(liste, titre, etat="a_juger")
+        ret.element_id.resume = "Affects Nextcloud Essai before 34.0.6."
+        return ret
+
+    def test_touche_alerte_sans_attendre_la_gestion_seulement(self):
+        ret = self._touche(self.liste_a)
+        self._juger(ret)
+        self.assertEqual(ret.alerte_etat, "envoyee", "touché : alerte sans que Gen le dise urgent")
+        alerte = self._alertes()
+        self.assertEqual(len(alerte), 1)
+        self.assertEqual(alerte.recipient_ids, self.u_atelier.partner_id,
+                         "l'alerte dit notre pile : jamais à qui ne gère pas l'Hébergement")
+        self.assertIn("Touche notre pile", alerte.body_html)
+        self.assertIn("Peu urgent selon Gen.", alerte.body_html)
+
+    def test_gen_a_le_veto(self):
+        """Un avis Zimbra « OnlyOffice Package » : touché par la version de
+        Zimbra, noté 30 par Gen qui lisait l'exposition. Aucune alerte, et un
+        élément écarté le reste."""
+        self.liste_a.write({"ia_seuil": 50, "alerte_active": True})
+        ecarte = self._touche(self.liste_a)
+        self._juger(ecarte, note=30, urgence="alerte")
+        self.assertEqual(ecarte.etat, "ecarte")
+        self.liste_a.ia_seuil = 0
+        faible = self._touche(self.liste_a, "Nextcloud Essai: autre (CVE-2026-6666)")
+        self._juger(faible, note=40)
+        self.assertEqual(faible.etat, "retenu", "livré dans la Threat Matrix")
+        self.assertFalse(faible.alerte_etat)
+        self.assertFalse(self._alertes())
+
+    def test_une_seule_alerte_par_personne_et_par_cve(self):
+        a = self._touche(self.liste_a)
+        b = self._touche(self.liste_b, "Debian: nextcloud essai CVE-2026-5555")
+        self._juger(a | b)
+        self.assertEqual(len(self._alertes()), 1)
+        self.assertEqual(b.alerte_etat, "doublon")
+
+    def test_une_autre_personne_est_alertee(self):
+        self.u_projet.groups_id = [(4, self.gestion_heb.id)]
+        self.liste_b.alerte_user_ids = [(6, 0, (self.u_atelier | self.u_projet).ids)]
+        a = self._touche(self.liste_a)
+        b = self._touche(self.liste_b, "Debian: nextcloud essai CVE-2026-5555")
+        self._juger(a | b)
+        self.assertEqual(b.alerte_etat, "envoyee")
+        self.assertEqual(b.alerte_mail_id.recipient_ids, self.u_projet.partner_id,
+                         "déjà alertée, l'atelier ne l'est pas deux fois")
+
+    def test_sans_gestionnaire(self):
+        self.liste_a.alerte_user_ids = [(6, 0, self.u_gestion.ids)]
+        ret = self._touche(self.liste_a)
+        self._juger(ret)
+        self.assertEqual(ret.alerte_etat, "sans_destinataire")
+        self.assertFalse(self._alertes())
+
+    def test_possible_n_alerte_pas(self):
+        ret = self._retenir(self.liste_a, "DSA-6677-1 nginx - security update", etat="a_juger")
+        self._juger(ret)
+        self.assertFalse(self._alertes())
+
+    def test_liste_qui_refuse(self):
+        self.liste_a.flux_alerte_touche = False
+        self._juger(self._touche(self.liste_a))
+        self.assertFalse(self._alertes())
+
+    def test_par_defaut_aucune_liste_n_alerte(self):
+        self.assertFalse(self.env["bf.flux.liste"].create({"name": "Neuve"}).flux_alerte_touche)
+
+
+@tagged("post_install", "-at_install")
+class TestObjetEtTache(PileCase):
+
+    def test_objet_dit_l_essentiel(self):
+        cat = self.env.ref("bf_flux_hebergement.categorie_bulletin_pile")
+        ret = self._retenir(self.liste_a, "Nextcloud Essai: RCE")
+        ret.element_id.resume = "before 34.0.6"
+        self._retenir(self.liste_a, "DSA-6677-1 nginx - security update")
+        self._retenir(self.liste_a, "DSA-6678-1 nginx - another update")
+        self._pref(self.liste_a, categorie_id=cat.id)
+        mail = self._envoyer()
+        self.assertEqual(mail.subject, "Bulletin de la pile : 1 touché, 2 possibles (3 éléments)")
+
+    def test_tache_de_mise_a_jour(self):
+        ret = self._retenir(self.liste_a, "Nextcloud Essai: RCE (CVE-2026-5555)", raison="Grave.")
+        ret.element_id.resume = "Affects Nextcloud Essai before 34.0.6."
+        ret._flux_evaluer_exposition()
+        self.u_atelier.groups_id = [(4, self.env.ref("project.group_project_user").id)]
+        ICP = self.env["ir.config_parameter"].sudo()
+        ICP.set_param("bf_flux_hebergement.projet_taches_id", "")
+        with self.assertRaises(UserError):
+            ret.with_user(self.u_atelier).action_creer_tache()
+        ICP.set_param("bf_flux_hebergement.projet_taches_id", str(self.projet.id))
+        action = ret.with_user(self.u_atelier).action_creer_tache()
+        tache = self.env["project.task"].browse(action["res_id"])
+        self.assertEqual(tache.project_id, self.projet)
+        self.assertEqual(tache.name, "Mise à jour Nextcloud Essai : CVE-2026-5555")
+        self.assertEqual(tache.partner_id, self.client)
+        self.assertIn("34.0.6", tache.description)
+        self.assertIn("Grave.", tache.description)
+        self.assertEqual(ret.with_user(self.u_atelier).action_creer_tache()["res_id"], tache.id,
+                         "une seule tâche par élément")
+
+    def test_tache_ne_nomme_que_le_touche(self):
+        """Umami : la tâche s'appelait « Odoo, PostgreSQL, Umami »,
+        PostgreSQL n'étant que possible sous Odoo."""
+        self.srv_npm.flux_composant_ids.unlink()
+        ret = self._retenir(self.liste_a, "Nextcloud Essai and nginx: CVE-2026-7777", raison="Grave.")
+        ret.element_id.resume = "Affects Nextcloud Essai before 34.0.6."
+        ret._flux_evaluer_exposition()
+        self.assertEqual(ret.exposition, "touche")
+        self.assertEqual(ret.exposition_service_ids, self.srv_nc)
+        self.assertEqual(ret.exposition_logiciel_ids, self.nextcloud | self.npm)
+        self.env["ir.config_parameter"].sudo().set_param(
+            "bf_flux_hebergement.projet_taches_id", str(self.projet.id))
+        tache = self.env["project.task"].browse(ret.action_creer_tache()["res_id"])
+        self.assertEqual(tache.name, "Mise à jour Nextcloud Essai : CVE-2026-7777")
+
+    def test_tache_reservee(self):
+        ret = self._retenir(self.liste_a, "Nextcloud Essai: RCE")
+        with self.assertRaises(AccessError):
+            ret.with_user(self.u_gestion).action_creer_tache()
+
+    def test_modele_versions_de_la_pile(self):
+        self.nextcloud.github_repo = "nextcloud/server"
+        self.npm.github_repo = "https://github.com/NginxProxyManager/nginx-proxy-manager/"
+        self.n8n.github_repo = "n8n-io/n8n"  # retiré : pas de service actif
+        modele = self.env.ref("bf_flux_hebergement.modele_versions_pile")
+        urls = [s["url"] for s in modele.with_user(self.u_atelier)._flux_sources()]
+        self.assertEqual(urls, [
+            "https://github.com/nextcloud/server/releases.atom",
+            "https://github.com/NginxProxyManager/nginx-proxy-manager/releases.atom"])
+        with self.assertRaises(AccessError):
+            modele.with_user(self.u_gestion)._flux_sources()

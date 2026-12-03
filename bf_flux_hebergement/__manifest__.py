@@ -1,0 +1,70 @@
+# -*- coding: utf-8 -*-
+{
+    "name": "Flux RSS : exposition à notre pile",
+    "summary": "Chaque avis de veille croisé avec les logiciels d'Hébergement et "
+               "les services qui tournent : version installée contre version "
+               "touchée ; Threat Matrix, bulletin de la pile, vue par client",
+    "version": "18.0.1.1.1",
+    "category": "Productivity",
+    "author": "Les services de consultation Blue Fox, Inc.",
+    "website": "https://symbifox.com",
+    # ⚠️ « Other proprietary » est la valeur que le schéma de manifeste d'Odoo
+    # offre pour dire BUSL-1.1 : il n'a pas de valeur BUSL. C'est le fichier
+    # LICENSE qui gouverne, pas cette ligne.
+    "license": "Other proprietary",
+    "installable": True,
+    "auto_install": True,
+    "depends": ["bf_flux_ia", "hosting_management"],
+    "data": [
+        "security/ir.model.access.csv",
+        "data/flux_blocs.xml",
+        "data/flux_categories.xml",
+        "data/flux_modeles.xml",
+        "views/flux_views.xml",
+    ],
+    "post_init_hook": "post_init_hook",
+    "description": """
+Flux RSS : exposition à notre pile
+==================================
+
+Un avis de sécurité ne dit rien tant qu'on ne sait pas s'il nous touche. Ce
+module fait ce tri, en Python et sans modèle :
+
+* **Le logiciel nommé.** Le texte de l'élément est croisé avec chaque
+  logiciel d'Hébergement : son nom, son image Docker, et les noms déclarés
+  dans l'onglet « Veille » (ce qu'il embarque : nginx pour Nginx Proxy
+  Manager, postgresql pour Odoo). Un logiciel « hors de la veille » n'est
+  jamais croisé.
+* **La version.** Les bornes que le texte donne (« before 6.1.14 »,
+  « through 2.6.0 », « fixed in », « jusqu'à ») sont comparées à la version
+  installée de chaque service en service, branche par branche.
+* **Cinq niveaux** : touché, possible (on ne peut pas trancher), corrigé,
+  retiré (le logiciel n'a plus de service actif), hors pile. Le détail dit
+  quelles versions sur combien de services.
+* **Gen le lit.** L'exposition est posée avant le jugement par IA et entre
+  dans ce que le modèle lit de l'élément.
+* **Elle se relit à l'envoi.** La pile change : une livraison qui s'en sert
+  relit l'exposition des éléments qu'elle livre.
+* **Les composants ont leur version.** Un avis qui nomme ce qu'un service
+  embarque (OpenSSL dans le proxy, PostgreSQL sous Odoo) se tranche sur la
+  version relevée dans le conteneur, pas sur celle de l'hôte. Le relevé se
+  fait sur l'hôte, par un collecteur qui remet les versions à
+  `hosting.service._flux_poser_composants()` ; sans lui, « possible ».
+* **Une alerte dès que ça nous touche**, sans attendre le créneau et même si
+  la liste n'alerte pas autrement, aux seules personnes qui gèrent
+  l'Hébergement, une fois par personne et par élément ou CVE. Gen, qui lit
+  l'exposition, garde un veto : écarté ou noté sous 50, rien ne part.
+* **Une tâche de mise à jour d'un bouton**, dans le projet nommé par le
+  paramètre `bf_flux_hebergement.projet_taches_id` : exposition, version
+  corrigée lue dans l'avis, services, lien vers l'avis.
+* **L'objet du courriel dit l'essentiel** : « Threat Matrix : 1 touché,
+  5 possibles (25 éléments) ».
+* **Un modèle de liste tiré de la pile** : les versions publiées sur GitHub
+  par chaque logiciel en service.
+
+Blocs ajoutés aux livraisons : matrice urgence × exposition, tableau de la
+pile nommée, versions en retard et fins de vie. Catégories de départ : Threat
+Matrix (deux fois par jour), Bulletin de la pile, Vue par client (interne),
+Nouveautés et fins de vie de notre pile.
+""",
+}

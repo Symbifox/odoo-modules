@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La matrice urgence × exposition. Reçoit matrice[(ligne, colonne)],
+         lignes, colonnes, cellule[(ligne, colonne)] (couleur de fond). -->
+    <template id="bloc_matrice" name="Flux : bloc matrice des menaces">
+        <table style="border-collapse: collapse; width: 100%; margin: 0 0 18px 0; font-size: 12px;">
+            <tr>
+                <td style="padding: 4px;"/>
+                <td t-foreach="colonnes" t-as="c" style="padding: 4px; font-weight: bold; text-align: center; color: #2D3031;" t-out="c[1]"/>
+            </tr>
+            <tr t-foreach="lignes" t-as="l">
+                <td style="padding: 4px; font-weight: bold; color: #2D3031; white-space: nowrap;" t-out="l[1]"/>
+                <t t-foreach="colonnes" t-as="c">
+                    <t t-set="lot" t-value="matrice[(l[0], c[0])]"/>
+                    <td t-attf-style="padding: 6px; vertical-align: top; border: 1px solid #FFFFFF; background: #{cellule[(l[0], c[0])] if lot else '#FAFAFA'}; color: #{'#FFFFFF' if lot and cellule[(l[0], c[0])] in ('#B91C1C', '#EF4444') else '#2D3031'};">
+                        <div style="font-size: 16px; font-weight: bold;" t-out="len(lot)"/>
+                        <div t-foreach="lot[:3]" t-as="r" style="margin-top: 2px; line-height: 1.3;">
+                            <a t-att-href="url_lire(r)" t-out="resume_court(r.titre, 70)" style="color: inherit;"/>
+                        </div>
+                        <div t-if="len(lot) &gt; 3" style="margin-top: 2px; opacity: 0.8;">+ <t t-out="len(lot) - 3"/></div>
+                    </td>
+                </t>
+            </tr>
+        </table>
+    </template>
+
+    <!-- Les logiciels de notre pile que le courriel nomme. -->
+    <template id="bloc_pile" name="Flux : bloc état de la pile">
+        <h3 style="margin: 16px 0 8px 0; font-size: 16px; color: #2D3031;">Notre pile dans ce courriel</h3>
+        <table style="border-collapse: collapse; width: 100%; margin: 0 0 18px 0; font-size: 12px;">
+            <tr style="background: #2D3031; color: #FFFFFF;">
+                <td style="padding: 4px 6px;">Logiciel</td>
+                <td style="padding: 4px 6px;">Installé</td>
+                <td style="padding: 4px 6px;">Dernière</td>
+                <td style="padding: 4px 6px; text-align: right;">Services</td>
+                <td style="padding: 4px 6px;">Exposition</td>
+                <td style="padding: 4px 6px; text-align: right;">Éléments</td>
+            </tr>
+            <tr t-foreach="pile" t-as="p" style="border-bottom: 1px solid #E5E7EB;">
+                <td style="padding: 4px 6px;" t-out="p['logiciel'].name"/>
+                <td style="padding: 4px 6px;" t-out="p['versions']"/>
+                <td style="padding: 4px 6px;" t-out="p['derniere']"/>
+                <td style="padding: 4px 6px; text-align: right;" t-out="p['services']"/>
+                <td style="padding: 4px 6px;"><span t-attf-style="padding: 0 6px; border-radius: 3px; background: #{p['couleur'][0]}; color: #{p['couleur'][1]};" t-out="p['exposition']"/></td>
+                <td style="padding: 4px 6px; text-align: right;" t-out="p['elements']"/>
+            </tr>
+        </table>
+    </template>
+
+    <!-- Les logiciels en service dont une version plus récente est publiée. -->
+    <template id="bloc_retards" name="Flux : bloc versions en retard">
+        <h3 style="margin: 16px 0 8px 0; font-size: 16px; color: #2D3031;">Versions en retard</h3>
+        <table style="border-collapse: collapse; width: 100%; margin: 0 0 18px 0; font-size: 12px;">
+            <tr style="background: #2D3031; color: #FFFFFF;">
+                <td style="padding: 4px 6px;">Logiciel</td>
+                <td style="padding: 4px 6px;">Installé</td>
+                <td style="padding: 4px 6px;">Publiée</td>
+                <td style="padding: 4px 6px; text-align: right;">Services</td>
+            </tr>
+            <tr t-foreach="retards" t-as="p" style="border-bottom: 1px solid #E5E7EB;">
+                <td style="padding: 4px 6px;"><t t-out="p['logiciel'].name"/><t t-if="p['fin_de_vie']"> <span style="padding: 0 6px; border-radius: 3px; background: #B91C1C; color: #FFFFFF;">fin de vie</span></t></td>
+                <td style="padding: 4px 6px;" t-out="p['versions']"/>
+                <td style="padding: 4px 6px;" t-out="p['derniere']"/>
+                <td style="padding: 4px 6px; text-align: right;" t-out="p['services']"/>
+            </tr>
+        </table>
+    </template>
+</odoo>

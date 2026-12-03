@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="flux_retenue_list_hebergement" model="ir.ui.view">
+        <field name="name">bf.flux.retenue.list.hebergement</field>
+        <field name="model">bf.flux.retenue</field>
+        <field name="inherit_id" ref="bf_flux.flux_retenue_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='raison']" position="after">
+                <field name="exposition" optional="show" widget="badge" groups="hosting_management.group_hosting_manager"
+                       decoration-danger="exposition == 'touche'" decoration-warning="exposition == 'possible'"
+                       decoration-success="exposition == 'corrige'"/>
+                <field name="exposition_detail" optional="hide" groups="hosting_management.group_hosting_manager"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="flux_retenue_form_hebergement" model="ir.ui.view">
+        <field name="name">bf.flux.retenue.form.hebergement</field>
+        <field name="model">bf.flux.retenue</field>
+        <field name="inherit_id" ref="bf_flux.flux_retenue_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_creer_tache" type="object" string="Créer la tâche de mise à jour"
+                        class="btn-primary" groups="hosting_management.group_hosting_manager"
+                        invisible="exposition not in ('touche', 'possible') or flux_tache_id"/>
+                <button name="action_creer_tache" type="object" string="Voir la tâche de mise à jour"
+                        class="btn-secondary" groups="hosting_management.group_hosting_manager"
+                        invisible="not flux_tache_id"/>
+                <button name="action_evaluer_exposition" type="object" string="Relire l'exposition"
+                        class="btn-secondary" groups="hosting_management.group_hosting_manager"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Exposition à notre pile" invisible="not exposition" groups="hosting_management.group_hosting_manager">
+                    <group>
+                        <field name="exposition"/>
+                        <field name="exposition_detail"/>
+                    </group>
+                    <group>
+                        <field name="exposition_logiciel_ids" widget="many2many_tags"/>
+                        <field name="exposition_service_ids" widget="many2many_tags"/>
+                        <field name="exposition_partner_ids" widget="many2many_tags"/>
+                        <field name="flux_tache_id"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="flux_retenue_search_hebergement" model="ir.ui.view">
+        <field name="name">bf.flux.retenue.search.hebergement</field>
+        <field name="model">bf.flux.retenue</field>
+        <field name="inherit_id" ref="bf_flux.flux_retenue_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='ecartes']" position="after">
+                <separator groups="hosting_management.group_hosting_manager"/>
+                <filter groups="hosting_management.group_hosting_manager" name="expo_touche" string="Touche notre pile" domain="[('exposition', '=', 'touche')]"/>
+                <filter groups="hosting_management.group_hosting_manager" name="expo_possible" string="Exposition possible" domain="[('exposition', '=', 'possible')]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="flux_categorie_form_hebergement" model="ir.ui.view">
+        <field name="name">bf.flux.categorie.form.hebergement</field>
+        <field name="model">bf.flux.categorie</field>
+        <field name="inherit_id" ref="bf_flux.flux_categorie_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='filtres']" position="inside">
+                <field name="exposition_min"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="flux_liste_form_hebergement" model="ir.ui.view">
+        <field name="name">bf.flux.liste.form.hebergement</field>
+        <field name="model">bf.flux.liste</field>
+        <field name="inherit_id" ref="bf_flux_ia.flux_liste_form_ia"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='alerte_active']" position="after">
+                <field name="flux_alerte_touche"/>
+            </xpath>
+            <xpath expr="//field[@name='alerte_user_ids']" position="attributes">
+                <attribute name="invisible">not alerte_active and not flux_alerte_touche</attribute>
+            </xpath>
+            <xpath expr="//field[@name='alerte_plafond_jour']/.." position="attributes">
+                <attribute name="invisible">not alerte_active and not flux_alerte_touche</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hosting_service_form_flux" model="ir.ui.view">
+        <field name="name">hosting.service.form.flux</field>
+        <field name="model">hosting.service</field>
+        <field name="inherit_id" ref="hosting_management.hosting_service_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='health']" position="after">
+                <page string="Composants (veille)" name="flux_composants"
+                      groups="hosting_management.group_hosting_manager" invisible="not flux_composant_ids">
+                    <field name="flux_composant_ids" readonly="1">
+                        <list>
+                            <field name="nom"/>
+                            <field name="version"/>
+                            <field name="releve_le"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hosting_software_form_flux" model="ir.ui.view">
+        <field name="name">hosting.software.form.flux</field>
+        <field name="model">hosting.software</field>
+        <field name="inherit_id" ref="hosting_management.hosting_software_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='notes']" position="before">
+                <page string="Veille" name="flux">
+                    <group>
+                        <field name="flux_ignorer"/>
+                        <field name="flux_alias" invisible="flux_ignorer"
+                               placeholder="nginx&#10;openresty&#10;openssl"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
