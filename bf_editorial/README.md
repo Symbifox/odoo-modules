@@ -98,6 +98,10 @@ pre-flight gate.
 - Approval and waiver fields are only set by their actions: a direct write is
   refused, and so is a scheduled publication date set outside editorial
   management.
+- 18.0.1.12.1: the menu and the action of the finishing touch templates kept
+  their former French label after the 18.0.1.12.0 upgrade. The migration
+  replaces it only where it is exactly the label previously shipped; a label
+  adapted by the organisation is kept.
 
 ## What it does not do
 

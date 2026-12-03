@@ -8,7 +8,9 @@
     # 18.0.1.12.0 : chemin de publication calculé, finitions à
     #   échéance, approbation du relecteur, version sœur à relire, garde
     #   outrepassable (dérogation sur tous les motifs, « Publier quand même »).
-    "version": "18.0.1.12.0",
+    # 18.0.1.12.1 : le menu et l'action des gabarits de finitions gardaient
+    #   leur ancien libellé français (« Gabarits de contrôle »).
+    "version": "18.0.1.12.1",
     "category": "Marketing",
     "summary": "Calendrier éditorial, cadence mesurée et contrôles de publication"
                " pour le blogue — l'état se calcule, seules les décisions se stockent",
