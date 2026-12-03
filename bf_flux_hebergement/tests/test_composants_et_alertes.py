@@ -277,6 +277,13 @@ class TestObjetEtTache(PileCase):
         self.assertIn("Off our stack or fixed", corps)
         self.assertIn("Affected", corps)
         self.assertNotIn("Hors pile ou corrigé", corps)
+        # Le détail suit la langue de la société, pas celle de qui relit.
+        ret.with_user(self.u_atelier).sudo()._flux_evaluer_exposition()
+        self.assertIn("sur 1 service(s) : touché", ret.exposition_detail)
+        self.env.company.partner_id.lang = "en_CA"
+        ret._flux_evaluer_exposition()
+        self.assertIn("affected", ret.exposition_detail)
+        self.assertNotIn("touché", ret.exposition_detail)
 
     def test_tache_reservee(self):
         ret = self._retenir(self.liste_a, "Nextcloud Essai: RCE")

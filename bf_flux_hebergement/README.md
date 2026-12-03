@@ -10,7 +10,7 @@ installed version with what the text says is affected.
 - **The version.** Bounds read in the text ("before 6.1.14", "through 2.6.0",
   "fixed in", "jusqu'à") against each running service's installed version,
   branch by branch.
-- **Five levels:** affected, possible (cannot tell), fixed, retired (no running
+- **Five levels:** affected, possible (cannot tell), fixed, removed (no running
   service left), off-stack. The detail line says which versions on how many services.
 - **The AI judge reads it.** Exposure is set before the AI judgement and sent
   with the item.

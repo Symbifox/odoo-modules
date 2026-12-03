@@ -27,8 +27,8 @@ follows the retained volume, not the feed's. Reaches the model through
   email without the synthesis.
 - **Templates with their brief.** A list template can carry the AI brief and
   threshold. Starter templates with verified sources: Small business
-  cybersecurity, Regulatory and privacy, Calls for tenders and grants,
-  Supplier health (status pages), Competitive watch.
+  cybersecurity, Regulatory and privacy, Tenders and grants,
+  Supplier health (status pages), Competitor watch.
 - Extension points: `bf.flux.retenue._flux_apres_alerte()`, another channel
   after the email (a night push, for instance); `_flux_alerte_users(list)`,
   who receives an alert; `_flux_alerte_pourquoi()`, the opening line of its

@@ -136,7 +136,14 @@ class FluxRetenue(models.Model):
     def _flux_evaluer_exposition(self, inventaire=None):
         """Pose l'exposition de chaque retenue, en n'écrivant que ce qui change.
         Rend self. L'inventaire se calcule une fois par passage : le cron des
-        livraisons le passe dans le contexte."""
+        livraisons le passe dans le contexte.
+        Le détail s'écrit dans la langue de la société, pas dans celle de qui
+        relit : une seule langue par base, et pas de réécriture à chaque passe
+        quand un gestionnaire anglais relit après le cron."""
+        langue = self.env.company.partner_id.lang or self.env.lang
+        if langue != self.env.lang:
+            self.with_context(lang=langue)._flux_evaluer_exposition(inventaire)
+            return self
         if inventaire is None:
             inventaire = self.env.context.get("flux_inventaire")
         if inventaire is None:
@@ -275,7 +282,7 @@ class FluxRetenue(models.Model):
                     installees = f"({installees})"
                 phrases.append(_("%(nom)s %(versions)s sur %(n)s service(s) : %(niveau)s",
                                  nom=nom, versions=installees, n=len(services),
-                                 niveau=LIBELLES[niveau].lower()))
+                                 niveau=dict(self._fields["exposition"]._description_selection(self.env))[niveau].lower()))
             if RANG[niveau] < RANG[meilleur]:
                 meilleur = niveau
         exposes = exposes[meilleur]
