@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Cc et Cci viennent de `mail_composer_cc_bcc` : on hérite de SA vue,
+         pas de celle du noyau, sinon l'xpath tomberait sur des champs pas
+         encore posés. -->
+    <record id="mail_compose_message_bf_recipient_groups_ccbcc" model="ir.ui.view">
+        <field name="name">mail.compose.message.form.bf.recipient.groups.ccbcc</field>
+        <field name="model">mail.compose.message</field>
+        <field name="inherit_id" ref="mail_composer_cc_bcc.email_compose_message_wizard_inherit_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_cc_ids']" position="attributes">
+                <attribute name="context">{'force_email': True, 'show_email': True, 'bf_show_recipient_groups': True}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='partner_bcc_ids']" position="attributes">
+                <attribute name="context">{'force_email': True, 'show_email': True, 'bf_show_recipient_groups': True}</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

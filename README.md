@@ -25,8 +25,8 @@ already BUSL keep their earlier date, and anything flipped since converts four
 years from its own release. The `LICENSE` file inside each module states its
 exact parameters, and it governs.
 
-**10 modules are AGPL-3**, and not by choice: the fundraising, donation-receipt,
-helpdesk and Desjardins statement-import modules extend Odoo Community Association code
+**11 modules are AGPL-3**, and not by choice: the fundraising, donation-receipt,
+helpdesk, Desjardins statement-import and email Cc/Bcc modules extend Odoo Community Association code
 that is itself AGPL-3, so they inherit it.
 
 Odoo manifests show BUSL modules as `Other proprietary` because the manifest
@@ -210,6 +210,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_editorial_manual` | Atelier éditorial — canal manuel | 18.0.1.2.0 | BUSL-1.1 | A channel fed by hand: the text is written and proofread in Odoo, the posting happens on the network |
 | `bf_editorial_social` | Atelier éditorial — réseaux sociaux | 18.0.1.6.0 | BUSL-1.1 | Deferred distribution to social networks from the editorial workshop, with a no-duplicate guarantee and measurement coming back |
 | `bf_email_management` | Gestion des courriels | 18.0.11.78.0 | BUSL-1.1 | Unified IMAP inbox + Odoo chatter projection, two-pane OWL folder browser (Apple Mail / Thunderbird), bulk per-row target inference |
+| `bf_email_management_cc_bcc` | Gestion des courriels : copie conforme et cachée | 18.0.1.0.0 | AGPL-3 | Cc, Bcc, quoted replies and « Reply all » for Email Management: the AGPL-3 bridge to two OCA mail modules |
 | `bf_email_privacy` | Gestion des courriels — pont Vie privée (Loi 25) | 18.0.3.5.0 | BUSL-1.1 | Rétention et destruction du contenu de bf.email, adossées au calendrier de conservation, avec inscription au registre |
 | `bf_email_systray` | Boîte de réception bf.email — barre Odoo | 18.0.2.3.0 | LGPL-3 | Systray button opening the bf.email inbox with a (read + unread) counter |
 | `bf_employee_experience` | Expérience employé | 18.0.1.1.2 | BUSL-1.1 | Benefits catalogue, rule-based eligibility, usage register and retention indicators |
@@ -578,12 +579,13 @@ file inside each module governs and carries its exact parameters.
   **LGPL-3.0-or-later four years after its release**.
 - **114 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
-- **10 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
+- **11 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
   Community Association code that is itself AGPL-3. Five are the fundraising
   and donation-receipt modules; `bf_helpdesk` is a fork-style extension of
   OCA `helpdesk_mgmt`, and three bridges extend it or `helpdesk_mgmt`;
   `bf_statement_import_desjardins` extends `account_statement_import_ofx` and
-  `account_statement_import_file_reconcile_oca`.
+  `account_statement_import_file_reconcile_oca`; `bf_email_management_cc_bcc`
+  extends `mail_composer_cc_bcc` and `mail_quoted_reply`.
 
 Some modules outside BUSL-1.1 list a BUSL-1.1 module among their
 dependencies. That module keeps its own licence.
