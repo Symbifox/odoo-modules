@@ -80,7 +80,9 @@
     #   ouvre un APERÇU interne (`/progression/preview/<projet>`) : ni jeton,
     #   ni code envoyé, formulaires désactivés. « Copier le lien client »
     #   met l'adresse à jeton au presse-papiers. Réservés à qui peut publier.
-    "version": "18.0.2.11.0",
+    # 18.0.2.11.1: dans l'aperçu, les liens d'étape restent cliquables (Bootstrap
+    #   les éteignait avec les formulaires du `fieldset` désactivé).
+    "version": "18.0.2.11.1",
     "category": "Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

@@ -65,6 +65,27 @@
         text-align: center;
     }
 
+    // Aperçu du personnel : l'enveloppe `fieldset:disabled` bloque les
+    // formulaires, et Bootstrap éteint au passage tout `.btn` qu'elle contient
+    // (`pointer-events: none`, opacité .65), liens compris. Un lien d'étape
+    // n'écrit rien : il garde son allure et son clic. Les couleurs reviennent
+    // aux variables du bouton, survol compris (préfixe vide dans Odoo :
+    // `--btn-color`, d'où `$prefix` plutôt que `--bs-`).
+    fieldset:disabled .o_progression_portal_links .btn {
+        pointer-events: auto;
+        opacity: 1;
+        color: var(--#{$prefix}btn-color);
+        background-color: var(--#{$prefix}btn-bg);
+        border-color: var(--#{$prefix}btn-border-color);
+
+        &:hover,
+        &:focus-visible {
+            color: var(--#{$prefix}btn-hover-color);
+            background-color: var(--#{$prefix}btn-hover-bg);
+            border-color: var(--#{$prefix}btn-hover-border-color);
+        }
+    }
+
     .o_progression_portal_confidentiality {
         background: var(--bs-tertiary-bg, #f8f9fa);
 

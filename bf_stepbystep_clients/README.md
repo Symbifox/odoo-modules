@@ -322,8 +322,10 @@ never the client's address. The preview shows the page in the client's
 language, without asking for a code: on a mandate that requires one, loading
 the client's address would email a code to the client. Its forms (deposit,
 questionnaire from a bridge module) are disabled, so a click from staff
-deposits nothing in the client's name. The buttons of the links set on a step
-are shown inactive too. The preview needs the same
+deposits nothing in the client's name. Links set on a step stay clickable
+(v18.0.2.11.1): they open the address the client would open, but under the
+staff member's own session, so a form filled from there (a public
+questionnaire, a booking) is in the staff member's name. The preview needs the same
 rights as publishing and a published page; without a session it sends to the
 login page, and any other case answers 404.
 
@@ -394,5 +396,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-02, this version converts automatically to
+- **Change Date**: on 2030-12-03, this version converts automatically to
   **LGPL-3.0-or-later**.
