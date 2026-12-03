@@ -658,6 +658,28 @@ class TestEntreeApiLectureSeule(TransactionCase):
                 self.assertIsNone(self._garder("res.partner", methode))
         self.assertFalse(self.verifies, "rien n'est vérifié deux fois sur le chemin permis")
 
+    def test_liste_des_lectures_epinglee(self):
+        """Toute méthode ajoutée à la liste passe la garde sur un modèle sensible :
+        l'ajout doit toucher cet essai, et se relire : l'essai positif, qui boucle
+        sur la liste, ne le prouverait pas."""
+        self.assertEqual(gen_sensitive.METHODES_DE_LECTURE, frozenset({
+            "search", "search_read", "search_count", "search_fetch", "read", "fetch",
+            "read_group", "web_read_group", "web_search_read", "web_read",
+            "read_progress_bar", "fields_get", "get_views", "get_view", "name_search",
+            "check_access_rights", "check_access", "has_access",
+            "check_field_access_rights",
+        }))
+
+    def test_les_ecrans_se_lisent(self):
+        """La structure des écrans d'un modèle sensible se lit (le contrôle
+        des vidéos en dépend) ; elle ne rend aucune fiche."""
+        for methode in ("get_views", "get_view", "fields_get"):
+            with self.subTest(methode=methode):
+                self.assertIsNone(self._garder("res.partner", methode))
+        for methode in ("get_formview_action", "get_formview_id", "load_views"):
+            with self.subTest(methode=methode), self.assertRaises(AccessError):
+                self._garder("res.partner", methode)
+
     def test_modele_ordinaire_et_autres_services_intacts(self):
         self.assertIsNone(self._garder("res.users", "write"))
         self.assertIsNone(self._garder("res.partner", "write", service="common"))

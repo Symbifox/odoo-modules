@@ -1,5 +1,15 @@
 # Changelog - Gen (bf_claude_chat)
 
+## 18.0.1.47.0 - 2026-12-02
+
+La structure des écrans d'un modèle sensible se lit de nouveau par l'API externe.
+
+- `get_views` et `get_view` passent la garde d'entrée, comme `fields_get` : elles rendent la
+  description d'un écran (sa disposition, ses champs, les filtres favoris de l'appelant), jamais
+  une fiche. Refusées depuis la 46, elles empêchaient un outil de contrôle des captures d'écran
+  de lire les écrans des modules sensibles. Le reste ne bouge pas : l'écriture et les boutons
+  restent refusés, et la lecture des fiches reste soumise au verrou.
+
 ## 18.0.1.46.0 - 2026-11-30
 
 Gen ne lit plus une donnée sensible sans le consentement distinct de la personne.

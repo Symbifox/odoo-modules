@@ -128,11 +128,15 @@ CONVERSATIONS = {
 #: d'autre. Une méthode
 #: publique qui écrit en ``sudo`` (« effacer », « créer le lien de la
 #: gardienne ») passe à côté des règles : la règle du verrou ne la voit pas.
+#:
+#: ``get_views`` et ``get_view`` rendent la structure des écrans (arch, champs,
+#: filtres favoris de l'appelant), aucune fiche : refusées, elles aveuglaient le
+#: contrôle de péremption des vidéos sur les modules sensibles.
 METHODES_DE_LECTURE = frozenset({
     "search", "search_read", "search_count", "search_fetch", "read", "fetch",
     "read_group", "web_read_group", "web_search_read", "web_read", "read_progress_bar",
-    "fields_get", "name_search", "check_access_rights", "check_access", "has_access",
-    "check_field_access_rights",
+    "fields_get", "get_views", "get_view", "name_search", "check_access_rights",
+    "check_access", "has_access", "check_field_access_rights",
 })
 
 #: Le paramètre système de la porte d'instance.

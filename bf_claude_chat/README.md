@@ -421,7 +421,9 @@ call (`models/gen_sensitive.py`), on the channel its MCP server uses (XML-RPC, J
 - **Reading only.** On a sensitive model the external API accepts read methods only
   (`search`, `read`, `search_read`, `read_group`, `fields_get`, `name_search` and their
   kin), token or not: a public method that writes as superuser would bypass any rule. The
-  refusal names no record.
+  refusal names no record. Since 18.0.1.47.0, `get_views` and `get_view` pass as well: they
+  return a screen's layout (its arch, fields and the caller's saved filters), never a
+  record.
 - **Consent** is kept in `bf.gen.consent` the way an activation notice is: date, text
   version, language and fingerprint of the text read. Only the person reads it,
   administrators included. It is given on screen by the person in their own session,
@@ -845,4 +847,4 @@ After updating, force a browser asset reload: `Ctrl+Shift+R`.
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2030-12-01).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2030-12-02).
