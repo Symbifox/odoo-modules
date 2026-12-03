@@ -16,12 +16,12 @@ class PrivacyRetentionCalendar(models.Model):
     """
 
     _name = "privacy.retention.calendar"
-    _description = "Calendrier de conservation"
+    _description = "Retention schedule"
     _order = "code, id"
     _inherit = ["mail.thread", "privacy.framework.mixin"]
 
     name = fields.Char(
-        string="Nom de la règle",
+        string="Rule name",
         required=True,
         tracking=True,
     )
@@ -30,112 +30,112 @@ class PrivacyRetentionCalendar(models.Model):
         required=True,
         index=True,
         tracking=True,
-        help="Code unique (ex: FIN-001, RH-003)",
+        help="Unique code (e.g. FIN-001, RH-003)",
     )
     document_type = fields.Selection(
         selection=[
-            ("contract", "Contrat"),
-            ("invoice", "Facture"),
-            ("hr_file", "Dossier employé"),
-            ("project_file", "Dossier de projet"),
-            ("meeting_record", "Compte rendu de rencontre"),
-            ("consent_record", "Enregistrement de consentement"),
-            ("credential", "Identifiant / mot de passe"),
-            ("medical", "Document médical"),
-            ("legal", "Document juridique"),
-            ("tax", "Document fiscal"),
-            ("marketing", "Document marketing"),
-            ("correspondence", "Correspondance"),
-            ("other", "Autre"),
+            ("contract", "Contract"),
+            ("invoice", "Invoice"),
+            ("hr_file", "Employee file"),
+            ("project_file", "Project file"),
+            ("meeting_record", "Meeting minutes"),
+            ("consent_record", "Consent record"),
+            ("credential", "Credential / password"),
+            ("medical", "Medical document"),
+            ("legal", "Legal document"),
+            ("tax", "Tax document"),
+            ("marketing", "Marketing document"),
+            ("correspondence", "Correspondence"),
+            ("other", "Other"),
         ],
-        string="Type de document",
+        string="Document type",
         required=True,
         tracking=True,
     )
     description = fields.Text(
         string="Description",
-        help="Documents couverts par cette règle de conservation",
+        help="Documents covered by this retention rule",
     )
     legal_basis = fields.Text(
-        string="Base légale",
+        string="Legal basis",
         required=True,
-        help="Référence législative justifiant la durée de conservation",
+        help="Legislative reference justifying the retention period",
     )
 
     # Retention periods
     active_retention_years = fields.Integer(
-        string="Conservation active (années)",
+        string="Active retention (years)",
         required=True,
         default=3,
-        help="Durée de conservation en utilisation courante",
+        help="Retention period while in current use",
     )
     semi_active_retention_years = fields.Integer(
-        string="Conservation semi-active (années)",
+        string="Semi-active retention (years)",
         default=0,
-        help="Durée de conservation en entreposage (après la période active)",
+        help="Retention period in storage (after the active period)",
     )
     total_retention_days = fields.Integer(
-        string="Rétention totale (jours)",
+        string="Total retention (days)",
         compute="_compute_total_retention_days",
         store=True,
-        help="Durée totale de conservation en jours",
+        help="Total retention period in days",
     )
 
     # Final disposition
     final_disposition = fields.Selection(
         selection=[
             ("destroy", "Destruction"),
-            ("anonymize", "Anonymisation"),
-            ("permanent_archive", "Conservation permanente"),
-            ("transfer", "Transfert"),
+            ("anonymize", "Anonymization"),
+            ("permanent_archive", "Permanent retention"),
+            ("transfer", "Transfer"),
         ],
-        string="Sort final",
+        string="Final disposition",
         required=True,
         default="destroy",
         tracking=True,
     )
     destruction_method = fields.Selection(
         selection=[
-            ("anonymize", "Anonymiser les données"),
-            ("delete", "Supprimer les enregistrements"),
-            ("secure_wipe", "Effacement sécurisé"),
-            ("manual", "Révision manuelle"),
+            ("anonymize", "Anonymize the data"),
+            ("delete", "Delete the records"),
+            ("secure_wipe", "Secure erasure"),
+            ("manual", "Manual review"),
         ],
-        string="Méthode de destruction",
+        string="Destruction method",
         default="delete",
-        help="Méthode appliquée lors de la destruction",
+        help="Method applied at destruction",
     )
     requires_approval = fields.Boolean(
-        string="Approbation requise",
+        string="Approval required",
         default=True,
-        help="Nécessite l'approbation du responsable de la vie privée avant destruction",
+        help="Requires the privacy officer's approval before destruction",
     )
 
     # Scope
     applies_to_model = fields.Char(
-        string="Modèle Odoo cible",
-        help="Modèle technique Odoo auquel cette règle s'applique (ex: ir.attachment)",
+        string="Target Odoo model",
+        help="Technical Odoo model this rule applies to (e.g. ir.attachment)",
     )
 
     # Review
     last_review_date = fields.Date(
-        string="Dernière révision",
+        string="Last review",
         tracking=True,
     )
     next_review_date = fields.Date(
-        string="Prochaine révision",
+        string="Next review",
         compute="_compute_next_review_date",
         store=True,
     )
     reviewed_by_id = fields.Many2one(
         comodel_name="res.users",
-        string="Révisé par",
+        string="Reviewed by",
     )
 
     # Company
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
     )
     active = fields.Boolean(default=True)
@@ -143,7 +143,7 @@ class PrivacyRetentionCalendar(models.Model):
 
     # Statistics
     classification_count = fields.Integer(
-        string="Documents classifiés",
+        string="Classified documents",
         compute="_compute_classification_count",
     )
 
@@ -151,7 +151,7 @@ class PrivacyRetentionCalendar(models.Model):
         (
             "code_company_uniq",
             "unique(code, company_id)",
-            "Le code doit être unique par société !",
+            "The code must be unique per company!",
         ),
     ]
 

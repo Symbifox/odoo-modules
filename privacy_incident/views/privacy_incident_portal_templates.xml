@@ -2,34 +2,34 @@
 <odoo>
 
     <!-- Liste -->
-    <template id="portal_incident_list" name="Registre des incidents">
+    <template id="portal_incident_list" name="Incident register">
         <t t-call="portal.portal_layout">
             <t t-set="no_breadcrumbs" t-value="True"/>
 
-            <h3 class="mb-3">Registre des incidents de confidentialité</h3>
+            <h3 class="mb-3">Confidentiality incident register</h3>
 
             <div class="alert alert-info" role="alert">
-                Ce registre consigne les incidents de confidentialité touchant
-                les renseignements personnels de votre organisation, comme
-                l'exige l'article 3.8 de la Loi sur la protection des
-                renseignements personnels dans le secteur privé. Il consigne
-                <strong>tous</strong> les incidents, y compris ceux qui ne
-                présentent aucun risque de préjudice sérieux.
+                This register records the confidentiality incidents affecting
+                the personal information of your organization, as
+                required by section 3.8 of the Act respecting the protection of
+                personal information in the private sector. It records
+                <strong>all</strong> incidents, including those that do not
+                present any risk of serious injury.
             </div>
 
             <div class="mb-4">
                 <a href="/my/incidents/declarer" class="btn btn-primary">
-                    <i class="fa fa-plus me-1"/>Déclarer un incident
+                    <i class="fa fa-plus me-1"/>Report an incident
                 </a>
             </div>
 
             <t t-if="not incidents">
                 <div class="alert alert-light border text-center" role="alert">
-                    <p class="mb-1"><strong>Aucun incident consigné à ce jour.</strong></p>
+                    <p class="mb-1"><strong>No incident recorded to date.</strong></p>
                     <p class="mb-0 text-muted">
-                        C'est la situation souhaitable. Si vous soupçonnez un
-                        incident, déclarez-le : l'évaluation du risque se fait
-                        ensuite avec votre conseiller.
+                        This is the desirable situation. If you suspect an
+                        incident, report it: the risk assessment is then done
+                        with your advisor.
                     </p>
                 </div>
             </t>
@@ -39,12 +39,12 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
-                                <th>Numéro</th>
-                                <th>Objet</th>
-                                <th>Prise de connaissance</th>
-                                <th>Personnes concernées</th>
-                                <th>Préjudice sérieux</th>
-                                <th>État</th>
+                                <th>Number</th>
+                                <th>Subject</th>
+                                <th>Awareness</th>
+                                <th>Persons concerned</th>
+                                <th>Serious injury</th>
+                                <th>Status</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -57,17 +57,17 @@
                                 <td><span t-field="incident.awareness_date"/></td>
                                 <td>
                                     <t t-if="incident.subject_count">
-                                        <t t-if="incident.subject_count_is_estimate">environ </t>
+                                        <t t-if="incident.subject_count_is_estimate">about </t>
                                         <t t-out="incident.subject_count"/>
                                     </t>
-                                    <span t-else="" class="text-muted">à déterminer</span>
+                                    <span t-else="" class="text-muted">to be determined</span>
                                 </td>
                                 <td>
                                     <span t-if="incident.serious_harm_risk == 'yes'"
-                                          class="badge text-bg-danger">Oui</span>
+                                          class="badge text-bg-danger">Yes</span>
                                     <span t-elif="incident.serious_harm_risk == 'no'"
-                                          class="badge text-bg-success">Non</span>
-                                    <span t-else="" class="badge text-bg-secondary">À déterminer</span>
+                                          class="badge text-bg-success">No</span>
+                                    <span t-else="" class="badge text-bg-secondary">To be determined</span>
                                 </td>
                                 <td><span t-field="incident.state"/></td>
                             </tr>
@@ -79,125 +79,125 @@
     </template>
 
     <!-- Détail : l'inscription au registre telle que la voit le client -->
-    <template id="portal_incident_detail" name="Incident de confidentialité">
+    <template id="portal_incident_detail" name="Confidentiality incident">
         <t t-call="portal.portal_layout">
             <t t-set="no_breadcrumbs" t-value="True"/>
 
             <div class="row">
                 <div class="col-12">
                     <a href="/my/incidents" class="btn btn-link ps-0">
-                        <i class="fa fa-angle-left me-1"/>Retour au registre
+                        <i class="fa fa-angle-left me-1"/>Back to the register
                     </a>
                     <h3 class="mb-1">
                         <t t-out="incident.name"/> — <t t-out="incident.title"/>
                     </h3>
                     <p class="text-muted">
-                        Inscription au registre des incidents de confidentialité
+                        Entry in the confidentiality incident register
                     </p>
                 </div>
             </div>
 
             <div t-if="incident.serious_harm_risk == 'yes'"
                  class="alert alert-danger" role="alert">
-                Cet incident présente un risque qu'un préjudice sérieux soit
-                causé. La Commission d'accès à l'information et les personnes
-                concernées doivent en être avisées.
+                This incident presents a risk that serious injury will be
+                caused. The Commission d'accès à l'information and the persons
+                concerned must be notified of it.
             </div>
 
             <div class="card mb-3">
-                <div class="card-header">L'incident</div>
+                <div class="card-header">The incident</div>
                 <div class="card-body">
                     <dl class="row mb-0">
                         <dt class="col-sm-4">Nature</dt>
                         <dd class="col-sm-8">
                             <span t-if="incident.incident_type" t-field="incident.incident_type"/>
-                            <span t-else="" class="text-muted">à préciser</span>
+                            <span t-else="" class="text-muted">to be specified</span>
                         </dd>
 
-                        <dt class="col-sm-4">Circonstances</dt>
+                        <dt class="col-sm-4">Circumstances</dt>
                         <dd class="col-sm-8">
                             <span t-if="incident.circumstances" t-out="incident.circumstances"/>
-                            <span t-else="" class="text-muted">à documenter</span>
+                            <span t-else="" class="text-muted">to be documented</span>
                         </dd>
 
-                        <dt class="col-sm-4">Survenance</dt>
+                        <dt class="col-sm-4">Occurrence</dt>
                         <dd class="col-sm-8">
                             <t t-if="incident.occurrence_date">
-                                <span t-if="incident.occurrence_is_approximate">vers le </span>
+                                <span t-if="incident.occurrence_is_approximate">around </span>
                                 <span t-field="incident.occurrence_date"/>
                                 <t t-if="incident.occurrence_date_end">
-                                    au <span t-field="incident.occurrence_date_end"/>
+                                    to <span t-field="incident.occurrence_date_end"/>
                                 </t>
                             </t>
-                            <span t-else="" class="text-muted">à déterminer</span>
+                            <span t-else="" class="text-muted">to be determined</span>
                         </dd>
 
-                        <dt class="col-sm-4">Prise de connaissance</dt>
+                        <dt class="col-sm-4">Awareness</dt>
                         <dd class="col-sm-8">
                             <span t-field="incident.awareness_date"/>
                             <t t-if="incident.awareness_date_end">
-                                au <span t-field="incident.awareness_date_end"/>
+                                to <span t-field="incident.awareness_date_end"/>
                             </t>
                         </dd>
 
-                        <dt class="col-sm-4">Renseignements visés</dt>
+                        <dt class="col-sm-4">Information involved</dt>
                         <dd class="col-sm-8">
                             <span t-if="incident.pi_description" t-out="incident.pi_description"/>
                             <span t-elif="incident.pi_unknown_reason" class="fst-italic"
                                   t-out="incident.pi_unknown_reason"/>
-                            <span t-else="" class="text-muted">à documenter</span>
+                            <span t-else="" class="text-muted">to be documented</span>
                         </dd>
 
-                        <dt class="col-sm-4">Personnes concernées</dt>
+                        <dt class="col-sm-4">Persons concerned</dt>
                         <dd class="col-sm-8">
                             <t t-if="incident.subject_count">
-                                <t t-if="incident.subject_count_is_estimate">environ </t>
+                                <t t-if="incident.subject_count_is_estimate">about </t>
                                 <t t-out="incident.subject_count"/>
                             </t>
-                            <span t-else="" class="text-muted">à déterminer</span>
+                            <span t-else="" class="text-muted">to be determined</span>
                         </dd>
                     </dl>
                 </div>
             </div>
 
             <div class="card mb-3">
-                <div class="card-header">Évaluation du risque</div>
+                <div class="card-header">Risk assessment</div>
                 <div class="card-body">
                     <dl class="row mb-0">
                         <dt class="col-sm-4">Conclusion</dt>
                         <dd class="col-sm-8"><span t-field="incident.serious_harm_risk"/></dd>
 
-                        <dt class="col-sm-4">Motifs</dt>
+                        <dt class="col-sm-4">Reasons</dt>
                         <dd class="col-sm-8">
                             <span t-if="incident.risk_rationale" t-out="incident.risk_rationale"/>
-                            <span t-else="" class="text-muted">évaluation en cours</span>
+                            <span t-else="" class="text-muted">assessment in progress</span>
                         </dd>
                     </dl>
                 </div>
             </div>
 
             <div t-if="incident.serious_harm_risk == 'yes'" class="card mb-3">
-                <div class="card-header">Avis transmis</div>
+                <div class="card-header">Notices sent</div>
                 <div class="card-body">
                     <dl class="row mb-0">
                         <dt class="col-sm-4">Commission d'accès à l'information</dt>
                         <dd class="col-sm-8">
                             <span t-if="incident.cai_notification_date"
                                   t-field="incident.cai_notification_date"/>
-                            <span t-else="" class="text-muted">non transmis</span>
+                            <span t-else="" class="text-muted">not sent</span>
                         </dd>
 
-                        <dt class="col-sm-4">Personnes concernées</dt>
+                        <dt class="col-sm-4">Persons concerned</dt>
                         <dd class="col-sm-8">
                             <span t-if="incident.subjects_notification_date"
                                   t-field="incident.subjects_notification_date"/>
                             <span t-elif="incident.notification_deferred_investigation"
-                                  class="fst-italic">reporté — enquête en cours</span>
-                            <span t-else="" class="text-muted">non transmis</span>
+                                  class="fst-italic">deferred — investigation in progress</span>
+                            <span t-else="" class="text-muted">not sent</span>
                         </dd>
 
                         <t t-if="incident.public_notice_given">
-                            <dt class="col-sm-4">Avis public</dt>
+                            <dt class="col-sm-4">Public notice</dt>
                             <dd class="col-sm-8">
                                 <span t-field="incident.public_notice_date"/>
                                 <div t-if="incident.public_notice_reason" class="text-muted"
@@ -206,7 +206,7 @@
                         </t>
 
                         <t t-if="incident.suggested_measures_to_subjects">
-                            <dt class="col-sm-4">Ce que nous vous suggérons</dt>
+                            <dt class="col-sm-4">What we suggest you do</dt>
                             <dd class="col-sm-8" t-out="incident.suggested_measures_to_subjects"/>
                         </t>
                     </dl>
@@ -214,19 +214,19 @@
             </div>
 
             <div class="card mb-3">
-                <div class="card-header">Mesures prises</div>
+                <div class="card-header">Measures taken</div>
                 <div class="card-body">
                     <t t-if="not incident.measure_ids">
-                        <p class="text-muted mb-0">Aucune mesure consignée pour l'instant.</p>
+                        <p class="text-muted mb-0">No measure recorded yet.</p>
                     </t>
                     <t t-if="incident.measure_ids">
                         <table class="table table-sm mb-0">
                             <thead>
                                 <tr>
-                                    <th>Mesure</th>
+                                    <th>Measure</th>
                                     <th>Nature</th>
-                                    <th>État</th>
-                                    <th>Réalisée le</th>
+                                    <th>Status</th>
+                                    <th>Done on</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -250,9 +250,9 @@
             </div>
 
             <p class="text-muted small">
-                Cette inscription est conservée au registre au moins jusqu'au
-                <span t-field="incident.register_retention_until"/>, soit cinq ans
-                après la prise de connaissance de l'incident.
+                This entry is kept in the register at least until
+                <span t-field="incident.register_retention_until"/>, that is, five years
+                after the incident became known.
             </p>
         </t>
     </template>
@@ -265,37 +265,37 @@
             <div class="row">
                 <div class="col-12">
                     <a href="/my/incidents" class="btn btn-link ps-0">
-                        <i class="fa fa-angle-left me-1"/>Retour au registre
+                        <i class="fa fa-angle-left me-1"/>Back to the register
                     </a>
-                    <h3>Déclarer un incident de confidentialité</h3>
+                    <h3>Report a confidentiality incident</h3>
                 </div>
             </div>
 
             <div class="alert alert-info" role="alert">
-                Déclarez dès que vous avez des motifs de croire qu'un incident
-                s'est produit, même si tout n'est pas encore clair. Les zones
-                laissées vides se complètent ensuite avec votre conseiller :
-                mieux vaut une déclaration rapide et partielle qu'une
-                déclaration tardive et complète.
+                Report as soon as you have reason to believe that an incident
+                has occurred, even if not everything is clear yet. Fields
+                left empty are completed later with your advisor:
+                a quick, partial report is better than a
+                late, complete one.
             </div>
 
             <form action="/my/incidents/declarer" method="post" class="mb-5">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
 
                 <div class="mb-3">
-                    <label class="form-label" for="title">Objet <span class="text-danger">*</span></label>
+                    <label class="form-label" for="title">Subject <span class="text-danger">*</span></label>
                     <input type="text" name="title" id="title"
                            t-att-class="'form-control is-invalid' if errors.get('title') else 'form-control'"
                            t-att-value="post.get('title', '')"
-                           placeholder="Ce qui s'est passé, en une ligne"/>
+                           placeholder="What happened, in one line"/>
                     <div t-if="errors.get('title')" class="invalid-feedback d-block"
                          t-out="errors.get('title')"/>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label" for="incident_type">De quoi s'agit-il ?</label>
+                    <label class="form-label" for="incident_type">What is it about?</label>
                     <select name="incident_type" id="incident_type" class="form-select">
-                        <option value="">— À préciser —</option>
+                        <option value="">— To be specified —</option>
                         <option t-foreach="incident_types" t-as="incident_type"
                                 t-att-value="incident_type[0]"
                                 t-att-selected="post.get('incident_type') == incident_type[0]"
@@ -304,17 +304,17 @@
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label" for="circumstances">Circonstances</label>
+                    <label class="form-label" for="circumstances">Circumstances</label>
                     <textarea name="circumstances" id="circumstances" rows="4"
                               class="form-control"
-                              placeholder="Comment cela s'est produit, ce que vous savez à ce stade"
+                              placeholder="How it happened, what you know at this stage"
                               t-out="post.get('circumstances', '')"/>
                 </div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label" for="awareness_date">
-                            Quand l'avez-vous appris ? <span class="text-danger">*</span>
+                            When did you find out? <span class="text-danger">*</span>
                         </label>
                         <input type="date" name="awareness_date" id="awareness_date"
                                class="form-control"
@@ -324,39 +324,39 @@
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label" for="occurrence_date">
-                            Quand est-ce arrivé ?
+                            When did it happen?
                         </label>
                         <input type="date" name="occurrence_date" id="occurrence_date"
                                class="form-control"
                                t-att-value="post.get('occurrence_date', '')"/>
-                        <div class="form-text">Laissez vide si vous l'ignorez.</div>
+                        <div class="form-text">Leave empty if you do not know.</div>
                     </div>
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label" for="pi_description">
-                        Quels renseignements personnels sont touchés ?
+                        What personal information is affected?
                     </label>
                     <textarea name="pi_description" id="pi_description" rows="3"
                               class="form-control"
-                              placeholder="Par exemple : noms et adresses courriel de clients"
+                              placeholder="For example: names and email addresses of clients"
                               t-out="post.get('pi_description', '')"/>
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label" for="subject_count">
-                        Combien de personnes sont concernées ?
+                        How many persons are concerned?
                     </label>
                     <input type="number" name="subject_count" id="subject_count" min="0"
                            class="form-control" style="max-width: 12rem;"
                            t-att-value="post.get('subject_count', '')"/>
-                    <div class="form-text">Une approximation suffit.</div>
+                    <div class="form-text">An approximation is enough.</div>
                     <div t-if="errors.get('subject_count')" class="invalid-feedback d-block"
                          t-out="errors.get('subject_count')"/>
                 </div>
 
-                <button type="submit" class="btn btn-primary">Déclarer l'incident</button>
-                <a href="/my/incidents" class="btn btn-link">Annuler</a>
+                <button type="submit" class="btn btn-primary">Report the incident</button>
+                <a href="/my/incidents" class="btn btn-link">Cancel</a>
             </form>
         </t>
     </template>

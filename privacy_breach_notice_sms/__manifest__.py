@@ -1,6 +1,7 @@
 {
     "name": "Avis de violation : pas de SMS",
-    "version": "18.0.1.0.0",
+    # 18.0.1.1.0: Source in English; French moved to i18n/fr_CA.po.
+    "version": "18.0.1.1.0",
     "category": "Privacy/Compliance",
     "summary": "Un avis de violation ne part pas par SMS : le courriel fait foi",
     "description": """

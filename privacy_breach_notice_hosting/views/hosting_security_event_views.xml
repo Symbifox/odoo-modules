@@ -10,12 +10,12 @@
                     <button name="action_view_privacy_notices" type="object" class="oe_stat_button"
                             icon="fa-envelope-o" invisible="not privacy_notice_count"
                             groups="privacy_consent.group_privacy_user">
-                        <field name="privacy_notice_count" widget="statinfo" string="Avis"/>
+                        <field name="privacy_notice_count" widget="statinfo" string="Notices"/>
                     </button>
                 </div>
             </xpath>
             <xpath expr="//notebook" position="inside">
-                <page string="Vie privée" name="privacy">
+                <page string="Privacy" name="privacy">
                     <group>
                         <group>
                             <field name="privacy_assessment" widget="radio"/>
@@ -26,10 +26,10 @@
                     </group>
                     <group>
                         <field name="privacy_rationale" required="privacy_assessment != 'pending'"
-                               placeholder="Pourquoi l'événement touche, ou ne touche pas, des renseignements d'un client."/>
+                               placeholder="Why the event affects, or does not affect, a client's information."/>
                     </group>
                     <button name="action_prepare_privacy_notices" type="object" class="btn-primary"
-                            string="Préparer les avis" invisible="privacy_assessment != 'yes'"
+                            string="Prepare the notices" invisible="privacy_assessment != 'yes'"
                             groups="privacy_consent.group_privacy_manager"/>
                 </page>
             </xpath>

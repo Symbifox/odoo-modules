@@ -16,17 +16,17 @@
                         invisible="consent_count == 0">
                     <div class="o_stat_info">
                         <field name="consent_count"/>
-                        <span class="o_stat_text">Consentements</span>
+                        <span class="o_stat_text">Consents</span>
                     </div>
                 </button>
             </xpath>
 
             <!-- Consent tab in project settings -->
             <xpath expr="//notebook" position="inside">
-                <page string="Consentements" name="consents"
+                <page string="Consents" name="consents"
                       groups="privacy_consent.group_privacy_user">
                     <group>
-                        <group string="Statut">
+                        <group string="Status">
                             <field name="consent_status" widget="badge"
                                    decoration-success="consent_status == 'complete'"
                                    decoration-warning="consent_status == 'partial'"
@@ -36,11 +36,11 @@
                         </group>
                         <group string="Actions">
                             <button name="action_request_consent" type="object"
-                                    string="Demander le consentement" class="btn-primary"
+                                    string="Request consent" class="btn-primary"
                                     icon="fa-paper-plane"/>
                         </group>
                     </group>
-                    <separator string="Consentements liés au projet"/>
+                    <separator string="Project consents"/>
                     <field name="consent_ids" nolabel="1" readonly="1">
                         <list>
                             <field name="subject_partner_id"/>

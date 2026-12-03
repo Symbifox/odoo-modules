@@ -2,7 +2,7 @@
 <odoo noupdate="1">
     <!-- Cron : Vérifier les consentements expirants (avertissement 30 jours) -->
     <record id="cron_check_expiring_consents" model="ir.cron">
-        <field name="name">Vie privée : Vérifier les consentements expirants (avertissement 30 jours)</field>
+        <field name="name">Privacy: Check expiring consents (30-day warning)</field>
         <field name="model_id" ref="model_privacy_consent"/>
         <field name="state">code</field>
         <field name="code">model.cron_check_expiring_consents()</field>
@@ -14,7 +14,7 @@
 
     <!-- Cron : Marquer les consentements expirés -->
     <record id="cron_mark_expired_consents" model="ir.cron">
-        <field name="name">Vie privée : Marquer les consentements expirés</field>
+        <field name="name">Privacy: Mark expired consents</field>
         <field name="model_id" ref="model_privacy_consent"/>
         <field name="state">code</field>
         <field name="code">model.cron_mark_expired_consents()</field>
@@ -26,7 +26,7 @@
 
     <!-- Cron : Traiter les séquences de courriels (relances) -->
     <record id="cron_process_email_sequences" model="ir.cron">
-        <field name="name">Vie privée : Traiter les séquences de courriels</field>
+        <field name="name">Privacy: Process email sequences</field>
         <field name="model_id" ref="model_privacy_consent"/>
         <field name="state">code</field>
         <field name="code">model.cron_process_email_sequences()</field>
@@ -38,7 +38,7 @@
 
     <!-- Cron : Expirer automatiquement les consentements en attente -->
     <record id="cron_auto_expire_pending" model="ir.cron">
-        <field name="name">Vie privée : Expirer automatiquement les consentements en attente</field>
+        <field name="name">Privacy: Automatically expire pending consents</field>
         <field name="model_id" ref="model_privacy_consent"/>
         <field name="state">code</field>
         <field name="code">model.cron_auto_expire_pending()</field>

@@ -5,20 +5,20 @@
         <field name="name">privacy.anonymization.assessment.form</field>
         <field name="model">privacy.anonymization.assessment</field>
         <field name="arch" type="xml">
-            <form string="Évaluation d'anonymisation">
+            <form string="Anonymization assessment">
                 <header>
                     <button name="action_start_analysis" type="object"
-                            string="Démarrer l'analyse"
+                            string="Start analysis"
                             class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_complete" type="object"
-                            string="Compléter l'évaluation"
+                            string="Complete assessment"
                             class="btn-primary" invisible="state not in ('analysis', 'reassessment_due')"/>
                     <button name="action_approve" type="object"
-                            string="Approuver (RPRP)"
+                            string="Approve (privacy officer)"
                             class="btn-success" invisible="state != 'completed'"
                             groups="privacy_consent.group_privacy_officer"/>
                     <button name="action_create_reassessment" type="object"
-                            string="Créer une réévaluation"
+                            string="Create a reassessment"
                             invisible="state not in ('completed', 'reassessment_due')"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,analysis,completed"/>
@@ -27,18 +27,18 @@
                     <div class="oe_title">
                         <label for="name"/>
                         <h1>
-                            <field name="name" placeholder="Nom de l'évaluation"/>
+                            <field name="name" placeholder="Assessment name"/>
                         </h1>
                     </div>
                     <group>
-                        <group string="Résultat" invisible="state == 'draft'">
+                        <group string="Result" invisible="state == 'draft'">
                             <field name="overall_risk" widget="badge"
                                    decoration-danger="overall_risk == 'high'"
                                    decoration-warning="overall_risk == 'medium'"
                                    decoration-success="overall_risk == 'low'"/>
                             <field name="is_effectively_anonymous"/>
                         </group>
-                        <group string="Métadonnées">
+                        <group string="Metadata">
                             <field name="assessed_by_id"/>
                             <field name="assessment_date"/>
                             <field name="approved_by_id"/>
@@ -48,95 +48,95 @@
                     </group>
 
                     <notebook>
-                        <page string="Jeu de données" name="dataset">
-                            <group string="Description du jeu de données">
+                        <page string="Dataset" name="dataset">
+                            <group string="Dataset description">
                                 <field name="dataset_description" nolabel="1"
-                                       placeholder="Décrivez le jeu de données à anonymiser..."/>
+                                       placeholder="Describe the dataset to anonymize..."/>
                             </group>
                         </page>
 
-                        <page string="1. Identifiants directs" name="step1">
+                        <page string="1. Direct identifiers" name="step1">
                             <div class="alert alert-info" role="alert">
-                                <strong>Section 5 du Règlement A-2.1, r. 0.1</strong> —
-                                Retirer les identifiants directs (nom, NAS, courriel, etc.)
-                                avant de procéder à l'évaluation des 3 critères.
+                                <strong>Section 5 of Regulation A-2.1, r. 0.1</strong> —
+                                Remove direct identifiers (name, SIN, email, etc.)
+                                before assessing the 3 criteria.
                             </div>
                             <group>
                                 <field name="direct_identifiers_removed"/>
                                 <field name="removal_technique"
                                        invisible="not direct_identifiers_removed"/>
                             </group>
-                            <group string="Identifiants retirés"
+                            <group string="Identifiers removed"
                                    invisible="not direct_identifiers_removed">
                                 <field name="identifiers_list" nolabel="1"
-                                       placeholder="Nom, NAS, courriel, téléphone, adresse..."/>
+                                       placeholder="Name, SIN, email, phone, address..."/>
                             </group>
                         </page>
 
-                        <page string="2. Individualisation" name="step2">
+                        <page string="2. Individualization" name="step2">
                             <div class="alert alert-info" role="alert">
-                                <strong>Critère 1</strong> — Peut-on isoler ou distinguer
-                                une personne dans le jeu de données?
+                                <strong>Criterion 1</strong> — Can a person be singled out or distinguished
+                                in the dataset?
                             </div>
                             <group>
                                 <field name="individualization_risk" widget="radio"/>
                             </group>
-                            <group string="Analyse">
+                            <group string="Analysis">
                                 <field name="individualization_analysis" nolabel="1"
-                                       placeholder="Évaluez si une personne peut être isolée dans le jeu de données..."/>
+                                       placeholder="Assess whether a person can be singled out in the dataset..."/>
                             </group>
-                            <group string="Mesures d'atténuation">
+                            <group string="Mitigation measures">
                                 <field name="individualization_mitigations" nolabel="1"
-                                       placeholder="Techniques appliquées (k-anonymity, généralisation, suppression...)"/>
+                                       placeholder="Techniques applied (k-anonymity, generalization, suppression...)"/>
                             </group>
                         </page>
 
-                        <page string="3. Corrélation" name="step3">
+                        <page string="3. Correlation" name="step3">
                             <div class="alert alert-info" role="alert">
-                                <strong>Critère 2</strong> — Peut-on relier des jeux de données
-                                concernant la même personne?
+                                <strong>Criterion 2</strong> — Can datasets concerning the same person
+                                be linked?
                             </div>
                             <group>
                                 <field name="correlation_risk" widget="radio"/>
                             </group>
-                            <group string="Analyse">
+                            <group string="Analysis">
                                 <field name="correlation_analysis" nolabel="1"
-                                       placeholder="Évaluez si des jeux de données différents peuvent être reliés..."/>
+                                       placeholder="Assess whether different datasets can be linked..."/>
                             </group>
-                            <group string="Mesures d'atténuation">
+                            <group string="Mitigation measures">
                                 <field name="correlation_mitigations" nolabel="1"/>
                             </group>
                         </page>
 
-                        <page string="4. Inférence" name="step4">
+                        <page string="4. Inference" name="step4">
                             <div class="alert alert-info" role="alert">
-                                <strong>Critère 3</strong> — Peut-on déduire des renseignements
-                                personnels à partir d'autres données disponibles?
+                                <strong>Criterion 3</strong> — Can personal information be inferred
+                                from other available data?
                             </div>
                             <group>
                                 <field name="inference_risk" widget="radio"/>
                             </group>
-                            <group string="Analyse">
+                            <group string="Analysis">
                                 <field name="inference_analysis" nolabel="1"
-                                       placeholder="Évaluez si des RP peuvent être déduits..."/>
+                                       placeholder="Assess whether PI can be inferred..."/>
                             </group>
-                            <group string="Mesures d'atténuation">
+                            <group string="Mitigation measures">
                                 <field name="inference_mitigations" nolabel="1"/>
                             </group>
                         </page>
 
                         <page string="Techniques" name="techniques">
-                            <group string="Techniques utilisées">
+                            <group string="Techniques used">
                                 <field name="techniques_used" nolabel="1"
-                                       placeholder="k-anonymity, l-diversity, differential privacy, bruit, agrégation..."/>
+                                       placeholder="k-anonymity, l-diversity, differential privacy, noise, aggregation..."/>
                             </group>
                         </page>
 
-                        <page string="Réévaluation" name="reassessment">
+                        <page string="Reassessment" name="reassessment">
                             <div class="alert alert-warning" role="alert">
-                                <strong>Section 8 du Règlement A-2.1, r. 0.1</strong> —
-                                L'organisme doit réévaluer périodiquement si les renseignements
-                                demeurent anonymisés.
+                                <strong>Section 8 of Regulation A-2.1, r. 0.1</strong> —
+                                The organization must periodically reassess whether the information
+                                remains anonymized.
                             </div>
                             <group>
                                 <field name="reassessment_interval_months"/>
@@ -157,7 +157,7 @@
         <field name="name">privacy.anonymization.assessment.list</field>
         <field name="model">privacy.anonymization.assessment</field>
         <field name="arch" type="xml">
-            <list string="Évaluations d'anonymisation"
+            <list string="Anonymization assessments"
                   decoration-danger="state == 'reassessment_due'">
                 <field name="name"/>
                 <field name="state" widget="badge"
@@ -185,25 +185,25 @@
         <field name="name">privacy.anonymization.assessment.search</field>
         <field name="model">privacy.anonymization.assessment</field>
         <field name="arch" type="xml">
-            <search string="Rechercher">
+            <search string="Search">
                 <field name="name"/>
                 <field name="dataset_description"/>
                 <separator/>
-                <filter string="Brouillon" name="draft" domain="[('state', '=', 'draft')]"/>
-                <filter string="En analyse" name="analysis" domain="[('state', '=', 'analysis')]"/>
-                <filter string="Complétée" name="completed" domain="[('state', '=', 'completed')]"/>
-                <filter string="Réévaluation due" name="reassessment_due"
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Under analysis" name="analysis" domain="[('state', '=', 'analysis')]"/>
+                <filter string="Completed" name="completed" domain="[('state', '=', 'completed')]"/>
+                <filter string="Reassessment due" name="reassessment_due"
                         domain="[('state', '=', 'reassessment_due')]"/>
                 <separator/>
-                <filter string="Effectivement anonyme" name="anonymous"
+                <filter string="Effectively anonymous" name="anonymous"
                         domain="[('is_effectively_anonymous', '=', True)]"/>
-                <filter string="Risque élevé" name="high_risk"
+                <filter string="High risk" name="high_risk"
                         domain="[('overall_risk', '=', 'high')]"/>
                 <separator/>
-                <group expand="0" string="Regrouper par">
-                    <filter string="État" name="group_by_state"
+                <group expand="0" string="Group by">
+                    <filter string="State" name="group_by_state"
                             context="{'group_by': 'state'}"/>
-                    <filter string="Risque global" name="group_by_risk"
+                    <filter string="Overall risk" name="group_by_risk"
                             context="{'group_by': 'overall_risk'}"/>
                 </group>
             </search>
@@ -212,17 +212,16 @@
 
     <!-- Anonymization Assessment Action -->
     <record id="action_privacy_anonymization_assessment" model="ir.actions.act_window">
-        <field name="name">Évaluations d'anonymisation</field>
+        <field name="name">Anonymization assessments</field>
         <field name="res_model">privacy.anonymization.assessment</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'search_default_draft': 1, 'search_default_analysis': 1, 'search_default_reassessment_due': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Aucune évaluation d'anonymisation
+                No anonymization assessments
             </p>
             <p>
-                Évaluez les 3 critères du Règlement A-2.1, r. 0.1 (individualisation,
-                corrélation, inférence) avant d'anonymiser des renseignements personnels.
+                Assess the 3 criteria of Regulation A-2.1, r. 0.1 (individualization, correlation, inference) before anonymizing personal information.
             </p>
         </field>
     </record>

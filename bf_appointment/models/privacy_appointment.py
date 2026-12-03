@@ -80,9 +80,12 @@ _TALK_CALL_RE = re.compile(r"/call/([A-Za-z0-9]+)/?$")
 def _pi_category_selection(self):
     """La liste du socle, lue au lieu d'être recopiée : une catégorie ajoutée
     à `privacy.document.classification` arrive ici sans rouvrir ce fichier."""
+    # `_description_selection` rend les libellés TRADUITS dans la langue de l'environnement ;
+    # `.selection` rendait la source, française jusqu'à privacy_consent 18.0.6.1.0, anglaise
+    # depuis : la liste serait sortie en anglais pour tout le monde.
     return self.env["privacy.document.classification"]._fields[
         "pi_category"
-    ].selection
+    ]._description_selection(self.env)
 
 
 def _in_test():
@@ -715,6 +718,12 @@ class ResourceBooking(models.Model):
         supprimer, le nom qu'on vient d'effacer.
         """
         self.ensure_one()
+        # Tout ce qui entre au registre scellé (description, types, catégories) dans la langue
+        # du registre, pas dans celle de qui anonymise.
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        if self.env.lang != langue:
+            return self.with_context(lang=langue)._bf_privacy_register(
+                snapshot, rule=rule, reason=reason, notes=notes)
         description = _(
             "Réservation n° %(id)s (%(type)s, %(date)s) anonymisée. "
             "Retirés : participants (remplacés par « Personne anonymisée »), "
@@ -752,7 +761,9 @@ class ResourceBooking(models.Model):
             )
         if reason:
             description += _("\nMotif : %s", reason)
-        labels = dict(_pi_category_selection(self))
+        # Catégories écrites dans la langue du registre, pas dans celle de qui anonymise.
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        labels = dict(_pi_category_selection(self.with_context(lang=langue)))
         operator = self.env.user
         vals = {
             "destruction_date": fields.Datetime.now(),

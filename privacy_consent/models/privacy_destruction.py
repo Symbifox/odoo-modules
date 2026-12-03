@@ -21,7 +21,7 @@ class PrivacyDestructionRequest(models.Model):
     """
 
     _name = "privacy.destruction.request"
-    _description = "Demande de destruction de données"
+    _description = "Data destruction request"
     _inherit = ["mail.thread", "mail.activity.mixin", "privacy.framework.mixin"]
     _order = "scheduled_date, id"
     _rec_name = "certificate_number"
@@ -29,12 +29,12 @@ class PrivacyDestructionRequest(models.Model):
     # Request type
     request_type = fields.Selection(
         selection=[
-            ("consent", "Consentement"),
+            ("consent", "Consent"),
             ("document", "Document"),
-            ("erasure_right", "Droit à l'effacement"),
-            ("campaign", "Campagne"),
+            ("erasure_right", "Right to erasure"),
+            ("campaign", "Campaign"),
         ],
-        string="Type de demande",
+        string="Request type",
         default="consent",
         required=True,
         tracking=True,
@@ -42,7 +42,7 @@ class PrivacyDestructionRequest(models.Model):
 
     consent_id = fields.Many2one(
         comodel_name="privacy.consent",
-        string="Consentement",
+        string="Consent",
         required=False,
         # 🔴 `set null`, PAS `cascade`. Tant que « Suppression » se contentait
         # d'archiver, le consentement n'était jamais supprimé et la cascade ne
@@ -60,71 +60,71 @@ class PrivacyDestructionRequest(models.Model):
     )
     policy_id = fields.Many2one(
         comodel_name="privacy.retention.policy",
-        string="Politique de rétention",
+        string="Retention policy",
         required=False,
         ondelete="restrict",
     )
     partner_id = fields.Many2one(
         comodel_name="res.partner",
-        string="Sujet",
+        string="Person concerned",
         store=True,
         index=True,
         tracking=True,
     )
     purpose_id = fields.Many2one(
         related="consent_id.purpose_id",
-        string="Finalité",
+        string="Purpose",
         store=True,
     )
 
     # Document destruction fields
     classification_ids = fields.Many2many(
         comodel_name="privacy.document.classification",
-        string="Documents classifiés",
-        help="Documents contenant des RP à détruire",
+        string="Classified documents",
+        help="Documents containing PI to destroy",
     )
     retention_calendar_id = fields.Many2one(
         comodel_name="privacy.retention.calendar",
-        string="Règle de conservation",
-        help="Règle du calendrier de conservation applicable",
+        string="Retention rule",
+        help="Applicable retention schedule rule",
     )
     campaign_id = fields.Many2one(
         comodel_name="privacy.destruction.campaign",
-        string="Campagne",
+        string="Campaign",
         ondelete="set null",
     )
     register_entry_ids = fields.One2many(
         comodel_name="privacy.destruction.register",
         inverse_name="destruction_request_id",
-        string="Entrées du registre",
+        string="Register entries",
     )
     document_count = fields.Integer(
-        string="Documents ciblés",
+        string="Targeted documents",
         compute="_compute_document_count",
     )
 
     # Schedule
     trigger_date = fields.Datetime(
-        string="Date de déclenchement",
+        string="Trigger date",
         required=True,
-        help="Date de début de la période de rétention (expiration ou révocation)",
+        help="Start date of the retention period (expiry or withdrawal)",
     )
     scheduled_date = fields.Date(
-        string="Date de destruction prévue",
+        string="Scheduled destruction date",
         required=True,
         index=True,
-        help="Date à laquelle la destruction doit être exécutée",
+        help="Date on which the destruction must be carried out",
     )
 
     # State
     state = fields.Selection(
         selection=[
-            ("pending", "En attente"),
-            ("approved", "Approuvé"),
-            ("executed", "Exécuté"),
-            ("cancelled", "Annulé"),
+            ("pending", "Pending"),
+            ("approved", "Approved"),
+            ("executed", "Executed"),
+            ("cancelled", "Cancelled"),
         ],
-        string="État",
+        string="State",
         default="pending",
         required=True,
         tracking=True,
@@ -133,43 +133,44 @@ class PrivacyDestructionRequest(models.Model):
 
     # Execution
     executed_at = fields.Datetime(
-        string="Exécuté le",
+        string="Executed on",
         tracking=True,
     )
     executed_by_id = fields.Many2one(
         comodel_name="res.users",
-        string="Exécuté par",
+        string="Executed by",
         tracking=True,
     )
     destruction_method_used = fields.Selection(
         selection=[
-            ("anonymize", "Anonymisé"),
-            ("delete", "Supprimé"),
-            ("secure_wipe", "Effacement sécurisé"),
-            ("archive", "Archivé"),
-            ("manual", "Manuel"),
+            ("anonymize", "Anonymized"),
+            ("delete", "Deleted"),
+            ("secure_wipe", "Secure erasure"),
+            ("archive", "Archived"),
+            ("manual", "Manual"),
         ],
-        string="Méthode utilisée",
+        string="Method used",
     )
 
     # Certificate
     certificate_number = fields.Char(
-        string="Numéro de certificat",
+        string="Certificate number",
         readonly=True,
         copy=False,
         index=True,
     )
     verification_hash = fields.Char(
-        string="Empreinte de vérification",
+        string="Verification hash",
         readonly=True,
-        help="Empreinte SHA256 pour la vérification d'intégrité du certificat",
+        help="SHA-256 hash for verifying the integrity of the certificate",
     )
     certificate_content = fields.Text(
-        string="Contenu certifié",
+        string="Certified content",
         readonly=True,
         copy=False,
-        help="Chaîne exacte sur laquelle l'empreinte de vérification a été calculée. "
-             "Sans elle, l'empreinte affichée au certificat n'est pas rejouable.",
+        help="Exact string on which the verification hash was computed. "
+             "Without it, the hash shown on the certificate cannot be "
+             "recomputed.",
     )
 
     # Résultat RÉEL de l'exécution.
@@ -182,7 +183,7 @@ class PrivacyDestructionRequest(models.Model):
         relation="privacy_destruction_destroyed_cls_rel",
         column1="request_id",
         column2="classification_id",
-        string="Documents réellement détruits",
+        string="Documents actually destroyed",
         readonly=True,
         copy=False,
         context={"active_test": False},
@@ -192,45 +193,49 @@ class PrivacyDestructionRequest(models.Model):
         relation="privacy_destruction_skipped_cls_rel",
         column1="request_id",
         column2="classification_id",
-        string="Documents non détruits",
+        string="Documents not destroyed",
         readonly=True,
         copy=False,
         context={"active_test": False},
-        help="Documents ciblés que l'exécution n'a pas pu détruire (modèle absent, "
-             "droits insuffisants, enregistrement déjà supprimé).",
+        help="Targeted documents that the execution could not destroy "
+             "(missing model, insufficient rights, record already "
+             "deleted).",
     )
     destroyed_count = fields.Integer(
-        string="Documents détruits",
+        string="Destroyed documents",
         readonly=True,
         copy=False,
     )
     skipped_count = fields.Integer(
-        string="Documents sautés",
+        string="Skipped documents",
         readonly=True,
         copy=False,
     )
     execution_log = fields.Text(
-        string="Journal d'exécution",
+        string="Execution log",
         readonly=True,
         copy=False,
-        help="Ce que l'exécution a réellement fait, ligne par ligne, y compris les échecs.",
+        help="What the execution actually did, line by line, including "
+             "failures.",
     )
     # 🔴 Le journal dit tout, y compris les refus ; celui-ci ne garde que
     # ce qui a VRAIMENT été détruit ou anonymisé. `action_execute` refuse de
     # certifier quand il est vide : un certificat de destruction qui ne détruit
     # rien est faux, et le registre ne se corrige pas.
     applied_effects = fields.Text(
-        string="Effets réels",
+        string="Actual effects",
         readonly=True,
         copy=False,
-        help="Ce qui a réellement été détruit ou anonymisé. Vide = rien à certifier.",
+        help="What was actually destroyed or anonymized. Empty = nothing "
+             "to certify.",
     )
     anonymized_fields = fields.Char(
-        string="Champs anonymisés (consentement)",
+        string="Anonymized fields (consent)",
         readonly=True,
         copy=False,
-        help="Champs vidés par l'anonymisation du consentement visé. Repris par "
-             "le registre comme « Éléments détruits », sous une portée partielle.",
+        help="Fields cleared by the anonymization of the targeted "
+             "consent. Carried over by the register as \"Destroyed "
+             "items\", under a partial scope.",
     )
     # 🔴 La portée partielle promise
     # ne s'écrivait QUE depuis le consentement, dont l'anonymiseur lève
@@ -239,36 +244,39 @@ class PrivacyDestructionRequest(models.Model):
     # « entière ». Les champs vidés sur les DOCUMENTS se relèvent maintenant
     # aussi, modèle par modèle.
     document_anonymized_fields = fields.Char(
-        string="Champs anonymisés (documents)",
+        string="Anonymized fields (documents)",
         readonly=True,
         copy=False,
-        help="Ce que l'anonymisation a retiré des documents classifiés, par "
-             "modèle. Repris par le registre comme « Éléments détruits ».",
+        help="What the anonymization removed from the classified "
+             "documents, by model. Carried over by the register as "
+             "\"Destroyed items\".",
     )
     # 🔴 Le certificat nommait « Enregistrement de
     # consentement » dans les catégories détruites dès qu'un consentement était
     # VISÉ, sans égard à ce qui lui était arrivé. Ces deux champs disent ce qui
     # a été fait, et ce qui a été refusé, et le certificat les lit.
     consent_applied = fields.Char(
-        string="Effet sur le consentement",
+        string="Effect on the consent",
         readonly=True,
         copy=False,
-        help="Ce que l'exécution a réellement fait du consentement visé. "
-             "Vide = rien, et le certificat ne le compte donc pas comme détruit.",
+        help="What the execution actually did to the targeted consent. "
+             "Empty = nothing, so the certificate does not count it as "
+             "destroyed.",
     )
     consent_refused_reason = fields.Text(
-        string="Consentement non détruit, motif",
+        string="Consent not destroyed, reason",
         readonly=True,
         copy=False,
-        help="Pourquoi le consentement visé n'a rien perdu : refus motivé de "
-             "son anonymiseur, ou méthode qui ne retire rien (archivage). "
-             "Imprimé au certificat, section « NON DÉTRUIT ».",
+        help="Why the targeted consent lost nothing: reasoned refusal by "
+             "its anonymizer, or a method that removes nothing "
+             "(archiving). Printed on the certificate, \"NOT DESTROYED\" "
+             "section.",
     )
 
     # Company
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
         store=True,
     )
@@ -277,18 +285,18 @@ class PrivacyDestructionRequest(models.Model):
 
     # External data destruction tracking
     credentials_destroyed = fields.Integer(
-        string="Identifiants détruits",
+        string="Credentials destroyed",
         default=0,
-        help="Nombre d'identifiants de projet effacés de manière sécurisée",
+        help="Number of project credentials securely erased",
     )
     nextcloud_activity_id = fields.Many2one(
         comodel_name="mail.activity",
-        string="Activité de suppression Nextcloud",
-        help="Activité créée pour la suppression manuelle du dossier Nextcloud",
+        string="Nextcloud deletion activity",
+        help="Activity created for the manual deletion of the Nextcloud folder",
     )
     nextcloud_folder_path = fields.Char(
-        string="Chemin du dossier Nextcloud",
-        help="Chemin vers le dossier client dans Nextcloud pour suppression",
+        string="Nextcloud folder path",
+        help="Path to the client folder in Nextcloud, for deletion",
     )
 
     def _compute_document_count(self):
@@ -389,6 +397,11 @@ class PrivacyDestructionRequest(models.Model):
                 "Seul le responsable de la vie privée peut exécuter "
                 "une destruction de données."
             )
+        # Le journal, le certificat et le registre s'écrivent dans la langue du registre,
+        # pas dans celle de la personne qui exécute (pièces de preuve).
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        if self.env.lang != langue:
+            return self.with_context(lang=langue).action_execute()
         for request in self:
             if request.state != "approved":
                 raise UserError("Seules les demandes approuvées peuvent être exécutées.")
@@ -481,14 +494,15 @@ class PrivacyDestructionRequest(models.Model):
                     and not request.skipped_count
                     and not request.destroyed_count):
                 raise UserError(_(
-                    "La demande %(num)s n'a rien détruit et n'a rien tenté : "
-                    "aucun document ciblé, aucun consentement, aucun "
-                    "identifiant. Rien ne sera certifié et rien ne sera inscrit "
-                    "au registre, parce qu'un certificat de destruction qui ne "
-                    "détruit rien est faux et qu'il ne se corrige "
-                    "pas.\n\nJournal d'exécution :\n%(journal)s",
+                    "Request %(num)s destroyed nothing and attempted "
+                    "nothing: no targeted document, no consent, no "
+                    "credential. Nothing will be certified and nothing "
+                    "will be entered in the register, because a "
+                    "destruction certificate that destroys nothing is "
+                    "false and cannot be corrected.\n\nExecution "
+                    "log:\n%(journal)s",
                     num=request.certificate_number or request.id,
-                    journal=request.execution_log or _("(vide)"),
+                    journal=request.execution_log or _("(empty)"),
                 ))
 
             # ⚠ L'ORDRE COMPTE. Le certificat était scellé AVANT ce write, donc il
@@ -526,16 +540,16 @@ class PrivacyDestructionRequest(models.Model):
                 )
             else:
                 request._privacy_log(_(
-                    "REGISTRE : aucune entrée. Cette exécution n'a rien "
-                    "retiré. La trace reste ici, au fil de la demande et à "
-                    "l'activité de revue, qui se corrigent ; le registre, "
-                    "lui, ne se corrige pas."))
+                    "REGISTER: no entry. This execution removed nothing. "
+                    "The trace remains here, in the request's thread and "
+                    "in the review activity, which can be corrected; the "
+                    "register itself cannot be corrected."))
                 request.message_post(
                     body=_(
-                        "Aucune entrée au registre de destruction : cette "
-                        "exécution n'a RIEN retiré. Le journal d'exécution "
-                        "dit ce qui a été fait, et il se corrige ; une entrée "
-                        "de registre, non."),
+                        "No entry in the destruction register: this "
+                        "execution removed NOTHING. The execution log "
+                        "says what was done, and it can be corrected; a "
+                        "register entry cannot."),
                     message_type="notification",
                 )
 
@@ -603,12 +617,12 @@ class PrivacyDestructionRequest(models.Model):
                     # refus qu'il comptait pourtant parmi les catégories
                     # détruites.
                     self.consent_refused_reason = str(exc)
-                    self._privacy_log(_("CONSENTEMENT NON anonymisé — %s", exc))
+                    self._privacy_log(_("CONSENT NOT anonymized — %s", exc))
                 else:
                     self.anonymized_fields = applied.fields
                     self.consent_applied = applied.label
                     self._privacy_log(
-                        _("CONSENTEMENT %(nom)s : %(fait)s",
+                        _("CONSENT %(nom)s: %(fait)s",
                           nom=consent.display_name, fait=applied.label),
                         effet=True,
                     )
@@ -631,7 +645,7 @@ class PrivacyDestructionRequest(models.Model):
                 applied = destruction_ops.destroy_record(consent, method)
                 self.consent_applied = applied.label
                 self._privacy_log(
-                    _("CONSENTEMENT %(nom)s : %(fait)s",
+                    _("CONSENT %(nom)s: %(fait)s",
                       nom=nom_consentement, fait=applied.label),
                     effet=True,
                 )
@@ -652,10 +666,10 @@ class PrivacyDestructionRequest(models.Model):
                 # exempte « Archivage », qui ne prétend rien détruire.
                 applied = destruction_ops.destroy_record(consent, "archive")
                 self.consent_refused_reason = _(
-                    "Méthode « Archivage » : le consentement est mis de côté, "
-                    "rien n'a été retiré.")
+                    "\"Archiving\" method: the consent is set aside, "
+                    "nothing was removed.")
                 self._privacy_log(
-                    _("CONSENTEMENT %(nom)s : %(fait)s",
+                    _("CONSENT %(nom)s: %(fait)s",
                       nom=consent.display_name, fait=applied.label),
                 )
 
@@ -664,7 +678,7 @@ class PrivacyDestructionRequest(models.Model):
         self.credentials_destroyed = credentials_count
         if credentials_count:
             self._privacy_log(
-                _("IDENTIFIANTS effacés : %s", credentials_count), effet=True)
+                _("CREDENTIALS erased: %s", credentials_count), effet=True)
 
         # 3. Create Nextcloud deletion activity
         self._create_nextcloud_deletion_activity(partner)
@@ -732,6 +746,9 @@ class PrivacyDestructionRequest(models.Model):
         désormais figé dans ``destroyed_classification_ids`` /
         ``skipped_classification_ids``, seule source du certificat et du registre.
         """
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        if self.env.lang != langue:
+            return self.with_context(lang=langue)._execute_document_destruction(method)
         self.ensure_one()
         # Validate method
         valid_methods = {"anonymize", "delete", "secure_wipe", "archive", "manual"}
@@ -1369,6 +1386,11 @@ in accordance with applicable privacy laws and regulations.
         an explicit officer decision before any destruction. Pending requests
         past their scheduled_date now trigger an activity for manual review.
         """
+        # Travail planifié : contexte sans langue, donc la SOURCE (anglaise depuis 18.0.6.1.0)
+        # pour le suivi, les activités et les journaux. On écrit dans la langue de la maison.
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        if self.env.lang != langue:
+            return self.with_context(lang=langue).cron_process_scheduled_destructions()
         today = fields.Date.today()
 
         # Flag pending requests past their scheduled date (manual review required)
@@ -1379,8 +1401,9 @@ in accordance with applicable privacy laws and regulations.
         for request in pending:
             # Avoid duplicate activities
             existing = request.activity_ids.filtered(
+                # Par identifiant, pas par nom : le nom se lit dans la langue du cron.
                 lambda a: a.activity_type_id
-                and a.activity_type_id.name == "To-Do"
+                == self.env.ref("mail.mail_activity_data_todo", raise_if_not_found=False)
             )
             if existing:
                 continue
@@ -1427,6 +1450,11 @@ in accordance with applicable privacy laws and regulations.
     @api.model
     def cron_create_destruction_requests(self):
         """Create destruction requests for consents that have exceeded retention."""
+        # Travail planifié : contexte sans langue, donc la SOURCE (anglaise depuis 18.0.6.1.0)
+        # pour le suivi, les activités et les journaux. On écrit dans la langue de la maison.
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        if self.env.lang != langue:
+            return self.with_context(lang=langue).cron_create_destruction_requests()
         Consent = self.env["privacy.consent"]
         Policy = self.env["privacy.retention.policy"]
 

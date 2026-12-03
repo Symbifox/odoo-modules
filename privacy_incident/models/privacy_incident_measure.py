@@ -12,7 +12,7 @@ class PrivacyIncidentMeasure(models.Model):
     """
 
     _name = "privacy.incident.measure"
-    _description = "Mesure prise à la suite d'un incident"
+    _description = "Measure taken following an incident"
     _order = "incident_id, sequence, id"
 
     incident_id = fields.Many2one(
@@ -24,37 +24,37 @@ class PrivacyIncidentMeasure(models.Model):
     )
     sequence = fields.Integer(default=10)
     name = fields.Char(
-        string="Mesure",
+        string="Measure",
         required=True,
-        help="Ce qui a été fait, en une ligne.",
+        help="What was done, in one line.",
     )
-    description = fields.Text(string="Précisions")
+    description = fields.Text(string="Details")
     measure_type = fields.Selection(
         selection=[
-            ("containment", "Confinement — arrêter l'incident en cours"),
-            ("mitigation", "Atténuation — diminuer le risque de préjudice"),
-            ("prevention", "Prévention — éviter la récurrence"),
+            ("containment", "Containment — stop the ongoing incident"),
+            ("mitigation", "Mitigation — reduce the risk of injury"),
+            ("prevention", "Prevention — avoid recurrence"),
         ],
         string="Nature",
         required=True,
         default="mitigation",
-        help="Le confinement arrête l'incident, l'atténuation protège les "
-        "personnes concernées, la prévention vise les incidents futurs.",
+        help="Containment stops the incident, mitigation protects the "
+             "persons concerned, prevention targets future incidents.",
     )
     responsible_id = fields.Many2one(
         comodel_name="res.users",
-        string="Responsable",
+        string="Responsible",
         default=lambda self: self.env.user,
     )
-    date_planned = fields.Date(string="Échéance")
-    date_done = fields.Date(string="Réalisée le")
+    date_planned = fields.Date(string="Deadline")
+    date_done = fields.Date(string="Done on")
     state = fields.Selection(
         selection=[
-            ("planned", "Planifiée"),
-            ("in_progress", "En cours"),
-            ("done", "Réalisée"),
+            ("planned", "Planned"),
+            ("in_progress", "In progress"),
+            ("done", "Done"),
         ],
-        string="État",
+        string="Status",
         required=True,
         default="planned",
     )

@@ -528,7 +528,10 @@
     #   réservation. Elle cède la place à une mention d'information, et le serveur
     #   n'exige plus `bf_consent`. Les consentements d'enregistrement et d'infolettre
     #   ne changent pas. Essais : `tests/test_mention_sans_case.py`.
-    "version": "18.0.2.70.0",
+    # 18.0.2.70.2: List labels from privacy_consent / privacy_breach_notice are read
+    #   translated (_description_selection): their source is English since those
+    #   modules switched, and .selection would have written English to the register.
+    "version": "18.0.2.70.2",
     "category": "Appointments",
     "summary": "Public self-service booking pages extending Resource Booking",
     'author': 'Les services de consultation Blue Fox, Inc.',

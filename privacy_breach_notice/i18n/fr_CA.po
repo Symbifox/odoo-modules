@@ -1,0 +1,1693 @@
+# Translation of Vie privée : avis de violation au responsable - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: privacy_breach_notice 18.0.1.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 01:28+0000\n"
+"PO-Revision-Date: 2026-12-03 01:28+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "\"%s\" is not a valid email address."
+msgstr "« %s » n'est pas une adresse courriel valide."
+
+#. module: privacy_breach_notice
+#: model:ir.actions.report,print_report_name:privacy_breach_notice.action_report_breach_notice
+msgid "'%s-v%s' % (object.name, object.version)"
+msgstr "'%s-v%s' % (object.name, object.version)"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid ""
+"(s. 18.3 of the Act respecting the protection of personal information in the"
+" private sector)."
+msgstr ""
+"(art. 18.3 de la Loi sur la protection des renseignements personnels dans le"
+" secteur privé)."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid ""
+"). It proves that the acknowledgement comes from that mailbox, and not from a\n"
+"                            link copied elsewhere."
+msgstr ""
+"). Il prouve que l'accusé vient de cette boîte, et non d'un\n"
+"                            lien recopié ailleurs."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid ""
+",\n"
+"                            for"
+msgstr ""
+",\n"
+"                            pour"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid ", on"
+msgstr ", le"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "1. Get a code"
+msgstr "1. Recevoir un code"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "2. Acknowledge receipt"
+msgstr "2. Accuser réception"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid ""
+"<p><b>%(name)s</b>%(title)s acknowledged receipt of the notice on %(when)s "
+"(server time, UTC).<br/>Acknowledged fingerprint: <code>%(sha)s</code></p>"
+msgstr ""
+"<p><b>%(name)s</b>%(title)s a accusé réception de l'avis le %(when)s (heure "
+"du serveur, UTC).<br/>Empreinte accusée : <code>%(sha)s</code></p>"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "<p>Acknowledgement code sent to %s.</p>"
+msgstr "<p>Code d'accusé envoyé à %s.</p>"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid ""
+"<p>Notice sent to <b>%(to)s</b>, signed by %(who)s.<br/>SHA-256 fingerprint "
+"of the PDF: <code>%(sha)s</code></p>"
+msgstr ""
+"<p>Avis envoyé à <b>%(to)s</b>, signé par %(who)s.<br/>Empreinte SHA-256 du "
+"PDF : <code>%(sha)s</code></p>"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid ""
+"<p>Your code to acknowledge receipt of notice %(avis)s: "
+"<b>%(code)s</b></p><p>It is valid for thirty minutes and works only "
+"once.</p>"
+msgstr ""
+"<p>Votre code pour accuser réception de l'avis %(avis)s : "
+"<b>%(code)s</b></p><p>Il est valable trente minutes et ne sert qu'une "
+"fois.</p>"
+
+#. module: privacy_breach_notice
+#: model:mail.template,body_html:privacy_breach_notice.mail_template_breach_notice
+msgid ""
+"<t t-set=\"_wlf\" t-value=\"object.company_id._fields\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"('report_brand_dark' in _wlf and object.company_id.report_brand_dark) or '#212529'\"/>\n"
+"<div style=\"font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:14px; color:#111827; line-height:22px;\">\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Confidentiality breach notice</p>\n"
+"<h1 style=\"font-size:22px; font-weight:500; margin:0 0 12px 0;\"><t t-out=\"object.display_name\"/> · <t t-out=\"dict(object._fields['stage'].selection).get(object.stage)\"/></h1>\n"
+"<p>Hello<t t-if=\"object.officer_partner_id\"> <t t-out=\"object.officer_partner_id.name\"/></t>,</p>\n"
+"<p>\n"
+"    As the service provider of <b t-out=\"object.responsible_id.name\"/>, <t t-out=\"object.company_id.name\"/>\n"
+"    sends you the attached notice, as section 18.3 of the Act respecting the protection of\n"
+"    personal information in the private sector requires. It reaches you at the address designated\n"
+"    to receive such notices.\n"
+"</p>\n"
+"<p>\n"
+"    The notice sets out the facts we observe. Assessing the risk of serious injury, notifying the\n"
+"    Commission d'accès à l'information and recording the incident in your register remain yours.\n"
+"</p>\n"
+"<p style=\"margin:20px 0;\">\n"
+"    <a t-att-href=\"object._ack_url()\" t-attf-style=\"display:inline-block; padding:10px 18px; background-color:#{brand_dark}; color:#ffffff; text-decoration:none; border-radius:6px;\">Read the notice and acknowledge receipt</a>\n"
+"</p>\n"
+"<p style=\"font-size:12px; color:#6B7280;\">\n"
+"    SHA-256 fingerprint of the attached PDF: <code t-out=\"object.content_sha256\"/><br/>\n"
+"    Questions: <t t-out=\"object.contact_user_id.name\"/>, <t t-out=\"object.contact_user_id.email\"/>.\n"
+"</p>\n"
+"</div>"
+msgstr ""
+"<t t-set=\"_wlf\" t-value=\"object.company_id._fields\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"('report_brand_dark' in _wlf and object.company_id.report_brand_dark) or '#212529'\"/>\n"
+"<div style=\"font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:14px; color:#111827; line-height:22px;\">\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Avis de violation de la confidentialité</p>\n"
+"<h1 style=\"font-size:22px; font-weight:500; margin:0 0 12px 0;\"><t t-out=\"object.display_name\"/> · <t t-out=\"dict(object._fields['stage'].selection).get(object.stage)\"/></h1>\n"
+"<p>Bonjour<t t-if=\"object.officer_partner_id\"> <t t-out=\"object.officer_partner_id.name\"/></t>,</p>\n"
+"<p>\n"
+"    À titre de mandataire de <b t-out=\"object.responsible_id.name\"/>, <t t-out=\"object.company_id.name\"/>\n"
+"    vous transmet l'avis ci-joint, comme le prévoit l'article 18.3 de la Loi sur la protection des\n"
+"    renseignements personnels dans le secteur privé. Il vous parvient à l'adresse désignée pour\n"
+"    recevoir ces avis.\n"
+"</p>\n"
+"<p>\n"
+"    L'avis porte les faits que nous constatons. L'évaluation du risque de préjudice sérieux, l'avis à la\n"
+"    Commission d'accès à l'information et l'inscription à votre registre vous reviennent.\n"
+"</p>\n"
+"<p style=\"margin:20px 0;\">\n"
+"    <a t-att-href=\"object._ack_url()\" t-attf-style=\"display:inline-block; padding:10px 18px; background-color:#{brand_dark}; color:#ffffff; text-decoration:none; border-radius:6px;\">Lire l'avis et accuser réception</a>\n"
+"</p>\n"
+"<p style=\"font-size:12px; color:#6B7280;\">\n"
+"    Empreinte SHA-256 du PDF joint : <code t-out=\"object.content_sha256\"/><br/>\n"
+"    Pour toute question : <t t-out=\"object.contact_user_id.name\"/>, <t t-out=\"object.contact_user_id.email\"/>.\n"
+"</p>\n"
+"</div>\n"
+"        "
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/mail_message.py:0
+msgid ""
+"A breach notice's thread is a register: only those allowed to edit the "
+"notice may write to it."
+msgstr ""
+"Le fil d'un avis de violation est un registre : on n'y écrit qu'avec le "
+"droit d'écrire sur l'avis."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "A code has just been sent to %s."
+msgstr "Un code vient d'être envoyé à %s."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "A code was just sent: wait a minute before requesting another."
+msgstr ""
+"Un code vient de partir : attendez une minute avant d'en demander un autre."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "A draft is corrected directly."
+msgstr "Un brouillon se corrige directement."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid ""
+"A message in a breach notice's thread cannot be edited: add a note that "
+"corrects it."
+msgstr ""
+"Un message du fil d'un avis de violation ne se modifie pas : ajoutez une "
+"note qui corrige."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid ""
+"A one-time code goes to the address the notice was sent to\n"
+"                            ("
+msgstr ""
+"Un code à usage unique part à l'adresse où l'avis a été envoyé\n"
+"                            ("
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/mail_message.py:0
+msgid ""
+"A sent breach notice's thread is a register: its messages cannot be edited "
+"or deleted. Add a note that corrects them."
+msgstr ""
+"Le fil d'un avis de violation envoyé est un registre : ses messages ne se "
+"modifient ni ne se suppriment. Ajoutez une note qui corrige."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "A sent notice is kept: only a draft can be deleted."
+msgstr "Un avis envoyé se conserve : seul un brouillon se supprime."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_otp_attempts
+msgid "Ack Otp Attempts"
+msgstr "Ack Otp Attempts"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_otp_count
+msgid "Ack Otp Count"
+msgstr "Ack Otp Count"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_otp_expiry
+msgid "Ack Otp Expiry"
+msgstr "Ack Otp Expiry"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_otp_hash
+msgid "Ack Otp Hash"
+msgstr "Ack Otp Hash"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_otp_last_sent
+msgid "Ack Otp Last Sent"
+msgstr "Ack Otp Last Sent"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_otp_prev_expiry
+msgid "Ack Otp Prev Expiry"
+msgstr "Ack Otp Prev Expiry"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_otp_prev_hash
+msgid "Ack Otp Prev Hash"
+msgstr "Ack Otp Prev Hash"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_token
+msgid "Ack Token"
+msgstr "Ack Token"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "Acknowledge receipt"
+msgstr "Accuser réception"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__state__acknowledged
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_search
+msgid "Acknowledged"
+msgstr "Accusé reçu"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_name
+msgid "Acknowledged by"
+msgstr "Accusé par"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_sha256
+msgid "Acknowledged fingerprint"
+msgstr "Empreinte accusée"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_at
+msgid "Acknowledged on"
+msgstr "Accusé reçu le"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid "Acknowledgement"
+msgstr "Accusé de réception"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_channel
+msgid "Acknowledgement channel"
+msgstr "Canal de l'accusé"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "Acknowledgement codes re-armed."
+msgstr "Codes d'accusé réarmés."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__message_needaction
+msgid "Action Needed"
+msgstr "Nécessite une action"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: privacy_breach_notice
+#: model:ir.model,name:privacy_breach_notice.model_mail_activity
+msgid "Activity"
+msgstr "Activité"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Indicateur d’exception d’activité"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__activity_state
+msgid "Activity State"
+msgstr "Statut de l'activité"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône de type d'activité"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/mail_activity.py:0
+msgid ""
+"An activity on a breach notice can only be assigned to someone who can edit "
+"the notice: %s cannot."
+msgstr ""
+"Une activité sur un avis de violation se confie à une personne qui peut "
+"écrire sur l'avis : %s ne le peut pas."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "An update keeps the controller and the company of the initial notice."
+msgstr "Une mise à jour garde le responsable et la société de l'avis initial."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__occurred_approximate
+msgid "Approximate dates"
+msgstr "Dates approximatives"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__subject_count_estimate
+msgid "Approximate number"
+msgstr "Nombre approximatif"
+
+#. module: privacy_breach_notice
+#: model:ir.model,name:privacy_breach_notice.model_ir_attachment
+msgid "Attachment"
+msgstr "Pièce jointe"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_search
+msgid "Attempts"
+msgstr "Tentatives"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Attention"
+msgstr "À l'attention de"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__foreign_authority_note
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Authorities outside Québec notified"
+msgstr "Autorités hors Québec avisées"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_search
+msgid "Awaiting acknowledgement"
+msgstr "En attente d'accusé"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "Before sending %(avis)s, the following is missing: %(liste)s."
+msgstr "Avant d'envoyer %(avis)s, il manque : %(liste)s."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__report_line_ids
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid "Blocked attempts"
+msgstr "Tentatives bloquées"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid ""
+"Blocked attempts\n"
+"                                from"
+msgstr ""
+"Tentatives bloquées\n"
+"                                du"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__notice_type__breach
+msgid "Breach"
+msgstr "Violation"
+
+#. module: privacy_breach_notice
+#: model:ir.actions.act_window,name:privacy_breach_notice.action_breach_notice
+#: model:ir.actions.report,name:privacy_breach_notice.action_report_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "Breach notice"
+msgstr "Avis de violation"
+
+#. module: privacy_breach_notice
+#: model:ir.model,name:privacy_breach_notice.model_privacy_breach_notice
+msgid "Breach notice to the controller"
+msgstr "Avis de violation au responsable"
+
+#. module: privacy_breach_notice
+#: model:ir.ui.menu,name:privacy_breach_notice.menu_privacy_breach_notices
+msgid "Breach notices (service provider)"
+msgstr "Avis de violation (mandataire)"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_search
+msgid "Breaches"
+msgstr "Violations"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_user_agent
+msgid "Browser"
+msgstr "Navigateur"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice_report_line__category
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Category"
+msgstr "Catégorie"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Cause"
+msgstr "Cause"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__cause
+msgid "Cause, if known"
+msgstr "Cause, si elle est connue"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__circumstances
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Circumstances"
+msgstr "Circonstances"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "Code received"
+msgstr "Code reçu"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "Code to acknowledge receipt of notice %s"
+msgstr "Code pour accuser réception de l'avis %s"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Confidentiality breach notice"
+msgstr "Avis de violation de la confidentialité"
+
+#. module: privacy_breach_notice
+#: model:mail.template,subject:privacy_breach_notice.mail_template_breach_notice
+msgid ""
+"Confidentiality breach notice {{ object.display_name }}: {{ "
+"object.responsible_id.name }}"
+msgstr ""
+"Avis de violation de la confidentialité {{ object.display_name }} : {{ "
+"object.responsible_id.name }}"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__contact_user_id
+msgid "Contact person"
+msgstr "Personne à joindre"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Contact person:"
+msgstr "Personne à joindre :"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Contract"
+msgstr "Contrat"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__contract_ref
+msgid "Contract reference"
+msgstr "Référence du contrat"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__responsible_id
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_search
+msgid "Controller"
+msgstr "Responsable"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice_report_line__count
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Count"
+msgstr "Nombre"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__create_uid
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice_report_line__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__create_date
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice_report_line__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__is_latest
+msgid "Current version"
+msgstr "Version courante"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__exfiltration
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Data leaving"
+msgstr "Sortie des données"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__exfiltration__confirmed
+msgid "Data left: confirmed"
+msgstr "Sortie confirmée"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__exfiltration__suspected
+msgid "Data left: suspected"
+msgstr "Sortie soupçonnée"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__officer_email
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Designated receiving address"
+msgstr "Adresse de réception désignée"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice_report_line__note
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Detail"
+msgstr "Précision"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__display_name
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice_report_line__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: privacy_breach_notice
+#: model:ir.model,name:privacy_breach_notice.model_mail_followers
+msgid "Document Followers"
+msgstr "Abonnés au document"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__state__draft
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_search
+msgid "Drafts"
+msgstr "Brouillons"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Electronically signed by"
+msgstr "Signé électroniquement par"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__mail_id
+msgid "Email"
+msgstr "Courriel"
+
+#. module: privacy_breach_notice
+#: model:ir.model,name:privacy_breach_notice.model_mail_template
+msgid "Email Templates"
+msgstr "Modèles d'e-mail"
+
+#. module: privacy_breach_notice
+#: model:ir.model,name:privacy_breach_notice.model_mail_compose_message
+msgid "Email composition wizard"
+msgstr "Assistant de rédaction de courriel"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__mail_state
+msgid "Email status"
+msgstr "État du courriel"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__encryption__yes
+msgid "Encrypted"
+msgstr "Chiffrés"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__encryption
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Encryption"
+msgstr "Chiffrement"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid "Facts for the assessment"
+msgstr "Faits pour l'évaluation"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Facts useful to your assessment"
+msgstr "Faits utiles à votre évaluation"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__failed_message_ids
+msgid "Failed Messages"
+msgstr "Messages en échec"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__stage__final
+msgid "Final notice"
+msgstr "Avis final"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome par ex. fa-tasks"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__third_parties_note
+msgid "For example a financial institution (s. 3.5, para. 2)."
+msgstr "Par exemple une institution financière (art. 3.5, al. 2)."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice_report_line__category
+msgid ""
+"For example: refused logins to one of the client's accounts, attempted "
+"exploitation of its instance."
+msgstr ""
+"Par exemple : connexions refusées à un compte du client, exploitation tentée"
+" sur son instance."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "Get a code"
+msgstr "Recevoir un code"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "I confirm that I have received this notice."
+msgstr "Je confirme avoir reçu cet avis."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__id
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice_report_line__id
+msgid "ID"
+msgstr "ID"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_ip
+msgid "IP address"
+msgstr "Adresse IP"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône pour indiquer une activité d'exception."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__message_has_error
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur de livraison."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "Incorrect code."
+msgstr "Code incorrect."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid "Information and persons"
+msgstr "Renseignements et personnes"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__pi_description
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Information involved"
+msgstr "Renseignements visés"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__root_id
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__stage__initial
+msgid "Initial notice"
+msgstr "Avis initial"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__law_enforcement_note
+msgid "Investigation details"
+msgstr "Précisions sur l'enquête"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__message_is_follower
+msgid "Is Follower"
+msgstr "Est un abonné"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__write_uid
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice_report_line__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__write_date
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice_report_line__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: privacy_breach_notice
+#: model:ir.model,name:privacy_breach_notice.model_privacy_breach_notice_report_line
+msgid "Line of the attempts report"
+msgstr "Ligne du relevé des tentatives"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__nature__loss
+msgid "Loss or other breach of protection"
+msgstr "Perte ou autre atteinte à la protection"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid "Measures"
+msgstr "Mesures"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Measures taken or planned"
+msgstr "Mesures prises ou prévues"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__measures_taken
+msgid "Measures taken or planned, dated"
+msgstr "Mesures prises ou prévues, datées"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__subject_measures
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Measures the persons could take"
+msgstr "Mesures que les personnes pourraient prendre"
+
+#. module: privacy_breach_notice
+#: model:ir.model,name:privacy_breach_notice.model_base_partner_merge_automatic_wizard
+msgid "Merge Partner Wizard"
+msgstr "Assistant de fusion des partenaires"
+
+#. module: privacy_breach_notice
+#: model:ir.model,name:privacy_breach_notice.model_mail_message
+msgid "Message"
+msgstr "Message"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__message_content
+msgid "Message Content"
+msgstr "Contenu du message"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: privacy_breach_notice
+#: model:ir.model,name:privacy_breach_notice.model_mail_notification
+msgid "Message Notifications"
+msgstr "Notifications par message"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__message_search
+msgid "Message Search"
+msgstr "Recherche de message"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__message_content
+msgid "Message content, to be used only in searches"
+msgstr "Contenu du message, à n'utiliser que dans les recherches"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_mail_notification__privacy_registre
+msgid "Message of a notice or of the register"
+msgstr "Message d'un avis ou du registre"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__message_search
+msgid "Message search, to be used only in searches"
+msgstr "Recherche de message, à n'utiliser que dans les recherches"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__nature
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Nature"
+msgstr "Nature"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "New notice"
+msgstr "Nouvel avis"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Activité suivante de l'événement du calendrier"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de l'activité suivante"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type d'activités à venir"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.actions.act_window,help:privacy_breach_notice.action_breach_notice
+msgid "No breach notice"
+msgstr "Aucun avis de violation"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__exfiltration__none_found
+msgid "No trace of data leaving"
+msgstr "Aucune trace de sortie"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__encryption__no
+msgid "Not encrypted"
+msgstr "Non chiffrés"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice_report_line__notice_id
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_search
+msgid "Notice"
+msgstr "Avis"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "Notice %s already has this version."
+msgstr "L'avis %s a déjà cette version."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "Notice %s has already been sent."
+msgstr "L'avis %s est déjà envoyé."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid ""
+"Notice %s has already been sent: its content no longer changes. Create an "
+"update."
+msgstr ""
+"L'avis %s est déjà envoyé : son contenu ne change plus. Créez une mise à "
+"jour."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__ack_channel__link
+msgid "Notice link"
+msgstr "Lien de l'avis"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__pdf_attachment_id
+msgid "Notice sent (PDF)"
+msgstr "Avis envoyé (PDF)"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__law_enforcement_note
+msgid ""
+"Notifying the persons concerned may be deferred while it would hinder an "
+"investigation (s. 3.5, para. 3): the controller must know."
+msgstr ""
+"Aviser les personnes peut être reporté tant que cela entraverait une enquête"
+" (art. 3.5, al. 3) : le responsable doit le savoir."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__name
+msgid "Number"
+msgstr "Numéro"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages nécessitant une action"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec des erreurs d'envoi"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Observed by the service provider"
+msgstr "Constaté par le mandataire"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__discovered_at
+msgid "Observed by us on"
+msgstr "Constaté par nous le"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Occurrence"
+msgstr "Survenance"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__occurred_from
+msgid "Occurrence, from"
+msgstr "Survenance, du"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__occurred_to
+msgid "Occurrence, to"
+msgstr "Survenance, au"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/base_partner_merge.py:0
+msgid ""
+"One of these records carries a breach notice: only an administrator can "
+"merge it, checking where the notices will go."
+msgstr ""
+"Une de ces fiches porte un avis de violation : seule une personne "
+"administratrice peut la fusionner, en vérifiant où iront les avis."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Other facts"
+msgstr "Autres faits"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__assessment_facts
+msgid "Other facts useful to the assessment"
+msgstr "Autres faits utiles à l'évaluation"
+
+#. module: privacy_breach_notice
+#: model:ir.model,name:privacy_breach_notice.model_mail_mail
+msgid "Outgoing Mails"
+msgstr "E-mails sortants"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__encryption__partial
+msgid "Partly encrypted"
+msgstr "Chiffrés en partie"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__report_period_from
+msgid "Period, from"
+msgstr "Période, du"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__report_period_to
+msgid "Period, to"
+msgstr "Période, au"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__notice_type__report
+msgid "Periodic report of attempts"
+msgstr "Relevé périodique des tentatives"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "Person in charge of the protection of personal information"
+msgstr "Responsable de la protection des renseignements personnels"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__subject_count
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Persons concerned"
+msgstr "Personnes concernées"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__law_enforcement
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Police involved"
+msgstr "Corps policier en cause"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid "Prepare an update"
+msgstr "Préparer une mise à jour"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__previous_id
+msgid "Previous version"
+msgstr "Version précédente"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__officer_partner_id
+msgid "Privacy officer"
+msgstr "Responsable de la protection des RP"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_mail_followers__privacy_in_company
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_mail_notification__privacy_in_company
+msgid "Privacy record in my companies"
+msgstr "Fiche Vie privée dans mes sociétés"
+
+#. module: privacy_breach_notice
+#: model:mail.template,name:privacy_breach_notice.mail_template_breach_notice
+msgid "Privacy: breach notice to the controller"
+msgstr "Vie privée : avis de violation au responsable"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "Questions:"
+msgstr "Pour toute question :"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__rating_ids
+msgid "Ratings"
+msgstr "Évaluations"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid "Re-arm acknowledgement codes"
+msgstr "Réarmer les codes d'accusé"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "Read the notice (PDF)"
+msgstr "Lire l'avis (PDF)"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "Receipt acknowledged on"
+msgstr "Réception accusée le"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__assessment_facts
+msgid ""
+"Recovery or destruction of the data, known perpetrator, signs of malicious "
+"use. Facts, not a conclusion."
+msgstr ""
+"Récupération ou destruction des données, auteur connu, signes d'une "
+"utilisation malveillante. Des faits, pas une conclusion."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_search
+msgid "Reports"
+msgstr "Relevés"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "Request a code, then enter it."
+msgstr "Demandez un code, puis saisissez-le."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__content_sha256
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "SHA-256 fingerprint"
+msgstr "Empreinte SHA-256"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__notice_type
+msgid ""
+"Section 18.3 covers \"any violation or attempted violation\". An attempt "
+"aimed at this client's information is notified on its own; attempts blocked "
+"on its infrastructure go into a periodic report."
+msgstr ""
+"L'article 18.3 vise « toute violation ou tentative de violation ». Une "
+"tentative dirigée vers les renseignements de ce client s'avise à l'unité ; "
+"les tentatives bloquées sur son infrastructure partent en relevé périodique."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid "Sending"
+msgstr "Envoi"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid "Sending and acknowledgement"
+msgstr "Envoi et accusé"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__sensitivity_note
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Sensitivity"
+msgstr "Sensibilité"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__state__sent
+msgid "Sent"
+msgstr "Envoyé"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__sent_at
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "Sent on"
+msgstr "Envoyé le"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__sent_to
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "Sent to"
+msgstr "Envoyé à"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice_report_line__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Service provider"
+msgstr "Mandataire"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid "Sign and send"
+msgstr "Signer et envoyer"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Signature and contact"
+msgstr "Signature et contact"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__signer_id
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "Signed by"
+msgstr "Signé par"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__signer_title
+msgid "Signer's title"
+msgstr "Titre du signataire"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__stage
+msgid "Stage"
+msgstr "Étape"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__state
+msgid "Status"
+msgstr "État"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Statut basé sur les activités\n"
+"En retard : la date d'échéance est déjà dépassée\n"
+"Aujourd'hui : la date d'activité est aujourd'hui\n"
+"Planifiée : activités futures"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__officer_partner_id
+msgid "Taken from the designation on the organization's record."
+msgstr "Repris de la désignation faite sur la fiche de l'organisation."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__notice_type__attempt
+msgid "Targeted attempt"
+msgstr "Tentative ciblée"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/ir_attachment.py:0
+msgid "The PDF of a sent breach notice cannot be deleted."
+msgstr "Le PDF d'un avis de violation envoyé ne se supprime pas."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/ir_attachment.py:0
+msgid "The PDF of a sent breach notice cannot be modified."
+msgstr "Le PDF d'un avis de violation envoyé ne se modifie pas."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "The acknowledged fingerprint is not that of the notice sent."
+msgstr "L'empreinte accusée n'est pas celle de l'avis envoyé."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid ""
+"The acknowledgement attests that the notice reached you, to the second, for "
+"the text whose fingerprint appears above. It does not say that you agree "
+"with its content, nor with any assessment of the risk, which is yours to "
+"make."
+msgstr ""
+"L'accusé atteste que l'avis vous est parvenu, à la seconde et pour le texte dont\n"
+"                            l'empreinte figure ci-dessus. Il ne dit pas que vous êtes d'accord avec son contenu,\n"
+"                            ni avec une évaluation du risque, qui vous revient."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__officer_email
+msgid ""
+"The address designated on the controller's record, read again when sending: "
+"the notice goes there and nowhere else. A document is presumed received "
+"there as soon as it becomes accessible there (CQLR c. C-1.1, s. 31). To "
+"change it, change the designation on the record."
+msgstr ""
+"L'adresse que la fiche du responsable désigne, relue à l'envoi : l'avis part"
+" là et nulle part ailleurs. Un document y est présumé reçu dès qu'il y "
+"devient accessible (C-1.1, art. 31). Pour la changer, changez la désignation"
+" sur la fiche."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__pi_description
+msgid "The categories of information, never the information itself."
+msgstr ""
+"Les catégories de renseignements, jamais les renseignements eux-mêmes."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid ""
+"The codes already sent will no longer work, and the client can request new "
+"ones. Do this if someone exhausted the codes with a copied link."
+msgstr ""
+"Les codes déjà envoyés ne vaudront plus, et le client pourra en redemander. "
+"À faire si quelqu'un a épuisé les codes avec un lien recopié."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid ""
+"The controller of a notice is an organization, and its own parent: %s is not"
+" (or no longer). Check its record before sending."
+msgstr ""
+"Le responsable d'un avis est une organisation, et sa propre maison : %s ne "
+"l'est pas (ou plus). Vérifiez sa fiche avant d'envoyer."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid ""
+"The email template must render the acknowledgement link once, and only once:"
+" the notice is not sent."
+msgstr ""
+"Le gabarit du courriel doit rendre le lien d'accusé de réception une fois, "
+"et une seule : l'avis n'est pas envoyé."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "The end of the occurrence is before its start."
+msgstr "La fin de la survenance précède son début."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "The end of the report period is before its start."
+msgstr "La fin de la période du relevé précède son début."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__content_sha256
+msgid "The fingerprint of the PDF sent, frozen when sent."
+msgstr "L'empreinte du PDF envoyé, figée à l'envoi."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__nature
+msgid ""
+"The four cases of section 3.6, as we observe them. The controller alone "
+"decides whether it is a confidentiality incident."
+msgstr ""
+"Les quatre cas de l'article 3.6, tels que nous les constatons. Le "
+"responsable décide seul s'il s'agit d'un incident de confidentialité."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "The information and the persons"
+msgstr "Les renseignements et les personnes"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "The name of the person acknowledging receipt is required."
+msgstr "Le nom de la personne qui accuse réception est requis."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid ""
+"The notice sets out the facts we observe, never the conclusion on the risk "
+"of serious injury: that belongs to the controller. No information that "
+"identifies a person: a list of affected accounts goes separately, through a "
+"secure transfer."
+msgstr ""
+"L'avis porte les faits que nous constatons, jamais la conclusion sur le risque de\n"
+"                        préjudice sérieux : elle revient au responsable. Aucun renseignement qui identifie\n"
+"                        une personne : une liste de comptes touchés part à part, par un transfert sécurisé."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid ""
+"The notice will be signed in your name, frozen and sent to the designated "
+"receiving address. Its content can no longer change: a correction is made by"
+" an update."
+msgstr ""
+"L'avis sera signé à votre nom, figé et envoyé à l'adresse de réception "
+"désignée. Son contenu ne pourra plus changer : une correction se fera par "
+"une mise à jour."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid ""
+"The number, version, sending and acknowledgement are recorded by the system "
+"only."
+msgstr "Le numéro, la version, l'envoi et l'accusé se consignent seuls."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/mail_template.py:0
+msgid ""
+"The official breach notice template can only be changed by an administrator."
+msgstr ""
+"Le gabarit officiel de l'avis de violation ne se modifie qu'en "
+"administration."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__responsible_id
+msgid ""
+"The organization whose personal information is affected, and for which we "
+"act as service provider."
+msgstr ""
+"L'organisation dont les renseignements personnels sont touchés, et pour qui "
+"nous exerçons le mandat."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "The report of a sent notice no longer changes."
+msgstr "Le relevé d'un avis envoyé ne change plus."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid ""
+"The stored PDF no longer matches the fingerprint of the notice sent. Do not acknowledge it:\n"
+"                    contact"
+msgstr ""
+"Le PDF conservé ne correspond plus à l'empreinte de l'avis envoyé. Ne l'accusez pas :\n"
+"                    communiquez avec"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid ""
+"The stored PDF no longer matches the notice sent: an acknowledgement cannot "
+"cover a text that can no longer be shown."
+msgstr ""
+"Le PDF conservé ne correspond plus à l'avis envoyé : l'accusé ne peut pas "
+"porter sur un texte qu'on ne peut plus montrer."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__third_parties_note
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Third parties who can reduce the risk"
+msgstr "Tiers qui peuvent diminuer le risque"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "This code has expired: request a new one."
+msgstr "Ce code a expiré : demandez-en un nouveau."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "This notice has not been sent."
+msgstr "Cet avis n'a pas été envoyé."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid ""
+"This notice is given under section 18.3 of the Act respecting the protection"
+" of personal information in the private sector. It sets out the facts the "
+"service provider observes. Assessing the risk of serious injury (s. 3.7), "
+"notifying the Commission d'accès à l'information and the persons concerned "
+"(s. 3.5) and recording the incident in the register (s. 3.8) remain with the"
+" controller. It contains no information that identifies a person."
+msgstr ""
+"Cet avis est donné en vertu de l'article 18.3 de la Loi sur la protection des\n"
+"                            renseignements personnels dans le secteur privé. Il porte les faits que le mandataire\n"
+"                            constate. L'évaluation du risque de préjudice sérieux (art. 3.7), les avis à la\n"
+"                            Commission d'accès à l'information et aux personnes concernées (art. 3.5) et\n"
+"                            l'inscription au registre des incidents (art. 3.8) reviennent au responsable.\n"
+"                            Aucun renseignement qui identifie une personne n'y figure."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "This notice is no longer awaiting acknowledgement."
+msgstr "Cet avis n'attend plus d'accusé."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_title
+msgid "Title"
+msgstr "Titre"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "Too many attempts for this code: request a new one."
+msgstr "Trop d'essais pour ce code : demandez-en un nouveau."
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "Too many codes requested for this notice: contact the person to reach."
+msgstr ""
+"Trop de codes demandés pour cet avis : communiquez avec la personne à "
+"joindre."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__notice_type
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "Type"
+msgstr "Type"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type d'activité d'exception enregistrée."
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid ""
+"UTC.\n"
+"                            This document is frozen when sent; its SHA-256 fingerprint accompanies it in the email\n"
+"                            and on the acknowledgement page."
+msgstr ""
+"UTC.\n"
+"                            Ce document est figé à son envoi ; son empreinte SHA-256 l'accompagne dans le courriel\n"
+"                            et sur la page d'accusé de réception."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__nature__unauthorized_access
+msgid "Unauthorized access"
+msgstr "Accès non autorisé"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__nature__unauthorized_disclosure
+msgid "Unauthorized disclosure"
+msgstr "Communication non autorisée"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__nature__unauthorized_use
+msgid "Unauthorized use"
+msgstr "Utilisation non autorisée"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__encryption__unknown
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__exfiltration__unknown
+msgid "Unknown"
+msgstr "Inconnu"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/mail_followers.py:0
+msgid "Unsupported search."
+msgstr "Recherche non prise en charge."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__stage__update
+msgid "Update"
+msgstr "Mise à jour"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__version
+msgid "Version"
+msgstr "Version"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,help:privacy_breach_notice.field_privacy_breach_notice__website_message_ids
+msgid "Website communication history"
+msgstr "Historique de communication du site web"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_form
+msgid "What happened"
+msgstr "Ce qui s'est produit"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "What is being done"
+msgstr "Ce qui est fait"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.actions.act_window,help:privacy_breach_notice.action_breach_notice
+msgid ""
+"When an event affects the confidentiality of personal information you hold "
+"for a client, the law requires you to notify its person in charge of the "
+"protection of personal information without delay, even of an attempt."
+msgstr ""
+"Quand un événement touche la confidentialité de renseignements personnels que vous\n"
+"                détenez pour un client, la loi vous oblige à aviser sans délai son responsable de la\n"
+"                protection des renseignements personnels, même d'une tentative."
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__pi_unknown_reason
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "Why they cannot be described yet"
+msgstr "Pourquoi on ne peut pas encore les décrire"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "Your name"
+msgstr "Votre nom"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "Your title"
+msgstr "Votre titre"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "at least one line of blocked attempts"
+msgstr "au moins une ligne de tentatives bloquées"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid "by"
+msgstr "par"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.ack_page
+msgid ""
+"notifies you, as service provider, of an event that\n"
+"                    affects the confidentiality of personal information of"
+msgstr ""
+"vous avise, à titre de mandataire, d'un événement qui\n"
+"                    touche la confidentialité de renseignements personnels de"
+
+#. module: privacy_breach_notice
+#: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__subject_count_quebec
+msgid "of whom residing in Québec"
+msgstr "dont résidant au Québec"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "the circumstances"
+msgstr "les circonstances"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "the designated receiving address"
+msgstr "l'adresse de réception désignée"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "the information involved, or why it cannot be described yet"
+msgstr ""
+"les renseignements visés, ou pourquoi on ne peut pas encore les décrire"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "the nature"
+msgstr "la nature"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "the report period"
+msgstr "la période du relevé"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "to"
+msgstr "au"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+msgid "when we observed it"
+msgstr "le moment où nous l'avons constaté"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
+msgid "· replaces"
+msgstr "· remplace"

@@ -1,6 +1,9 @@
 {
     "name": "Fédération : avis de violation",
-    "version": "18.0.1.0.0",
+    # 18.0.1.0.1: List labels from privacy_consent / privacy_breach_notice are read
+    #   translated (_description_selection): their source is English since those
+    #   modules switched, and .selection would have written English to the register.
+    "version": "18.0.1.0.1",
     "category": "Privacy/Compliance",
     "summary": "L'avis de violation d'un mandataire arrive dans le registre des incidents de son "
                "client jumelé, et l'accusé de son responsable revient avec l'empreinte lue",

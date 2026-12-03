@@ -26,3 +26,4 @@ from . import test_lien_prolonge_et_destinataires
 from . import test_rprp_designe
 from . import test_anonymisation_contrat
 from . import test_wizard_owner
+from . import test_deux_langues

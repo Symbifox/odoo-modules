@@ -5,64 +5,64 @@ class PrivacyRetentionPolicy(models.Model):
     """Politique de rétention des données par finalité."""
 
     _name = "privacy.retention.policy"
-    _description = "Politique de rétention des données"
+    _description = "Data retention policy"
     _order = "purpose_id, id"
 
     purpose_id = fields.Many2one(
         comodel_name="privacy.purpose",
-        string="Finalité",
+        string="Purpose",
         required=True,
         ondelete="cascade",
         index=True,
-        help="La finalité à laquelle cette politique de rétention s'applique",
+        help="The purpose this retention policy applies to",
     )
     retention_days = fields.Integer(
-        string="Jours de rétention",
+        string="Retention days",
         required=True,
         default=365,
-        help="Nombre de jours de conservation des données après l'événement déclencheur",
+        help="Number of days the data is kept after the triggering event",
     )
     trigger_on = fields.Selection(
         selection=[
-            ("expiration", "Après expiration"),
-            ("withdrawal", "Après révocation"),
-            ("both", "Après expiration ou révocation"),
+            ("expiration", "After expiry"),
+            ("withdrawal", "After withdrawal"),
+            ("both", "After expiry or withdrawal"),
         ],
-        string="Déclencheur",
+        string="Trigger",
         default="both",
         required=True,
-        help="Quand commencer à compter la période de rétention",
+        help="When to start counting the retention period",
     )
     destruction_method = fields.Selection(
         selection=[
-            ("anonymize", "Anonymiser les données"),
-            ("delete", "Supprimer les enregistrements"),
-            ("archive", "Archiver seulement"),
-            ("manual", "Révision manuelle"),
+            ("anonymize", "Anonymize the data"),
+            ("delete", "Delete the records"),
+            ("archive", "Archive only"),
+            ("manual", "Manual review"),
         ],
-        string="Méthode de destruction",
+        string="Destruction method",
         default="anonymize",
         required=True,
-        help="Comment traiter les données après la période de rétention",
+        help="How to handle the data after the retention period",
     )
     data_categories = fields.Text(
-        string="Catégories de données",
-        help="Catégories de données personnelles couvertes par cette politique",
+        string="Data categories",
+        help="Categories of personal information covered by this policy",
     )
     active = fields.Boolean(default=True)
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
     )
     notes = fields.Text(
         string="Notes",
-        help="Notes supplémentaires concernant cette politique de rétention",
+        help="Additional notes about this retention policy",
     )
 
     # Statistics
     destruction_request_count = fields.Integer(
-        string="Demandes de destruction",
+        string="Destruction requests",
         compute="_compute_destruction_request_count",
     )
 
@@ -70,7 +70,7 @@ class PrivacyRetentionPolicy(models.Model):
         (
             "purpose_company_uniq",
             "unique(purpose_id, company_id)",
-            "Chaque finalité ne peut avoir qu'une seule politique de rétention par société !",
+            "Each purpose can only have one retention policy per company!",
         ),
     ]
 

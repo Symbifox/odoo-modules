@@ -53,6 +53,12 @@ their own kinds (`breach.share`, `breach.ack`). There is no `breach.card`: a sen
 never changes, each version is a new share. With `bf_federation_discuss`, the companion
 `bf_federation_privacy_discuss` makes sure no discussion channel is attached to a notice.
 
+## Changelog
+
+- **18.0.1.0.1**: the incident record filed in the client's register is written whole
+  in the register's language, with encryption and data-leaving labels read translated
+  (`privacy_breach_notice` now has an English source).
+
 ## Dependencies
 
 `bf_federation`, `privacy_breach_notice`, `privacy_incident`.

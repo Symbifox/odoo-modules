@@ -10,8 +10,9 @@ class SmsSms(models.Model):
     def _breach_refuse(self):
         if self.sudo().mail_message_id.filtered(lambda m: m.model == WATCHED and m.res_id) \
                 and not self.env["mail.message"]._breach_register_actor_is_system():
-            raise UserError(_("Un avis de violation ne part pas par SMS : le courriel à l'adresse "
-                              "désignée fait foi."))
+            raise UserError(_("A breach notice is never sent by SMS: the "
+                              "email to the designated address is the "
+                              "record."))
 
     @api.model_create_multi
     def create(self, vals_list):

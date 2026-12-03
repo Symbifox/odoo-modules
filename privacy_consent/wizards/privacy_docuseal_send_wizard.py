@@ -6,44 +6,45 @@ class PrivacyDocusealSendWizard(models.TransientModel):
     """Assistant d'envoi pour signature DocuSeal."""
 
     _name = "privacy.docuseal.send.wizard"
-    _description = "Envoyer pour signature DocuSeal"
+    _description = "Send for DocuSeal signature"
 
     consent_id = fields.Many2one(
         comodel_name="privacy.consent",
-        string="Consentement",
+        string="Consent",
         required=True,
         readonly=True,
     )
     partner_id = fields.Many2one(
         related="consent_id.subject_partner_id",
-        string="Sujet",
+        string="Person concerned",
         readonly=True,
     )
     purpose_id = fields.Many2one(
         related="consent_id.purpose_id",
-        string="Finalité",
+        string="Purpose",
         readonly=True,
     )
     partner_email = fields.Char(
         related="consent_id.subject_partner_id.email",
-        string="Courriel",
+        string="Email",
         readonly=True,
     )
 
     template_id = fields.Many2one(
         comodel_name="privacy.docuseal.template",
-        string="Modèle DocuSeal",
+        string="DocuSeal template",
         required=True,
         domain="[('purpose_id', '=', purpose_id), ('active', '=', True)]",
     )
     custom_message = fields.Text(
-        string="Message personnalisé",
-        help="Message personnalisé optionnel à inclure dans le courriel de demande de signature",
+        string="Custom message",
+        help="Optional custom message to include in the signature request "
+             "email",
     )
     send_email = fields.Boolean(
-        string="Envoyer une notification par courriel",
+        string="Send an email notification",
         default=True,
-        help="Envoyer une notification par courriel au signataire via DocuSeal",
+        help="Send an email notification to the signer through DocuSeal",
     )
 
     @api.onchange("consent_id")

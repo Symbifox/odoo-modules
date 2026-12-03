@@ -7,99 +7,99 @@ class PrivacyDashboard(models.TransientModel):
     """Tableau de bord des consentements de vie privée avec KPIs."""
 
     _name = "privacy.dashboard"
-    _description = "Tableau de bord des consentements"
+    _description = "Consent dashboard"
 
     # Tracking fields
-    last_refresh = fields.Datetime(string="Dernière actualisation", readonly=True)
+    last_refresh = fields.Datetime(string="Last refreshed", readonly=True)
 
     # Consent Status KPIs
     pending_requests = fields.Integer(
-        string="Demandes en attente",
+        string="Pending requests",
         compute="_compute_stats",
     )
     expiring_30_days = fields.Integer(
-        string="Expirant 0-30 jours",
+        string="Expiring in 0-30 days",
         compute="_compute_stats",
     )
     expiring_60_days = fields.Integer(
-        string="Expirant 30-60 jours",
+        string="Expiring in 30-60 days",
         compute="_compute_stats",
     )
     expiring_90_days = fields.Integer(
-        string="Expirant 60-90 jours",
+        string="Expiring in 60-90 days",
         compute="_compute_stats",
     )
     expired_consents = fields.Integer(
-        string="Consentements expirés",
+        string="Expired consents",
         compute="_compute_stats",
     )
     granted_consents = fields.Integer(
-        string="Consentements accordés",
+        string="Granted consents",
         compute="_compute_stats",
     )
     refused_consents = fields.Integer(
-        string="Consentements refusés",
+        string="Refused consents",
         compute="_compute_stats",
     )
     withdrawn_consents = fields.Integer(
-        string="Consentements révoqués",
+        string="Withdrawn consents",
         compute="_compute_stats",
     )
 
     # Rate KPIs
     consent_rate = fields.Float(
-        string="Taux de consentement (%)",
+        string="Consent rate (%)",
         digits=(5, 0),
         compute="_compute_stats",
     )
     evidence_rate = fields.Float(
-        string="Taux de preuve (%)",
+        string="Evidence rate (%)",
         digits=(5, 0),
         compute="_compute_stats",
     )
 
     # DNC KPIs
     dnc_count = fields.Integer(
-        string="Ne pas contacter",
+        string="Do Not Contact",
         compute="_compute_stats",
     )
 
     # Destruction KPIs
     pending_destructions = fields.Integer(
-        string="Destructions en attente",
+        string="Pending destructions",
         compute="_compute_stats",
     )
 
     # Renewal KPIs
     renewal_emails_pending = fields.Integer(
-        string="Courriels de renouvellement en attente",
+        string="Pending renewal emails",
         compute="_compute_stats",
-        help="Consentements expirant dans les 90 jours qui n'ont pas encore été renouvelés",
+        help="Consents expiring within 90 days that have not been renewed yet",
     )
 
     # Document destruction KPIs
     register_entries_count = fields.Integer(
-        string="Entrées au registre",
+        string="Entries in the register",
         compute="_compute_stats",
     )
     register_entries_month = fields.Integer(
-        string="Destructions ce mois",
+        string="Destructions this month",
         compute="_compute_stats",
     )
     active_campaigns = fields.Integer(
-        string="Campagnes en cours",
+        string="Campaigns in progress",
         compute="_compute_stats",
     )
     assessments_due = fields.Integer(
-        string="Réévaluations dues",
+        string="Reassessments due",
         compute="_compute_stats",
     )
     documents_classified = fields.Integer(
-        string="Documents classifiés",
+        string="Classified documents",
         compute="_compute_stats",
     )
     documents_past_retention = fields.Integer(
-        string="Rétention dépassée",
+        string="Past retention",
         compute="_compute_stats",
     )
 
@@ -287,7 +287,7 @@ class PrivacyDashboard(models.TransientModel):
         """View pending consent requests."""
         return {
             "type": "ir.actions.act_window",
-            "name": "Demandes en attente",
+            "name": self.env._("Pending requests"),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
             "domain": [("status", "=", "pending")],
@@ -300,7 +300,7 @@ class PrivacyDashboard(models.TransientModel):
         date_30 = now + timedelta(days=30)
         return {
             "type": "ir.actions.act_window",
-            "name": "Expirant dans 0-30 jours",
+            "name": self.env._("Expiring in 0-30 days"),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
             "domain": [
@@ -317,7 +317,7 @@ class PrivacyDashboard(models.TransientModel):
         date_60 = now + timedelta(days=60)
         return {
             "type": "ir.actions.act_window",
-            "name": "Expirant dans 30-60 jours",
+            "name": self.env._("Expiring in 30-60 days"),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
             "domain": [
@@ -334,7 +334,7 @@ class PrivacyDashboard(models.TransientModel):
         date_90 = now + timedelta(days=90)
         return {
             "type": "ir.actions.act_window",
-            "name": "Expirant dans 60-90 jours",
+            "name": self.env._("Expiring in 60-90 days"),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
             "domain": [
@@ -348,7 +348,7 @@ class PrivacyDashboard(models.TransientModel):
         """View expired consents."""
         return {
             "type": "ir.actions.act_window",
-            "name": "Consentements expirés",
+            "name": self.env._("Expired consents"),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
             "domain": [("status", "=", "expired")],
@@ -358,7 +358,7 @@ class PrivacyDashboard(models.TransientModel):
         """View granted consents."""
         return {
             "type": "ir.actions.act_window",
-            "name": "Consentements accordés",
+            "name": self.env._("Granted consents"),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
             "domain": [("status", "=", "granted")],
@@ -368,7 +368,7 @@ class PrivacyDashboard(models.TransientModel):
         """View refused consents."""
         return {
             "type": "ir.actions.act_window",
-            "name": "Consentements refusés",
+            "name": self.env._("Refused consents"),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
             "domain": [("status", "=", "refused")],
@@ -378,7 +378,7 @@ class PrivacyDashboard(models.TransientModel):
         """View withdrawn consents."""
         return {
             "type": "ir.actions.act_window",
-            "name": "Consentements révoqués",
+            "name": self.env._("Withdrawn consents"),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
             "domain": [("status", "=", "withdrawn")],
@@ -388,7 +388,7 @@ class PrivacyDashboard(models.TransientModel):
         """View Do Not Contact preferences."""
         return {
             "type": "ir.actions.act_window",
-            "name": "Ne pas contacter",
+            "name": self.env._("Do Not Contact"),
             "res_model": "privacy.contact.preference",
             "views": [[False, "list"], [False, "form"]],
             "domain": [("do_not_contact", "=", True)],
@@ -398,7 +398,7 @@ class PrivacyDashboard(models.TransientModel):
         """View pending destruction requests."""
         return {
             "type": "ir.actions.act_window",
-            "name": "Destructions en attente",
+            "name": self.env._("Pending destructions"),
             "res_model": "privacy.destruction.request",
             "views": [[False, "list"], [False, "form"]],
             "domain": [("state", "=", "pending")],
@@ -408,7 +408,7 @@ class PrivacyDashboard(models.TransientModel):
         """View destruction register."""
         return {
             "type": "ir.actions.act_window",
-            "name": "Registre de destruction",
+            "name": self.env._("Destruction register"),
             "res_model": "privacy.destruction.register",
             "views": [[False, "list"], [False, "form"]],
             "domain": [],
@@ -419,7 +419,7 @@ class PrivacyDashboard(models.TransientModel):
         month_start = fields.Date.today().replace(day=1)
         return {
             "type": "ir.actions.act_window",
-            "name": "Destructions ce mois",
+            "name": self.env._("Destructions this month"),
             "res_model": "privacy.destruction.register",
             "views": [[False, "list"], [False, "form"]],
             "domain": [("destruction_date", ">=", month_start)],
@@ -429,7 +429,7 @@ class PrivacyDashboard(models.TransientModel):
         """View active destruction campaigns."""
         return {
             "type": "ir.actions.act_window",
-            "name": "Campagnes en cours",
+            "name": self.env._("Campaigns in progress"),
             "res_model": "privacy.destruction.campaign",
             "views": [[False, "list"], [False, "form"]],
             "domain": [("state", "in", ["scanning", "review", "approved", "executing"])],
@@ -439,7 +439,7 @@ class PrivacyDashboard(models.TransientModel):
         """View anonymization assessments due for reassessment."""
         return {
             "type": "ir.actions.act_window",
-            "name": "Réévaluations dues",
+            "name": self.env._("Reassessments due"),
             "res_model": "privacy.anonymization.assessment",
             "views": [[False, "list"], [False, "form"]],
             "domain": [("state", "=", "reassessment_due")],
@@ -449,7 +449,7 @@ class PrivacyDashboard(models.TransientModel):
         """View classified documents."""
         return {
             "type": "ir.actions.act_window",
-            "name": "Documents classifiés",
+            "name": self.env._("Classified documents"),
             "res_model": "privacy.document.classification",
             "views": [[False, "list"], [False, "form"]],
             "domain": [("active", "=", True)],
@@ -460,7 +460,7 @@ class PrivacyDashboard(models.TransientModel):
         today = fields.Date.today()
         return {
             "type": "ir.actions.act_window",
-            "name": "Rétention dépassée",
+            "name": self.env._("Past retention"),
             "res_model": "privacy.document.classification",
             "views": [[False, "list"], [False, "form"]],
             "domain": [
@@ -476,7 +476,7 @@ class PrivacyDashboard(models.TransientModel):
         date_90 = now + timedelta(days=90)
         return {
             "type": "ir.actions.act_window",
-            "name": "Courriels de renouvellement en attente",
+            "name": self.env._("Pending renewal emails"),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
             "domain": [

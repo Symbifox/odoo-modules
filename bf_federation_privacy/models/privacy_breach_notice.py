@@ -328,11 +328,21 @@ class PrivacyBreachNotice(models.Model):
     def _breach_file_in_register(self, peer, card, pdf):
         """La fiche du registre : créée au premier avis, mise à jour par les suivants."""
         self.ensure_one()
+        # La fiche entière dans la langue du registre (cadre et libellés), pas dans celle de
+        # l'environnement de réception.
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        if self.env.lang != langue:
+            return self.with_context(lang=langue)._breach_file_in_register(peer, card, pdf)
         Incident = self.env["privacy.incident"].sudo()
+        # Libellés dans la langue du registre, comme le cadre français qui les entoure :
+        # `.selection` rend la source, anglaise depuis privacy_breach_notice 18.0.1.1.0.
+        env_registre = self.with_context(lang=self.env["privacy.destruction.register"]._langue_du_registre()).env
+        chiffrement = dict(self._fields["encryption"]._description_selection(env_registre))
+        sortie = dict(self._fields["exfiltration"]._description_selection(env_registre))
         facts = "\n".join(filter(None, [
-            _("Chiffrement : %s") % dict(self._fields["encryption"].selection).get(self.encryption)
+            _("Chiffrement : %s") % chiffrement.get(self.encryption)
             if self.encryption else "",
-            _("Sortie des données : %s") % dict(self._fields["exfiltration"].selection).get(self.exfiltration)
+            _("Sortie des données : %s") % sortie.get(self.exfiltration)
             if self.exfiltration else "",
             self.sensitivity_note and _("Sensibilité : %s") % self.sensitivity_note,
             self.assessment_facts,

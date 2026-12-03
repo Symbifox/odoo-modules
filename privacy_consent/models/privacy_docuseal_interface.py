@@ -16,7 +16,7 @@ class PrivacyDocusealInterface(models.AbstractModel):
     """Modèle abstrait fournissant les méthodes client de l'API DocuSeal."""
 
     _name = "privacy.docuseal.interface"
-    _description = "Interface API DocuSeal"
+    _description = "DocuSeal API interface"
 
     @api.model
     def _get_headers(self, config):

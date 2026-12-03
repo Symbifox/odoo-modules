@@ -30,6 +30,7 @@ class MergePartnerAutomatic(models.TransientModel):
     def _merge(self, partner_ids, dst_partner=None, extra_checks=True):
         ids = list(partner_ids) + ([dst_partner.id] if dst_partner else [])
         if not self.env.user._is_system() and ids and self._breach_partners_in_play(ids):
-            raise UserError(_("Une de ces fiches porte un avis de violation : seule une personne administratrice peut "
-                            "la fusionner, en vérifiant où iront les avis."))
+            raise UserError(_("One of these records carries a breach "
+                              "notice: only an administrator can merge "
+                              "it, checking where the notices will go."))
         return super()._merge(partner_ids, dst_partner=dst_partner, extra_checks=extra_checks)

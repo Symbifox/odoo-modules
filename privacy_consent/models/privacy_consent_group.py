@@ -3,11 +3,11 @@ from odoo import fields, models
 
 class PrivacyConsentGroup(models.Model):
     _name = "privacy.consent.group"
-    _description = "Groupe de consentement"
+    _description = "Consent group"
     _order = "sequence, name"
 
     name = fields.Char(
-        string="Nom",
+        string="Name",
         required=True,
         translate=True,
     )
@@ -16,18 +16,18 @@ class PrivacyConsentGroup(models.Model):
         relation="privacy_consent_group_notice_rel",
         column1="group_id",
         column2="notice_id",
-        string="Modèles de consentement",
+        string="Consent templates",
         domain="[('requires_consent', '=', True)]",
     )
     notice_count = fields.Integer(
         compute="_compute_notice_count",
-        string="Nombre de modèles",
+        string="Template count",
     )
     active = fields.Boolean(default=True)
     sequence = fields.Integer(default=10)
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
     )
 

@@ -9,7 +9,7 @@
     -->
     <record id="framework_loi25" model="privacy.framework">
         <field name="code">loi25</field>
-        <field name="name">Loi 25 (Québec)</field>
+        <field name="name">Law 25 (Québec)</field>
         <field name="sequence" eval="1"/>
         <field name="company_id" eval="False"/>
         <field name="country_id" ref="base.ca"/>
@@ -29,10 +29,10 @@
         <field name="age_of_majority" eval="14"/>
         <field name="breach_notify_authority" eval="True"/>
         <field name="breach_notify_authority_hours" eval="0"/>
-        <field name="breach_notify_authority_label">dès que possible</field>
+        <field name="breach_notify_authority_label">promptly</field>
         <field name="breach_notify_individuals" eval="True"/>
-        <field name="breach_notify_individuals_label">lorsqu'il existe un risque de préjudice sérieux</field>
-        <field name="breach_threshold_label">risque de préjudice sérieux</field>
+        <field name="breach_notify_individuals_label">where there is a risk of serious injury</field>
+        <field name="breach_threshold_label">risk of serious injury</field>
         <field name="assessment_name_fr">Évaluation des facteurs relatifs à la vie privée (ÉFVP)</field>
         <field name="assessment_name_en">Privacy Impact Assessment (PIA)</field>
         <field name="assessment_citation">Art. 3.3 LPRPSP</field>
@@ -48,8 +48,8 @@
     <record id="lawful_basis_loi25_consent" model="privacy.lawful.basis">
         <field name="framework_id" ref="framework_loi25"/>
         <field name="code">consent</field>
-        <field name="name">Consentement</field>
-        <field name="description">Consentement manifeste, libre, éclairé et donné à des fins spécifiques.</field>
+        <field name="name">Consent</field>
+        <field name="description">Clear, free and informed consent, given for specific purposes.</field>
         <field name="citation">Art. 12-14 LPRPSP</field>
         <field name="requires_consent" eval="True"/>
         <field name="sequence" eval="10"/>
@@ -57,24 +57,24 @@
     <record id="lawful_basis_loi25_contract" model="privacy.lawful.basis">
         <field name="framework_id" ref="framework_loi25"/>
         <field name="code">contract_necessity</field>
-        <field name="name">Nécessité contractuelle</field>
-        <field name="description">Utilisation nécessaire à la conclusion ou à l'exécution d'un contrat.</field>
+        <field name="name">Contractual necessity</field>
+        <field name="description">Use necessary for the conclusion or performance of a contract.</field>
         <field name="citation">Art. 12 LPRPSP</field>
         <field name="sequence" eval="20"/>
     </record>
     <record id="lawful_basis_loi25_legal" model="privacy.lawful.basis">
         <field name="framework_id" ref="framework_loi25"/>
         <field name="code">legal_authorization</field>
-        <field name="name">Obligation ou autorisation légale</field>
-        <field name="description">Utilisation prévue ou autorisée par la loi.</field>
+        <field name="name">Legal obligation or authorization</field>
+        <field name="description">Use provided for or authorized by law.</field>
         <field name="citation">Art. 18 LPRPSP</field>
         <field name="sequence" eval="30"/>
     </record>
     <record id="lawful_basis_loi25_legitimate" model="privacy.lawful.basis">
         <field name="framework_id" ref="framework_loi25"/>
         <field name="code">legitimate_interest</field>
-        <field name="name">Fins compatibles / intérêt sérieux et légitime</field>
-        <field name="description">Utilisation à des fins compatibles avec celles de la collecte.</field>
+        <field name="name">Consistent purposes / serious and legitimate interest</field>
+        <field name="description">Use for purposes consistent with those for which the information was collected.</field>
         <field name="citation">Art. 12 LPRPSP</field>
         <field name="sequence" eval="40"/>
     </record>

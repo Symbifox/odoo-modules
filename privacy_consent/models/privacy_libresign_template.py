@@ -7,44 +7,42 @@ class PrivacyLibresignTemplate(models.Model):
     """Configuration de modèle pour les demandes de signature LibreSign."""
 
     _name = "privacy.libresign.template"
-    _description = "Modèle LibreSign"
+    _description = "LibreSign template"
     _order = "purpose_id, name"
 
     name = fields.Char(
-        string="Nom",
+        string="Name",
         required=True,
-        help="Nom interne pour ce modèle",
+        help="Internal name for this template",
     )
     purpose_id = fields.Many2one(
         comodel_name="privacy.purpose",
-        string="Finalité",
+        string="Purpose",
         required=True,
         ondelete="cascade",
         index=True,
-        help="La finalité de vie privée pour laquelle ce modèle est utilisé",
+        help="The privacy purpose for which this template is used",
     )
     active = fields.Boolean(default=True)
 
     # PDF Template
     pdf_template = fields.Binary(
-        string="Modèle PDF",
-        help="Téléverser un PDF à utiliser comme modèle de document de signature",
+        string="PDF template",
+        help="Upload a PDF to use as the signature document template",
     )
     pdf_template_filename = fields.Char(
-        string="Nom du fichier PDF",
+        string="PDF file name",
     )
 
     # Field Mapping
     field_mapping = fields.Text(
-        string="Correspondance des champs",
-        help="""Correspondance JSON des champs Odoo vers les espaces réservés du document.
-Exemple :
-{
-    "partner_name": "subject_partner_id.name",
-    "partner_email": "subject_partner_id.email",
-    "purpose_name": "purpose_id.name",
-    "company_name": "company_id.name"
-}""",
+        string="Field mapping",
+        help="JSON mapping of Odoo fields to the document "
+             "placeholders.\nExample:\n{\n    \"partner_name\": "
+             "\"subject_partner_id.name\",\n    \"partner_email\": "
+             "\"subject_partner_id.email\",\n    \"purpose_name\": "
+             "\"purpose_id.name\",\n    \"company_name\": "
+             "\"company_id.name\"\n}",
         default="""{
     "partner_name": "subject_partner_id.name",
     "partner_email": "subject_partner_id.email",
@@ -55,14 +53,14 @@ Exemple :
 
     # Email Settings
     custom_message = fields.Text(
-        string="Message personnalisé",
-        help="Message personnalisé à inclure dans la demande de signature",
+        string="Custom message",
+        help="Custom message to include in the signature request",
     )
 
     # Company
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
     )
 
@@ -70,7 +68,7 @@ Exemple :
         (
             "purpose_company_uniq",
             "unique(purpose_id, company_id)",
-            "Un seul modèle LibreSign par finalité par société est autorisé !",
+            "Only one LibreSign template is allowed per purpose per company!",
         ),
     ]
 

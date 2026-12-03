@@ -205,7 +205,7 @@
 
     <!-- Action du rapport -->
     <record id="action_report_consent_certificate" model="ir.actions.report">
-        <field name="name">Certificat de consentement</field>
+        <field name="name">Consent certificate</field>
         <field name="model">privacy.consent.evidence</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">privacy_consent.report_consent_certificate_document</field>

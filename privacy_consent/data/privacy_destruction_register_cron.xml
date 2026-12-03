@@ -11,7 +11,7 @@
 
     <!-- Cron : Vérifier les réévaluations d'anonymisation dues -->
     <record id="cron_check_reassessment_due" model="ir.cron">
-        <field name="name">Vie privée : Vérifier les réévaluations d'anonymisation</field>
+        <field name="name">Privacy: Check anonymization reassessments</field>
         <field name="model_id" ref="model_privacy_anonymization_assessment"/>
         <field name="state">code</field>
         <field name="code">model.cron_check_reassessment_due()</field>
@@ -23,7 +23,7 @@
 
     <!-- Cron : Vérifier l'intégrité de la chaîne du registre de destruction -->
     <record id="cron_verify_register_chain" model="ir.cron">
-        <field name="name">Vie privée : Vérifier l'intégrité du registre de destruction</field>
+        <field name="name">Privacy: Verify the destruction register integrity</field>
         <field name="model_id" ref="model_privacy_destruction_register"/>
         <field name="state">code</field>
         <field name="code">model.cron_verify_chain_integrity()</field>

@@ -19,7 +19,8 @@ class IrAttachment(models.Model):
 
     def _privacy_incident_refusal(self):
         # Littéral dans `_()` : l'extracteur des traductions ne lit que les littéraux.
-        return UserError(_("Le PDF d'un avis reçu se change depuis la fiche du registre, pas directement."))
+        return UserError(_("The PDF of a received notice is changed from "
+                           "the register record, not directly."))
 
     def _privacy_incident_pdf(self):
         return self.sudo().filtered(lambda a: a.res_model == "privacy.incident" and a.res_field == FIELD)

@@ -11,29 +11,29 @@ class PrivacyLawfulBasis(models.Model):
     """
 
     _name = "privacy.lawful.basis"
-    _description = "Base légale de traitement"
+    _description = "Lawful basis for processing"
     _order = "sequence, id"
 
     framework_id = fields.Many2one(
         comodel_name="privacy.framework",
-        string="Cadre juridique",
+        string="Legal framework",
         required=True,
         ondelete="cascade",
         index=True,
     )
     code = fields.Char(string="Code", required=True)
-    name = fields.Char(string="Nom", required=True, translate=True)
+    name = fields.Char(string="Name", required=True, translate=True)
     description = fields.Text(string="Description", translate=True)
     citation = fields.Char(string="Citation")
     requires_consent = fields.Boolean(
-        string="Repose sur le consentement",
-        help="Cette base requiert le consentement explicite de la personne",
+        string="Relies on consent",
+        help="This basis requires the express consent of the person",
     )
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=False,
     )
 
@@ -41,7 +41,7 @@ class PrivacyLawfulBasis(models.Model):
         (
             "code_framework_company_uniq",
             "unique(code, framework_id, company_id)",
-            "Le code de base légale doit être unique par cadre et société !",
+            "The lawful basis code must be unique per framework and company!",
         ),
     ]
 

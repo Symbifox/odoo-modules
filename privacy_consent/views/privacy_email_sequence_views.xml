@@ -5,30 +5,30 @@
         <field name="name">privacy.email.sequence.form</field>
         <field name="model">privacy.email.sequence</field>
         <field name="arch" type="xml">
-            <form string="Séquence de courriel">
+            <form string="Email sequence">
                 <sheet>
-                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <group>
-                        <group string="Configuration de la séquence">
+                        <group string="Sequence configuration">
                             <field name="name"/>
                             <field name="purpose_id"/>
                             <field name="sequence"/>
                             <field name="days_after_previous"/>
                             <field name="active" invisible="1"/>
                         </group>
-                        <group string="Paramètres de courriel">
+                        <group string="Email settings">
                             <field name="mail_template_id"/>
                             <field name="only_if_not_opened"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
                     <div class="alert alert-info" role="alert">
-                        <h5><i class="fa fa-info-circle"/> Fonctionnement des séquences de courriel</h5>
+                        <h5><i class="fa fa-info-circle"/> How email sequences work</h5>
                         <ul class="mb-0">
-                            <li><strong>Séquence 1 :</strong> Envoyée X jours après la demande initiale de consentement</li>
-                            <li><strong>Séquence 2+ :</strong> Envoyée X jours après le rappel précédent</li>
-                            <li>S'applique uniquement aux consentements <strong>en attente</strong></li>
-                            <li>Traité quotidiennement par la tâche automatisée</li>
+                            <li><strong>Sequence 1:</strong> Sent X days after the initial consent request</li>
+                            <li><strong>Sequence 2+:</strong> Sent X days after the previous reminder</li>
+                            <li>Applies only to <strong>pending</strong> consents</li>
+                            <li>Processed daily by the scheduled action</li>
                         </ul>
                     </div>
                 </sheet>
@@ -41,7 +41,7 @@
         <field name="name">privacy.email.sequence.list</field>
         <field name="model">privacy.email.sequence</field>
         <field name="arch" type="xml">
-            <list string="Séquences de courriel" editable="bottom">
+            <list string="Email sequences" editable="bottom">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="purpose_id"/>
@@ -59,13 +59,13 @@
         <field name="name">privacy.email.sequence.search</field>
         <field name="model">privacy.email.sequence</field>
         <field name="arch" type="xml">
-            <search string="Rechercher les séquences de courriel">
+            <search string="Search email sequences">
                 <field name="name"/>
                 <field name="purpose_id"/>
-                <filter string="Actif" name="active" domain="[('active', '=', True)]"/>
-                <filter string="Archivé" name="inactive" domain="[('active', '=', False)]"/>
-                <group expand="0" string="Regrouper par">
-                    <filter string="Finalité" name="group_by_purpose" context="{'group_by': 'purpose_id'}"/>
+                <filter string="Active" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group by">
+                    <filter string="Purpose" name="group_by_purpose" context="{'group_by': 'purpose_id'}"/>
                 </group>
             </search>
         </field>
@@ -73,17 +73,17 @@
 
     <!-- Email Sequence Action -->
     <record id="action_privacy_email_sequence" model="ir.actions.act_window">
-        <field name="name">Séquences de courriel</field>
+        <field name="name">Email sequences</field>
         <field name="res_model">privacy.email.sequence</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'search_default_active': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Créez votre première séquence de courriel
+                Create your first email sequence
             </p>
             <p>
-                Les séquences de courriel permettent d'envoyer des rappels automatiques aux contacts
-                qui n'ont pas répondu aux demandes de consentement.
+                Email sequences send automatic reminders to contacts
+                who have not responded to consent requests.
             </p>
         </field>
     </record>
@@ -96,7 +96,7 @@
         <field name="arch" type="xml">
             <xpath expr="//sheet" position="inside">
                 <notebook>
-                    <page string="Séquences de courriel" name="email_sequences">
+                    <page string="Email sequences" name="email_sequences">
                         <field name="email_sequence_ids">
                             <list editable="bottom">
                                 <field name="sequence" widget="handle"/>
@@ -108,7 +108,7 @@
                             </list>
                         </field>
                     </page>
-                    <page string="Rétention" name="retention">
+                    <page string="Retention" name="retention">
                         <field name="retention_policy_ids">
                             <list editable="bottom">
                                 <field name="retention_days"/>
@@ -118,7 +118,7 @@
                             </list>
                         </field>
                     </page>
-                    <page string="Modèles DocuSeal" name="docuseal">
+                    <page string="DocuSeal templates" name="docuseal">
                         <field name="docuseal_template_ids">
                             <list>
                                 <field name="name"/>
@@ -131,7 +131,7 @@
                 </notebook>
             </xpath>
             <xpath expr="//group[last()]" position="after">
-                <group string="Automatisation">
+                <group string="Automation">
                     <field name="auto_expire_pending_days"/>
                 </group>
             </xpath>

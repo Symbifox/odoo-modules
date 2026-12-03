@@ -5,24 +5,24 @@
         <field name="name">privacy.consent.withdraw.wizard.form</field>
         <field name="model">privacy.consent.withdraw.wizard</field>
         <field name="arch" type="xml">
-            <form string="Retirer le consentement">
+            <form string="Withdraw consent">
                 <group>
-                    <group string="Info du consentement">
+                    <group string="Consent info">
                         <field name="consent_id" invisible="1"/>
                         <field name="partner_id"/>
                         <field name="purpose_id"/>
                     </group>
-                    <group string="Détails du retrait">
+                    <group string="Withdrawal details">
                         <field name="withdrawal_reason"/>
                         <field name="update_preferences" widget="boolean_toggle"/>
                     </group>
                 </group>
-                <separator string="Notes supplémentaires"/>
-                <field name="withdrawal_notes" placeholder="Tout détail supplémentaire..."/>
+                <separator string="Additional notes"/>
+                <field name="withdrawal_notes" placeholder="Any additional details..."/>
                 <footer>
                     <button name="action_withdraw" type="object"
-                            string="Retirer le consentement" class="btn-danger"/>
-                    <button string="Annuler" special="cancel" class="btn-secondary"/>
+                            string="Withdraw consent" class="btn-danger"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>
         </field>

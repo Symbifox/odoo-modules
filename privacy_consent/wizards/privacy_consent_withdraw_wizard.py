@@ -4,11 +4,11 @@ from odoo.exceptions import UserError
 
 class PrivacyConsentWithdrawWizard(models.TransientModel):
     _name = "privacy.consent.withdraw.wizard"
-    _description = "Assistant de retrait de consentement"
+    _description = "Consent withdrawal wizard"
 
     consent_id = fields.Many2one(
         comodel_name="privacy.consent",
-        string="Consentement",
+        string="Consent",
         required=True,
         readonly=True,
     )
@@ -19,28 +19,29 @@ class PrivacyConsentWithdrawWizard(models.TransientModel):
     )
     purpose_id = fields.Many2one(
         related="consent_id.purpose_id",
-        string="Finalité",
+        string="Purpose",
         readonly=True,
     )
     withdrawal_reason = fields.Selection(
         selection=[
-            ("request", "Demande du sujet"),
-            ("data_deletion", "Demande de suppression des données"),
-            ("error", "Consentement donné par erreur"),
-            ("no_longer_needed", "Plus nécessaire"),
-            ("other", "Autre"),
+            ("request", "Request from the person concerned"),
+            ("data_deletion", "Data deletion request"),
+            ("error", "Consent given in error"),
+            ("no_longer_needed", "No longer needed"),
+            ("other", "Other"),
         ],
-        string="Raison",
+        string="Reason",
         required=True,
     )
     withdrawal_notes = fields.Text(
-        string="Notes supplémentaires",
-        help="Tout détail supplémentaire concernant ce retrait",
+        string="Additional notes",
+        help="Any additional details about this withdrawal",
     )
     update_preferences = fields.Boolean(
-        string="Mettre à jour les préférences du contact",
+        string="Update contact preferences",
         default=True,
-        help="Mettre aussi à jour les préférences du contact en fonction de ce retrait",
+        help="Also update the contact's preferences according to this "
+             "withdrawal",
     )
 
     def action_withdraw(self):
@@ -51,7 +52,11 @@ class PrivacyConsentWithdrawWizard(models.TransientModel):
             raise UserError("Seuls les consentements accordés peuvent être retirés.")
 
         # Build reason text
-        reason_label = dict(self._fields["withdrawal_reason"].selection).get(
+        # Écrit au consentement (pièce de preuve) : dans la langue du registre, comme le
+        # « Raison : » qui l'encadre ; `.selection` rendrait la source anglaise.
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        reason_label = dict(self._fields["withdrawal_reason"]._description_selection(
+            self.with_context(lang=langue).env)).get(
             self.withdrawal_reason, self.withdrawal_reason
         )
         reason_text = f"Raison : {reason_label}"

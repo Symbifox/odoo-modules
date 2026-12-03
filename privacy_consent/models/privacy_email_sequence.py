@@ -5,50 +5,52 @@ class PrivacyEmailSequence(models.Model):
     """Configuration des séquences de courriel pour les rappels de consentement."""
 
     _name = "privacy.email.sequence"
-    _description = "Séquence de courriel de consentement"
+    _description = "Consent email sequence"
     _order = "purpose_id, sequence"
 
     name = fields.Char(
-        string="Nom",
+        string="Name",
         required=True,
-        help="Nom interne de cette étape de séquence",
+        help="Internal name of this sequence step",
     )
     purpose_id = fields.Many2one(
         comodel_name="privacy.purpose",
-        string="Finalité",
+        string="Purpose",
         required=True,
         ondelete="cascade",
         index=True,
-        help="La finalité à laquelle cette séquence de courriel s'applique",
+        help="The purpose this email sequence applies to",
     )
     sequence = fields.Integer(
-        string="Séquence",
+        string="Sequence",
         required=True,
         default=1,
-        help="Ordre dans la séquence (1 = premier rappel, 2 = deuxième, etc.)",
+        help="Order in the sequence (1 = first reminder, 2 = second, etc.)",
     )
     days_after_previous = fields.Integer(
-        string="Jours après le précédent",
+        string="Days after the previous one",
         required=True,
         default=7,
-        help="Nombre de jours d'attente après l'étape précédente (ou la demande initiale pour l'étape 1)",
+        help="Number of days to wait after the previous step (or the "
+             "initial request for step 1)",
     )
     mail_template_id = fields.Many2one(
         comodel_name="mail.template",
-        string="Modèle de courriel",
+        string="Email template",
         required=True,
         domain="[('model_id.model', '=', 'privacy.consent')]",
-        help="Modèle de courriel à utiliser pour ce rappel",
+        help="Email template to use for this reminder",
     )
     only_if_not_opened = fields.Boolean(
-        string="Seulement si non ouvert",
+        string="Only if not opened",
         default=False,
-        help="Envoyer uniquement si le courriel précédent n'a pas été ouvert (nécessite le module mail_tracking)",
+        help="Send only if the previous email was not opened (requires "
+             "the mail_tracking module)",
     )
     active = fields.Boolean(default=True)
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
     )
 
@@ -56,7 +58,7 @@ class PrivacyEmailSequence(models.Model):
         (
             "purpose_sequence_uniq",
             "unique(purpose_id, sequence, company_id)",
-            "Chaque numéro de séquence doit être unique par finalité !",
+            "Each sequence number must be unique per purpose!",
         ),
     ]
 

@@ -45,7 +45,7 @@ consigne le refus au lieu de certifier. refuser, plutôt que retomber en silence
 """
 import logging
 
-from odoo import _, fields
+from odoo import fields
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -206,7 +206,7 @@ def destroy_record(record, method):
         )
 
     if method not in REMOVAL_METHODS:
-        raise UserError(_("Méthode de destruction invalide : %s", method))
+        raise UserError(record.env._("Invalid destruction method: %s", method))
 
     # === Les deux méthodes qui affirment la disparition ===
     applied = "suppression"
@@ -232,11 +232,11 @@ def destroy_record(record, method):
             "un module surcharge probablement unlink() pour archiver.",
             model, res_id, still_active,
         )
-        raise UserError(_(
-            "La suppression de « %(model)s »,%(id)s n'a pas eu lieu : "
-            "l'enregistrement est encore en base après l'appel. Rien ne sera "
-            "inscrit au registre — une certification de destruction est "
-            "définitive, et celle-ci serait fausse.",
+        raise UserError(record.env._(
+            "The deletion of \"%(model)s\",%(id)s did not take place: the "
+            "record is still in the database after the call. Nothing will "
+            "be entered in the register: a certification of destruction "
+            "is final, and this one would be false.",
             model=model, id=res_id,
         ))
     return Applied(applied, "full", "")
@@ -270,13 +270,14 @@ def _anonymize_record(record):
             "privacy_consent: %s,%s — anonymisation refusée, le modèle ne "
             "déclare pas _privacy_anonymize().", model, record.id,
         )
-        raise UserError(_(
-            "« %(model)s » ne déclare pas comment s'anonymiser. L'anonymisation "
-            "ne retirerait rien qui identifie la personne — au mieux elle "
-            "archiverait — et le registre attesterait pourtant une "
-            "anonymisation. Déclarez « _privacy_anonymize() » sur ce modèle, ou "
-            "choisissez une méthode qui dit la vérité : « Suppression », ou "
-            "« Archivage », qui ne prétend rien détruire.",
+        raise UserError(record.env._(
+            "\"%(model)s\" does not declare how to anonymize itself. "
+            "Anonymization would remove nothing that identifies the "
+            "person — at best it would archive — and yet the register "
+            "would attest an anonymization. Declare "
+            "\"_privacy_anonymize()\" on this model, or choose a method "
+            "that tells the truth: \"Deletion\", or \"Archiving\", which "
+            "does not claim to destroy anything.",
             model=model,
         ))
     champs = anonymiser()
@@ -284,10 +285,10 @@ def _anonymize_record(record):
         champs = [champs]
     champs = [str(c) for c in (champs or []) if c]
     if not champs:
-        raise UserError(_(
-            "L'anonymisation de « %(model)s »,%(id)s n'a nommé aucun champ "
-            "vidé. Rien ne sera inscrit au registre : une anonymisation qui ne "
-            "retire rien n'en est pas une.",
+        raise UserError(record.env._(
+            "The anonymization of \"%(model)s\",%(id)s named no cleared "
+            "field. Nothing will be entered in the register: an "
+            "anonymization that removes nothing is not one.",
             model=model, id=record.id,
         ))
     noms = ", ".join(champs)

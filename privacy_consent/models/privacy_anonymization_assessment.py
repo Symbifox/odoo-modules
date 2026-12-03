@@ -20,173 +20,174 @@ class PrivacyAnonymizationAssessment(models.Model):
     """
 
     _name = "privacy.anonymization.assessment"
-    _description = "Évaluation d'anonymisation"
+    _description = "Anonymization assessment"
     _inherit = ["mail.thread", "mail.activity.mixin", "privacy.framework.mixin"]
     _order = "create_date desc, id desc"
 
     RISK_LEVELS = [
-        ("low", "Faible"),
-        ("medium", "Moyen"),
-        ("high", "Élevé"),
+        ("low", "Low"),
+        ("medium", "Medium"),
+        ("high", "High"),
     ]
 
     name = fields.Char(
-        string="Nom",
+        string="Name",
         required=True,
         tracking=True,
     )
     state = fields.Selection(
         selection=[
-            ("draft", "Brouillon"),
-            ("analysis", "Analyse en cours"),
-            ("completed", "Complétée"),
-            ("reassessment_due", "Réévaluation requise"),
+            ("draft", "Draft"),
+            ("analysis", "Analysis in progress"),
+            ("completed", "Completed"),
+            ("reassessment_due", "Reassessment required"),
         ],
-        string="État",
+        string="State",
         default="draft",
         required=True,
         tracking=True,
         index=True,
     )
     dataset_description = fields.Text(
-        string="Description du jeu de données",
+        string="Dataset description",
         required=True,
-        help="Description complète des données à anonymiser",
+        help="Full description of the data to be anonymized",
     )
 
     # === Step 1: Direct identifier removal ===
     direct_identifiers_removed = fields.Boolean(
-        string="Identifiants directs retirés",
-        help="Les identifiants directs ont été retirés du jeu de données",
+        string="Direct identifiers removed",
+        help="Direct identifiers have been removed from the dataset",
     )
     identifiers_list = fields.Text(
-        string="Liste des identifiants retirés",
-        help="Nom, NAS, courriel, téléphone, adresse, etc.",
+        string="List of removed identifiers",
+        help="Name, SIN, email, phone, address, etc.",
     )
     removal_technique = fields.Selection(
         selection=[
-            ("deletion", "Suppression"),
-            ("masking", "Masquage"),
-            ("pseudonymization", "Pseudonymisation"),
-            ("generalization", "Généralisation"),
+            ("deletion", "Deletion"),
+            ("masking", "Masking"),
+            ("pseudonymization", "Pseudonymization"),
+            ("generalization", "Generalization"),
         ],
-        string="Technique de retrait",
+        string="Removal technique",
     )
 
     # === Step 2: Individualization criterion ===
     individualization_risk = fields.Selection(
         selection=RISK_LEVELS,
-        string="Risque d'individualisation",
-        help="Peut-on isoler ou distinguer une personne dans le jeu de données?",
+        string="Individualization risk",
+        help="Can a person be singled out or distinguished within the dataset?",
     )
     individualization_analysis = fields.Text(
-        string="Analyse d'individualisation",
-        help="Évaluation détaillée du risque d'individualisation",
+        string="Individualization analysis",
+        help="Detailed assessment of the individualization risk",
     )
     individualization_mitigations = fields.Text(
-        string="Mesures — individualisation",
-        help="Techniques appliquées pour prévenir l'individualisation",
+        string="Measures: individualization",
+        help="Techniques applied to prevent individualization",
     )
 
     # === Step 3: Correlation criterion ===
     correlation_risk = fields.Selection(
         selection=RISK_LEVELS,
-        string="Risque de corrélation",
-        help="Peut-on relier des jeux de données concernant la même personne?",
+        string="Correlation risk",
+        help="Can datasets concerning the same person be linked?",
     )
     correlation_analysis = fields.Text(
-        string="Analyse de corrélation",
-        help="Évaluation détaillée du risque de corrélation",
+        string="Correlation analysis",
+        help="Detailed assessment of the correlation risk",
     )
     correlation_mitigations = fields.Text(
-        string="Mesures — corrélation",
-        help="Techniques appliquées pour prévenir la corrélation",
+        string="Measures: correlation",
+        help="Techniques applied to prevent correlation",
     )
 
     # === Step 4: Inference criterion ===
     inference_risk = fields.Selection(
         selection=RISK_LEVELS,
-        string="Risque d'inférence",
-        help="Peut-on déduire des renseignements personnels à partir d'autres données?",
+        string="Inference risk",
+        help="Can personal information be inferred from other data?",
     )
     inference_analysis = fields.Text(
-        string="Analyse d'inférence",
-        help="Évaluation détaillée du risque d'inférence",
+        string="Inference analysis",
+        help="Detailed assessment of the inference risk",
     )
     inference_mitigations = fields.Text(
-        string="Mesures — inférence",
-        help="Techniques appliquées pour prévenir l'inférence",
+        string="Measures: inference",
+        help="Techniques applied to prevent inference",
     )
 
     # === Overall result ===
     overall_risk = fields.Selection(
         selection=RISK_LEVELS,
-        string="Risque global",
+        string="Overall risk",
         compute="_compute_overall_risk",
         store=True,
-        help="Niveau de risque le plus élevé des 3 critères",
+        help="Highest risk level of the 3 criteria",
     )
     is_effectively_anonymous = fields.Boolean(
-        string="Effectivement anonyme",
+        string="Effectively anonymous",
         compute="_compute_overall_risk",
         store=True,
-        help="Vrai uniquement si les 3 critères sont à risque faible",
+        help="True only if all 3 criteria are at low risk",
     )
     techniques_used = fields.Text(
-        string="Techniques utilisées",
-        help="k-anonymity, l-diversity, differential privacy, bruit, etc.",
+        string="Techniques used",
+        help="k-anonymity, l-diversity, differential privacy, noise, etc.",
     )
 
     # === Assessment metadata ===
     assessed_by_id = fields.Many2one(
         comodel_name="res.users",
-        string="Évalué par",
+        string="Assessed by",
         default=lambda self: self.env.user,
         tracking=True,
     )
     assessment_date = fields.Date(
-        string="Date d'évaluation",
+        string="Assessment date",
         tracking=True,
     )
     approved_by_id = fields.Many2one(
         comodel_name="res.users",
-        string="Approuvé par (responsable)",
+        string="Approved by (privacy officer)",
         tracking=True,
-        help="Le responsable de la protection des renseignements personnels "
-        "(titre selon le cadre applicable : RPRP, DPO, Privacy Officer, etc.)",
+        help="The person in charge of the protection of personal "
+             "information (title depends on the applicable framework: "
+             "RPRP, DPO, Privacy Officer, etc.)",
     )
     approval_date = fields.Date(
-        string="Date d'approbation",
+        string="Approval date",
         tracking=True,
     )
 
     # === Reassessment (Section 8 of Regulation) ===
     reassessment_interval_months = fields.Integer(
-        string="Intervalle de réévaluation (mois)",
+        string="Reassessment interval (months)",
         default=12,
-        help="Nombre de mois entre les réévaluations périodiques",
+        help="Number of months between periodic reassessments",
     )
     next_reassessment_date = fields.Date(
-        string="Prochaine réévaluation",
+        string="Next reassessment",
         compute="_compute_next_reassessment_date",
         store=True,
     )
     parent_assessment_id = fields.Many2one(
         comodel_name="privacy.anonymization.assessment",
-        string="Évaluation précédente",
+        string="Previous assessment",
         ondelete="restrict",
-        help="Évaluation dont celle-ci est la réévaluation",
+        help="Assessment that this one reassesses",
     )
     child_assessment_ids = fields.One2many(
         comodel_name="privacy.anonymization.assessment",
         inverse_name="parent_assessment_id",
-        string="Réévaluations",
+        string="Reassessments",
     )
 
     # Company
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
     )
 
@@ -328,6 +329,11 @@ class PrivacyAnonymizationAssessment(models.Model):
     @api.model
     def cron_check_reassessment_due(self):
         """Flag assessments past their reassessment date."""
+        # Travail planifié : contexte sans langue, donc la SOURCE (anglaise depuis 18.0.6.1.0)
+        # pour le suivi, les activités et les journaux. On écrit dans la langue de la maison.
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        if self.env.lang != langue:
+            return self.with_context(lang=langue).cron_check_reassessment_due()
         today = fields.Date.today()
         due = self.search([
             ("state", "=", "completed"),

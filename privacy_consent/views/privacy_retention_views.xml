@@ -5,7 +5,7 @@
         <field name="name">privacy.retention.policy.form</field>
         <field name="model">privacy.retention.policy</field>
         <field name="arch" type="xml">
-            <form string="Politique de rétention">
+            <form string="Retention policy">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_destruction_requests" type="object"
@@ -13,24 +13,24 @@
                             <field name="destruction_request_count" widget="statinfo" string="Destructions"/>
                         </button>
                     </div>
-                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <group>
-                        <group string="Configuration de la politique">
+                        <group string="Policy configuration">
                             <field name="purpose_id"/>
                             <field name="retention_days"/>
                             <field name="trigger_on"/>
                             <field name="destruction_method"/>
                             <field name="active" invisible="1"/>
                         </group>
-                        <group string="Société">
+                        <group string="Company">
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
-                    <group string="Catégories de données">
-                        <field name="data_categories" nolabel="1" placeholder="ex. : Coordonnées, données de projet, historique de communications..."/>
+                    <group string="Data categories">
+                        <field name="data_categories" nolabel="1" placeholder="e.g. Contact details, project data, communication history..."/>
                     </group>
                     <group string="Notes">
-                        <field name="notes" nolabel="1" placeholder="Notes supplémentaires sur cette politique de rétention..."/>
+                        <field name="notes" nolabel="1" placeholder="Additional notes on this retention policy..."/>
                     </group>
                 </sheet>
             </form>
@@ -42,12 +42,12 @@
         <field name="name">privacy.retention.policy.list</field>
         <field name="model">privacy.retention.policy</field>
         <field name="arch" type="xml">
-            <list string="Politiques de rétention">
+            <list string="Retention policies">
                 <field name="purpose_id"/>
                 <field name="retention_days"/>
                 <field name="trigger_on"/>
                 <field name="destruction_method"/>
-                <field name="destruction_request_count" string="Demandes"/>
+                <field name="destruction_request_count" string="Requests"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </list>
         </field>
@@ -58,17 +58,17 @@
         <field name="name">privacy.retention.policy.search</field>
         <field name="model">privacy.retention.policy</field>
         <field name="arch" type="xml">
-            <search string="Rechercher les politiques de rétention">
+            <search string="Search retention policies">
                 <field name="purpose_id"/>
                 <field name="destruction_method"/>
-                <filter string="Anonymiser" name="anonymize" domain="[('destruction_method', '=', 'anonymize')]"/>
-                <filter string="Supprimer" name="delete" domain="[('destruction_method', '=', 'delete')]"/>
-                <filter string="Révision manuelle" name="manual" domain="[('destruction_method', '=', 'manual')]"/>
+                <filter string="Anonymize" name="anonymize" domain="[('destruction_method', '=', 'anonymize')]"/>
+                <filter string="Delete" name="delete" domain="[('destruction_method', '=', 'delete')]"/>
+                <filter string="Manual review" name="manual" domain="[('destruction_method', '=', 'manual')]"/>
                 <separator/>
-                <filter string="Archivé" name="inactive" domain="[('active', '=', False)]"/>
-                <group expand="0" string="Regrouper par">
-                    <filter string="Finalité" name="group_by_purpose" context="{'group_by': 'purpose_id'}"/>
-                    <filter string="Méthode" name="group_by_method" context="{'group_by': 'destruction_method'}"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group by">
+                    <filter string="Purpose" name="group_by_purpose" context="{'group_by': 'purpose_id'}"/>
+                    <filter string="Method" name="group_by_method" context="{'group_by': 'destruction_method'}"/>
                 </group>
             </search>
         </field>
@@ -76,16 +76,16 @@
 
     <!-- Retention Policy Action -->
     <record id="action_privacy_retention_policy" model="ir.actions.act_window">
-        <field name="name">Politiques de rétention</field>
+        <field name="name">Retention policies</field>
         <field name="res_model">privacy.retention.policy</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Créez votre première politique de rétention
+                Create your first retention policy
             </p>
             <p>
-                Les politiques de rétention définissent combien de temps les renseignements personnels
-                doivent être conservés après l'expiration ou le retrait du consentement, en conformité avec la Loi 25.
+                Retention policies define how long personal information
+                must be kept after consent expires or is withdrawn, in compliance with Law 25.
             </p>
         </field>
     </record>

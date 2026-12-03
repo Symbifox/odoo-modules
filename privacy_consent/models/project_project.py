@@ -8,23 +8,23 @@ class ProjectProject(models.Model):
     consent_ids = fields.One2many(
         comodel_name="privacy.consent",
         inverse_name="project_id",
-        string="Consentements du projet",
-        help="Enregistrements de consentement spécifiquement liés à ce projet",
+        string="Project consents",
+        help="Consent records specifically linked to this project",
     )
     consent_count = fields.Integer(
         compute="_compute_consent_stats",
-        string="Nombre de consentements",
+        string="Number of consents",
     )
     consent_status = fields.Selection(
         selection=[
-            ("none", "Aucun consentement"),
-            ("pending", "En attente"),
-            ("partial", "Partiel"),
-            ("complete", "Tous accordés"),
+            ("none", "No consent"),
+            ("pending", "Pending"),
+            ("partial", "Partial"),
+            ("complete", "All granted"),
         ],
         compute="_compute_consent_stats",
-        string="Statut des consentements",
-        help="Statut global des consentements pour ce projet",
+        string="Consent status",
+        help="Overall consent status for this project",
     )
 
     @api.depends("consent_ids", "consent_ids.status")

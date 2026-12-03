@@ -13,16 +13,16 @@
                         class="oe_stat_button"
                         icon="fa-shield"
                         groups="privacy_consent.group_privacy_user">
-                    <field name="consent_count" widget="statinfo" string="Consentements"/>
+                    <field name="consent_count" widget="statinfo" string="Consents"/>
                 </button>
             </xpath>
 
             <!-- Privacy tab -->
             <xpath expr="//notebook" position="inside">
-                <page string="Vie priv&#233;e (Loi 25)" name="privacy"
+                <page string="Privacy (Law 25)" name="privacy"
                       groups="privacy_consent.group_privacy_user">
                     <group>
-                        <group string="Personne mineure">
+                        <group string="Minor">
                             <field name="is_minor_child"/>
                             <field name="legal_guardian_ids" widget="many2many_tags"
                                    invisible="not is_minor_child"
@@ -31,14 +31,14 @@
                                    invisible="is_minor_child"
                                    readonly="1"/>
                         </group>
-                        <group string="Pr&#233;f&#233;rences de contact">
+                        <group string="Contact preferences">
                             <field name="do_not_contact" widget="boolean_toggle" readonly="1"/>
                             <button name="action_view_preferences" type="object"
-                                    string="Voir/Modifier les pr&#233;f&#233;rences"
+                                    string="View/Edit preferences"
                                     class="btn-link" icon="fa-cog"/>
                         </group>
                     </group>
-                    <group string="Responsable de la protection des RP" name="privacy_officer"
+                    <group string="Privacy officer" name="privacy_officer"
                            invisible="not is_company">
                         <field name="privacy_officer_partner_id"/>
                         <field name="privacy_officer_email" widget="email"/>
@@ -46,10 +46,10 @@
                     </group>
                     <group string="Actions">
                         <button name="action_request_consent" type="object"
-                                string="Demander le consentement" class="btn-primary"
+                                string="Request consent" class="btn-primary"
                                 icon="fa-paper-plane"/>
                     </group>
-                    <separator string="Registre des consentements"/>
+                    <separator string="Consent register"/>
                     <field name="consent_ids" readonly="1" nolabel="1">
                         <list>
                             <field name="purpose_id"/>

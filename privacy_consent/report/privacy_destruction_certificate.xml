@@ -351,7 +351,7 @@
 
     <!-- Action du rapport -->
     <record id="action_report_destruction_certificate" model="ir.actions.report">
-        <field name="name">Certificat de destruction</field>
+        <field name="name">Certificate of destruction</field>
         <field name="model">privacy.destruction.request</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">privacy_consent.report_destruction_certificate</field>

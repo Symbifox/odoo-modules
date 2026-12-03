@@ -7,7 +7,7 @@ _logger = logging.getLogger(__name__)
 
 class PrivacyContactPreference(models.Model):
     _name = "privacy.contact.preference"
-    _description = "Préférences de contact"
+    _description = "Contact preferences"
     _inherit = ["mail.thread"]
     _rec_name = "partner_id"
 
@@ -21,79 +21,80 @@ class PrivacyContactPreference(models.Model):
 
     # Communication preferences
     allow_service_email = fields.Boolean(
-        string="Autoriser les courriels de service",
+        string="Allow service emails",
         default=True,
         tracking=True,
-        help="Autoriser les communications essentielles liées au service",
+        help="Allow essential service-related communications",
     )
     allow_marketing_email = fields.Boolean(
-        string="Autoriser les courriels marketing",
+        string="Allow marketing emails",
         default=False,
         tracking=True,
-        help="Autoriser les communications promotionnelles et marketing",
+        help="Allow promotional and marketing communications",
     )
     allow_phone = fields.Boolean(
-        string="Autoriser les appels téléphoniques",
+        string="Allow phone calls",
         default=True,
         tracking=True,
-        help="Autoriser le contact par téléphone",
+        help="Allow contact by phone",
     )
     allow_sms = fields.Boolean(
-        string="Autoriser les SMS",
+        string="Allow SMS",
         default=False,
         tracking=True,
-        help="Autoriser les messages texte SMS",
+        help="Allow SMS text messages",
     )
 
     # Master override
     do_not_contact = fields.Boolean(
-        string="Ne pas contacter",
+        string="Do Not Contact",
         default=False,
         tracking=True,
-        help="Interrupteur principal pour désactiver tout contact (remplace les paramètres individuels)",
+        help="Master switch to disable all contact (overrides the "
+             "individual settings)",
     )
 
     # Preferences
     preferred_language = fields.Selection(
         selection=[
-            ("fr_CA", "Français (Canada)"),
-            ("en_CA", "Anglais (Canada)"),
-            ("en_US", "Anglais (États-Unis)"),
+            ("fr_CA", "French (Canada)"),
+            ("en_CA", "English (Canada)"),
+            ("en_US", "English (United States)"),
         ],
-        string="Langue préférée",
+        string="Preferred language",
         tracking=True,
     )
     preferred_contact_time = fields.Selection(
         selection=[
-            ("morning", "Matin (8 h - 12 h)"),
-            ("afternoon", "Après-midi (12 h - 17 h)"),
-            ("evening", "Soirée (17 h - 20 h)"),
-            ("anytime", "N'importe quand"),
+            ("morning", "Morning (8 a.m. to noon)"),
+            ("afternoon", "Afternoon (noon to 5 p.m.)"),
+            ("evening", "Evening (5 p.m. to 8 p.m.)"),
+            ("anytime", "Anytime"),
         ],
-        string="Heure de contact préférée",
+        string="Preferred contact time",
         default="anytime",
     )
 
     # Opt-out tracking
     opt_out_reason = fields.Selection(
         selection=[
-            ("too_frequent", "Trop fréquent"),
-            ("not_relevant", "Non pertinent"),
-            ("privacy", "Préoccupations de vie privée"),
-            ("other", "Autre"),
+            ("too_frequent", "Too frequent"),
+            ("not_relevant", "Not relevant"),
+            ("privacy", "Privacy concerns"),
+            ("other", "Other"),
         ],
-        string="Raison du désabonnement",
-        help="Raison pour laquelle le contact s'est désabonné des communications",
+        string="Unsubscribe reason",
+        help="Reason why the contact unsubscribed from communications",
     )
     opt_out_date = fields.Date(
-        string="Date de désabonnement",
+        string="Unsubscribe date",
     )
 
     notes = fields.Text(string="Notes")
 
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
     )
 
@@ -101,7 +102,7 @@ class PrivacyContactPreference(models.Model):
         (
             "partner_company_uniq",
             "unique(partner_id, company_id)",
-            "Chaque contact ne peut avoir qu'un seul enregistrement de préférences par société !",
+            "Each contact can only have one preference record per company!",
         ),
     ]
 

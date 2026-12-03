@@ -11,7 +11,7 @@
 
     <!-- Cron : Créer les demandes de destruction selon les politiques de rétention -->
     <record id="cron_create_destruction_requests" model="ir.cron">
-        <field name="name">Vie privée : Créer les demandes de destruction</field>
+        <field name="name">Privacy: Create destruction requests</field>
         <field name="model_id" ref="model_privacy_destruction_request"/>
         <field name="state">code</field>
         <field name="code">model.cron_create_destruction_requests()</field>
@@ -23,7 +23,7 @@
 
     <!-- Cron : Traiter les destructions planifiées -->
     <record id="cron_process_scheduled_destructions" model="ir.cron">
-        <field name="name">Vie privée : Traiter les destructions planifiées</field>
+        <field name="name">Privacy: Process scheduled destructions</field>
         <field name="model_id" ref="model_privacy_destruction_request"/>
         <field name="state">code</field>
         <field name="code">model.cron_process_scheduled_destructions()</field>

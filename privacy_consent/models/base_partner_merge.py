@@ -15,6 +15,8 @@ class MergePartnerAutomatic(models.TransientModel):
                 ["|", ("privacy_officer_partner_id", "in", ids),
                  "&", ("id", "in", ids),
                  "|", ("privacy_officer_email", "!=", False), ("privacy_officer_partner_id", "!=", False)]):
-            raise UserError(_("Une de ces fiches porte ou désigne un responsable de la protection des renseignements "
-                            "personnels : seule une personne administratrice peut la fusionner."))
+            raise UserError(_("One of these records holds or designates a "
+                              "person in charge of the protection of "
+                              "personal information: only an "
+                              "administrator can merge it."))
         return super()._merge(partner_ids, dst_partner=dst_partner, extra_checks=extra_checks)

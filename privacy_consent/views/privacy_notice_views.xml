@@ -5,9 +5,9 @@
         <field name="name">privacy.notice.form</field>
         <field name="model">privacy.notice</field>
         <field name="arch" type="xml">
-            <form string="Modèle de consentement">
+            <form string="Consent template">
                 <sheet>
-                    <widget name="web_ribbon" title="Archivé" bg_color="bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active"/>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_versions" type="object"
                                 class="oe_stat_button" icon="fa-history"
@@ -18,11 +18,11 @@
                     <div class="oe_title">
                         <label for="name"/>
                         <h1>
-                            <field name="name" placeholder="ex. : Consentement marketing"/>
+                            <field name="name" placeholder="e.g. Marketing consent"/>
                         </h1>
                     </div>
                     <group>
-                        <group string="Paramètres">
+                        <group string="Settings">
                             <field name="purpose_id" invisible="1"/>
                             <field name="purpose_code"/>
                             <field name="default_validity_days"/>
@@ -30,7 +30,7 @@
                             <field name="requires_express_opt_in"/>
                             <field name="current_version_id" readonly="1"/>
                         </group>
-                        <group string="Portée">
+                        <group string="Scope">
                             <field name="channel_scope"/>
                             <field name="context_scope"/>
                             <field name="auto_expire_pending_days"/>
@@ -39,20 +39,20 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Contenu en français" name="fr">
-                            <field name="body_fr" placeholder="Saisissez le texte du modèle de consentement en français..."/>
+                        <page string="French content" name="fr">
+                            <field name="body_fr" placeholder="Enter the consent template text in French..."/>
                         </page>
-                        <page string="Contenu en anglais" name="en">
-                            <field name="body_en" placeholder="Saisissez le texte du modèle de consentement en anglais..."/>
+                        <page string="English content" name="en">
+                            <field name="body_en" placeholder="Enter the consent template text in English..."/>
                         </page>
-                        <page string="Résumé en langage clair" name="summary">
+                        <page string="Plain-language summary" name="summary">
                             <field name="plain_language_summary"
-                                   placeholder="Explication claire de la finalité en langage simple (exigence Loi 25)..."/>
+                                   placeholder="Clear explanation of the purpose in plain language (Law 25 requirement)..."/>
                         </page>
                     </notebook>
                     <div class="oe_right mt-3">
                         <button name="action_create_version" type="object"
-                                string="Créer une nouvelle version" class="btn-primary"
+                                string="Create a new version" class="btn-primary"
                                 icon="fa-plus"/>
                     </div>
                 </sheet>
@@ -81,13 +81,13 @@
         <field name="name">privacy.notice.search</field>
         <field name="model">privacy.notice</field>
         <field name="arch" type="xml">
-            <search string="Rechercher les modèles de consentement">
+            <search string="Search consent templates">
                 <field name="name"/>
                 <field name="purpose_code"/>
-                <filter string="Archivé" name="archived" domain="[('active', '=', False)]"/>
-                <group expand="0" string="Regrouper par">
-                    <filter string="Portée du contexte" name="context" context="{'group_by': 'context_scope'}"/>
-                    <filter string="Canal" name="channel" context="{'group_by': 'channel_scope'}"/>
+                <filter string="Archived" name="archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group by">
+                    <filter string="Context scope" name="context" context="{'group_by': 'context_scope'}"/>
+                    <filter string="Channel" name="channel" context="{'group_by': 'channel_scope'}"/>
                 </group>
             </search>
         </field>
@@ -95,15 +95,15 @@
 
     <!-- Notice Action -->
     <record id="action_privacy_notice" model="ir.actions.act_window">
-        <field name="name">Modèles de consentement</field>
+        <field name="name">Consent templates</field>
         <field name="res_model">privacy.notice</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Créez votre premier modèle de consentement
+                Create your first consent template
             </p>
             <p>
-                Les modèles contiennent le texte et les paramètres présentés aux contacts lors d'une demande de consentement.
+                Templates hold the text and settings presented to contacts when consent is requested.
             </p>
         </field>
     </record>
@@ -113,13 +113,13 @@
         <field name="name">privacy.notice.version.form</field>
         <field name="model">privacy.notice.version</field>
         <field name="arch" type="xml">
-            <form string="Version du modèle">
+            <form string="Template version">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_consents" type="object"
                                 class="oe_stat_button" icon="fa-check-circle"
                                 invisible="consent_count == 0">
-                            <field name="consent_count" widget="statinfo" string="Consentements"/>
+                            <field name="consent_count" widget="statinfo" string="Consents"/>
                         </button>
                     </div>
                     <group>
@@ -140,11 +140,11 @@
                          s'affiche que sur les versions effectivement reprises. -->
                     <div class="alert alert-warning" role="alert"
                          invisible="not hash_resealed_at">
-                        <strong>Empreinte rescellée.</strong>
+                        <strong>Hash resealed.</strong>
                         <field name="hash_reseal_note" readonly="1" nolabel="1"
                                class="oe_inline"/>
                     </div>
-                    <separator string="Contenu"/>
+                    <separator string="Content"/>
                     <field name="body" readonly="consent_count > 0"/>
                 </sheet>
             </form>
@@ -168,7 +168,7 @@
 
     <!-- Notice Version Action -->
     <record id="action_privacy_notice_version" model="ir.actions.act_window">
-        <field name="name">Versions des modèles</field>
+        <field name="name">Template versions</field>
         <field name="res_model">privacy.notice.version</field>
         <field name="view_mode">list,form</field>
     </record>

@@ -16,6 +16,10 @@ signed and sent from `privacy_breach_notice`.
 The notices linked to an event are visible to the privacy role only; a hosting technician
 without that role reads the event without them.
 
+## Changelog
+
+- **18.0.1.1.0**: English source, French in `i18n/fr_CA.po`.
+
 ## Dependencies
 
 `privacy_breach_notice`, `hosting_management`.

@@ -27,26 +27,26 @@ class PrivacyDestructionCampaign(models.Model):
     """
 
     _name = "privacy.destruction.campaign"
-    _description = "Campagne de destruction"
+    _description = "Destruction campaign"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "create_date desc, id desc"
 
     name = fields.Char(
-        string="Nom",
+        string="Name",
         required=True,
         tracking=True,
     )
     state = fields.Selection(
         selection=[
-            ("draft", "Brouillon"),
-            ("scanning", "Balayage"),
-            ("review", "Révision"),
-            ("approved", "Approuvée"),
-            ("executing", "En cours"),
-            ("completed", "Terminée"),
-            ("cancelled", "Annulée"),
+            ("draft", "Draft"),
+            ("scanning", "Scanning"),
+            ("review", "Review"),
+            ("approved", "Approved"),
+            ("executing", "In progress"),
+            ("completed", "Completed"),
+            ("cancelled", "Cancelled"),
         ],
-        string="État",
+        string="State",
         default="draft",
         required=True,
         tracking=True,
@@ -56,66 +56,67 @@ class PrivacyDestructionCampaign(models.Model):
     # Scope
     retention_calendar_id = fields.Many2one(
         comodel_name="privacy.retention.calendar",
-        string="Règle de conservation",
-        help="Limiter à une règle spécifique (vide = toutes les règles)",
+        string="Retention rule",
+        help="Limit to a specific rule (empty = all rules)",
     )
     cutoff_date = fields.Date(
-        string="Date limite",
+        string="Cut-off date",
         required=True,
         default=fields.Date.today,
-        help="Détruire les documents dont la rétention expire avant cette date",
+        help="Destroy the documents whose retention period expires before "
+             "this date",
     )
 
     # Lines
     line_ids = fields.One2many(
         comodel_name="privacy.destruction.campaign.line",
         inverse_name="campaign_id",
-        string="Documents identifiés",
+        string="Identified documents",
     )
     line_count = fields.Integer(
         string="Total",
         compute="_compute_line_stats",
     )
     executed_count = fields.Integer(
-        string="Exécutés",
+        string="Executed",
         compute="_compute_line_stats",
     )
     failed_count = fields.Integer(
-        string="Échecs",
+        string="Failures",
         compute="_compute_line_stats",
     )
     skipped_count = fields.Integer(
-        string="Ignorés",
+        string="Skipped",
         compute="_compute_line_stats",
     )
 
     # Approval
     created_by_id = fields.Many2one(
         comodel_name="res.users",
-        string="Créée par",
+        string="Created by",
         default=lambda self: self.env.user,
     )
     approved_by_id = fields.Many2one(
         comodel_name="res.users",
-        string="Approuvée par",
+        string="Approved by",
         tracking=True,
     )
     approved_date = fields.Datetime(
-        string="Date d'approbation",
+        string="Approval date",
     )
 
     # Execution timestamps
     started_at = fields.Datetime(
-        string="Démarrée le",
+        string="Started on",
     )
     completed_at = fields.Datetime(
-        string="Terminée le",
+        string="Completed on",
     )
 
     # Company
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
     )
     notes = fields.Text(string="Notes")
@@ -222,6 +223,11 @@ class PrivacyDestructionCampaign(models.Model):
                 "Seul le responsable de la vie privée peut exécuter "
                 "une campagne de destruction."
             )
+        # Le registre scelle ce que l'anonymisation écrit (« Personne anonymisée… ») : dans la
+        # langue du registre, pas dans celle de qui lance la campagne (comme une demande).
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        if self.env.lang != langue:
+            return self.with_context(lang=langue).action_execute()
         for campaign in self:
             if campaign.state != "approved":
                 raise UserError("Seules les campagnes approuvées peuvent être exécutées.")
@@ -379,20 +385,21 @@ class PrivacyDestructionCampaign(models.Model):
             ignorees.mapped("retention_calendar_id.name")))) or "(aucune règle nommée)"
         self.activity_schedule(
             "mail.mail_activity_data_todo",
-            summary=_("Destruction : %s document(s) ignoré(s), rien n'a été "
-                      "retiré", len(ignorees)),
+            summary=_("Destruction: %s document(s) skipped, nothing was "
+                      "removed", len(ignorees)),
             note=_(
-                "<p>La campagne « %(nom)s » a terminé en laissant "
-                "%(n)s ligne(s) « Ignoré » : la méthode demandée ne retire rien, "
-                "ou le modèle ne sait pas s'anonymiser. Rien n'a été certifié "
-                "et rien n'a été inscrit au registre, et les classifications "
-                "restent ACTIVES, donc la prochaine campagne les reverra.</p>"
-                "<p><b>Règle(s) de conservation en cause :</b> %(regles)s</p>"
-                "<p><b>Motifs relevés :</b></p><ul>%(motifs)s</ul>"
-                "<p>Pour fermer la boucle : choisir « Supprimer » sur la règle, "
-                "ou déclarer « _privacy_anonymize() » sur le modèle visé. "
-                "L'écart se redira à chaque campagne tant que ce ne sera pas "
-                "tranché.</p>",
+                "<p>The campaign \"%(nom)s\" finished with %(n)s line(s) "
+                "left \"Skipped\": the requested method removes nothing, "
+                "or the model cannot anonymize itself. Nothing was "
+                "certified and nothing was entered in the register, and "
+                "the classifications remain ACTIVE, so the next campaign "
+                "will see them again.</p><p><b>Retention rule(s) "
+                "involved:</b> %(regles)s</p><p><b>Reasons "
+                "found:</b></p><ul>%(motifs)s</ul><p>To close the loop: "
+                "choose \"Delete\" on the rule, or declare "
+                "\"_privacy_anonymize()\" on the target model. The gap "
+                "will be reported again at every campaign until this is "
+                "settled.</p>",
                 nom=self.name, n=len(ignorees), regles=regles,
                 motifs="".join("<li>%s</li>" % m for m in motifs[:10]),
             ),
@@ -427,12 +434,12 @@ class PrivacyDestructionCampaignLine(models.Model):
     """Ligne de campagne de destruction."""
 
     _name = "privacy.destruction.campaign.line"
-    _description = "Ligne de campagne de destruction"
+    _description = "Destruction campaign line"
     _order = "state, id"
 
     campaign_id = fields.Many2one(
         comodel_name="privacy.destruction.campaign",
-        string="Campagne",
+        string="Campaign",
         required=True,
         ondelete="cascade",
         index=True,
@@ -444,58 +451,58 @@ class PrivacyDestructionCampaignLine(models.Model):
     )
 
     # Snapshot (survives even if source record is deleted)
-    res_model = fields.Char(string="Modèle")
+    res_model = fields.Char(string="Model")
     res_id = fields.Integer(string="ID")
     res_name = fields.Char(string="Document")
 
     retention_calendar_id = fields.Many2one(
         comodel_name="privacy.retention.calendar",
-        string="Règle de conservation",
+        string="Retention rule",
     )
     retention_expiry_date = fields.Date(
-        string="Fin de rétention",
+        string="End of retention",
     )
 
     state = fields.Selection(
         selection=[
-            ("pending", "En attente"),
-            ("done", "Détruit"),
-            ("failed", "Échec"),
-            ("skipped", "Ignoré"),
+            ("pending", "Pending"),
+            ("done", "Destroyed"),
+            ("failed", "Failed"),
+            ("skipped", "Skipped"),
         ],
-        string="État",
+        string="State",
         default="pending",
         required=True,
         index=True,
     )
     destruction_method = fields.Selection(
         selection=[
-            ("anonymize", "Anonymiser"),
-            ("delete", "Supprimer"),
-            ("secure_wipe", "Effacement sécurisé"),
-            ("manual", "Manuel"),
+            ("anonymize", "Anonymize"),
+            ("delete", "Delete"),
+            ("secure_wipe", "Secure erasure"),
+            ("manual", "Manual"),
         ],
-        string="Méthode",
+        string="Method",
         default="delete",
     )
-    error_message = fields.Text(string="Erreur")
+    error_message = fields.Text(string="Error")
     # 🔴 Ce que la primitive a rendu, pour que l'entrée de registre le
     # reprenne au lieu de supposer une portée « enregistrement entier ».
-    applied_label = fields.Char(string="Effet appliqué", readonly=True, copy=False)
+    applied_label = fields.Char(string="Applied effect", readonly=True, copy=False)
     applied_scope = fields.Selection(
-        selection=[("full", "Enregistrement entier"),
-                   ("partial", "Partie de l'enregistrement")],
-        string="Portée appliquée",
+        selection=[("full", "Entire record"),
+                   ("partial", "Part of the record")],
+        string="Applied scope",
         readonly=True,
         copy=False,
     )
     applied_fields = fields.Char(
-        string="Champs vidés", readonly=True, copy=False,
-        help="Ce que l'anonymisation a retiré, repris par le registre.",
+        string="Cleared fields", readonly=True, copy=False,
+        help="What the anonymization removed, carried over by the register.",
     )
     register_entry_id = fields.Many2one(
         comodel_name="privacy.destruction.register",
-        string="Entrée registre",
+        string="Register entry",
         ondelete="set null",
     )
 
@@ -571,8 +578,8 @@ class PrivacyDestructionCampaignLine(models.Model):
         # après l'appel et ne certifie pas ce qu'elle vient de dire non fait.
         if not applied.removed:
             self.write({"state": "skipped", "error_message": _(
-                "%s : rien n'a été retiré, donc rien n'est certifié et la "
-                "classification reste à traiter.", applied.label)})
+                "%s: nothing was removed, so nothing is certified and the "
+                "classification remains to be processed.", applied.label)})
             return
 
         # 🔴 Le nom se relit APRÈS l'anonymisation, sur la ligne et sur

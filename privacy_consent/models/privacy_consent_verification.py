@@ -18,7 +18,7 @@ class PrivacyConsentVerification(models.Model):
 
     consent_id = fields.Many2one(
         comodel_name="privacy.consent",
-        string="Consentement",
+        string="Consent",
         required=True,
         ondelete="cascade",
         index=True,
@@ -31,14 +31,14 @@ class PrivacyConsentVerification(models.Model):
     )
     action = fields.Selection(
         selection=[
-            ("grant", "Accorder"),
-            ("refuse", "Refuser"),
+            ("grant", "Grant"),
+            ("refuse", "Refuse"),
         ],
         string="Action demandée",
         required=True,
     )
     expires_at = fields.Datetime(
-        string="Expire le",
+        string="Expires on",
         required=True,
     )
     verified = fields.Boolean(
@@ -49,18 +49,18 @@ class PrivacyConsentVerification(models.Model):
         string="Vérifié le",
     )
     ip_address = fields.Char(
-        string="Adresse IP",
+        string="IP address",
     )
     user_agent = fields.Char(
-        string="Agent utilisateur",
+        string="User agent",
         size=512,
     )
     access_type = fields.Selection(
         selection=[
-            ("portal_authenticated", "Portail (authentifié)"),
-            ("portal_public", "Portail (lien public)"),
+            ("portal_authenticated", "Portal (authenticated)"),
+            ("portal_public", "Portal (public link)"),
         ],
-        string="Type d'accès",
+        string="Access type",
     )
     attempt_count = fields.Integer(
         string="Tentatives",

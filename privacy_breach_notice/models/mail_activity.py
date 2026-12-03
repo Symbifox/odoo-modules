@@ -19,8 +19,9 @@ class MailActivity(models.Model):
             # Marquer faite, annuler ou réassigner écrit au fil : l'assigné doit pouvoir y écrire,
             # sans quoi l'activité resterait en retard sans issue.
             if not activity._breach_assignee_can_write():
-                raise UserError(_("Une activité sur un avis de violation se confie à une personne qui "
-                                  "peut écrire sur l'avis : %s ne le peut pas.", activity.user_id.name))
+                raise UserError(_("An activity on a breach notice can "
+                                  "only be assigned to someone who can "
+                                  "edit the notice: %s cannot.", activity.user_id.name))
 
     def _breach_assignee_can_write(self):
         """Jugé dans les sociétés de l'assigné, pas dans celles que l'appelant a cochées : une

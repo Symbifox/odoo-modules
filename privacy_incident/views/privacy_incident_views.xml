@@ -5,7 +5,7 @@
         <field name="name">privacy.incident.list</field>
         <field name="model">privacy.incident</field>
         <field name="arch" type="xml">
-            <list string="Incidents de confidentialité"
+            <list string="Confidentiality incidents"
                   decoration-danger="serious_harm_risk == 'yes' and state != 'closed'"
                   decoration-muted="state == 'closed'">
                 <field name="name"/>
@@ -14,13 +14,13 @@
                 <field name="incident_type" optional="hide"/>
                 <field name="awareness_date"/>
                 <field name="occurrence_date" optional="hide"/>
-                <field name="subject_count" sum="Personnes concernées"/>
+                <field name="subject_count" sum="Persons concerned"/>
                 <field name="serious_harm_risk" widget="badge"
                        decoration-danger="serious_harm_risk == 'yes'"
                        decoration-success="serious_harm_risk == 'no'"
                        decoration-warning="serious_harm_risk == 'undetermined'"/>
                 <field name="register_complete" widget="boolean_toggle" readonly="1"
-                       string="Registre complet"/>
+                       string="Register complete"/>
                 <field name="register_retention_until" optional="hide"/>
                 <field name="state" widget="badge"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
@@ -32,19 +32,19 @@
         <field name="name">privacy.incident.form</field>
         <field name="model">privacy.incident</field>
         <field name="arch" type="xml">
-            <form string="Incident de confidentialité">
+            <form string="Confidentiality incident">
                 <header>
                     <button name="action_start_assessment" type="object"
-                            string="Passer à l'évaluation" class="btn-primary"
+                            string="Move to assessment" class="btn-primary"
                             invisible="state != 'draft'"/>
                     <button name="action_start_actions" type="object"
-                            string="Passer aux mesures et avis" class="btn-primary"
+                            string="Move to measures and notices" class="btn-primary"
                             invisible="state != 'assessment'"/>
                     <button name="action_close" type="object"
-                            string="Clore l'incident"
+                            string="Close the incident"
                             invisible="state not in ('assessment', 'action')"/>
                     <button name="action_reopen" type="object"
-                            string="Rouvrir"
+                            string="Reopen"
                             invisible="state != 'closed'"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,assessment,action,closed"/>
@@ -53,7 +53,7 @@
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_measures" type="object"
                                 class="oe_stat_button" icon="fa-wrench">
-                            <field name="measure_count" widget="statinfo" string="Mesures"/>
+                            <field name="measure_count" widget="statinfo" string="Measures"/>
                         </button>
                     </div>
 
@@ -62,48 +62,48 @@
                     <field name="register_complete" invisible="1"/>
                     <field name="notification_required" invisible="1"/>
 
-                    <widget name="web_ribbon" title="Registre complet" bg_color="text-bg-success"
+                    <widget name="web_ribbon" title="Register complete" bg_color="text-bg-success"
                             invisible="not register_complete"/>
 
                     <div class="oe_title">
                         <h1><field name="name" readonly="1"/></h1>
-                        <h2><field name="title" placeholder="Ce qui s'est passé, en une ligne"/></h2>
+                        <h2><field name="title" placeholder="What happened, in one line"/></h2>
                     </div>
 
                     <div class="alert alert-warning" role="alert"
                          invisible="not register_gaps">
-                        <strong>Inscription incomplète au sens de l'article 7.</strong>
-                        Manque encore : <field name="register_gaps" readonly="1" nolabel="1"/>
+                        <strong>Incomplete entry within the meaning of section 7.</strong>
+                        Still missing: <field name="register_gaps" readonly="1" nolabel="1"/>
                     </div>
 
                     <div class="alert alert-danger" role="alert"
                          invisible="not notification_required">
-                        L'évaluation conclut à un <strong>risque qu'un préjudice sérieux
-                        soit causé</strong>. La Commission d'accès à l'information et les
-                        personnes concernées doivent être avisées avec diligence
-                        (art. 3.5, 2<sup>e</sup> alinéa).
+                        The assessment concludes that there is a <strong>risk that serious injury
+                        will be caused</strong>. The Commission d'accès à l'information and the
+                        persons concerned must be notified promptly
+                        (s. 3.5, 2<sup>nd</sup> paragraph).
                     </div>
 
                     <group>
-                        <group string="Dossier">
+                        <group string="Case">
                             <field name="partner_id"/>
                             <field name="incident_type"/>
                             <field name="pi_category"/>
                             <field name="framework_id"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
-                        <group string="Chronologie">
-                            <label for="awareness_date" string="Prise de connaissance"/>
+                        <group string="Timeline">
+                            <label for="awareness_date" string="Awareness"/>
                             <div class="o_row">
                                 <field name="awareness_date"/>
-                                <span class="mx-1">au</span>
-                                <field name="awareness_date_end" placeholder="si période"/>
+                                <span class="mx-1">to</span>
+                                <field name="awareness_date_end" placeholder="if a period"/>
                             </div>
-                            <label for="occurrence_date" string="Survenance"/>
+                            <label for="occurrence_date" string="Occurrence"/>
                             <div class="o_row">
                                 <field name="occurrence_date"/>
-                                <span class="mx-1">au</span>
-                                <field name="occurrence_date_end" placeholder="si période"/>
+                                <span class="mx-1">to</span>
+                                <field name="occurrence_date_end" placeholder="if a period"/>
                             </div>
                             <field name="occurrence_is_approximate"/>
                             <field name="register_retention_until" readonly="1"/>
@@ -120,46 +120,46 @@
                         <page string="Incident" name="incident">
                             <group>
                                 <field name="circumstances" nolabel="1"
-                                       placeholder="Brève description des circonstances de l'incident (art. 7, 2°)"/>
+                                       placeholder="Brief description of the circumstances of the incident (s. 7, 2°)"/>
                             </group>
                             <group>
                                 <field name="cause"
-                                       placeholder="La cause, si elle est connue"/>
+                                       placeholder="The cause, if known"/>
                                 <field name="occurrence_date_note"
-                                       placeholder="Précisions ou base de l'approximation"/>
+                                       placeholder="Details or basis of the approximation"/>
                             </group>
-                            <group string="Renseignements personnels visés (art. 7, 1°)">
+                            <group string="Personal information involved (s. 7, 1°)">
                                 <field name="pi_description" nolabel="1" colspan="2"
                                        invisible="pi_description_unknown"
-                                       placeholder="Quels renseignements ont été touchés"/>
+                                       placeholder="What information was affected"/>
                                 <field name="pi_description_unknown"/>
                                 <field name="pi_unknown_reason"
                                        invisible="not pi_description_unknown"
                                        required="pi_description_unknown"
-                                       placeholder="Raison justifiant l'impossibilité de les décrire"/>
+                                       placeholder="Reason justifying the impossibility of describing it"/>
                             </group>
-                            <group string="Personnes concernées (art. 7, 5°)">
+                            <group string="Persons concerned (s. 7, 5°)">
                                 <field name="subject_count"/>
                                 <field name="subject_count_is_estimate"/>
                                 <field name="subject_count_quebec"/>
                             </group>
                         </page>
 
-                        <page string="Évaluation du risque" name="assessment">
+                        <page string="Risk assessment" name="assessment">
                             <div class="alert alert-info" role="alert">
-                                Quatre facteurs : la sensibilité des renseignements, les
-                                utilisations malveillantes possibles, les conséquences
-                                appréhendées et la probabilité d'une utilisation
-                                préjudiciable (art. 3.7 de la loi et art. 7, 6° du
-                                règlement). Le responsable de la protection des
-                                renseignements personnels doit être consulté.
+                                Four factors: the sensitivity of the information, the
+                                possible malicious uses, the anticipated
+                                consequences and the likelihood of injurious
+                                use (s. 3.7 of the Act and s. 7, 6° of the
+                                regulation). The person in charge of the protection of
+                                personal information must be consulted.
                             </div>
                             <group>
-                                <group string="Facteurs">
+                                <group string="Factors">
                                     <field name="sensitivity_level"/>
                                     <field name="misuse_probability"/>
                                 </group>
-                                <group string="Responsable consulté (art. 3.7)">
+                                <group string="Privacy officer consulted (s. 3.7)">
                                     <field name="rprp_id"/>
                                     <field name="rprp_consultation_date"/>
                                 </group>
@@ -170,14 +170,14 @@
                                 <field name="consequences_analysis"/>
                                 <field name="misuse_analysis"/>
                             </group>
-                            <group string="Conclusion (art. 7, 6°)">
+                            <group string="Conclusion (s. 7, 6°)">
                                 <field name="serious_harm_risk"/>
                                 <field name="risk_rationale" nolabel="1" colspan="2"
-                                       placeholder="Les éléments qui amènent à conclure qu'il existe, ou non, un risque qu'un préjudice sérieux soit causé"/>
+                                       placeholder="The elements that lead to the conclusion that there is, or is not, a risk that serious injury will be caused"/>
                             </group>
                         </page>
 
-                        <page string="Avis" name="notifications">
+                        <page string="Notices" name="notifications">
                             <group>
                                 <group string="Commission d'accès à l'information">
                                     <field name="cai_notified"/>
@@ -187,7 +187,7 @@
                                     <field name="foreign_authority_note"
                                            invisible="not foreign_authority_notified"/>
                                 </group>
-                                <group string="Personnes concernées">
+                                <group string="Persons concerned">
                                     <field name="subjects_notified"/>
                                     <field name="subjects_notification_date"/>
                                     <field name="contact_person_id"/>
@@ -198,11 +198,11 @@
                             </group>
                             <group>
                                 <field name="suggested_measures_to_subjects"
-                                       placeholder="Ce que vous suggérez aux personnes concernées de faire (art. 5, 5°)"/>
+                                       placeholder="What you suggest the persons concerned do (s. 5, 5°)"/>
                                 <field name="contact_details"
-                                       placeholder="Coordonnées pour se renseigner davantage (art. 5, 6°)"/>
+                                       placeholder="Contact details to find out more (s. 5, 6°)"/>
                             </group>
-                            <group string="Avis public (art. 6)">
+                            <group string="Public notice (s. 6)">
                                 <field name="public_notice_given"/>
                                 <field name="public_notice_date"
                                        invisible="not public_notice_given"/>
@@ -210,20 +210,20 @@
                                        invisible="not public_notice_given"/>
                                 <field name="public_notice_reason"
                                        invisible="not public_notice_given"
-                                       placeholder="La raison pour laquelle un avis public a été donné"/>
+                                       placeholder="The reason why a public notice was given"/>
                             </group>
-                            <group string="Autres avis">
+                            <group string="Other notices">
                                 <field name="other_notified_note" nolabel="1"
-                                       placeholder="Toute personne ou tout organisme avisé afin de diminuer le risque (art. 3.5, 2e al.)"/>
+                                       placeholder="Any person or body notified in order to reduce the risk (s. 3.5, para. 2)"/>
                             </group>
                         </page>
 
-                        <page string="Mesures" name="measures">
+                        <page string="Measures" name="measures">
                             <div class="alert alert-info" role="alert">
-                                Mesures prises à la suite de l'incident pour diminuer les
-                                risques qu'un préjudice soit causé et éviter que de
-                                nouveaux incidents de même nature ne se produisent
-                                (art. 3.5, 1<sup>er</sup> alinéa, et art. 7, 8°).
+                                Measures taken following the incident to reduce the
+                                risks of injury and to prevent new
+                                incidents of the same nature from occurring
+                                (s. 3.5, 1<sup>st</sup> paragraph, and s. 7, 8°).
                             </div>
                             <field name="measure_ids">
                                 <list editable="bottom">
@@ -238,11 +238,11 @@
                             </field>
                         </page>
 
-                        <page string="Avis du mandataire" name="processor">
+                        <page string="Service provider's notice" name="processor">
                             <div class="alert alert-info" role="alert">
-                                Quand un fournisseur qui détient vos renseignements vous avise d'une
-                                violation (art. 18.3), consignez son avis ici. Il porte des faits ;
-                                l'évaluation du risque et les avis à la Commission vous reviennent.
+                                When a provider that holds your information notifies you of a
+                                breach (s. 18.3), record its notice here. It sets out facts;
+                                the risk assessment and the notices to the Commission are up to you.
                             </div>
                             <group>
                                 <group>
@@ -267,10 +267,10 @@
                             </group>
                         </page>
 
-                        <page string="Notes internes" name="internal">
+                        <page string="Internal notes" name="internal">
                             <div class="alert alert-secondary" role="alert">
-                                Ce contenu et le fil de discussion ne sont jamais affichés
-                                au portail client.
+                                This content and the discussion thread are never shown
+                                on the client portal.
                             </div>
                             <field name="internal_notes" nolabel="1"/>
                         </page>
@@ -285,35 +285,35 @@
         <field name="name">privacy.incident.search</field>
         <field name="model">privacy.incident</field>
         <field name="arch" type="xml">
-            <search string="Incidents de confidentialité">
+            <search string="Confidentiality incidents">
                 <field name="name"/>
                 <field name="title"/>
                 <field name="partner_id"/>
                 <field name="circumstances"/>
-                <filter name="filter_open" string="En cours"
+                <filter name="filter_open" string="In progress"
                         domain="[('state', '!=', 'closed')]"/>
-                <filter name="filter_serious" string="Risque de préjudice sérieux"
+                <filter name="filter_serious" string="Risk of serious injury"
                         domain="[('serious_harm_risk', '=', 'yes')]"/>
-                <filter name="filter_undetermined" string="Risque à déterminer"
+                <filter name="filter_undetermined" string="Risk to be determined"
                         domain="[('serious_harm_risk', '=', 'undetermined')]"/>
                 <separator/>
-                <filter name="filter_incomplete" string="Inscription incomplète"
+                <filter name="filter_incomplete" string="Incomplete entry"
                         domain="[('register_complete', '=', False)]"/>
-                <filter name="filter_no_cai" string="Commission non avisée"
+                <filter name="filter_no_cai" string="Commission not notified"
                         domain="[('serious_harm_risk', '=', 'yes'), ('cai_notification_date', '=', False)]"/>
                 <separator/>
-                <filter name="filter_awareness_year" string="Prise de connaissance"
+                <filter name="filter_awareness_year" string="Awareness"
                         date="awareness_date"/>
-                <group expand="0" string="Regrouper par">
-                    <filter name="group_partner" string="Organisation"
+                <group expand="0" string="Group by">
+                    <filter name="group_partner" string="Organization"
                             context="{'group_by': 'partner_id'}"/>
-                    <filter name="group_state" string="État"
+                    <filter name="group_state" string="Status"
                             context="{'group_by': 'state'}"/>
-                    <filter name="group_risk" string="Risque de préjudice sérieux"
+                    <filter name="group_risk" string="Risk of serious injury"
                             context="{'group_by': 'serious_harm_risk'}"/>
-                    <filter name="group_type" string="Nature de l'incident"
+                    <filter name="group_type" string="Nature of the incident"
                             context="{'group_by': 'incident_type'}"/>
-                    <filter name="group_awareness" string="Prise de connaissance"
+                    <filter name="group_awareness" string="Awareness"
                             context="{'group_by': 'awareness_date:month'}"/>
                 </group>
             </search>
@@ -321,26 +321,26 @@
     </record>
 
     <record id="action_privacy_incident" model="ir.actions.act_window">
-        <field name="name">Incidents de confidentialité</field>
+        <field name="name">Confidentiality incidents</field>
         <field name="res_model">privacy.incident</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_privacy_incident_search"/>
         <field name="context">{'search_default_filter_open': 1}</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Aucun incident consigné</p>
+            <p class="o_view_nocontent_smiling_face">No incident recorded</p>
             <p>
-                Le registre des incidents de confidentialité est exigé par
-                l'article 3.8 de la Loi sur la protection des renseignements
-                personnels dans le secteur privé. Il consigne tous les incidents,
-                y compris ceux qui ne présentent aucun risque de préjudice
-                sérieux, et se conserve au moins cinq ans après la prise de
-                connaissance.
+                The confidentiality incident register is required by
+                section 3.8 of the Act respecting the protection of personal
+                information in the private sector. It records all incidents,
+                including those that do not present any risk of serious
+                injury, and is kept for at least five years after the incident
+                became known.
             </p>
         </field>
     </record>
 
     <record id="action_privacy_incident_register" model="ir.actions.act_window">
-        <field name="name">Registre des incidents</field>
+        <field name="name">Incident register</field>
         <field name="res_model">privacy.incident</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="view_privacy_incident_search"/>

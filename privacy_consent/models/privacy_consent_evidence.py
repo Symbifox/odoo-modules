@@ -10,56 +10,56 @@ _logger = logging.getLogger(__name__)
 
 class PrivacyConsentEvidence(models.Model):
     _name = "privacy.consent.evidence"
-    _description = "Preuve de consentement"
+    _description = "Consent evidence"
     _order = "collected_at desc"
 
     consent_id = fields.Many2one(
         comodel_name="privacy.consent",
-        string="Consentement",
+        string="Consent",
         required=True,
         ondelete="cascade",
         index=True,
     )
     # File upload fields (standard Odoo pattern)
     attachment_file = fields.Binary(
-        string="Fichier",
+        string="File",
         attachment=True,
-        help="PDF, capture d'écran ou autre document de preuve",
+        help="PDF, screenshot or other proof document",
     )
     attachment_filename = fields.Char(
-        string="Nom du fichier",
+        string="File name",
     )
     evidence_type = fields.Selection(
         selection=[
-            ("pdf_signed", "PDF signé"),
-            ("screenshot", "Capture d'écran"),
+            ("pdf_signed", "Signed PDF"),
+            ("screenshot", "Screenshot"),
             ("document", "Document"),
-            ("verbal_note", "Note de confirmation verbale"),
-            ("email", "Confirmation par courriel"),
-            ("portal_log", "Journal d'activité du portail"),
-            ("consent_granted", "Consentement accordé"),
-            ("consent_refused", "Consentement refusé"),
-            ("consent_withdrawn", "Consentement révoqué"),
-            ("consent_renewed", "Consentement renouvelé"),
-            ("other", "Autre"),
+            ("verbal_note", "Verbal confirmation note"),
+            ("email", "Email confirmation"),
+            ("portal_log", "Portal activity log"),
+            ("consent_granted", "Consent granted"),
+            ("consent_refused", "Consent refused"),
+            ("consent_withdrawn", "Consent withdrawn"),
+            ("consent_renewed", "Consent renewed"),
+            ("other", "Other"),
         ],
-        string="Type de preuve",
+        string="Evidence type",
         required=True,
         default="document",
     )
     note = fields.Text(
         string="Note",
-        help="Description ou notes concernant cette preuve",
+        help="Description or notes about this evidence",
     )
 
     # Collection metadata
     collected_by_user_id = fields.Many2one(
         comodel_name="res.users",
-        string="Collecté par",
+        string="Collected by",
         default=lambda self: self.env.user,
     )
     collected_at = fields.Datetime(
-        string="Collecté le",
+        string="Collected on",
         default=fields.Datetime.now,
     )
 
@@ -67,81 +67,84 @@ class PrivacyConsentEvidence(models.Model):
     # Technical/Forensic metadata (for Canadian court requirements - PIPEDA/Law 25)
     # =========================================================================
     ip_address = fields.Char(
-        string="Adresse IP",
-        help="Adresse IP lors de l'action de consentement",
+        string="IP address",
+        help="IP address at the time of the consent action",
     )
     user_agent = fields.Char(
-        string="Agent utilisateur",
+        string="User agent",
         size=512,
-        help="Chaîne d'agent utilisateur du navigateur",
+        help="Browser user agent string",
     )
     # Additional forensic fields
     session_id = fields.Char(
-        string="Identifiant de session",
-        help="Identifiant unique de session pour cette interaction",
+        string="Session ID",
+        help="Unique session ID for this interaction",
     )
     accept_language = fields.Char(
-        string="Langue acceptée",
-        help="En-tête de préférences linguistiques du navigateur",
+        string="Accepted language",
+        help="Browser language preference header",
     )
     referer_url = fields.Char(
-        string="URL de référence",
-        help="L'URL d'où provient l'utilisateur",
+        string="Referrer URL",
+        help="The URL the user came from",
     )
     request_method = fields.Char(
-        string="Méthode de requête",
-        help="Méthode HTTP utilisée (GET, POST)",
+        string="Request method",
+        help="HTTP method used (GET, POST)",
     )
     consent_action = fields.Selection(
         selection=[
-            ("grant", "Accordé"),
-            ("refuse", "Refusé"),
-            ("withdraw", "Révoqué"),
-            ("renew", "Renouvelé"),
-            ("view", "Consulté"),
+            ("grant", "Granted"),
+            ("refuse", "Refused"),
+            ("withdraw", "Withdrawn"),
+            ("renew", "Renewed"),
+            ("view", "Viewed"),
         ],
-        string="Action effectuée",
-        help="L'action de consentement spécifique effectuée par l'utilisateur",
+        string="Action performed",
+        help="The specific consent action performed by the user",
     )
     access_type = fields.Selection(
         selection=[
-            ("portal_authenticated", "Portail (authentifié)"),
-            ("portal_public", "Portail (lien public)"),
-            ("email_link", "Lien courriel"),
+            ("portal_authenticated", "Portal (authenticated)"),
+            ("portal_public", "Portal (public link)"),
+            ("email_link", "Email link"),
             ("api", "API"),
-            ("manual", "Saisie manuelle"),
+            ("manual", "Manual entry"),
         ],
-        string="Type d'accès",
-        help="Comment le consentement a été accédé/soumis",
+        string="Access type",
+        help="How the consent was accessed or submitted",
     )
     # Timestamp in UTC for legal precision
     timestamp_utc = fields.Char(
-        string="Horodatage (UTC)",
-        help="Horodatage UTC précis au format ISO 8601",
+        string="Timestamp (UTC)",
+        help="Precise UTC timestamp in ISO 8601 format",
     )
     # Integrity hash
     evidence_hash = fields.Char(
-        string="Empreinte de la preuve",
+        string="Evidence hash",
         readonly=True,
-        help="Empreinte SHA-256 des données de preuve pour la vérification d'intégrité",
+        help="SHA-256 hash of the evidence data, for integrity verification",
     )
     # Snapshot of consent state at time of action
     consent_snapshot = fields.Text(
-        string="Instantané du consentement",
-        help="Instantané JSON de l'enregistrement de consentement au moment de l'action",
+        string="Consent snapshot",
+        help="JSON snapshot of the consent record at the time of the action",
     )
 
     # Digital signature of the PDF certificate
     digital_signature = fields.Text(
-        string="Signature numérique",
+        string="Digital signature",
         readonly=True,
-        help="Signature RSA du certificat PDF (base64)",
+        help="RSA signature of the PDF certificate (base64)",
     )
 
     @api.depends("evidence_type", "collected_at")
+    @api.depends_context("lang")
     def _compute_display_name(self):
+        # Libellé TRADUIT : `.selection` rend la source (anglaise depuis 18.0.6.1.0).
+        types = dict(self._fields["evidence_type"]._description_selection(self.env))
         for record in self:
-            type_label = dict(self._fields["evidence_type"].selection).get(
+            type_label = types.get(
                 record.evidence_type, record.evidence_type
             )
             date_str = record.collected_at.strftime("%Y-%m-%d") if record.collected_at else ""
@@ -390,6 +393,6 @@ class PrivacyConsentEvidence(models.Model):
             if champ in self._fields:
                 vals[champ] = False
         if "note" in self._fields:
-            vals["note"] = _("[ANONYMISÉ le %s]", fields.Date.today())
+            vals["note"] = _("[ANONYMIZED on %s]", fields.Date.today())
         self.sudo().write(vals)
         return sorted(vals)

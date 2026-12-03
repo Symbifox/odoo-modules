@@ -94,6 +94,8 @@ No entry is added to `/my`: opening the portal to clients is the instance's deci
 
 ## Changelog
 
+- **18.0.1.2.0**: English source, French in `i18n/fr_CA.po`. Tracked status changes are
+  written in the register's language, whoever makes them. The migration keeps tenant edits.
 - **18.0.1.1.1**: the followers of a register record or a breach notice stay hidden
   whatever other modules are installed. The rule that hid them was a group rule, which
   Odoo combines with OR: next to another module's group rule on followers (a member

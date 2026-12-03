@@ -27,10 +27,10 @@
                 <sheet>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="Loi 25 (Québec)"/></h1>
+                        <h1><field name="name" placeholder="Law 25 (Québec)"/></h1>
                     </div>
                     <group>
-                        <group string="Identité">
+                        <group string="Identity">
                             <field name="code"/>
                             <field name="law_short_label"/>
                             <field name="country_id"/>
@@ -40,7 +40,7 @@
                             <field name="company_id"/>
                             <field name="active"/>
                         </group>
-                        <group string="Autorité de surveillance">
+                        <group string="Supervisory authority">
                             <field name="authority_name"/>
                             <field name="authority_url" widget="url"/>
                             <field name="breach_portal_url" widget="url"/>
@@ -51,7 +51,7 @@
                         </group>
                     </group>
                     <group>
-                        <group string="Déclaration d'incident">
+                        <group string="Incident reporting">
                             <field name="breach_notify_authority"/>
                             <field name="breach_notify_authority_hours"/>
                             <field name="breach_notify_authority_label"/>
@@ -59,7 +59,7 @@
                             <field name="breach_notify_individuals_label"/>
                             <field name="breach_threshold_label"/>
                         </group>
-                        <group string="Évaluation et anonymisation">
+                        <group string="Assessment and anonymization">
                             <field name="assessment_name_fr"/>
                             <field name="assessment_name_en"/>
                             <field name="assessment_citation"/>
@@ -67,13 +67,13 @@
                             <field name="default_retention_years"/>
                         </group>
                     </group>
-                    <group string="Conservation et destruction">
+                    <group string="Retention and destruction">
                         <field name="destruction_basis_template"/>
                         <field name="erasure_basis_citation"/>
                         <field name="register_immutability_citation"/>
                     </group>
                     <notebook>
-                        <page string="Textes (courriels et certificats)">
+                        <page string="Texts (emails and certificates)">
                             <group>
                                 <field name="consent_intro_fr"/>
                                 <field name="consent_intro_en"/>
@@ -81,7 +81,7 @@
                                 <field name="law_citation_en"/>
                             </group>
                         </page>
-                        <page string="Bases légales">
+                        <page string="Lawful bases">
                             <field name="lawful_basis_ids">
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
@@ -93,7 +93,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Droits des personnes concernées">
+                        <page string="Rights of the persons concerned">
                             <field name="right_ids">
                                 <list editable="bottom">
                                     <field name="sequence" widget="handle"/>
@@ -106,7 +106,7 @@
                             </field>
                         </page>
                         <page string="Notes">
-                            <field name="notes" placeholder="Notes internes…"/>
+                            <field name="notes" placeholder="Internal notes…"/>
                         </page>
                     </notebook>
                 </sheet>
@@ -116,26 +116,26 @@
 
     <!-- Action -->
     <record id="action_privacy_framework" model="ir.actions.act_window">
-        <field name="name">Cadres réglementaires</field>
+        <field name="name">Regulatory frameworks</field>
         <field name="res_model">privacy.framework</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'active_test': False}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Aucun cadre réglementaire
+                No regulatory frameworks
             </p>
             <p>
-                Les cadres réglementaires (Loi 25, GDPR, etc.) portent les faits
-                statutaires utilisés par les consentements, certificats et registres.
-                Installez un module de cadre (ex. <code>privacy_framework_gdpr</code>)
-                pour ajouter d'autres juridictions.
+                Regulatory frameworks (Law 25, GDPR, etc.) carry the statutory
+                facts used by consents, certificates and registers.
+                Install a framework module (e.g. <code>privacy_framework_gdpr</code>)
+                to add other jurisdictions.
             </p>
         </field>
     </record>
 
     <!-- Menu -->
     <menuitem id="menu_privacy_frameworks"
-              name="Cadres réglementaires"
+              name="Regulatory frameworks"
               parent="menu_privacy_config"
               action="action_privacy_framework"
               groups="privacy_consent.group_privacy_manager"
@@ -193,7 +193,7 @@
         <field name="inherit_id" ref="base.view_company_form"/>
         <field name="arch" type="xml">
             <xpath expr="//sheet" position="inside">
-                <group string="Vie privée">
+                <group string="Privacy">
                     <field name="default_privacy_framework_id"/>
                     <field name="privacy_officer_partner_id"/>
                     <field name="privacy_officer_email" widget="email"/>

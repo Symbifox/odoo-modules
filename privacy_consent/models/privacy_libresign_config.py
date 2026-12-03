@@ -18,71 +18,72 @@ class PrivacyLibresignConfig(models.Model):
     """Configuration pour l'intégration avec l'API LibreSign (Nextcloud)."""
 
     _name = "privacy.libresign.config"
-    _description = "Configuration LibreSign"
+    _description = "LibreSign configuration"
     _rec_name = "name"
 
     name = fields.Char(
-        string="Nom",
+        string="Name",
         required=True,
-        default="Configuration LibreSign",
+        default=lambda self: self.env._("LibreSign configuration"),
     )
     active = fields.Boolean(default=True)
 
     # Nextcloud / LibreSign Configuration
     nextcloud_url = fields.Char(
-        string="URL Nextcloud",
+        string="Nextcloud URL",
         required=True,
         default="",
-        help="URL de base de l'instance Nextcloud (ex. : https://nextcloud.exemple.com)",
+        help="Base URL of the Nextcloud instance (e.g. "
+             "https://nextcloud.example.com)",
     )
     username = fields.Char(
-        string="Nom d'utilisateur",
+        string="Username",
         required=True,
-        help="Nom d'utilisateur Nextcloud pour l'authentification à l'API LibreSign",
+        help="Nextcloud username for authenticating to the LibreSign API",
     )
     password = fields.Char(
-        string="Mot de passe",
+        string="Password",
         compute="_compute_password",
         inverse="_inverse_password",
         store=False,
         groups="privacy_consent.group_privacy_manager",
-        help="Mot de passe Nextcloud (chiffré)",
+        help="Nextcloud password (encrypted)",
     )
     password_encrypted = fields.Char(
-        string="Mot de passe (chiffré)",
+        string="Password (encrypted)",
         groups="base.group_system",
     )
 
     # Webhook Configuration
     webhook_secret = fields.Char(
-        string="Secret du webhook",
+        string="Webhook secret",
         compute="_compute_webhook_secret",
         inverse="_inverse_webhook_secret",
         store=False,
         groups="privacy_consent.group_privacy_manager",
-        help="Secret pour la vérification de la signature du webhook",
+        help="Secret used to verify the webhook signature",
     )
     webhook_secret_encrypted = fields.Char(
-        string="Secret du webhook (chiffré)",
+        string="Webhook secret (encrypted)",
         groups="base.group_system",
     )
     webhook_url = fields.Char(
-        string="URL du webhook",
+        string="Webhook URL",
         compute="_compute_webhook_url",
-        help="URL à configurer dans LibreSign pour les webhooks",
+        help="URL to configure in LibreSign for webhooks",
     )
 
     # Default Settings
     auto_send = fields.Boolean(
-        string="Envoi automatique des demandes",
+        string="Send requests automatically",
         default=True,
-        help="Envoyer automatiquement la demande de signature après la création",
+        help="Automatically send the signature request after it is created",
     )
 
     # Company
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
         required=True,
     )
@@ -91,7 +92,7 @@ class PrivacyLibresignConfig(models.Model):
         (
             "company_uniq",
             "unique(company_id)",
-            "Une seule configuration LibreSign par société est autorisée !",
+            "Only one LibreSign configuration is allowed per company!",
         ),
     ]
 

@@ -28,16 +28,16 @@
             <search>
                 <field name="name"/>
                 <field name="responsible_id"/>
-                <filter name="draft" string="Brouillons" domain="[('state', '=', 'draft')]"/>
-                <filter name="awaiting_ack" string="En attente d'accusé" domain="[('state', '=', 'sent')]"/>
-                <filter name="acknowledged" string="Accusés" domain="[('state', '=', 'acknowledged')]"/>
+                <filter name="draft" string="Drafts" domain="[('state', '=', 'draft')]"/>
+                <filter name="awaiting_ack" string="Awaiting acknowledgement" domain="[('state', '=', 'sent')]"/>
+                <filter name="acknowledged" string="Acknowledged" domain="[('state', '=', 'acknowledged')]"/>
                 <separator/>
-                <filter name="breach" string="Violations" domain="[('notice_type', '=', 'breach')]"/>
-                <filter name="attempt" string="Tentatives" domain="[('notice_type', '=', 'attempt')]"/>
-                <filter name="report" string="Relevés" domain="[('notice_type', '=', 'report')]"/>
+                <filter name="breach" string="Breaches" domain="[('notice_type', '=', 'breach')]"/>
+                <filter name="attempt" string="Attempts" domain="[('notice_type', '=', 'attempt')]"/>
+                <filter name="report" string="Reports" domain="[('notice_type', '=', 'report')]"/>
                 <group>
-                    <filter name="group_responsible" string="Responsable" context="{'group_by': 'responsible_id'}"/>
-                    <filter name="group_name" string="Avis" context="{'group_by': 'name'}"/>
+                    <filter name="group_responsible" string="Controller" context="{'group_by': 'responsible_id'}"/>
+                    <filter name="group_name" string="Notice" context="{'group_by': 'name'}"/>
                 </group>
             </search>
         </field>
@@ -49,13 +49,13 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_send" type="object" string="Signer et envoyer" class="btn-primary"
+                    <button name="action_send" type="object" string="Sign and send" class="btn-primary"
                             invisible="state != 'draft'" groups="privacy_consent.group_privacy_manager"
-                            confirm="L'avis sera signé à votre nom, figé et envoyé à l'adresse de réception désignée. Son contenu ne pourra plus changer : une correction se fera par une mise à jour."/>
-                    <button name="action_reset_ack_codes" type="object" string="Réarmer les codes d'accusé"
+                            confirm="The notice will be signed in your name, frozen and sent to the designated receiving address. Its content can no longer change: a correction is made by an update."/>
+                    <button name="action_reset_ack_codes" type="object" string="Re-arm acknowledgement codes"
                             invisible="state != 'sent'" groups="privacy_consent.group_privacy_manager"
-                            confirm="Les codes déjà envoyés ne vaudront plus, et le client pourra en redemander. À faire si quelqu'un a épuisé les codes avec un lien recopié."/>
-                    <button name="action_new_version" type="object" string="Préparer une mise à jour"
+                            confirm="The codes already sent will no longer work, and the client can request new ones. Do this if someone exhausted the codes with a copied link."/>
+                    <button name="action_new_version" type="object" string="Prepare an update"
                             invisible="state == 'draft' or not is_latest" groups="privacy_consent.group_privacy_manager"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,sent,acknowledged"/>
                 </header>
@@ -64,18 +64,16 @@
                         <h1><field name="display_name" readonly="1"/></h1>
                     </div>
                     <div class="alert alert-info" role="alert" invisible="state != 'draft'">
-                        L'avis porte les faits que nous constatons, jamais la conclusion sur le risque de
-                        préjudice sérieux : elle revient au responsable. Aucun renseignement qui identifie
-                        une personne : une liste de comptes touchés part à part, par un transfert sécurisé.
+                        The notice sets out the facts we observe, never the conclusion on the risk of serious injury: that belongs to the controller. No information that identifies a person: a list of affected accounts goes separately, through a secure transfer.
                     </div>
                     <group>
-                        <group string="Responsable">
+                        <group string="Controller">
                             <field name="responsible_id" readonly="state != 'draft'"/>
                             <field name="officer_partner_id" readonly="1" force_save="1"/>
                             <field name="officer_email" widget="email" readonly="1" force_save="1"/>
                             <field name="contract_ref" readonly="state != 'draft'"/>
                         </group>
-                        <group string="Avis">
+                        <group string="Notice">
                             <field name="notice_type" readonly="state != 'draft'"/>
                             <field name="stage" readonly="state != 'draft'"/>
                             <field name="previous_id" invisible="not previous_id"/>
@@ -84,7 +82,7 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Ce qui s'est produit" name="facts">
+                        <page string="What happened" name="facts">
                             <group>
                                 <group>
                                     <field name="nature" readonly="state != 'draft'" invisible="notice_type == 'report'"/>
@@ -99,7 +97,7 @@
                                 <field name="cause" readonly="state != 'draft'"/>
                             </group>
                         </page>
-                        <page string="Renseignements et personnes" name="pi" invisible="notice_type == 'report'">
+                        <page string="Information and persons" name="pi" invisible="notice_type == 'report'">
                             <group>
                                 <field name="pi_description" readonly="state != 'draft'"/>
                                 <field name="pi_unknown_reason" readonly="state != 'draft'"/>
@@ -113,7 +111,7 @@
                                 </group>
                             </group>
                         </page>
-                        <page string="Faits pour l'évaluation" name="assessment" invisible="notice_type == 'report'">
+                        <page string="Facts for the assessment" name="assessment" invisible="notice_type == 'report'">
                             <group>
                                 <group>
                                     <field name="encryption" readonly="state != 'draft'"/>
@@ -124,7 +122,7 @@
                                 <field name="assessment_facts" readonly="state != 'draft'"/>
                             </group>
                         </page>
-                        <page string="Tentatives bloquées" name="report" invisible="notice_type != 'report'">
+                        <page string="Blocked attempts" name="report" invisible="notice_type != 'report'">
                             <group>
                                 <group>
                                     <field name="report_period_from" readonly="state != 'draft'"/>
@@ -140,7 +138,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Mesures" name="measures">
+                        <page string="Measures" name="measures">
                             <group>
                                 <field name="measures_taken" readonly="state != 'draft'"/>
                                 <field name="subject_measures" readonly="state != 'draft'" invisible="notice_type == 'report'"/>
@@ -151,9 +149,9 @@
                                 <field name="contact_user_id" readonly="state != 'draft'"/>
                             </group>
                         </page>
-                        <page string="Envoi et accusé" name="proof" invisible="state == 'draft'">
+                        <page string="Sending and acknowledgement" name="proof" invisible="state == 'draft'">
                             <group>
-                                <group string="Envoi">
+                                <group string="Sending">
                                     <field name="signer_id"/>
                                     <field name="signer_title"/>
                                     <field name="sent_at"/>
@@ -162,7 +160,7 @@
                                     <field name="pdf_attachment_id"/>
                                     <field name="content_sha256"/>
                                 </group>
-                                <group string="Accusé de réception">
+                                <group string="Acknowledgement">
                                     <field name="ack_at"/>
                                     <field name="ack_name"/>
                                     <field name="ack_title"/>
@@ -181,16 +179,14 @@
     </record>
 
     <record id="action_breach_notice" model="ir.actions.act_window">
-        <field name="name">Avis de violation</field>
+        <field name="name">Breach notice</field>
         <field name="res_model">privacy.breach.notice</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'search_default_awaiting_ack': 0}</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Aucun avis de violation</p>
+            <p class="o_view_nocontent_smiling_face">No breach notice</p>
             <p>
-                Quand un événement touche la confidentialité de renseignements personnels que vous
-                détenez pour un client, la loi vous oblige à aviser sans délai son responsable de la
-                protection des renseignements personnels, même d'une tentative.
+                When an event affects the confidentiality of personal information you hold for a client, the law requires you to notify its person in charge of the protection of personal information without delay, even of an attempt.
             </p>
         </field>
     </record>

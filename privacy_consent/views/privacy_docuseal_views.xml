@@ -5,44 +5,44 @@
         <field name="name">privacy.docuseal.config.form</field>
         <field name="model">privacy.docuseal.config</field>
         <field name="arch" type="xml">
-            <form string="Configuration DocuSeal">
+            <form string="DocuSeal configuration">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_test_connection" type="object"
                                 class="oe_stat_button" icon="fa-plug">
-                            <span>Tester la connexion</span>
+                            <span>Test connection</span>
                         </button>
                     </div>
-                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <group>
-                        <group string="Général">
+                        <group string="General">
                             <field name="name"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="active" invisible="1"/>
                         </group>
-                        <group string="Configuration API">
+                        <group string="API configuration">
                             <field name="api_url"/>
                             <field name="api_key" password="True"/>
                         </group>
                     </group>
                     <group>
-                        <group string="Configuration Webhook">
+                        <group string="Webhook configuration">
                             <field name="webhook_url" readonly="1"/>
                             <field name="webhook_secret" password="True"/>
                         </group>
-                        <group string="Paramètres par défaut">
+                        <group string="Default settings">
                             <field name="default_sender_email"/>
                             <field name="auto_send"/>
                         </group>
                     </group>
                     <div class="alert alert-info" role="alert">
-                        <h5><i class="fa fa-info-circle"/> Instructions de configuration</h5>
+                        <h5><i class="fa fa-info-circle"/> Setup instructions</h5>
                         <ol>
-                            <li>Créez un compte sur <a href="https://docuseal.co" target="_blank">DocuSeal</a></li>
-                            <li>Générez une clé API dans les paramètres de votre compte DocuSeal</li>
-                            <li>Saisissez la clé API ci-dessus</li>
-                            <li>Copiez l'URL du Webhook et configurez-la dans les paramètres webhook de DocuSeal</li>
-                            <li>Optionnellement, définissez un secret webhook pour la vérification de signature</li>
+                            <li>Create an account on <a href="https://docuseal.co" target="_blank">DocuSeal</a></li>
+                            <li>Generate an API key in your DocuSeal account settings</li>
+                            <li>Enter the API key above</li>
+                            <li>Copy the webhook URL and configure it in the DocuSeal webhook settings</li>
+                            <li>Optionally, set a webhook secret for signature verification</li>
                         </ol>
                     </div>
                 </sheet>
@@ -55,7 +55,7 @@
         <field name="name">privacy.docuseal.config.list</field>
         <field name="model">privacy.docuseal.config</field>
         <field name="arch" type="xml">
-            <list string="Configurations DocuSeal">
+            <list string="DocuSeal configurations">
                 <field name="name"/>
                 <field name="api_url"/>
                 <field name="company_id" groups="base.group_multi_company"/>
@@ -66,16 +66,15 @@
 
     <!-- DocuSeal Config Action -->
     <record id="action_privacy_docuseal_config" model="ir.actions.act_window">
-        <field name="name">Configuration DocuSeal</field>
+        <field name="name">DocuSeal configuration</field>
         <field name="res_model">privacy.docuseal.config</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Configurez l'intégration DocuSeal
+                Configure the DocuSeal integration
             </p>
             <p>
-                Configurez vos identifiants API DocuSeal pour activer la collecte de signatures
-                numériques pour les demandes de consentement.
+                Configure your DocuSeal API credentials to enable the collection of digital signatures for consent requests.
             </p>
         </field>
     </record>
@@ -85,17 +84,17 @@
         <field name="name">privacy.docuseal.template.form</field>
         <field name="model">privacy.docuseal.template</field>
         <field name="arch" type="xml">
-            <form string="Correspondance de modèle DocuSeal">
+            <form string="DocuSeal template mapping">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_sync_template" type="object"
                                 class="oe_stat_button" icon="fa-refresh">
-                            <span>Synchroniser le modèle</span>
+                            <span>Sync template</span>
                         </button>
                     </div>
-                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <group>
-                        <group string="Correspondance">
+                        <group string="Correspondence">
                             <field name="name"/>
                             <field name="purpose_id"/>
                             <field name="active" invisible="1"/>
@@ -106,11 +105,11 @@
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
-                    <group string="Correspondance des champs">
+                    <group string="Field mapping">
                         <field name="field_mapping" widget="ace" options="{'mode': 'json'}" nolabel="1"/>
                     </group>
-                    <group string="Paramètres de courriel">
-                        <field name="custom_message" placeholder="Message personnalisé optionnel à inclure dans les courriels de demande de signature..."/>
+                    <group string="Email settings">
+                        <field name="custom_message" placeholder="Optional custom message to include in signature request emails..."/>
                     </group>
                 </sheet>
             </form>
@@ -122,7 +121,7 @@
         <field name="name">privacy.docuseal.template.list</field>
         <field name="model">privacy.docuseal.template</field>
         <field name="arch" type="xml">
-            <list string="Modèles DocuSeal">
+            <list string="DocuSeal templates">
                 <field name="name"/>
                 <field name="purpose_id"/>
                 <field name="docuseal_template_id"/>
@@ -137,13 +136,13 @@
         <field name="name">privacy.docuseal.template.search</field>
         <field name="model">privacy.docuseal.template</field>
         <field name="arch" type="xml">
-            <search string="Rechercher les modèles DocuSeal">
+            <search string="Search DocuSeal templates">
                 <field name="name"/>
                 <field name="purpose_id"/>
                 <field name="docuseal_template_id"/>
-                <filter string="Archivé" name="inactive" domain="[('active', '=', False)]"/>
-                <group expand="0" string="Regrouper par">
-                    <filter string="Finalité" name="group_by_purpose" context="{'group_by': 'purpose_id'}"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group by">
+                    <filter string="Purpose" name="group_by_purpose" context="{'group_by': 'purpose_id'}"/>
                 </group>
             </search>
         </field>
@@ -151,16 +150,15 @@
 
     <!-- DocuSeal Template Action -->
     <record id="action_privacy_docuseal_template" model="ir.actions.act_window">
-        <field name="name">Modèles DocuSeal</field>
+        <field name="name">DocuSeal templates</field>
         <field name="res_model">privacy.docuseal.template</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Associez les modèles DocuSeal aux finalités
+                Map DocuSeal templates to purposes
             </p>
             <p>
-                Créez des correspondances entre les modèles de signature DocuSeal et les finalités
-                de consentement de vie privée.
+                Create mappings between DocuSeal signature templates and privacy consent purposes.
             </p>
         </field>
     </record>
@@ -170,25 +168,25 @@
         <field name="name">privacy.docuseal.send.wizard.form</field>
         <field name="model">privacy.docuseal.send.wizard</field>
         <field name="arch" type="xml">
-            <form string="Envoyer pour signature">
+            <form string="Send for signature">
                 <group>
-                    <group string="Détails du consentement">
+                    <group string="Consent details">
                         <field name="consent_id" invisible="1"/>
                         <field name="partner_id"/>
                         <field name="partner_email"/>
                         <field name="purpose_id"/>
                     </group>
-                    <group string="Paramètres DocuSeal">
+                    <group string="DocuSeal settings">
                         <field name="template_id"/>
                         <field name="send_email"/>
                     </group>
                 </group>
-                <group string="Message personnalisé (optionnel)">
-                    <field name="custom_message" nolabel="1" placeholder="Saisissez un message personnalisé à inclure dans le courriel de demande de signature..."/>
+                <group string="Custom message (optional)">
+                    <field name="custom_message" nolabel="1" placeholder="Enter a custom message to include in the signature request email..."/>
                 </group>
                 <footer>
-                    <button name="action_send" type="object" string="Envoyer pour signature" class="btn-primary"/>
-                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                    <button name="action_send" type="object" string="Send for signature" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
         </field>
@@ -196,7 +194,7 @@
 
     <!-- DocuSeal Send Wizard Action -->
     <record id="action_privacy_docuseal_send_wizard" model="ir.actions.act_window">
-        <field name="name">Envoyer pour signature</field>
+        <field name="name">Send for signature</field>
         <field name="res_model">privacy.docuseal.send.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

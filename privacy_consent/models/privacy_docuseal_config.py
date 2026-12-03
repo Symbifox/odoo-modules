@@ -18,70 +18,71 @@ class PrivacyDocusealConfig(models.Model):
     """Configuration pour l'intégration avec l'API DocuSeal."""
 
     _name = "privacy.docuseal.config"
-    _description = "Configuration DocuSeal"
+    _description = "DocuSeal configuration"
     _rec_name = "name"
 
     name = fields.Char(
-        string="Nom",
+        string="Name",
         required=True,
-        default="Configuration DocuSeal",
+        default=lambda self: self.env._("DocuSeal configuration"),
     )
     active = fields.Boolean(default=True)
 
     # API Configuration
     api_url = fields.Char(
-        string="URL de l'API",
+        string="API URL",
         required=True,
         default="https://api.docuseal.co",
-        help="URL de base de l'API DocuSeal",
+        help="DocuSeal API base URL",
     )
     api_key = fields.Char(
-        string="Clé API",
+        string="API key",
         compute="_compute_api_key",
         inverse="_inverse_api_key",
         store=False,
         groups="privacy_consent.group_privacy_manager",
-        help="Clé API DocuSeal (chiffrée)",
+        help="DocuSeal API key (encrypted)",
     )
     api_key_encrypted = fields.Char(
-        string="Clé API (chiffrée)",
+        string="API key (encrypted)",
         groups="base.group_system",
     )
 
     # Webhook Configuration
     webhook_secret = fields.Char(
-        string="Secret du webhook",
+        string="Webhook secret",
         compute="_compute_webhook_secret",
         inverse="_inverse_webhook_secret",
         store=False,
         groups="privacy_consent.group_privacy_manager",
-        help="Secret pour la vérification de la signature du webhook",
+        help="Secret used to verify the webhook signature",
     )
     webhook_secret_encrypted = fields.Char(
-        string="Secret du webhook (chiffré)",
+        string="Webhook secret (encrypted)",
         groups="base.group_system",
     )
     webhook_url = fields.Char(
-        string="URL du webhook",
+        string="Webhook URL",
         compute="_compute_webhook_url",
-        help="URL à configurer dans DocuSeal pour les webhooks",
+        help="URL to configure in DocuSeal for webhooks",
     )
 
     # Default Settings
     default_sender_email = fields.Char(
-        string="Courriel d'expéditeur par défaut",
-        help="Courriel par défaut utilisé comme expéditeur dans DocuSeal",
+        string="Default sender email",
+        help="Default email used as the sender in DocuSeal",
     )
     auto_send = fields.Boolean(
-        string="Envoi automatique des soumissions",
+        string="Send submissions automatically",
         default=True,
-        help="Envoyer automatiquement la soumission pour signature après la création",
+        help="Automatically send the submission for signature after it is "
+             "created",
     )
 
     # Company
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
         required=True,
     )
@@ -90,7 +91,7 @@ class PrivacyDocusealConfig(models.Model):
         (
             "company_uniq",
             "unique(company_id)",
-            "Une seule configuration DocuSeal par société est autorisée !",
+            "Only one DocuSeal configuration is allowed per company!",
         ),
     ]
 

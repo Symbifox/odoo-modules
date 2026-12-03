@@ -5,18 +5,18 @@
         <field name="name">privacy.dashboard.form</field>
         <field name="model">privacy.dashboard</field>
         <field name="arch" type="xml">
-            <form string="Tableau de bord des consentements" create="false" edit="false" delete="false">
+            <form string="Consent dashboard" create="false" edit="false" delete="false">
                 <sheet>
                     <!-- Header with Refresh -->
                     <div class="row mb-4">
                         <div class="col-12 d-flex justify-content-between align-items-center">
                             <h2 class="mb-0">
                                 <i class="fa fa-shield text-primary me-2"/>
-                                Tableau de bord des consentements
+                                Consent dashboard
                             </h2>
                             <div>
                                 <button name="action_refresh" type="object" class="btn btn-primary">
-                                    <i class="fa fa-refresh me-1"/> Actualiser
+                                    <i class="fa fa-refresh me-1"/> Refresh
                                 </button>
                             </div>
                         </div>
@@ -26,7 +26,7 @@
                     <div class="row mb-4">
                         <div class="col-12">
                             <h5 class="text-muted mb-3">
-                                <i class="fa fa-clock-o me-2"/> Demandes et statut
+                                <i class="fa fa-clock-o me-2"/> Requests and status
                             </h5>
                         </div>
                         <div class="col-md-3">
@@ -36,7 +36,7 @@
                                 <div class="card" style="background-color: #cfe2ff; border-color: #0d6efd !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #0d6efd;">
-                                            <i class="fa fa-hourglass-half me-1"/> En attente
+                                            <i class="fa fa-hourglass-half me-1"/> Pending
                                         </div>
                                         <div class="display-4" style="color: #0d6efd;">
                                             <field name="pending_requests"/>
@@ -47,7 +47,7 @@
                             <div invisible="pending_requests != 0" class="card" style="background-color: #f8f9fa;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1 text-muted">
-                                        <i class="fa fa-hourglass-half me-1"/> En attente
+                                        <i class="fa fa-hourglass-half me-1"/> Pending
                                     </div>
                                     <div class="display-4 text-muted">0</div>
                                 </div>
@@ -60,7 +60,7 @@
                                 <div class="card" style="background-color: #d1e7dd; border-color: #198754 !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #198754;">
-                                            <i class="fa fa-check-circle me-1"/> Accordé
+                                            <i class="fa fa-check-circle me-1"/> Granted
                                         </div>
                                         <div class="display-4" style="color: #198754;">
                                             <field name="granted_consents"/>
@@ -71,7 +71,7 @@
                             <div invisible="granted_consents != 0" class="card" style="background-color: #f8f9fa;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1 text-muted">
-                                        <i class="fa fa-check-circle me-1"/> Accordé
+                                        <i class="fa fa-check-circle me-1"/> Granted
                                     </div>
                                     <div class="display-4 text-muted">0</div>
                                 </div>
@@ -84,7 +84,7 @@
                                 <div class="card" style="background-color: #fff3cd; border-color: #ffc107 !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #856404;">
-                                            <i class="fa fa-times-circle me-1"/> Refusé
+                                            <i class="fa fa-times-circle me-1"/> Refused
                                         </div>
                                         <div class="display-4" style="color: #856404;">
                                             <field name="refused_consents"/>
@@ -95,7 +95,7 @@
                             <div invisible="refused_consents != 0" class="card" style="background-color: #f8f9fa;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1 text-muted">
-                                        <i class="fa fa-times-circle me-1"/> Refusé
+                                        <i class="fa fa-times-circle me-1"/> Refused
                                     </div>
                                     <div class="display-4 text-muted">0</div>
                                 </div>
@@ -108,7 +108,7 @@
                                 <div class="card" style="background-color: #e9ecef; border-color: #6c757d !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #6c757d;">
-                                            <i class="fa fa-undo me-1"/> Révoqué
+                                            <i class="fa fa-undo me-1"/> Withdrawn
                                         </div>
                                         <div class="display-4" style="color: #6c757d;">
                                             <field name="withdrawn_consents"/>
@@ -119,7 +119,7 @@
                             <div invisible="withdrawn_consents != 0" class="card" style="background-color: #f8f9fa;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1 text-muted">
-                                        <i class="fa fa-undo me-1"/> Révoqué
+                                        <i class="fa fa-undo me-1"/> Withdrawn
                                     </div>
                                     <div class="display-4 text-muted">0</div>
                                 </div>
@@ -131,7 +131,7 @@
                     <div class="row mb-4">
                         <div class="col-12">
                             <h5 class="text-muted mb-3">
-                                <i class="fa fa-calendar-times-o me-2"/> Consentements expirants
+                                <i class="fa fa-calendar-times-o me-2"/> Expiring consents
                             </h5>
                         </div>
                         <div class="col-md-3">
@@ -141,7 +141,7 @@
                                 <div class="card" style="background-color: #f8d7da; border-color: #dc3545 !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #dc3545;">
-                                            <i class="fa fa-exclamation-triangle me-1"/> 0-30 jours
+                                            <i class="fa fa-exclamation-triangle me-1"/> 0-30 days
                                         </div>
                                         <div class="display-4" style="color: #dc3545;">
                                             <field name="expiring_30_days"/>
@@ -152,7 +152,7 @@
                             <div invisible="expiring_30_days != 0" class="card" style="background-color: #f8f9fa;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1 text-muted">
-                                        <i class="fa fa-exclamation-triangle me-1"/> 0-30 jours
+                                        <i class="fa fa-exclamation-triangle me-1"/> 0-30 days
                                     </div>
                                     <div class="display-4 text-muted">0</div>
                                 </div>
@@ -165,7 +165,7 @@
                                 <div class="card" style="background-color: #fff3cd; border-color: #ffc107 !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #856404;">
-                                            <i class="fa fa-clock-o me-1"/> 30-60 jours
+                                            <i class="fa fa-clock-o me-1"/> 30-60 days
                                         </div>
                                         <div class="display-4" style="color: #856404;">
                                             <field name="expiring_60_days"/>
@@ -176,7 +176,7 @@
                             <div invisible="expiring_60_days != 0" class="card" style="background-color: #f8f9fa;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1 text-muted">
-                                        <i class="fa fa-clock-o me-1"/> 30-60 jours
+                                        <i class="fa fa-clock-o me-1"/> 30-60 days
                                     </div>
                                     <div class="display-4 text-muted">0</div>
                                 </div>
@@ -189,7 +189,7 @@
                                 <div class="card" style="background-color: #fefce8; border-color: #facc15 !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #a16207;">
-                                            <i class="fa fa-info-circle me-1"/> 60-90 jours
+                                            <i class="fa fa-info-circle me-1"/> 60-90 days
                                         </div>
                                         <div class="display-4" style="color: #a16207;">
                                             <field name="expiring_90_days"/>
@@ -200,7 +200,7 @@
                             <div invisible="expiring_90_days != 0" class="card" style="background-color: #f8f9fa;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1 text-muted">
-                                        <i class="fa fa-info-circle me-1"/> 60-90 jours
+                                        <i class="fa fa-info-circle me-1"/> 60-90 days
                                     </div>
                                     <div class="display-4 text-muted">0</div>
                                 </div>
@@ -213,7 +213,7 @@
                                 <div class="card" style="background-color: #e9ecef; border-color: #6c757d !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #6c757d;">
-                                            <i class="fa fa-ban me-1"/> Expiré
+                                            <i class="fa fa-ban me-1"/> Expired
                                         </div>
                                         <div class="display-4" style="color: #6c757d;">
                                             <field name="expired_consents"/>
@@ -224,7 +224,7 @@
                             <div invisible="expired_consents != 0" class="card" style="background-color: #f8f9fa;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1 text-muted">
-                                        <i class="fa fa-ban me-1"/> Expiré
+                                        <i class="fa fa-ban me-1"/> Expired
                                     </div>
                                     <div class="display-4 text-muted">0</div>
                                 </div>
@@ -236,7 +236,7 @@
                     <div class="row mb-4">
                         <div class="col-12">
                             <h5 class="text-muted mb-3">
-                                <i class="fa fa-bar-chart me-2"/> Indicateurs et alertes
+                                <i class="fa fa-bar-chart me-2"/> Indicators and alerts
                             </h5>
                         </div>
                         <div class="col-md-3">
@@ -244,7 +244,7 @@
                             <div class="card" style="background-color: #d1e7dd; border-color: #198754 !important;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1" style="color: #198754;">
-                                        <i class="fa fa-percent me-1"/> Taux de consentement
+                                        <i class="fa fa-percent me-1"/> Consent rate
                                     </div>
                                     <div class="display-4" style="color: #198754;">
                                         <field name="consent_rate"/>%
@@ -257,7 +257,7 @@
                             <div class="card" style="background-color: #cfe2ff; border-color: #0d6efd !important;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1" style="color: #0d6efd;">
-                                        <i class="fa fa-file-text me-1"/> Taux de preuve
+                                        <i class="fa fa-file-text me-1"/> Evidence rate
                                     </div>
                                     <div class="display-4" style="color: #0d6efd;">
                                         <field name="evidence_rate"/>%
@@ -272,7 +272,7 @@
                                 <div class="card" style="background-color: #f8d7da; border-color: #dc3545 !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #dc3545;">
-                                            <i class="fa fa-ban me-1"/> Ne pas contacter
+                                            <i class="fa fa-ban me-1"/> Do Not Contact
                                         </div>
                                         <div class="display-4" style="color: #dc3545;">
                                             <field name="dnc_count"/>
@@ -283,7 +283,7 @@
                             <div invisible="dnc_count != 0" class="card" style="background-color: #f8f9fa;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1 text-muted">
-                                        <i class="fa fa-ban me-1"/> Ne pas contacter
+                                        <i class="fa fa-ban me-1"/> Do Not Contact
                                     </div>
                                     <div class="display-4 text-muted">0</div>
                                 </div>
@@ -296,7 +296,7 @@
                                 <div class="card" style="background-color: #fff3cd; border-color: #ffc107 !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #856404;">
-                                            <i class="fa fa-trash me-1"/> Destructions en attente
+                                            <i class="fa fa-trash me-1"/> Pending destructions
                                         </div>
                                         <div class="display-4" style="color: #856404;">
                                             <field name="pending_destructions"/>
@@ -307,7 +307,7 @@
                             <div invisible="pending_destructions != 0" class="card" style="background-color: #f8f9fa;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1 text-muted">
-                                        <i class="fa fa-trash me-1"/> Destructions en attente
+                                        <i class="fa fa-trash me-1"/> Pending destructions
                                     </div>
                                     <div class="display-4 text-muted">0</div>
                                 </div>
@@ -319,7 +319,7 @@
                     <div class="row mb-4">
                         <div class="col-12">
                             <h5 class="text-muted mb-3">
-                                <i class="fa fa-envelope me-2"/> Automatisation
+                                <i class="fa fa-envelope me-2"/> Automation
                             </h5>
                         </div>
                         <div class="col-md-3">
@@ -329,22 +329,22 @@
                                 <div class="card" style="background-color: #cff4fc; border-color: #0dcaf0 !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #055160;">
-                                            <i class="fa fa-refresh me-1"/> Courriels de renouvellement
+                                            <i class="fa fa-refresh me-1"/> Renewal emails
                                         </div>
                                         <div class="display-4" style="color: #055160;">
                                             <field name="renewal_emails_pending"/>
                                         </div>
-                                        <small class="text-muted">Expire dans &lt; 90 jours</small>
+                                        <small class="text-muted">Expires in &lt; 90 days</small>
                                     </div>
                                 </div>
                             </button>
                             <div invisible="renewal_emails_pending != 0" class="card" style="background-color: #f8f9fa;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1 text-muted">
-                                        <i class="fa fa-refresh me-1"/> Courriels de renouvellement
+                                        <i class="fa fa-refresh me-1"/> Renewal emails
                                     </div>
                                     <div class="display-4 text-muted">0</div>
-                                    <small class="text-muted">Expire dans &lt; 90 jours</small>
+                                    <small class="text-muted">Expires in &lt; 90 days</small>
                                 </div>
                             </div>
                         </div>
@@ -354,7 +354,7 @@
                     <div class="row mb-4">
                         <div class="col-12">
                             <h5 class="text-muted mb-3">
-                                <i class="fa fa-fire me-2"/> Destruction et anonymisation documentaire
+                                <i class="fa fa-fire me-2"/> Document destruction and anonymization
                             </h5>
                         </div>
                         <div class="col-md-2">
@@ -363,7 +363,7 @@
                                 <div class="card" style="background-color: #e9ecef; border-color: #6c757d !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #6c757d;">
-                                            <i class="fa fa-book me-1"/> Registre
+                                            <i class="fa fa-book me-1"/> Register
                                         </div>
                                         <div class="display-6" style="color: #6c757d;">
                                             <field name="register_entries_count"/>
@@ -378,7 +378,7 @@
                                 <div class="card" style="background-color: #cfe2ff; border-color: #0d6efd !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #0d6efd;">
-                                            <i class="fa fa-calendar me-1"/> Ce mois
+                                            <i class="fa fa-calendar me-1"/> This month
                                         </div>
                                         <div class="display-6" style="color: #0d6efd;">
                                             <field name="register_entries_month"/>
@@ -393,7 +393,7 @@
                                 <div class="card" style="background-color: #d1e7dd; border-color: #198754 !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #198754;">
-                                            <i class="fa fa-tags me-1"/> Classifiés
+                                            <i class="fa fa-tags me-1"/> Classified
                                         </div>
                                         <div class="display-6" style="color: #198754;">
                                             <field name="documents_classified"/>
@@ -408,7 +408,7 @@
                                 <div class="card" style="background-color: #f8d7da; border-color: #dc3545 !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #dc3545;">
-                                            <i class="fa fa-exclamation-triangle me-1"/> Rétention dépassée
+                                            <i class="fa fa-exclamation-triangle me-1"/> Retention exceeded
                                         </div>
                                         <div class="display-6" style="color: #dc3545;">
                                             <field name="documents_past_retention"/>
@@ -419,7 +419,7 @@
                             <div invisible="documents_past_retention != 0" class="card" style="background-color: #f8f9fa;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1 text-muted">
-                                        <i class="fa fa-exclamation-triangle me-1"/> Rétention dépassée
+                                        <i class="fa fa-exclamation-triangle me-1"/> Retention exceeded
                                     </div>
                                     <div class="display-6 text-muted">0</div>
                                 </div>
@@ -431,7 +431,7 @@
                                 <div class="card" style="background-color: #fff3cd; border-color: #ffc107 !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #856404;">
-                                            <i class="fa fa-rocket me-1"/> Campagnes
+                                            <i class="fa fa-rocket me-1"/> Campaigns
                                         </div>
                                         <div class="display-6" style="color: #856404;">
                                             <field name="active_campaigns"/>
@@ -442,7 +442,7 @@
                             <div invisible="active_campaigns != 0" class="card" style="background-color: #f8f9fa;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1 text-muted">
-                                        <i class="fa fa-rocket me-1"/> Campagnes
+                                        <i class="fa fa-rocket me-1"/> Campaigns
                                     </div>
                                     <div class="display-6 text-muted">0</div>
                                 </div>
@@ -454,7 +454,7 @@
                                 <div class="card" style="background-color: #f8d7da; border-color: #dc3545 !important;">
                                     <div class="card-body text-center py-3">
                                         <div class="fw-bold mb-1" style="color: #dc3545;">
-                                            <i class="fa fa-flask me-1"/> Rééval. dues
+                                            <i class="fa fa-flask me-1"/> Reassessments due
                                         </div>
                                         <div class="display-6" style="color: #dc3545;">
                                             <field name="assessments_due"/>
@@ -465,7 +465,7 @@
                             <div invisible="assessments_due != 0" class="card" style="background-color: #f8f9fa;">
                                 <div class="card-body text-center py-3">
                                     <div class="fw-bold mb-1 text-muted">
-                                        <i class="fa fa-flask me-1"/> Rééval. dues
+                                        <i class="fa fa-flask me-1"/> Reassessments due
                                     </div>
                                     <div class="display-6 text-muted">0</div>
                                 </div>
@@ -478,7 +478,7 @@
                         <div class="col-12 text-center text-muted">
                             <small>
                                 <i class="fa fa-clock-o me-1"/>
-                                Dernière actualisation : <field name="last_refresh" widget="datetime"/>
+                                Last refreshed: <field name="last_refresh" widget="datetime"/>
                             </small>
                         </div>
                     </div>
@@ -489,7 +489,7 @@
 
     <!-- Dashboard Action -->
     <record id="action_privacy_dashboard" model="ir.actions.act_window">
-        <field name="name">Tableau de bord de la vie privée</field>
+        <field name="name">Privacy dashboard</field>
         <field name="res_model">privacy.dashboard</field>
         <field name="view_mode">form</field>
         <field name="target">inline</field>

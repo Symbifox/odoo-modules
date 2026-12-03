@@ -80,8 +80,10 @@ class MailMessage(models.Model):
         sent = notices.filtered(lambda n: n.state != "draft")
         frozen = ours.filtered(lambda m: m.res_id in sent.ids)
         if frozen and not frozen.with_env(self.env)._breach_is_fresh():
-            raise AccessError(_("Le fil d'un avis de violation envoyé est un registre : ses messages ne se "
-                                "modifient ni ne se suppriment. Ajoutez une note qui corrige."))
+            raise AccessError(_("A sent breach notice's thread is a "
+                                "register: its messages cannot be edited "
+                                "or deleted. Add a note that corrects "
+                                "them."))
         self._breach_check_register((notices - sent).ids, existing_only=True)
 
     def _breach_changed_fields(self, vals):
@@ -105,8 +107,9 @@ class MailMessage(models.Model):
         return changed
 
     def _breach_register_refusal(self):
-        return AccessError(_("Le fil d'un avis de violation est un registre : on n'y écrit qu'avec "
-                             "le droit d'écrire sur l'avis."))
+        return AccessError(_("A breach notice's thread is a register: "
+                             "only those allowed to edit the notice may "
+                             "write to it."))
 
     def _breach_res_ids(self):
         return self.sudo().filtered(lambda m: m.model == WATCHED and m.res_id).mapped("res_id")

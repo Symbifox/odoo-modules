@@ -13,6 +13,8 @@ class MergePartnerAutomatic(models.TransientModel):
         ids = list(partner_ids) + ([dst_partner.id] if dst_partner else [])
         if not self.env.user._is_system() and ids and self.env["privacy.incident"].sudo().with_context(active_test=False).search_count(
                 [("processor_partner_id", "in", ids), ("processor_notice_locked", "=", True)]):
-            raise UserError(_("Une de ces fiches est le mandataire d'un avis consigné au registre : seule une personne "
-                            "administratrice peut la fusionner."))
+            raise UserError(_("One of these records is the service "
+                              "provider of a notice recorded in the "
+                              "register: only an administrator can merge "
+                              "it."))
         return super()._merge(partner_ids, dst_partner=dst_partner, extra_checks=extra_checks)

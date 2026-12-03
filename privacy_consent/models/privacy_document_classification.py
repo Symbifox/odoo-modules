@@ -13,7 +13,7 @@ class PrivacyDocumentClassification(models.Model):
     """
 
     _name = "privacy.document.classification"
-    _description = "Classification documentaire (RP)"
+    _description = "Document classification (PI)"
     _order = "classified_at desc, id desc"
     _rec_name = "display_name"
 
@@ -47,12 +47,12 @@ class PrivacyDocumentClassification(models.Model):
 
     # Generic reference (like mail.activity)
     res_model = fields.Char(
-        string="Modèle",
+        string="Model",
         required=True,
         index=True,
     )
     res_id = fields.Many2oneReference(
-        string="Enregistrement",
+        string="Record",
         model_field="res_model",
         required=True,
         index=True,
@@ -66,87 +66,88 @@ class PrivacyDocumentClassification(models.Model):
     # PI classification
     pi_category = fields.Selection(
         selection=[
-            ("identification", "Identification (nom, NAS, courriel)"),
-            ("medical", "Médical / santé"),
-            ("financial", "Financier"),
-            ("biometric", "Biométrique"),
-            ("geolocation", "Géolocalisation"),
-            ("criminal", "Antécédents judiciaires"),
-            ("opinion_political", "Opinions politiques / syndicales"),
-            ("ethnic_racial", "Origine ethnique / raciale"),
-            ("minor", "Renseignements sur un mineur"),
-            ("other", "Autre"),
+            ("identification", "Identification (name, SIN, email)"),
+            ("medical", "Medical / health"),
+            ("financial", "Financial"),
+            ("biometric", "Biometric"),
+            ("geolocation", "Geolocation"),
+            ("criminal", "Criminal record"),
+            ("opinion_political", "Political / union opinions"),
+            ("ethnic_racial", "Ethnic / racial origin"),
+            ("minor", "Information about a minor"),
+            ("other", "Other"),
         ],
-        string="Catégorie de RP",
+        string="PI category",
         required=True,
         index=True,
     )
     sensitivity_level = fields.Selection(
         selection=[
             ("public", "Public"),
-            ("internal", "Interne"),
-            ("confidential", "Confidentiel"),
-            ("highly_confidential", "Hautement confidentiel"),
+            ("internal", "Internal"),
+            ("confidential", "Confidential"),
+            ("highly_confidential", "Highly confidential"),
         ],
-        string="Niveau de sensibilité",
+        string="Sensitivity level",
         required=True,
         default="confidential",
     )
     contains_direct_identifiers = fields.Boolean(
-        string="Identifiants directs",
-        help="Contient des identifiants directs (nom, NAS, courriel, etc.)",
+        string="Direct identifiers",
+        help="Contains direct identifiers (name, SIN, email, etc.)",
     )
     contains_indirect_identifiers = fields.Boolean(
-        string="Identifiants indirects",
-        help="Contient des identifiants indirects (âge, code postal, etc.)",
+        string="Indirect identifiers",
+        help="Contains indirect identifiers (age, postal code, etc.)",
     )
 
     # Links
     subject_partner_id = fields.Many2one(
         comodel_name="res.partner",
-        string="Sujet des données",
+        string="Person concerned",
         index=True,
-        help="La personne dont les renseignements personnels sont contenus dans le document",
+        help="The person whose personal information is contained in the "
+             "document",
     )
     retention_calendar_id = fields.Many2one(
         comodel_name="privacy.retention.calendar",
-        string="Règle de conservation",
+        string="Retention rule",
         index=True,
         ondelete="restrict",
-        help="Règle du calendrier de conservation applicable à ce document",
+        help="Retention schedule rule applicable to this document",
     )
     document_date = fields.Date(
-        string="Date du document",
+        string="Document date",
         index=True,
         help=(
-            "Date à partir de laquelle la période de rétention est calculée "
-            "(création du document, signature, dernière utilisation). "
-            "À défaut, utilise la date de classification."
+            "Date from which the retention period is calculated (document "
+            "creation, signature, last use). Failing that, the "
+            "classification date is used."
         ),
     )
     retention_expiry_date = fields.Date(
-        string="Fin de rétention",
+        string="End of retention",
         compute="_compute_retention_expiry_date",
         store=True,
         index=True,
-        help="Date à laquelle la période de conservation expire",
+        help="Date on which the retention period expires",
     )
 
     # Audit
     classified_by_id = fields.Many2one(
         comodel_name="res.users",
-        string="Classifié par",
+        string="Classified by",
         default=lambda self: self.env.user,
     )
     classified_at = fields.Datetime(
-        string="Classifié le",
+        string="Classified on",
         default=fields.Datetime.now,
     )
 
     # Company
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
     )
     active = fields.Boolean(default=True)
@@ -156,7 +157,7 @@ class PrivacyDocumentClassification(models.Model):
         (
             "record_category_company_uniq",
             "unique(res_model, res_id, pi_category, company_id)",
-            "Un document ne peut être classifié qu'une fois par catégorie de RP !",
+            "A document can only be classified once per PI category!",
         ),
     ]
 

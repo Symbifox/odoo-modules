@@ -5,7 +5,7 @@
         <field name="name">privacy.document.classification.form</field>
         <field name="model">privacy.document.classification</field>
         <field name="arch" type="xml">
-            <form string="Classification documentaire">
+            <form string="Document classification">
                 <sheet>
                     <group>
                         <group string="Document">
@@ -13,7 +13,7 @@
                             <field name="res_id"/>
                             <field name="res_name"/>
                             <button name="action_view_source_record" type="object"
-                                    string="Voir le document" class="btn-link"
+                                    string="View document" class="btn-link"
                                     icon="fa-external-link"/>
                         </group>
                         <group string="Classification">
@@ -24,7 +24,7 @@
                         </group>
                     </group>
                     <group>
-                        <group string="Liens">
+                        <group string="Links">
                             <field name="subject_partner_id"/>
                             <field name="retention_calendar_id"/>
                             <field name="document_date"/>
@@ -50,7 +50,7 @@
         <field name="name">privacy.document.classification.list</field>
         <field name="model">privacy.document.classification</field>
         <field name="arch" type="xml">
-            <list string="Classifications documentaires"
+            <list string="Document classifications"
                   decoration-danger="retention_expiry_date and retention_expiry_date &lt;= current_date">
                 <field name="res_name" string="Document"/>
                 <field name="res_model" optional="hide"/>
@@ -75,29 +75,29 @@
         <field name="name">privacy.document.classification.search</field>
         <field name="model">privacy.document.classification</field>
         <field name="arch" type="xml">
-            <search string="Rechercher">
+            <search string="Search">
                 <field name="res_name"/>
                 <field name="subject_partner_id"/>
                 <field name="retention_calendar_id"/>
                 <separator/>
-                <filter string="Hautement confidentiel" name="highly_confidential"
+                <filter string="Highly confidential" name="highly_confidential"
                         domain="[('sensitivity_level', '=', 'highly_confidential')]"/>
-                <filter string="Confidentiel" name="confidential"
+                <filter string="Confidential" name="confidential"
                         domain="[('sensitivity_level', '=', 'confidential')]"/>
-                <filter string="Identifiants directs" name="direct_ids"
+                <filter string="Direct identifiers" name="direct_ids"
                         domain="[('contains_direct_identifiers', '=', True)]"/>
                 <separator/>
-                <filter string="Rétention dépassée" name="past_retention"
+                <filter string="Past retention" name="past_retention"
                         domain="[('retention_expiry_date', '&lt;=', context_today().strftime('%Y-%m-%d')), ('retention_expiry_date', '!=', False)]"/>
                 <separator/>
-                <group expand="0" string="Regrouper par">
-                    <filter string="Catégorie de RP" name="group_by_category"
+                <group expand="0" string="Group by">
+                    <filter string="PI category" name="group_by_category"
                             context="{'group_by': 'pi_category'}"/>
-                    <filter string="Sensibilité" name="group_by_sensitivity"
+                    <filter string="Sensitivity" name="group_by_sensitivity"
                             context="{'group_by': 'sensitivity_level'}"/>
-                    <filter string="Règle de conservation" name="group_by_calendar"
+                    <filter string="Retention rule" name="group_by_calendar"
                             context="{'group_by': 'retention_calendar_id'}"/>
-                    <filter string="Sujet" name="group_by_subject"
+                    <filter string="Person concerned" name="group_by_subject"
                             context="{'group_by': 'subject_partner_id'}"/>
                 </group>
             </search>
@@ -106,16 +106,15 @@
 
     <!-- Document Classification Action -->
     <record id="action_privacy_document_classification" model="ir.actions.act_window">
-        <field name="name">Classifications documentaires</field>
+        <field name="name">Document classifications</field>
         <field name="res_model">privacy.document.classification</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Aucun document classifié
+                No classified documents
             </p>
             <p>
-                Classifiez les documents contenant des renseignements personnels
-                pour appliquer les règles du calendrier de conservation.
+                Classify documents containing personal information to apply the retention schedule rules.
             </p>
         </field>
     </record>

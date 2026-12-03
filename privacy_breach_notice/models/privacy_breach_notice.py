@@ -83,145 +83,157 @@ def _same(a, b):
 
 class PrivacyBreachNotice(models.Model):
     _name = "privacy.breach.notice"
-    _description = "Avis de violation au responsable"
+    _description = "Breach notice to the controller"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "create_date desc, id desc"
     _rec_names_search = ["name", "responsible_id"]
 
-    name = fields.Char(string="Numéro", readonly=True, copy=False, index=True, default="/")
+    name = fields.Char(string="Number", readonly=True, copy=False, index=True, default="/")
     version = fields.Integer(string="Version", readonly=True, default=1, copy=False)
-    root_id = fields.Many2one("privacy.breach.notice", string="Avis initial", readonly=True,
+    root_id = fields.Many2one("privacy.breach.notice", string="Initial notice", readonly=True,
                               copy=False, index=True, ondelete="restrict")
-    previous_id = fields.Many2one("privacy.breach.notice", string="Version précédente",
+    previous_id = fields.Many2one("privacy.breach.notice", string="Previous "
+                                                                  "version",
                                   readonly=True, copy=False, ondelete="restrict")
-    is_latest = fields.Boolean(string="Version courante", compute="_compute_is_latest")
-    company_id = fields.Many2one("res.company", string="Société", required=True, index=True,
+    is_latest = fields.Boolean(string="Current version", compute="_compute_is_latest")
+    company_id = fields.Many2one("res.company", string="Company", required=True, index=True,
                                  default=lambda self: self.env.company)
     state = fields.Selection([
-        ("draft", "Brouillon"),
-        ("sent", "Envoyé"),
-        ("acknowledged", "Accusé reçu"),
-    ], string="État", required=True, default="draft", readonly=True, copy=False, tracking=True)
+        ("draft", "Draft"),
+        ("sent", "Sent"),
+        ("acknowledged", "Acknowledged"),
+    ], string="Status", required=True, default="draft", readonly=True, copy=False, tracking=True)
 
     # --- À qui ------------------------------------------------------------------------
     responsible_id = fields.Many2one(
-        "res.partner", string="Responsable", required=True, tracking=True, ondelete="restrict",
+        "res.partner", string="Controller", required=True, tracking=True, ondelete="restrict",
         domain="[('is_company', '=', True)]",
-        help="L'organisation dont les renseignements personnels sont touchés, et pour qui "
-             "nous exerçons le mandat.")
+        help="The organization whose personal information is affected, "
+             "and for which we act as service provider.")
     officer_partner_id = fields.Many2one(
-        "res.partner", string="Responsable de la protection des RP", tracking=True, ondelete="restrict",
-        help="Repris de la désignation faite sur la fiche de l'organisation.")
+        "res.partner", string="Privacy officer", tracking=True, ondelete="restrict",
+        help="Taken from the designation on the organization's record.")
     officer_email = fields.Char(
-        string="Adresse de réception désignée", tracking=True,
-        help="L'adresse que la fiche du responsable désigne, relue à l'envoi : l'avis part là et "
-             "nulle part ailleurs. Un document y est présumé reçu dès qu'il y devient accessible "
-             "(C-1.1, art. 31). Pour la changer, changez la désignation sur la fiche.")
-    contract_ref = fields.Char(string="Référence du contrat")
+        string="Designated receiving address", tracking=True,
+        help="The address designated on the controller's record, read "
+             "again when sending: the notice goes there and nowhere else. "
+             "A document is presumed received there as soon as it becomes "
+             "accessible there (CQLR c. C-1.1, s. 31). To change it, "
+             "change the designation on the record.")
+    contract_ref = fields.Char(string="Contract reference")
 
     # --- Quoi -------------------------------------------------------------------------
     notice_type = fields.Selection([
-        ("breach", "Violation"),
-        ("attempt", "Tentative ciblée"),
-        ("report", "Relevé périodique des tentatives"),
+        ("breach", "Breach"),
+        ("attempt", "Targeted attempt"),
+        ("report", "Periodic report of attempts"),
     ], string="Type", required=True, default="breach", tracking=True,
-        help="L'article 18.3 vise « toute violation ou tentative de violation ». Une tentative "
-             "dirigée vers les renseignements de ce client s'avise à l'unité ; les tentatives "
-             "bloquées sur son infrastructure partent en relevé périodique.")
+        help="Section 18.3 covers \"any violation or attempted "
+             "violation\". An attempt aimed at this client's information "
+             "is notified on its own; attempts blocked on its "
+             "infrastructure go into a periodic report.")
     stage = fields.Selection([
-        ("initial", "Avis initial"),
-        ("update", "Mise à jour"),
-        ("final", "Avis final"),
-    ], string="Étape", required=True, default="initial", tracking=True)
+        ("initial", "Initial notice"),
+        ("update", "Update"),
+        ("final", "Final notice"),
+    ], string="Stage", required=True, default="initial", tracking=True)
     nature = fields.Selection([
-        ("unauthorized_access", "Accès non autorisé"),
-        ("unauthorized_use", "Utilisation non autorisée"),
-        ("unauthorized_disclosure", "Communication non autorisée"),
-        ("loss", "Perte ou autre atteinte à la protection"),
+        ("unauthorized_access", "Unauthorized access"),
+        ("unauthorized_use", "Unauthorized use"),
+        ("unauthorized_disclosure", "Unauthorized disclosure"),
+        ("loss", "Loss or other breach of protection"),
     ], string="Nature", tracking=True,
-        help="Les quatre cas de l'article 3.6, tels que nous les constatons. Le responsable "
-             "décide seul s'il s'agit d'un incident de confidentialité.")
-    circumstances = fields.Text(string="Circonstances")
-    cause = fields.Text(string="Cause, si elle est connue")
+        help="The four cases of section 3.6, as we observe them. The "
+             "controller alone decides whether it is a confidentiality "
+             "incident.")
+    circumstances = fields.Text(string="Circumstances")
+    cause = fields.Text(string="Cause, if known")
 
     # --- Quand ------------------------------------------------------------------------
-    occurred_from = fields.Date(string="Survenance, du")
-    occurred_to = fields.Date(string="Survenance, au")
-    occurred_approximate = fields.Boolean(string="Dates approximatives")
-    discovered_at = fields.Datetime(string="Constaté par nous le")
+    occurred_from = fields.Date(string="Occurrence, from")
+    occurred_to = fields.Date(string="Occurrence, to")
+    occurred_approximate = fields.Boolean(string="Approximate dates")
+    discovered_at = fields.Datetime(string="Observed by us on")
 
     # --- Quels renseignements, combien de personnes -------------------------------------
     pi_description = fields.Text(
-        string="Renseignements visés",
-        help="Les catégories de renseignements, jamais les renseignements eux-mêmes.")
-    pi_unknown_reason = fields.Text(string="Pourquoi on ne peut pas encore les décrire")
-    sensitivity_note = fields.Text(string="Sensibilité")
-    subject_count = fields.Integer(string="Personnes concernées")
-    subject_count_estimate = fields.Boolean(string="Nombre approximatif")
-    subject_count_quebec = fields.Integer(string="dont résidant au Québec")
+        string="Information involved",
+        help="The categories of information, never the information itself.")
+    pi_unknown_reason = fields.Text(string="Why they cannot be described yet")
+    sensitivity_note = fields.Text(string="Sensitivity")
+    subject_count = fields.Integer(string="Persons concerned")
+    subject_count_estimate = fields.Boolean(string="Approximate number")
+    subject_count_quebec = fields.Integer(string="of whom residing in Québec")
 
     # --- Les faits utiles à l'évaluation (3.7), sans la conclusion -----------------------
     encryption = fields.Selection([
-        ("yes", "Chiffrés"),
-        ("partial", "Chiffrés en partie"),
-        ("no", "Non chiffrés"),
-        ("unknown", "Inconnu"),
-    ], string="Chiffrement")
+        ("yes", "Encrypted"),
+        ("partial", "Partly encrypted"),
+        ("no", "Not encrypted"),
+        ("unknown", "Unknown"),
+    ], string="Encryption")
     exfiltration = fields.Selection([
-        ("confirmed", "Sortie confirmée"),
-        ("suspected", "Sortie soupçonnée"),
-        ("none_found", "Aucune trace de sortie"),
-        ("unknown", "Inconnu"),
-    ], string="Sortie des données")
+        ("confirmed", "Data left: confirmed"),
+        ("suspected", "Data left: suspected"),
+        ("none_found", "No trace of data leaving"),
+        ("unknown", "Unknown"),
+    ], string="Data leaving")
     assessment_facts = fields.Text(
-        string="Autres faits utiles à l'évaluation",
-        help="Récupération ou destruction des données, auteur connu, signes d'une "
-             "utilisation malveillante. Des faits, pas une conclusion.")
+        string="Other facts useful to the assessment",
+        help="Recovery or destruction of the data, known perpetrator, "
+             "signs of malicious use. Facts, not a conclusion.")
 
     # --- Ce qui est fait ----------------------------------------------------------------
-    measures_taken = fields.Text(string="Mesures prises ou prévues, datées")
-    subject_measures = fields.Text(string="Mesures que les personnes pourraient prendre")
-    foreign_authority_note = fields.Text(string="Autorités hors Québec avisées")
-    law_enforcement = fields.Boolean(string="Corps policier en cause")
+    measures_taken = fields.Text(string="Measures taken or planned, dated")
+    subject_measures = fields.Text(string="Measures the persons could take")
+    foreign_authority_note = fields.Text(string="Authorities outside "
+                                                "Québec notified")
+    law_enforcement = fields.Boolean(string="Police involved")
     law_enforcement_note = fields.Text(
-        string="Précisions sur l'enquête",
-        help="Aviser les personnes peut être reporté tant que cela entraverait une enquête "
-             "(art. 3.5, al. 3) : le responsable doit le savoir.")
+        string="Investigation details",
+        help="Notifying the persons concerned may be deferred while it "
+             "would hinder an investigation (s. 3.5, para. 3): the "
+             "controller must know.")
     third_parties_note = fields.Text(
-        string="Tiers qui peuvent diminuer le risque",
-        help="Par exemple une institution financière (art. 3.5, al. 2).")
+        string="Third parties who can reduce the risk",
+        help="For example a financial institution (s. 3.5, para. 2).")
 
     # --- Le relevé périodique -----------------------------------------------------------
-    report_period_from = fields.Date(string="Période, du")
-    report_period_to = fields.Date(string="Période, au")
+    report_period_from = fields.Date(string="Period, from")
+    report_period_to = fields.Date(string="Period, to")
     report_line_ids = fields.One2many("privacy.breach.notice.report.line", "notice_id",
-                                      string="Tentatives bloquées", copy=True)
+                                      string="Blocked attempts", copy=True)
 
     # --- Qui répond, qui signe ----------------------------------------------------------
-    contact_user_id = fields.Many2one("res.users", string="Personne à joindre",
+    contact_user_id = fields.Many2one("res.users", string="Contact person",
                                       default=lambda self: self.env.user)
-    signer_id = fields.Many2one("res.users", string="Signé par", readonly=True, copy=False)
-    signer_title = fields.Char(string="Titre du signataire", readonly=True, copy=False)
+    signer_id = fields.Many2one("res.users", string="Signed by", readonly=True, copy=False)
+    signer_title = fields.Char(string="Signer's title", readonly=True, copy=False)
 
     # --- L'envoi ------------------------------------------------------------------------
-    sent_at = fields.Datetime(string="Envoyé le", readonly=True, copy=False, tracking=True)
-    sent_to = fields.Char(string="Envoyé à", readonly=True, copy=False)
-    pdf_attachment_id = fields.Many2one("ir.attachment", string="Avis envoyé (PDF)",
+    sent_at = fields.Datetime(string="Sent on", readonly=True, copy=False, tracking=True)
+    sent_to = fields.Char(string="Sent to", readonly=True, copy=False)
+    pdf_attachment_id = fields.Many2one("ir.attachment", string="Notice "
+                                                                "sent "
+                                                                "(PDF)",
                                         readonly=True, copy=False, index=True)
-    content_sha256 = fields.Char(string="Empreinte SHA-256", readonly=True, copy=False,
-                                 help="L'empreinte du PDF envoyé, figée à l'envoi.")
-    mail_id = fields.Many2one("mail.mail", string="Courriel", readonly=True, copy=False)
-    mail_state = fields.Selection(related="mail_id.state", string="État du courriel")
+    content_sha256 = fields.Char(string="SHA-256 fingerprint", readonly=True, copy=False,
+                                 help="The fingerprint of the PDF sent, "
+                                      "frozen when sent.")
+    mail_id = fields.Many2one("mail.mail", string="Email", readonly=True, copy=False)
+    mail_state = fields.Selection(related="mail_id.state", string="Email "
+                                                                  "status")
     ack_token = fields.Char(readonly=True, copy=False, groups="base.group_system")
 
     # --- L'accusé -----------------------------------------------------------------------
-    ack_at = fields.Datetime(string="Accusé reçu le", readonly=True, copy=False, tracking=True)
-    ack_name = fields.Char(string="Accusé par", readonly=True, copy=False)
-    ack_title = fields.Char(string="Titre", readonly=True, copy=False)
-    ack_sha256 = fields.Char(string="Empreinte accusée", readonly=True, copy=False)
-    ack_ip = fields.Char(string="Adresse IP", readonly=True, copy=False)
-    ack_user_agent = fields.Char(string="Navigateur", readonly=True, copy=False)
-    ack_channel = fields.Selection([("link", "Lien de l'avis")], string="Canal de l'accusé",
+    ack_at = fields.Datetime(string="Acknowledged on", readonly=True, copy=False, tracking=True)
+    ack_name = fields.Char(string="Acknowledged by", readonly=True, copy=False)
+    ack_title = fields.Char(string="Title", readonly=True, copy=False)
+    ack_sha256 = fields.Char(string="Acknowledged fingerprint", readonly=True, copy=False)
+    ack_ip = fields.Char(string="IP address", readonly=True, copy=False)
+    ack_user_agent = fields.Char(string="Browser", readonly=True, copy=False)
+    ack_channel = fields.Selection([("link", "Notice link")], string="Acknowledgement "
+                                                                        "channel",
                                    readonly=True, copy=False)
     ack_otp_hash = fields.Char(readonly=True, copy=False, groups="base.group_system")
     ack_otp_expiry = fields.Datetime(readonly=True, copy=False, groups="base.group_system")
@@ -234,6 +246,19 @@ class PrivacyBreachNotice(models.Model):
     # Pas de contrainte SQL : deux mandataires numérotent de la même façon (AV-2026-0001),
     # et un avis reçu de l'un ne doit pas heurter un avis émis par l'autre. L'unicité se
     # juge dans une portée que les modules qui reçoivent des avis élargissent.
+    def _message_track(self, fields_iter, initial_values_dict):
+        """Le suivi (« Accordé → Expiré ») s'écrit dans la langue de la maison.
+
+        Le libellé d'une valeur suivie est FIGÉ au chatter dans la langue de l'environnement
+        qui écrit. Un travail planifié (contexte sans langue) ou une page publique (langue du
+        navigateur) l'auraient figé en anglais, la source depuis la bascule.
+        """
+        langue = self.env["privacy.destruction.register"].sudo()._langue_du_registre()
+        if self.env.lang != langue:
+            return super(PrivacyBreachNotice, self.with_context(lang=langue))._message_track(
+                fields_iter, initial_values_dict)
+        return super()._message_track(fields_iter, initial_values_dict)
+
     @api.constrains("name", "version", "company_id")
     def _check_version_unique(self):
         for notice in self:
@@ -242,7 +267,7 @@ class PrivacyBreachNotice(models.Model):
             if self.sudo().search_count([
                     ("id", "!=", notice.id), ("name", "=", notice.name), ("version", "=", notice.version),
                     ("company_id", "=", notice.company_id.id)] + notice._version_scope_domain()):
-                raise ValidationError(_("L'avis %s a déjà cette version.", notice.display_name))
+                raise ValidationError(_("Notice %s already has this version.", notice.display_name))
 
     def _version_scope_domain(self):
         """La portée où un numéro d'avis est unique. Ici, toute la société."""
@@ -253,7 +278,8 @@ class PrivacyBreachNotice(models.Model):
     def _compute_display_name(self):
         for notice in self:
             notice.display_name = (f"{notice.name} v{notice.version}"
-                                   if notice.name and notice.name != "/" else _("Nouvel avis"))
+                                   if notice.name and notice.name != "/" else _("New "
+                                                                                "notice"))
 
     def _compute_is_latest(self):
         later = self.search([("previous_id", "in", self.ids)])
@@ -273,7 +299,7 @@ class PrivacyBreachNotice(models.Model):
     def _check_officer_email(self):
         for notice in self:
             if notice.officer_email and not email_normalize(notice.officer_email):
-                raise ValidationError(_("« %s » n'est pas une adresse courriel valide.",
+                raise ValidationError(_("\"%s\" is not a valid email address.",
                                         notice.officer_email))
 
     @api.constrains("responsible_id", "company_id", "root_id")
@@ -283,16 +309,20 @@ class PrivacyBreachNotice(models.Model):
         for notice in self.filtered("root_id"):
             if (notice.responsible_id != notice.root_id.responsible_id
                     or notice.company_id != notice.root_id.company_id):
-                raise ValidationError(_("Une mise à jour garde le responsable et la société de l'avis initial."))
+                raise ValidationError(_("An update keeps the controller "
+                                        "and the company of the initial "
+                                        "notice."))
 
     @api.constrains("occurred_from", "occurred_to", "report_period_from", "report_period_to")
     def _check_periods(self):
         for notice in self:
             if notice.occurred_from and notice.occurred_to and notice.occurred_to < notice.occurred_from:
-                raise ValidationError(_("La fin de la survenance précède son début."))
+                raise ValidationError(_("The end of the occurrence is "
+                                        "before its start."))
             if (notice.report_period_from and notice.report_period_to
                     and notice.report_period_to < notice.report_period_from):
-                raise ValidationError(_("La fin de la période du relevé précède son début."))
+                raise ValidationError(_("The end of the report period is "
+                                        "before its start."))
 
     # --- ORM --------------------------------------------------------------------------
     # Les deux ensembles s'étendent par méthode : un module qui ajoute un champ de contenu
@@ -310,7 +340,9 @@ class PrivacyBreachNotice(models.Model):
         safe = {"name": "/", "version": 1, "state": "draft"}
         for vals in vals_list:
             if not self.env.su and system.intersection(vals):
-                raise UserError(_("Le numéro, la version, l'envoi et l'accusé se consignent seuls."))
+                raise UserError(_("The number, version, sending and "
+                                  "acknowledgement are recorded by the "
+                                  "system only."))
             # 🔴 La garde ne voit que `vals` ; Odoo y ajoute ensuite les défauts du contexte
             # (`default_state`, `default_received_at`…) et d'`ir.default`, que tout usager pose
             # pour lui-même. Une valeur explicite et sûre pour chaque champ réservé absent ferme
@@ -339,15 +371,18 @@ class PrivacyBreachNotice(models.Model):
             sent = self.filtered(lambda n: n.state != "draft")
             if sent:
                 raise UserError(_(
-                    "L'avis %s est déjà envoyé : son contenu ne change plus. "
-                    "Créez une mise à jour.", sent[0].display_name))
+                    "Notice %s has already been sent: its content no "
+                    "longer changes. Create an update.", sent[0].display_name))
         if self._breach_system_fields().intersection(vals) and not self.env.su:
-            raise UserError(_("Le numéro, la version, l'envoi et l'accusé se consignent seuls."))
+            raise UserError(_("The number, version, sending and "
+                              "acknowledgement are recorded by the system "
+                              "only."))
         return super().write(vals)
 
     def unlink(self):
         if self.filtered(lambda n: n.state != "draft"):
-            raise UserError(_("Un avis envoyé se conserve : seul un brouillon se supprime."))
+            raise UserError(_("A sent notice is kept: only a draft can be "
+                              "deleted."))
         return super().unlink()
 
     # --- Les versions -----------------------------------------------------------------
@@ -355,7 +390,7 @@ class PrivacyBreachNotice(models.Model):
         """Une mise à jour : la même numérotation, la version suivante, le contenu repris."""
         self.ensure_one()
         if self.state == "draft":
-            raise UserError(_("Un brouillon se corrige directement."))
+            raise UserError(_("A draft is corrected directly."))
         self.check_access("write")
         self.browse().check_access("create")
         root = self.root_id or self
@@ -381,31 +416,35 @@ class PrivacyBreachNotice(models.Model):
     def _check_ready_to_send(self):
         self.ensure_one()
         if self.state != "draft":
-            raise UserError(_("L'avis %s est déjà envoyé.", self.display_name))
+            raise UserError(_("Notice %s has already been sent.", self.display_name))
         responsible = self.responsible_id
         if not responsible.is_company or responsible.commercial_partner_id != responsible:
-            raise UserError(_("Le responsable d'un avis est une organisation, et sa propre maison : "
-                              "%s ne l'est pas (ou plus). Vérifiez sa fiche avant d'envoyer.", responsible.display_name))
+            raise UserError(_("The controller of a notice is an "
+                              "organization, and its own parent: %s is "
+                              "not (or no longer). Check its record "
+                              "before sending.", responsible.display_name))
         missing = []
         if not email_normalize(self.officer_email or ""):
-            missing.append(_("l'adresse de réception désignée"))
+            missing.append(_("the designated receiving address"))
         if self.notice_type == "report":
             if not (self.report_period_from and self.report_period_to):
-                missing.append(_("la période du relevé"))
+                missing.append(_("the report period"))
             if not self.report_line_ids:
-                missing.append(_("au moins une ligne de tentatives bloquées"))
+                missing.append(_("at least one line of blocked attempts"))
         else:
             if not (self.circumstances or "").strip():
-                missing.append(_("les circonstances"))
+                missing.append(_("the circumstances"))
             if not self.discovered_at:
-                missing.append(_("le moment où nous l'avons constaté"))
+                missing.append(_("when we observed it"))
             if self.notice_type == "breach":
                 if not self.nature:
-                    missing.append(_("la nature"))
+                    missing.append(_("the nature"))
                 if not ((self.pi_description or "").strip() or (self.pi_unknown_reason or "").strip()):
-                    missing.append(_("les renseignements visés, ou pourquoi on ne peut pas encore les décrire"))
+                    missing.append(_("the information involved, or why it "
+                                     "cannot be described yet"))
         if missing:
-            raise UserError(_("Avant d'envoyer %(avis)s, il manque : %(liste)s.",
+            raise UserError(_("Before sending %(avis)s, the following is "
+                              "missing: %(liste)s.",
                               avis=self.display_name, liste=", ".join(missing)))
 
     def action_send(self):
@@ -458,13 +497,15 @@ class PrivacyBreachNotice(models.Model):
             if (mail.body_html or "").count(marker) != 1:
                 # Un gabarit modifié qui ne rend plus le lien : l'avis ne part pas sans moyen
                 # d'en accuser réception, plutôt que de partir et rester « envoyé » en silence.
-                raise UserError(_("Le gabarit du courriel doit rendre le lien d'accusé de réception une "
-                                  "fois, et une seule : l'avis n'est pas envoyé."))
+                raise UserError(_("The email template must render the "
+                                  "acknowledgement link once, and only "
+                                  "once: the notice is not sent."))
             mail.write({"body_html": mail.body_html.replace(marker, notice.sudo().ack_token)})
             notice.sudo().write({"mail_id": mail_id, "state": "sent"})
             notice.message_post(
-                body=Markup(_("<p>Avis envoyé à <b>%(to)s</b>, signé par %(who)s.<br/>"
-                              "Empreinte SHA-256 du PDF : <code>%(sha)s</code></p>")) % {
+                body=Markup(_("<p>Notice sent to <b>%(to)s</b>, signed by "
+                              "%(who)s.<br/>SHA-256 fingerprint of the "
+                              "PDF: <code>%(sha)s</code></p>")) % {
                     "to": email, "who": user.name, "sha": digest},
                 message_type="comment", subtype_xmlid="mail.mt_note")
         return True
@@ -519,8 +560,9 @@ class PrivacyBreachNotice(models.Model):
         """Le fil est un registre : son auteur même ne réécrit ni ne vide une note (« Avis envoyé…
         empreinte », « Codes réarmés »), y compris pendant le délai de `mail_post_defer`."""
         if not self.env["mail.message"]._breach_register_actor_is_system():
-            raise UserError(_("Un message du fil d'un avis de violation ne se modifie pas : ajoutez une "
-                              "note qui corrige."))
+            raise UserError(_("A message in a breach notice's thread "
+                              "cannot be edited: add a note that corrects "
+                              "it."))
         return super()._message_update_content(message, *args, **kwargs)
 
     def message_post(self, **kwargs):
@@ -557,12 +599,14 @@ class PrivacyBreachNotice(models.Model):
         self.ensure_one()
         notice = self.sudo()
         if notice.state != "sent":
-            return _("Cet avis n'attend plus d'accusé.")
+            return _("This notice is no longer awaiting acknowledgement.")
         now = fields.Datetime.now()
         if notice.ack_otp_last_sent and (now - notice.ack_otp_last_sent).total_seconds() < OTP_RESEND:
-            return _("Un code vient de partir : attendez une minute avant d'en demander un autre.")
+            return _("A code was just sent: wait a minute before "
+                     "requesting another.")
         if notice.ack_otp_count >= OTP_MAX_CODES:
-            return _("Trop de codes demandés pour cet avis : communiquez avec la personne à joindre.")
+            return _("Too many codes requested for this notice: contact "
+                     "the person to reach.")
         code = f"{secrets.randbelow(10 ** 6):06d}"
         # Le code d'avant reste bon jusqu'à son expiration : une personne qui reclique pendant que
         # le premier courriel tarde ne doit pas se voir refuser celui qu'elle finit par recevoir.
@@ -577,25 +621,27 @@ class PrivacyBreachNotice(models.Model):
         # de l'avis au lieu de devenir un orphelin lisible par tous, et son message lisible porte
         # un texte neutre, jamais le code.
         mail = self.env["mail.mail"].sudo().with_context(clean_context(self.env.context)).create({
-            "subject": _("Code pour accuser réception de l'avis %s", notice.display_name),
+            "subject": _("Code to acknowledge receipt of notice %s", notice.display_name),
             "email_from": notice.company_id.partner_id.email_formatted or notice.company_id.email or False,
             **notice._breach_neutral_recipients(),
             "email_to": notice.sent_to, "email_cc": False, "recipient_ids": [(6, 0, [])],
             "reply_to": notice.contact_user_id.email_formatted or False,
-            "body_html": Markup(_("<p>Votre code pour accuser réception de l'avis %(avis)s : "
-                                  "<b>%(code)s</b></p><p>Il est valable trente minutes et ne sert qu'une "
-                                  "fois.</p>")) % {"avis": notice.display_name, "code": code},
+            "body_html": Markup(_("<p>Your code to acknowledge receipt of "
+                                  "notice %(avis)s: "
+                                  "<b>%(code)s</b></p><p>It is valid for "
+                                  "thirty minutes and works only once.</p>")) % {"avis": notice.display_name, "code": code},
             "model": notice._name, "res_id": notice.id, "auto_delete": False, "state": "outgoing",
             "headers": False, "message_type": "email_outgoing", "record_company_id": notice.company_id.id,
         })
         # Le système réécrit le message lisible (le registre refuse cette réécriture à tout autre).
         message = mail.mail_message_id.with_user(SUPERUSER_ID)
-        message.write({"body": Markup(_("<p>Code d'accusé envoyé à %s.</p>")) % notice._ack_masked_address()})
+        message.write({"body": Markup(_("<p>Acknowledgement code sent to "
+                                        "%s.</p>")) % notice._ack_masked_address()})
         message.flush_recordset(["body"])
         cron = self.env.ref("mail.ir_cron_mail_scheduler_action", raise_if_not_found=False)
         if cron:
             cron.sudo()._trigger()  # envoyer maintenant, pas au prochain passage du cron
-        return _("Un code vient d'être envoyé à %s.", notice._ack_masked_address())
+        return _("A code has just been sent to %s.", notice._ack_masked_address())
 
     def _ack_verify_code(self, code):
         """Vérifier le code. Rend (vrai/faux, message). N'élève pas : le compteur d'essais doit
@@ -604,19 +650,20 @@ class PrivacyBreachNotice(models.Model):
         notice = self.sudo()
         code = (code or "").strip()
         if not code:
-            return False, _("Demandez un code, puis saisissez-le.")
+            return False, _("Request a code, then enter it.")
         now = fields.Datetime.now()
         valides = [h for h, exp in ((notice.ack_otp_hash, notice.ack_otp_expiry),
                                     (notice.ack_otp_prev_hash, notice.ack_otp_prev_expiry))
                    if h and exp and exp >= now]
         if not valides:
-            return False, _("Ce code a expiré : demandez-en un nouveau.")
+            return False, _("This code has expired: request a new one.")
         if notice.ack_otp_attempts >= OTP_MAX_ATTEMPTS:
-            return False, _("Trop d'essais pour ce code : demandez-en un nouveau.")
+            return False, _("Too many attempts for this code: request a "
+                            "new one.")
         digest = notice._ack_code_hash(code)
         if not any(_same(digest, h) for h in valides):
             notice.write({"ack_otp_attempts": notice.ack_otp_attempts + 1})
-            return False, _("Code incorrect.")
+            return False, _("Incorrect code.")
         notice.write({"ack_otp_hash": False, "ack_otp_expiry": False,
                       "ack_otp_prev_hash": False, "ack_otp_prev_expiry": False})
         return True, ""
@@ -626,7 +673,7 @@ class PrivacyBreachNotice(models.Model):
         self.check_access("write")
         for notice in self.filtered(lambda n: n.state == "sent"):
             notice.sudo().write(OTP_FIELDS_RESET)
-            notice.message_post(body=_("Codes d'accusé réarmés."), message_type="comment",
+            notice.message_post(body=_("Acknowledgement codes re-armed."), message_type="comment",
                                 subtype_xmlid="mail.mt_note")
         return True
 
@@ -642,15 +689,18 @@ class PrivacyBreachNotice(models.Model):
         if notice.state == "acknowledged":
             return False
         if notice.state != "sent":
-            raise UserError(_("Cet avis n'a pas été envoyé."))
+            raise UserError(_("This notice has not been sent."))
         name = (name or "").strip()[:120]
         if not name:
-            raise UserError(_("Le nom de la personne qui accuse réception est requis."))
+            raise UserError(_("The name of the person acknowledging "
+                              "receipt is required."))
         if not _same(sha256, notice.content_sha256):
-            raise UserError(_("L'empreinte accusée n'est pas celle de l'avis envoyé."))
+            raise UserError(_("The acknowledged fingerprint is not that "
+                              "of the notice sent."))
         if not notice._pdf_intact():
-            raise UserError(_("Le PDF conservé ne correspond plus à l'avis envoyé : l'accusé ne peut "
-                              "pas porter sur un texte qu'on ne peut plus montrer."))
+            raise UserError(_("The stored PDF no longer matches the "
+                              "notice sent: an acknowledgement cannot "
+                              "cover a text that can no longer be shown."))
         now = fields.Datetime.now()
         notice.write({
             "ack_at": now, "ack_name": name, "ack_title": (title or "").strip()[:120] or False,
@@ -659,8 +709,10 @@ class PrivacyBreachNotice(models.Model):
             "ack_channel": channel, "state": "acknowledged",
         })
         notice.message_post(
-            body=Markup(_("<p><b>%(name)s</b>%(title)s a accusé réception de l'avis le %(when)s "
-                          "(heure du serveur, UTC).<br/>Empreinte accusée : <code>%(sha)s</code></p>")) % {
+            body=Markup(_("<p><b>%(name)s</b>%(title)s acknowledged "
+                          "receipt of the notice on %(when)s (server "
+                          "time, UTC).<br/>Acknowledged fingerprint: "
+                          "<code>%(sha)s</code></p>")) % {
                 "name": name, "title": f", {notice.ack_title}," if notice.ack_title else "",
                 "when": fields.Datetime.to_string(now), "sha": sha256},
             message_type="comment", subtype_xmlid="mail.mt_note",
@@ -671,23 +723,24 @@ class PrivacyBreachNotice(models.Model):
 
 class PrivacyBreachNoticeReportLine(models.Model):
     _name = "privacy.breach.notice.report.line"
-    _description = "Ligne du relevé des tentatives"
+    _description = "Line of the attempts report"
     _order = "notice_id, sequence, id"
 
     notice_id = fields.Many2one("privacy.breach.notice", required=True, ondelete="cascade", index=True)
     sequence = fields.Integer(default=10)
-    category = fields.Char(string="Catégorie", required=True,
-                           help="Par exemple : connexions refusées à un compte du client, "
-                                "exploitation tentée sur son instance.")
-    count = fields.Integer(string="Nombre")
-    note = fields.Char(string="Précision")
+    category = fields.Char(string="Category", required=True,
+                           help="For example: refused logins to one of "
+                                "the client's accounts, attempted "
+                                "exploitation of its instance.")
+    count = fields.Integer(string="Count")
+    note = fields.Char(string="Detail")
 
     def write(self, vals):
         notices = self.notice_id
         if vals.get("notice_id"):
             notices |= self.env["privacy.breach.notice"].browse(vals["notice_id"])
         if not self.env.su and notices.filtered(lambda n: n.state != "draft"):
-            raise UserError(_("Le relevé d'un avis envoyé ne change plus."))
+            raise UserError(_("The report of a sent notice no longer changes."))
         return super().write(vals)
 
     @api.model_create_multi
@@ -695,14 +748,14 @@ class PrivacyBreachNoticeReportLine(models.Model):
         notices = self.env["privacy.breach.notice"].browse(
             [v.get("notice_id") for v in vals_list if v.get("notice_id")])
         if not self.env.su and notices.filtered(lambda n: n.state != "draft"):
-            raise UserError(_("Le relevé d'un avis envoyé ne change plus."))
+            raise UserError(_("The report of a sent notice no longer changes."))
         lines = super().create(vals_list)
         # `default_notice_id` du contexte ne passe pas par `vals` : on juge le résultat.
         if not self.env.su and lines.notice_id.filtered(lambda n: n.state != "draft"):
-            raise UserError(_("Le relevé d'un avis envoyé ne change plus."))
+            raise UserError(_("The report of a sent notice no longer changes."))
         return lines
 
     def unlink(self):
         if not self.env.su and self.notice_id.filtered(lambda n: n.state != "draft"):
-            raise UserError(_("Le relevé d'un avis envoyé ne change plus."))
+            raise UserError(_("The report of a sent notice no longer changes."))
         return super().unlink()

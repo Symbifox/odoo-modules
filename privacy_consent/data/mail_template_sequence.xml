@@ -2,7 +2,7 @@
 <odoo noupdate="1">
     <!-- Email template: Consent Reminder 1 (7 days) -->
     <record id="mail_template_consent_reminder_1" model="mail.template">
-        <field name="name">Vie privée : Rappel de consentement 1 (7 jours)</field>
+        <field name="name">Privacy: Consent reminder 1 (7 days)</field>
         <field name="model_id" ref="model_privacy_consent"/>
         <field name="email_from">{{ (object.company_id.partner_id.email or object.company_id.email or 'noreply@example.com') }}</field>
         <field name="partner_to">{{ object._privacy_mail_partner_to() }}</field>
@@ -103,7 +103,7 @@
 
     <!-- Email template: Consent Reminder 2 (14 days) - Final -->
     <record id="mail_template_consent_reminder_2" model="mail.template">
-        <field name="name">Vie privée : Rappel de consentement 2 (14 jours)</field>
+        <field name="name">Privacy: Consent reminder 2 (14 days)</field>
         <field name="model_id" ref="model_privacy_consent"/>
         <field name="email_from">{{ (object.company_id.partner_id.email or object.company_id.email or 'noreply@example.com') }}</field>
         <field name="partner_to">{{ object._privacy_mail_partner_to() }}</field>
@@ -204,7 +204,7 @@
 
     <!-- Email template: Consent Renewal Confirmation -->
     <record id="mail_template_consent_renewal_confirmation" model="mail.template">
-        <field name="name">Vie privée : Confirmation de renouvellement</field>
+        <field name="name">Privacy: Renewal confirmation</field>
         <field name="model_id" ref="model_privacy_consent"/>
         <field name="email_from">{{ (object.company_id.partner_id.email or object.company_id.email or 'noreply@example.com') }}</field>
         <field name="partner_to">{{ object._privacy_mail_partner_to() }}</field>
@@ -304,7 +304,7 @@
 
     <!-- Email template: Consent Granted Confirmation -->
     <record id="mail_template_consent_granted_confirmation" model="mail.template">
-        <field name="name">Vie privée : Confirmation de consentement accordé</field>
+        <field name="name">Privacy: Confirmation of granted consent</field>
         <field name="model_id" ref="model_privacy_consent"/>
         <field name="email_from">{{ (object.company_id.partner_id.email or object.company_id.email or 'noreply@example.com') }}</field>
         <field name="partner_to">{{ object._privacy_mail_partner_to() }}</field>

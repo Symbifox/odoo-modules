@@ -25,7 +25,8 @@ class MailTemplate(models.Model):
     def _breach_guard_official(self):
         ours = self.env.ref(XMLID, raise_if_not_found=False)
         if ours and ours in self and not self.env["mail.message"]._breach_register_actor_is_system():
-            raise UserError(_("Le gabarit officiel de l'avis de violation ne se modifie qu'en administration."))
+            raise UserError(_("The official breach notice template can "
+                              "only be changed by an administrator."))
 
     def write(self, vals):
         self._breach_guard_official()

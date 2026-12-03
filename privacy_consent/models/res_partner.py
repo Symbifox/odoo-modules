@@ -8,100 +8,105 @@ class ResPartner(models.Model):
 
     # Minor / Guardian relationship
     is_minor_child = fields.Boolean(
-        string="Personne mineure",
-        help="Cocher si ce contact est une personne mineure (moins de 14 ans). "
-        "Les consentements seront adressés aux responsables légaux.",
+        string="Minor",
+        help="Check if this contact is a minor (under 14 years of age). "
+             "Consents will be addressed to the legal guardians.",
     )
     legal_guardian_ids = fields.Many2many(
         comodel_name="res.partner",
         relation="res_partner_legal_guardian_rel",
         column1="child_id",
         column2="guardian_id",
-        string="Responsables légaux",
-        help="Parents ou tuteurs de la personne mineure",
+        string="Legal guardians",
+        help="Parents or tutors of the minor",
     )
     minor_child_ids = fields.Many2many(
         comodel_name="res.partner",
         relation="res_partner_legal_guardian_rel",
         column1="guardian_id",
         column2="child_id",
-        string="Enfants à charge",
+        string="Dependent children",
     )
 
     # Consent records
     consent_ids = fields.One2many(
         comodel_name="privacy.consent",
         inverse_name="subject_partner_id",
-        string="Enregistrements de consentement",
+        string="Consent records",
     )
     consent_count = fields.Integer(
         compute="_compute_consent_stats",
-        string="Nombre de consentements",
+        string="Number of consents",
     )
 
     # Preferences
     preference_id = fields.Many2one(
         comodel_name="privacy.contact.preference",
-        string="Préférences de vie privée",
+        string="Privacy preferences",
         compute="_compute_preference_id",
         inverse="_inverse_preference_id",
-        help="Préférences de vie privée et de communication du contact",
+        help="The contact's privacy and communication preferences",
     )
 
     # Consent badges (computed)
     has_marketing_consent = fields.Boolean(
         compute="_compute_consent_badges",
-        string="Consentement marketing",
-        help="Possède un consentement actif accordé pour les finalités marketing",
+        string="Marketing consent",
+        help="Has an active consent granted for marketing purposes",
     )
     has_recording_consent = fields.Boolean(
         compute="_compute_consent_badges",
-        string="Consentement enregistrement",
-        help="Possède un consentement actif accordé pour les finalités d'enregistrement",
+        string="Recording consent",
+        help="Has an active consent granted for recording purposes",
     )
     has_reference_consent = fields.Boolean(
         compute="_compute_consent_badges",
-        string="Consentement référence",
-        help="Possède un consentement actif accordé pour être utilisé comme référence",
+        string="Reference consent",
+        help="Has an active consent granted to be used as a reference",
     )
 
     # Quick access to DNC status
     do_not_contact = fields.Boolean(
         compute="_compute_do_not_contact",
-        string="Ne pas contacter",
-        help="Indicateur principal « ne pas contacter » provenant des préférences",
+        string="Do Not Contact",
+        help="Main \"Do Not Contact\" flag from the preferences",
     )
 
     # Responsable de la protection des renseignements personnels de l'organisation
     # (art. 3.1 P-39.1). Stocké ici une fois : la société le reprend par son partenaire.
     privacy_officer_partner_id = fields.Many2one(
         comodel_name="res.partner",
-        string="Responsable de la protection des RP",
+        string="Privacy officer",
         tracking=True,
         copy=False,
         ondelete="restrict",
         groups="privacy_consent.group_privacy_user",
-        help="La personne qui exerce la fonction de responsable de la protection des "
-        "renseignements personnels de cette organisation : par défaut la personne ayant "
-        "la plus haute autorité, ou celle à qui elle l'a déléguée par écrit (art. 3.1).",
+        help="The person who exercises the function of person in charge "
+             "of the protection of personal information for this "
+             "organization: by default the person exercising the highest "
+             "authority, or the person to whom that function was "
+             "delegated in writing (s. 3.1).",
     )
     privacy_officer_email = fields.Char(
-        string="Adresse de réception désignée",
+        string="Designated receiving address",
         tracking=True,
         copy=False,
         groups="privacy_consent.group_privacy_user",
-        help="L'adresse où cette organisation accepte de recevoir les avis qui touchent "
-        "ses renseignements personnels, par exemple l'avis de violation d'un mandataire. "
-        "Un document y est présumé reçu dès qu'il y devient accessible (C-1.1, art. 31). "
-        "Sans elle, aucun avis ne part : l'adresse n'est jamais devinée.",
+        help="The address where this organization agrees to receive "
+             "notices concerning its personal information, for example a "
+             "mandatary's breach notice. A document is presumed received "
+             "there as soon as it becomes accessible at that address "
+             "(C-1.1, s. 31). Without it, no notice is sent: the address "
+             "is never guessed.",
     )
     privacy_officer_public_url = fields.Char(
-        string="Coordonnées publiées",
+        string="Published contact information",
         tracking=True,
         copy=False,
         groups="privacy_consent.group_privacy_user",
-        help="La page du site de l'organisation où le titre et les coordonnées de son "
-        "responsable sont publiés (art. 3.1).",
+        help="The page of the organization's website where the title and "
+             "contact information of its person in charge of the "
+             "protection of personal information are published (s. 3.1).",
     )
 
     _PRIVACY_OFFICER_FIELDS = ("privacy_officer_partner_id", "privacy_officer_email",
@@ -127,8 +132,9 @@ class ResPartner(models.Model):
 
     def _privacy_officer_guard(self):
         if not self.env.user.has_group("privacy_consent.group_privacy_manager"):
-            raise AccessError(_("Désigner le responsable de la protection des renseignements "
-                                "personnels demande le rôle de gestionnaire de la vie privée."))
+            raise AccessError(_("Designating the person in charge of the "
+                                "protection of personal information "
+                                "requires the Privacy Manager role."))
 
     def write(self, vals):
         # Lire la désignation suffit au rôle d'utilisateur ; la changer décide où partent des
@@ -154,7 +160,8 @@ class ResPartner(models.Model):
         for partner in self.sudo():
             if partner.privacy_officer_email and not email_normalize(partner.privacy_officer_email):
                 raise ValidationError(_(
-                    "L'adresse de réception désignée « %s » n'est pas une adresse courriel valide.",
+                    "The designated receiving address \"%s\" is not a "
+                    "valid email address.",
                     partner.privacy_officer_email))
 
     def _privacy_officer_address(self):
@@ -223,7 +230,7 @@ class ResPartner(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": f"Consentements - {self.name}",
+            "name": self.env._("Consents - %s", self.name),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
             "domain": [("subject_partner_id", "=", self.id)],
@@ -242,7 +249,7 @@ class ResPartner(models.Model):
         if preference:
             return {
                 "type": "ir.actions.act_window",
-                "name": f"Préférences - {self.name}",
+                "name": self.env._("Preferences - %s", self.name),
                 "res_model": "privacy.contact.preference",
                 "view_mode": "form",
                 "res_id": preference.id,
@@ -250,7 +257,7 @@ class ResPartner(models.Model):
         else:
             return {
                 "type": "ir.actions.act_window",
-                "name": f"Préférences - {self.name}",
+                "name": self.env._("Preferences - %s", self.name),
                 "res_model": "privacy.contact.preference",
                 "view_mode": "form",
                 "context": {"default_partner_id": self.id},
@@ -271,7 +278,7 @@ class ResPartner(models.Model):
             subject_ids = self.minor_child_ids.ids
         return {
             "type": "ir.actions.act_window",
-            "name": "Demander le consentement",
+            "name": self.env._("Request consent"),
             "res_model": "privacy.consent.request.wizard",
             "view_mode": "form",
             "target": "new",
@@ -326,23 +333,26 @@ class ResPartner(models.Model):
         retenues = self._privacy_accounting_holds()
         if retenues:
             raise UserError(_(
-                "« %(nom)s » porte %(n)s pièce(s) comptable(s) qui la nomment. "
-                "L'anonymisation est refusée : ces pièces se conservent et "
-                "resteraient au nom d'une « Personne anonymisée ». La décision "
-                "revient à une personne, elle n'est pas automatique.",
+                "\"%(nom)s\" has %(n)s accounting document(s) that name "
+                "it. Anonymization is refused: these documents are kept "
+                "and would remain in the name of an \"Anonymized "
+                "person\". The decision belongs to a person; it is not "
+                "automatic.",
                 nom=self.display_name, n=retenues,
             ))
         comptes = self._privacy_user_account_holds()
         if comptes:
             raise UserError(_(
-                "« %(nom)s » porte %(n)s compte(s) usager. L'anonymisation est "
-                "refusée : vider la fiche renommerait le compte « Personne "
-                "anonymisée » et archiverait la fiche sans retirer un seul "
-                "accès. Retirer le compte, ses groupes et ses jetons est une "
-                "décision qui revient à une personne.",
+                "\"%(nom)s\" has %(n)s user account(s). Anonymization is "
+                "refused: emptying the record would rename the account "
+                "\"Anonymized person\" and archive the record without "
+                "removing a single access. Removing the account, its "
+                "groups and its tokens is a decision that belongs to a "
+                "person.",
                 nom=self.display_name, n=comptes,
             ))
-        vals = {"name": _("Personne anonymisée (RP effacés le %s)", fields.Date.today())}
+        vals = {"name": _("Anonymized person (personal information erased "
+                          "on %s)", fields.Date.today())}
         # 🔴 **On ne nomme au registre que ce qui portait VRAIMENT une valeur**
         #. La version d'avant écrivait `False` sur les 17
         # champs présents et rendait les clés de `vals` : une fiche qui ne

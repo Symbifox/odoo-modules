@@ -7,52 +7,52 @@ from odoo.exceptions import UserError
 
 class PrivacyConsentRequestWizard(models.TransientModel):
     _name = "privacy.consent.request.wizard"
-    _description = "Assistant de demande de consentement"
+    _description = "Consent request wizard"
 
     partner_ids = fields.Many2many(
         comodel_name="res.partner",
-        string="Sujets du consentement",
+        string="Consent subjects",
         required=True,
-        help="Contacts pour lesquels un consentement est demandé. "
-        "Pour les personnes mineures, les courriels seront envoyés aux responsables légaux.",
+        help="Contacts for whom consent is requested. For minors, the "
+             "emails will be sent to the legal guardians.",
     )
     email_recipients_info = fields.Html(
-        string="Destinataires des courriels",
+        string="Email recipients",
         compute="_compute_email_recipients_info",
         sanitize=False,
     )
     group_id = fields.Many2one(
         comodel_name="privacy.consent.group",
-        string="Groupe de consentement",
-        help="Sélectionner un groupe pour demander plusieurs consentements simultanément",
+        string="Consent group",
+        help="Select a group to request several consents at once",
     )
     notice_id = fields.Many2one(
         comodel_name="privacy.notice",
-        string="Modèle de consentement",
+        string="Consent template",
         domain="[('requires_consent', '=', True)]",
     )
     purpose_id = fields.Many2one(
         comodel_name="privacy.purpose",
-        string="Objet",
+        string="Purpose",
     )
     project_id = fields.Many2one(
         comodel_name="project.project",
-        string="Projet",
-        help="Lier optionnellement le consentement à un projet spécifique",
+        string="Project",
+        help="Optionally link the consent to a specific project",
     )
     send_email = fields.Boolean(
-        string="Envoyer une notification par courriel",
+        string="Send an email notification",
         default=True,
-        help="Envoyer un courriel aux destinataires pour demander leur consentement",
+        help="Email the recipients to request their consent",
     )
     collection_method = fields.Selection(
         selection=[
-            ("portal", "Portail"),
-            ("email", "Courriel"),
+            ("portal", "Portal"),
+            ("email", "Email"),
             ("verbal", "Verbal"),
-            ("written", "Formulaire écrit"),
+            ("written", "Written form"),
         ],
-        string="Méthode de collecte",
+        string="Collection method",
         default="email",
         required=True,
     )

@@ -29,7 +29,7 @@ ACCESS_TOKEN_VALIDITY_DAYS = 90
 
 class PrivacyConsent(models.Model):
     _name = "privacy.consent"
-    _description = "Enregistrement de consentement"
+    _description = "Consent record"
     _inherit = ["mail.thread", "mail.activity.mixin", "privacy.framework.mixin"]
     _order = "create_date desc"
     _rec_name = "display_name"
@@ -37,58 +37,60 @@ class PrivacyConsent(models.Model):
     # Subject and Given By
     subject_partner_id = fields.Many2one(
         comodel_name="res.partner",
-        string="Sujet",
+        string="Person concerned",
         required=True,
         index=True,
         tracking=True,
-        help="La personne dont le consentement est suivi",
+        help="The person whose consent is being tracked",
     )
     given_by_partner_ids = fields.Many2many(
         comodel_name="res.partner",
         relation="privacy_consent_given_by_rel",
         column1="consent_id",
         column2="partner_id",
-        string="Donné par",
+        string="Given by",
         tracking=True,
-        help="Pour les mineurs : responsables légaux autorisés à agir au nom du sujet",
+        help="For minors: the persons having parental authority or tutors "
+             "authorized to act on behalf of the person concerned",
     )
     is_minor = fields.Boolean(
-        string="Est mineur",
-        help="Cocher si le sujet a moins de 14 ans (règles spéciales Loi 25)",
+        string="Is a minor",
+        help="Check if the person concerned is under 14 years of age "
+             "(special Law 25 rules)",
     )
 
     # Consent Details
     notice_id = fields.Many2one(
         comodel_name="privacy.notice",
-        string="Mod\u00e8le de consentement",
+        string="Consent template",
         index=True,
         tracking=True,
     )
     purpose_id = fields.Many2one(
         comodel_name="privacy.purpose",
-        string="Objet",
+        string="Purpose",
         index=True,
         tracking=True,
     )
     notice_version_id = fields.Many2one(
         comodel_name="privacy.notice.version",
-        string="Version du mod\u00e8le",
+        string="Template version",
         tracking=True,
         domain="[('notice_id', '=', notice_id)]",
-        help="La version exacte du mod\u00e8le affich\u00e9e au moment du consentement",
+        help="The exact template version displayed at the time of consent",
     )
 
     # Status Workflow
     status = fields.Selection(
         selection=[
-            ("draft", "Brouillon"),
-            ("pending", "En attente"),
-            ("granted", "Accordé"),
-            ("refused", "Refusé"),
-            ("withdrawn", "Révoqué"),
-            ("expired", "Expiré"),
+            ("draft", "Draft"),
+            ("pending", "Pending"),
+            ("granted", "Granted"),
+            ("refused", "Refused"),
+            ("withdrawn", "Withdrawn"),
+            ("expired", "Expired"),
         ],
-        string="Statut",
+        string="Status",
         default="draft",
         required=True,
         tracking=True,
@@ -97,98 +99,98 @@ class PrivacyConsent(models.Model):
 
     # Timestamps
     requested_at = fields.Datetime(
-        string="Demandé le",
-        help="Date d'envoi de la demande de consentement",
+        string="Requested on",
+        help="Date the consent request was sent",
     )
     granted_at = fields.Datetime(
-        string="Accordé le",
+        string="Granted on",
         tracking=True,
     )
     refused_at = fields.Datetime(
-        string="Refusé le",
+        string="Refused on",
         tracking=True,
     )
     withdrawn_at = fields.Datetime(
-        string="Révoqué le",
+        string="Withdrawn on",
         tracking=True,
     )
     expires_at = fields.Datetime(
-        string="Expire le",
+        string="Expires on",
         tracking=True,
     )
 
     # Collection Method
     collection_method = fields.Selection(
         selection=[
-            ("portal", "Portail"),
-            ("email", "Courriel"),
-            ("signature", "Signature numérique"),
+            ("portal", "Portal"),
+            ("email", "Email"),
+            ("signature", "Digital signature"),
             ("verbal", "Verbal"),
-            ("written", "Formulaire écrit"),
-            ("import", "Importé"),
+            ("written", "Written form"),
+            ("import", "Imported"),
         ],
-        string="Méthode de collecte",
+        string="Collection method",
         default="email",
     )
 
     # Context Links
     project_id = fields.Many2one(
         comodel_name="project.project",
-        string="Projet",
+        string="Project",
         index=True,
-        help="Projet auquel ce consentement est spécifiquement lié",
+        help="Project this consent is specifically linked to",
     )
     context_ref = fields.Reference(
         selection="_selection_context_ref",
-        string="Référence contextuelle",
-        help="Lien optionnel vers un enregistrement associé (projet, contact)",
+        string="Context reference",
+        help="Optional link to a related record (project, contact)",
     )
 
     # Computed: notice body for email templates (avoids complex Jinja in HTML)
     email_notice_body = fields.Html(
         compute="_compute_email_notice_body",
-        string="Corps de l'avis (courriel)",
+        string="Notice body (email)",
         sanitize=False,
     )
 
     # Additional Fields
     notes = fields.Text(string="Notes")
     withdrawal_reason = fields.Text(
-        string="Raison de la révocation",
-        help="Raison fournie lors de la révocation du consentement",
+        string="Withdrawal reason",
+        help="Reason given when the consent was withdrawn",
     )
 
     # Public Access Token (for email links without login)
     access_token = fields.Char(
-        string="Jeton d'accès",
+        string="Access token",
         copy=False,
         readonly=True,
         index=True,
-        help="Jeton unique pour l'accès public à cette demande de consentement",
+        help="Unique token for public access to this consent request",
     )
     access_token_expires_at = fields.Datetime(
-        string="Échéance du lien public",
+        string="Public link expiry",
         copy=False,
         readonly=True,
-        help="Au-delà, le lien reçu par courriel n'ouvre plus le consentement : il offre "
-             "d'en recevoir un neuf.",
+        help="After this date, the link received by email no longer opens "
+             "the consent: it offers to send a new one.",
     )
 
     # Evidence
     evidence_ids = fields.One2many(
         comodel_name="privacy.consent.evidence",
         inverse_name="consent_id",
-        string="Preuves",
+        string="Evidence",
     )
     evidence_count = fields.Integer(
         compute="_compute_evidence_count",
-        string="Nombre de preuves",
+        string="Evidence count",
     )
 
     # Company
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
         required=True,
     )
@@ -196,73 +198,73 @@ class PrivacyConsent(models.Model):
 
     # DocuSeal Integration
     docuseal_submission_id = fields.Char(
-        string="ID de soumission DocuSeal",
+        string="DocuSeal submission ID",
         readonly=True,
         copy=False,
-        help="ID de la soumission dans DocuSeal",
+        help="Submission ID in DocuSeal",
     )
     docuseal_status = fields.Selection(
         selection=[
-            ("draft", "Brouillon"),
-            ("pending", "Signature en attente"),
-            ("completed", "Complété"),
-            ("declined", "Refusé"),
-            ("expired", "Expiré"),
+            ("draft", "Draft"),
+            ("pending", "Awaiting signature"),
+            ("completed", "Completed"),
+            ("declined", "Refused"),
+            ("expired", "Expired"),
         ],
-        string="Statut DocuSeal",
+        string="DocuSeal status",
         readonly=True,
         copy=False,
     )
     docuseal_sent_at = fields.Datetime(
-        string="Envoyé DocuSeal le",
+        string="Sent to DocuSeal on",
         readonly=True,
         copy=False,
     )
     docuseal_completed_at = fields.Datetime(
-        string="Complété DocuSeal le",
+        string="Completed in DocuSeal on",
         readonly=True,
         copy=False,
     )
 
     # LibreSign Integration
     libresign_file_uuid = fields.Char(
-        string="UUID du fichier LibreSign",
+        string="LibreSign file UUID",
         readonly=True,
         copy=False,
-        help="UUID du fichier dans LibreSign",
+        help="File UUID in LibreSign",
     )
     libresign_status = fields.Selection(
         selection=[
-            ("draft", "Brouillon"),
-            ("pending", "Signature en attente"),
-            ("completed", "Complété"),
-            ("declined", "Refusé"),
-            ("expired", "Expiré"),
+            ("draft", "Draft"),
+            ("pending", "Awaiting signature"),
+            ("completed", "Completed"),
+            ("declined", "Refused"),
+            ("expired", "Expired"),
         ],
-        string="Statut LibreSign",
+        string="LibreSign status",
         readonly=True,
         tracking=True,
         copy=False,
     )
     libresign_sent_at = fields.Datetime(
-        string="Envoyé LibreSign le",
+        string="Sent to LibreSign on",
         readonly=True,
         copy=False,
     )
     libresign_completed_at = fields.Datetime(
-        string="Complété LibreSign le",
+        string="Completed in LibreSign on",
         readonly=True,
         copy=False,
     )
 
     # Email Sequence Tracking
     last_reminder_sent_at = fields.Datetime(
-        string="Dernier rappel envoyé",
+        string="Last reminder sent",
         readonly=True,
         copy=False,
     )
     reminder_count = fields.Integer(
-        string="Nombre de rappels",
+        string="Reminder count",
         default=0,
         readonly=True,
         copy=False,
@@ -271,22 +273,35 @@ class PrivacyConsent(models.Model):
     # Renewal tracking
     renewed_from_id = fields.Many2one(
         comodel_name="privacy.consent",
-        string="Renouvelé depuis",
+        string="Renewed from",
         readonly=True,
         copy=False,
-        help="Le consentement précédent à partir duquel celui-ci a été renouvelé",
+        help="The previous consent from which this one was renewed",
     )
     renewed_to_id = fields.Many2one(
         comodel_name="privacy.consent",
-        string="Renouvelé vers",
+        string="Renewed to",
         readonly=True,
         copy=False,
-        help="Le nouveau consentement créé lors du renouvellement",
+        help="The new consent created at renewal",
     )
 
     # -------------------------------------------------------------------------
     # CRUD Methods
     # -------------------------------------------------------------------------
+
+    def _message_track(self, fields_iter, initial_values_dict):
+        """Le suivi (« Accordé → Expiré ») s'écrit dans la langue de la maison.
+
+        Le libellé d'une valeur suivie est FIGÉ au chatter dans la langue de l'environnement
+        qui écrit. Un travail planifié (contexte sans langue) ou une page publique (langue du
+        navigateur) l'auraient figé en anglais, la source depuis la bascule.
+        """
+        langue = self.env["privacy.destruction.register"].sudo()._langue_du_registre()
+        if self.env.lang != langue:
+            return super(PrivacyConsent, self.with_context(lang=langue))._message_track(
+                fields_iter, initial_values_dict)
+        return super()._message_track(fields_iter, initial_values_dict)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -368,7 +383,7 @@ class PrivacyConsent(models.Model):
     @api.model
     def _selection_context_ref(self):
         return [
-            ("project.project", "Projet"),
+            ("project.project", self.env._("Project")),
             ("res.partner", "Contact"),
         ]
 
@@ -491,7 +506,7 @@ class PrivacyConsent(models.Model):
             raise UserError("Seuls les consentements accordés peuvent être révoqués.")
         return {
             "type": "ir.actions.act_window",
-            "name": "Révoquer le consentement",
+            "name": self.env._("Withdraw consent"),
             "res_model": "privacy.consent.withdraw.wizard",
             "view_mode": "form",
             "target": "new",
@@ -526,7 +541,7 @@ class PrivacyConsent(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": f"Preuves - {self.display_name}",
+            "name": self.env._("Evidence - %s", self.display_name),
             "res_model": "privacy.consent.evidence",
             "views": [[False, "list"], [False, "form"]],
             "domain": [("consent_id", "=", self.id)],
@@ -538,6 +553,11 @@ class PrivacyConsent(models.Model):
     @api.model
     def cron_check_expiring_consents(self):
         """Send warnings for consents expiring in 30 days."""
+        # Travail planifié : contexte sans langue, donc la SOURCE (anglaise depuis 18.0.6.1.0)
+        # pour le suivi, les activités et les journaux. On écrit dans la langue de la maison.
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        if self.env.lang != langue:
+            return self.with_context(lang=langue).cron_check_expiring_consents()
         warning_date = fields.Datetime.now() + timedelta(days=30)
         expiring = self.search([
             ("status", "=", "granted"),
@@ -562,6 +582,11 @@ class PrivacyConsent(models.Model):
     @api.model
     def cron_mark_expired_consents(self):
         """Mark expired consents."""
+        # Travail planifié : contexte sans langue, donc la SOURCE (anglaise depuis 18.0.6.1.0)
+        # pour le suivi, les activités et les journaux. On écrit dans la langue de la maison.
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        if self.env.lang != langue:
+            return self.with_context(lang=langue).cron_mark_expired_consents()
         expired = self.search([
             ("status", "=", "granted"),
             ("expires_at", "<=", fields.Datetime.now()),
@@ -859,7 +884,7 @@ class PrivacyConsent(models.Model):
 
         return {
             "type": "ir.actions.act_window",
-            "name": "Envoyer pour signature",
+            "name": self.env._("Send for signature"),
             "res_model": "privacy.docuseal.send.wizard",
             "view_mode": "form",
             "target": "new",
@@ -910,7 +935,7 @@ class PrivacyConsent(models.Model):
 
         return {
             "type": "ir.actions.act_window",
-            "name": "Envoyer pour signature (LibreSign)",
+            "name": self.env._("Send for signature (LibreSign)"),
             "res_model": "privacy.libresign.send.wizard",
             "view_mode": "form",
             "target": "new",
@@ -996,7 +1021,7 @@ class PrivacyConsent(models.Model):
 
         return {
             "type": "ir.actions.act_window",
-            "name": "Consentement renouvelé",
+            "name": self.env._("Consent renewed"),
             "res_model": "privacy.consent",
             "view_mode": "form",
             "res_id": new_consent.id,
@@ -1094,7 +1119,7 @@ class PrivacyConsent(models.Model):
 
         return {
             "type": "ir.actions.act_window",
-            "name": "Nouvelle demande de consentement",
+            "name": self.env._("New consent request"),
             "res_model": "privacy.consent",
             "view_mode": "form",
             "res_id": new_consent.id,
@@ -1121,7 +1146,7 @@ class PrivacyConsent(models.Model):
 
         return {
             "type": "ir.actions.act_window",
-            "name": "Historique de renouvellement",
+            "name": self.env._("Renewal history"),
             "res_model": "privacy.consent",
             "views": [[False, "list"], [False, "form"]],
             "domain": [("id", "in", consent_ids)],
@@ -1132,6 +1157,11 @@ class PrivacyConsent(models.Model):
     @api.model
     def cron_process_email_sequences(self):
         """Process email sequences for pending consents."""
+        # Travail planifié : contexte sans langue, donc la SOURCE (anglaise depuis 18.0.6.1.0)
+        # pour le suivi, les activités et les journaux. On écrit dans la langue de la maison.
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        if self.env.lang != langue:
+            return self.with_context(lang=langue).cron_process_email_sequences()
         Sequence = self.env["privacy.email.sequence"]
 
         # Les consentements en attente. Pas de filtre sur l'adresse de la personne :
@@ -1182,6 +1212,11 @@ class PrivacyConsent(models.Model):
     @api.model
     def cron_auto_expire_pending(self):
         """Auto-expire pending consents after configured days."""
+        # Travail planifié : contexte sans langue, donc la SOURCE (anglaise depuis 18.0.6.1.0)
+        # pour le suivi, les activités et les journaux. On écrit dans la langue de la maison.
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        if self.env.lang != langue:
+            return self.with_context(lang=langue).cron_auto_expire_pending()
         Purpose = self.env["privacy.purpose"]
         purposes = Purpose.search([("auto_expire_pending_days", ">", 0)])
 
@@ -1253,9 +1288,9 @@ class PrivacyConsent(models.Model):
         """
         self.ensure_one()
         raise UserError(_(
-            "Le consentement « %(nom)s » ne peut pas être anonymisé : son champ "
-            "« Sujet » est obligatoire, donc la personne reste désignée même "
-            "après avoir vidé les notes et les preuves. Utilisez "
-            "« Suppression » : le socle supprime vraiment, les preuves d'abord.",
+            "Consent \"%(nom)s\" cannot be anonymized: its \"Person "
+            "concerned\" field is required, so the person remains "
+            "identified even after the notes and evidence are cleared. "
+            "Use \"Deletion\": the core really deletes, evidence first.",
             nom=self.display_name,
         ))

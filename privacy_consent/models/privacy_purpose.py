@@ -3,7 +3,7 @@ from odoo import api, fields, models
 
 class PrivacyPurpose(models.Model):
     _name = "privacy.purpose"
-    _description = "Objet de consentement"
+    _description = "Consent purpose"
     _inherit = ["privacy.framework.mixin"]
     _order = "sequence, name"
 
@@ -11,106 +11,110 @@ class PrivacyPurpose(models.Model):
         string="Code",
         required=True,
         index=True,
-        help="Code unique pour cette finalité (ex. : « marketing », « enregistrement »)",
+        help="Unique code for this purpose (e.g. \"marketing\", \"recording\")",
     )
     name = fields.Char(
-        string="Nom",
+        string="Name",
         required=True,
         translate=True,
     )
     plain_language_summary = fields.Html(
-        string="Résumé en langage clair",
+        string="Plain-language summary",
         translate=True,
         sanitize_style=True,
-        help="Explication claire de la finalité en langage simple (exigence Loi 25)",
+        help="Clear explanation of the purpose in simple language (Law 25 "
+             "requirement)",
     )
     requires_consent = fields.Boolean(
-        string="Consentement requis",
+        string="Consent required",
         default=True,
-        help="Si coché, un consentement explicite est requis pour cette finalité",
+        help="If checked, express consent is required for this purpose",
     )
     requires_express_opt_in = fields.Boolean(
-        string="Consentement explicite requis",
+        string="Express consent required",
         default=False,
-        help="Si coché, un consentement affirmatif explicite est requis (non implicite)",
+        help="If checked, affirmative express consent is required (not "
+             "implied)",
     )
     default_validity_days = fields.Integer(
-        string="Validité par défaut (jours)",
+        string="Default validity (days)",
         default=365,
-        help="Nombre de jours pendant lesquels le consentement reste valide (0 = sans expiration)",
+        help="Number of days during which consent remains valid (0 = no "
+             "expiry)",
     )
     channel_scope = fields.Selection(
         selection=[
-            ("email", "Courriel"),
+            ("email", "Email"),
             ("sms", "SMS"),
-            ("phone", "Téléphone"),
-            ("video", "Vidéo"),
-            ("in_person", "En personne"),
-            ("all", "Tous les canaux"),
+            ("phone", "Phone"),
+            ("video", "Video"),
+            ("in_person", "In person"),
+            ("all", "All channels"),
         ],
-        string="Portée du canal",
+        string="Channel scope",
         default="all",
-        help="Canal de communication auquel cette finalité s'applique",
+        help="Communication channel this purpose applies to",
     )
     context_scope = fields.Selection(
         selection=[
-            ("project", "Projet"),
+            ("project", "Project"),
             ("marketing", "Marketing"),
-            ("meeting", "Réunion"),
-            ("crm", "Ventes/CRM"),
-            ("general", "Général"),
+            ("meeting", "Meeting"),
+            ("crm", "Sales/CRM"),
+            ("general", "General"),
         ],
-        string="Portée du contexte",
+        string="Context scope",
         default="general",
-        help="Contexte dans lequel cette finalité est habituellement utilisée",
+        help="Context in which this purpose is usually used",
     )
     active = fields.Boolean(default=True)
     sequence = fields.Integer(default=10)
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
     )
 
     # Auto-expiration for pending consents
     auto_expire_pending_days = fields.Integer(
-        string="Expiration auto. en attente (jours)",
+        string="Auto-expire pending (days)",
         default=0,
-        help="Expirer automatiquement les demandes de consentement en attente après ce nombre de jours (0 = pas d'expiration automatique)",
+        help="Automatically expire pending consent requests after this "
+             "number of days (0 = no automatic expiry)",
     )
 
     # Related fields
     notice_ids = fields.One2many(
         comodel_name="privacy.notice",
         inverse_name="purpose_id",
-        string="Modèles de consentement",
+        string="Consent templates",
     )
     consent_ids = fields.One2many(
         comodel_name="privacy.consent",
         inverse_name="purpose_id",
-        string="Consentements",
+        string="Consents",
     )
     email_sequence_ids = fields.One2many(
         comodel_name="privacy.email.sequence",
         inverse_name="purpose_id",
-        string="Séquences de courriel",
+        string="Email sequences",
     )
     retention_policy_ids = fields.One2many(
         comodel_name="privacy.retention.policy",
         inverse_name="purpose_id",
-        string="Politiques de rétention",
+        string="Retention policies",
     )
     docuseal_template_ids = fields.One2many(
         comodel_name="privacy.docuseal.template",
         inverse_name="purpose_id",
-        string="Modèles DocuSeal",
+        string="DocuSeal templates",
     )
 
     _sql_constraints = [
         (
             "code_company_uniq",
             "unique(code, company_id)",
-            "Le code de finalité doit être unique par société !",
+            "The purpose code must be unique per company!",
         ),
     ]
 

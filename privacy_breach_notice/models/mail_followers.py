@@ -50,7 +50,7 @@ class MailFollowers(models.Model):
 
     privacy_in_company = fields.Boolean(
         compute="_compute_privacy_in_company", search="_search_privacy_in_company",
-        string="Fiche Vie privée dans mes sociétés")
+        string="Privacy record in my companies")
 
     @api.depends_context("uid", "allowed_company_ids")
     def _compute_privacy_in_company(self):
@@ -71,7 +71,7 @@ class MailFollowers(models.Model):
     def _search_privacy_in_company(self, operator, value):
         domain = _domaine(operator, value, self._privacy_in_company_sql())
         if domain is None:
-            raise UserError(_("Recherche non prise en charge."))
+            raise UserError(_("Unsupported search."))
         return domain
 
 
@@ -80,10 +80,10 @@ class MailNotification(models.Model):
 
     privacy_registre = fields.Boolean(
         compute="_compute_privacy_registre", search="_search_privacy_registre",
-        string="Message d'un avis ou du registre")
+        string="Message of a notice or of the register")
     privacy_in_company = fields.Boolean(
         compute="_compute_privacy_in_company", search="_search_privacy_in_company",
-        string="Fiche Vie privée dans mes sociétés")
+        string="Privacy record in my companies")
 
     def _compute_privacy_registre(self):
         ids = _calcul(self, "mail_notification", self._privacy_registre_sql())
@@ -105,7 +105,7 @@ class MailNotification(models.Model):
     def _search_privacy_registre(self, operator, value):
         domain = _domaine(operator, value, self._privacy_registre_sql())
         if domain is None:
-            raise UserError(_("Recherche non prise en charge."))
+            raise UserError(_("Unsupported search."))
         return domain
 
     @api.depends_context("uid", "allowed_company_ids")
@@ -129,5 +129,5 @@ class MailNotification(models.Model):
     def _search_privacy_in_company(self, operator, value):
         domain = _domaine(operator, value, self._privacy_in_company_sql())
         if domain is None:
-            raise UserError(_("Recherche non prise en charge."))
+            raise UserError(_("Unsupported search."))
         return domain

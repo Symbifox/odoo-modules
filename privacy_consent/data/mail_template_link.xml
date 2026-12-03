@@ -6,7 +6,7 @@
          consent: the request template asked to "answer this request" even when the
          consent was already granted. -->
     <record id="mail_template_consent_link" model="mail.template">
-        <field name="name">Vie privée : Lien vers le consentement</field>
+        <field name="name">Privacy: Link to the consent</field>
         <field name="model_id" ref="model_privacy_consent"/>
         <field name="email_from">{{ (object.company_id.partner_id.email or object.company_id.email or 'noreply@example.com') }}</field>
         <field name="partner_to">{{ object._privacy_mail_partner_to() }}</field>

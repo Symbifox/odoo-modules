@@ -1,6 +1,7 @@
 {
     "name": "Registre des incidents de confidentialité (Loi 25)",
-    "version": "18.0.1.1.1",
+    # 18.0.1.2.0: Source in English; French moved to i18n/fr_CA.po.
+    "version": "18.0.1.2.0",
     "category": "Privacy/Compliance",
     "summary": "Déclaration, évaluation et registre des incidents de confidentialité",
     "description": """

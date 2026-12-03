@@ -18,7 +18,7 @@ class PrivacyLibresignInterface(models.AbstractModel):
     """Modèle abstrait fournissant les méthodes client de l'API LibreSign (Nextcloud)."""
 
     _name = "privacy.libresign.interface"
-    _description = "Interface API LibreSign"
+    _description = "LibreSign API interface"
 
     @api.model
     def _get_headers(self, config):

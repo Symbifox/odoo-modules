@@ -5,44 +5,44 @@
         <field name="name">privacy.libresign.config.form</field>
         <field name="model">privacy.libresign.config</field>
         <field name="arch" type="xml">
-            <form string="Configuration LibreSign">
+            <form string="LibreSign configuration">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_test_connection" type="object"
                                 class="oe_stat_button" icon="fa-plug">
-                            <span>Tester la connexion</span>
+                            <span>Test connection</span>
                         </button>
                     </div>
-                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <group>
-                        <group string="Général">
+                        <group string="General">
                             <field name="name"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <field name="active" invisible="1"/>
                         </group>
-                        <group string="Configuration Nextcloud">
+                        <group string="Nextcloud configuration">
                             <field name="nextcloud_url"/>
                             <field name="username"/>
                             <field name="password" password="True"/>
                         </group>
                     </group>
                     <group>
-                        <group string="Configuration Webhook">
+                        <group string="Webhook configuration">
                             <field name="webhook_url" readonly="1"/>
                             <field name="webhook_secret" password="True"/>
                         </group>
-                        <group string="Paramètres par défaut">
+                        <group string="Default settings">
                             <field name="auto_send"/>
                         </group>
                     </group>
                     <div class="alert alert-info" role="alert">
-                        <h5><i class="fa fa-info-circle"/> Instructions de configuration</h5>
+                        <h5><i class="fa fa-info-circle"/> Setup instructions</h5>
                         <ol>
-                            <li>Installez l'application <strong>LibreSign</strong> sur votre instance Nextcloud</li>
-                            <li>Saisissez l'URL Nextcloud, le nom d'utilisateur et le mot de passe ci-dessus</li>
-                            <li>Cliquez sur <em>Tester la connexion</em> pour vérifier la connectivité</li>
-                            <li>Copiez l'URL du Webhook et configurez-la dans les paramètres LibreSign (optionnel)</li>
-                            <li>Optionnellement, définissez un secret webhook pour la vérification de signature</li>
+                            <li>Install the <strong>LibreSign</strong> app on your Nextcloud instance</li>
+                            <li>Enter the Nextcloud URL, username and password above</li>
+                            <li>Click <em>Test connection</em> to check connectivity</li>
+                            <li>Copy the webhook URL and configure it in the LibreSign settings (optional)</li>
+                            <li>Optionally, set a webhook secret for signature verification</li>
                         </ol>
                     </div>
                 </sheet>
@@ -55,7 +55,7 @@
         <field name="name">privacy.libresign.config.list</field>
         <field name="model">privacy.libresign.config</field>
         <field name="arch" type="xml">
-            <list string="Configurations LibreSign">
+            <list string="LibreSign configurations">
                 <field name="name"/>
                 <field name="nextcloud_url"/>
                 <field name="username"/>
@@ -67,16 +67,15 @@
 
     <!-- LibreSign Config Action -->
     <record id="action_privacy_libresign_config" model="ir.actions.act_window">
-        <field name="name">Configuration LibreSign</field>
+        <field name="name">LibreSign configuration</field>
         <field name="res_model">privacy.libresign.config</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Configurez l'intégration LibreSign
+                Configure the LibreSign integration
             </p>
             <p>
-                Configurez vos identifiants Nextcloud LibreSign pour activer la collecte de signatures
-                numériques pour les demandes de consentement.
+                Configure your Nextcloud LibreSign credentials to enable the collection of digital signatures for consent requests.
             </p>
         </field>
     </record>
@@ -86,26 +85,26 @@
         <field name="name">privacy.libresign.template.form</field>
         <field name="model">privacy.libresign.template</field>
         <field name="arch" type="xml">
-            <form string="Modèle LibreSign">
+            <form string="LibreSign template">
                 <sheet>
-                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <group>
-                        <group string="Détails du modèle">
+                        <group string="Template details">
                             <field name="name"/>
                             <field name="purpose_id"/>
                             <field name="active" invisible="1"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
-                        <group string="Modèle PDF">
+                        <group string="PDF template">
                             <field name="pdf_template" filename="pdf_template_filename"/>
                             <field name="pdf_template_filename" invisible="1"/>
                         </group>
                     </group>
-                    <group string="Correspondance des champs">
+                    <group string="Field mapping">
                         <field name="field_mapping" widget="ace" options="{'mode': 'json'}" nolabel="1"/>
                     </group>
-                    <group string="Paramètres de message">
-                        <field name="custom_message" nolabel="1" placeholder="Message personnalisé optionnel à inclure dans la demande de signature..."/>
+                    <group string="Message settings">
+                        <field name="custom_message" nolabel="1" placeholder="Optional custom message to include in the signature request..."/>
                     </group>
                 </sheet>
             </form>
@@ -117,7 +116,7 @@
         <field name="name">privacy.libresign.template.list</field>
         <field name="model">privacy.libresign.template</field>
         <field name="arch" type="xml">
-            <list string="Modèles LibreSign">
+            <list string="LibreSign templates">
                 <field name="name"/>
                 <field name="purpose_id"/>
                 <field name="pdf_template_filename"/>
@@ -131,12 +130,12 @@
         <field name="name">privacy.libresign.template.search</field>
         <field name="model">privacy.libresign.template</field>
         <field name="arch" type="xml">
-            <search string="Rechercher les modèles LibreSign">
+            <search string="Search LibreSign templates">
                 <field name="name"/>
                 <field name="purpose_id"/>
-                <filter string="Archivé" name="inactive" domain="[('active', '=', False)]"/>
-                <group expand="0" string="Regrouper par">
-                    <filter string="Finalité" name="group_by_purpose" context="{'group_by': 'purpose_id'}"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group by">
+                    <filter string="Purpose" name="group_by_purpose" context="{'group_by': 'purpose_id'}"/>
                 </group>
             </search>
         </field>
@@ -144,16 +143,15 @@
 
     <!-- LibreSign Template Action -->
     <record id="action_privacy_libresign_template" model="ir.actions.act_window">
-        <field name="name">Modèles LibreSign</field>
+        <field name="name">LibreSign templates</field>
         <field name="res_model">privacy.libresign.template</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Créez des modèles LibreSign
+                Create LibreSign templates
             </p>
             <p>
-                Configurez des modèles PDF pour les demandes de signature LibreSign,
-                associés aux finalités de consentement de vie privée.
+                Configure PDF templates for LibreSign signature requests, linked to privacy consent purposes.
             </p>
         </field>
     </record>
@@ -163,25 +161,25 @@
         <field name="name">privacy.libresign.send.wizard.form</field>
         <field name="model">privacy.libresign.send.wizard</field>
         <field name="arch" type="xml">
-            <form string="Envoyer pour signature (LibreSign)">
+            <form string="Send for signature (LibreSign)">
                 <group>
-                    <group string="Détails du consentement">
+                    <group string="Consent details">
                         <field name="consent_id" invisible="1"/>
                         <field name="partner_id"/>
                         <field name="partner_email"/>
                         <field name="purpose_id"/>
                     </group>
-                    <group string="Paramètres LibreSign">
+                    <group string="LibreSign settings">
                         <field name="template_id"/>
                         <field name="send_email"/>
                     </group>
                 </group>
-                <group string="Message personnalisé (optionnel)">
-                    <field name="custom_message" nolabel="1" placeholder="Saisissez un message personnalisé à inclure dans la demande de signature..."/>
+                <group string="Custom message (optional)">
+                    <field name="custom_message" nolabel="1" placeholder="Enter a custom message to include in the signature request..."/>
                 </group>
                 <footer>
-                    <button name="action_send" type="object" string="Envoyer pour signature" class="btn-primary"/>
-                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                    <button name="action_send" type="object" string="Send for signature" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
         </field>
@@ -189,7 +187,7 @@
 
     <!-- LibreSign Send Wizard Action -->
     <record id="action_privacy_libresign_send_wizard" model="ir.actions.act_window">
-        <field name="name">Envoyer pour signature (LibreSign)</field>
+        <field name="name">Send for signature (LibreSign)</field>
         <field name="res_model">privacy.libresign.send.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

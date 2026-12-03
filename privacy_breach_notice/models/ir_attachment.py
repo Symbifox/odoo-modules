@@ -34,7 +34,8 @@ class IrAttachment(models.Model):
 
     def write(self, vals):
         if vals and not self.env.user._is_system() and self._privacy_breach_locked():
-            raise UserError(_("Le PDF d'un avis de violation envoyé ne se modifie pas."))
+            raise UserError(_("The PDF of a sent breach notice cannot be "
+                              "modified."))
         linked = self._breach_linked_messages()
         # Seul passe le rattachement à l'avis même du message (bf_email qui déplace un courriel).
         follows_message = set(vals) <= {"res_model", "res_id"} and all(
@@ -46,7 +47,8 @@ class IrAttachment(models.Model):
 
     def unlink(self):
         if not self.env.user._is_system() and self._privacy_breach_locked():
-            raise UserError(_("Le PDF d'un avis de violation envoyé ne se supprime pas."))
+            raise UserError(_("The PDF of a sent breach notice cannot be "
+                              "deleted."))
         linked = self._breach_linked_messages()
         if linked:
             self.env["mail.message"].with_env(self.env)._breach_check_frozen(linked)

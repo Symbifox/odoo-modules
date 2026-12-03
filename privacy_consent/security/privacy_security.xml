@@ -3,29 +3,29 @@
     <data noupdate="0">
         <!-- Catégorie du module -->
         <record id="module_privacy_category" model="ir.module.category">
-            <field name="name">Vie privée (Loi 25)</field>
-            <field name="description">Gestion de la vie privée et du consentement pour la conformité à la Loi 25</field>
+            <field name="name">Privacy (Law 25)</field>
+            <field name="description">Privacy and consent management for Law 25 compliance</field>
             <field name="sequence">50</field>
         </record>
 
         <!-- Groupes de sécurité -->
         <record id="group_privacy_user" model="res.groups">
-            <field name="name">Utilisateur vie privée</field>
-            <field name="comment">Peut consulter les enregistrements de consentement et en créer de nouveaux.</field>
+            <field name="name">Privacy user</field>
+            <field name="comment">Can view consent records and create new ones.</field>
             <field name="category_id" ref="module_privacy_category"/>
             <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
         </record>
 
         <record id="group_privacy_manager" model="res.groups">
-            <field name="name">Gestionnaire vie privée</field>
-            <field name="comment">Accès complet à tous les enregistrements de vie privée. Peut configurer les finalités et avis.</field>
+            <field name="name">Privacy manager</field>
+            <field name="comment">Full access to all privacy records. Can configure purposes and notices.</field>
             <field name="category_id" ref="module_privacy_category"/>
             <field name="implied_ids" eval="[(4, ref('group_privacy_user'))]"/>
         </record>
 
         <record id="group_privacy_officer" model="res.groups">
-            <field name="name">Responsable vie privée</field>
-            <field name="comment">Accès administrateur. Peut exporter les données et gérer toute la configuration.</field>
+            <field name="name">Privacy officer</field>
+            <field name="comment">Administrator access. Can export data and manage all configuration.</field>
             <field name="category_id" ref="module_privacy_category"/>
             <field name="implied_ids" eval="[(4, ref('group_privacy_manager'))]"/>
             <field name="users" eval="[(4, ref('base.user_admin'))]"/>

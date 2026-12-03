@@ -2,13 +2,13 @@
 <odoo>
 
     <menuitem id="menu_privacy_incidents"
-              name="Incidents de confidentialité"
+              name="Confidentiality incidents"
               parent="privacy_consent.menu_privacy_operations"
               action="action_privacy_incident"
               sequence="25"/>
 
     <menuitem id="menu_privacy_incident_measures"
-              name="Mesures sur incidents"
+              name="Incident measures"
               parent="privacy_consent.menu_privacy_operations"
               action="action_privacy_incident_measure"
               groups="privacy_consent.group_privacy_manager"

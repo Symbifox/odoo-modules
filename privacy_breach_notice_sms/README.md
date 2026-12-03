@@ -11,6 +11,10 @@ text of a notice's thread from the company's SMS sender. A breach notice goes ou
 email to the designated address, and that email is the record. No SMS is attached to a
 message of a notice's thread by anyone but the system or an administrator.
 
+## Changelog
+
+- **18.0.1.1.0**: English source, French in `i18n/fr_CA.po`.
+
 ## Dependencies
 
 `privacy_breach_notice`, `sms`.

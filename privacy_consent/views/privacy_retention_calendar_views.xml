@@ -5,7 +5,7 @@
         <field name="name">privacy.retention.calendar.form</field>
         <field name="model">privacy.retention.calendar</field>
         <field name="arch" type="xml">
-            <form string="Calendrier de conservation">
+            <form string="Retention schedule">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_classifications" type="object"
@@ -17,7 +17,7 @@
                     <div class="oe_title">
                         <label for="name"/>
                         <h1>
-                            <field name="name" placeholder="Nom de la règle"/>
+                            <field name="name" placeholder="Rule name"/>
                         </h1>
                     </div>
                     <group>
@@ -26,34 +26,34 @@
                             <field name="document_type"/>
                             <field name="active" invisible="1"/>
                         </group>
-                        <group string="Conservation">
+                        <group string="Retention">
                             <field name="active_retention_years"/>
                             <field name="semi_active_retention_years"/>
                             <field name="total_retention_days"/>
                         </group>
                     </group>
                     <group>
-                        <group string="Disposition finale">
+                        <group string="Final disposition">
                             <field name="final_disposition"/>
                             <field name="destruction_method"
                                    invisible="final_disposition not in ('destroy', 'anonymize')"/>
                             <field name="requires_approval"/>
                         </group>
-                        <group string="Portée">
+                        <group string="Scope">
                             <field name="applies_to_model"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
-                    <group string="Base légale">
+                    <group string="Legal basis">
                         <field name="legal_basis" nolabel="1"
-                               placeholder="Ex: Art. 2925 C.c.Q. — prescription de 3 ans"/>
+                               placeholder="E.g. art. 2925 C.C.Q.: 3-year prescription"/>
                     </group>
                     <group string="Description">
                         <field name="description" nolabel="1"
-                               placeholder="Documents couverts par cette règle..."/>
+                               placeholder="Documents covered by this rule..."/>
                     </group>
                     <group>
-                        <group string="Révision">
+                        <group string="Review">
                             <field name="last_review_date"/>
                             <field name="next_review_date"/>
                             <field name="reviewed_by_id"/>
@@ -73,13 +73,13 @@
         <field name="name">privacy.retention.calendar.list</field>
         <field name="model">privacy.retention.calendar</field>
         <field name="arch" type="xml">
-            <list string="Calendrier de conservation"
+            <list string="Retention schedule"
                   decoration-warning="next_review_date and next_review_date &lt;= current_date">
                 <field name="code"/>
                 <field name="name"/>
                 <field name="document_type"/>
-                <field name="active_retention_years" string="Actif (ans)"/>
-                <field name="semi_active_retention_years" string="Semi-actif (ans)"/>
+                <field name="active_retention_years" string="Active (years)"/>
+                <field name="semi_active_retention_years" string="Semi-active (years)"/>
                 <field name="final_disposition"/>
                 <field name="destruction_method" optional="show"/>
                 <field name="requires_approval"/>
@@ -95,25 +95,25 @@
         <field name="name">privacy.retention.calendar.search</field>
         <field name="model">privacy.retention.calendar</field>
         <field name="arch" type="xml">
-            <search string="Rechercher">
+            <search string="Search">
                 <field name="name"/>
                 <field name="code"/>
                 <field name="legal_basis"/>
                 <separator/>
                 <filter string="Destruction" name="destroy"
                         domain="[('final_disposition', '=', 'destroy')]"/>
-                <filter string="Anonymisation" name="anonymize"
+                <filter string="Anonymization" name="anonymize"
                         domain="[('final_disposition', '=', 'anonymize')]"/>
-                <filter string="Conservation permanente" name="permanent"
+                <filter string="Permanent retention" name="permanent"
                         domain="[('final_disposition', '=', 'permanent_archive')]"/>
                 <separator/>
-                <filter string="Révision due" name="review_due"
+                <filter string="Review due" name="review_due"
                         domain="[('next_review_date', '&lt;=', context_today().strftime('%Y-%m-%d'))]"/>
                 <separator/>
-                <group expand="0" string="Regrouper par">
-                    <filter string="Type de document" name="group_by_type"
+                <group expand="0" string="Group by">
+                    <filter string="Document type" name="group_by_type"
                             context="{'group_by': 'document_type'}"/>
-                    <filter string="Sort final" name="group_by_disposition"
+                    <filter string="Final disposition" name="group_by_disposition"
                             context="{'group_by': 'final_disposition'}"/>
                 </group>
             </search>
@@ -122,16 +122,15 @@
 
     <!-- Retention Calendar Action -->
     <record id="action_privacy_retention_calendar" model="ir.actions.act_window">
-        <field name="name">Calendrier de conservation</field>
+        <field name="name">Retention schedule</field>
         <field name="res_model">privacy.retention.calendar</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Aucune règle de conservation
+                No retention rules
             </p>
             <p>
-                Le calendrier de conservation définit les durées de conservation par type de document,
-                conformément à l'article 3.2 de la LPRPSP.
+                The retention schedule defines retention periods by document type, in accordance with section 3.2 of the ARPPIPS.
             </p>
         </field>
     </record>

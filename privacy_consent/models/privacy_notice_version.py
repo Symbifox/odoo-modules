@@ -5,13 +5,13 @@ from odoo import api, fields, models
 
 class PrivacyNoticeVersion(models.Model):
     _name = "privacy.notice.version"
-    _description = "Version de modèle de consentement"
+    _description = "Consent template version"
     _order = "effective_date desc, version desc"
     _rec_name = "display_name"
 
     notice_id = fields.Many2one(
         comodel_name="privacy.notice",
-        string="Modèle",
+        string="Model",
         required=True,
         ondelete="cascade",
         index=True,
@@ -19,51 +19,52 @@ class PrivacyNoticeVersion(models.Model):
     version = fields.Char(
         string="Version",
         required=True,
-        help="Numéro de version (ex. : « 1.0 », « 1.1 », « 2.0 »)",
+        help="Version number (e.g. \"1.0\", \"1.1\", \"2.0\")",
     )
     effective_date = fields.Date(
-        string="Date d'entrée en vigueur",
+        string="Effective date",
         required=True,
         default=fields.Date.today,
-        help="Date à partir de laquelle cette version entre en vigueur",
+        help="Date from which this version comes into force",
     )
     body = fields.Html(
-        string="Contenu",
+        string="Content",
         required=True,
         sanitize_style=True,
-        help="Contenu exact affiché au moment du consentement (instantané immuable)",
+        help="Exact content displayed at the time of consent (immutable "
+             "snapshot)",
     )
     hash = fields.Char(
-        string="Empreinte du contenu",
+        string="Content hash",
         readonly=True,
         copy=False,
-        help="Empreinte SHA256 du contenu pour la vérification d'intégrité",
+        help="SHA256 hash of the content for integrity verification",
     )
     # ⚠ A re-sealed fingerprint must never be mistaken for one computed when the
     # consent was given. These two fields are what makes the difference legible:
     # they are set ONLY by the reseal migration, never by create() or write().
     hash_resealed_at = fields.Datetime(
-        string="Empreinte rescellée le",
+        string="Hash resealed on",
         readonly=True,
         copy=False,
         help=(
-            "Date à laquelle l'empreinte a été recalculée sur le contenu stocké. "
-            "Renseignée uniquement pour les versions dont l'empreinte d'origine "
-            "avait été calculée avant l'assainissement du champ HTML : le sceau "
-            "n'est donc pas contemporain du consentement."
+            "Date on which the hash was recomputed on the stored content. "
+            "Filled in only for versions whose original hash had been "
+            "computed before the HTML field was sanitized: the seal is "
+            "therefore not contemporaneous with the consent."
         ),
     )
     hash_reseal_note = fields.Char(
-        string="Motif du rescellement",
+        string="Reason for resealing",
         readonly=True,
         copy=False,
-        help="Ce que le rescellement a corrigé, et ce qu'il n'établit pas.",
+        help="What the resealing corrected, and what it does not establish.",
     )
 
     # Metadata
     created_by_id = fields.Many2one(
         comodel_name="res.users",
-        string="Créé par",
+        string="Created by",
         default=lambda self: self.env.user,
         readonly=True,
     )
@@ -72,18 +73,18 @@ class PrivacyNoticeVersion(models.Model):
     consent_ids = fields.One2many(
         comodel_name="privacy.consent",
         inverse_name="notice_version_id",
-        string="Consentements",
+        string="Consents",
     )
     consent_count = fields.Integer(
         compute="_compute_consent_count",
-        string="Nombre de consentements",
+        string="Number of consents",
     )
 
     _sql_constraints = [
         (
             "version_notice_uniq",
             "unique(notice_id, version)",
-            "Le numéro de version doit être unique par modèle !",
+            "The version number must be unique per template!",
         ),
     ]
 
@@ -93,9 +94,10 @@ class PrivacyNoticeVersion(models.Model):
             record.consent_count = len(record.consent_ids)
 
     @api.depends("notice_id", "version")
+    @api.depends_context("lang")
     def _compute_display_name(self):
         for record in self:
-            notice_name = record.notice_id.name or "Modèle"
+            notice_name = record.notice_id.name or self.env._("Template")
             record.display_name = f"{notice_name} v{record.version}"
 
     @staticmethod

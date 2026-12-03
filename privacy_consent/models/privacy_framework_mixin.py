@@ -11,15 +11,15 @@ class PrivacyFrameworkMixin(models.AbstractModel):
     """
 
     _name = "privacy.framework.mixin"
-    _description = "Résolution du cadre de confidentialité"
+    _description = "Privacy framework resolution"
 
     framework_id = fields.Many2one(
         comodel_name="privacy.framework",
-        string="Cadre juridique",
+        string="Legal framework",
         index=True,
         default=lambda self: self._default_framework(),
-        help="Cadre réglementaire de confidentialité applicable "
-        "(Loi 25, GDPR, etc.). Hérité de la société si vide.",
+        help="Applicable privacy regulatory framework (Law 25, GDPR, "
+             "etc.). Inherited from the company if empty.",
     )
 
     @api.model

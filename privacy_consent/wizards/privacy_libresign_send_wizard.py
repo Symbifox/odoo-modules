@@ -8,44 +8,44 @@ class PrivacyLibresignSendWizard(models.TransientModel):
     """Assistant d'envoi pour signature LibreSign."""
 
     _name = "privacy.libresign.send.wizard"
-    _description = "Envoyer pour signature LibreSign"
+    _description = "Send for LibreSign signature"
 
     consent_id = fields.Many2one(
         comodel_name="privacy.consent",
-        string="Consentement",
+        string="Consent",
         required=True,
         readonly=True,
     )
     partner_id = fields.Many2one(
         related="consent_id.subject_partner_id",
-        string="Sujet",
+        string="Person concerned",
         readonly=True,
     )
     purpose_id = fields.Many2one(
         related="consent_id.purpose_id",
-        string="Finalité",
+        string="Purpose",
         readonly=True,
     )
     partner_email = fields.Char(
         related="consent_id.subject_partner_id.email",
-        string="Courriel",
+        string="Email",
         readonly=True,
     )
 
     template_id = fields.Many2one(
         comodel_name="privacy.libresign.template",
-        string="Modèle LibreSign",
+        string="LibreSign template",
         required=True,
         domain="[('purpose_id', '=', purpose_id), ('active', '=', True)]",
     )
     custom_message = fields.Text(
-        string="Message personnalisé",
-        help="Message personnalisé optionnel à inclure dans la demande de signature",
+        string="Custom message",
+        help="Optional custom message to include in the signature request",
     )
     send_email = fields.Boolean(
-        string="Envoyer une notification par courriel",
+        string="Send an email notification",
         default=True,
-        help="Envoyer une notification par courriel au signataire via LibreSign",
+        help="Send an email notification to the signer through LibreSign",
     )
 
     @api.onchange("consent_id")

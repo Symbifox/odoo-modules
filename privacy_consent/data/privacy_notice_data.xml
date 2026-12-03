@@ -23,7 +23,7 @@
     <!-- MARKETING COMMUNICATIONS (F-01) - 730 days (2 years) -->
     <!-- ========================================== -->
     <record id="notice_marketing" model="privacy.notice">
-        <field name="name">F-01 — Consentement aux communications marketing et infolettres</field>
+        <field name="name">F-01: Consent to marketing communications and newsletters</field>
         <field name="purpose_id" ref="purpose_marketing"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -166,7 +166,7 @@
     <!-- RECORDING (F-02) - 365 days (1 year) -->
     <!-- ========================================== -->
     <record id="notice_recording" model="privacy.notice">
-        <field name="name">F-02 — Consentement à l'enregistrement ponctuel de rencontres</field>
+        <field name="name">F-02: Consent to the occasional recording of meetings</field>
         <field name="purpose_id" ref="purpose_recording"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -365,7 +365,7 @@
     <!-- AUDIO RECORDING - 365 days (1 year) -->
     <!-- ========================================== -->
     <record id="notice_recording_audio" model="privacy.notice">
-        <field name="name">Avis — Enregistrement audio</field>
+        <field name="name">Notice: Audio recording</field>
         <field name="purpose_id" ref="purpose_recording_audio"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -438,7 +438,7 @@
     <!-- TRANSCRIPTION - 365 days (1 year) -->
     <!-- ========================================== -->
     <record id="notice_transcription" model="privacy.notice">
-        <field name="name">Avis — Transcription des communications</field>
+        <field name="name">Notice: Transcription of communications</field>
         <field name="purpose_id" ref="purpose_transcription"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -524,7 +524,7 @@
     <!-- REFERENCE / TESTIMONIAL - 1095 days (3 years) -->
     <!-- ========================================== -->
     <record id="notice_reference" model="privacy.notice">
-        <field name="name">Avis — Utilisation comme référence client</field>
+        <field name="name">Notice: Use as a client reference</field>
         <field name="purpose_id" ref="purpose_reference"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -606,7 +606,7 @@
     <!-- LOGO USAGE - 1095 days (3 years) -->
     <!-- ========================================== -->
     <record id="notice_logo" model="privacy.notice">
-        <field name="name">Avis — Utilisation du logo</field>
+        <field name="name">Notice: Logo use</field>
         <field name="purpose_id" ref="purpose_logo"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -684,7 +684,7 @@
     <!-- CASE STUDY - 1825 days (5 years) -->
     <!-- ========================================== -->
     <record id="notice_case_study" model="privacy.notice">
-        <field name="name">Avis — Étude de cas</field>
+        <field name="name">Notice: Case study</field>
         <field name="purpose_id" ref="purpose_case_study"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -778,7 +778,7 @@
     <!-- THIRD-PARTY SHARING - 365 days (1 year) -->
     <!-- ========================================== -->
     <record id="notice_third_party" model="privacy.notice">
-        <field name="name">Avis — Partage avec des tiers</field>
+        <field name="name">Notice: Sharing with third parties</field>
         <field name="purpose_id" ref="purpose_third_party"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -874,7 +874,7 @@
     <!-- SERVICE COMMUNICATIONS (no consent required, informational) -->
     <!-- ========================================== -->
     <record id="notice_service" model="privacy.notice">
-        <field name="name">Avis — Communications de service (informatif)</field>
+        <field name="name">Notice: Service communications (informational)</field>
         <field name="purpose_id" ref="purpose_service"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -952,7 +952,7 @@
     <!-- SOFTWARE INSTALLATION (F-03) - LCAP/CASL -->
     <!-- ========================================== -->
     <record id="notice_software_install" model="privacy.notice">
-        <field name="name">F-03 — Consentement à l'installation d'un agent Your Company</field>
+        <field name="name">F-03: Consent to the installation of a Your Company agent</field>
         <field name="purpose_id" ref="purpose_software_install"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -1112,7 +1112,7 @@
     <!-- HIGH-RISK PROCESSING / SENSITIVE DATA (F-07) -->
     <!-- ========================================== -->
     <record id="notice_high_risk" model="privacy.notice">
-        <field name="name">F-07 — Consentement pour traitements à risque élevé &amp; données sensibles</field>
+        <field name="name">F-07: Consent for high-risk processing and sensitive data</field>
         <field name="purpose_id" ref="purpose_high_risk"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -1270,7 +1270,7 @@
     <!-- INTERNAL TRAINING -->
     <!-- ========================================== -->
     <record id="notice_training" model="privacy.notice">
-        <field name="name">Avis — Formation interne Your Company</field>
+        <field name="name">Notice: Your Company internal training</field>
         <field name="purpose_id" ref="purpose_training"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -1383,7 +1383,7 @@
 
     <!-- Administration de médicaments -->
     <record id="notice_medicaments" model="privacy.notice">
-        <field name="name">Consentement — Administration de médicaments</field>
+        <field name="name">Consent: Medication administration</field>
         <field name="purpose_id" ref="purpose_medicaments"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -1484,7 +1484,7 @@
 
     <!-- Sorties éducatives -->
     <record id="notice_sorties" model="privacy.notice">
-        <field name="name">Consentement — Sorties éducatives et excursions</field>
+        <field name="name">Consent: Educational outings and excursions</field>
         <field name="purpose_id" ref="purpose_sorties"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -1578,7 +1578,7 @@
 
     <!-- Baignades et activités aquatiques -->
     <record id="notice_baignades" model="privacy.notice">
-        <field name="name">Consentement — Baignades et activités aquatiques</field>
+        <field name="name">Consent: Swimming and water activities</field>
         <field name="purpose_id" ref="purpose_baignades"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -1668,7 +1668,7 @@
 
     <!-- Transport des enfants -->
     <record id="notice_transport" model="privacy.notice">
-        <field name="name">Consentement — Transport des enfants</field>
+        <field name="name">Consent: Child transportation</field>
         <field name="purpose_id" ref="purpose_transport"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -1740,7 +1740,7 @@
 
     <!-- Personnes autorisées à récupérer l'enfant -->
     <record id="notice_autorisation_depart" model="privacy.notice">
-        <field name="name">Consentement — Personnes autorisées à récupérer l'enfant</field>
+        <field name="name">Consent: Persons authorized to pick up the child</field>
         <field name="purpose_id" ref="purpose_autorisation_depart"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">
@@ -1814,7 +1814,7 @@
 
     <!-- Vidéosurveillance -->
     <record id="notice_surveillance" model="privacy.notice">
-        <field name="name">Avis — Vidéosurveillance des locaux</field>
+        <field name="name">Notice: Video surveillance of the premises</field>
         <field name="purpose_id" ref="purpose_surveillance"/>
         <field name="body_fr"><![CDATA[
 <div class="privacy-notice">

@@ -6,35 +6,35 @@ from odoo.exceptions import UserError
 
 class PrivacyNotice(models.Model):
     _name = "privacy.notice"
-    _description = "Modèle de consentement"
+    _description = "Consent template"
     _inherit = ["privacy.framework.mixin"]
     _order = "name"
 
     name = fields.Char(
-        string="Nom",
+        string="Name",
         required=True,
         translate=True,
     )
     purpose_id = fields.Many2one(
         comodel_name="privacy.purpose",
-        string="Objet",
+        string="Purpose",
         ondelete="restrict",
         index=True,
     )
     body_fr = fields.Html(
-        string="Contenu (français)",
+        string="Content (French)",
         sanitize_style=True,
-        help="Texte du modèle de consentement en français",
+        help="Consent template text in French",
     )
     body_en = fields.Html(
-        string="Contenu (anglais)",
+        string="Content (English)",
         sanitize_style=True,
-        help="Texte du modèle de consentement en anglais",
+        help="Consent template text in English",
     )
     active = fields.Boolean(default=True)
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
     )
 
@@ -47,12 +47,12 @@ class PrivacyNotice(models.Model):
     plain_language_summary = fields.Html(
         related="purpose_id.plain_language_summary",
         readonly=False,
-        string="Résumé en langage clair",
+        string="Plain-language summary",
     )
     default_validity_days = fields.Integer(
         related="purpose_id.default_validity_days",
         readonly=False,
-        string="Validité par défaut (jours)",
+        string="Default validity (days)",
     )
     requires_consent = fields.Boolean(
         related="purpose_id.requires_consent",
@@ -73,7 +73,7 @@ class PrivacyNotice(models.Model):
     auto_expire_pending_days = fields.Integer(
         related="purpose_id.auto_expire_pending_days",
         readonly=False,
-        string="Expiration auto. en attente (jours)",
+        string="Auto-expire pending (days)",
     )
 
     # Related versions
@@ -84,12 +84,12 @@ class PrivacyNotice(models.Model):
     )
     version_count = fields.Integer(
         compute="_compute_version_count",
-        string="Nombre de versions",
+        string="Number of versions",
     )
     current_version_id = fields.Many2one(
         comodel_name="privacy.notice.version",
         compute="_compute_current_version",
-        string="Version courante",
+        string="Current version",
     )
 
     @api.depends("version_ids")

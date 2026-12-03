@@ -1,0 +1,2032 @@
+# Translation of Registre des incidents de confidentialité (Loi 25) - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: privacy_incident 18.0.1.2.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 01:28+0000\n"
+"PO-Revision-Date: 2026-12-03 01:28+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid ""
+", that is, five years\n"
+"                after the incident became known."
+msgstr ""
+", soit cinq ans\n"
+"                après la prise de connaissance de l'incident."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "<i class=\"fa fa-angle-left me-1\"/>Back to the register"
+msgstr "<i class=\"fa fa-angle-left me-1\"/>Retour au registre"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+msgid "<i class=\"fa fa-plus me-1\"/>Report an incident"
+msgstr "<i class=\"fa fa-plus me-1\"/>Déclarer un incident"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+msgid "<option value=\"\">— To be specified —</option>"
+msgstr "<option value=\"\">— À préciser —</option>"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid ""
+"<p>The service provider has sent version <b>%(v)s</b> of its notice. The "
+"facts provided are up to date; your assessment and the register elements "
+"have not been changed: review them.</p>"
+msgstr ""
+"<p>Le mandataire a envoyé la version <b>%(v)s</b> de son avis. Les faits "
+"transmis sont à jour ; votre évaluation et les éléments du registre n'ont "
+"pas été modifiés : relisez-les.</p>"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid ""
+"<p>Version <b>%(v)s</b> of the notice received after version %(cur)s: it is "
+"kept with the notice received, and the record stays on the most recent "
+"version.</p>"
+msgstr ""
+"<p>Version <b>%(v)s</b> de l'avis reçue après la version %(cur)s : elle est "
+"conservée avec l'avis reçu, la fiche reste sur la plus récente.</p>"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "<span class=\"mx-1\">to</span>"
+msgstr "<span class=\"mx-1\">au</span>"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid ""
+"<strong>Incomplete entry within the meaning of section 7.</strong>\n"
+"                        Still missing:"
+msgstr ""
+"<strong>Inscription incomplète au sens de l'article 7.</strong>\n"
+"                        Manque encore :"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+msgid "<strong>No incident recorded to date.</strong>"
+msgstr "<strong>Aucun incident consigné à ce jour.</strong>"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "A recorded PDF cannot be erased: another version is recorded over it."
+msgstr ""
+"Un PDF consigné ne s'efface pas : une autre version se consigne par-dessus."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "A recorded fingerprint cannot be erased."
+msgstr "Une empreinte consignée ne s'efface pas."
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__incident_type__unauthorized_access
+msgid "Access not authorized by law"
+msgstr "Accès non autorisé par la loi"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__message_needaction
+msgid "Action Needed"
+msgstr "Nécessite une action"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Indicateur d’exception d’activité"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__activity_state
+msgid "Activity State"
+msgstr "Statut de l'activité"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône de type d'activité"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+msgid "An approximation is enough."
+msgstr "Une approximation suffit."
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__consequences_analysis
+msgid "Analysis — anticipated consequences"
+msgstr "Analyse — conséquences appréhendées"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__misuse_analysis
+msgid "Analysis — likelihood of use"
+msgstr "Analyse — probabilité d'utilisation"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__malicious_use_analysis
+msgid "Analysis — possible malicious uses"
+msgstr "Analyse — utilisations malveillantes possibles"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__sensitivity_analysis
+msgid "Analysis — sensitivity"
+msgstr "Analyse — sensibilité"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid ""
+"Any person or body notified in order to reduce the risk (s. 3.5, para. 2)"
+msgstr ""
+"Toute personne ou tout organisme avisé afin de diminuer le risque (art. 3.5,"
+" 2e al.)"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__other_notified_note
+msgid ""
+"Any person or body that could reduce the risk (s. 3.5, para. 2). Only the "
+"necessary information may be disclosed to them, and the person in charge of "
+"the protection of personal information must record the disclosure."
+msgstr ""
+"Toute personne ou tout organisme susceptible de diminuer le risque (art. "
+"3.5, 2e al.). Seuls les renseignements nécessaires peuvent leur être "
+"communiqués, et le responsable de la protection des renseignements "
+"personnels doit enregistrer la communication."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__framework_id
+msgid ""
+"Applicable privacy regulatory framework (Law 25, GDPR, etc.). Inherited from"
+" the company if empty."
+msgstr ""
+"Cadre réglementaire de confidentialité applicable (Loi 25, GDPR, etc.). "
+"Hérité de la société si vide."
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__subject_count_is_estimate
+msgid "Approximate number"
+msgstr "Nombre approximatif"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__occurrence_is_approximate
+msgid "Approximate occurrence period"
+msgstr "Période de survenance approximative"
+
+#. module: privacy_incident
+#: model:ir.model,name:privacy_incident.model_ir_attachment
+msgid "Attachment"
+msgstr "Pièce jointe"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__foreign_authority_notified
+msgid "Authority outside Québec notified"
+msgstr "Autorité hors Québec avisée"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__foreign_authority_note
+msgid "Authority outside Québec — details"
+msgstr "Autorité hors Québec — précisions"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_search
+msgid "Awareness"
+msgstr "Prise de connaissance"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__awareness_date_end
+msgid "Awareness — end"
+msgstr "Prise de connaissance — fin"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__awareness_date
+msgid "Awareness — start"
+msgstr "Prise de connaissance — début"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__pi_category__biometric
+msgid "Biometric"
+msgstr "Biométrique"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Brief description of the circumstances of the incident (s. 7, 2°)"
+msgstr "Brève description des circonstances de l'incident (art. 7, 2°)"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__circumstances
+msgid ""
+"Brief description of the circumstances of the incident. Element prescribed "
+"for the register (s. 7, 2°)."
+msgstr ""
+"Brève description des circonstances de l'incident. Élément prescrit au "
+"registre (art. 7, 2°)."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Case"
+msgstr "Dossier"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__cause
+msgid "Cause"
+msgstr "Cause"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__pi_description_unknown
+msgid ""
+"Check if the information involved is not known. The regulation then requires"
+" the reason justifying the impossibility of describing it."
+msgstr ""
+"À cocher si les renseignements visés ne sont pas connus. Le règlement exige "
+"alors la raison justifiant l'impossibilité de les décrire."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__subject_count_is_estimate
+msgid "Check if the number is not known and is an approximation."
+msgstr ""
+"À cocher si le nombre n'est pas connu et qu'il s'agit d'une approximation."
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__circumstances
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "Circumstances"
+msgstr "Circonstances"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Close the incident"
+msgstr "Clore l'incident"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__state__closed
+msgid "Closed"
+msgstr "Clos"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Commission d'accès à l'information"
+msgstr "Commission d'accès à l'information"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_search
+msgid "Commission not notified"
+msgstr "Commission non avisée"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__cai_notified
+msgid "Commission notified"
+msgstr "Commission avisée"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__company_id
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "Conclusion"
+msgstr "Conclusion"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Conclusion (s. 7, 6°)"
+msgstr "Conclusion (art. 7, 6°)"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__serious_harm_risk
+msgid ""
+"Conclusion of the assessment. It is what triggers, or not, the obligation to"
+" notify. The register records incidents in both cases."
+msgstr ""
+"Conclusion de l'évaluation. C'est elle qui déclenche, ou non, l'obligation "
+"d'aviser. Le registre consigne les incidents dans les deux cas."
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__sensitivity_level__confidential
+msgid "Confidential"
+msgstr "Confidentiel"
+
+#. module: privacy_incident
+#: model:ir.model,name:privacy_incident.model_privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Confidentiality incident"
+msgstr "Incident de confidentialité"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+msgid "Confidentiality incident register"
+msgstr "Registre des incidents de confidentialité"
+
+#. module: privacy_incident
+#: model:ir.actions.act_window,name:privacy_incident.action_privacy_incident
+#: model:ir.ui.menu,name:privacy_incident.menu_privacy_incidents
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_list
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_search
+msgid "Confidentiality incidents"
+msgstr "Incidents de confidentialité"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__contact_details
+msgid "Contact details allowing the persons concerned to find out more."
+msgstr ""
+"Coordonnées permettant aux personnes concernées de se renseigner davantage."
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__public_notice_ground__no_contact_info
+msgid "Contact details of the person concerned unknown"
+msgstr "Coordonnées de la personne concernée inconnues"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Contact details to find out more (s. 5, 6°)"
+msgstr "Coordonnées pour se renseigner davantage (art. 5, 6°)"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__contact_details
+msgid "Contact details to publish"
+msgstr "Coordonnées à publier"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__contact_person_id
+msgid "Contact person"
+msgstr "Personne-ressource"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident_measure__measure_type
+msgid ""
+"Containment stops the incident, mitigation protects the persons concerned, "
+"prevention targets future incidents."
+msgstr ""
+"Le confinement arrête l'incident, l'atténuation protège les personnes "
+"concernées, la prévention vise les incidents futurs."
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident_measure__measure_type__containment
+msgid "Containment — stop the ongoing incident"
+msgstr "Confinement — arrêter l'incident en cours"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__create_uid
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__create_date
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__pi_category__criminal
+msgid "Criminal record"
+msgstr "Antécédents judiciaires"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__cai_notification_date
+msgid "Date of the notice to the Commission"
+msgstr "Date de l'avis à la Commission"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__subjects_notification_date
+msgid "Date of the notice to the persons concerned"
+msgstr "Date de l'avis aux personnes concernées"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__public_notice_date
+msgid "Date of the public notice"
+msgstr "Date de l'avis public"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__awareness_date
+msgid ""
+"Date on which the organization became aware of the incident. It is the "
+"starting point of the 5-year retention in the register."
+msgstr ""
+"Date à laquelle l'organisation a pris connaissance de l'incident. C'est le "
+"point de départ des 5 ans de conservation au registre."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__occurrence_date
+msgid "Date the incident occurred, or start of the period."
+msgstr "Date de survenance de l'incident, ou début de la période."
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__rprp_consultation_date
+msgid "Date the privacy officer was consulted"
+msgstr "Date de consultation du responsable"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__days_since_awareness
+msgid "Days since awareness"
+msgstr "Jours depuis la prise de connaissance"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__date_planned
+msgid "Deadline"
+msgstr "Échéance"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__risk_rationale
+msgid ""
+"Description of the elements that lead to the conclusion that there is, or is"
+" not, a risk that serious injury will be caused. Element prescribed for the "
+"register (s. 7, 6°)."
+msgstr ""
+"Description des éléments qui amènent à conclure qu'il existe, ou non, un "
+"risque qu'un préjudice sérieux soit causé. Élément prescrit au registre "
+"(art. 7, 6°)."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__pi_description
+msgid ""
+"Description of the personal information affected by the incident. Element "
+"prescribed for the register (s. 7, 1°)."
+msgstr ""
+"Description des renseignements personnels touchés par l'incident. Élément "
+"prescrit au registre (art. 7, 1°)."
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__description
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_measure_form
+msgid "Details"
+msgstr "Précisions"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Details or basis of the approximation"
+msgstr "Précisions ou base de l'approximation"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__incident_type__unauthorized_disclosure
+msgid "Disclosure not authorized by law"
+msgstr "Communication non autorisée par la loi"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__display_name
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: privacy_incident
+#: model:ir.model,name:privacy_incident.model_mail_followers
+msgid "Document Followers"
+msgstr "Abonnés au document"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__processor_notice_intact
+msgid "Does the stored PDF still match the recorded fingerprint?"
+msgstr "Le PDF conservé correspond-il toujours à l'empreinte consignée ?"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident_measure__state__done
+msgid "Done"
+msgstr "Réalisée"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__date_done
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "Done on"
+msgstr "Réalisée le"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__cai_notification_date
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__subjects_notification_date
+msgid ""
+"Element prescribed for the register when there is a risk of serious injury "
+"(s. 7, 7°)."
+msgstr ""
+"Élément prescrit au registre lorsqu'il y a risque de préjudice sérieux (art."
+" 7, 7°)."
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__register_gaps
+msgid "Elements missing from the register"
+msgstr "Éléments manquants au registre"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__register_complete
+msgid "Entry complete"
+msgstr "Inscription complète"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "Entry in the confidentiality incident register"
+msgstr "Inscription au registre des incidents de confidentialité"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__pi_category__ethnic_racial
+msgid "Ethnic / racial origin"
+msgstr "Origine ethnique / raciale"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__public_notice_ground__excessive_hardship
+msgid "Excessive hardship for the organization"
+msgstr "Difficulté excessive pour l'organisation"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Factors"
+msgstr "Facteurs"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__processor_facts
+msgid "Facts provided by the service provider"
+msgstr "Faits transmis par le mandataire"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__failed_message_ids
+msgid "Failed Messages"
+msgstr "Messages en échec"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__awareness_date_end
+msgid "Fill in only if awareness occurred over a period (s. 7, 4°)."
+msgstr ""
+"À remplir seulement si la prise de connaissance s'est faite sur une période "
+"(art. 7, 4°)."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__occurrence_date_end
+msgid "Fill in only if the incident spanned a period."
+msgstr "À remplir seulement si l'incident s'est étalé sur une période."
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__pi_category__financial
+msgid "Financial"
+msgstr "Financier"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__sensitivity_analysis
+msgid "First factor: the sensitivity of the information concerned."
+msgstr "Premier facteur : la sensibilité des renseignements concernés."
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome par ex. fa-tasks"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+msgid "For example: names and email addresses of clients"
+msgstr "Par exemple : noms et adresses courriel de clients"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid ""
+"Four factors: the sensitivity of the information, the\n"
+"                                possible malicious uses, the anticipated\n"
+"                                consequences and the likelihood of injurious\n"
+"                                use (s. 3.7 of the Act and s. 7, 6° of the\n"
+"                                regulation). The person in charge of the protection of\n"
+"                                personal information must be consulted."
+msgstr ""
+"Quatre facteurs : la sensibilité des renseignements, les\n"
+"                                utilisations malveillantes possibles, les conséquences\n"
+"                                appréhendées et la probabilité d'une utilisation\n"
+"                                préjudiciable (art. 3.7 de la loi et art. 7, 6° du\n"
+"                                règlement). Le responsable de la protection des\n"
+"                                renseignements personnels doit être consulté."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__misuse_analysis
+msgid ""
+"Fourth factor: the likelihood that the information will be used for "
+"injurious purposes."
+msgstr ""
+"Quatrième facteur : la probabilité que les renseignements soient utilisés à "
+"des fins préjudiciables."
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__pi_category__geolocation
+msgid "Geolocation"
+msgstr "Géolocalisation"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__public_notice_ground
+msgid "Ground for the public notice"
+msgstr "Motif de l'avis public"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_search
+msgid "Group by"
+msgstr "Regrouper par"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__misuse_probability__high
+msgid "High"
+msgstr "Élevée"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__sensitivity_level__highly_confidential
+msgid "Highly confidential"
+msgstr "Hautement confidentiel"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+msgid "How it happened, what you know at this stage"
+msgstr "Comment cela s'est produit, ce que vous savez à ce stade"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+msgid "How many persons are concerned?"
+msgstr "Combien de personnes sont concernées ?"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__id
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__id
+msgid "ID"
+msgstr "ID"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône pour indiquer une activité d'exception."
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__pi_category__identification
+msgid "Identification (name, SIN, email)"
+msgstr "Identification (nom, NAS, courriel)"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__message_has_error
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur de livraison."
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident_measure__state__in_progress
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_search
+msgid "In progress"
+msgstr "En cours"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__incident_id
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Incident"
+msgstr "Incident"
+
+#. module: privacy_incident
+#: model:ir.ui.menu,name:privacy_incident.menu_privacy_incident_measures
+msgid "Incident measures"
+msgstr "Mesures sur incidents"
+
+#. module: privacy_incident
+#: model:ir.actions.act_window,name:privacy_incident.action_privacy_incident_register
+msgid "Incident register"
+msgstr "Registre des incidents"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_search
+msgid "Incomplete entry"
+msgstr "Inscription incomplète"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__public_notice_ground__increased_harm
+msgid "Individual notice likely to cause increased injury"
+msgstr "Avis individuel susceptible de causer un préjudice accru"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__pi_category__minor
+msgid "Information about a minor"
+msgstr "Renseignements sur un mineur"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "Information involved"
+msgstr "Renseignements visés"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__pi_description_unknown
+msgid "Information involved unknown"
+msgstr "Renseignements visés inconnus"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__sensitivity_level__internal
+msgid "Internal"
+msgstr "Interne"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__internal_notes
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Internal notes"
+msgstr "Notes internes"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__message_is_follower
+msgid "Is Follower"
+msgstr "Est un abonné"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__register_retention_until
+msgid "Kept in the register until"
+msgstr "Conservation au registre jusqu'au"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__write_uid
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__write_date
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__cai_last_update_date
+msgid "Last update sent to the Commission"
+msgstr "Dernier complément transmis à la Commission"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__processor_notice_last_received_at
+msgid "Last version received on"
+msgstr "Dernière version reçue le"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+msgid "Leave empty if you do not know."
+msgstr "Laissez vide si vous l'ignorez."
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__framework_id
+msgid "Legal framework"
+msgstr "Cadre juridique"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__misuse_probability
+msgid "Likelihood of injurious use"
+msgstr "Probabilité d'utilisation préjudiciable"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__incident_type__loss
+msgid "Loss or other breach of protection"
+msgstr "Perte ou autre atteinte à la protection"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__misuse_probability__low
+msgid "Low"
+msgstr "Faible"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__pi_category
+msgid "Main category"
+msgstr "Catégorie dominante"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__name
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_measure_form
+msgid "Measure"
+msgstr "Mesure"
+
+#. module: privacy_incident
+#: model:ir.model,name:privacy_incident.model_privacy_incident_measure
+msgid "Measure taken following an incident"
+msgstr "Mesure prise à la suite d'un incident"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+#: model:ir.actions.act_window,name:privacy_incident.action_privacy_incident_measure
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__measure_ids
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_measure_list
+msgid "Measures"
+msgstr "Mesures"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__state__action
+msgid "Measures and notices"
+msgstr "Mesures et avis"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__suggested_measures_to_subjects
+msgid "Measures suggested to the persons concerned"
+msgstr "Mesures suggérées aux personnes concernées"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "Measures taken"
+msgstr "Mesures prises"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid ""
+"Measures taken following the incident to reduce the\n"
+"                                risks of injury and to prevent new\n"
+"                                incidents of the same nature from occurring\n"
+"                                (s. 3.5, 1<sup>st</sup> paragraph, and s. 7, 8°)."
+msgstr ""
+"Mesures prises à la suite de l'incident pour diminuer les\n"
+"                                risques qu'un préjudice soit causé et éviter que de\n"
+"                                nouveaux incidents de même nature ne se produisent\n"
+"                                (art. 3.5, 1<sup>er</sup> alinéa, et art. 7, 8°)."
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__pi_category__medical
+msgid "Medical / health"
+msgstr "Médical / santé"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__misuse_probability__medium
+msgid "Medium"
+msgstr "Moyenne"
+
+#. module: privacy_incident
+#: model:ir.model,name:privacy_incident.model_base_partner_merge_automatic_wizard
+msgid "Merge Partner Wizard"
+msgstr "Assistant de fusion des partenaires"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__message_content
+msgid "Message Content"
+msgstr "Contenu du message"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: privacy_incident
+#: model:ir.model,name:privacy_incident.model_mail_notification
+msgid "Message Notifications"
+msgstr "Notifications par message"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__message_search
+msgid "Message Search"
+msgstr "Recherche de message"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__message_content
+msgid "Message content, to be used only in searches"
+msgstr "Contenu du message, à n'utiliser que dans les recherches"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_mail_notification__privacy_registre
+msgid "Message of a notice or of the register"
+msgstr "Message d'un avis ou du registre"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__message_search
+msgid "Message search, to be used only in searches"
+msgstr "Recherche de message, à n'utiliser que dans les recherches"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__register_retention_until
+msgid ""
+"Minimum period of 5 years, calculated from when the incident became known "
+"(s. 8)."
+msgstr ""
+"Durée minimale de 5 ans, calculée depuis la prise de connaissance de "
+"l'incident (art. 8)."
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident_measure__measure_type__mitigation
+msgid "Mitigation — reduce the risk of injury"
+msgstr "Atténuation — diminuer le risque de préjudice"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Move to assessment"
+msgstr "Passer à l'évaluation"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Move to measures and notices"
+msgstr "Passer aux mesures et avis"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__measure_type
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "Nature"
+msgstr "Nature"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__incident_type
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_search
+msgid "Nature of the incident"
+msgstr "Nature de l'incident"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Activité suivante de l'événement du calendrier"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de l'activité suivante"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type d'activités à venir"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+msgid "No"
+msgstr "Non"
+
+#. module: privacy_incident
+#: model_terms:ir.actions.act_window,help:privacy_incident.action_privacy_incident
+msgid "No incident recorded"
+msgstr "Aucun incident consigné"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "No measure recorded yet."
+msgstr "Aucune mesure consignée pour l'instant."
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__serious_harm_risk__no
+msgid "No — no risk of serious injury"
+msgstr "Non — aucun risque de préjudice sérieux"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__notification_deferral_note
+msgid "Notice deferral — details"
+msgstr "Report d'avis — précisions"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__notification_deferred_investigation
+msgid "Notice deferred — investigation in progress"
+msgstr "Avis reporté — enquête en cours"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__processor_notice_pdf_name
+msgid "Notice file name"
+msgstr "Nom du fichier de l'avis"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__processor_notice_sha256
+msgid "Notice fingerprint"
+msgstr "Empreinte de l'avis"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "Notice from %(who)s: %(ref)s"
+msgstr "Avis de %(who)s : %(ref)s"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__processor_notice_pdf
+msgid "Notice received (PDF)"
+msgstr "Avis reçu (PDF)"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__processor_notice_received_at
+msgid "Notice received on"
+msgstr "Avis reçu le"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__processor_notice_ref
+msgid "Notice reference"
+msgstr "Référence de l'avis"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__notification_required
+msgid "Notice required"
+msgstr "Avis requis"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__processor_notice_version
+msgid "Notice version"
+msgstr "Version de l'avis"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Notices"
+msgstr "Avis"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "Notices sent"
+msgstr "Avis transmis"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__name
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+msgid "Number"
+msgstr "Numéro"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__measure_count
+msgid "Number of measures"
+msgstr "Nombre de mesures"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages nécessitant une action"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec des erreurs d'envoi"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__subject_count
+msgid "Number of persons concerned by the incident (s. 7, 5°)."
+msgstr "Nombre de personnes concernées par l'incident (art. 7, 5°)."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Occurrence"
+msgstr "Survenance"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__occurrence_date_note
+msgid "Occurrence details"
+msgstr "Précisions sur la survenance"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__occurrence_date_end
+msgid "Occurrence — end"
+msgstr "Survenance — fin"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__occurrence_date
+msgid "Occurrence — start"
+msgstr "Survenance — début"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/base_partner_merge.py:0
+msgid ""
+"One of these records is the service provider of a notice recorded in the "
+"register: only an administrator can merge it."
+msgstr ""
+"Une de ces fiches est le mandataire d'un avis consigné au registre : seule "
+"une personne administratrice peut la fusionner."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_search
+msgid "Organization"
+msgstr "Organisation"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__partner_id
+msgid "Organization concerned"
+msgstr "Organisation concernée"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__partner_id
+msgid ""
+"Organization whose register carries this incident. It is also the portal "
+"anchor: an incident without an organization is visible to no client."
+msgstr ""
+"Organisation dont le registre porte cet incident. C'est aussi l'ancrage du "
+"portail : un incident sans organisation n'est visible d'aucun client."
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__pi_category__other
+msgid "Other"
+msgstr "Autre"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Other notices"
+msgstr "Autres avis"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__other_notified_note
+msgid "Other persons or bodies notified"
+msgstr "Autres personnes ou organismes avisés"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__processor_notice_intact
+msgid "PDF matches its fingerprint"
+msgstr "PDF conforme à son empreinte"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__contact_person_id
+msgid ""
+"Person to contact, named in the notice to the Commission (s. 3, 2°) and in "
+"the notice to the persons concerned (s. 5, 6°)."
+msgstr ""
+"Personne à contacter, nommée dans l'avis à la Commission (art. 3, 2°) et "
+"dans l'avis aux personnes concernées (art. 5, 6°)."
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__pi_description
+msgid "Personal information involved"
+msgstr "Renseignements personnels visés"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Personal information involved (s. 7, 1°)"
+msgstr "Renseignements personnels visés (art. 7, 1°)"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__subject_count
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_list
+msgid "Persons concerned"
+msgstr "Personnes concernées"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Persons concerned (s. 7, 5°)"
+msgstr "Personnes concernées (art. 7, 5°)"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__subjects_notified
+msgid "Persons concerned notified"
+msgstr "Personnes concernées avisées"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident_measure__state__planned
+msgid "Planned"
+msgstr "Planifiée"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__pi_category__opinion_political
+msgid "Political / union opinions"
+msgstr "Opinions politiques / syndicales"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident_measure__measure_type__prevention
+msgid "Prevention — avoid recurrence"
+msgstr "Prévention — éviter la récurrence"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__rprp_id
+msgid "Privacy officer"
+msgstr "Responsable de la protection des RP"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Privacy officer consulted (s. 3.7)"
+msgstr "Responsable consulté (art. 3.7)"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_mail_followers__privacy_in_company
+#: model:ir.model.fields,field_description:privacy_incident.field_mail_notification__privacy_in_company
+msgid "Privacy record in my companies"
+msgstr "Fiche Vie privée dans mes sociétés"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__processor_notice_locked
+msgid "Provenance locked"
+msgstr "Provenance verrouillée"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__sensitivity_level__public
+msgid "Public"
+msgstr "Public"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "Public notice"
+msgstr "Avis public"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Public notice (s. 6)"
+msgstr "Avis public (art. 6)"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__public_notice_reason
+msgid "Public notice details"
+msgstr "Précisions sur l'avis public"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__public_notice_given
+msgid "Public notice given"
+msgstr "Avis public donné"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__rating_ids
+msgid "Ratings"
+msgstr "Évaluations"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__pi_unknown_reason
+msgid "Reason justifying the impossibility"
+msgstr "Raison justifiant l'impossibilité"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Reason justifying the impossibility of describing it"
+msgstr "Raison justifiant l'impossibilité de les décrire"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "Reasons"
+msgstr "Motifs"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__risk_rationale
+msgid "Reasons for the conclusion"
+msgstr "Motifs de la conclusion"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_list
+msgid "Register complete"
+msgstr "Registre complet"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Reopen"
+msgstr "Rouvrir"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+msgid "Report a confidentiality incident"
+msgstr "Déclarer un incident de confidentialité"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+msgid ""
+"Report as soon as you have reason to believe that an incident\n"
+"                has occurred, even if not everything is clear yet. Fields\n"
+"                left empty are completed later with your advisor:\n"
+"                a quick, partial report is better than a\n"
+"                late, complete one."
+msgstr ""
+"Déclarez dès que vous avez des motifs de croire qu'un incident\n"
+"                s'est produit, même si tout n'est pas encore clair. Les zones\n"
+"                laissées vides se complètent ensuite avec votre conseiller :\n"
+"                mieux vaut une déclaration rapide et partielle qu'une\n"
+"                déclaration tardive et complète."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+msgid "Report the incident"
+msgstr "Déclarer l'incident"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__state__draft
+msgid "Reported"
+msgstr "Déclaré"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__declared_by_partner_id
+msgid "Reported by"
+msgstr "Déclaré par"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__declared_by_processor
+msgid "Reported by a service provider"
+msgstr "Signalé par un mandataire"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__declared_by_portal
+msgid "Reported from the portal"
+msgstr "Déclaré depuis le portail"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__subject_count_quebec
+msgid ""
+"Required in the notice to the Commission (s. 3, 7°), not in the register."
+msgstr "Exigé dans l'avis à la Commission (art. 3, 7°), pas au registre."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__foreign_authority_notified
+msgid "Required in the notice to the Commission where applicable (s. 3, 11°)."
+msgstr "Exigé dans l'avis à la Commission le cas échéant (art. 3, 11°)."
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__responsible_id
+msgid "Responsible"
+msgstr "Responsable"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__state__assessment
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Risk assessment"
+msgstr "Évaluation du risque"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__serious_harm_risk
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_search
+msgid "Risk of serious injury"
+msgstr "Risque de préjudice sérieux"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_search
+msgid "Risk to be determined"
+msgstr "Risque à déterminer"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__malicious_use_analysis
+msgid ""
+"Second factor, specific to the regulation: what an ill-intentioned third "
+"party could do with this information."
+msgstr ""
+"Deuxième facteur, propre au règlement : ce qu'un tiers mal intentionné "
+"pourrait faire de ces renseignements."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__notification_deferred_investigation
+msgid ""
+"Section 3.5, third paragraph, allows a person concerned not to be notified "
+"for as long as doing so would hinder an investigation conducted by a body "
+"responsible for preventing, detecting or repressing crime."
+msgstr ""
+"L'article 3.5, 3e alinéa, permet de ne pas aviser une personne concernée "
+"tant que cela entraverait une enquête menée par un organisme chargé de "
+"prévenir, détecter ou réprimer le crime."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__rprp_id
+msgid ""
+"Section 3.7 requires consulting the person in charge of the protection of "
+"personal information when assessing the risk."
+msgstr ""
+"L'article 3.7 impose de consulter le responsable de la protection des "
+"renseignements personnels au moment d'évaluer le risque."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__cai_last_update_date
+msgid ""
+"Section 4 of the regulation requires sending promptly any information in the"
+" notice that becomes known after the fact. A notice to the Commission is "
+"therefore not a one-time submission."
+msgstr ""
+"L'article 4 du règlement oblige à transmettre avec diligence tout "
+"renseignement de l'avis dont on prend connaissance après coup. Un avis à la "
+"Commission n'est donc pas un envoi unique."
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__sensitivity_level
+msgid "Sensitivity of the information"
+msgstr "Sensibilité des renseignements"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+msgid "Serious injury"
+msgstr "Préjudice sérieux"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__processor_partner_id
+msgid "Service provider"
+msgstr "Mandataire"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Service provider's notice"
+msgstr "Avis du mandataire"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__state
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident_measure__state
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_search
+msgid "Status"
+msgstr "État"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Statut basé sur les activités\n"
+"En retard : la date d'échéance est déjà dépassée\n"
+"Aujourd'hui : la date d'activité est aujourd'hui\n"
+"Planifiée : activités futures"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__title
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+msgid "Subject"
+msgstr "Objet"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+msgid "Subject <span class=\"text-danger\">*</span>"
+msgstr "Objet <span class=\"text-danger\">*</span>"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/ir_attachment.py:0
+msgid ""
+"The PDF of a received notice is changed from the register record, not "
+"directly."
+msgstr ""
+"Le PDF d'un avis reçu se change depuis la fiche du registre, pas "
+"directement."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__processor_notice_sha256
+msgid ""
+"The SHA-256 fingerprint of the PDF received, as communicated by the service "
+"provider."
+msgstr ""
+"L'empreinte SHA-256 du PDF reçu, telle que le mandataire l'a communiquée."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "The announced fingerprint does not match the PDF received."
+msgstr "L'empreinte annoncée ne correspond pas au PDF reçu."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid ""
+"The assessment concludes that there is a <strong>risk that serious injury\n"
+"                        will be caused</strong>. The Commission d'accès à l'information and the\n"
+"                        persons concerned must be notified promptly\n"
+"                        (s. 3.5, 2<sup>nd</sup> paragraph)."
+msgstr ""
+"L'évaluation conclut à un <strong>risque qu'un préjudice sérieux\n"
+"                        soit causé</strong>. La Commission d'accès à l'information et les\n"
+"                        personnes concernées doivent être avisées avec diligence\n"
+"                        (art. 3.5, 2<sup>e</sup> alinéa)."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__cause
+msgid ""
+"The cause of the incident, if known. Required in the notice to the "
+"Commission (s. 3, 4°), not in the register."
+msgstr ""
+"La cause de l'incident, si elle est connue. Exigée dans l'avis à la "
+"Commission (art. 3, 4°), pas au registre."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "The cause, if known"
+msgstr "La cause, si elle est connue"
+
+#. module: privacy_incident
+#: model_terms:ir.actions.act_window,help:privacy_incident.action_privacy_incident
+msgid ""
+"The confidentiality incident register is required by\n"
+"                section 3.8 of the Act respecting the protection of personal\n"
+"                information in the private sector. It records all incidents,\n"
+"                including those that do not present any risk of serious\n"
+"                injury, and is kept for at least five years after the incident\n"
+"                became known."
+msgstr ""
+"Le registre des incidents de confidentialité est exigé par\n"
+"                l'article 3.8 de la Loi sur la protection des renseignements\n"
+"                personnels dans le secteur privé. Il consigne tous les incidents,\n"
+"                y compris ceux qui ne présentent aucun risque de préjudice\n"
+"                sérieux, et se conserve au moins cinq ans après la prise de\n"
+"                connaissance."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid ""
+"The elements that lead to the conclusion that there is, or is not, a risk "
+"that serious injury will be caused"
+msgstr ""
+"Les éléments qui amènent à conclure qu'il existe, ou non, un risque qu'un "
+"préjudice sérieux soit causé"
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "The fingerprint entered does not match the PDF provided."
+msgstr "L'empreinte indiquée ne correspond pas au PDF fourni."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "The fingerprint entered does not match the recorded PDF."
+msgstr "L'empreinte indiquée ne correspond pas au PDF consigné."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__public_notice_ground
+msgid ""
+"The first three cases make the public notice mandatory (s. 6, para. 2). The "
+"fourth is optional (para. 3) and does not exempt from the individual notice."
+msgstr ""
+"Les trois premiers cas rendent l'avis public obligatoire (art. 6, 2e al.). "
+"Le quatrième est facultatif (3e al.) et ne dispense pas de l'avis "
+"individuel."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__incident_type
+msgid ""
+"The four cases of section 3.6 of the Act respecting the protection of "
+"personal information in the private sector."
+msgstr ""
+"Les quatre cas de l'article 3.6 de la Loi sur la protection des "
+"renseignements personnels dans le secteur privé."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "The incident"
+msgstr "L'incident"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__processor_notice_last_received_at
+msgid ""
+"The moment the latest update of the notice arrived. The date of the first "
+"receipt no longer changes."
+msgstr ""
+"Le moment où la dernière mise à jour de l'avis est parvenue. La date de la "
+"première réception, elle, ne bouge plus."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__processor_notice_received_at
+msgid ""
+"The moment the notice arrived. In principle, it is the register's date of "
+"awareness (s. 7, 4°), which starts the five-year retention period."
+msgstr ""
+"Le moment où l'avis est parvenu. C'est en principe la date de prise de "
+"connaissance du registre (art. 7, 4°), qui fait courir les cinq ans de "
+"conservation."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "The provenance lock is set when a notice is received, not by hand."
+msgstr ""
+"Le verrou de provenance se pose à la réception d'un avis, pas à la main."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid ""
+"The provenance of a notice received through the federation cannot be "
+"modified."
+msgstr "La provenance d'un avis reçu par la fédération ne se modifie pas."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__processor_partner_id
+msgid ""
+"The provider that holds the information on behalf of the organization and "
+"that gave the notice."
+msgstr ""
+"Le fournisseur qui détient les renseignements pour le compte de "
+"l'organisation et qui a donné l'avis."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "The reason why a public notice was given"
+msgstr "La raison pour laquelle un avis public a été donné"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__public_notice_reason
+msgid ""
+"The reason why a public notice was given. Element prescribed for the "
+"register (s. 7, 7°)."
+msgstr ""
+"La raison pour laquelle un avis public a été donné. Élément prescrit au "
+"registre (art. 7, 7°)."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__occurrence_is_approximate
+msgid ""
+"The regulation accepts an approximation when the period is not known (s. 7, "
+"3°)."
+msgstr ""
+"Le règlement accepte une approximation lorsque la période n'est pas connue "
+"(art. 7, 3°)."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid "The version of a recorded notice cannot go down."
+msgstr "La version d'un avis consigné ne redescend pas."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__consequences_analysis
+msgid ""
+"Third factor: the anticipated consequences of the use of the information."
+msgstr ""
+"Troisième facteur : les conséquences appréhendées de l'utilisation des "
+"renseignements."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/privacy_incident.py:0
+msgid ""
+"This PDF is not the one whose fingerprint is recorded. If it is an update of"
+" the notice, also enter its version."
+msgstr ""
+"Ce PDF n'est pas celui dont l'empreinte est consignée. S'il s'agit d'une "
+"mise à jour de l'avis, indiquez aussi sa version."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid ""
+"This content and the discussion thread are never shown\n"
+"                                on the client portal."
+msgstr ""
+"Ce contenu et le fil de discussion ne sont jamais affichés\n"
+"                                au portail client."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "This entry is kept in the register at least until"
+msgstr "Cette inscription est conservée au registre au moins jusqu'au"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid ""
+"This incident presents a risk that serious injury will be\n"
+"                caused. The Commission d'accès à l'information and the persons\n"
+"                concerned must be notified of it."
+msgstr ""
+"Cet incident présente un risque qu'un préjudice sérieux soit\n"
+"                causé. La Commission d'accès à l'information et les personnes\n"
+"                concernées doivent en être avisées."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+msgid ""
+"This is the desirable situation. If you suspect an\n"
+"                        incident, report it: the risk assessment is then done\n"
+"                        with your advisor."
+msgstr ""
+"C'est la situation souhaitable. Si vous soupçonnez un\n"
+"                        incident, déclarez-le : l'évaluation du risque se fait\n"
+"                        ensuite avec votre conseiller."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+msgid ""
+"This register records the confidentiality incidents affecting\n"
+"                the personal information of your organization, as\n"
+"                required by section 3.8 of the Act respecting the protection of\n"
+"                personal information in the private sector. It records\n"
+"                <strong>all</strong> incidents, including those that do not\n"
+"                present any risk of serious injury."
+msgstr ""
+"Ce registre consigne les incidents de confidentialité touchant\n"
+"                les renseignements personnels de votre organisation, comme\n"
+"                l'exige l'article 3.8 de la Loi sur la protection des\n"
+"                renseignements personnels dans le secteur privé. Il consigne\n"
+"                <strong>tous</strong> les incidents, y compris ceux qui ne\n"
+"                présentent aucun risque de préjudice sérieux."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "Timeline"
+msgstr "Chronologie"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__public_notice_ground__rapid_action
+msgid "To act quickly (individual notice still due)"
+msgstr "Pour agir rapidement (avis individuel toujours dû)"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__serious_harm_risk__undetermined
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+msgid "To be determined"
+msgstr "À déterminer"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__days_since_awareness
+msgid ""
+"Tracking indicator only. The law requires notifying \"promptly\" and sets no"
+" deadline in days."
+msgstr ""
+"Indicateur de suivi seulement. La loi exige d'aviser « avec diligence » et "
+"ne fixe aucun délai en jours."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__notification_required
+msgid ""
+"True as soon as the assessment concludes that there is a risk of serious "
+"injury."
+msgstr "Vrai dès que l'évaluation conclut à un risque de préjudice sérieux."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__processor_notice_locked
+msgid ""
+"True for a record created from a notice received through the federation: its"
+" provenance changes only when an update from the service provider is "
+"received."
+msgstr ""
+"Vrai pour une fiche née d'un avis reçu par la fédération : sa provenance ne "
+"bouge plus qu'à la réception d'une mise à jour du mandataire."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__declared_by_portal
+msgid "True if the incident was reported by the client themselves."
+msgstr "Vrai si l'incident a été déclaré par le client lui-même."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type d'activité d'exception enregistrée."
+
+#. module: privacy_incident
+#. odoo-python
+#: code:addons/privacy_incident/models/mail_followers.py:0
+msgid "Unsupported search."
+msgstr "Recherche non prise en charge."
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__incident_type__unauthorized_use
+msgid "Use not authorized by law"
+msgstr "Utilisation non autorisée par la loi"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__pi_category
+msgid ""
+"Used for sorting and statistics. The register relies on the description in "
+"full, not on this category."
+msgstr ""
+"Sert au tri et aux statistiques. Le registre s'appuie sur la description en "
+"toutes lettres, pas sur cette catégorie."
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__website_message_ids
+msgid "Website communication history"
+msgstr "Historique de communication du site web"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "What happened, in one line"
+msgstr "Ce qui s'est passé, en une ligne"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__title
+msgid "What happened, in one line."
+msgstr "Ce qui s'est passé, en une ligne."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "What information was affected"
+msgstr "Quels renseignements ont été touchés"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+msgid "What is it about?"
+msgstr "De quoi s'agit-il ?"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+msgid "What personal information is affected?"
+msgstr "Quels renseignements personnels sont touchés ?"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__register_gaps
+msgid ""
+"What still prevents the entry from being complete within the meaning of "
+"section 7."
+msgstr ""
+"Ce qui empêche encore l'inscription d'être complète au sens de l'article 7."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__occurrence_date_note
+msgid "What the approximation is based on, or any useful timeline detail."
+msgstr ""
+"Sur quoi repose l'approximation, ou tout élément de chronologie utile."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__suggested_measures_to_subjects
+msgid ""
+"What the organization suggests the persons concerned do to reduce or "
+"mitigate the injury. Mandatory element of the notice to the person concerned"
+" (s. 5, 5°)."
+msgstr ""
+"Ce que l'organisation suggère aux personnes concernées de faire pour "
+"diminuer ou atténuer le préjudice. Élément obligatoire de l'avis à la "
+"personne concernée (art. 5, 5°)."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__processor_facts
+msgid ""
+"What the service provider observes that serves the assessment: encryption, "
+"data leaving, measures taken. Your own assessment is recorded in the \"Risk "
+"assessment\" tab."
+msgstr ""
+"Ce que le mandataire constate et qui sert l'évaluation : chiffrement, sortie"
+" des données, mesures prises. Votre évaluation, elle, se consigne dans "
+"l'onglet « Évaluation du risque »."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_measure_form
+msgid "What was done"
+msgstr "Ce qui a été fait"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident_measure__name
+msgid "What was done, in one line."
+msgstr "Ce qui a été fait, en une ligne."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "What we suggest you do"
+msgstr "Ce que nous vous suggérons"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "What you suggest the persons concerned do (s. 5, 5°)"
+msgstr "Ce que vous suggérez aux personnes concernées de faire (art. 5, 5°)"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid ""
+"When a provider that holds your information notifies you of a\n"
+"                                breach (s. 18.3), record its notice here. It sets out facts;\n"
+"                                the risk assessment and the notices to the Commission are up to you."
+msgstr ""
+"Quand un fournisseur qui détient vos renseignements vous avise d'une\n"
+"                                violation (art. 18.3), consignez son avis ici. Il porte des faits ;\n"
+"                                l'évaluation du risque et les avis à la Commission vous reviennent."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+msgid "When did it happen?"
+msgstr "Quand est-ce arrivé ?"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_declare
+msgid "When did you find out? <span class=\"text-danger\">*</span>"
+msgstr "Quand l'avez-vous appris ? <span class=\"text-danger\">*</span>"
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__pi_unknown_reason
+msgid "Why the information involved cannot be described (s. 7, 1°)."
+msgstr ""
+"Pourquoi les renseignements visés ne peuvent être décrits (art. 7, 1°)."
+
+#. module: privacy_incident
+#: model:ir.model.fields,help:privacy_incident.field_privacy_incident__internal_notes
+msgid "Working notes. This field is never shown on the portal."
+msgstr "Notes de travail. Ce champ n'est jamais affiché au portail."
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+msgid "Yes"
+msgstr "Oui"
+
+#. module: privacy_incident
+#: model:ir.model.fields.selection,name:privacy_incident.selection__privacy_incident__serious_harm_risk__yes
+msgid "Yes — risk of serious injury"
+msgstr "Oui — risque de préjudice sérieux"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+msgid "about"
+msgstr "environ"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "around"
+msgstr "vers le"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "assessment in progress"
+msgstr "évaluation en cours"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "deferred — investigation in progress"
+msgstr "reporté — enquête en cours"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.view_privacy_incident_form
+msgid "if a period"
+msgstr "si période"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "not sent"
+msgstr "non transmis"
+
+#. module: privacy_incident
+#: model:ir.model.fields,field_description:privacy_incident.field_privacy_incident__subject_count_quebec
+msgid "of whom residing in Québec"
+msgstr "dont résidents du Québec"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "to"
+msgstr "au"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_list
+msgid "to be determined"
+msgstr "à déterminer"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "to be documented"
+msgstr "à documenter"
+
+#. module: privacy_incident
+#: model_terms:ir.ui.view,arch_db:privacy_incident.portal_incident_detail
+msgid "to be specified"
+msgstr "à préciser"

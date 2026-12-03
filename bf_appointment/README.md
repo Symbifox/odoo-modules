@@ -525,6 +525,13 @@ blur the real consents of the form.
 Tests: `tests/test_mention_sans_case.py` (the page carries the notice and no box; a
 request without the box creates the booking).
 
+## Register entries in the register's language (18.0.2.70.2)
+
+Anonymising a booking writes its register entry (description, booking type, personal
+information categories) in the register's language, not in the language of whoever runs
+it. Category labels come from `privacy_consent`, whose source is now English; they are
+read translated, so the register no longer receives English labels in a French house.
+
 ## Notes on the confirmation links
 
 Booking, cancellation, guest-confirmation and attendance links travel by email and by

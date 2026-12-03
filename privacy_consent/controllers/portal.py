@@ -452,6 +452,10 @@ class PrivacyPortal(CustomerPortal):
         """Libellé traçable d'une version d'avis, pour les notes de preuve."""
         if not version:
             return "aucune version d'avis rattachée"
+        # Note scellée dans la preuve : le nom de l'avis (traduisible, source anglaise depuis
+        # 18.0.6.1.0) se lit dans la langue du registre, pas dans celle du navigateur.
+        langue = version.env["privacy.destruction.register"].sudo()._langue_du_registre()
+        version = version.with_context(lang=langue)
         return (
             f"avis {version.display_name} (id {version.id}, "
             f"entrée en vigueur le {version.effective_date or 'n/d'}, "

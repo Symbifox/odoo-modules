@@ -5,44 +5,42 @@ class PrivacyDocusealTemplate(models.Model):
     """Correspondance entre les modèles DocuSeal et les finalités de vie privée."""
 
     _name = "privacy.docuseal.template"
-    _description = "Correspondance de modèle DocuSeal"
+    _description = "DocuSeal template mapping"
     _order = "purpose_id, name"
 
     name = fields.Char(
-        string="Nom",
+        string="Name",
         required=True,
-        help="Nom interne pour cette correspondance de modèle",
+        help="Internal name for this template mapping",
     )
     purpose_id = fields.Many2one(
         comodel_name="privacy.purpose",
-        string="Finalité",
+        string="Purpose",
         required=True,
         ondelete="cascade",
         index=True,
-        help="La finalité de vie privée pour laquelle ce modèle est utilisé",
+        help="The privacy purpose for which this template is used",
     )
     docuseal_template_id = fields.Char(
-        string="ID du modèle DocuSeal",
+        string="DocuSeal template ID",
         required=True,
-        help="L'identifiant du modèle dans DocuSeal",
+        help="The template identifier in DocuSeal",
     )
     docuseal_template_name = fields.Char(
-        string="Nom du modèle DocuSeal",
-        help="Nom du modèle tel qu'affiché dans DocuSeal",
+        string="DocuSeal template name",
+        help="Template name as displayed in DocuSeal",
     )
     active = fields.Boolean(default=True)
 
     # Field Mapping
     field_mapping = fields.Text(
-        string="Correspondance des champs",
-        help="""Correspondance JSON des champs Odoo vers les champs du modèle DocuSeal.
-Exemple :
-{
-    "partner_name": "subject_partner_id.name",
-    "partner_email": "subject_partner_id.email",
-    "purpose_name": "purpose_id.name",
-    "company_name": "company_id.name"
-}""",
+        string="Field mapping",
+        help="JSON mapping of Odoo fields to the DocuSeal template "
+             "fields.\nExample:\n{\n    \"partner_name\": "
+             "\"subject_partner_id.name\",\n    \"partner_email\": "
+             "\"subject_partner_id.email\",\n    \"purpose_name\": "
+             "\"purpose_id.name\",\n    \"company_name\": "
+             "\"company_id.name\"\n}",
         default="""{
     "partner_name": "subject_partner_id.name",
     "partner_email": "subject_partner_id.email",
@@ -53,14 +51,14 @@ Exemple :
 
     # Email Settings
     custom_message = fields.Text(
-        string="Message personnalisé",
-        help="Message personnalisé à inclure dans le courriel de demande de signature",
+        string="Custom message",
+        help="Custom message to include in the signature request email",
     )
 
     # Company
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
     )
 
@@ -68,7 +66,7 @@ Exemple :
         (
             "purpose_template_uniq",
             "unique(purpose_id, docuseal_template_id, company_id)",
-            "Ce modèle DocuSeal est déjà associé à cette finalité !",
+            "This DocuSeal template is already linked to this purpose!",
         ),
     ]
 

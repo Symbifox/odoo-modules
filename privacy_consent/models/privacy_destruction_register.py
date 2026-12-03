@@ -26,13 +26,13 @@ class PrivacyDestructionRegister(models.Model):
     """
 
     _name = "privacy.destruction.register"
-    _description = "Registre de destruction"
+    _description = "Destruction register"
     _inherit = ["privacy.framework.mixin"]
     _order = "destruction_date desc, id desc"
     _rec_name = "register_number"
 
     register_number = fields.Char(
-        string="Numéro de registre",
+        string="Register number",
         readonly=True,
         copy=False,
         index=True,
@@ -41,67 +41,67 @@ class PrivacyDestructionRegister(models.Model):
     # Links
     destruction_request_id = fields.Many2one(
         comodel_name="privacy.destruction.request",
-        string="Demande de destruction",
+        string="Destruction request",
         ondelete="set null",
         index=True,
     )
     campaign_id = fields.Many2one(
         comodel_name="privacy.destruction.campaign",
-        string="Campagne",
+        string="Campaign",
         ondelete="set null",
         index=True,
     )
 
     # Execution details
     destruction_date = fields.Datetime(
-        string="Date de destruction",
+        string="Destruction date",
         required=True,
         readonly=True,
         default=fields.Datetime.now,
     )
     destroyed_by_id = fields.Many2one(
         comodel_name="res.users",
-        string="Détruit par",
+        string="Destroyed by",
         required=True,
         readonly=True,
         default=lambda self: self.env.user,
     )
     approved_by_id = fields.Many2one(
         comodel_name="res.users",
-        string="Approuvé par",
+        string="Approved by",
         required=True,
         readonly=True,
     )
 
     # Destroyed record snapshot
     res_model = fields.Char(
-        string="Modèle",
+        string="Model",
         readonly=True,
-        help="Modèle technique de l'enregistrement détruit",
+        help="Technical model of the destroyed record",
     )
     res_id = fields.Integer(
-        string="ID enregistrement",
+        string="Record ID",
         readonly=True,
     )
     res_name = fields.Char(
-        string="Nom de l'enregistrement",
+        string="Record name",
         readonly=True,
-        help="Nom affiché au moment de la destruction",
+        help="Name displayed at the time of destruction",
     )
     document_description = fields.Text(
-        string="Description des données détruites",
+        string="Description of the destroyed data",
         required=True,
         readonly=True,
     )
 
     # PI metadata
     pi_categories = fields.Char(
-        string="Catégories de RP",
+        string="PI categories",
         readonly=True,
-        help="Catégories de renseignements personnels concernées",
+        help="Categories of personal information concerned",
     )
     subject_count = fields.Integer(
-        string="Sujets affectés",
+        string="Persons concerned",
         default=1,
         readonly=True,
     )
@@ -109,13 +109,13 @@ class PrivacyDestructionRegister(models.Model):
     # Method
     destruction_method = fields.Selection(
         selection=[
-            ("anonymize", "Anonymisation"),
-            ("delete", "Suppression"),
-            ("secure_wipe", "Effacement sécurisé"),
-            ("archive", "Archivage"),
-            ("manual", "Manuel"),
+            ("anonymize", "Anonymization"),
+            ("delete", "Deletion"),
+            ("secure_wipe", "Secure erasure"),
+            ("archive", "Archiving"),
+            ("manual", "Manual"),
         ],
-        string="Méthode de destruction",
+        string="Destruction method",
         required=True,
         readonly=True,
     )
@@ -136,70 +136,71 @@ class PrivacyDestructionRegister(models.Model):
     # nommer dans `res_field` ce qui est parti.
     destruction_scope = fields.Selection(
         selection=[
-            ("full", "Enregistrement entier"),
-            ("partial", "Partie de l'enregistrement"),
+            ("full", "Entire record"),
+            ("partial", "Part of the record"),
         ],
-        string="Portée de la destruction",
+        string="Destruction scope",
         default="full",
         required=True,
         readonly=True,
         help=(
-            "« Enregistrement entier » affirme que l'enregistrement visé n'existe "
-            "plus. « Partie de l'enregistrement » affirme qu'il subsiste, amputé "
-            "de ce que nomme le champ « Éléments détruits »."
+            "\"Entire record\" states that the record concerned no longer "
+            "exists. \"Part of the record\" states that it remains, minus "
+            "what the \"Destroyed elements\" field names."
         ),
     )
     res_field = fields.Char(
-        string="Éléments détruits",
+        string="Destroyed elements",
         readonly=True,
         help=(
-            "Ce qui a été détruit à l'intérieur de l'enregistrement, quand la "
-            "portée est partielle : noms techniques des champs, ou description "
-            "courte du sous-ensemble (« fichiers déposés », « événements de "
-            "campagne »). Vide lorsque la portée est « Enregistrement entier »."
+            "What was destroyed inside the record when the scope is "
+            "partial: technical field names, or a short description of "
+            "the subset (\"uploaded files\", \"campaign events\"). Empty "
+            "when the scope is \"Entire record\"."
         ),
     )
 
     # Legal
     legal_basis = fields.Text(
-        string="Base légale",
+        string="Legal basis",
         required=True,
         readonly=True,
     )
     retention_calendar_id = fields.Many2one(
         comodel_name="privacy.retention.calendar",
-        string="Règle de conservation",
+        string="Retention rule",
         ondelete="set null",
         readonly=True,
     )
 
     # Certificate link
     certificate_number = fields.Char(
-        string="N° de certificat",
+        string="Certificate no.",
         readonly=True,
     )
 
     # Integrity — chained SHA-256 (each hash includes the prior entry's hash)
     verification_hash = fields.Char(
-        string="Empreinte de vérification",
+        string="Verification hash",
         readonly=True,
         copy=False,
         help=(
-            "SHA-256 chaîné : chaque entrée inclut l'empreinte de l'entrée "
-            "précédente, détectant toute insertion ou modification a posteriori."
+            "Chained SHA-256: each entry includes the hash of the "
+            "previous entry, which detects any later insertion or "
+            "modification."
         ),
     )
     previous_hash = fields.Char(
-        string="Empreinte précédente",
+        string="Previous hash",
         readonly=True,
         copy=False,
-        help="Empreinte SHA-256 de l'entrée précédente (chaîne d'intégrité)",
+        help="SHA-256 hash of the previous entry (integrity chain)",
     )
 
     # Company
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
         readonly=True,
     )
@@ -467,6 +468,11 @@ class PrivacyDestructionRegister(models.Model):
         matches the stored hash of the prior entry, and that the current
         `verification_hash` equals the deterministic recomputation.
         """
+        # Travail planifié : contexte sans langue, donc la SOURCE (anglaise depuis 18.0.6.1.0)
+        # pour le suivi, les activités et les journaux. On écrit dans la langue de la maison.
+        langue = self.env["privacy.destruction.register"]._langue_du_registre()
+        if self.env.lang != langue:
+            return self.with_context(lang=langue).cron_verify_chain_integrity()
         entries = self.search([], order="company_id, id")
         broken = []
         prior_by_company = {}
@@ -500,6 +506,25 @@ class PrivacyDestructionRegister(models.Model):
     def _compute_display_name(self):
         for record in self:
             record.display_name = record.register_number or f"Entrée #{record.id}"
+
+    @api.model
+    def _langue_du_registre(self):
+        """La langue dans laquelle s'écrit ce qui entre au registre et au journal d'exécution.
+
+        Le registre est une pièce de preuve scellée : son texte ne doit pas dépendre de la
+        langue de la personne qui exécute. Avant la source anglaise (18.0.6.1.0), tout y
+        sortait en français. Ordre : la langue de la société courante si elle est active (un
+        locataire anglophone écrit son registre en anglais), sinon le français quand la base
+        l'a, sinon la langue de l'environnement.
+        """
+        actives = [code for code, _nom in self.env["res.lang"].get_installed()]
+        langue_societe = self.env.company.sudo().partner_id.lang
+        if langue_societe in actives:
+            return langue_societe
+        for code in ("fr_CA", "fr_FR"):
+            if code in actives:
+                return code
+        return self.env.lang or "en_US"
 
     @api.model
     def create_from_destruction_request(self, request, consent_snapshot=None):

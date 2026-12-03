@@ -104,6 +104,11 @@ of a paired client (`bf_federation`).
 
 ## Changelog
 
+- **18.0.1.1.0**: English source, French in `i18n/fr_CA.po`. The sealed PDF, the email
+  and the acknowledgement page read selection labels translated (stage, nature,
+  encryption, data leaving): a French notice no longer says "Breach". A migration
+  updates the stage expression in the email template body, in every language, and
+  nothing else.
 - **18.0.1.0.1**: the followers of a notice stay hidden whatever other modules are
   installed. The rule that hid them was a group rule, which Odoo combines with OR: next
   to another module's group rule on followers (a member register, for one), every

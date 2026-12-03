@@ -1,6 +1,7 @@
 {
     "name": "Vie privée : avis de violation au responsable",
-    "version": "18.0.1.0.1",
+    # 18.0.1.1.0: Source in English; French moved to i18n/fr_CA.po.
+    "version": "18.0.1.1.0",
     "category": "Privacy/Compliance",
     "summary": "Le mandataire avise le responsable de la protection des renseignements "
                "personnels de son client : daté, versionné, avec un accusé qui prouve "

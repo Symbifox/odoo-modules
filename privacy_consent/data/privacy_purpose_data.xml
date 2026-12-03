@@ -8,7 +8,7 @@
     <!-- Marketing (F-01) -->
     <record id="purpose_marketing" model="privacy.purpose">
         <field name="code">marketing</field>
-        <field name="name">Communications marketing et infolettres</field>
+        <field name="name">Marketing communications and newsletters</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Nous souhaitons recueillir votre <strong>consentement exprès</strong> à recevoir
             certaines communications de Your Company à des fins d'information et de marketing.
@@ -58,7 +58,7 @@
     <!-- Recording (F-02) -->
     <record id="purpose_recording" model="privacy.purpose">
         <field name="code">recording</field>
-        <field name="name">Enregistrement ponctuel de rencontres</field>
+        <field name="name">Occasional recording of meetings</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Dans le cadre de ses mandats de consultation, d'implantation et de formation,
             Your Company peut souhaiter, à l'occasion, <strong>enregistrer certaines rencontres</strong>
@@ -105,7 +105,7 @@
     <!-- Audio Recording -->
     <record id="purpose_recording_audio" model="privacy.purpose">
         <field name="code">recording_audio</field>
-        <field name="name">Enregistrement audio</field>
+        <field name="name">Audio recording</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Nous enregistrons l'audio de nos appels téléphoniques à des fins de qualité
             et de formation.</p>
@@ -123,7 +123,7 @@
     <!-- Transcription -->
     <record id="purpose_transcription" model="privacy.purpose">
         <field name="code">transcription</field>
-        <field name="name">Transcription des communications</field>
+        <field name="name">Transcription of communications</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Nous transcrivons (convertissons en texte) les enregistrements de nos réunions
             pour faciliter la documentation et le suivi.</p>
@@ -142,7 +142,7 @@
     <!-- Reference / Testimonial -->
     <record id="purpose_reference" model="privacy.purpose">
         <field name="code">reference</field>
-        <field name="name">Utilisation comme référence client</field>
+        <field name="name">Use as a client reference</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Nous mentionnons votre nom et/ou celui de votre entreprise comme référence
             dans nos communications commerciales, sur notre site web ou dans nos présentations.</p>
@@ -161,7 +161,7 @@
     <!-- Logo Usage -->
     <record id="purpose_logo" model="privacy.purpose">
         <field name="code">logo</field>
-        <field name="name">Utilisation du logo</field>
+        <field name="name">Logo use</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Nous affichons le logo de votre entreprise sur notre site web, dans nos
             présentations ou dans nos documents commerciaux.</p>
@@ -180,7 +180,7 @@
     <!-- Case Study -->
     <record id="purpose_case_study" model="privacy.purpose">
         <field name="code">case_study</field>
-        <field name="name">Étude de cas</field>
+        <field name="name">Case study</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Nous documentons notre collaboration dans une étude de cas qui peut inclure
             le nom de votre entreprise, une description du projet et les résultats obtenus.</p>
@@ -199,7 +199,7 @@
     <!-- Service Communications (usually not requiring consent) -->
     <record id="purpose_service" model="privacy.purpose">
         <field name="code">service</field>
-        <field name="name">Communications de service</field>
+        <field name="name">Service communications</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Communications essentielles liées à la prestation de nos services : suivis de projet,
             notifications importantes, informations contractuelles.</p>
@@ -217,7 +217,7 @@
     <!-- Third-party Sharing -->
     <record id="purpose_third_party" model="privacy.purpose">
         <field name="code">third_party</field>
-        <field name="name">Partage avec des tiers</field>
+        <field name="name">Sharing with third parties</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Nous partageons certaines de vos informations avec des partenaires ou
             sous-traitants pour la réalisation de nos services. Ces tiers sont tenus
@@ -279,7 +279,7 @@
     <!-- High-Risk Processing / Sensitive Data (F-07) -->
     <record id="purpose_high_risk" model="privacy.purpose">
         <field name="code">sensibles</field>
-        <field name="name">Traitements à risque élevé &amp; données sensibles</field>
+        <field name="name">High-risk processing &amp; sensitive data</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Ce consentement vise le traitement de renseignements personnels présentant un
             <strong>risque élevé</strong> pour votre vie privée, en raison de la nature sensible
@@ -358,7 +358,7 @@
     <!-- Administration de médicaments -->
     <record id="purpose_medicaments" model="privacy.purpose">
         <field name="code">medicaments</field>
-        <field name="name">Administration de médicaments</field>
+        <field name="name">Medication administration</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Nous avons besoin de votre <strong>autorisation écrite</strong> pour administrer
             des médicaments à votre enfant pendant sa présence au CPE :</p>
@@ -391,7 +391,7 @@
     <!-- Sorties éducatives -->
     <record id="purpose_sorties" model="privacy.purpose">
         <field name="code">sorties</field>
-        <field name="name">Sorties éducatives et excursions</field>
+        <field name="name">Educational outings and excursions</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Nous organisons des <strong>sorties éducatives</strong> à l'extérieur des
             locaux du CPE. Votre consentement est requis pour la participation de votre enfant :</p>
@@ -424,7 +424,7 @@
     <!-- Baignades et activités aquatiques -->
     <record id="purpose_baignades" model="privacy.purpose">
         <field name="code">baignades</field>
-        <field name="name">Baignades et activités aquatiques</field>
+        <field name="name">Swimming and water activities</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Certaines activités du CPE incluent des <strong>jeux d'eau ou des baignades</strong>.
             En raison des risques associés, votre consentement exprès est requis :</p>
@@ -459,7 +459,7 @@
     <!-- Transport des enfants -->
     <record id="purpose_transport" model="privacy.purpose">
         <field name="code">transport</field>
-        <field name="name">Transport des enfants</field>
+        <field name="name">Child transportation</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Votre consentement est requis pour le <strong>transport de votre enfant</strong>
             dans le cadre des activités du CPE :</p>
@@ -492,7 +492,7 @@
     <!-- Personnes autorisées à récupérer l'enfant -->
     <record id="purpose_autorisation_depart" model="privacy.purpose">
         <field name="code">depart</field>
-        <field name="name">Personnes autorisées à récupérer l'enfant</field>
+        <field name="name">Persons authorized to pick up the child</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Le CPE doit consigner les <strong>personnes autorisées à venir chercher
             votre enfant</strong>. Ce consentement porte sur :</p>
@@ -531,7 +531,7 @@
     <!-- Captation vidéo / surveillance -->
     <record id="purpose_surveillance" model="privacy.purpose">
         <field name="code">surveillance</field>
-        <field name="name">Vidéosurveillance des locaux</field>
+        <field name="name">Video surveillance of the premises</field>
         <field name="plain_language_summary"><![CDATA[
             <p>Le CPE utilise un système de <strong>vidéosurveillance</strong> dans certaines
             zones de ses locaux à des fins de <strong>sécurité</strong> :</p>
