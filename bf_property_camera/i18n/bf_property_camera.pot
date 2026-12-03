@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 01:12+0000\n"
-"PO-Revision-Date: 2026-12-03 01:12+0000\n"
+"POT-Creation-Date: 2026-12-03 02:17+0000\n"
+"PO-Revision-Date: 2026-12-03 02:17+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -827,6 +827,14 @@ msgid "Le"
 msgstr ""
 
 #. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid ""
+"Le bouton « Ouvrir le flux » est réservé à ces personnes, et chaque\n"
+"                                ouverture ou extraction est consignée au journal, avec son motif.\n"
+"                                L'adresse du flux ne s'ouvre pas d'ici : seul le bouton l'ouvre."
+msgstr ""
+
+#. module: bf_property_camera
 #. odoo-python
 #: code:addons/bf_property_camera/models/bf_property_camera.py:0
 msgid ""
@@ -1324,13 +1332,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
 msgid "Seul un gestionnaire corrige la date de réception."
-msgstr ""
-
-#. module: bf_property_camera
-#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
-msgid ""
-"Seules ces personnes ouvrent le flux depuis Symbifox, et chaque\n"
-"                                ouverture ou extraction est consignée au journal, avec son motif."
 msgstr ""
 
 #. module: bf_property_camera

@@ -738,3 +738,18 @@ class TestNotices(CameraCase):
         req.write({"user_id": self.viewer.id})
         self.assertEqual(len(self._mails_to(self.viewer)) - before, 1)
         self.assertEqual(req.activity_ids.user_id, self.viewer)
+
+
+@tagged("post_install", "-at_install")
+class TestStreamLinkNotClickable(CameraCase):
+    """L'adresse du flux ne s'ouvre que par l'assistant : jamais un lien dans la fiche."""
+
+    def test_l_adresse_du_flux_n_est_pas_un_lien(self):
+        from lxml import etree
+        arch = self.env["bf.property.camera"].with_user(self.manager).get_view(
+            view_type="form")["arch"]
+        champs = etree.fromstring(arch).xpath("//field[@name='stream_url']")
+        self.assertTrue(champs, "le gestionnaire doit pouvoir lire l'adresse pour la saisir")
+        for champ in champs:
+            self.assertNotIn(champ.get("widget"), ("url", "CopyClipboardURL"),
+                             "un widget de lien ouvrirait le flux sans motif ni journal")

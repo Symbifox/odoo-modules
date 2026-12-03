@@ -7,7 +7,9 @@
     # 18.0.1.0.1 : nom d'affichage des demandes ; un seul avis à la personne
     #   responsable, dans sa langue.
     # 18.0.1.0.2 : dates sans les secondes.
-    "version": "18.0.1.0.2",
+    # 18.0.1.0.3 : l'adresse du flux n'est plus un lien ; seul le bouton
+    #   « Ouvrir le flux » l'ouvre, avec motif et ligne au journal.
+    "version": "18.0.1.0.3",
     "category": "Services/Property",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

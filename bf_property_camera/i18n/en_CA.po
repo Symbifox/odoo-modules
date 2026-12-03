@@ -890,6 +890,17 @@ msgid "Le"
 msgstr "On"
 
 #. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid ""
+"Le bouton « Ouvrir le flux » est réservé à ces personnes, et chaque\n"
+"                                ouverture ou extraction est consignée au journal, avec son motif.\n"
+"                                L'adresse du flux ne s'ouvre pas d'ici : seul le bouton l'ouvre."
+msgstr ""
+"The \"Open the stream\" button is reserved for these people, and each\n"
+"                                opening or extraction is recorded in the journal, with its reason.\n"
+"                                The stream address does not open from here: only the button opens it."
+
+#. module: bf_property_camera
 #. odoo-python
 #: code:addons/bf_property_camera/models/bf_property_camera.py:0
 msgid ""
@@ -1425,15 +1436,6 @@ msgstr "Only a manager records the end of a recourse."
 #: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
 msgid "Seul un gestionnaire corrige la date de réception."
 msgstr "Only a manager corrects the receipt date."
-
-#. module: bf_property_camera
-#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
-msgid ""
-"Seules ces personnes ouvrent le flux depuis Symbifox, et chaque\n"
-"                                ouverture ou extraction est consignée au journal, avec son motif."
-msgstr ""
-"Only these people open the stream from Symbifox, and each\n"
-"                                opening or extraction is recorded in the journal, with its reason."
 
 #. module: bf_property_camera
 #: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__viewer_ids

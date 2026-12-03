@@ -44,7 +44,9 @@ in with their own account.
   an opaque share link (`/s/AbCdEf123456`), a `name:secret` value or a
   one-letter name; the field's help forbids share links. Tailscale addresses
   (`100.64.0.0/10`, `.ts.net`), `.home` and `.localdomain` count as local. The address is readable by property managers only (including through a
-  default value), and is never copied to the chatter.
+  default value), and is never copied to the chatter. It is shown as plain
+  text, never as a link: from Odoo, the **Open the stream** button is the only
+  way to open it, so every opening carries a reason and a journal line.
 - **The journal is append-only.** The user and the time are always the
   caller's and now, whatever is sent; the building, organisation and company
   are copied from the camera when the line is written, and a camera that has a
@@ -121,7 +123,8 @@ recording without a declared period, a default address, ending a recourse and mo
 the purge reading the server's closing date, requests born received,
 reopening, the purge context over RPC, the Consultation's own entry, keeping
 footage after a refusal, the activity following the request, a line and its
-request in two organisations, address guard forms and false positives. 59
+request in two organisations, address guard forms and false positives, the
+stream address never rendered as a link. 59
 mutants of the guards, all caught. The module also went through two
 independent adversarial reviews; every finding has its test.
 

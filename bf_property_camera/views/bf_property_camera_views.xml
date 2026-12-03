@@ -87,12 +87,17 @@
                         </page>
                         <page string="Accès aux images" name="viewers">
                             <p class="text-muted">
-                                Seules ces personnes ouvrent le flux depuis Symbifox, et chaque
+                                Le bouton « Ouvrir le flux » est réservé à ces personnes, et chaque
                                 ouverture ou extraction est consignée au journal, avec son motif.
+                                L'adresse du flux ne s'ouvre pas d'ici : seul le bouton l'ouvre.
                             </p>
-                            <field name="viewer_ids" widget="many2many_tags"/>
+                            <group>
+                                <field name="viewer_ids" widget="many2many_tags"/>
+                            </group>
                             <group groups="bf_property_core.group_bf_property_manager">
-                                <field name="stream_url" widget="url"
+                                <!-- Pas de widget « url » : il rend l'adresse cliquable et
+                                     ouvrirait le flux sans motif ni ligne au journal. -->
+                                <field name="stream_url"
                                        placeholder="https://… (sans identifiant ni mot de passe)"/>
                             </group>
                         </page>
