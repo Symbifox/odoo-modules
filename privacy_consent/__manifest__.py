@@ -1,7 +1,7 @@
 {
     "name": "Suivi des consentements (Loi 25)",
     # 18.0.6.1.0: Source in English; French moved to i18n/fr_CA.po.
-    "version": "18.0.6.1.0",
+    "version": "18.0.6.1.1",
     "category": "Privacy/Compliance",
     "summary": "Vie privée, consentements et destruction documentaire (Loi 25)",
     "description": """

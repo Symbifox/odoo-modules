@@ -25,7 +25,7 @@ class PrivacyLibresignInterface(models.AbstractModel):
         """Get API headers with Basic Auth."""
         password = config._decrypt_value(config.sudo().password_encrypted)
         if not password or not config.username:
-            raise UserError("Les identifiants LibreSign ne sont pas configurés.")
+            raise UserError(self.env._('The LibreSign credentials are not configured.'))
         credentials = base64.b64encode(
             f"{config.username}:{password}".encode()
         ).decode()
@@ -45,7 +45,7 @@ class PrivacyLibresignInterface(models.AbstractModel):
     def _make_request(self, config, method, endpoint, data=None, timeout=30):
         """Make an API request to LibreSign."""
         url = f"{self._get_base_url(config)}{endpoint}"
-        assert_safe_url(url, "LibreSign")
+        assert_safe_url(url, "LibreSign", self.env)
         headers = self._get_headers(config)
 
         try:
@@ -58,7 +58,7 @@ class PrivacyLibresignInterface(models.AbstractModel):
             elif method == "DELETE":
                 response = requests.delete(url, headers=headers, timeout=timeout)
             else:
-                raise UserError(f"Méthode HTTP non prise en charge : {method}")
+                raise UserError(self.env._('Unsupported HTTP method: %(method)s', method=method))
 
             if response.status_code >= 400:
                 error_msg = response.text or f"HTTP {response.status_code}"
@@ -68,9 +68,9 @@ class PrivacyLibresignInterface(models.AbstractModel):
             return response.json() if response.text else {}
 
         except requests.exceptions.Timeout:
-            raise UserError("La requête à l'API LibreSign a expiré.")
+            raise UserError(self.env._('The request to the LibreSign API timed out.'))
         except requests.exceptions.ConnectionError:
-            raise UserError("Impossible de se connecter à l'API LibreSign.")
+            raise UserError(self.env._('Could not connect to the LibreSign API.'))
         except json.JSONDecodeError:
             return {"raw_response": response.text}
 

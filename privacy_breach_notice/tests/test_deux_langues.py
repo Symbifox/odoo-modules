@@ -55,3 +55,34 @@ class TestDeuxLangues(TransactionCase):
         # francophone. Sans cette ligne, un catalogue vide passerait.
         self.assertNotIn('Notifying the persons concerned may be deferred while it wou', aide_fr)
 
+
+    def test_le_pdf_compose_dates_et_nombres_dans_la_langue_du_rendu(self):
+        """« au », « (approximatif) » et « dont … résidant au Québec » étaient des littéraux
+        français dans les `t-value` du rapport : un avis anglais les imprimait en français."""
+        from datetime import date
+        vals = {
+            "occurred_from": date(2026, 11, 2), "occurred_to": date(2026, 11, 5), "occurred_approximate": True,
+            "subject_count": 40, "subject_count_estimate": True, "subject_count_quebec": 12,
+        }
+        attendus = {
+            "en_US": ("2026-11-02 to 2026-11-05 (approximate)", "40 (approximate), including 12 residing in Québec"),
+            "fr_CA": ("2026-11-02 au 2026-11-05 (approximatif)", "40 (approximatif), dont 12 résidant au Québec"),
+        }
+        for langue, (quand, combien) in attendus.items():
+            with self.subTest(langue=langue):
+                avis = self.env["privacy.breach.notice"].with_context(lang=langue).new(vals)
+                self.assertEqual(avis._report_occurred_text(), quand)
+                self.assertEqual(avis._report_subject_count_text(), combien)
+        nu = self.env["privacy.breach.notice"].new({"occurred_from": date(2026, 11, 2), "subject_count": 3})
+        self.assertEqual(nu._report_occurred_text(), "2026-11-02")
+        self.assertEqual(nu._report_subject_count_text(), "3")
+        rapport = self.env.ref("privacy_breach_notice.report_breach_notice").arch_db
+        self.assertIn("o._report_occurred_text()", rapport)
+        self.assertIn("o._report_subject_count_text()", rapport)
+        self.assertNotIn("approximatif", rapport)
+
+    def test_l_etat_et_le_filtre_gardent_leur_accord(self):
+        vue = self.env["privacy.breach.notice"].with_context(lang="fr_CA")
+        self.assertEqual(dict(vue._fields["state"]._description_selection(vue.env))["acknowledged"], "Accusé reçu")
+        arch = self.env.ref("privacy_breach_notice.view_breach_notice_search").with_context(lang="fr_CA").arch_db
+        self.assertIn('string="Accusés"', arch)

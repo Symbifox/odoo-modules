@@ -65,13 +65,13 @@ class PrivacyDocusealSendWizard(models.TransientModel):
         self.ensure_one()
 
         if not self.partner_email:
-            raise UserError("Le contact doit avoir une adresse courriel pour recevoir la demande de signature.")
+            raise UserError(self.env._('The contact needs an email address to receive the signature request.'))
 
         # Get DocuSeal config
         Config = self.env["privacy.docuseal.config"]
         config = Config.get_config()
         if not config:
-            raise UserError("DocuSeal n'est pas configuré. Veuillez le configurer dans les Paramètres.")
+            raise UserError(self.env._('DocuSeal is not configured. Configure it in the Settings.'))
 
         # Get field values from mapping
         field_values = self.template_id.get_field_values(self.consent_id)
@@ -97,12 +97,12 @@ class PrivacyDocusealSendWizard(models.TransientModel):
                 message=self.custom_message,
             )
         except Exception as e:
-            raise UserError(f"Échec de la création de la soumission DocuSeal : {e}")
+            raise UserError(self.env._('Creating the DocuSeal submission failed: %(error)s', error=e))
 
         # Update consent with DocuSeal info
         submission_id = result.get("id") or result.get("submission_id")
         if not submission_id:
-            raise UserError("DocuSeal n'a pas retourné d'identifiant de soumission.")
+            raise UserError(self.env._('DocuSeal returned no submission identifier.'))
 
         self.consent_id.write({
             "docuseal_submission_id": str(submission_id),

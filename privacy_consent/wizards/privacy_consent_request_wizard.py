@@ -131,8 +131,7 @@ class PrivacyConsentRequestWizard(models.TransientModel):
             body = notice.body_fr if lang.startswith("fr") else (notice.body_en or notice.body_fr)
             if not body:
                 raise UserError(
-                    f"Le modèle « {notice.name} » n'a pas de contenu. "
-                    "Veuillez ajouter du contenu avant de demander le consentement."
+                    self.env._('The template "%(name)s" has no content. Add content before requesting consent.', name=notice.name)
                 )
             version = self.env["privacy.notice.version"].create({
                 "notice_id": notice.id,
@@ -147,12 +146,12 @@ class PrivacyConsentRequestWizard(models.TransientModel):
         self.ensure_one()
 
         if not self.partner_ids:
-            raise UserError("Veuillez sélectionner au moins un destinataire.")
+            raise UserError(self.env._('Select at least one recipient.'))
 
         notices = self._get_notices()
         if not notices:
             raise UserError(
-                "Veuillez sélectionner un modèle de consentement ou un groupe."
+                self.env._('Select a consent template or a group.')
             )
 
         Consent = self.env["privacy.consent"]
@@ -199,8 +198,7 @@ class PrivacyConsentRequestWizard(models.TransientModel):
 
         if not created:
             raise UserError(
-                "Tous les contacts sélectionnés possèdent déjà un consentement "
-                "en attente ou actif pour les modèles sélectionnés."
+                self.env._('All the selected contacts already have a pending or active consent for the selected templates.')
             )
 
         if len(created) == 1:

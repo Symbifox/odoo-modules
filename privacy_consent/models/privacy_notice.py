@@ -147,8 +147,7 @@ class PrivacyNotice(models.Model):
         body = self._body_for_current_lang()
         if not body:
             raise UserError(
-                f"Le modèle « {self.name} » n'a pas de contenu. "
-                "Veuillez ajouter du contenu avant de demander le consentement."
+                self.env._('The template "%(name)s" has no content. Add content before requesting consent.', name=self.name)
             )
         return self.env["privacy.notice.version"].create({
             "notice_id": self.id,

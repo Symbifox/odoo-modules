@@ -271,9 +271,14 @@ msgstr "Accuser réception"
 
 #. module: privacy_breach_notice
 #: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__state__acknowledged
-#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_search
 msgid "Acknowledged"
 msgstr "Accusé reçu"
+
+#. module: privacy_breach_notice
+#: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_search
+msgctxt "notice search"
+msgid "Acknowledged"
+msgstr "Accusés"
 
 #. module: privacy_breach_notice
 #: model:ir.model.fields,field_description:privacy_breach_notice.field_privacy_breach_notice__ack_name
@@ -1691,3 +1696,24 @@ msgstr "le moment où nous l'avons constaté"
 #: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
 msgid "· replaces"
 msgstr "· remplace"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s au %(end)s"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+#, python-format
+msgid "%s (approximate)"
+msgstr "%s (approximatif)"
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+#, python-format
+msgid "%(count)s, including %(quebec)s residing in Québec"
+msgstr "%(count)s, dont %(quebec)s résidant au Québec"

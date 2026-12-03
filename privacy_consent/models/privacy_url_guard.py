@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 from odoo.exceptions import UserError
 
 
-def assert_safe_url(url, label):
+def assert_safe_url(url, label, env):
     """Reject non-http(s) schemes and resolved addresses that hit
     loopback, link-local, or cloud metadata endpoints (169.254.169.254).
 
@@ -14,16 +14,16 @@ def assert_safe_url(url, label):
     self-hosted Nextcloud/DocuSeal commonly run on internal networks.
     """
     if not url:
-        raise UserError(f"L'URL {label} n'est pas configurée.")
+        raise UserError(env._('The %(label)s URL is not configured.', label=label))
 
     parsed = urlparse(url)
     if parsed.scheme not in ("http", "https"):
         raise UserError(
-            f"L'URL {label} doit utiliser http ou https (reçu : {parsed.scheme})."
+            env._('The %(label)s URL must use http or https (received: %(scheme)s).', label=label, scheme=parsed.scheme)
         )
     host = parsed.hostname
     if not host:
-        raise UserError(f"L'URL {label} est invalide (hôte manquant).")
+        raise UserError(env._('The %(label)s URL is invalid (missing host).', label=label))
 
     try:
         infos = socket.getaddrinfo(host, None)
@@ -39,5 +39,5 @@ def assert_safe_url(url, label):
             continue
         if ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_unspecified:
             raise UserError(
-                f"L'URL {label} pointe vers une adresse interdite ({addr})."
+                env._('The %(label)s URL points to a forbidden address (%(addr)s).', label=label, addr=addr)
             )

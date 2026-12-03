@@ -3451,17 +3451,27 @@ msgid "Approve (privacy officer)"
 msgstr "Approuver (RPRP)"
 
 #. module: privacy_consent
-#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_campaign__state__approved
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_request__state__approved
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_request_view_search
 msgid "Approved"
 msgstr "Approuvé"
 
 #. module: privacy_consent
-#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__approved_by_id
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_campaign__state__approved
+msgctxt "destruction campaign"
+msgid "Approved"
+msgstr "Approuvée"
+
+#. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_register__approved_by_id
 msgid "Approved by"
 msgstr "Approuvé par"
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__approved_by_id
+msgctxt "destruction campaign"
+msgid "Approved by"
+msgstr "Approuvée par"
 
 #. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_anonymization_assessment__approved_by_id
@@ -3920,12 +3930,17 @@ msgid "Cancel"
 msgstr "Annuler"
 
 #. module: privacy_consent
-#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_campaign__state__cancelled
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_request__state__cancelled
-#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_campaign_view_search
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_request_view_search
 msgid "Cancelled"
 msgstr "Annulé"
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_campaign__state__cancelled
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_campaign_view_search
+msgctxt "destruction campaign"
+msgid "Cancelled"
+msgstr "Annulée"
 
 #. module: privacy_consent
 #: model:ir.model.fields,help:privacy_consent.field_privacy_destruction_register__pi_categories
@@ -4337,14 +4352,24 @@ msgid "Complete assessment"
 msgstr "Compléter l'évaluation"
 
 #. module: privacy_consent
-#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_anonymization_assessment__state__completed
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_consent__docuseal_status__completed
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_consent__libresign_status__completed
-#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_campaign__state__completed
-#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_search
-#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_campaign_view_search
 msgid "Completed"
 msgstr "Complété"
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_campaign__state__completed
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_campaign_view_search
+msgctxt "destruction campaign"
+msgid "Completed"
+msgstr "Terminée"
+
+#. module: privacy_consent
+#: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_anonymization_assessment__state__completed
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_anonymization_assessment_view_search
+msgctxt "anonymization assessment"
+msgid "Completed"
+msgstr "Complétée"
 
 #. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__docuseal_completed_at
@@ -4906,7 +4931,6 @@ msgstr "Créez votre première politique de rétention"
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_contact_preference__create_uid
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_dashboard__create_uid
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__create_uid
-#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__created_by_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign_line__create_uid
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_register__create_uid
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__create_uid
@@ -4929,6 +4953,12 @@ msgstr "Créez votre première politique de rétention"
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_right__create_uid
 msgid "Created by"
 msgstr "Créé par"
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__created_by_id
+msgctxt "destruction campaign"
+msgid "Created by"
+msgstr "Créée par"
 
 #. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_anonymization_assessment__create_date
@@ -5959,12 +5989,17 @@ msgid "Evening (5 p.m. to 8 p.m.)"
 msgstr "Soirée (17 h - 20 h)"
 
 #. module: privacy_consent
-#: model:ir.actions.act_window,name:privacy_consent.action_privacy_consent_evidence
-#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__evidence_ids
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_evidence_form_view
-#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_form_view
 msgid "Evidence"
 msgstr "Preuve"
+
+#. module: privacy_consent
+#: model:ir.actions.act_window,name:privacy_consent.action_privacy_consent_evidence
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__evidence_ids
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_consent_form_view
+msgctxt "consent evidence list"
+msgid "Evidence"
+msgstr "Preuves"
 
 #. module: privacy_consent
 #. odoo-python
@@ -6013,11 +6048,16 @@ msgid "Execute destruction"
 msgstr "Exécuter la destruction"
 
 #. module: privacy_consent
-#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__executed_count
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_request__state__executed
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_request_view_search
 msgid "Executed"
 msgstr "Exécuté"
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__executed_count
+msgctxt "destruction campaign count"
+msgid "Executed"
+msgstr "Exécutés"
 
 #. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__executed_by_id
@@ -6206,10 +6246,15 @@ msgstr "Nom du fichier"
 
 #. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_calendar__final_disposition
-#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_retention_calendar_view_form
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_retention_calendar_view_search
 msgid "Final disposition"
 msgstr "Sort final"
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_retention_calendar_view_form
+msgctxt "retention calendar form"
+msgid "Final disposition"
+msgstr "Disposition finale"
 
 #. module: privacy_consent
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_document_classification__pi_category__financial
@@ -8264,12 +8309,17 @@ msgstr "Conservation permanente"
 #. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__subject_partner_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__partner_id
-#: model:ir.model.fields,field_description:privacy_consent.field_privacy_document_classification__subject_partner_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_docuseal_send_wizard__partner_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_libresign_send_wizard__partner_id
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_document_classification_view_search
 msgid "Person concerned"
 msgstr "Sujet"
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_document_classification__subject_partner_id
+msgctxt "document classification"
+msgid "Person concerned"
+msgstr "Sujet des données"
 
 #. module: privacy_consent
 #: model_terms:ir.ui.view,arch_db:privacy_consent.portal_consent_detail
@@ -8445,10 +8495,15 @@ msgstr "Gestionnaire vie privée"
 #: model:ir.model.fields,field_description:privacy_consent.field_res_company__privacy_officer_partner_id
 #: model:ir.model.fields,field_description:privacy_consent.field_res_partner__privacy_officer_partner_id
 #: model:ir.model.fields,field_description:privacy_consent.field_res_users__privacy_officer_partner_id
-#: model:res.groups,name:privacy_consent.group_privacy_officer
 #: model_terms:ir.ui.view,arch_db:privacy_consent.view_partner_form_privacy
 msgid "Privacy officer"
 msgstr "Responsable de la protection des RP"
+
+#. module: privacy_consent
+#: model:res.groups,name:privacy_consent.group_privacy_officer
+msgctxt "security group"
+msgid "Privacy officer"
+msgstr "Responsable vie privée"
 
 #. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_framework__officer_required
@@ -8519,9 +8574,14 @@ msgstr "Projet"
 
 #. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_project_project__consent_ids
-#: model_terms:ir.ui.view,arch_db:privacy_consent.view_project_form_privacy
 msgid "Project consents"
 msgstr "Consentements du projet"
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.view_project_form_privacy
+msgctxt "project form"
+msgid "Project consents"
+msgstr "Consentements liés au projet"
 
 #. module: privacy_consent
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_retention_calendar__document_type__project_file
@@ -8567,8 +8627,6 @@ msgid "Published contact information"
 msgstr "Coordonnées publiées"
 
 #. module: privacy_consent
-#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__purpose_id
-#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_request_wizard__purpose_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_withdraw_wizard__purpose_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__purpose_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_docuseal_send_wizard__purpose_id
@@ -8576,7 +8634,6 @@ msgstr "Coordonnées publiées"
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_email_sequence__purpose_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_libresign_send_wizard__purpose_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_libresign_template__purpose_id
-#: model:ir.model.fields,field_description:privacy_consent.field_privacy_notice__purpose_id
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_retention_policy__purpose_id
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_destruction_request_view_search
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_docuseal_template_view_search
@@ -8586,6 +8643,14 @@ msgstr "Coordonnées publiées"
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_retention_policy_view_search
 msgid "Purpose"
 msgstr "Finalité"
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__purpose_id
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_request_wizard__purpose_id
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_notice__purpose_id
+msgctxt "consent, notice, request"
+msgid "Purpose"
+msgstr "Objet"
 
 #. module: privacy_consent
 #: model_terms:ir.ui.view,arch_db:privacy_consent.portal_consent_renew_confirm
@@ -9004,10 +9069,15 @@ msgid "Result"
 msgstr "Résultat"
 
 #. module: privacy_consent
-#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_purpose_view_form_sequences
 #: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_retention_calendar_view_form
 msgid "Retention"
 msgstr "Conservation"
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_purpose_view_form_sequences
+msgctxt "email sequence"
+msgid "Retention"
+msgstr "Rétention"
 
 #. module: privacy_consent
 #: model_terms:ir.ui.view,arch_db:privacy_consent.view_privacy_framework_form
@@ -9523,10 +9593,15 @@ msgid "Skip"
 msgstr "Ignorer"
 
 #. module: privacy_consent
-#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__skipped_count
 #: model:ir.model.fields.selection,name:privacy_consent.selection__privacy_destruction_campaign_line__state__skipped
 msgid "Skipped"
 msgstr "Ignoré"
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_campaign__skipped_count
+msgctxt "destruction campaign count"
+msgid "Skipped"
+msgstr "Ignorés"
 
 #. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_destruction_request__skipped_count
@@ -10264,9 +10339,14 @@ msgstr "Info de désabonnement"
 
 #. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_contact_preference__opt_out_reason
-#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_contact_preference_search_view
 msgid "Unsubscribe reason"
 msgstr "Raison du désabonnement"
+
+#. module: privacy_consent
+#: model_terms:ir.ui.view,arch_db:privacy_consent.privacy_contact_preference_search_view
+msgctxt "preference search"
+msgid "Unsubscribe reason"
+msgstr "Raison de désabonnement"
 
 #. module: privacy_consent
 #: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent_withdraw_wizard__update_preferences
@@ -11175,3 +11255,504 @@ msgstr "Vie privée : Créer les demandes de destruction"
 #: model:ir.actions.server,name:privacy_consent.cron_process_scheduled_destructions_ir_actions_server
 msgid "Privacy: Process scheduled destructions"
 msgstr "Vie privée : Traiter les destructions planifiées"
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+#, python-format
+msgid "Invalid state transition: \"%(old)s\" → \"%(new)s\". Use the action buttons."
+msgstr ""
+"Transition d'état invalide : « %(old)s » → « %(new)s ». Utilisez les boutons"
+" d'action."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "Only draft assessments can be started."
+msgstr "Seules les évaluations en brouillon peuvent être démarrées."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "The assessment must be under analysis to be completed."
+msgstr "L'évaluation doit être en analyse pour être complétée."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "Only the privacy officer can approve an anonymization assessment."
+msgstr ""
+"Seul le responsable de la vie privée peut approuver une évaluation "
+"d'anonymisation."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_anonymization_assessment.py:0
+msgid "Only completed assessments can be approved."
+msgstr "Seules les évaluations complétées peuvent être approuvées."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid "Only draft consents can be sent."
+msgstr "Seuls les consentements à l'état brouillon peuvent être envoyés."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid "Only draft or pending consents can be granted."
+msgstr ""
+"Seuls les consentements brouillon ou en attente peuvent être accordés."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid "Only draft or pending consents can be refused."
+msgstr "Seuls les consentements brouillon ou en attente peuvent être refusés."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid "Only granted consents can be withdrawn."
+msgstr "Seuls les consentements accordés peuvent être révoqués."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"A refused consent cannot be reset to draft: the refusal would be overwritten and its trace lost.\n"
+"\n"
+"To give another chance to consent, use \"Send a new request\": a separate request is created, with its own link, and the refusal stays on file."
+msgstr ""
+"Un consentement refusé ne peut pas être remis en brouillon : le refus serait écrasé et sa trace perdue.\n"
+"\n"
+"Pour redonner l'occasion de consentir, utilisez « Renvoyer une nouvelle demande » : une demande distincte est créée, avec son propre lien, et le refus reste au dossier."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid "Granted or withdrawn consents cannot be reset."
+msgstr "Impossible de réinitialiser les consentements accordés ou révoqués."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid "Only draft or pending consents can be sent for signature."
+msgstr ""
+"Seuls les consentements brouillon ou en attente peuvent être envoyés pour "
+"signature."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid "Only granted or expired consents can be renewed."
+msgstr "Seuls les consentements accordés ou expirés peuvent être renouvelés."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid "This consent has already been renewed."
+msgstr "Ce consentement a déjà été renouvelé."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+msgid ""
+"This action only applies to a refused consent. For a granted or expired "
+"consent, use \"Renew\"."
+msgstr ""
+"Cette action ne vaut que pour un consentement refusé. Pour un consentement "
+"accordé ou expiré, utilisez « Renouveler »."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_consent.py:0
+#, python-format
+msgid ""
+"A new request has already been issued for this refusal (consent #%(id)s)."
+msgstr ""
+"Une nouvelle demande a déjà été émise pour ce refus (consentement #%(id)s)."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+#, python-format
+msgid ""
+"Invalid state transition: \"%(old)s\" → \"%(new)s\". Use the approve, "
+"execute and cancel actions."
+msgstr ""
+"Transition d'état invalide : « %(old)s » → « %(new)s ». Utilisez les actions"
+" d'approbation / d'exécution / d'annulation."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid "Only a privacy manager or officer can approve a destruction request."
+msgstr ""
+"Seul un gestionnaire ou responsable de la vie privée peut approuver une "
+"demande de destruction."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid "Only pending requests can be approved."
+msgstr "Seules les demandes en attente peuvent être approuvées."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+#, python-format
+msgid ""
+"An already approved request (%(num)s) targets one or more of these "
+"documents. Execute or cancel it before approving this one."
+msgstr ""
+"Une demande déjà approuvée (%(num)s) cible un ou plusieurs de ces documents."
+" Exécutez-la ou annulez-la avant d'approuver celle-ci."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid "Only the privacy officer can execute a data destruction."
+msgstr ""
+"Seul le responsable de la vie privée peut exécuter une destruction de "
+"données."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid "Only approved requests can be executed."
+msgstr "Seules les demandes approuvées peuvent être exécutées."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+#, python-format
+msgid "Invalid destruction method: %(method)s"
+msgstr "Méthode de destruction invalide : %(method)s"
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid "An executed request cannot be cancelled."
+msgstr "Impossible d'annuler une demande exécutée."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+msgid ""
+"The certificate is only available once the destruction has been executed."
+msgstr "Le certificat n'est disponible qu'après exécution de la destruction."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction.py:0
+#, python-format
+msgid "A destruction request already exists for %(name)s: %(num)s"
+msgstr "Une demande de destruction existe déjà pour %(name)s : %(num)s"
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_campaign.py:0
+msgid "Only draft campaigns can be scanned."
+msgstr "Seules les campagnes en brouillon peuvent être balayées."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_campaign.py:0
+msgid "Only the privacy officer can approve a destruction campaign."
+msgstr ""
+"Seul le responsable de la vie privée peut approuver une campagne de "
+"destruction."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_campaign.py:0
+msgid "Only campaigns under review can be approved."
+msgstr "Seules les campagnes en révision peuvent être approuvées."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_campaign.py:0
+msgid "The campaign contains no document to destroy."
+msgstr "La campagne ne contient aucun document à détruire."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_campaign.py:0
+msgid "Only the privacy officer can execute a destruction campaign."
+msgstr ""
+"Seul le responsable de la vie privée peut exécuter une campagne de "
+"destruction."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_campaign.py:0
+msgid "Only approved campaigns can be executed."
+msgstr "Seules les campagnes approuvées peuvent être exécutées."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_campaign.py:0
+msgid "A completed campaign cannot be cancelled."
+msgstr "Impossible d'annuler une campagne terminée."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_register.py:0
+#, python-format
+msgid ""
+"The destruction register is immutable under %(citation)s. Only the notes can"
+" be modified."
+msgstr ""
+"Le registre de destruction est immuable conformément à %(citation)s. Seules "
+"les notes peuvent être modifiées."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_register.py:0
+#, python-format
+msgid ""
+"Destruction register entries cannot be deleted. This is required by "
+"%(citation)s."
+msgstr ""
+"Les entrées du registre de destruction ne peuvent pas être supprimées. Ceci "
+"est requis par %(citation)s."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_register.py:0
+msgid ""
+"A partial destruction must name what was destroyed in \"Destroyed "
+"elements\": without that name, \"Part of the record\" asserts nothing "
+"verifiable."
+msgstr ""
+"Une destruction partielle doit nommer ce qui a été détruit dans « Éléments "
+"détruits » : sans ce nom, « partie de l'enregistrement » n'affirme rien de "
+"vérifiable."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_register.py:0
+#, python-format
+msgid ""
+"The entry says \"Anonymization\" of \"%(name)s\" (%(model)s,%(id)s) with an "
+"\"Entire record\" scope, which asserts that the record no longer exists. "
+"Anonymizing KEEPS it: the entry must declare a \"Part of the record\" scope "
+"and name the cleared fields."
+msgstr ""
+"L'entrée dit « Anonymisation » de « %(name)s » (%(model)s,%(id)s) avec une "
+"portée « Enregistrement entier », qui affirme que l'enregistrement n'existe "
+"plus. Anonymiser le GARDE : l'entrée doit déclarer une portée « Partie de "
+"l'enregistrement » et nommer les champs vidés."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_destruction_register.py:0
+#, python-format
+msgid ""
+"The record \"%(name)s\" (%(model)s,%(id)s) still exists: the register cannot attest its destruction.\n"
+"\n"
+"Two possible causes.\n"
+"• The destruction was bypassed: a module that overrides \"_execute_destruction\" without calling super() disables the guards of the others.\n"
+"• The destruction is PARTIAL and does not say so. In that case the entry must carry a \"Part of the record\" scope and name the destroyed elements."
+msgstr ""
+"L'enregistrement « %(name)s » (%(model)s,%(id)s) existe toujours : le registre ne peut pas attester sa destruction.\n"
+"\n"
+"Deux causes possibles.\n"
+"• La destruction a été contournée — un module qui surcharge « _execute_destruction » sans relayer à super() neutralise les gardes des autres.\n"
+"• La destruction est PARTIELLE et ne le déclare pas. Dans ce cas l'entrée doit porter une portée « Partie de l'enregistrement » et nommer les éléments détruits."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_document_classification.py:0
+#, python-format
+msgid ""
+"The model \"%(model)s\" cannot be classified. Only models that can hold "
+"personal information are allowed."
+msgstr ""
+"Le modèle « %(model)s » ne peut pas être classifié. Seuls les modèles "
+"pouvant contenir des renseignements personnels sont autorisés."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_document_classification.py:0
+msgid "No linked source record."
+msgstr "Aucun enregistrement source associé."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_document_classification.py:0
+#, python-format
+msgid "Model \"%(model)s\" not found."
+msgstr "Modèle « %(model)s » introuvable."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_docuseal_interface.py:0
+msgid "The DocuSeal API key is not configured."
+msgstr "La clé API DocuSeal n'est pas configurée."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_docuseal_interface.py:0
+#: code:addons/privacy_consent/models/privacy_libresign_interface.py:0
+#, python-format
+msgid "Unsupported HTTP method: %(method)s"
+msgstr "Méthode HTTP non prise en charge : %(method)s"
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_docuseal_interface.py:0
+msgid "The request to the DocuSeal API timed out."
+msgstr "La requête à l'API DocuSeal a expiré."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_docuseal_interface.py:0
+msgid "Could not connect to the DocuSeal API."
+msgstr "Impossible de se connecter à l'API DocuSeal."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_libresign_interface.py:0
+msgid "The LibreSign credentials are not configured."
+msgstr "Les identifiants LibreSign ne sont pas configurés."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_libresign_interface.py:0
+msgid "The request to the LibreSign API timed out."
+msgstr "La requête à l'API LibreSign a expiré."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_libresign_interface.py:0
+msgid "Could not connect to the LibreSign API."
+msgstr "Impossible de se connecter à l'API LibreSign."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_notice.py:0
+#: code:addons/privacy_consent/wizards/privacy_consent_request_wizard.py:0
+#, python-format
+msgid ""
+"The template \"%(name)s\" has no content. Add content before requesting "
+"consent."
+msgstr ""
+"Le modèle « %(name)s » n'a pas de contenu. Veuillez ajouter du contenu avant"
+" de demander le consentement."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_url_guard.py:0
+#, python-format
+msgid "The %(label)s URL is not configured."
+msgstr "L'URL %(label)s n'est pas configurée."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_url_guard.py:0
+#, python-format
+msgid "The %(label)s URL must use http or https (received: %(scheme)s)."
+msgstr "L'URL %(label)s doit utiliser http ou https (reçu : %(scheme)s)."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_url_guard.py:0
+#, python-format
+msgid "The %(label)s URL is invalid (missing host)."
+msgstr "L'URL %(label)s est invalide (hôte manquant)."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/models/privacy_url_guard.py:0
+#, python-format
+msgid "The %(label)s URL points to a forbidden address (%(addr)s)."
+msgstr "L'URL %(label)s pointe vers une adresse interdite (%(addr)s)."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/wizards/privacy_consent_request_wizard.py:0
+msgid "Select at least one recipient."
+msgstr "Veuillez sélectionner au moins un destinataire."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/wizards/privacy_consent_request_wizard.py:0
+msgid "Select a consent template or a group."
+msgstr "Veuillez sélectionner un modèle de consentement ou un groupe."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/wizards/privacy_consent_request_wizard.py:0
+msgid ""
+"All the selected contacts already have a pending or active consent for the "
+"selected templates."
+msgstr ""
+"Tous les contacts sélectionnés possèdent déjà un consentement en attente ou "
+"actif pour les modèles sélectionnés."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/wizards/privacy_consent_withdraw_wizard.py:0
+msgid "Only a granted consent can be withdrawn."
+msgstr "Seuls les consentements accordés peuvent être retirés."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/wizards/privacy_docuseal_send_wizard.py:0
+#: code:addons/privacy_consent/wizards/privacy_libresign_send_wizard.py:0
+msgid "The contact needs an email address to receive the signature request."
+msgstr ""
+"Le contact doit avoir une adresse courriel pour recevoir la demande de "
+"signature."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/wizards/privacy_docuseal_send_wizard.py:0
+msgid "DocuSeal is not configured. Configure it in the Settings."
+msgstr ""
+"DocuSeal n'est pas configuré. Veuillez le configurer dans les Paramètres."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/wizards/privacy_docuseal_send_wizard.py:0
+#, python-format
+msgid "Creating the DocuSeal submission failed: %(error)s"
+msgstr "Échec de la création de la soumission DocuSeal : %(error)s"
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/wizards/privacy_docuseal_send_wizard.py:0
+msgid "DocuSeal returned no submission identifier."
+msgstr "DocuSeal n'a pas retourné d'identifiant de soumission."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/wizards/privacy_libresign_send_wizard.py:0
+msgid "LibreSign is not configured. Configure it in the Settings."
+msgstr ""
+"LibreSign n'est pas configuré. Veuillez le configurer dans les Paramètres."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/wizards/privacy_libresign_send_wizard.py:0
+msgid ""
+"No PDF template is set on the LibreSign template and no consent report is "
+"available."
+msgstr ""
+"Aucun modèle PDF configuré sur le modèle LibreSign et aucun rapport de "
+"consentement n'est disponible."
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/wizards/privacy_libresign_send_wizard.py:0
+#, python-format
+msgid "Creating the LibreSign signature request failed: %(error)s"
+msgstr "Échec de la création de la demande de signature LibreSign : %(error)s"
+
+#. module: privacy_consent
+#. odoo-python
+#: code:addons/privacy_consent/wizards/privacy_libresign_send_wizard.py:0
+msgid "LibreSign returned no file UUID."
+msgstr "LibreSign n'a pas retourné d'UUID de fichier."

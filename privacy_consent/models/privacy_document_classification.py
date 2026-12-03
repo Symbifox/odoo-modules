@@ -191,9 +191,7 @@ class PrivacyDocumentClassification(models.Model):
         for record in self:
             if record.res_model and record.res_model not in allowed:
                 raise ValidationError(
-                    f"Le modèle « {record.res_model} » ne peut pas être classifié. "
-                    f"Seuls les modèles pouvant contenir des renseignements personnels "
-                    f"sont autorisés."
+                    self.env._('The model "%(model)s" cannot be classified. Only models that can hold personal information are allowed.', model=record.res_model)
                 )
 
     @api.depends("res_model", "res_id")
@@ -246,10 +244,10 @@ class PrivacyDocumentClassification(models.Model):
         """Open the classified record in form view."""
         self.ensure_one()
         if not self.res_model or not self.res_id:
-            raise UserError("Aucun enregistrement source associé.")
+            raise UserError(self.env._('No linked source record.'))
         if self.res_model not in self.env:
             raise UserError(
-                f"Modèle « {self.res_model} » introuvable."
+                self.env._('Model "%(model)s" not found.', model=self.res_model)
             )
         target = self.env[self.res_model].browse(self.res_id).exists()
         if not target:

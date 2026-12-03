@@ -193,9 +193,7 @@ class ResConfigSettings(models.TransientModel):
             return False
         if not Fernet:
             raise UserError(
-                "Le paquet 'cryptography' est requis pour stocker "
-                "les identifiants de manière sécurisée. "
-                "Installez-le avec: pip install cryptography"
+                self.env._("The 'cryptography' package is required to store the credentials securely. Install it with: pip install cryptography")
             )
         key = self._get_encryption_key()
         f = Fernet(key.encode())

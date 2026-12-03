@@ -57,7 +57,7 @@
                             </t>
                             <t t-call="privacy_breach_notice.report_breach_notice_rows">
                                 <t t-set="label">Occurrence</t>
-                                <t t-set="value" t-value="o.occurred_from and ('%s%s%s' % (o.occurred_from, (' au %s' % o.occurred_to) if o.occurred_to else '', ' (approximatif)' if o.occurred_approximate else ''))"/>
+                                <t t-set="value" t-value="o._report_occurred_text()"/>
                             </t>
                             <t t-call="privacy_breach_notice.report_breach_notice_rows">
                                 <t t-set="label">Observed by the service provider</t>
@@ -79,7 +79,7 @@
                                 </t>
                                 <t t-call="privacy_breach_notice.report_breach_notice_rows">
                                     <t t-set="label">Persons concerned</t>
-                                    <t t-set="value" t-value="o.subject_count and ('%s%s%s' % (o.subject_count, ' (approximatif)' if o.subject_count_estimate else '', (', dont %s résidant au Québec' % o.subject_count_quebec) if o.subject_count_quebec else ''))"/>
+                                    <t t-set="value" t-value="o._report_subject_count_text()"/>
                                 </t>
                             </table>
 

@@ -313,6 +313,32 @@ class PrivacyBreachNotice(models.Model):
                                         "and the company of the initial "
                                         "notice."))
 
+    # --- Ce que le PDF affiche : composé ici pour être traduit (le gabarit le rend tel quel) --
+    def _report_occurred_text(self):
+        """« du … au … (approximatif) » dans la langue du rendu (celle de l'expéditeur)."""
+        self.ensure_one()
+        if not self.occurred_from:
+            return False
+        texte = str(self.occurred_from)
+        if self.occurred_to:
+            texte = self.env._("%(start)s to %(end)s", start=texte, end=self.occurred_to)
+        if self.occurred_approximate:
+            texte = self.env._("%s (approximate)", texte)
+        return texte
+
+    def _report_subject_count_text(self):
+        """Le nombre de personnes, approximatif ou non, et la part résidant au Québec."""
+        self.ensure_one()
+        if not self.subject_count:
+            return False
+        texte = str(self.subject_count)
+        if self.subject_count_estimate:
+            texte = self.env._("%s (approximate)", texte)
+        if self.subject_count_quebec:
+            texte = self.env._("%(count)s, including %(quebec)s residing in Québec",
+                               count=texte, quebec=self.subject_count_quebec)
+        return texte
+
     @api.constrains("occurred_from", "occurred_to", "report_period_from", "report_period_to")
     def _check_periods(self):
         for notice in self:

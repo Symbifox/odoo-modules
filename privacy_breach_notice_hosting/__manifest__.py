@@ -1,7 +1,7 @@
 {
     "name": "Vie privée : avis de violation depuis l'hébergement",
     # 18.0.1.1.0: Source in English; French moved to i18n/fr_CA.po.
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.1.1",
     "category": "Privacy/Compliance",
     "summary": "Un événement de sécurité d'hébergement se qualifie (touche-t-il des renseignements "
                "d'un client, et pourquoi pas) et prépare un avis par responsable touché",

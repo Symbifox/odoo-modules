@@ -71,3 +71,13 @@ msgstr "rendez-vous.ics"
 #: code:addons/bf_appointment/models/resource_booking.py:0
 msgid "RDV - %s"
 msgstr "RDV - %s"
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/res_config_settings.py:0
+msgid ""
+"The 'cryptography' package is required to store the credentials securely. "
+"Install it with: pip install cryptography"
+msgstr ""
+"Le paquet 'cryptography' est requis pour stocker les identifiants de manière"
+" sécurisée. Installez-le avec: pip install cryptography"

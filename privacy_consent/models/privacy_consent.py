@@ -457,7 +457,7 @@ class PrivacyConsent(models.Model):
         """Send consent request (mark as pending)."""
         for consent in self:
             if consent.status != "draft":
-                raise UserError("Seuls les consentements à l'état brouillon peuvent être envoyés.")
+                raise UserError(self.env._('Only draft consents can be sent.'))
             consent.write({
                 "status": "pending",
                 "requested_at": fields.Datetime.now(),
@@ -472,7 +472,7 @@ class PrivacyConsent(models.Model):
         """Mark consent as granted."""
         for consent in self:
             if consent.status not in ("draft", "pending"):
-                raise UserError("Seuls les consentements brouillon ou en attente peuvent être accordés.")
+                raise UserError(self.env._('Only draft or pending consents can be granted.'))
             consent.write({
                 "status": "granted",
                 "granted_at": fields.Datetime.now(),
@@ -488,7 +488,7 @@ class PrivacyConsent(models.Model):
         """Mark consent as refused."""
         for consent in self:
             if consent.status not in ("draft", "pending"):
-                raise UserError("Seuls les consentements brouillon ou en attente peuvent être refusés.")
+                raise UserError(self.env._('Only draft or pending consents can be refused.'))
             consent.write({
                 "status": "refused",
                 "refused_at": fields.Datetime.now(),
@@ -503,7 +503,7 @@ class PrivacyConsent(models.Model):
         """Open withdrawal wizard."""
         self.ensure_one()
         if self.status != "granted":
-            raise UserError("Seuls les consentements accordés peuvent être révoqués.")
+            raise UserError(self.env._('Only granted consents can be withdrawn.'))
         return {
             "type": "ir.actions.act_window",
             "name": self.env._("Withdraw consent"),
@@ -525,14 +525,10 @@ class PrivacyConsent(models.Model):
         for consent in self:
             if consent.status == "refused":
                 raise UserError(
-                    "Un consentement refusé ne peut pas être remis en brouillon : "
-                    "le refus serait écrasé et sa trace perdue.\n\n"
-                    "Pour redonner l'occasion de consentir, utilisez « Renvoyer "
-                    "une nouvelle demande » : une demande distincte est créée, "
-                    "avec son propre lien, et le refus reste au dossier."
+                    self.env._('A refused consent cannot be reset to draft: the refusal would be overwritten and its trace lost.\n\nTo give another chance to consent, use "Send a new request": a separate request is created, with its own link, and the refusal stays on file.')
                 )
             if consent.status in ("granted", "withdrawn"):
-                raise UserError("Impossible de réinitialiser les consentements accordés ou révoqués.")
+                raise UserError(self.env._('Granted or withdrawn consents cannot be reset.'))
             consent.write({"status": "draft"})
         return True
 
@@ -880,7 +876,7 @@ class PrivacyConsent(models.Model):
         """Open wizard to send for DocuSeal signature."""
         self.ensure_one()
         if self.status not in ("draft", "pending"):
-            raise UserError("Seuls les consentements brouillon ou en attente peuvent être envoyés pour signature.")
+            raise UserError(self.env._('Only draft or pending consents can be sent for signature.'))
 
         return {
             "type": "ir.actions.act_window",
@@ -931,7 +927,7 @@ class PrivacyConsent(models.Model):
         """Open wizard to send for LibreSign signature."""
         self.ensure_one()
         if self.status not in ("draft", "pending"):
-            raise UserError("Seuls les consentements brouillon ou en attente peuvent être envoyés pour signature.")
+            raise UserError(self.env._('Only draft or pending consents can be sent for signature.'))
 
         return {
             "type": "ir.actions.act_window",
@@ -983,11 +979,11 @@ class PrivacyConsent(models.Model):
         self.ensure_one()
 
         if self.status not in ("granted", "expired"):
-            raise UserError("Seuls les consentements accordés ou expirés peuvent être renouvelés.")
+            raise UserError(self.env._('Only granted or expired consents can be renewed.'))
 
         # Check if already renewed
         if self.renewed_to_id:
-            raise UserError("Ce consentement a déjà été renouvelé.")
+            raise UserError(self.env._('This consent has already been renewed.'))
 
         # Create new consent
         new_consent = self.copy({
@@ -1050,13 +1046,11 @@ class PrivacyConsent(models.Model):
 
         if self.status != "refused":
             raise UserError(
-                "Cette action ne vaut que pour un consentement refusé. "
-                "Pour un consentement accordé ou expiré, utilisez « Renouveler »."
+                self.env._('This action only applies to a refused consent. For a granted or expired consent, use "Renew".')
             )
         if self.renewed_to_id:
             raise UserError(
-                f"Une nouvelle demande a déjà été émise pour ce refus "
-                f"(consentement #{self.renewed_to_id.id})."
+                self.env._('A new request has already been issued for this refusal (consent #%(id)s).', id=self.renewed_to_id.id)
             )
 
         # La version EN VIGUEUR, pas celle figée sur le consentement refusé :

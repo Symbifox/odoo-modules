@@ -66,13 +66,13 @@ class PrivacyLibresignSendWizard(models.TransientModel):
         self.ensure_one()
 
         if not self.partner_email:
-            raise UserError("Le contact doit avoir une adresse courriel pour recevoir la demande de signature.")
+            raise UserError(self.env._('The contact needs an email address to receive the signature request.'))
 
         # Get LibreSign config
         Config = self.env["privacy.libresign.config"]
         config = Config.get_config()
         if not config:
-            raise UserError("LibreSign n'est pas configuré. Veuillez le configurer dans les Paramètres.")
+            raise UserError(self.env._('LibreSign is not configured. Configure it in the Settings.'))
 
         # Get PDF content — use template PDF or generate from consent
         if self.template_id.pdf_template:
@@ -90,8 +90,7 @@ class PrivacyLibresignSendWizard(models.TransientModel):
                 file_data = base64.b64encode(pdf_content)
             else:
                 raise UserError(
-                    "Aucun modèle PDF configuré sur le modèle LibreSign "
-                    "et aucun rapport de consentement n'est disponible."
+                    self.env._('No PDF template is set on the LibreSign template and no consent report is available.')
                 )
 
         # Prepare signer data
@@ -112,7 +111,7 @@ class PrivacyLibresignSendWizard(models.TransientModel):
                 name=doc_name,
             )
         except Exception as e:
-            raise UserError(f"Échec de la création de la demande de signature LibreSign : {e}")
+            raise UserError(self.env._('Creating the LibreSign signature request failed: %(error)s', error=e))
 
         # Extract file UUID from response
         file_uuid = (
@@ -121,7 +120,7 @@ class PrivacyLibresignSendWizard(models.TransientModel):
             or result.get("data", {}).get("uuid")
         )
         if not file_uuid:
-            raise UserError("LibreSign n'a pas retourné d'UUID de fichier.")
+            raise UserError(self.env._('LibreSign returned no file UUID.'))
 
         self.consent_id.write({
             "libresign_file_uuid": str(file_uuid),

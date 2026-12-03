@@ -207,8 +207,7 @@ class PrivacyAnonymizationAssessment(models.Model):
                 allowed = self._STATE_TRANSITIONS.get(record.state, set())
                 if new_state != record.state and new_state not in allowed:
                     raise UserError(
-                        f"Transition d'état invalide : « {record.state} » → "
-                        f"« {new_state} ». Utilisez les boutons d'action."
+                        self.env._('Invalid state transition: "%(old)s" → "%(new)s". Use the action buttons.', old=record.state, new=new_state)
                     )
         return super().write(vals)
 
@@ -244,7 +243,7 @@ class PrivacyAnonymizationAssessment(models.Model):
         """Move to analysis state."""
         for record in self:
             if record.state != "draft":
-                raise UserError("Seules les évaluations en brouillon peuvent être démarrées.")
+                raise UserError(self.env._('Only draft assessments can be started.'))
             record.write({"state": "analysis"})
             record.message_post(
                 body="Analyse d'anonymisation démarrée.",
@@ -256,7 +255,7 @@ class PrivacyAnonymizationAssessment(models.Model):
         """Complete the analysis — validates all 3 criteria are filled."""
         for record in self:
             if record.state not in ("analysis", "reassessment_due"):
-                raise UserError("L'évaluation doit être en analyse pour être complétée.")
+                raise UserError(self.env._('The assessment must be under analysis to be completed.'))
             # Validate all 3 criteria
             missing = []
             if not record.individualization_risk:
@@ -290,12 +289,11 @@ class PrivacyAnonymizationAssessment(models.Model):
             "privacy_consent.group_privacy_officer"
         ):
             raise UserError(
-                "Seul le responsable de la vie privée peut approuver "
-                "une évaluation d'anonymisation."
+                self.env._('Only the privacy officer can approve an anonymization assessment.')
             )
         for record in self:
             if record.state != "completed":
-                raise UserError("Seules les évaluations complétées peuvent être approuvées.")
+                raise UserError(self.env._('Only completed assessments can be approved.'))
             record.write({
                 "approved_by_id": self.env.user.id,
                 "approval_date": fields.Date.today(),

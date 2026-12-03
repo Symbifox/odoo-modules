@@ -220,8 +220,7 @@ class PrivacyDestructionRegister(models.Model):
         if set(vals.keys()) - allowed_fields:
             citation = self._register_immutability_citation()
             raise UserError(
-                "Le registre de destruction est immuable conformément à "
-                f"{citation}. Seules les notes peuvent être modifiées."
+                self.env._('The destruction register is immutable under %(citation)s. Only the notes can be modified.', citation=citation)
             )
         return super().write(vals)
 
@@ -229,8 +228,7 @@ class PrivacyDestructionRegister(models.Model):
         """Prevent deletion of register entries (legal immutability)."""
         citation = self._register_immutability_citation()
         raise UserError(
-            "Les entrées du registre de destruction ne peuvent pas être "
-            f"supprimées. Ceci est requis par {citation}."
+            self.env._('Destruction register entries cannot be deleted. This is required by %(citation)s.', citation=citation)
         )
 
     def _register_immutability_citation(self):
@@ -320,9 +318,7 @@ class PrivacyDestructionRegister(models.Model):
         portee = vals.get("destruction_scope") or "full"
         if portee == "partial" and not vals.get("res_field"):
             raise UserError(
-                "Une destruction partielle doit nommer ce qui a été détruit "
-                "dans « Éléments détruits » : sans ce nom, « partie de "
-                "l'enregistrement » n'affirme rien de vérifiable."
+                self.env._('A partial destruction must name what was destroyed in "Destroyed elements": without that name, "Part of the record" asserts nothing verifiable.')
             )
         if vals.get("destruction_method") != "anonymize":
             return
@@ -339,11 +335,7 @@ class PrivacyDestructionRegister(models.Model):
             vals.get("res_model"), cible,
         )
         raise UserError(
-            f"L'entrée dit « Anonymisation » de « {vals.get('res_name') or cible} » "
-            f"({vals.get('res_model')},{cible}) avec une portée "
-            f"« Enregistrement entier », qui affirme que l'enregistrement n'existe "
-            f"plus. Anonymiser le GARDE : l'entrée doit déclarer une portée "
-            f"« Partie de l'enregistrement » et nommer les champs vidés."
+            self.env._('The entry says "Anonymization" of "%(name)s" (%(model)s,%(id)s) with an "Entire record" scope, which asserts that the record no longer exists. Anonymizing KEEPS it: the entry must declare a "Part of the record" scope and name the cleared fields.', name=vals.get('res_name') or cible, model=vals.get('res_model'), id=cible)
         )
 
     @api.model
@@ -403,16 +395,7 @@ class PrivacyDestructionRegister(models.Model):
             res_model, res_id, still_active,
         )
         raise UserError(
-            f"L'enregistrement « {vals.get('res_name') or res_id} » "
-            f"({res_model},{res_id}) existe toujours : le registre ne peut pas "
-            f"attester sa destruction.\n\n"
-            f"Deux causes possibles.\n"
-            f"• La destruction a été contournée — un module qui surcharge "
-            f"« _execute_destruction » sans relayer à super() neutralise les "
-            f"gardes des autres.\n"
-            f"• La destruction est PARTIELLE et ne le déclare pas. Dans ce cas "
-            f"l'entrée doit porter une portée « Partie de l'enregistrement » et "
-            f"nommer les éléments détruits."
+            self.env._('The record "%(name)s" (%(model)s,%(id)s) still exists: the register cannot attest its destruction.\n\nTwo possible causes.\n• The destruction was bypassed: a module that overrides "_execute_destruction" without calling super() disables the guards of the others.\n• The destruction is PARTIAL and does not say so. In that case the entry must carry a "Part of the record" scope and name the destroyed elements.', name=vals.get('res_name') or res_id, model=res_model, id=res_id)
         )
 
     def _compute_verification_hash(self, previous_hash=None):
@@ -525,6 +508,19 @@ class PrivacyDestructionRegister(models.Model):
             if code in actives:
                 return code
         return self.env.lang or "en_US"
+
+    @api.model
+    def _env_appelant(self):
+        """L'environnement dans la langue de la personne qui agit.
+
+        Les méthodes épinglées sur `_langue_du_registre` écrivent le journal, le certificat et
+        le registre dans la langue du registre ; l'épinglage garde la langue de l'appelant
+        dans `privacy_caller_lang`. Une erreur montrée à la personne se lève dans SA langue.
+        """
+        langue = self.env.context.get("privacy_caller_lang")
+        if langue and langue != self.env.lang:
+            return self.env(context=dict(self.env.context, lang=langue))
+        return self.env
 
     @api.model
     def create_from_destruction_request(self, request, consent_snapshot=None):

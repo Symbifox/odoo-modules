@@ -49,7 +49,7 @@ class PrivacyConsentWithdrawWizard(models.TransientModel):
         self.ensure_one()
 
         if self.consent_id.status != "granted":
-            raise UserError("Seuls les consentements accordés peuvent être retirés.")
+            raise UserError(self.env._('Only a granted consent can be withdrawn.'))
 
         # Build reason text
         # Écrit au consentement (pièce de preuve) : dans la langue du registre, comme le

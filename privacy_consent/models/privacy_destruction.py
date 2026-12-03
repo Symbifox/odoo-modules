@@ -326,9 +326,7 @@ class PrivacyDestructionRequest(models.Model):
                 allowed = self._STATE_TRANSITIONS.get(record.state, set())
                 if new_state != record.state and new_state not in allowed:
                     raise UserError(
-                        f"Transition d'état invalide : « {record.state} » → "
-                        f"« {new_state} ». Utilisez les actions d'approbation / "
-                        f"d'exécution / d'annulation."
+                        self.env._('Invalid state transition: "%(old)s" → "%(new)s". Use the approve, execute and cancel actions.', old=record.state, new=new_state)
                     )
         return super().write(vals)
 
@@ -362,12 +360,11 @@ class PrivacyDestructionRequest(models.Model):
             "privacy_consent.group_privacy_manager"
         ):
             raise UserError(
-                "Seul un gestionnaire ou responsable de la vie privée peut approuver "
-                "une demande de destruction."
+                self.env._('Only a privacy manager or officer can approve a destruction request.')
             )
         for request in self:
             if request.state != "pending":
-                raise UserError("Seules les demandes en attente peuvent être approuvées.")
+                raise UserError(self.env._('Only pending requests can be approved.'))
             # Prevent two approved requests targeting the same classified documents
             if request.classification_ids:
                 conflicting = self.search([
@@ -377,9 +374,7 @@ class PrivacyDestructionRequest(models.Model):
                 ], limit=1)
                 if conflicting:
                     raise UserError(
-                        f"Une demande déjà approuvée ({conflicting.certificate_number}) "
-                        f"cible un ou plusieurs de ces documents. "
-                        f"Exécutez-la ou annulez-la avant d'approuver celle-ci."
+                        self.env._('An already approved request (%(num)s) targets one or more of these documents. Execute or cancel it before approving this one.', num=conflicting.certificate_number)
                     )
             request.write({"state": "approved"})
             request.message_post(
@@ -394,17 +389,16 @@ class PrivacyDestructionRequest(models.Model):
             "privacy_consent.group_privacy_officer"
         ):
             raise UserError(
-                "Seul le responsable de la vie privée peut exécuter "
-                "une destruction de données."
+                self.env._('Only the privacy officer can execute a data destruction.')
             )
         # Le journal, le certificat et le registre s'écrivent dans la langue du registre,
         # pas dans celle de la personne qui exécute (pièces de preuve).
         langue = self.env["privacy.destruction.register"]._langue_du_registre()
         if self.env.lang != langue:
-            return self.with_context(lang=langue).action_execute()
+            return self.with_context(lang=langue, privacy_caller_lang=self.env.lang or "en_US").action_execute()
         for request in self:
             if request.state != "approved":
-                raise UserError("Seules les demandes approuvées peuvent être exécutées.")
+                raise UserError(self.env["privacy.destruction.register"]._env_appelant()._('Only approved requests can be executed.'))
 
             # Determine method from policy, calendar, or default
             if request.policy_id:
@@ -493,7 +487,7 @@ class PrivacyDestructionRequest(models.Model):
                     and not request.applied_effects
                     and not request.skipped_count
                     and not request.destroyed_count):
-                raise UserError(_(
+                raise UserError(self.env["privacy.destruction.register"]._env_appelant()._(
                     "Request %(num)s destroyed nothing and attempted "
                     "nothing: no targeted document, no consent, no "
                     "credential. Nothing will be certified and nothing "
@@ -748,12 +742,12 @@ class PrivacyDestructionRequest(models.Model):
         """
         langue = self.env["privacy.destruction.register"]._langue_du_registre()
         if self.env.lang != langue:
-            return self.with_context(lang=langue)._execute_document_destruction(method)
+            return self.with_context(lang=langue, privacy_caller_lang=self.env.lang or "en_US")._execute_document_destruction(method)
         self.ensure_one()
         # Validate method
         valid_methods = {"anonymize", "delete", "secure_wipe", "archive", "manual"}
         if method not in valid_methods:
-            raise UserError(f"Méthode de destruction invalide : {method}")
+            raise UserError(self.env["privacy.destruction.register"]._env_appelant()._('Invalid destruction method: %(method)s', method=method))
 
         destroyed = self.env["privacy.document.classification"]
         skipped = self.env["privacy.document.classification"]
@@ -1283,7 +1277,7 @@ in accordance with applicable privacy laws and regulations.
         """Cancel destruction request."""
         for request in self:
             if request.state == "executed":
-                raise UserError("Impossible d'annuler une demande exécutée.")
+                raise UserError(self.env._('An executed request cannot be cancelled.'))
             request.write({"state": "cancelled"})
             request.message_post(
                 body="Demande de destruction annulée.",
@@ -1295,7 +1289,7 @@ in accordance with applicable privacy laws and regulations.
         """View/Download destruction certificate via QWeb report."""
         self.ensure_one()
         if self.state != "executed":
-            raise UserError("Le certificat n'est disponible qu'après exécution de la destruction.")
+            raise UserError(self.env._('The certificate is only available once the destruction has been executed.'))
         return self.env.ref(
             "privacy_consent.action_report_destruction_certificate"
         ).report_action(self)
@@ -1328,8 +1322,7 @@ in accordance with applicable privacy laws and regulations.
         ], limit=1)
         if existing:
             raise UserError(
-                f"Une demande de destruction existe déjà pour {partner.name} : "
-                f"{existing.certificate_number}"
+                self.env._('A destruction request already exists for %(name)s: %(num)s', name=partner.name, num=existing.certificate_number)
             )
 
         # Find or create a generic retention policy

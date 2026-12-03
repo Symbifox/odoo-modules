@@ -23,7 +23,7 @@ class PrivacyDocusealInterface(models.AbstractModel):
         """Get API headers with authentication."""
         api_key = config._decrypt_value(config.sudo().api_key_encrypted)
         if not api_key:
-            raise UserError("La clé API DocuSeal n'est pas configurée.")
+            raise UserError(self.env._('The DocuSeal API key is not configured.'))
         return {
             "X-Auth-Token": api_key,
             "Content-Type": "application/json",
@@ -33,7 +33,7 @@ class PrivacyDocusealInterface(models.AbstractModel):
     def _make_request(self, config, method, endpoint, data=None, timeout=30):
         """Make an API request to DocuSeal."""
         url = f"{config.api_url}{endpoint}"
-        assert_safe_url(url, "DocuSeal")
+        assert_safe_url(url, "DocuSeal", self.env)
         headers = self._get_headers(config)
 
         try:
@@ -46,7 +46,7 @@ class PrivacyDocusealInterface(models.AbstractModel):
             elif method == "DELETE":
                 response = requests.delete(url, headers=headers, timeout=timeout)
             else:
-                raise UserError(f"Méthode HTTP non prise en charge : {method}")
+                raise UserError(self.env._('Unsupported HTTP method: %(method)s', method=method))
 
             if response.status_code >= 400:
                 error_msg = response.text or f"HTTP {response.status_code}"
@@ -56,9 +56,9 @@ class PrivacyDocusealInterface(models.AbstractModel):
             return response.json() if response.text else {}
 
         except requests.exceptions.Timeout:
-            raise UserError("La requête à l'API DocuSeal a expiré.")
+            raise UserError(self.env._('The request to the DocuSeal API timed out.'))
         except requests.exceptions.ConnectionError:
-            raise UserError("Impossible de se connecter à l'API DocuSeal.")
+            raise UserError(self.env._('Could not connect to the DocuSeal API.'))
         except json.JSONDecodeError:
             return {"raw_response": response.text}
 

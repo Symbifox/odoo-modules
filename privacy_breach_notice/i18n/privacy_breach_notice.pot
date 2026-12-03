@@ -222,7 +222,12 @@ msgstr ""
 
 #. module: privacy_breach_notice
 #: model:ir.model.fields.selection,name:privacy_breach_notice.selection__privacy_breach_notice__state__acknowledged
+msgid "Acknowledged"
+msgstr ""
+
+#. module: privacy_breach_notice
 #: model_terms:ir.ui.view,arch_db:privacy_breach_notice.view_breach_notice_search
+msgctxt "notice search"
 msgid "Acknowledged"
 msgstr ""
 
@@ -1571,4 +1576,25 @@ msgstr ""
 #. module: privacy_breach_notice
 #: model_terms:ir.ui.view,arch_db:privacy_breach_notice.report_breach_notice
 msgid "· replaces"
+msgstr ""
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr ""
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+#, python-format
+msgid "%s (approximate)"
+msgstr ""
+
+#. module: privacy_breach_notice
+#. odoo-python
+#: code:addons/privacy_breach_notice/models/privacy_breach_notice.py:0
+#, python-format
+msgid "%(count)s, including %(quebec)s residing in Québec"
 msgstr ""

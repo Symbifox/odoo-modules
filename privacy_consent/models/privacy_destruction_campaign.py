@@ -133,7 +133,7 @@ class PrivacyDestructionCampaign(models.Model):
         """Scan for documents past their retention period."""
         for campaign in self:
             if campaign.state != "draft":
-                raise UserError("Seules les campagnes en brouillon peuvent être balayées.")
+                raise UserError(self.env._('Only draft campaigns can be scanned.'))
             campaign.write({"state": "scanning"})
 
             # Build domain
@@ -195,14 +195,13 @@ class PrivacyDestructionCampaign(models.Model):
             "privacy_consent.group_privacy_officer"
         ):
             raise UserError(
-                "Seul le responsable de la vie privée peut approuver "
-                "une campagne de destruction."
+                self.env._('Only the privacy officer can approve a destruction campaign.')
             )
         for campaign in self:
             if campaign.state != "review":
-                raise UserError("Seules les campagnes en révision peuvent être approuvées.")
+                raise UserError(self.env._('Only campaigns under review can be approved.'))
             if not campaign.line_ids:
-                raise UserError("La campagne ne contient aucun document à détruire.")
+                raise UserError(self.env._('The campaign contains no document to destroy.'))
             campaign.write({
                 "state": "approved",
                 "approved_by_id": self.env.user.id,
@@ -220,17 +219,16 @@ class PrivacyDestructionCampaign(models.Model):
             "privacy_consent.group_privacy_officer"
         ):
             raise UserError(
-                "Seul le responsable de la vie privée peut exécuter "
-                "une campagne de destruction."
+                self.env._('Only the privacy officer can execute a destruction campaign.')
             )
         # Le registre scelle ce que l'anonymisation écrit (« Personne anonymisée… ») : dans la
         # langue du registre, pas dans celle de qui lance la campagne (comme une demande).
         langue = self.env["privacy.destruction.register"]._langue_du_registre()
         if self.env.lang != langue:
-            return self.with_context(lang=langue).action_execute()
+            return self.with_context(lang=langue, privacy_caller_lang=self.env.lang or "en_US").action_execute()
         for campaign in self:
             if campaign.state != "approved":
-                raise UserError("Seules les campagnes approuvées peuvent être exécutées.")
+                raise UserError(self.env["privacy.destruction.register"]._env_appelant()._('Only approved campaigns can be executed.'))
             campaign.write({
                 "state": "executing",
                 "started_at": fields.Datetime.now(),
@@ -421,7 +419,7 @@ class PrivacyDestructionCampaign(models.Model):
         """Cancel the campaign."""
         for campaign in self:
             if campaign.state == "completed":
-                raise UserError("Impossible d'annuler une campagne terminée.")
+                raise UserError(self.env._('A completed campaign cannot be cancelled.'))
             campaign.write({"state": "cancelled"})
             campaign.message_post(
                 body="Campagne annulée.",

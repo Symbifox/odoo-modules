@@ -531,7 +531,7 @@
     # 18.0.2.70.2: List labels from privacy_consent / privacy_breach_notice are read
     #   translated (_description_selection): their source is English since those
     #   modules switched, and .selection would have written English to the register.
-    "version": "18.0.2.70.2",
+    "version": "18.0.2.70.3",
     "category": "Appointments",
     "summary": "Public self-service booking pages extending Resource Booking",
     'author': 'Les services de consultation Blue Fox, Inc.',
