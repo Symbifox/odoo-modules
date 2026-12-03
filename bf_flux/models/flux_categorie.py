@@ -179,18 +179,23 @@ class FluxCategorie(models.Model):
     def _flux_ordonner(self, retenues):
         return retenues.sorted(self._flux_cle_tri(), reverse=True)
 
+    def _flux_dedoublonner(self):
+        """Un élément de deux listes ne fait qu'une carte, sauf quand le
+        regroupement range chaque retenue à sa place (par liste)."""
+        return self.regroupement != "liste"
+
     def _flux_un_par_element(self, retenues):
         """Un élément retenu par deux listes de la même catégorie n'y fait qu'une
-        carte, la mieux placée (sinon un même avis sort deux fois dans la
-        Threat Matrix, et compte deux fois dans l'objet). Par liste,
-        chaque liste garde la sienne : c'est le regroupement qui le veut."""
-        vus = set()
-        garder = []
+        carte, la mieux placée : il comptait deux fois dans l'objet. Par sujet,
+        la retenue qui porte un sujet surveillé l'emporte, sinon la carte
+        quittait le groupe de ce sujet."""
+        garde = {}
         for ret in retenues:
-            if ret.element_id.id not in vus:
-                vus.add(ret.element_id.id)
-                garder.append(ret.id)
-        return retenues.browse(garder)
+            deja = garde.get(ret.element_id.id)
+            if deja is None or (self.regroupement == "sujet" and not deja.sujet_ids and ret.sujet_ids):
+                garde[ret.element_id.id] = ret
+        ids = {r.id for r in garde.values()}
+        return retenues.filtered(lambda r: r.id in ids)
 
     def _flux_groupes(self, retenues, base):
         """[(clé, titre, url, retenues)] selon le regroupement, dans l'ordre de lecture."""
@@ -230,7 +235,7 @@ class FluxCategorie(models.Model):
         base = self.env["ir.config_parameter"].sudo().get_param("web.base.url")
         limite = self.limite or limite_module
         retenues = self._flux_ordonner(retenues)
-        if self.regroupement != "liste":
+        if self._flux_dedoublonner():
             retenues = self._flux_un_par_element(retenues)
         doublons = {}
         if self.fusionner_cve:

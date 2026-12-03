@@ -99,6 +99,8 @@ Each wizard of this module carries a global record rule,
 `[('create_uid', '=', user.id)]`, on read, write, create and unlink:
 
 - `bf.flux.poser.projet`
+- `bf.flux.apercu` (a category's preview, reserved to the flux managers; it
+  can carry the stack's exposure)
 
 A transient model is a real table, and Odoo 18 does not restrict it to its
 creator on its own: without the rule, any internal user could read a

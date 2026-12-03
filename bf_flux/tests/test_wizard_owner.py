@@ -32,11 +32,14 @@ MODULE = "bf_flux"
 
 WIZARDS = (
     "bf.flux.poser.projet",
+    # Reserved to the flux managers by its ACL, and it carries what a category
+    # renders: the stack's exposure, which other managers may not see.
+    "bf.flux.apercu",
 )
 
 # Groups of the author AND the colleague: the same rights, so that only the
 # record rule can tell them apart (a refusal from the ACL would prove nothing).
-GROUPS = "base.group_user"
+GROUPS = "base.group_user,bf_flux.group_flux_gestion"
 
 # Explicit create values, for a record the generic filler cannot build alone:
 # a dict, or a callable taking the test case and returning one.

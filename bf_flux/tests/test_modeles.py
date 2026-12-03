@@ -52,6 +52,16 @@ class TestUneLigneParCve(LivraisonCase):
         # Une carte dans « À lire en premier », une dans le groupe : pas quatre.
         self.assertEqual(corps.count(">Avis partagé par deux listes</a>"), 2)
 
+    def test_par_sujet_la_retenue_au_sujet_garde_la_carte(self):
+        sujet = self.env["bf.flux.sujet"].create({"name": "Sujet suivi", "liste_id": self.liste_b.id})
+        a = self._retenir(self.liste_a, "Avis partagé par deux listes")
+        b = self.env["bf.flux.retenue"].create({
+            "liste_id": self.liste_b.id, "element_id": a.element_id.id, "motifs": "toute la source",
+            "sujet_ids": [(6, 0, sujet.ids)]})
+        self.cat.regroupement = "sujet"
+        gardees = self.cat._flux_un_par_element(self.cat._flux_ordonner(a | b))
+        self.assertEqual(gardees, b)
+
     def test_par_liste_chaque_liste_garde_la_sienne(self):
         a = self._retenir(self.liste_a, "Avis partagé par deux listes")
         self.env["bf.flux.retenue"].create({
