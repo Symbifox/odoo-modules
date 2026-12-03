@@ -84,9 +84,6 @@
                     <widget name="web_ribbon" title="Test" bg_color="text-bg-secondary" invisible="environment != 'testing'"/>
 
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_view_contract" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not contract_id">
-                            <span class="o_stat_text">Contract</span>
-                        </button>
                         <button name="action_view_update_history" type="object" class="oe_stat_button" icon="fa-history">
                             <field name="update_log_ids" widget="statinfo" string="Updates"/>
                         </button>
@@ -194,9 +191,6 @@
                             <field name="days_until_expiration" string="Days left" readonly="1"/>
                             <field name="disconnect_acknowledged_date" invisible="state != 'to_disconnect'"/>
                             <field name="disconnect_reason" invisible="state != 'to_disconnect'"/>
-                        </group>
-                        <group string="Billing">
-                            <field name="contract_id" string="Contract"/>
                         </group>
                     </group>
 

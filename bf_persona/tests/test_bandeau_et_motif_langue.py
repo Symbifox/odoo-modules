@@ -32,14 +32,16 @@ class TestBandeauEtMotifLangue(PersonaCase):
         cls.Rule = cls.env["contact.cc.rule"]
 
     def hint(self, lang, to, cc=(), body="<p>x</p>"):
+        if cc:
+            self.require_cc()
         env = self.env(context=dict(self.env.context, lang=lang))
         composer = env["mail.compose.message"].create({
             "composition_mode": "comment",
             "model": "res.partner",
             "res_ids": str([to[0].id]),
             "partner_ids": [(6, 0, [p.id for p in to])],
-            "partner_cc_ids": [(6, 0, [p.id for p in cc])],
             "body": body,
+            **({"partner_cc_ids": [(6, 0, [p.id for p in cc])]} if self.has_cc() else {}),
         })
         return str(composer.persona_hint_html)
 

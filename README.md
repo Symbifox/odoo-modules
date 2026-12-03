@@ -7,7 +7,7 @@ Custom Odoo 18 Community Edition modules developed by [Les services de consultat
 Every module in this repository ships its full source. What differs is what you
 may do with it, and there are three regimes.
 
-**114 modules are LGPL-3.** Use them, modify them, redistribute them, build a
+**115 modules are LGPL-3.** Use them, modify them, redistribute them, build a
 product on them. Nothing is asked in return. These are the single-purpose
 modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
@@ -25,9 +25,10 @@ already BUSL keep their earlier date, and anything flipped since converts four
 years from its own release. The `LICENSE` file inside each module states its
 exact parameters, and it governs.
 
-**11 modules are AGPL-3**, and not by choice: the fundraising, donation-receipt,
-helpdesk, Desjardins statement-import and email Cc/Bcc modules extend Odoo Community Association code
-that is itself AGPL-3, so they inherit it.
+**13 modules are AGPL-3**, and not by choice: the fundraising, donation-receipt,
+helpdesk, Desjardins statement-import and email Cc/Bcc modules, and the two branding bridges for
+the contract and helpdesk emails, extend Odoo Community Association code that is itself AGPL-3,
+so they inherit it.
 
 Odoo manifests show BUSL modules as `Other proprietary` because the manifest
 schema has no BUSL value. The `LICENSE` file governs, not the manifest.
@@ -338,7 +339,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_outreach_email` | Démarchage — réponses courriel | 18.0.1.1.1 | BUSL-1.1 | Recognises replies from outreach targets in the received-email archive |
 | `bf_outreach_privacy` | Démarchage — pont Vie privée (Loi 25) | 18.0.1.0.0 | BUSL-1.1 | Privacy bridge for outreach: prospecting purpose in the register, retention of prospects, a hashed opt-out list and verified destruction recorded in the register |
 | `bf_people_notebook` | People I've Met | 18.0.1.0.0 | LGPL-3 | A private notebook of the people you meet: where, what they like, the detail that lets you reconnect, without making them a contact |
-| `bf_persona` | Persona des contacts | 18.0.3.3.2 | BUSL-1.1 | What to know before writing to a contact: register and salutation, who belongs in copy and who must never be, and a relationship measured on the mail actually exchanged |
+| `bf_persona` | Persona des contacts | 18.0.3.3.3 | BUSL-1.1 | What to know before writing to a contact: register and salutation, who belongs in copy and who must never be, and a relationship measured on the mail actually exchanged |
 | `bf_persona_cx` | Persona des contacts - expérience client | 18.0.1.1.1 | BUSL-1.1 | The contact's own feedback in the composer: last score with its comment, open complaints, and the relationship state that follows from them |
 | `bf_persona_privacy` | Persona des contacts — pont Vie privée (Loi 25) | 18.0.1.0.0 | BUSL-1.1 | Privacy bridge for contact personas: relationship-profile and payer-rating purpose in the register, retention from the end of the relationship, verified destruction recorded in the register, classifiable personas |
 | `bf_planogram` | Planograms | 18.0.1.0.2 | BUSL-1.1 | The shelf drawn from the records: fixtures, shelves, facings, capacity, and a version frozen for the round that counts it |
@@ -351,7 +352,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_preferred_name_linkpage` | Symbifox Noms d'usage et pronoms — pont Page de liens | 18.0.1.1.0 | BUSL-1.1 | Pronouns and the preferred name on a person's link page; renaming offers to change the addresses that carry the name |
 | `bf_preferred_name_nextcloud` | Symbifox Noms d'usage et pronoms — pont Contacts Nextcloud | 18.0.1.0.0 | BUSL-1.1 | Pronouns and grammatical gender in the cards pushed to Nextcloud Contacts |
 | `bf_preferred_name_partner_legal_name` | Symbifox Noms d'usage et pronoms — pont Partner Legal Name | 18.0.1.0.0 | BUSL-1.1 | One legal name on a person's contact: the protected one; the company legal name stays for companies |
-| `bf_preferred_name_persona` | Symbifox Noms d'usage et pronoms — pont Persona | 18.0.1.0.1 | BUSL-1.1 | The recipients' pronouns in the email composer banner |
+| `bf_preferred_name_persona` | Symbifox Noms d'usage et pronoms — pont Persona | 18.0.1.0.2 | BUSL-1.1 | The recipients' pronouns in the email composer banner |
 | `bf_preferred_name_receipt` | Symbifox Noms d'usage et pronoms — pont Reçus de dons | 18.0.1.0.0 | AGPL-3 | The official donation receipt carries the donor's legal name |
 | `bf_preferred_name_sign` | Symbifox Noms d'usage et pronoms — pont Signature | 18.0.1.0.1 | BUSL-1.1 | The signer's legal name on the signed act, their preferred name everywhere else |
 | `bf_preferred_name_sign_sale` | Symbifox Noms d'usage et pronoms — pont Signature des devis | 18.0.1.0.0 | BUSL-1.1 | A quotation's "Signed by" carries the frozen legal name of the signer |
@@ -510,11 +511,14 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_work_hours_timer` | BF Working Hours - Timer | 18.0.1.0.1 | LGPL-3 | Timer segments count as traces of working time, start and end kept |
 | `bf_work_hours_timesheet` | BF Working Hours - Timesheets | 18.0.1.0.0 | LGPL-3 | Entered timesheet hours beside the reconstructed hours: two numbers, never one replacing the other |
 | `bf_zerotouch_install` | Symbifox — Blue Fox OS Zero-Touch Install | 18.0.4.1.0 | BUSL-1.1 | The kickstart a Blue Fox OS installer fetches from its boot menu, rendered from the company's policy, with an OIDC device flow approved on a second device |
-| `bluefox_branding` | Symbifox Branding | 18.0.3.34.1 | BUSL-1.1 | Per-company brand color + email layout overrides driven by the company brand fields of `bf_onboarding_base` (CSS variables injected via QWeb layout — no SCSS recompile) |
+| `bluefox_branding` | Symbifox Branding | 18.0.3.35.0 | BUSL-1.1 | Per-company brand color + email layout overrides driven by the company brand fields of `bf_onboarding_base` (CSS variables injected via QWeb layout — no SCSS recompile) |
+| `bluefox_branding_contract` | Branding: Contract Emails | 18.0.1.0.0 | AGPL-3 | Rebrands the two contract emails (contract sent, contract changed) of the OCA contract module |
+| `bluefox_branding_helpdesk` | Branding: Helpdesk Emails | 18.0.1.0.0 | AGPL-3 | Rebrands the three ticket emails (assignment, stage change, closing) of the OCA helpdesk_mgmt module |
 | `calendar_nextcloud_sync` | Calendar Nextcloud Sync | 18.0.2.28.1 | LGPL-3 | Bidirectional calendar synchronization between Odoo and Nextcloud over CalDAV, and Google Calendar (API v3/OAuth2) |
 | `contacts_nextcloud_sync` | Contacts Nextcloud Sync | 18.0.1.3.0 | LGPL-3 | Sync Odoo contacts with a Nextcloud address book via CardDAV |
 | `daily_todo_digest` | Daily To-Do Digest | 18.0.3.0.0 | LGPL-3 | Daily email digest with activities, overdue tasks, and a week-ahead view |
-| `hosting_management` | Gestion d'hébergement | 18.0.2.68.9 | BUSL-1.1 | Manage hosting services, client computer parks (endpoints, BitLocker, Action1 sync) and software license pools |
+| `hosting_management` | Gestion d'hébergement | 18.0.2.68.10 | BUSL-1.1 | Manage hosting services, client computer parks (endpoints, BitLocker, Action1 sync) and software license pools |
+| `hosting_management_contract` | Hosting Management: Contracts | 18.0.1.0.0 | LGPL-3 | Links a hosted service to the contract that bills it (OCA contract module) |
 | `partner_legal_name` | Symbifox — Partner Legal Name | 18.0.1.0.2 | LGPL-3 | A company's registered legal name next to its trade name, printed in the document header |
 | `personal_budget` | Personal Budget | 18.0.2.1.2 | LGPL-3 | Household budget: personal or shared budgets, subscriptions and dashboard |
 | `privacy_breach_notice` | Vie privée : avis de violation au responsable | 18.0.1.0.1 | BUSL-1.1 | A service provider notifies a client's privacy officer of a breach or attempted breach (Law 25, s. 18.3): structured content, signed and fingerprinted PDF, acknowledgement with a one-time code, and a thread kept as a register |
@@ -552,12 +556,12 @@ against the commits pinned in
 | Module | Source | Required by |
 |---|---|---|
 | `om_account_followup` | [Odoo Mates](https://github.com/odoomates/odooapps) (LGPL-3) | `bluefox_branding`, and so everything built on it (`hosting_management`, `bf_gamification`, the `bf_school_*` and `privacy_*` families, among others) |
-| `helpdesk_mgmt` | [OCA/helpdesk](https://github.com/OCA/helpdesk) | `bf_helpdesk`, `bluefox_branding`, `bf_gamification`, `bf_chatter_chronological`, `bf_color_helpdesk`, `bf_cx_helpdesk`, `bf_nfc_helpdesk` |
+| `helpdesk_mgmt` | [OCA/helpdesk](https://github.com/OCA/helpdesk) | `bf_helpdesk`, `bluefox_branding_helpdesk`, `bf_gamification`, `bf_chatter_chronological`, `bf_color_helpdesk`, `bf_cx_helpdesk`, `bf_nfc_helpdesk` |
 | `helpdesk_mgmt_project` | [OCA/helpdesk](https://github.com/OCA/helpdesk) | `bf_helpdesk` |
 | `helpdesk_mgmt_merge`, `helpdesk_ticket_related` | [OCA/helpdesk](https://github.com/OCA/helpdesk) | `bf_helpdesk_merge` |
-| `contract` | [OCA/contract](https://github.com/OCA/contract) | `bluefox_branding`, `hosting_management` |
+| `contract` | [OCA/contract](https://github.com/OCA/contract) | `bluefox_branding_contract`, `hosting_management_contract` |
 | `donation`, `donation_base` | [OCA/donation](https://github.com/OCA/donation) | `bf_fundraising_core` |
-| `mail_composer_cc_bcc` | [OCA/mail](https://github.com/OCA/mail) | `bf_email_management`, `bf_persona` |
+| `mail_composer_cc_bcc` | [OCA/mail](https://github.com/OCA/mail) | `bf_email_management_cc_bcc`; optional for `bf_persona` |
 | `mail_quoted_reply` | [OCA/mail](https://github.com/OCA/mail) | `bf_email_management` |
 | `mail_tracking` | [OCA/mail](https://github.com/OCA/mail) | `privacy_breach_notice_mail_tracking` |
 | `resource_booking`, `web_calendar_slot_duration` | [OCA/calendar](https://github.com/OCA/calendar), [OCA/web](https://github.com/OCA/web) | `bf_appointment` (the second through the first) |
@@ -577,15 +581,17 @@ file inside each module governs and carries its exact parameters.
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later four years after its release**.
-- **114 modules: LGPL-3.** Use, modify and redistribute them freely. The
+- **115 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
-- **11 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
+- **13 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
   Community Association code that is itself AGPL-3. Five are the fundraising
   and donation-receipt modules; `bf_helpdesk` is a fork-style extension of
   OCA `helpdesk_mgmt`, and three bridges extend it or `helpdesk_mgmt`;
   `bf_statement_import_desjardins` extends `account_statement_import_ofx` and
   `account_statement_import_file_reconcile_oca`; `bf_email_management_cc_bcc`
-  extends `mail_composer_cc_bcc` and `mail_quoted_reply`.
+  extends `mail_composer_cc_bcc` and `mail_quoted_reply`; `bluefox_branding_contract`
+  and `bluefox_branding_helpdesk` rewrite the email templates of `contract` and
+  `helpdesk_mgmt`.
 
 Some modules outside BUSL-1.1 list a BUSL-1.1 module among their
 dependencies. That module keeps its own licence.
@@ -595,7 +601,8 @@ resolved at runtime, so the module installs on its own: `daily_todo_digest`,
 `bf_bureau` and `bf_chatter_chronological` no longer require one. Where it is
 structural — an inherited model, an extended view, a typed relation —
 `bf_helpdesk`, `bf_cx_fundraising`, `bf_cx_helpdesk`, `bf_nfc_helpdesk`,
-`bf_preferred_name_receipt` and
+`bf_preferred_name_receipt`, the three bridges `bluefox_branding_contract`,
+`bluefox_branding_helpdesk` and `hosting_management_contract`, and
 `bf_document_nextcloud_sync` cannot be detached without removing the feature.
 And `bf_email_systray` and
 `bf_nextcloud_browser` could technically drop theirs, but the BUSL module *is*

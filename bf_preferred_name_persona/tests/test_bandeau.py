@@ -39,14 +39,20 @@ class TestBandeauPronoms(TransactionCase):
         cls.libelle = dict(Partner._fields["bf_grammatical_gender"]._description_selection(cls.env))
 
     def composer(self, to=(), cc=()):
-        return self.env["mail.compose.message"].create({
+        vals = {
             "composition_mode": "comment",
             "model": "res.partner",
             "res_ids": str([(to or cc)[0].id]),
             "partner_ids": [(6, 0, [p.id for p in to])],
-            "partner_cc_ids": [(6, 0, [p.id for p in cc])],
             "body": "<p>x</p>",
-        })
+        }
+        if cc:
+            # Le Cc du composeur vient de `mail_composer_cc_bcc` (OCA), dépendance souple
+            # de bf_persona depuis 18.0.3.3.3 : sans lui, l'essai qui en a besoin se saute.
+            if "partner_cc_ids" not in self.env["mail.compose.message"]._fields:
+                self.skipTest("mail_composer_cc_bcc absent : le composeur n'a pas de Cc")
+            vals["partner_cc_ids"] = [(6, 0, [p.id for p in cc])]
+        return self.env["mail.compose.message"].create(vals)
 
     def test_personne_couverte_par_le_persona_de_sa_societe(self):
         bandeau = str(self.composer([self.alex]).persona_hint_html)

@@ -37,6 +37,8 @@ Installs itself when both are present.
 
 ## Changelog
 
+- **18.0.1.0.2**: Tests only. The test that puts a contact in Cc skips when the
+  composer has no Cc field: `mail_composer_cc_bcc` is optional for `bf_persona` since 18.0.3.3.3.
 - **18.0.1.0.1**: The colon after each name follows the reader's language, like
   the rest of the banner (`bf_persona` 18.0.3.3.2).
 - **18.0.1.0.0**: First release.
@@ -44,4 +46,4 @@ Installs itself when both are present.
 ## Licence
 
 Business Source License 1.1 (`LICENSE`). Each version converts to
-LGPL-3.0-or-later on its Change Date: 2030-11-25 for this version.
+LGPL-3.0-or-later on its Change Date: 2030-12-02 for this version.

@@ -201,7 +201,7 @@ def _apply_late_invoice(env, langs, gabarits=None):
     return ecrits
 
 
-def _extract_templates_from_xml(filename='mail_template_overrides.xml'):
+def _extract_templates_from_xml(filename='mail_template_overrides.xml', directory=None):
     """Parse an overrides file and extract field values per record XML ID.
 
     ``mail_template_overrides.xml`` is the French text, ``mail_template_overrides_en.xml``
@@ -209,7 +209,7 @@ def _extract_templates_from_xml(filename='mail_template_overrides.xml'):
 
     Returns dict: {xml_id: {field_name: value, ...}}
     """
-    xml_path = os.path.join(os.path.dirname(__file__), 'data', filename)
+    xml_path = os.path.join(directory or os.path.dirname(__file__), 'data', filename)
     if not os.path.exists(xml_path):
         _logger.warning("bluefox_branding: %s not found", xml_path)
         return {}
@@ -243,14 +243,14 @@ def _extract_templates_from_xml(filename='mail_template_overrides.xml'):
     return result
 
 
-def _guarded_xml_ids(filename='mail_template_overrides.xml'):
+def _guarded_xml_ids(filename='mail_template_overrides.xml', directory=None):
     """XML IDs flagged ``bf_garde_retouche="1"`` in an overrides file.
 
     These are Odoo's own templates that a tenant may have rewritten by hand
     (one tenant reworded its sign-up welcome in the editor): such a template
     is kept, see ``_retouched_by_tenant``.
     """
-    xml_path = os.path.join(os.path.dirname(__file__), 'data', filename)
+    xml_path = os.path.join(directory or os.path.dirname(__file__), 'data', filename)
     if not os.path.exists(xml_path):
         return set()
     tree = etree.parse(xml_path)
@@ -338,3 +338,37 @@ def post_init_hook(env, only=None):
     _apply_late_invoice(env, active_langs)
 
     _logger.info("bluefox_branding: post_init_hook complete")
+
+
+def apply_bridge_overrides(env, directory):
+    """Gabarits d'un pont de marque (bluefox_branding_contract, _helpdesk).
+
+    Lus dans ``<directory>/data/``, mêmes fichiers et même forme que ceux de ce
+    module. Jusqu'à 18.0.3.35.0, bluefox_branding réécrivait lui-même ces gabarits
+    de modules OCA sous AGPL-3 ; ils en sont sortis pour la licence.
+
+    Un gabarit modifié depuis sa création est LAISSÉ tel quel : sur un locataire,
+    il a déjà été réécrit par une version antérieure de ce module, ou retouché à la
+    main, et l'installation du pont ne doit rien changer à l'écran. Seul un gabarit
+    intact (installé dans la même minute, donc sur une base neuve) est réécrit.
+    """
+    active_langs = _get_active_langs(env)
+    templates_fr = _extract_templates_from_xml(directory=directory)
+    templates_en = _extract_templates_from_xml('mail_template_overrides_en.xml', directory=directory)
+    ecrits = 0
+    for xml_id, fields in templates_fr.items():
+        tmpl = env.ref(xml_id, raise_if_not_found=False)
+        if not tmpl:
+            _logger.warning("bluefox_branding: Template %s not found — skipping", xml_id)
+            continue
+        if tmpl.create_date and tmpl.write_date and \
+                (tmpl.write_date - tmpl.create_date).total_seconds() >= 60:
+            _logger.info("bluefox_branding: %s (ID %s) already written since its creation "
+                         "(%s) — kept as is", xml_id, tmpl.id, tmpl.write_date)
+            continue
+        for lang in active_langs:
+            values = fields if lang.startswith('fr') else templates_en.get(xml_id, fields)
+            tmpl.with_context(lang=lang).write(values)
+        ecrits += 1
+    _logger.info("bluefox_branding: %d bridge template(s) written from %s", ecrits, directory)
+    return ecrits

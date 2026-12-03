@@ -224,8 +224,12 @@ made the change, which is Odoo's behaviour and is left as is.
 
 ### Tenant-neutral standard templates
 
-Templates from `om_account_followup`, `contract`, `helpdesk_mgmt`, `survey` and
-`calendar` ship `noupdate=1` in their origin module and cannot be patched
+The contract and helpdesk templates (OCA `contract` and `helpdesk_mgmt`, AGPL-3) moved to two
+bridges in 18.0.3.35.0: `bluefox_branding_contract` and `bluefox_branding_helpdesk`. They read
+the same files through `hooks.apply_bridge_overrides(env, directory)`, which leaves alone a
+template changed since its creation. This module no longer depends on any AGPL module.
+
+Templates from `om_account_followup`, `survey` and `calendar` ship `noupdate=1` in their origin module and cannot be patched
 declaratively. The `post_init_hook` reads `data/mail_template_overrides.xml`
 (French) and `data/mail_template_overrides_en.xml` (English, same records and
 structure) and writes the French version in French languages, the English one in
@@ -366,7 +370,7 @@ refresh; iOS ignores `background_color` for splash screens.
 | Module | Why |
 |--------|-----|
 | `web`, `mail`, `account`, `sale`, `calendar`, `portal` | Odoo core |
-| `om_account_followup`, `contract`, `helpdesk_mgmt`, `survey` | Templates this module rebrands |
+| `om_account_followup`, `survey` | Templates this module rebrands |
 | `bf_lexend` | Lexend font + `res.company.font` selection |
 | `bf_onboarding_base` | Onboarding panel helper |
 | `l10n_ca` | Document layout override for the CA folder layout |
@@ -380,10 +384,19 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-30, this version converts automatically to
+- **Change Date**: on 2030-12-02, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Changelog
+
+### 18.0.3.35.0
+
+- `contract` and `helpdesk_mgmt` (OCA, AGPL-3) are no longer dependencies. Their five
+  rebranded templates move to the `bluefox_branding_contract` and `bluefox_branding_helpdesk`
+  bridges, byte for byte. Install them with the upgrade
+  (`-u bluefox_branding -i bluefox_branding_contract,bluefox_branding_helpdesk`): templates
+  already rebranded keep their text. `hooks.py` gains `apply_bridge_overrides` and a
+  `directory` parameter on the two readers.
 
 ### 18.0.3.34.1
 

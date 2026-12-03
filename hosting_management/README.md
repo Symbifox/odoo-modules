@@ -9,7 +9,7 @@ A comprehensive Odoo 18 module for managing hosting services, including version 
 - **Multi-Environment Support**: Manage production, staging, development, and testing environments with visual indicators
 - **Client Association**: Link services to partners with smart buttons for quick access to service counts and alerts
 - **Tagging System**: Organize services with customizable color-coded tags
-- **Contract Integration**: Link services to the OCA Contract module for automated invoicing
+- **Contract Integration**: Link services to the OCA Contract module for automated invoicing (through the `hosting_management_contract` bridge, which installs itself with `contract`)
 - **Server Assignment**: Associate services with physical or virtual servers for infrastructure tracking
 
 ### Software Catalog
@@ -297,12 +297,16 @@ The field carries `groups=` on the model and on the view node, so an internal us
 - `base`
 - `mail`
 - `contacts`
-- `contract` (OCA Contract module)
 - `project`
 - `account`
 - `project_knowledge_matrix`
 - `bluefox_branding`
 - `bf_color`
+
+The link from a service to the contract that bills it (field, button, export column) is in the
+`hosting_management_contract` bridge since 18.0.2.68.10. It installs itself with the OCA
+`contract` module. When upgrading from an earlier version, install it in the same command:
+`-u hosting_management -i hosting_management_contract`.
 
 ### Installation Steps
 
@@ -794,6 +798,9 @@ Hosting
 Labels and messages are written in English in the source; the French ships in `i18n/fr_CA.po`. Before this version they read in French for every user, including users set to English. Each text is written in the language of whoever will read it, not of whatever triggers it. What the hosting team reads is written in the company's language, even when a scheduled job, a public route (backup and provisioning reports) or a user set to another language triggers it: health alerts by email and ntfy, the probes' findings, notes left on services, domains and backups, the audit log, stored names and the end-of-support tag of an endpoint. Activities (service, domain and SSL expiry, setup tasks from a template, maintenance) are written in the assignee's language and created in their environment, so Odoo's "assigned to you" notice follows the assignee too. The email digest is written in each recipient's language, subject and status badges included. The fleet warranty alert follows the user in charge of the client's service, and the license expiry email its recipient. Action names, validation errors, VOIP.ms errors and notifications shown to a user follow that user. A language that a contact or the company still holds but that has been deactivated is passed over for an installed one. On upgrade, the shipped scheduled jobs, activity types, backup report template, maintenance colour rule and software notes switch to English only where the database still holds the text that was shipped; an edited value is left alone.
 
 ## Changelog
+
+### Version 18.0.2.68.10
+- Change: `contract` (OCA, AGPL-3) is no longer a dependency. The `contract_id` field, the Contract button and the contract column of the full export move to the `hosting_management_contract` bridge, under the same field name and database column. The upgrade refuses to run when services are linked to a contract and the bridge is neither installed nor being installed: `-u hosting_management -i hosting_management_contract`.
 
 ### Version 18.0.2.68.9
 - Change: each wizard is readable by its author only. See the "Wizards are owner-scoped" section.

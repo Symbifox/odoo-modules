@@ -107,12 +107,13 @@ who holds the persona role.
 | Module | Why |
 |---|---|
 | `contacts`, `mail`, `account` | Core Odoo |
-| `mail_composer_cc_bcc` (OCA) | The composer's Cc and Bcc fields the copy rules write into |
 | `project_knowledge_matrix` | KPIs link to knowledge items |
 | `bf_onboarding_base` | Onboarding panel scaffolding |
 | `bf_color` | Free colors on persona categories |
 
 `bf_persona_cx` plugs the customer-experience module in when both are installed.
+
+**Optional: `mail_composer_cc_bcc` (OCA).** It adds the composer's Cc and Bcc fields. When it is installed, the copy rules propose their recipients in Cc and the banner recomputes when Cc or Bcc changes; without it, the banner reads the To field only, and applying a persona adds the mandatory copies to the To field, where every recipient sees them. It is no longer a dependency since 18.0.3.3.3: the module never extended it, and the dependency tied a BUSL-1.1 module to an AGPL-3 one.
 
 ## Languages (v18.0.3.3.1)
 
@@ -121,6 +122,9 @@ Labels and messages are written in English in the source; the French ships in `i
 Since 18.0.3.3.2 the composer banner (register, greeting, sign-off, wrong-register warning, copy rules, "… and N more", and the colon after each name) and the reason on the dashboard cards also follow the reader's language. The French reads exactly as before.
 
 ## Changelog
+
+### 18.0.3.3.3
+- **`mail_composer_cc_bcc` (OCA, AGPL-3) is no longer a dependency.** The banner's `@api.depends` keeps only the fields the composer has, so the module installs without it; where it is installed, nothing changes. The tests that need Cc skip without it, and a new test checks that Cc and Bcc enter the banner's dependencies exactly when they exist.
 
 ### 18.0.3.3.2
 - **Banner and dashboard in the reader's language.** The composer banner still wrote some sentences in French for every user; they now go through the translation, and the French reads exactly as before. The dashboard cards, the form and the list show a new non-stored field, *Reason* (`health_reason_display`), rebuilt in the reader's language; a bridge whose signals fail falls back to the stored reason instead of breaking the board.
@@ -191,5 +195,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-25, this version converts automatically to
+- **Change Date**: on 2030-12-02, this version converts automatically to
   **LGPL-3.0-or-later**.

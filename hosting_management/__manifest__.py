@@ -56,7 +56,10 @@
     #   l'opérateur apprenait qu'il faut regarder sans apprendre quoi. Et le vert de
     #   vivacité seule n'affirme plus que « rien n'est connu de ce qu'il sert » : l'agent
     #   lit la file des relais de courrier et dépose son compte dans ce même détail.
-    "version": "18.0.2.68.9",
+    # 18.0.2.68.10: le lien au contrat (champ, bouton, ligne d'export) sort
+    #   dans le pont hosting_management_contract : la gestion d'hébergement
+    #   ne dépend plus de `contract` (OCA, AGPL-3). Même champ, même colonne.
+    "version": "18.0.2.68.10",
     "category": "Services",
     'website': 'https://symbifox.com',
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -67,7 +70,6 @@
         "base",
         "mail",
         "contacts",
-        "contract",
         "project",
         "account",
         "project_knowledge_matrix",

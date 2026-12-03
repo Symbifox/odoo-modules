@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="export_line_service_contract" model="ir.exports.line">
+            <field name="export_id" ref="hosting_management.export_hosting_service_full"/>
+            <field name="name">contract_id/name</field>
+        </record>
+    </data>
+</odoo>

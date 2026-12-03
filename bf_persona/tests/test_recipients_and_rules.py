@@ -27,6 +27,7 @@ class TestRecipientsAndRules(PersonaCase):
         self.assertNotIn("Bruno Exemple", hint)
 
     def test_banner_is_computed_while_the_composer_is_filled_in(self):
+        self.require_cc()
         # The browser computes the banner by onchange on a record that does not
         # exist yet; creating the composer directly does not exercise that path.
         self.Rule.create({"persona_id": self.p_eli.id, "cc_partner_ids": [(6, 0, self.hm.ids)], "mandatory": True})
@@ -56,9 +57,20 @@ class TestRecipientsAndRules(PersonaCase):
         hint = str(self.composer([], res_id=self.eli.id).persona_hint_html)
         self.assertIn("Ada Exemple", hint)
 
+    def test_cc_and_bcc_enter_the_banner_dependencies_only_when_present(self):
+        # 18.0.3.3.3 : `mail_composer_cc_bcc` est une dépendance souple. Le bandeau
+        # doit se recalculer sur le Cc et le Cci quand ils existent (sinon l'ajout
+        # d'une copie obligatoire ne l'efface pas), et ne pas les nommer sinon.
+        Composer = self.env["mail.compose.message"]
+        deps = Composer._fields["persona_hint_html"].get_depends(Composer)[0]
+        self.assertIn("partner_ids", deps)
+        for name in ("partner_cc_ids", "partner_bcc_ids"):
+            self.assertEqual(name in deps, name in Composer._fields, name)
+
     # --- copy rules ---------------------------------------------------------
 
     def test_mandatory_copy_missing_then_added_in_cc(self):
+        self.require_cc()
         self.Rule.create({"persona_id": self.p_eli.id, "cc_partner_ids": [(6, 0, self.hm.ids)], "mandatory": True})
         composer = self.composer([self.eli])
         self.assertIn("Copie obligatoire manquante :</b> Clara Exemple", str(composer.persona_hint_html))
@@ -81,6 +93,7 @@ class TestRecipientsAndRules(PersonaCase):
         self.assertIn("manquante", str(self.composer([self.eli]).persona_hint_html))
 
     def test_non_mandatory_rule_is_only_proposed(self):
+        self.require_cc()
         self.Rule.create({"persona_id": self.p_eli.id, "cc_partner_ids": [(6, 0, self.hm.ids)]})
         composer = self.composer([self.eli])
         self.assertIn("Habituellement inclus :</b> Clara Exemple", str(composer.persona_hint_html))

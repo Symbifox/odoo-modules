@@ -44,6 +44,7 @@ class PersonaCase(TransactionCase):
             "date": self.days_ago(days),
         }
         if cc:
+            self.require_cc()
             vals["recipient_cc_ids"] = [(6, 0, [p.id for p in cc])]
         return self.Message.create(vals)
 
@@ -56,12 +57,26 @@ class PersonaCase(TransactionCase):
 
     def composer(self, to=(), cc=(), bcc=(), body="<p>x</p>", model="res.partner", res_id=None):
         res_id = res_id or (to[0].id if to else self.client.id)
-        return self.env["mail.compose.message"].create({
+        vals = {
             "composition_mode": "comment",
             "model": model,
             "res_ids": str([res_id]),
             "partner_ids": [(6, 0, [p.id for p in to])],
-            "partner_cc_ids": [(6, 0, [p.id for p in cc])],
-            "partner_bcc_ids": [(6, 0, [p.id for p in bcc])],
             "body": body,
-        })
+        }
+        if cc or bcc:
+            self.require_cc()
+        if self.has_cc():
+            vals["partner_cc_ids"] = [(6, 0, [p.id for p in cc])]
+            vals["partner_bcc_ids"] = [(6, 0, [p.id for p in bcc])]
+        return self.env["mail.compose.message"].create(vals)
+
+    def has_cc(self):
+        return "partner_cc_ids" in self.env["mail.compose.message"]._fields
+
+    def require_cc(self):
+        """Le Cc et le Cci du composeur viennent de `mail_composer_cc_bcc` (OCA),
+        dépendance souple depuis 18.0.3.3.3. Sans lui, un essai qui en a besoin se
+        saute plutôt que d'écrire un champ inconnu."""
+        if not self.has_cc():
+            self.skipTest("mail_composer_cc_bcc absent : le composeur n'a ni Cc ni Cci")

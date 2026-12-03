@@ -348,14 +348,6 @@ class HostingService(models.Model):
         tracking=True,
     )
 
-    # Facturation
-    contract_id = fields.Many2one(
-        comodel_name="contract.contract",
-        string="Contract",
-        tracking=True,
-        help="Link to the contract for billing",
-    )
-
     # Étiquettes
     tag_ids = fields.Many2many(
         comodel_name="hosting.service.tag",
@@ -1437,18 +1429,6 @@ class HostingService(models.Model):
     def action_set_draft(self):
         """Remettre le service en brouillon."""
         self.write({"state": "draft"})
-
-    def action_view_contract(self):
-        """Ouvrir le contrat lié."""
-        self.ensure_one()
-        if self.contract_id:
-            return {
-                "type": "ir.actions.act_window",
-                "name": self.env._("Contract"),
-                "res_model": "contract.contract",
-                "views": [[False, "form"]],
-                "res_id": self.contract_id.id,
-            }
 
     def action_view_update_history(self):
         """Voir l'historique de mise à jour pour ce service."""

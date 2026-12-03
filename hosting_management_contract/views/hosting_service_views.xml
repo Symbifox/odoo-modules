@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hosting_service_view_form_contract" model="ir.ui.view">
+        <field name="name">hosting.service.form.contract</field>
+        <field name="model">hosting.service</field>
+        <field name="inherit_id" ref="hosting_management.hosting_service_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_view_update_history']" position="before">
+                <button name="action_view_contract" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not contract_id">
+                    <span class="o_stat_text">Contract</span>
+                </button>
+            </xpath>
+            <xpath expr="//group[field[@name='date_start']]" position="after">
+                <group string="Billing" name="hosting_service_billing">
+                    <field name="contract_id" string="Contract"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

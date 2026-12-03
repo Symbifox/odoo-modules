@@ -7,7 +7,10 @@
     #   en français.
     # 18.0.3.3.2: le bandeau du composeur et le motif des cartes du tableau
     #   suivent la langue du lecteur ; ils restaient en français.
-    "version": "18.0.3.3.2",
+    # 18.0.3.3.3: mail_composer_cc_bcc (OCA, AGPL-3) n'est plus une
+    #   dépendance : le module n'en étendait rien et se sert du Cc et du
+    #   Cci seulement quand ils sont là.
+    "version": "18.0.3.3.3",
     "category": "Sales/CRM",
     'website': 'https://symbifox.com',
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -21,7 +24,6 @@
         "account",
         "project_knowledge_matrix",
         "bf_onboarding_base",
-        "mail_composer_cc_bcc",
     ],
     "data": [
         "security/persona_security.xml",

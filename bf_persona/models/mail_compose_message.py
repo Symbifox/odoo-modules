@@ -130,7 +130,13 @@ class MailComposeMessage(models.TransientModel):
     # Banner
     # ------------------------------------------------------------------
 
-    @api.depends("partner_ids", "partner_cc_ids", "partner_bcc_ids", "model", "res_ids", "body")
+    # Le Cc et le Cci viennent de `mail_composer_cc_bcc` (OCA), qui n'est plus une
+    # dépendance : une fonction ne garde que les champs présents. Un nom en dur vers
+    # un champ absent empêcherait le module de se charger.
+    @api.depends(lambda self: [
+        f for f in ("partner_ids", "partner_cc_ids", "partner_bcc_ids", "model", "res_ids", "body")
+        if f in self._fields
+    ])
     def _compute_persona_hint(self):
         for wiz in self:
             wiz.persona_hint_html = False

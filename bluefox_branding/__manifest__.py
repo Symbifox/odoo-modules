@@ -104,7 +104,10 @@
     #   ou 6 chiffres hexadécimaux (`_bf_couleur_sure`, sinon le repli) ; le
     #   bouton « Voir » des avis aussi. Échapper ne suffisait pas : `javascript:`
     #   restait un lien actif et `;` ouvrait une autre déclaration de style.
-    "version": "18.0.3.34.1",
+    # 18.0.3.35.0: les gabarits de contract et de helpdesk_mgmt (OCA, AGPL-3)
+    #   sortent dans les ponts bluefox_branding_contract et _helpdesk : ce
+    #   module ne dépend plus d'aucun module sous AGPL.
+    "version": "18.0.3.35.0",
     "category": "Tools",
     "summary": "White-label branding panel + branded email templates",
     "description": """
@@ -121,7 +124,9 @@
         Also ships:
         - Branded transactional mail layout (bf_mail_layout) reading all of the above
         - Odoo's light layout, security notice, password reset and new device alert in the brand
-        - Branded payment followup, contract, helpdesk, survey, calendar templates (French)
+        - Branded payment followup, survey, calendar templates (French and English);
+          contract and helpdesk ones through the bluefox_branding_contract and
+          bluefox_branding_helpdesk bridges
         - Late invoice notice template branding (post_init_hook)
     """,
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -134,8 +139,6 @@
         "sale",
         "calendar",
         "om_account_followup",
-        "contract",
-        "helpdesk_mgmt",
         "survey",
         "portal",  # for website_brand_css_variables.xml inheriting portal.frontend_layout
         "auth_signup",  # data/auth_mail_overrides.xml (password reset, new device alert); portal needs it anyway

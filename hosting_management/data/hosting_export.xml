@@ -73,10 +73,6 @@
             <field name="export_id" ref="export_hosting_service_full"/>
             <field name="name">user_id/name</field>
         </record>
-        <record id="export_line_service_contract" model="ir.exports.line">
-            <field name="export_id" ref="export_hosting_service_full"/>
-            <field name="name">contract_id/name</field>
-        </record>
 
         <!-- Modèle d'export : Services d'hébergement - Résumé -->
         <record id="export_hosting_service_summary" model="ir.exports">
