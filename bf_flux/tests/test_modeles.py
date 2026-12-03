@@ -39,6 +39,29 @@ class TestUneLigneParCve(LivraisonCase):
         self.assertIn("Bulletin mensuel", corps)
         self.assertNotIn("Aussi chez", corps)
 
+    def test_un_element_de_deux_listes_une_carte(self):
+        a = self._retenir(self.liste_a, "Avis partagé par deux listes")
+        self.env["bf.flux.retenue"].create({
+            "liste_id": self.liste_b.id, "element_id": a.element_id.id, "motifs": "toute la source"})
+        self._retenir(self.liste_b, "Autre avis")
+        self.cat.regroupement = "aucun"
+        self._pref(self.liste_a, categorie_id=self.cat.id)
+        self._pref(self.liste_b, categorie_id=self.cat.id)
+        corps = self._envoyer().body_html
+        self.assertIn("2 éléments", corps, "trois retenues, deux éléments")
+        # Une carte dans « À lire en premier », une dans le groupe : pas quatre.
+        self.assertEqual(corps.count(">Avis partagé par deux listes</a>"), 2)
+
+    def test_par_liste_chaque_liste_garde_la_sienne(self):
+        a = self._retenir(self.liste_a, "Avis partagé par deux listes")
+        self.env["bf.flux.retenue"].create({
+            "liste_id": self.liste_b.id, "element_id": a.element_id.id, "motifs": "toute la source"})
+        self.cat.regroupement = "liste"
+        self._pref(self.liste_a, categorie_id=self.cat.id)
+        self._pref(self.liste_b, categorie_id=self.cat.id)
+        corps = self._envoyer().body_html
+        self.assertIn("2 éléments", corps)
+
     def test_le_resume_simple_ne_fond_rien(self):
         self.assertFalse(self.env.ref("bf_flux.categorie_resume_simple").fusionner_cve)
         self._retenir(self.liste_a, "CVE-2026-1111 premier")

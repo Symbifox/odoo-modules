@@ -64,7 +64,8 @@ in quarterly earnings calls from issuers in the right industry.
   reusable blocks (header, greeting, summary, "read first", cards by group,
   titles only, footer). With no category, the "Simple digest" keeps the
   former subject and content. A twice-daily slot wakes the sender at the hour
-  itself instead of waiting for the hourly run.
+  itself instead of waiting for the hourly run. An item retained by two lists
+  of the same category is one card, unless the category groups by list.
 - **One line per CVE.** In a category that asks for it, the vendor's advisory
   and the distributions' notices for the same CVE become one card, with "Also
   at: …" underneath. A notice citing more than three CVEs (a monthly bulletin)

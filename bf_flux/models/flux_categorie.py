@@ -179,6 +179,19 @@ class FluxCategorie(models.Model):
     def _flux_ordonner(self, retenues):
         return retenues.sorted(self._flux_cle_tri(), reverse=True)
 
+    def _flux_un_par_element(self, retenues):
+        """Un élément retenu par deux listes de la même catégorie n'y fait qu'une
+        carte, la mieux placée (sinon un même avis sort deux fois dans la
+        Threat Matrix, et compte deux fois dans l'objet). Par liste,
+        chaque liste garde la sienne : c'est le regroupement qui le veut."""
+        vus = set()
+        garder = []
+        for ret in retenues:
+            if ret.element_id.id not in vus:
+                vus.add(ret.element_id.id)
+                garder.append(ret.id)
+        return retenues.browse(garder)
+
     def _flux_groupes(self, retenues, base):
         """[(clé, titre, url, retenues)] selon le regroupement, dans l'ordre de lecture."""
         self.ensure_one()
@@ -217,6 +230,8 @@ class FluxCategorie(models.Model):
         base = self.env["ir.config_parameter"].sudo().get_param("web.base.url")
         limite = self.limite or limite_module
         retenues = self._flux_ordonner(retenues)
+        if self.regroupement != "liste":
+            retenues = self._flux_un_par_element(retenues)
         doublons = {}
         if self.fusionner_cve:
             retenues, doublons = self._flux_fusionner_cve(retenues)
