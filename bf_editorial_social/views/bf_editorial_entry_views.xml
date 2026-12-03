@@ -35,6 +35,12 @@
             </list>
           </field>
         </page>
+        <page string="Social preview" name="apercu_social">
+          <p class="text-muted small">
+            Each blurb as its network shows it: the text up to the "see more" fold, then the link card. The fold is an order of magnitude measured on the feed, not a promise from the network.
+          </p>
+          <field name="social_preview_html" nolabel="1" readonly="1"/>
+        </page>
       </notebook>
     </field>
   </record>

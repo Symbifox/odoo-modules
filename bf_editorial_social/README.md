@@ -40,6 +40,18 @@ back onto the editorial entry as observations with dates rather than as a
 counter that only ever moves forward. A network that does not expose a metric
 returns nothing, which the frame reads as "not available" — never as zero.
 
+**Social preview** (18.0.1.7.0). A "Social preview" tab on the editorial entry
+shows each blurb roughly as its network will: the text, where LinkedIn folds it
+behind "see more" (about 210 characters, an order of magnitude rather than a
+network contract), then the link card with the post's Open Graph image, title
+and domain. An image served by another site is not loaded in the back office,
+so that reviewing a post does not announce the reviewer to a third party.
+
+**Announcements after publication** (18.0.1.7.0). Once the article is out —
+green, under a waiver, or through "Publish anyway" — its "new article" posts
+are no longer held by the article's pre-flight gate: a retouch after publication
+would otherwise stall them on an approval that lapsed with the edit.
+
 ## What it does not do
 
 - No network is reachable without its connector module.

@@ -142,7 +142,12 @@ class SocialPost(models.Model):
         # remis à niveau. Ce qui compte alors est qu'il soit encore JUSTE :
         # version à jour, sources vivantes, langue diffusée bien publiée.
         entree = self.entry_id
-        if self.kind == "new" and entree and not entree.preflight_ok:
+        # Une nouveauté DÉJÀ publiée (au vert, sous dérogation ou en
+        # outrepassant la garde) a franchi sa garde : la juger de nouveau
+        # bloquerait ses billets en file sur une approbation périmée par une
+        # simple retouche après sortie.
+        if self.kind == "new" and entree and not entree.published_date \
+                and not entree.preflight_ok:
             raisons.append(_("The article did not pass its preflight guard."))
         elif self.kind == "recycle" and entree:
             if not entree.published_date:

@@ -124,9 +124,12 @@ class TestIdempotence(TransactionCase):
                                link_url="https://exemple.test/article")
         self.assertEqual(recycle._blocking_reasons(), [],
                          "un article du fonds ne se bloque pas sur du style")
-        nouveau = self._billet(kind="new")
+        nouveau = self._billet(kind="new", link_url="https://exemple.test/article")
+        self.assertEqual(nouveau._blocking_reasons(), [],
+                         "une nouveauté déjà publiée a franchi sa garde")
+        self.entry.published_date = False
         self.assertIn("preflight", " ".join(nouveau._blocking_reasons()),
-                      "une nouveauté, elle, reste tenue par la garde")
+                      "une nouveauté pas encore publiée reste tenue par la garde")
 
     def test_le_fonds_se_bloque_sur_une_derive_de_version(self):
         self.entry.published_date = "2025-01-01 12:00:00"

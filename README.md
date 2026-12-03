@@ -209,7 +209,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_editorial_genfox` | Atelier éditorial — Gen | 18.0.1.5.0 | BUSL-1.1 | Article suggestion, review and expansion by Gen, as proposals a human reads before applying |
 | `bf_editorial_linkedin` | Atelier éditorial — LinkedIn | 18.0.1.1.0 | BUSL-1.1 | Post to LinkedIn from the editorial workshop, over the versioned API with a member token |
 | `bf_editorial_manual` | Atelier éditorial — canal manuel | 18.0.1.2.0 | BUSL-1.1 | A channel fed by hand: the text is written and proofread in Odoo, the posting happens on the network |
-| `bf_editorial_social` | Atelier éditorial — réseaux sociaux | 18.0.1.6.0 | BUSL-1.1 | Deferred distribution to social networks from the editorial workshop, with a no-duplicate guarantee and measurement coming back |
+| `bf_editorial_social` | Atelier éditorial — réseaux sociaux | 18.0.1.7.0 | BUSL-1.1 | Deferred distribution to social networks from the editorial workshop, with a no-duplicate guarantee and measurement coming back |
 | `bf_email_management` | Gestion des courriels | 18.0.11.78.0 | BUSL-1.1 | Unified IMAP inbox + Odoo chatter projection, two-pane OWL folder browser (Apple Mail / Thunderbird), bulk per-row target inference |
 | `bf_email_management_cc_bcc` | Gestion des courriels : copie conforme et cachée | 18.0.1.0.0 | AGPL-3 | Cc, Bcc, quoted replies and « Reply all » for Email Management: the AGPL-3 bridge to two OCA mail modules |
 | `bf_email_privacy` | Gestion des courriels — pont Vie privée (Loi 25) | 18.0.3.5.0 | BUSL-1.1 | Rétention et destruction du contenu de bf.email, adossées au calendrier de conservation, avec inscription au registre |

@@ -2,10 +2,10 @@
 # The module's source strings are written in English.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_editorial_social 18.0.1.6.0\n"
+"Project-Id-Version: bf_editorial_social 18.0.1.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-10 08:44+0000\n"
-"PO-Revision-Date: 2026-10-10 08:44+0000\n"
+"POT-Creation-Date: 2026-12-03 03:48+0000\n"
+"PO-Revision-Date: 2026-12-03 03:48+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -16,6 +16,7 @@ msgstr ""
 #. module: bf_editorial_social
 #. odoo-python
 #: code:addons/bf_editorial_social/models/blurb.py:0
+#: code:addons/bf_editorial_social/models/entree.py:0
 msgid "%s characters too long for this network."
 msgstr ""
 
@@ -45,7 +46,6 @@ msgid "Account"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__message_needaction
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__message_needaction
 msgid "Action Needed"
@@ -83,7 +83,6 @@ msgid "Article link"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__message_attachment_count
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__message_attachment_count
 msgid "Attachment Count"
@@ -165,16 +164,12 @@ msgid "Clicks"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_budget_subscription, bf_editorial_audience,
-#. bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__company_id
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__company_id
 msgid "Company"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_attachment_version, bf_budget_forecast, bf_budget_subscription,
-#. bf_editorial_audience, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_editorial_blurb__create_uid
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__create_uid
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_metric__create_uid
@@ -183,8 +178,6 @@ msgid "Created by"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_attachment_version, bf_budget_forecast, bf_budget_subscription,
-#. bf_editorial_audience, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_editorial_blurb__create_date
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__create_date
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_metric__create_date
@@ -209,8 +202,6 @@ msgid "Credentials status"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_attachment_version, bf_budget_forecast, bf_budget_subscription,
-#. bf_editorial_audience, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_editorial_blurb__display_name
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__display_name
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_metric__display_name
@@ -219,13 +210,28 @@ msgid "Display Name"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_social
 #: model:ir.model.fields.selection,name:bf_editorial_social.selection__bf_editorial_blurb__state__draft
 #: model:ir.model.fields.selection,name:bf_editorial_social.selection__bf_social_post__state__draft
 msgid "Draft"
 msgstr ""
 
 #. module: bf_editorial_social
+#: model_terms:ir.ui.view,arch_db:bf_editorial_social.view_editorial_entry_form_social
+msgid ""
+"Each blurb as its network shows it: the text up to the \"see more\" fold, "
+"then the link card. The fold is an order of magnitude measured on the feed, "
+"not a promise from the network."
+msgstr ""
+
+#. module: bf_editorial_social
+#: model:ir.model.fields,help:bf_editorial_social.field_bf_editorial_entry__social_preview_html
+msgid ""
+"Each blurb as its network will show it: the text up to the \"see more\" "
+"fold, then the link card (Open Graph image, title, domain)."
+msgstr ""
+
+#. module: bf_editorial_social
+#: model:ir.model,name:bf_editorial_social.model_bf_editorial_entry
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_metric__entry_id
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__entry_id
 msgid "Editorial entry"
@@ -255,33 +261,28 @@ msgid ""
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_editorial_audience, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_editorial_blurb__entry_id
 msgid "Entry"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields.selection,name:bf_editorial_social.selection__bf_social_post__state__failed
 msgid "Failed"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__failed_message_ids
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__failed_message_ids
 msgid "Failed Messages"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__message_follower_ids
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__message_follower_ids
 msgid "Followers"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__message_partner_ids
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__message_partner_ids
 msgid "Followers (Partners)"
@@ -293,7 +294,6 @@ msgid "Handle"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__has_message
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__has_message
 msgid "Has Message"
@@ -305,8 +305,6 @@ msgid "Hashtags"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_attachment_version, bf_budget_forecast, bf_budget_subscription,
-#. bf_editorial_audience, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_editorial_blurb__id
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__id
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_metric__id
@@ -321,14 +319,12 @@ msgid "Idempotency key"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,help:bf_editorial_social.field_bf_social_channel__message_needaction
 #: model:ir.model.fields,help:bf_editorial_social.field_bf_social_post__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,help:bf_editorial_social.field_bf_social_channel__message_has_error
 #: model:ir.model.fields,help:bf_editorial_social.field_bf_social_channel__message_has_sms_error
 #: model:ir.model.fields,help:bf_editorial_social.field_bf_social_post__message_has_error
@@ -342,21 +338,17 @@ msgid "Impressions"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__message_is_follower
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__message_is_follower
 msgid "Is Follower"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__kind
 msgid "Kind"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_attachment_version, bf_budget_forecast, bf_budget_subscription,
-#. bf_editorial_audience, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_editorial_blurb__write_uid
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__write_uid
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_metric__write_uid
@@ -365,8 +357,6 @@ msgid "Last Updated by"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_attachment_version, bf_budget_forecast, bf_budget_subscription,
-#. bf_editorial_audience, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_editorial_blurb__write_date
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__write_date
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_metric__write_date
@@ -400,42 +390,36 @@ msgid "Login"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__message_content
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__message_content
 msgid "Message Content"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__message_has_error
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__message_has_error
 msgid "Message Delivery error"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__message_search
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__message_search
 msgid "Message Search"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,help:bf_editorial_social.field_bf_social_channel__message_content
 #: model:ir.model.fields,help:bf_editorial_social.field_bf_social_post__message_content
 msgid "Message content, to be used only in searches"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,help:bf_editorial_social.field_bf_social_channel__message_search
 #: model:ir.model.fields,help:bf_editorial_social.field_bf_social_post__message_search
 msgid "Message search, to be used only in searches"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__message_ids
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__message_ids
 msgid "Messages"
@@ -448,7 +432,6 @@ msgid "Metrics"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__name
 msgid "Name"
 msgstr ""
@@ -466,6 +449,18 @@ msgstr ""
 #. module: bf_editorial_social
 #: model:ir.model.fields.selection,name:bf_editorial_social.selection__bf_social_post__kind__new
 msgid "New article"
+msgstr ""
+
+#. module: bf_editorial_social
+#. odoo-python
+#: code:addons/bf_editorial_social/models/entree.py:0
+msgid "No Open Graph image: the card will show without a picture."
+msgstr ""
+
+#. module: bf_editorial_social
+#. odoo-python
+#: code:addons/bf_editorial_social/models/entree.py:0
+msgid "No blurb yet: write one in the Publishing tab."
 msgstr ""
 
 #. module: bf_editorial_social
@@ -499,28 +494,24 @@ msgid ""
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__message_needaction_counter
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__message_needaction_counter
 msgid "Number of Actions"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__message_has_error_counter
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__message_has_error_counter
 msgid "Number of errors"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,help:bf_editorial_social.field_bf_social_channel__message_needaction_counter
 #: model:ir.model.fields,help:bf_editorial_social.field_bf_social_post__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,help:bf_editorial_social.field_bf_social_channel__message_has_error_counter
 #: model:ir.model.fields,help:bf_editorial_social.field_bf_social_post__message_has_error_counter
 msgid "Number of messages with delivery error"
@@ -539,7 +530,6 @@ msgid "Only one capture per post per day."
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_editorial_audience, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_metric__post_id
 msgid "Post"
 msgstr ""
@@ -577,7 +567,6 @@ msgid "Publish now"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_social
 #: model:ir.model.fields.selection,name:bf_editorial_social.selection__bf_editorial_blurb__state__used
 #: model:ir.model.fields.selection,name:bf_editorial_social.selection__bf_social_post__state__sent
 #: model_terms:ir.ui.view,arch_db:bf_editorial_social.view_social_post_form
@@ -643,7 +632,6 @@ msgid "Queue for publishing"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__rating_ids
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__rating_ids
 msgid "Ratings"
@@ -680,7 +668,6 @@ msgid "Run QA on this blurb"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__message_has_sms_error
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__message_has_sms_error
 msgid "SMS Delivery error"
@@ -715,7 +702,6 @@ msgid "Sending"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__sequence
 msgid "Sequence"
 msgstr ""
@@ -759,7 +745,12 @@ msgid "Social posts"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_editorial_genfox, bf_editorial_social
+#: model:ir.model.fields,field_description:bf_editorial_social.field_bf_editorial_entry__social_preview_html
+#: model_terms:ir.ui.view,arch_db:bf_editorial_social.view_editorial_entry_form_social
+msgid "Social preview"
+msgstr ""
+
+#. module: bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_editorial_blurb__state
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__state
 msgid "Status"
@@ -913,14 +904,12 @@ msgid "Variant"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_channel__website_message_ids
 #: model:ir.model.fields,field_description:bf_editorial_social.field_bf_social_post__website_message_ids
 msgid "Website Messages"
 msgstr ""
 
 #. module: bf_editorial_social
-#. modules: bf_budget_forecast, bf_editorial_genfox, bf_editorial_social
 #: model:ir.model.fields,help:bf_editorial_social.field_bf_social_channel__website_message_ids
 #: model:ir.model.fields,help:bf_editorial_social.field_bf_social_post__website_message_ids
 msgid "Website communication history"
@@ -929,4 +918,10 @@ msgstr ""
 #. module: bf_editorial_social
 #: model_terms:ir.ui.view,arch_db:bf_editorial_social.view_social_channel_form
 msgid "bluefoxconsultant.com"
+msgstr ""
+
+#. module: bf_editorial_social
+#. odoo-python
+#: code:addons/bf_editorial_social/models/entree.py:0
+msgid "see more"
 msgstr ""
