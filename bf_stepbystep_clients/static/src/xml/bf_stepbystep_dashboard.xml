@@ -226,9 +226,18 @@
                                     <div class="d-flex justify-content-between align-items-start mb-2">
                                         <h6 class="card-title mb-0 text-truncate me-2" t-esc="proj.name"
                                             t-att-title="proj.name"/>
-                                        <span t-att-class="'badge ' + getSectorBadgeClass(proj.sector)"
-                                              t-esc="getSectorLabel(proj.sector)"
-                                              style="font-size: 0.65rem;"/>
+                                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                            <!-- `.stop` : sans lui, le clic ouvrait aussi la fiche. -->
+                                            <a t-if="proj.portal_published and state.data.can_view_client_portal"
+                                               href="#" role="button" class="text-primary o_progression_card_portal"
+                                               title="View client page (internal preview)"
+                                               t-on-click.stop.prevent="() => this.openClientPortal(proj.id)">
+                                                <i class="fa fa-globe"/>
+                                            </a>
+                                            <span t-att-class="'badge ' + getSectorBadgeClass(proj.sector)"
+                                                  t-esc="getSectorLabel(proj.sector)"
+                                                  style="font-size: 0.65rem;"/>
+                                        </div>
                                     </div>
 
                                     <!-- Hours bar -->
@@ -361,10 +370,24 @@
                                     </small>
                                 </div>
                             </div>
-                            <button class="btn btn-primary"
-                                    t-on-click="() => this.openProjectInOdoo(state.detailData.project.id)">
-                                <i class="fa fa-external-link me-1"/>Open in Odoo
-                            </button>
+                            <div class="d-flex flex-wrap gap-2">
+                                <t t-if="state.detailData.project.portal_published and state.detailData.project.can_view_client_portal">
+                                    <button class="btn btn-outline-primary"
+                                            title="Internal preview of the page the client sees. No access code is sent."
+                                            t-on-click="() => this.openClientPortal(state.detailData.project.id)">
+                                        <i class="fa fa-globe me-1"/>View client page
+                                    </button>
+                                    <button class="btn btn-outline-secondary"
+                                            title="Copy the private address to send to the client."
+                                            t-on-click="() => this.copyClientPortalLink(state.detailData.project.id)">
+                                        <i class="fa fa-link me-1"/>Copy client link
+                                    </button>
+                                </t>
+                                <button class="btn btn-primary"
+                                        t-on-click="() => this.openProjectInOdoo(state.detailData.project.id)">
+                                    <i class="fa fa-external-link me-1"/>Open in Odoo
+                                </button>
+                            </div>
                         </div>
                     </div>
 

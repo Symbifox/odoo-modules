@@ -18,6 +18,18 @@
             <div id="wrap" class="o_progression_portal">
                 <div class="container py-4">
 
+                    <!-- L'aperçu du personnel (route `/progression/preview/<id>`).
+                         Hors du `fieldset` : le bandeau n'a rien à désactiver. -->
+                    <div t-if="preview" class="alert alert-info o_progression_portal_preview" role="status">
+                        Internal preview: this is the page the client sees. Its forms are disabled, and no access code is sent.
+                    </div>
+
+                    <!-- 🔴 Un `fieldset` désactivé désactive TOUT bouton et tout
+                         champ qu'il contient, y compris ceux que les modules ponts
+                         greffent (dépôt S3, questionnaire) : l'aperçu n'a pas à les
+                         connaître. Hors aperçu, l'attribut n'est pas rendu. -->
+                    <fieldset class="o_progression_portal_body" t-att-disabled="'disabled' if preview else None">
+
                     <header class="o_progression_portal_header d-flex align-items-center mb-4">
                         <img t-attf-src="/web/binary/company_logo?company=#{company.id}"
                              t-att-alt="company.name" class="o_progression_portal_logo me-3"/>
@@ -182,6 +194,8 @@
                         This page follows the progress of your mandate as it is updated.
                         Its address is personal: keep it private.
                     </p>
+
+                    </fieldset>
                 </div>
             </div>
         </t>

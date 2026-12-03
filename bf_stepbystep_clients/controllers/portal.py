@@ -17,6 +17,7 @@ from psycopg2 import IntegrityError, OperationalError
 from werkzeug.utils import redirect
 
 from odoo import _, http
+from odoo.exceptions import AccessError
 from odoo.http import request
 
 from ..models.progression_document import DepotRefuse
@@ -144,6 +145,9 @@ class ProgressionPortail(http.Controller):
             "token": projet.progression_portal_token,
             "deposit_mode": cls._progression_mode_de_depot(projet),
             "max_upload_mb": request.env["bf.progression.deposit"].sudo()._plafond_octets() // (1024 * 1024),
+            # Vrai sur l'aperçu du personnel seulement : la page du client ne
+            # le pose jamais.
+            "preview": False,
         }
 
     @classmethod
@@ -222,6 +226,44 @@ class ProgressionPortail(http.Controller):
             "bf_stepbystep_clients.progression_portal_page", valeurs,
             headers=EN_TETES)
         return reponse
+
+    @http.route(
+        ["/progression/preview/<int:project_id>"],
+        # 🔴 `auth="user"` laisse entrer un usager PORTAIL : la garde de
+        # publication (groupe « Projet : administrateur » et droit d'écrire CE
+        # projet) fait le tri, et tout refus répond 404 comme la page du client.
+        type="http", auth="user", methods=["GET"], website=True, sitemap=False)
+    def progression_preview(self, project_id, **kw):
+        """La page du client, vue par le personnel : sans jeton ni code.
+
+        🔴 Une route à part, et non une exemption dans la garde du code : la
+        page du client garde ses gardes et son comportement (seule une
+        enveloppe `fieldset`, sans attribut, s'ajoute à son DOM). L'aperçu n'envoie aucun code
+        et n'écrit rien. Ses formulaires (dépôt direct, dépôt S3, questionnaire
+        des modules ponts) sont rendus désactivés : un clic du personnel y
+        aurait déposé une pièce, ou ouvert le questionnaire, au nom du client.
+        """
+        try:
+            projet = request.env["project.project"].browse(project_id).exists()
+            if not projet:
+                return request.not_found()
+            projet._progression_exiger_le_droit_de_publier()
+        except AccessError:
+            return request.not_found()
+        projet = projet.sudo()
+        if not projet.active or not projet.progression_portal_published:
+            return request.not_found()
+        try:
+            projet = self._progression_langue(projet)
+            valeurs = self._progression_valeurs(projet)
+            valeurs["message"] = None
+            valeurs["preview"] = True
+        except Exception:
+            _logger.exception("Aperçu Progression illisible pour le projet %s", project_id)
+            return request.not_found()
+        return request.render(
+            "bf_stepbystep_clients.progression_portal_page", valeurs,
+            headers=EN_TETES)
 
     @classmethod
     def _progression_demander_le_code(cls, projet, token, message=None, nomme=None):

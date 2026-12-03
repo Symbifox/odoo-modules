@@ -76,7 +76,11 @@
     # 18.0.2.10.0: case « Hors du tableau de progression » sur le projet :
     #   un gabarit à dupliquer ou un projet d'essai sort des cartes
     #   et des compteurs. Une copie repart décochée.
-    "version": "18.0.2.10.0",
+    # 18.0.2.11.0: la page client depuis le tableau. « Voir la page client »
+    #   ouvre un APERÇU interne (`/progression/preview/<projet>`) : ni jeton,
+    #   ni code envoyé, formulaires désactivés. « Copier le lien client »
+    #   met l'adresse à jeton au presse-papiers. Réservés à qui peut publier.
+    "version": "18.0.2.11.0",
     "category": "Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

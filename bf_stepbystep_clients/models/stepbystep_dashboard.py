@@ -2,7 +2,9 @@ import logging
 from datetime import date, timedelta
 
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
+
+from .project_project import GROUPE_PUBLICATION
 
 _logger = logging.getLogger(__name__)
 
@@ -225,6 +227,7 @@ class BfStepbystepDashboard(models.AbstractModel):
                 "next_deadline_date": str(nxt_date) if nxt_date else "",
                 "next_deadline_days": nxt_days,
                 "next_deadline_label": nxt_label,
+                "portal_published": bool(proj.get("portal_published")),
             })
 
             summary["total_projects"] += 1
@@ -252,6 +255,9 @@ class BfStepbystepDashboard(models.AbstractModel):
         return {
             "summary": summary,
             "projects": project_list,
+            # Le bouton de la page client ne paraît qu'à qui peut publier : son
+            # adresse porte le jeton privé du client. Le serveur refait la garde.
+            "can_view_client_portal": self._peut_voir_la_page_client(),
         }
 
     @api.model
@@ -488,6 +494,8 @@ class BfStepbystepDashboard(models.AbstractModel):
                 "budget_pct": budget_pct,
                 "budget_status": b_status,
                 "remaining_hours": round(max(0, budget - hours), 2) if has_budget else 0,
+                "portal_published": bool(proj.progression_portal_published),
+                "can_view_client_portal": self._peut_voir_la_page_client(),
             },
             "modules": modules,
             "overdue_tasks": overdue_tasks,
@@ -509,6 +517,45 @@ class BfStepbystepDashboard(models.AbstractModel):
             "domain": [("project_id", "=", project_id)],
             "context": {"default_project_id": project_id},
         }
+
+    @api.model
+    def _peut_voir_la_page_client(self):
+        return bool(self.env.su or self.env.user.has_group(GROUPE_PUBLICATION))
+
+    @api.model
+    def _projet_a_page_client(self, project_id):
+        """Le projet, si l'usager a le droit de publier SON portail et que la
+        page est publiée. La même garde que « Copier le lien » de la fiche."""
+        self._check_project_user()
+        projet = self.env["project.project"].browse(int(project_id)).exists()
+        if not projet:
+            raise UserError(_("Project not found."))
+        projet._progression_exiger_le_droit_de_publier()
+        if not projet.active or not projet.progression_portal_published:
+            raise UserError(_("The client page of this project is not published."))
+        return projet
+
+    @api.model
+    def action_open_client_portal(self, project_id):
+        """Ouvre l'APERÇU interne de la page client, dans un nouvel onglet.
+
+        🔴 Jamais l'adresse à jeton : sur un mandat à code, son premier
+        chargement envoie un courriel au client, et ses formulaires déposent
+        au nom du client. L'aperçu ne fait ni l'un ni l'autre.
+        """
+        projet = self._projet_a_page_client(project_id)
+        return {
+            "type": "ir.actions.act_url",
+            "url": "/progression/preview/%s" % projet.id,
+            "target": "new",
+        }
+
+    @api.model
+    def get_client_portal_url(self, project_id):
+        """L'adresse à transmettre au client, pour le presse-papiers."""
+        projet = self._projet_a_page_client(project_id)
+        projet._progression_assurer_le_jeton()
+        return projet._progression_portal_url()
 
     @api.model
     def action_open_task(self, task_id):
@@ -559,6 +606,7 @@ class BfStepbystepDashboard(models.AbstractModel):
                    pp.partner_id,
                    pp.date_start, pp.date AS date_end,
                    COALESCE(pp.allocated_hours, 0) AS allocated_hours,
+                   COALESCE(pp.progression_portal_published, false) AS portal_published,
                    EXISTS (
                        SELECT 1
                        FROM project_project_project_tags_rel rel

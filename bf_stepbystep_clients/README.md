@@ -311,6 +311,25 @@ dashboard** in the project's *Client portal* tab to keep it off the cards and
 the counters. The box is not copied: a mandate created by duplicating a
 template appears on the dashboard without anyone unchecking it.
 
+## The client page from the dashboard (v18.0.2.11.0)
+
+When a mandate's page is published, the dashboard offers it to members of
+*Project: Administrator*: a globe on the mandate's card, and two buttons in its
+detail, **View client page** and **Copy client link**.
+
+**View client page** opens an internal preview (`/progression/preview/<project>`),
+never the client's address. The preview shows the page in the client's
+language, without asking for a code: on a mandate that requires one, loading
+the client's address would email a code to the client. Its forms (deposit,
+questionnaire from a bridge module) are disabled, so a click from staff
+deposits nothing in the client's name. The buttons of the links set on a step
+are shown inactive too. The preview needs the same
+rights as publishing and a published page; without a session it sends to the
+login page, and any other case answers 404.
+
+**Copy client link** puts the client's address on the clipboard, to send to
+the client.
+
 ## Readable notice list (v18.0.2.8.3)
 
 **Progress > Configuration > Client action notices** shows what happened and how
@@ -375,5 +394,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-01, this version converts automatically to
+- **Change Date**: on 2030-12-02, this version converts automatically to
   **LGPL-3.0-or-later**.

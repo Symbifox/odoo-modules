@@ -6,3 +6,4 @@ from . import test_entete
 from . import test_otp
 from . import test_avis
 from . import test_liens
+from . import test_apercu

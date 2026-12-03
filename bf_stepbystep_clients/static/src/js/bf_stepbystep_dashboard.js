@@ -104,6 +104,43 @@ export class BfStepbystepDashboard extends Component {
         this.action.doAction(action);
     }
 
+    // L'aperçu interne de la page client, jamais l'adresse à jeton : sur un
+    // mandat à code, celle-ci enverrait un courriel au client.
+    // ⚠️ Pas de `catch` autour de l'appel : seule une erreur NON attrapée
+    // ouvre la fenêtre d'erreur d'Odoo, qui dit pourquoi (page dépubliée
+    // dans un autre onglet, droit retiré). Attrapée, le clic restait muet.
+    async openClientPortal(projectId) {
+        const action = await this.orm.call(
+            "bf.stepbystep.dashboard",
+            "action_open_client_portal",
+            [projectId]
+        );
+        this.action.doAction(action);
+    }
+
+    async copyClientPortalLink(projectId) {
+        const url = await this.orm.call(
+            "bf.stepbystep.dashboard",
+            "get_client_portal_url",
+            [projectId]
+        );
+        try {
+            await navigator.clipboard.writeText(url);
+            this.notification.add(
+                _t("Client link copied. Send it to the client only."),
+                { type: "success" }
+            );
+        } catch {
+            // Sans presse-papiers (contexte non sûr, permission refusée),
+            // l'adresse reste affichée pour la copier à la main.
+            this.notification.add(url, {
+                type: "info",
+                sticky: true,
+                title: _t("Client portal address"),
+            });
+        }
+    }
+
     onSearchInput(ev) {
         this.state.searchQuery = ev.target.value;
     }

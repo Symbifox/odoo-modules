@@ -292,8 +292,10 @@ msgid "Client portal"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#. odoo-javascript
 #. odoo-python
 #: code:addons/bf_stepbystep_clients/models/project_project.py:0
+#: code:addons/bf_stepbystep_clients/static/src/js/bf_stepbystep_dashboard.js:0
 msgid "Client portal address"
 msgstr ""
 
@@ -1697,4 +1699,57 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_portal
 msgid "Progression dashboard"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/stepbystep_dashboard.py:0
+msgid "Project not found."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/stepbystep_dashboard.py:0
+msgid "The client page of this project is not published."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-javascript
+#: code:addons/bf_stepbystep_clients/static/src/js/bf_stepbystep_dashboard.js:0
+msgid "Client link copied. Send it to the client only."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-javascript
+#: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
+msgid "View client page"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-javascript
+#: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
+msgid "Copy client link"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-javascript
+#: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
+msgid "Internal preview of the page the client sees. No access code is sent."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-javascript
+#: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
+msgid "Copy the private address to send to the client."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-javascript
+#: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
+msgid "View client page (internal preview)"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.progression_portal_page
+msgid "Internal preview: this is the page the client sees. Its forms are disabled, and no access code is sent."
 msgstr ""
