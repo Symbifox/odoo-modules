@@ -403,13 +403,6 @@ class TestComposeRetargetKeepsRecipients(InboxExtrasCase):
         self.assertEqual(composer.subject, "Toujours disponible ?")
         self.assertIn("Bonjour", composer.body or "")
 
-    def test_a_cc_survives_the_retarget(self):
-        composer = self._composer_from_the_inbox(
-            partner_cc_ids=[(6, 0, [self.folder_a.id])])
-        composer._bf_retarget_to_chatter()
-        self.assertIn(self.folder_a, composer.partner_cc_ids,
-                      "le Cc saisi a été effacé par le recalcul")
-
 
 # ----------------------------------------------------------------------
 # Fermeture du composeur : un brouillon parqué ne doit pas partir avec la coquille

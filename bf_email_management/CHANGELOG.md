@@ -4,6 +4,37 @@ All notable changes to `bf_email_management` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This module follows Odoo's `MAJOR.MINOR.PATCH` convention prefixed with the Odoo series (`18.0.X.Y.Z`).
 
+## [18.0.11.78.0] - 2026-12-02
+
+### Changed
+
+- **Cc, Bcc and the quoted reply move to a separate module.** This module no
+  longer depends on the two OCA modules `mail_composer_cc_bcc` and
+  `mail_quoted_reply` (AGPL-3), which it used to extend. The new module
+  `bf_email_management_cc_bcc` (AGPL-3) plugs them back in: Cc and Bcc on the
+  desktop, on the phone and in scheduled sends, recipient groups placed in
+  copy, « Reply all » in the chatter, the quoted reply, and one copy per
+  recipient on send. The core reaches them through hooks
+  (`_bf_champs_destinataires`, `_bf_contexte_copies`, `_bf_contexte_citation`,
+  `_bf_contexte_d_envoi`) and no longer names their fields.
+- **The bridge installs itself, upgrades included.** `auto_install` does not
+  fire on a database where all three modules are already installed, so the
+  18.0.11.78.0 migration marks the bridge for installation in the same run when
+  both OCA modules are present. If the bridge cannot be installed (directory
+  missing, module not installable), the upgrade fails and nothing changes.
+
+### Without the bridge
+
+- There is no Cc and no Bcc. A copy requested from the phone or through a
+  recipient group is **refused**, never silently dropped; a scheduled send that
+  carries one is held. The inbox « Reply all » puts the Cc recipients in « To »,
+  where the composer shows them before sending, and a reply or a forward
+  carries the quoted message in its body.
+- With `mail_composer_cc_bcc` installed but the bridge missing, every send
+  from the composer is refused: its composer view would offer copies whose
+  sending fixes live in the bridge.
+- `/config` of the mobile API announces `copies`.
+
 ## [18.0.11.77.5] - 2026-12-01
 
 ### Fixed

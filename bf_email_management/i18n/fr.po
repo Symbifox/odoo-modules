@@ -11,24 +11,6 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
 
-#. module: mail_composer_cc_bcc
-#. odoo-python
-#: code:addons/mail_composer_cc_bcc/models/res_company.py:0
-#: code:addons/mail_composer_cc_bcc/wizards/mail_compose_message.py:0
-#: model:ir.model.fields,field_description:mail_composer_cc_bcc.field_mail_compose_message__partner_cc_ids
-#: model:ir.model.fields,field_description:mail_composer_cc_bcc.field_res_company__default_partner_cc_ids
-msgid "Cc"
-msgstr "C.c."
-
-#. module: mail_composer_cc_bcc
-#. odoo-python
-#: code:addons/mail_composer_cc_bcc/models/res_company.py:0
-#: code:addons/mail_composer_cc_bcc/wizards/mail_compose_message.py:0
-#: model:ir.model.fields,field_description:mail_composer_cc_bcc.field_mail_compose_message__partner_bcc_ids
-#: model:ir.model.fields,field_description:mail_composer_cc_bcc.field_res_company__default_partner_bcc_ids
-msgid "Bcc"
-msgstr "C.c.i."
-
 #. module: bf_email_management
 #. odoo-python
 #: code:addons/bf_email_management/controllers/mobile_api.py:0

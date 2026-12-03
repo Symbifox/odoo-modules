@@ -116,15 +116,11 @@ class MailScheduledMessage(models.Model):
     # Ce qu'un envoi programmé garde de son composeur
     # ------------------------------------------------------------------
     # 🔴 Le composeur écrit TOUT ce qu'il enverrait dans
-    # ``notification_parameters`` — la copie conforme et la copie cachée de
-    # ``mail_composer_cc_bcc`` comprises — mais le noyau ne relit que les clés
-    # de sa liste blanche, et ces deux-là n'y sont pas. Un brouillon ou un envoi
-    # programmé partait donc SANS son Cc ni son Cci, au poste comme au
-    # téléphone, sans un mot : le chatter montrait le message, personne ne
-    # voyait qu'une copie manquait. Relevé en, corrigé ici.
+    # ``notification_parameters``, mais le noyau ne relit que les clés de sa
+    # liste blanche. Ce qui n'y est pas meurt au report, sans un mot. Le Cc et
+    # le Cci sont ajoutés par le pont ``bf_email_management_cc_bcc``, avec leur
+    # envoi.
     _BF_EXTRA_PARAMETERS = frozenset({
-        "recipient_cc_ids",
-        "recipient_bcc_ids",
         # La portée des envois du téléphone (S-M6), écrite par
         # ``mail.compose.message._prepare_mail_values`` en programmant.
         "bf_notify_explicit_only",
@@ -139,27 +135,35 @@ class MailScheduledMessage(models.Model):
     def _notification_parameters_whitelist(self):
         return super()._notification_parameters_whitelist() | self._BF_EXTRA_PARAMETERS
 
-    def _bf_copy_partners(self):
-        """(Cc, Cci) rangés dans les paramètres, en fiches encore vivantes."""
+    def _bf_copies_sans_pont(self):
+        """Vrai si ce message porte un Cc ou un Cci que rien ne peut envoyer.
+
+        🔴 Les copies dorment dans ``notification_parameters`` : le composeur
+        du module OCA les y range, et un programmé fait avant la pose du pont,
+        ou pendant qu'il manque, les garde. Sans le pont, la liste blanche du
+        noyau les jetterait et le message partirait sans elles, alors que le
+        téléphone les affiche encore. Il est donc retenu, comme un
+        fil cité manquant.
+        """
         self.ensure_one()
+        if "cc" in self.env["mail.compose.message"]._bf_champs_destinataires():
+            return False
         try:
             params = json.loads(self.notification_parameters or "{}")
         except (ValueError, TypeError):
-            params = {}
-        if not isinstance(params, dict):
-            params = {}
-        Partner = self.env["res.partner"].sudo()
+            return False
+        return isinstance(params, dict) and any(
+            params.get(cle) for cle in ("recipient_cc_ids", "recipient_bcc_ids"))
 
-        def fiches(key):
-            ids = []
-            for raw in params.get(key) or []:
-                try:
-                    ids.append(int(raw))
-                except (TypeError, ValueError):
-                    continue
-            return Partner.browse(ids).exists()
+    def _bf_contexte_d_envoi(self):
+        """Le contexte sous lequel poster CE message, ou ``{}``.
 
-        return fiches("recipient_cc_ids"), fiches("recipient_bcc_ids")
+        Le cœur n'en pose aucun. Le pont ``bf_email_management_cc_bcc`` y met
+        le Cc et le Cci rangés dans les paramètres, exactement ce que le
+        composeur met en place à l'envoi immédiat.
+        """
+        self.ensure_one()
+        return {}
 
     def _bf_bloques_du_fil_cite(self):
         """Les messages marqués dont le fil cité manque, et leurs motifs. MUET.
@@ -171,6 +175,14 @@ class MailScheduledMessage(models.Model):
         """
         bloques, motifs = self.browse(), []
         for message in self:
+            if message._bf_copies_sans_pont():
+                bloques |= message
+                objet = message.subject or _("(sans objet)")
+                motifs.append(f"#{message.id} « {objet} » : " + _(
+                    "il porte une copie conforme ou cachée, et le module "
+                    "bf_email_management_cc_bcc, qui les envoie, n'est pas "
+                    "installé"))
+                continue
             # Une NOTE interne ne répond pas à un courriel : rien ne la marque
             # aujourd'hui (`schedule_chatter_email` force `is_note=False`), mais
             # le formulaire laisse cocher la case, et une note marquée serait
@@ -267,11 +279,21 @@ class MailScheduledMessage(models.Model):
         bloques, motifs = self._bf_bloques_du_fil_cite()
         if not bloques:
             return self
+        if raise_exception and bloques.filtered(lambda m: m._bf_copies_sans_pont()):
+            raise UserError(_(
+                "Ce message porte une copie conforme ou cachée, et la copie "
+                "n'est plus installée sur cette instance. Il n'est pas parti : "
+                "il partirait sans elle.\n\n%(motifs)s\n\n"
+                "Un administrateur installe le module « Gestion des courriels : "
+                "copie conforme et cachée » (bf_email_management_cc_bcc).",
+                motifs="\n".join(f"  - {m}" for m in motifs),
+            ))
         if not raise_exception:
             _logger.warning(
-                "Fil cité attendu et absent : %d message(s) retiré(s) du lot. %s. "
-                "Pour débloquer : répondre depuis le courriel reçu, ce qui pose "
-                "le fil cité, ou décocher « Fil cité attendu » au formulaire.",
+                "Message(s) retenu(s) : %d retiré(s) du lot. %s. Fil cité "
+                "manquant : répondre depuis le courriel reçu, ce qui pose le fil "
+                "cité, ou décocher « Fil cité attendu » au formulaire. Copie sans "
+                "pont : installer bf_email_management_cc_bcc.",
                 len(bloques), " ; ".join(motifs))
             return self - bloques
         raise UserError(_(
@@ -315,39 +337,23 @@ class MailScheduledMessage(models.Model):
                 ids=",".join(str(i) for i in orphelins.ids)))
 
     def _post_message(self, raise_exception=True):
-        """Poster avec le Cc et le Cci, comme le composeur l'aurait fait.
+        """Poster après la garde du fil cité, chaque message sous son contexte.
 
-        Les identifiants passent dans les valeurs du message (liste blanche
-        ci-dessus) ; les ENVOIS, eux, se décident dans le contexte :
-        ``mail_composer_cc_bcc`` lit ``partner_cc_ids`` / ``partner_bcc_ids``
-        pour poser les en-têtes et les destinataires, exactement ce que
-        ``_action_send_mail_comment`` met en place à l'envoi immédiat.
-
-        Un message sans copie passe par le chemin du noyau, inchangé.
+        Le contexte vient de ``_bf_contexte_d_envoi`` : vide dans le cœur, le
+        Cc et le Cci quand le pont les apporte. Un message sans contexte passe
+        par le chemin du noyau, inchangé.
         """
         envoyables = self._bf_garde_du_fil_cite(raise_exception=raise_exception)
         if not envoyables:
             return None
         simples = self.browse()
         for message in envoyables:
-            cc, bcc = message._bf_copy_partners()
-            if not (cc or bcc):
+            contexte = message._bf_contexte_d_envoi()
+            if not contexte:
                 simples |= message
                 continue
             super(MailScheduledMessage, message.with_context(
-                is_from_composer=True,
-                partner_cc_ids=cc,
-                partner_bcc_ids=bcc,
-                # 🔴 Envoi FORCÉ : sans lui, `mail_post_defer` reporte la
-                # notification de trente secondes, le cron la rejoue sans ce
-                # contexte, et la copie conforme disparaît de nouveau. Le cron
-                # du noyau force déjà ; « Envoyer maintenant » (poste et
-                # téléphone) ne le faisait pas. Relecture adverse du 2026-09-16.
-                mail_notify_force_send=True,
-                # Voir `mail.thread.message_notify` : l'avis d'ÉCHEC que le
-                # noyau envoie à l'auteur ne doit pas hériter des copies.
-                bf_copies_programmees=True,
-            ))._post_message(raise_exception=raise_exception)
+                **contexte))._post_message(raise_exception=raise_exception)
         if simples:
             return super(MailScheduledMessage, simples)._post_message(
                 raise_exception=raise_exception)

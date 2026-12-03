@@ -12,6 +12,18 @@ from email.message import EmailMessage
 from odoo.tests import TransactionCase
 
 
+def exiger_pont_cc_bcc(case):
+    """Sauter un essai qui passe un Cc ou un Cci quand le pont manque.
+
+    Le Cc et le Cci viennent du pont ``bf_email_management_cc_bcc``.
+    Sans lui, une copie demandée est refusée : c'est mesuré par
+    ``test_sans_pont_cc_bcc``. Ces essais-ci visent autre chose (le plafond, la
+    portée, le découpage des adresses), où la copie n'est qu'un ingrédient.
+    """
+    if "cc" not in case.env["mail.compose.message"]._bf_champs_destinataires():
+        case.skipTest("pont bf_email_management_cc_bcc non installé")
+
+
 def build_rfc822(subject, sender, to, body, attachment=None, cc=None):
     """Un message RFC 2822 complet : texte, HTML, pixel distant, pièce jointe."""
     msg = EmailMessage()

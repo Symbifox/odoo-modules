@@ -179,6 +179,7 @@ Deactivates the device and clears its push endpoint. → `{"ok": true}`
   "compose_api": 2,         // 11.37+; absent or 1 on older servers
   "identities": [...],      // 11.37+; verified sending addresses
   "recipient_groups": [...], // 11.37+
+  "copies": true,           // 11.78+; absent on older servers
   "report_api": 1           // 11.66+; absent on older servers
 }
 ```
@@ -195,6 +196,11 @@ colour the desk inbox paints the mailbox with, as `#RRGGBB`: the company's
 has installed and the user may read, so the app can build its menus from the
 response instead of hardcoding Odoo apps.
 `snooze_presets` are already resolved in the user's timezone.
+`copies` (18.0.11.78.0) says Cc and Bcc are installed; they come from the module
+`bf_email_management_cc_bcc`. When it is `false`, the app hides both fields: a
+send that carries one is **refused** (400), never sent without its copy, and
+`GET /reply/prepare` puts the Cc of a reply-all in `to`. Absent on an older
+instance: true.
 `report_api` says the instance can report spam from the phone (**1**: file,
 block the sender, file a complaint, and the spam/phishing choice). Absent on an
 older instance: the app does not offer the gesture. What is offered for GIVEN
@@ -479,7 +485,9 @@ a string was walked one character at a time.
 Recipients default to what the desktop buttons compute: reply → original
 sender; reply_all → sender in To, other thread participants in Cc minus your
 own addresses and the tenant's catchall/bounce aliases. Forward has no default
-recipient by design, so `to` is mandatory there.
+recipient by design, so `to` is mandatory there. When `/config` says
+`"copies": false` (18.0.11.78.0), reply_all puts those participants in To
+instead of Cc, as the desktop does.
 
 The quoted original is appended server-side — send only what the user typed.
 A genuine reply to an inbound message flips its status to `replied`, same as

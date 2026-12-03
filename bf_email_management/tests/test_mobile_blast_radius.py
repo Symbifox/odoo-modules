@@ -11,7 +11,7 @@ from unittest.mock import patch
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
-from .common import MobileApiCase
+from .common import MobileApiCase, exiger_pont_cc_bcc
 
 
 @tagged("post_install", "-at_install")
@@ -47,6 +47,7 @@ class TestMobileBlastRadius(MobileApiCase):
 
     def test_a_normal_send_is_untouched(self):
         """Le plafond ne doit pas gêner l'usage réel."""
+        exiger_pont_cc_bcc(self)
         result = self.as_owner().mobile_compose(
             to=["client@acme.test", "second@test.invalid"],
             cc=["copie@test.invalid"], subject="Normal", body="Bonjour.")

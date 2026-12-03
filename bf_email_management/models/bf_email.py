@@ -2940,6 +2940,18 @@ class BfEmail(models.Model):
         self.ensure_one()
         return self._open_composer(mode="forward")
 
+    @api.model
+    def _bf_contexte_citation(self, quote_body):
+        """Le contexte qui ouvre le composeur avec la citation dans le corps.
+
+        Le cœur la pose en ``default_body``. Le pont ``bf_email_management_cc_bcc``
+        la confie à ``mail_quoted_reply`` (``is_quoted_reply`` et ``quote_body``),
+        dont le calcul du corps la place sous la ligne de réponse.
+        🔴 Un transfert passe aussi par ici : sans citation, le message
+        transféré disparaîtrait et le composeur s'ouvrirait vide.
+        """
+        return {"default_body": quote_body}
+
     def _open_composer(self, mode="reply"):
         """Build the composer action for reply / reply_all / forward.
 
@@ -2982,27 +2994,26 @@ class BfEmail(models.Model):
 
         target_model, target_res_id = self._composer_target()
 
-        # Cc/Bcc plumbing comes from mail_composer_cc_bcc (partner_cc_ids /
-        # partner_bcc_ids fields, already wired into mail.message and outbound
-        # rendering). We only feed the lists; the override on
-        # _compute_partner_cc_bcc_ids in this module honors these defaults so
-        # they survive the inherited recompute.
+        # Le Cc et le Cci sont des champs du pont bf_email_management_cc_bcc.
+        # Sans lui, le « Répondre à tous » verse sa copie conforme
+        # dans le « À » : le composeur la montre à l'écran avant l'envoi, donc
+        # personne ne disparaît sans qu'on le voie.
+        Composer = self.env["mail.compose.message"]
+        if cc_partner_ids and "cc" not in Composer._bf_champs_destinataires():
+            to_partner_ids = list(to_partner_ids) + [
+                pid for pid in cc_partner_ids if pid not in to_partner_ids]
+            cc_partner_ids = []
         ctx = {
             "default_model": target_model,
             "default_res_ids": [target_res_id],
             "default_composition_mode": "comment",
             "default_partner_ids": [(6, 0, to_partner_ids)],
-            "default_partner_cc_ids": [(6, 0, cc_partner_ids)],
-            "default_partner_bcc_ids": [(6, 0, [])],
             "default_subject": subject,
             "default_notify": True,
             "force_email": True,
-            # mail_quoted_reply._compute_body only injects quote_body when
-            # is_quoted_reply is truthy. Forwards must opt in too, otherwise the
-            # forwarded body is silently dropped and the composer opens empty.
-            "is_quoted_reply": True,
-            "quote_body": quote_body,
             "mail_create_nosubscribe": True,
+            **Composer._bf_contexte_copies(cc_ids=cc_partner_ids),
+            **self._bf_contexte_citation(quote_body),
         }
 
         if identity:
@@ -3492,6 +3503,19 @@ class BfEmail(models.Model):
             return by_account
         return Identity._default_for(self.env.user)
 
+    def _bf_citation_du_chatter(self):
+        """La citation que le chatter fait de ``mail_message_id``, ou ``None``.
+
+        Le cœur n'en a pas : il cite lui-même, plus bas. Le pont
+        ``bf_email_management_cc_bcc`` rend celle de ``mail_quoted_reply``, que
+        ``mail.message._prep_quoted_reply_body`` y rectifie pour la signature.
+        ⚠️ Appeler la méthode du module OCA sans le pont poserait la
+        signature de l'usager en clair, sans marqueur, et le rendu en ajouterait
+        une seconde.
+        """
+        self.ensure_one()
+        return None
+
     def _build_reply_quote_body(self, identity=None):
         """Build the quoted-reply HTML for the composer.
 
@@ -3503,10 +3527,9 @@ class BfEmail(models.Model):
         """
         self.ensure_one()
         if self.mail_message_id:
-            try:
-                return self.mail_message_id._prep_quoted_reply_body() or ""
-            except Exception:
-                pass
+            citation = self._bf_citation_du_chatter()
+            if citation is not None:
+                return citation
         # Orphan IMAP rows hold raw email HTML (only NUL-scrubbed, never
         # sanitized): full documents, <style> blocks, Outlook/mso cruft and
         # unclosed tags. Dropped straight into the OWL editor this corrupts

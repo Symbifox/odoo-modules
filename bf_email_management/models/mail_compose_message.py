@@ -1,15 +1,10 @@
-"""mail.compose.message override: keep explicit Cc / Bcc context defaults.
+"""Le composeur de courriel : identité d'expédition, groupes de destinataires,
+abonnés retirables, brouillons et re-ciblage depuis la boîte.
 
-We rely on ``mail_composer_cc_bcc`` (already installed) for the Cc / Bcc
-plumbing on the composer. Its compute on ``partner_cc_ids`` / ``partner_bcc_ids``
-resets those lists to the company default whenever ``composition_mode`` /
-``model`` / ``res_ids`` are touched, which happens on every fresh wizard.
-That wipes out the values our reply-all dispatcher passes via
-``default_partner_cc_ids`` in context.
-
-This override honors those context defaults and skips the inherited
-recompute when they are present, so the bf.email Reply-All flow can pre-fill
-Cc with the other thread participants.
+Le Cc et le Cci ne sont PAS ici. Ils viennent du module OCA
+``mail_composer_cc_bcc`` (AGPL-3), que ce module (BUSL) n'étend plus : le pont
+``bf_email_management_cc_bcc`` le fait. Le cœur ne connaît que les champs que
+``_bf_champs_destinataires`` lui nomme, « À » seul quand le pont manque.
 """
 
 import json
@@ -85,10 +80,11 @@ class MailComposeMessage(models.TransientModel):
             keep = {
                 "subject": wizard.subject,
                 "body": wizard.body,
-                "partner_ids": [(6, 0, wizard.partner_ids.ids)],
-                "partner_cc_ids": [(6, 0, wizard.partner_cc_ids.ids)],
-                "partner_bcc_ids": [(6, 0, wizard.partner_bcc_ids.ids)],
             }
+            # « À », et le Cc / Cci quand le pont les apporte : tous sont des
+            # calculs que le changement de cible remet à zéro.
+            for champ in wizard._bf_champs_destinataires().values():
+                keep[champ] = [(6, 0, wizard[champ].ids)]
             wizard.write({
                 "model": target._name,
                 "res_ids": repr([target.id]),
@@ -374,6 +370,7 @@ class MailComposeMessage(models.TransientModel):
             )
 
     def _action_send_mail(self, auto_commit=False):
+        self._bf_refuser_si_oca_sans_pont()
         self._bf_check_identity()
         # ⚠️ AVANT le re-ciblage : celui-ci relit et réécrit les destinataires,
         # et une fiche-groupe qui lui échapperait partirait telle quelle, sans
@@ -437,6 +434,7 @@ class MailComposeMessage(models.TransientModel):
         # atterrirait sur le brouillon et non sur la fiche choisie.
         # Et le dépliage doit avoir lieu MAINTENANT : la programmation fige les
         # destinataires, un groupe non déplié partirait vide dans trois jours.
+        self._bf_refuser_si_oca_sans_pont()
         self._bf_expand_recipient_groups()
         self._bf_retarget_to_chatter()
         self._bf_verser_les_abonnes_ajoutes()
@@ -477,32 +475,6 @@ class MailComposeMessage(models.TransientModel):
         return self.with_context(bf_save_as_draft=True).action_schedule_message(
             scheduled_date=sentinelle)
 
-    @api.depends(
-        "composition_mode",
-        "model",
-        "parent_id",
-        "res_domain",
-        "res_ids",
-        "template_id",
-    )
-    def _compute_partner_cc_bcc_ids(self):
-        ctx = self.env.context
-        cc_default = ctx.get("default_partner_cc_ids")
-        bcc_default = ctx.get("default_partner_bcc_ids")
-        if cc_default is not None or bcc_default is not None:
-            for composer in self:
-                if cc_default is not None:
-                    composer.partner_cc_ids = cc_default
-                if bcc_default is not None:
-                    composer.partner_bcc_ids = bcc_default
-            self._bf_restore_groups(("cc", "bcc"))
-            return
-        res = super()._compute_partner_cc_bcc_ids()
-        # Même raison que pour `partner_ids` : ce calcul se redéclenche au
-        # choix d'un gabarit et remet les listes à leur valeur de société.
-        self._bf_restore_groups(("cc", "bcc"))
-        return res
-
     # ==================================================================
     # Groupes de destinataires
     # ==================================================================
@@ -512,17 +484,86 @@ class MailComposeMessage(models.TransientModel):
     #
     #   1. l'onchange, pour que le dépliage se voie À L'ÉCRAN (on ne signe pas
     #      un envoi dont on ne connaît pas les destinataires) ;
-    #   2. les calculs de `partner_ids` et `partner_cc_ids`, parce qu'un
+    #   2. les calculs de `partner_ids` (et du Cc / Cci, dans le pont), parce qu'un
     #      gabarit choisi APRÈS le groupe les remet à zéro — le champ
     #      `bf_recipient_group_ids` n'est PAS calculé, il sert de mémoire ;
     #   3. l'envoi, dernier filet : un appel RPC ne passe ni par l'écran ni
     #      par l'onchange, et une fiche-groupe restée dans la liste écrirait
     #      à personne.
-    _BF_GROUP_FIELD = {
-        "to": "partner_ids",
-        "cc": "partner_cc_ids",
-        "bcc": "partner_bcc_ids",
-    }
+    @api.model
+    def _bf_champs_destinataires(self):
+        """{clé de ``bf.recipient.group.recipient_field`` : champ du composeur}.
+
+        Le cœur ne connaît que le « À ». Le Cc et le Cci sont des champs de
+        ``mail_composer_cc_bcc`` (AGPL-3) : le pont ``bf_email_management_cc_bcc``
+        les ajoute ici, et c'est par cette table, jamais par leur nom, que le
+        cœur les lit.
+        """
+        return {"to": "partner_ids"}
+
+    @api.model
+    def _bf_contexte_copies(self, cc_ids=(), bcc_ids=()):
+        """Les défauts de Cc et de Cci à passer au composeur qu'on ouvre.
+
+        Une liste vide compte aussi : elle fait taire le recalcul du module OCA,
+        qui remettrait sinon la copie par défaut de la société. Sans le pont, il
+        n'y a rien à passer, et une copie demandée est refusée.
+        """
+        ctx = {}
+        champs = self._bf_champs_destinataires()
+        for cle, ids in (("cc", cc_ids), ("bcc", bcc_ids)):
+            ids = list(ids or [])
+            if cle in champs:
+                ctx["default_" + champs[cle]] = [(6, 0, ids)]
+            elif ids:
+                self._bf_refuser_copie_sans_pont(cle)
+        return ctx
+
+    @api.model
+    def _bf_oca_cc_charge(self):
+        """Le module OCA du Cc est-il chargé dans ce registre ?"""
+        return "mail_composer_cc_bcc" in self.env.registry._init_modules
+
+    def _bf_refuser_si_oca_sans_pont(self):
+        """🔴 Refuser tout envoi quand le Cc de l'OCA est là et le pont non.
+
+        L'état arrive si le pont est désinstallé, ou si le cœur est monté sans
+        lui. La vue de ``mail_composer_cc_bcc`` offre encore le Cc et le Cci,
+        mais leurs correctifs vivent dans le pont : l'adresse cachée repartirait
+        dans chaque copie, un Cc saisi serait effacé au re-ciblage, un
+        groupe versé en copie partirait à personne. On ne nomme que le MODULE,
+        jamais son code.
+        """
+        if self._bf_oca_cc_charge() \
+                and "cc" not in self._bf_champs_destinataires():
+            raise exceptions.UserError(_(
+                "Le module de copie conforme et cachée est installé sans son "
+                "raccord à la Gestion des courriels : rien ne part, pour ne "
+                "perdre ni exposer aucune copie. Un administrateur installe "
+                "« Gestion des courriels : copie conforme et cachée » "
+                "(bf_email_management_cc_bcc)."))
+
+    def _bf_destinataires_saisis(self):
+        """Tous les destinataires saisis du composeur : « À », Cc et Cci."""
+        self.ensure_one()
+        saisis = self.env["res.partner"]
+        for champ in self._bf_champs_destinataires().values():
+            saisis |= self[champ]
+        return saisis
+
+    def _bf_refuser_copie_sans_pont(self, cle):
+        """🔴 Une copie demandée sans le pont est refusée, jamais perdue.
+
+        Sans ``bf_email_management_cc_bcc``, le composeur n'a ni Cc ni Cci. Les
+        verser en silence ailleurs, ou les laisser tomber, ferait partir un
+        courriel à moins de gens que ce qui a été demandé, et rien ne le dirait.
+        """
+        raise exceptions.UserError(_(
+            "La copie %(type)s n'est pas installée sur cette instance : le "
+            "courriel ne part pas sans elle. Un administrateur installe le "
+            "module « Gestion des courriels : copie conforme et cachée » "
+            "(bf_email_management_cc_bcc).",
+            type={"cc": _("conforme (Cc)"), "bcc": _("cachée (Cci)")}.get(cle, cle)))
 
     bf_recipient_group_ids = fields.Many2many(
         "bf.recipient.group",
@@ -564,9 +605,8 @@ class MailComposeMessage(models.TransientModel):
                 # Fonction dormante : on ne déplie pas, et surtout on ne
                 # laisse pas passer une fiche-groupe qui partirait sans
                 # adresse. Le refus est explicite, il ne se devine pas.
-                if composer.bf_recipient_group_ids or (
-                        composer.partner_ids | composer.partner_cc_ids
-                        | composer.partner_bcc_ids).filtered(
+                if composer.bf_recipient_group_ids or \
+                        composer._bf_destinataires_saisis().filtered(
                             "bf_recipient_group_id"):
                     raise exceptions.UserError(_(
                         "Les groupes de destinataires ne sont pas encore en "
@@ -574,10 +614,8 @@ class MailComposeMessage(models.TransientModel):
                         "active dans les paramètres système "
                         "(%s).", PARAM_ENABLED))
                 continue
-            buckets = {
-                key: composer[field]
-                for key, field in self._BF_GROUP_FIELD.items()
-            }
+            champs = composer._bf_champs_destinataires()
+            buckets = {key: composer[field] for key, field in champs.items()}
             groups = composer.bf_recipient_group_ids
             # Une fiche-groupe déposée dans « À », « Cc » ou « Cci » vaut
             # sélection du groupe : c'est le geste Outlook.
@@ -596,6 +634,8 @@ class MailComposeMessage(models.TransientModel):
 
             resolved = self.env["res.partner"].browse()
             for group in groups:
+                if group.recipient_field not in buckets:
+                    composer._bf_refuser_copie_sans_pont(group.recipient_field)
                 members = group._resolve_partners()
                 resolved |= members
                 buckets[group.recipient_field] |= members
@@ -610,12 +650,10 @@ class MailComposeMessage(models.TransientModel):
                     nb=len(resolved), max=maximum))
 
             composer.bf_recipient_group_ids = groups
-            for key, field in self._BF_GROUP_FIELD.items():
+            for key, field in champs.items():
                 if composer[field] != buckets[key]:
                     composer[field] = buckets[key]
-            total = max(total, len(
-                composer.partner_ids | composer.partner_cc_ids
-                | composer.partner_bcc_ids))
+            total = max(total, len(composer._bf_destinataires_saisis()))
         return total
 
     def _bf_restore_groups(self, keys):
@@ -627,19 +665,23 @@ class MailComposeMessage(models.TransientModel):
         """
         if not self.env["bf.recipient.group"]._groups_enabled():
             return
+        champs = self._bf_champs_destinataires()
         for composer in self:
             for group in composer.bf_recipient_group_ids:
-                if group.recipient_field not in keys:
+                # Un groupe versé en Cc ou en Cci sans le pont : rien à recoller
+                # ici, c'est l'envoi qui refusera (_bf_expand_recipient_groups).
+                if group.recipient_field not in keys \
+                        or group.recipient_field not in champs:
                     continue
                 try:
                     members = group._resolve_partners()
                 except (exceptions.UserError, exceptions.ValidationError):
                     continue
-                field = self._BF_GROUP_FIELD[group.recipient_field]
+                field = champs[group.recipient_field]
                 composer[field] |= members
 
-    @api.onchange("bf_recipient_group_ids", "partner_ids",
-                  "partner_cc_ids", "partner_bcc_ids")
+    # Le pont ajoute le même raccord sur le Cc et le Cci.
+    @api.onchange("bf_recipient_group_ids", "partner_ids")
     def _onchange_bf_recipient_groups(self):
         total = self._bf_expand_recipient_groups()
         seuil = self.env["bf.recipient.group"]._confirm_above()
@@ -815,8 +857,7 @@ class MailComposeMessage(models.TransientModel):
         """
         self.ensure_one()
         retires = self.bf_abonnes_initiaux_ids - self.bf_abonnes_ids
-        explicites = self.partner_ids | self.partner_cc_ids | self.partner_bcc_ids
-        return retires - explicites
+        return retires - self._bf_destinataires_saisis()
 
     def _bf_verser_les_abonnes_ajoutes(self):
         """Qui est ajouté aux pastilles devient un destinataire pour de vrai.
@@ -833,9 +874,7 @@ class MailComposeMessage(models.TransientModel):
         for composeur in self:
             ajoutes = (composeur.bf_abonnes_ids
                        - composeur.bf_abonnes_initiaux_ids
-                       - composeur.partner_ids
-                       - composeur.partner_cc_ids
-                       - composeur.partner_bcc_ids)
+                       - composeur._bf_destinataires_saisis())
             if ajoutes:
                 composeur.partner_ids = [(4, partenaire.id) for partenaire in ajoutes]
 

@@ -16,7 +16,7 @@ import pytz
 from odoo import fields
 from odoo.tests import HttpCase, tagged
 
-from .common import build_rfc822
+from .common import build_rfc822, exiger_pont_cc_bcc
 from .test_imap_folders_and_uid_guard import FakeImap
 
 BASE = "/bf_email_management/mobile/v1"
@@ -96,6 +96,7 @@ class TestCompositeurHttp(MobileHttpMixin, HttpCase):
                          ["compositeur@test.invalid"])
 
     def test_preparer_une_reponse_a_tous(self):
+        exiger_pont_cc_bcc(self)
         reponse = self._get("/reply/prepare?email_id=%s&mode=reply_all"
                             % self.email.id, self._auth())
         self.assertEqual(reponse.status_code, 200)
@@ -111,6 +112,7 @@ class TestCompositeurHttp(MobileHttpMixin, HttpCase):
                                    self._auth()).status_code, 404)
 
     def test_repondre_avec_cci_objet_adresse_et_programmation(self):
+        exiger_pont_cc_bcc(self)
         quand = fields.Datetime.now() + timedelta(days=1)
         ms = int(quand.replace(tzinfo=pytz.UTC).timestamp() * 1000)
         reponse = self._post("/reply", {

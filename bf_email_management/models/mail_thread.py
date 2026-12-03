@@ -39,27 +39,6 @@ class MailThread(models.AbstractModel):
         return super()._get_notify_valid_parameters() | {
             "bf_notify_explicit_only", "bf_abonnes_retires"}
 
-    def message_notify(self, **kwargs):
-        """L'avis d'échec d'un envoi programmé ne va qu'à son auteur.
-
-        🔴 Quand un programmé ne peut pas partir (fiche supprimée, accès
-        retiré…), le noyau prévient son auteur par ``message_notify`` DEPUIS
-        l'environnement du programmé. Celui-ci porte le contexte Cc/Cci que
-        ``mail.scheduled.message._post_message`` repose pour l'envoi, et
-        ``mail_composer_cc_bcc`` ajoutait alors la copie conforme et la copie
-        cachée aux destinataires de l'avis — corps du message compris, le Cci
-        en « À ». Mesuré au banc (relecture adverse du 2026-09-16).
-        """
-        if self.env.context.get("bf_copies_programmees"):
-            vide = self.env["res.partner"]
-            self = self.with_context(
-                is_from_composer=False,
-                partner_cc_ids=vide,
-                partner_bcc_ids=vide,
-                bf_copies_programmees=False,
-            )
-        return super().message_notify(**kwargs)
-
     def _notify_thread(self, message, msg_vals=False, **kwargs):
         """Faire suivre la portée de la garde jusqu'au RENVOI différé.
 
@@ -126,8 +105,9 @@ class MailThread(models.AbstractModel):
         un nouveau courriel écrit au téléphone sur une fiche partait aussi à
         ses abonnés, portail compris : le client qui suit une tâche recevait
         la réponse destinée à un fournisseur, et le fournisseur voyait
-        l'adresse du client dans le « À », puisque ``mail_composer_cc_bcc``
-        regroupe tous les destinataires en un seul courriel. Le poste montre
+        l'adresse du client dans le « À », puisque le composeur (et le module
+        OCA du Cc, quand il est là) regroupe tous les destinataires en un seul
+        courriel. Le poste montre
         ces abonnés avant l'envoi ; le téléphone, non. Audit du 2026-09-08
         (S-M6).
 
@@ -159,15 +139,14 @@ class MailThread(models.AbstractModel):
         return recipients
 
     def _bf_destinataires_explicites(self, message, msg_vals):
-        """Les destinataires SAISIS : le « À » du message, son Cc et son Cci."""
+        """Les destinataires SAISIS : le « À » du message.
+
+        Le pont ``bf_email_management_cc_bcc`` y ajoute le Cc et le Cci, qui
+        voyagent dans le contexte.
+        """
         if msg_vals and "partner_ids" in msg_vals:
-            explicit = set(msg_vals.get("partner_ids") or [])
-        else:
-            explicit = set(message.sudo().partner_ids.ids)
-        Partner = self.env["res.partner"]
-        for key in ("partner_cc_ids", "partner_bcc_ids"):
-            explicit |= set(self.env.context.get(key, Partner).ids)
-        return explicit
+            return set(msg_vals.get("partner_ids") or [])
+        return set(message.sudo().partner_ids.ids)
 
     def _bf_abonnes_retires(self, **kwargs):
         """Les abonnés que le composeur du poste a retirés pour CETTE fiche.

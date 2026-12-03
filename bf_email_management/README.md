@@ -108,7 +108,7 @@ A centralized email management module for Odoo 18 that provides a single, dedupl
 - **Auto mark-as-replied** — when an outbound row is created with `in_reply_to` matching an inbound row's Message-ID, the inbound is flipped to `replied` automatically (no manual click).
 - **Bulk actions** — Mark read, Mark replied, Traiter, Remettre en boîte, Reporter, Re-router — all available as server actions on the list view.
 - **Chatter buttons (6.0+)** — « Traité », « Reporter » and « Remettre en boîte » directly on each chatter message (hover/kebab actions, `mail.message/actions` registry, next to « Télécharger en .eml »). Resolve the *current user's* `bf.email` mirror by Message-ID; if none exists yet and the message is projectable, it is ingested on the spot then acted on — no round-trip to the Email app.
-- **Reply All from the chatter (11.24+)** — the chatter's « ... » menu offered a plain *Reply*, which addresses the original sender and nobody else; answering a four-person thread meant retyping three addresses or leaving Odoo. **Répondre à tous** puts the sender in *To* and the rest of the thread in *Cc*, reusing the same quoted body, subject de-duplication and signature handling as the single reply. It appears on email messages only, never on an internal note or a system notification.
+- **Reply All from the chatter (11.24+; in the bridge `bf_email_management_cc_bcc` since 11.78.0)** — the chatter's « ... » menu offered a plain *Reply*, which addresses the original sender and nobody else; answering a four-person thread meant retyping three addresses or leaving Odoo. **Répondre à tous** puts the sender in *To* and the rest of the thread in *Cc*, reusing the same quoted body, subject de-duplication and signature handling as the single reply. It appears on email messages only, never on an internal note or a system notification.
   - **Odoo does not keep a received email's `To:` and `Cc:` headers.** `_message_route_process` persists only the `partner_ids` it managed to resolve, and it drops the instance's own addresses, so a mail sent to the catchall alone lands with an empty recipient list. Three sources are therefore **added together**, never elected: the `bf.email` mirror (which keeps the headers verbatim), `mail.message.email_to` / `email_cc` when `mail_tracking` is installed, and `partner_ids` / `recipient_cc_ids`. Duplicates are removed per partner afterwards, which is what makes the union safe. Where none of the three knows the other participants, the button degrades to *reply to the sender* rather than inventing recipients.
   - **Addresses that route back into this Odoo are excluded** — the catchall, the bounce alias, the default From and every `mail.alias` — because Cc'ing the gateway makes the reply come back in and re-post itself in the chatter it came from. Your own addresses, including your IMAP accounts' logins and aliases, are excluded too.
   - When the computation finds nobody, the action says so instead of opening an empty composer: a composer with no recipient posts a message that notifies no one, and nothing on screen says it did.
@@ -881,9 +881,13 @@ The 8 heuristic signals are based on empirical email-overload research:
 - Odoo 18 Community or Enterprise.
 - `mail` module (included in Odoo) — provides `mail.message`, `mail.thread`, `mail.scheduled.message`.
 - Python 3.10+ (uses standard library `imaplib`, `email.policy.default`, no extra pip deps).
-- Two modules from the Odoo Community Association, **not shipped in this repository**: get them from [OCA/mail](https://github.com/OCA/mail) (branch `18.0`) and put them in your addons path first, or the install fails on a missing dependency.
+- Optional, for Cc, Bcc, quoted replies and « Reply all »: the bridge [`bf_email_management_cc_bcc`](../bf_email_management_cc_bcc) (AGPL-3), with two modules from the Odoo Community Association that are **not shipped in this repository**. Get them from [OCA/mail](https://github.com/OCA/mail) (branch `18.0`):
   - `mail_composer_cc_bcc`: Cc and Bcc in the composer.
-  - `mail_quoted_reply`: the quoted reply body (required: the reply and forward composers open empty without it).
+  - `mail_quoted_reply`: the quoted reply body.
+
+  The bridge installs itself once both are installed. Without it, this module has no Cc and no Bcc: a copy requested from the phone or through a recipient group is refused, never silently dropped, a scheduled send that carries one is held, and the inbox « Reply all » puts the Cc recipients in « To », where the composer shows them before sending.
+
+  ⚠️ **Upgrading from 18.0.11.77.x with both OCA modules installed**: put the bridge directory in the addons path beside this module *before* the upgrade. `auto_install` does not fire on a database where everything is already installed, so the 18.0.11.78.0 migration marks the bridge for installation in the same run, and it **refuses the upgrade** when the bridge cannot be installed, rather than leaving a database that loses copies without a word.
 
 ## Installation
 
@@ -1125,7 +1129,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-01, this version converts automatically to
+- **Change Date**: on 2030-12-02, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Changelog

@@ -731,6 +731,11 @@ class BfEmailMobile(models.Model):
             "compose_api": COMPOSE_API,
             "identities": self._mobile_identities(),
             "recipient_groups": self.env["bf.recipient.group"]._groups_enabled(),
+            # Le Cc et le Cci viennent du pont bf_email_management_cc_bcc.
+            # Sans lui, une copie envoyée est refusée : l'app cache
+            # alors les deux champs. Absent d'une instance plus ancienne : vrai.
+            "copies": "cc" in self.env[
+                "mail.compose.message"]._bf_champs_destinataires(),
             # Voir REPORT_API. Ce que le geste offre pour DES courriels donnés
             # se demande à `/report/options` : le dossier Indésirables et les
             # autorités dépendent du compte et de la société du courriel, pas
@@ -869,6 +874,11 @@ class BfEmailMobile(models.Model):
                     continue
                 taken.add(low)
                 cc_pairs.append((name, addr.strip()))
+            # Sans le pont du Cc, la copie conforme passe dans le
+            # « À », comme au poste : l'envoi d'un Cc serait refusé.
+            if "cc" not in self.env[
+                    "mail.compose.message"]._bf_champs_destinataires():
+                to_pairs, cc_pairs = to_pairs + cc_pairs, []
         prefix = "Fwd:" if mode == "forward" else "Re:"
         identity = self._compose_identity()
         model, res_id = self._composer_target()
@@ -1481,9 +1491,9 @@ class BfEmailMobile(models.Model):
                      scheduled_date=None):
         """Create and fire the mail composer headlessly.
 
-        Same wizard the desktop uses, so Cc/Bcc plumbing, outgoing server
-        selection and chatter logging all behave identically — only the UI
-        step is skipped.
+        Same wizard the desktop uses, so Cc/Bcc plumbing (from the
+        bf_email_management_cc_bcc bridge), outgoing server selection and
+        chatter logging all behave identically — only the UI step is skipped.
 
         🔴 One deliberate difference: the email goes to the recipients the
         person TYPED (To, Cc and Bcc), and to no one else. The desktop composer
@@ -1503,11 +1513,7 @@ class BfEmailMobile(models.Model):
         ``mail.scheduled.message._post_message`` les relit : le noyau
         les jetait, et le cron postait aux abonnés sans copie conforme.
         """
-        bcc_partner_ids = list(bcc_partner_ids or [])
-        # Cc travels through the *context*, not just the create values:
-        # mail_composer_cc_bcc recomputes partner_cc_ids whenever model/res_ids
-        # are set, and this module's _compute_partner_cc_bcc_ids override is
-        # what makes the recompute stand down — but only for context defaults.
+        Composer = self.env["mail.compose.message"]
         values = {
             "model": target_model,
             "res_ids": repr([target_res_id]),
@@ -1515,20 +1521,33 @@ class BfEmailMobile(models.Model):
             "subject": subject,
             "body": body_html,
             "partner_ids": [(6, 0, partner_ids)],
-            "partner_cc_ids": [(6, 0, cc_partner_ids)],
-            "partner_bcc_ids": [(6, 0, bcc_partner_ids)],
             "attachment_ids": [(6, 0, attachment_ids or [])],
         }
+        # Cc et Cci : champs du pont bf_email_management_cc_bcc. Ils
+        # voyagent AUSSI dans le contexte : le module OCA recalcule ses listes
+        # dès que model / res_ids sont posés, et le pont ne le fait taire que
+        # pour des valeurs reçues en contexte. 🔴 Sans le pont, une copie
+        # demandée est refusée : la laisser tomber enverrait à moins de gens
+        # que ce que le téléphone a montré.
+        champs = Composer._bf_champs_destinataires()
+        copies = {}
+        for cle, ids in (("cc", cc_partner_ids), ("bcc", bcc_partner_ids)):
+            ids = list(ids or [])
+            if cle not in champs:
+                if ids:
+                    Composer._bf_refuser_copie_sans_pont(cle)
+                continue
+            values[champs[cle]] = [(6, 0, ids)]
+            copies["default_" + champs[cle]] = [(6, 0, ids)]
         if identity:
             values["bf_identity_id"] = identity.id
-        composer = self.env["mail.compose.message"].with_context(
+        composer = Composer.with_context(
             mail_create_nosubscribe=True,
             force_email=True,
-            default_partner_cc_ids=[(6, 0, cc_partner_ids)],
-            default_partner_bcc_ids=[(6, 0, bcc_partner_ids)],
             # Scoped to THIS record: any other post the send may trigger on
             # the way keeps its ordinary recipients.
             bf_notify_explicit_only=(target_model, target_res_id),
+            **copies,
         ).create(values)
         if not scheduled_date:
             composer._action_send_mail()
@@ -1636,6 +1655,12 @@ class BfEmailMobile(models.Model):
             raise UserError(_("Un transfert exige au moins un destinataire."))
         elif mode == "reply_all":
             to_ids, cc_ids = self._build_reply_all_recipients()
+            # Sans le pont du Cc, comme au poste et dans
+            # `/reply/prepare` : la copie conforme calculée passe dans le « À ».
+            if cc_ids and "cc" not in self.env[
+                    "mail.compose.message"]._bf_champs_destinataires():
+                to_ids = to_ids + [p for p in cc_ids if p not in to_ids]
+                cc_ids = []
         else:
             to_ids, cc_ids = self._build_reply_recipients(), []
         bcc_ids = [pid for pid in self._mobile_partners_from_addresses(bcc)

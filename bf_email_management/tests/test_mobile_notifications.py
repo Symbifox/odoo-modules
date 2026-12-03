@@ -35,7 +35,7 @@ from datetime import timedelta
 from odoo import fields
 from odoo.tests import new_test_user, tagged
 
-from .common import MobileApiCase
+from .common import MobileApiCase, exiger_pont_cc_bcc
 
 
 @tagged("post_install", "-at_install")
@@ -165,6 +165,7 @@ class TestMobileNotifications(MobileApiCase):
 
     # --------------------------------------------------- répondre, composer
     def test_repondre_depuis_le_telephone_va_au_destinataire_saisi_seulement(self):
+        exiger_pont_cc_bcc(self)
         courriel = self._courriel_classe_sur_la_tache("303")
         self.assertEqual(courriel._composer_target(), ("project.task", self.tache.id))
         avant = self._dernier_id()

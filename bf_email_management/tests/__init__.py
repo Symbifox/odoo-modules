@@ -25,7 +25,6 @@ from . import test_default_alarms
 from . import test_recipient_groups
 from . import test_mobile_tokens
 from . import test_mobile_drafts
-from . import test_chatter_reply_all
 from . import test_bf_dnd
 from . import test_signaux_fuseau
 from . import test_fuseau_expediteur
@@ -79,3 +78,5 @@ from . import test_imip_tentative
 from . import test_libelles_et_traduction
 from . import test_battement_verrou
 from . import test_destinataires_en_chaine
+# Le cœur sans le pont du Cc et du Cci.
+from . import test_sans_pont_cc_bcc

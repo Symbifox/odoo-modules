@@ -46,7 +46,6 @@ from . import bf_dnd
 # référence le modèle dans un Many2many.
 from . import bf_recipient_group
 from . import mail_compose_message
-from . import mail_mail
 from . import mail_message
 # Garde de routage : une réponse qui vise une rangée de la boîte est
 # redirigée vers le dossier du fil. Voir mail_thread.py.
@@ -66,7 +65,7 @@ from . import bf_email_held
 # « Traité » sans attendre le serveur IMAP.
 from . import bf_email_writeback_pending
 # Les envois automatiques dans l'historique d'un contact. En dernier :
-# il surcharge `_mobile_filter_sql` (bf_email_mobile) et `mail.mail` (mail_mail).
+# il surcharge `_mobile_filter_sql` (bf_email_mobile) et `mail.mail`.
 from . import bf_email_avis
 # Le rattrapage des en-têtes bruts (après bf_email).
 from . import bf_email_entetes

@@ -1070,8 +1070,8 @@ class BfEmail(models.Model):
             "default_res_ids": [shell.id],
             "default_composition_mode": "comment",
             "default_partner_ids": [(6, 0, [])],
-            "default_partner_cc_ids": [(6, 0, [])],
-            "default_partner_bcc_ids": [(6, 0, [])],
+            # Cc et Cci vides, quand le pont les apporte.
+            **self.env["mail.compose.message"]._bf_contexte_copies(),
             "default_subject": "",
             # Ligne vide seule, ou ligne vide + signature, selon le réglage
             # « Où vit la signature » (voir bf.email._signature_placement).

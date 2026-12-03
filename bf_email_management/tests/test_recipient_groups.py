@@ -216,13 +216,6 @@ class TestGroupeComposeur(RecipientGroupCase):
         self.assertEqual(composeur.partner_ids, self.membres)
         self.assertEqual(composeur.bf_recipient_group_ids, self.groupe)
 
-    def test_c_le_groupe_va_dans_le_champ_quil_declare(self):
-        self.groupe.recipient_field = "bcc"
-        composeur = self._composeur(self.alice)
-        composeur.bf_recipient_group_ids = [(6, 0, self.groupe.ids)]
-        composeur._onchange_bf_recipient_groups()
-        self.assertEqual(composeur.partner_bcc_ids, self.membres)
-        self.assertFalse(composeur.partner_ids)
 
     def test_c_retirer_un_gabarit_ne_vide_pas_les_destinataires(self):
         """`partner_ids` est un calcul stocké qui dépend de `template_id`.

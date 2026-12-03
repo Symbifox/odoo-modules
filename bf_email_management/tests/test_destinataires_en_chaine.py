@@ -17,7 +17,7 @@ from unittest.mock import patch
 from odoo.exceptions import UserError
 from odoo.tests import HttpCase, tagged
 
-from .common import build_rfc822
+from .common import build_rfc822, exiger_pont_cc_bcc
 from .test_mobile_compositeur_http import BASE, MobileHttpMixin
 
 
@@ -102,6 +102,7 @@ class TestDestinatairesEnChaine(MobileHttpMixin, HttpCase):
     def test_compose_une_chaine_se_decoupe_comme_un_en_tete(self):
         """Les virgules séparent, sauf entre guillemets ; et le nom accentué
         n'est pas encodé en RFC 2047 en chemin."""
+        exiger_pont_cc_bcc(self)
         reponse = self._post("/compose", {
             "to": '"Exemple, Noémie" <noemie@test.invalid>, deux@test.invalid',
             "cc": "copie.chaine@test.invalid",
@@ -265,6 +266,7 @@ class TestDestinatairesEnChaine(MobileHttpMixin, HttpCase):
         """« a@b, » répété des milliers de fois tient dans la borne de
         longueur : refusé au nombre d'entrées lues, et en deçà, chaque
         adresse n'est résolue qu'une fois."""
+        exiger_pont_cc_bcc(self)
         # 3 000 entrées en 21 000 caractères : SOUS la borne de longueur, pour
         # que ce soit bien la borne d'entrées lues qui refuse.
         chaine = "d@t.io," * 3000
