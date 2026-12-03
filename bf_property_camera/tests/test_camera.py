@@ -1008,3 +1008,37 @@ class TestCommonAreasHardening(AreaCase):
         arch = self.Area.get_view(view_type="form")["arch"]
         lst = etree.fromstring(arch).xpath("//field[@name='camera_ids']/list")[0]
         self.assertEqual(lst.get("delete"), "0")
+
+
+@tagged("post_install", "-at_install")
+class TestScreenWording(AreaCase):
+    """Ce que l'écran dit doit correspondre à ce qu'il montre."""
+
+    def test_a_message_quotes_the_field_label_shown_on_screen(self):
+        # Un message qui cite un libellé « … » cite sa traduction anglaise
+        # telle quelle, entre guillemets : sinon la personne cherche un champ
+        # qui n'existe pas à l'écran.
+        import re
+        from odoo.tools.misc import file_open
+        from odoo.tools.translate import PoFileReader
+        with file_open("bf_property_camera/i18n/en_CA.po", "rb") as f:
+            entries = {e["src"]: e["value"] for e in PoFileReader(f) if e.get("value")}
+        checked = 0
+        for src, value in entries.items():
+            for quoted in re.findall(r"« ([^»]+?) »", src):
+                if quoted in entries and quoted[0].isupper() and len(quoted) < 60:
+                    checked += 1
+                    self.assertIn('"%s"' % entries[quoted], value, src)
+        self.assertGreater(checked, 1)
+
+    def test_the_area_sign_column_is_shown_by_default(self):
+        from lxml import etree
+        arch = self.Camera.get_view(view_type="list")["arch"]
+        col = etree.fromstring(arch).xpath("//field[@name='area_sign_date']")[0]
+        self.assertEqual(col.get("optional"), "show")
+
+    def test_the_alternatives_example_reads_as_an_example(self):
+        from lxml import etree
+        arch = self.Area.get_view(view_type="form")["arch"]
+        fld = etree.fromstring(arch).xpath("//field[@name='alternatives']")[0]
+        self.assertTrue(fld.get("placeholder", "").startswith("p. ex."))

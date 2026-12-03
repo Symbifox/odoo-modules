@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 09:02+0000\n"
-"PO-Revision-Date: 2026-12-03 09:02+0000\n"
+"POT-Creation-Date: 2026-12-03 21:41+0000\n"
+"PO-Revision-Date: 2026-12-03 21:41+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -323,11 +323,6 @@ msgstr ""
 #. module: bf_property_camera
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_search
 msgid "Captent le son"
-msgstr ""
-
-#. module: bf_property_camera
-#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
-msgid "Casiers à code installés en octobre : les vols ont continué"
 msgstr ""
 
 #. module: bf_property_camera
@@ -1705,8 +1700,8 @@ msgstr ""
 #: code:addons/bf_property_camera/models/bf_property_camera_area.py:0
 msgid ""
 "Une caméra de couloir dit ce qu'elle ne filme pas : les portes des "
-"logements, au moins. Complétez « Ce qui est exclu du champ » de chaque "
-"caméra de l'aire %s."
+"logements, au moins. Nommez-les dans « Ce qui est exclu du champ » de chaque"
+" caméra de l'aire %s."
 msgstr ""
 
 #. module: bf_property_camera
@@ -1859,6 +1854,13 @@ msgstr ""
 #. module: bf_property_camera
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
 msgid "p. ex. Stationnement intérieur"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
+msgid ""
+"p. ex. éclairage, serrure, casiers : ce qui a été essayé avant de filmer, et"
+" pourquoi ça n'a pas suffi"
 msgstr ""
 
 #. module: bf_property_camera

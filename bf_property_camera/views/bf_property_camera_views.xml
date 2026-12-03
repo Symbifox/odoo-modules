@@ -14,7 +14,8 @@
                 <field name="retention_days" optional="show"/>
                 <field name="storage_location" optional="hide"/>
                 <field name="sign_date" optional="show"/>
-                <field name="area_sign_date" optional="hide"/>
+                <!-- Visible d'office : sinon une caméra couverte par l'affiche de son aire paraît sans affiche. -->
+                <field name="area_sign_date" optional="show"/>
                 <field name="sign_missing" column_invisible="1"/>
                 <field name="user_id" optional="show"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
@@ -209,7 +210,7 @@
                     </p>
                     <group>
                         <field name="reason" placeholder="Trois vols de colis signalés au local depuis septembre"/>
-                        <field name="alternatives" placeholder="Casiers à code installés en octobre : les vols ont continué"/>
+                        <field name="alternatives" placeholder="p. ex. éclairage, serrure, casiers : ce qui a été essayé avant de filmer, et pourquoi ça n'a pas suffi"/>
                     </group>
                     <notebook>
                         <page string="Caméras" name="cameras">

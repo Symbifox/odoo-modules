@@ -339,11 +339,6 @@ msgid "Captent le son"
 msgstr "Record sound"
 
 #. module: bf_property_camera
-#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
-msgid "Casiers à code installés en octobre : les vols ont continué"
-msgstr "Code lockers installed in October: the thefts went on"
-
-#. module: bf_property_camera
 #: model_terms:ir.actions.act_window,help:bf_property_camera.action_camera
 msgid ""
 "Ce qu'elle filme et ce qu'elle ne filme pas, la porte ou l'aire commune qu'elle\n"
@@ -1849,12 +1844,12 @@ msgstr ""
 #: code:addons/bf_property_camera/models/bf_property_camera_area.py:0
 msgid ""
 "Une caméra de couloir dit ce qu'elle ne filme pas : les portes des "
-"logements, au moins. Complétez « Ce qui est exclu du champ » de chaque "
-"caméra de l'aire %s."
+"logements, au moins. Nommez-les dans « Ce qui est exclu du champ » de chaque"
+" caméra de l'aire %s."
 msgstr ""
 "A corridor camera says what it does not film: the doors of the units, at "
-"least. Fill in \"What is excluded from the field\" for each camera of area "
-"%s."
+"least. Name them under \"What is excluded from the field\" for each camera "
+"of area %s."
 
 #. module: bf_property_camera
 #. odoo-python
@@ -1864,7 +1859,7 @@ msgid ""
 "logements, au moins. Nommez-les dans « Ce qui est exclu du champ »."
 msgstr ""
 "A corridor camera says what it does not film: the doors of the units, at "
-"least. Name them under \"Excluded from the field\"."
+"least. Name them under \"What is excluded from the field\"."
 
 #. module: bf_property_camera
 #. odoo-python
@@ -2022,6 +2017,15 @@ msgstr "e.g. Police service, file 2026-1234"
 #: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
 msgid "p. ex. Stationnement intérieur"
 msgstr "e.g. Indoor parking"
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_area_form
+msgid ""
+"p. ex. éclairage, serrure, casiers : ce qui a été essayé avant de filmer, et"
+" pourquoi ça n'a pas suffi"
+msgstr ""
+"e.g. lighting, a lock, lockers: what was tried before filming, and why it "
+"was not enough"
 
 #. module: bf_property_camera
 #. odoo-python

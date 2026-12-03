@@ -121,7 +121,7 @@ in with their own account.
 
 ## Tests
 
-84 tests. The stream address guard (plain and LAN addresses pass; credentials,
+87 tests. The stream address guard (plain and LAN addresses pass; credentials,
 secret-bearing parameters in the query and the fragment, other schemes,
 malformed addresses refused); the address unreadable by the Consultation group
 and never in the chatter; opening and logging by a named viewer only (not a
@@ -156,7 +156,9 @@ active cameras not archived, a camera not reattached to an archived area; the
 an area with cameras, archived ones included, not deleted, and no delete
 button in its list; the Consultation reading but not writing an area;
 multi-company; an area camera logged like a door camera; the PIA naming each
-area and its reason. 93 mutants of the guards, all caught (one more was
+area and its reason; a message that quotes a field label quotes the label
+shown on screen, in English too; the area's sign column shown by default.
+96 mutants of the guards, all caught (one more was
 equivalent and its trigger removed). Each release went through two
 independent adversarial reviews; every finding has its test.
 

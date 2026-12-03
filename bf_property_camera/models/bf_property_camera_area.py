@@ -163,8 +163,8 @@ class BfPropertyCameraArea(models.Model):
             if area._all_cameras().filtered(lambda c: not excluded_is_declared(c.field_excluded)):
                 raise ValidationError(_(
                     "Une caméra de couloir dit ce qu'elle ne filme pas : les portes "
-                    "des logements, au moins. Complétez « Ce qui est exclu du "
-                    "champ » de chaque caméra de l'aire %s.") % area.display_name)
+                    "des logements, au moins. Nommez-les dans « Ce qui est exclu "
+                    "du champ » de chaque caméra de l'aire %s.") % area.display_name)
 
     @api.constrains("reason")
     def _check_reason(self):
