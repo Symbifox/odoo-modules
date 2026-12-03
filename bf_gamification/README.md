@@ -84,7 +84,6 @@ Built for [Les services de consultation Blue Fox, Inc.](https://symbifox.com)
 | `project_knowledge_matrix` | Document/knowledge item XP integration |
 | `bf_corporate_governance` | Holds `corporate.resolution`, which this module inherits |
 | `hosting_management` | Maintenance completion XP integration |
-| `helpdesk_mgmt` | Helpdesk ticket resolution XP integration |
 | `bf_onboarding_base` | Shared onboarding-panel helpers (guided setup step) |
 | `bf_meeting` | Meeting record/agenda/decision XP integration |
 | `bf_email_management` | Email (`bf.email`) XP integration |
@@ -95,6 +94,7 @@ Optional, through bridges that install themselves when both sides are present:
 |---|---|---|
 | `bf_gamification_contact_absence` | `bf_contact_absence` | A declared absence changed afterwards (declared late, corrected, archived, removed) recomputes the streak |
 | `bf_gamification_hr_holidays` | `hr_holidays` | An approved constance time-off request becomes a time-off allocation |
+| `bf_gamification_helpdesk` | `helpdesk_mgmt` | XP, badges and a challenge for resolved helpdesk tickets (AGPL-3, like `helpdesk_mgmt`) |
 
 Odoo 18 Community Edition.
 
@@ -162,7 +162,7 @@ XP rules are fully configurable via **Fox Quest > Configuration > Regles XP**:
 | Revision document | Document | Write | 2 | Meaningful document update |
 | Maintenance completee | Hosting | Complete | 2 | Scheduled maintenance marked done |
 | Message poste | Message | Create | 1 | Message or internal note posted in chatter |
-| Ticket resolu | Helpdesk | Complete | 3 | Helpdesk ticket moved to resolved stage |
+| Ticket resolu | Helpdesk | Complete | 5 | Helpdesk ticket moved to resolved stage (shipped by `bf_gamification_helpdesk`) |
 | Activite completee | Activity | Complete | 1 | Scheduled activity marked as done |
 
 Rules can be enabled/disabled, and XP amounts adjusted without code changes.
@@ -472,9 +472,14 @@ Overrides `create()`. When a user posts a comment or internal note in the chatte
 
 ### Helpdesk (`helpdesk.ticket`)
 
-Overrides `write()`. When a ticket's stage changes to a folded (resolved) stage:
+Lives in the bridge `bf_gamification_helpdesk` (AGPL-3, installs itself when `helpdesk_mgmt` is
+present), not in this module. It overrides `write()`: when a ticket's stage changes to a folded
+(resolved) stage, it awards XP (default: 5) to the assigned user or the ticket creator. The bridge
+also ships the "Ticket resolu" rule, the three ticket badges and the "Resolve a ticket" challenge.
 
-- Awards XP (default: 3) to the assigned user or ticket creator
+Two extension points let a bridge plug a source in: `bf.gamification.badge._bf_allowed_condition_models()`
+(the models an automatic badge may count) and `bf.gamification.profile._bf_backfill_more()` (one
+more source for the backfill).
 
 ### Activities (`mail.activity`)
 
@@ -619,9 +624,10 @@ a bus notification for the achievement popup.
 
 **`bf.gamification.profile._backfill_recent_xp(hours=96)`**
 
-Retroactively awards XP for recent work. Scans timesheets, completed tasks, documents, messages,
-and resolved helpdesk tickets within the specified window. Deduplicates against existing
-transactions to avoid double-counting. Runs automatically on fresh install (via `post_init_hook`)
+Retroactively awards XP for recent work. Scans timesheets, completed tasks, documents and messages
+within the specified window, then asks the bridges for their own sources (resolved helpdesk tickets
+with `bf_gamification_helpdesk`). Deduplicates against every reference already in the XP journal,
+whatever its date, so a record paid before the window and edited inside it is never paid twice. Runs automatically on fresh install (via `post_init_hook`)
 and on upgrade (via migration).
 
 **`bf.gamification.dashboard.get_dashboard_data()`**
@@ -702,8 +708,7 @@ bf_gamification/
 |   |-- project_document.py             # Document XP hook
 |   |-- hosting_maintenance.py          # Maintenance XP hook
 |   |-- mail_message.py                 # Chatter message/note XP hook
-|   |-- mail_activity.py                # Activity completion XP hook
-|   +-- helpdesk_ticket.py              # Helpdesk ticket resolution XP hook
+|   +-- mail_activity.py                # Activity completion XP hook
 |-- wizard/
 |   |-- __init__.py
 |   |-- grant_badge_wizard.py           # Manual badge granting
@@ -764,6 +769,22 @@ bf_gamification/
 ---
 
 ## Changelog
+
+### v3.3.0 — The helpdesk moves to a bridge
+
+- Everything that extends the helpdesk (`helpdesk_mgmt`, OCA, AGPL-3) now lives in the bridge
+  `bf_gamification_helpdesk` (AGPL-3, auto-installed when both modules are present): XP for a
+  resolved ticket, the "Ticket resolu" rule, the three ticket badges, the "Resolve a ticket"
+  challenge and the ticket backfill. Fox Quest no longer depends on `helpdesk_mgmt`.
+- Upgrading moves the five XML ids to the bridge (pre-migration): earned badges, challenge lines
+  and the XP journal stay attached to the same records. Install the bridge in the same pass as the
+  upgrade (`-u bf_gamification -i bf_gamification_helpdesk`); an `auto_install` module is not
+  installed by an upgrade on its own.
+- The backfill no longer pays a record twice: it deduplicates on every reference in the XP journal,
+  whatever its date (it used to compare records with strings, so a second backfill paid everything
+  again).
+- The XP badge in the top bar is centred like the other icons, and its progress track is visible
+  on a dark navigation bar.
 
 ### v3.2.3 — owner-scoped wizards
 
@@ -962,7 +983,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-29, this version converts automatically to
+- **Change Date**: on 2030-12-02, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ---

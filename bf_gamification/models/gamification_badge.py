@@ -3,13 +3,13 @@ from odoo.tools.safe_eval import safe_eval
 
 from . import fq_savepoint
 
-# Models allowed for automatic badge condition evaluation (sudo search_count)
+# Models allowed for automatic badge condition evaluation (sudo search_count).
+# Un pont en ajoute par `_bf_allowed_condition_models` (helpdesk.ticket : bf_gamification_helpdesk).
 ALLOWED_CONDITION_MODELS = {
     'account.analytic.line',
     'project.document',
     'mail.message',
     'project.task',
-    'helpdesk.ticket',
     'hosting.maintenance.schedule',
 }
 
@@ -69,15 +69,21 @@ class GamificationBadge(models.Model):
     ], string="Son", default='achievement')
     popup_message = fields.Char(string="Message popup")
 
+    @api.model
+    def _bf_allowed_condition_models(self):
+        """Les modèles qu'un badge automatique peut compter, présents dans ce registre."""
+        return {name for name in ALLOWED_CONDITION_MODELS if name in self.env}
+
     @api.constrains('condition_model')
     def _check_condition_model(self):
+        allowed = self._bf_allowed_condition_models()
         for badge in self:
-            if badge.condition_model and badge.condition_model not in ALLOWED_CONDITION_MODELS:
+            if badge.condition_model and badge.condition_model not in allowed:
                 raise models.ValidationError(
                     "Le modele '%s' n'est pas autorise pour les conditions de badge. "
                     "Modeles permis : %s" % (
                         badge.condition_model,
-                        ', '.join(sorted(ALLOWED_CONDITION_MODELS)),
+                        ', '.join(sorted(allowed)),
                     )
                 )
 
@@ -145,7 +151,7 @@ class GamificationBadge(models.Model):
             }
         elif (self.condition_type == 'automatic' and self.condition_model
               and self.condition_domain
-              and self.condition_model in ALLOWED_CONDITION_MODELS):
+              and self.condition_model in self._bf_allowed_condition_models()):
             with fq_savepoint.tolerated("domaine du badge %s : %s" % (
                     self.name, self.condition_domain)):
                 domain = safe_eval(self.condition_domain, {"uid": user.id}, mode="eval", nocopy=True)

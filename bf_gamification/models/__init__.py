@@ -19,7 +19,6 @@ from . import project_document
 from . import hosting_maintenance
 from . import mail_message
 from . import mail_activity
-from . import helpdesk_ticket
 from . import meeting_record
 from . import meeting_agenda
 from . import meeting_decision

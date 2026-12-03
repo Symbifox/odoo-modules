@@ -60,6 +60,14 @@ class TestChallenges(TransactionCase):
         cls.c_ticket = cls.Challenge.create({
             "name": "FQ un ticket", "source": "helpdesk", "target": 1, "xp_reward": 6, "sequence": 3})
         cls.pool = cls.c_task | cls.c_time | cls.c_ticket
+        # Un défi n'est offert que si une règle active paie sa source. Celle des tickets vit
+        # dans le pont bf_gamification_helpdesk : sans lui, ou si un gestionnaire
+        # l'a archivée ou mise à zéro, l'essai pose la sienne, pour être vert avec ou sans
+        # le pont.
+        Rule = cls.env["bf.gamification.xp.rule"]
+        if not Rule.search([("source", "=", "helpdesk"), ("xp_amount", ">", 0)], limit=1):
+            Rule.create({"name": "FQ ticket", "source": "helpdesk", "trigger": "complete",
+                         "xp_amount": 5})
 
     def setUp(self):
         super().setUp()
@@ -600,8 +608,8 @@ class TestChallenges(TransactionCase):
 
     def test_a_challenge_whose_xp_rule_is_off_is_not_offered(self):
         # Sans règle d'XP active pour sa source, le défi ne pourrait jamais avancer.
+        # Une règle des tickets au moins est active et payante : `setUpClass` y veille.
         rules = self.env["bf.gamification.xp.rule"].search([("source", "=", "helpdesk")])
-        self.assertTrue(rules, "le catalogue livré paie les tickets")
         rules.write({"active": False})
         with freeze_time(THU_NOON):
             self.assertNotIn(self.c_ticket, self.Profile._bf_challenge_pool(self.user))

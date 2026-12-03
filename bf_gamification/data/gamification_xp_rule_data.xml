@@ -79,14 +79,7 @@
             <field name="condition_description">Par message ou note interne</field>
         </record>
 
-        <!-- Helpdesk rules -->
-        <record id="xp_rule_ticket_resolve" model="bf.gamification.xp.rule">
-            <field name="name">Ticket r&#233;solu</field>
-            <field name="source">helpdesk</field>
-            <field name="trigger">complete</field>
-            <field name="xp_amount">5</field>
-            <field name="condition_description">Ticket pass&#233; en &#171; R&#233;solu &#187;</field>
-        </record>
+        <!-- Règle « Ticket résolu » : dans le pont bf_gamification_helpdesk. -->
 
         <!-- Activity rules -->
         <record id="xp_rule_activity_done" model="bf.gamification.xp.rule">

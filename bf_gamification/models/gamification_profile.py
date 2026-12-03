@@ -10,7 +10,6 @@ from odoo.tools.misc import clean_context
 from odoo.tools.safe_eval import safe_eval
 
 from . import fq_days, fq_savepoint
-from .gamification_badge import ALLOWED_CONDITION_MODELS
 
 _logger = logging.getLogger(__name__)
 
@@ -378,6 +377,7 @@ class GamificationProfile(models.Model):
             ('condition_type', 'in', ['automatic', 'threshold']),
             ('active', '=', True),
         ])
+        allowed_models = Badge._bf_allowed_condition_models()
         for badge in auto_badges:
             # Skip if already earned and unique
             if badge.unique:
@@ -396,7 +396,7 @@ class GamificationProfile(models.Model):
                     awarded = True
             elif (badge.condition_type == 'automatic' and badge.condition_model
                   and badge.condition_domain
-                  and badge.condition_model in ALLOWED_CONDITION_MODELS):
+                  and badge.condition_model in allowed_models):
                 with fq_savepoint.tolerated("domaine du badge %s : %s" % (
                         badge.name, badge.condition_domain)):
                     domain = safe_eval(
@@ -598,12 +598,16 @@ class GamificationProfile(models.Model):
                 profile._bf_leave_sync(run)
 
     @api.model
-    def _backfill_recent_xp(self, hours=96):
+    def _backfill_recent_xp(self, hours=96, extensions_only=False):
         """Retroactively award XP for recent work done before gamification was active.
 
-        Scans timesheets, completed tasks, documents, messages, and resolved
-        helpdesk tickets from the last ``hours`` hours. Skips records that
+        Scans timesheets, completed tasks, documents and messages from the last
+        ``hours`` hours, then what the bridges add (`_bf_backfill_more` : resolved
+        helpdesk tickets with bf_gamification_helpdesk). Skips records that
         already have an XP transaction to avoid duplicates.
+
+        ``extensions_only`` : only what the bridges add. A bridge installed after
+        Fox Quest catches up on its own source without replaying the others.
         """
         cutoff = datetime.now() - timedelta(hours=hours)
         cutoff_str = cutoff.strftime('%Y-%m-%d %H:%M:%S')
@@ -617,126 +621,116 @@ class GamificationProfile(models.Model):
                                  date=when, from_request=False)
 
         # Pre-load existing references for fast dedup
-        existing_refs = set(Txn.search([
-            ('date', '>=', cutoff_str),
-        ]).mapped('reference'))
+        # « modèle,id », comme les `ref` comparées plus bas, lues en SQL brut dans la
+        # colonne. `mapped('reference')` rend des FICHES : comparées à des
+        # chaînes, elles ne se trouvaient jamais, et un second rattrapage payait tout une
+        # deuxième fois ; il lève aussi `KeyError` quand un modèle référencé a quitté le
+        # registre (un pont désinstallé). Aucun filtre de date : une fiche payée avant la
+        # fenêtre mais modifiée dedans (un ticket résolu il y a dix jours, retouché hier)
+        # a déjà sa transaction, datée d'avant.
+        Txn.flush_model(['reference'])
+        self.env.cr.execute(
+            "SELECT DISTINCT reference FROM bf_gamification_xp_transaction"
+            " WHERE reference IS NOT NULL"
+        )
+        existing_refs = {row[0] for row in self.env.cr.fetchall()}
 
         def _has_txn(ref_str):
             return ref_str in existing_refs
 
         created = 0
 
-        # --- Timesheets ---
-        hourly_rule = Rule.search([
-            ('source', '=', 'timesheet'), ('trigger', '=', 'create'),
-            ('active', '=', True),
-        ], limit=1)
-        if hourly_rule:
-            lines = self.env['account.analytic.line'].search([
-                ('create_date', '>=', cutoff_str),
-                ('project_id', '!=', False),
-                ('unit_amount', '>', 0),
-            ])
-            for line in lines:
-                user = line.user_id or line.create_uid
-                ref = 'account.analytic.line,%s' % line.id
-                if _has_txn(ref):
-                    continue
-                xp = int(line.unit_amount * hourly_rule.xp_amount)
-                if xp > 0:
-                    credit(user, xp, 'timesheet',
-                           '%.1fh feuille de temps (r\u00e9troactif)' % line.unit_amount,
-                           ref, line.create_date)
-                    created += 1
+        if not extensions_only:
+            # --- Timesheets ---
+            hourly_rule = Rule.search([
+                ('source', '=', 'timesheet'), ('trigger', '=', 'create'),
+                ('active', '=', True),
+            ], limit=1)
+            if hourly_rule:
+                lines = self.env['account.analytic.line'].search([
+                    ('create_date', '>=', cutoff_str),
+                    ('project_id', '!=', False),
+                    ('unit_amount', '>', 0),
+                ])
+                for line in lines:
+                    user = line.user_id or line.create_uid
+                    ref = 'account.analytic.line,%s' % line.id
+                    if _has_txn(ref):
+                        continue
+                    xp = int(line.unit_amount * hourly_rule.xp_amount)
+                    if xp > 0:
+                        credit(user, xp, 'timesheet',
+                               '%.1fh feuille de temps (r\u00e9troactif)' % line.unit_amount,
+                               ref, line.create_date)
+                        created += 1
 
-        # --- Tasks completed ---
-        task_rule = Rule.search([
-            ('source', '=', 'task'), ('trigger', '=', 'complete'),
-            ('active', '=', True), ('min_value', '=', 0),
-        ], limit=1)
-        if task_rule:
-            tasks = self.env['project.task'].search([
-                ('write_date', '>=', cutoff_str),
-                ('stage_id.fold', '=', True),
-            ])
-            for task in tasks:
-                user = task.user_ids[:1] if task.user_ids else task.create_uid
-                if not user:
-                    continue
-                ref = 'project.task,%s' % task.id
-                if _has_txn(ref):
-                    continue
-                credit(user, task_rule.xp_amount, 'task',
-                       'T\u00e2che compl\u00e9t\u00e9e : %s (r\u00e9troactif)' % task.name,
-                       ref, task.write_date)
-                created += 1
-
-        # --- Documents created ---
-        doc_rule = Rule.search([
-            ('source', '=', 'document'), ('trigger', '=', 'create'),
-            ('active', '=', True),
-        ], limit=1)
-        if doc_rule:
-            docs = self.env['project.document'].search([
-                ('create_date', '>=', cutoff_str),
-            ])
-            for doc in docs:
-                ref = 'project.document,%s' % doc.id
-                if _has_txn(ref):
-                    continue
-                credit(doc.create_uid, doc_rule.xp_amount, 'document',
-                       'Document cr\u00e9\u00e9 : %s (r\u00e9troactif)' % doc.name,
-                       ref, doc.create_date)
-                created += 1
-
-        # --- Messages posted ---
-        msg_rule = Rule.search([
-            ('source', '=', 'message'), ('trigger', '=', 'create'),
-            ('active', '=', True),
-        ], limit=1)
-        if msg_rule:
-            messages = self.env['mail.message'].search([
-                ('create_date', '>=', cutoff_str),
-                ('message_type', '=', 'comment'),
-                ('body', '!=', False),
-                ('author_id', '!=', False),
-            ])
-            for msg in messages:
-                user = self.env['res.users'].sudo().search([
-                    ('partner_id', '=', msg.author_id.id),
-                    ('active', '=', True),
-                ], limit=1)
-                if not user:
-                    continue
-                ref = 'mail.message,%s' % msg.id
-                if _has_txn(ref):
-                    continue
-                credit(user, msg_rule.xp_amount, 'message',
-                       'Message post\u00e9 (r\u00e9troactif)', ref, msg.create_date)
-                created += 1
-
-        # --- Helpdesk tickets resolved ---
-        ticket_rule = Rule.search([
-            ('source', '=', 'helpdesk'), ('trigger', '=', 'complete'),
-            ('active', '=', True),
-        ], limit=1)
-        if ticket_rule:
-            with fq_savepoint.tolerated("rattrapage des tickets"):
-                tickets = self.env['helpdesk.ticket'].search([
+            # --- Tasks completed ---
+            task_rule = Rule.search([
+                ('source', '=', 'task'), ('trigger', '=', 'complete'),
+                ('active', '=', True), ('min_value', '=', 0),
+            ], limit=1)
+            if task_rule:
+                tasks = self.env['project.task'].search([
                     ('write_date', '>=', cutoff_str),
                     ('stage_id.fold', '=', True),
                 ])
-                for ticket in tickets:
-                    user = ticket.user_id or ticket.create_uid
+                for task in tasks:
+                    user = task.user_ids[:1] if task.user_ids else task.create_uid
                     if not user:
                         continue
-                    ref = 'helpdesk.ticket,%s' % ticket.id
+                    ref = 'project.task,%s' % task.id
                     if _has_txn(ref):
                         continue
-                    credit(user, ticket_rule.xp_amount, 'helpdesk',
-                           'Ticket r\u00e9solu : %s (r\u00e9troactif)' % ticket.name,
-                           ref, ticket.write_date)
+                    credit(user, task_rule.xp_amount, 'task',
+                           'T\u00e2che compl\u00e9t\u00e9e : %s (r\u00e9troactif)' % task.name,
+                           ref, task.write_date)
                     created += 1
+
+            # --- Documents created ---
+            doc_rule = Rule.search([
+                ('source', '=', 'document'), ('trigger', '=', 'create'),
+                ('active', '=', True),
+            ], limit=1)
+            if doc_rule:
+                docs = self.env['project.document'].search([
+                    ('create_date', '>=', cutoff_str),
+                ])
+                for doc in docs:
+                    ref = 'project.document,%s' % doc.id
+                    if _has_txn(ref):
+                        continue
+                    credit(doc.create_uid, doc_rule.xp_amount, 'document',
+                           'Document cr\u00e9\u00e9 : %s (r\u00e9troactif)' % doc.name,
+                           ref, doc.create_date)
+                    created += 1
+
+            # --- Messages posted ---
+            msg_rule = Rule.search([
+                ('source', '=', 'message'), ('trigger', '=', 'create'),
+                ('active', '=', True),
+            ], limit=1)
+            if msg_rule:
+                messages = self.env['mail.message'].search([
+                    ('create_date', '>=', cutoff_str),
+                    ('message_type', '=', 'comment'),
+                    ('body', '!=', False),
+                    ('author_id', '!=', False),
+                ])
+                for msg in messages:
+                    user = self.env['res.users'].sudo().search([
+                        ('partner_id', '=', msg.author_id.id),
+                        ('active', '=', True),
+                    ], limit=1)
+                    if not user:
+                        continue
+                    ref = 'mail.message,%s' % msg.id
+                    if _has_txn(ref):
+                        continue
+                    credit(user, msg_rule.xp_amount, 'message',
+                           'Message post\u00e9 (r\u00e9troactif)', ref, msg.create_date)
+                    created += 1
+
+        created += self._bf_backfill_more(cutoff_str, credit, _has_txn)
 
         # --- Recompute profiles ---
         if created:
@@ -754,3 +748,13 @@ class GamificationProfile(models.Model):
             "Fox Quest: backfill completed — %d XP transactions created for the last %d hours",
             created, hours,
         )
+
+    @api.model
+    def _bf_backfill_more(self, cutoff_str, credit, has_txn):
+        """Ce qu'un pont ajoute au rattrapage. Rend le nombre de transactions créées.
+
+        ``credit(user, amount, source, description, ref, when)`` crédite comme le cœur
+        (daté du travail, jamais « né d'un geste ») ; ``has_txn(ref)`` dit si la fiche a
+        déjà sa transaction. Le cœur n'ajoute rien.
+        """
+        return 0

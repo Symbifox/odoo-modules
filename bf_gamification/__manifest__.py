@@ -46,7 +46,16 @@
     #   "model,id"; they now show the person's name and the badge's name.
     # 18.0.3.2.0: a celebration (caught-up fox, complete card, badge, level up) shows once, in
     #   the tab the person is looking at, whatever the number of open tabs, windows or devices.
-    "version": "18.0.3.2.3",
+    # 18.0.3.3.0: what extends the helpdesk (helpdesk_mgmt, OCA, AGPL-3) moves to the
+    #   bridge bf_gamification_helpdesk (AGPL-3, auto_install): XP for a resolved ticket,
+    #   the "Ticket resolved" rule, the three ticket badges, the "Resolve a ticket"
+    #   challenge and the ticket backfill. Fox Quest no longer depends on helpdesk_mgmt.
+    #   The pre-migration moves the five XML ids to the bridge: earned badges, challenge
+    #   lines and the XP journal stay attached to the same records. Two extension points
+    #   for bridges: `_bf_allowed_condition_models` and `_bf_backfill_more`. The backfill
+    #   deduplicates on every reference in the journal, whatever its date. The XP badge
+    #   in the top bar is centred and its progress track is visible on a dark bar.
+    "version": "18.0.3.3.0",
     "category": "Human Resources",
     'website': 'https://symbifox.com',
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -68,7 +77,6 @@
         # module qui porte le modèle qu'il hérite.
         "bf_corporate_governance",
         "hosting_management",
-        "helpdesk_mgmt",
         "bf_onboarding_base",
         "bf_meeting",
         "bf_email_management",

@@ -18,6 +18,10 @@
     cursor: pointer;
     border-radius: 4px;
     transition: background-color 0.2s;
+    // Centré dans la hauteur de la barre, comme les autres icônes (il restait collé en haut).
+    display: flex;
+    align-items: center;
+    height: 100%;
 
     &:hover {
         background-color: rgba(0, 0, 0, 0.05);
@@ -38,7 +42,8 @@
     .bf-mini-progress {
         width: 40px;
         height: 6px;
-        background-color: rgba(0, 0, 0, 0.1);
+        // La barre de navigation est foncée : un fond noir à 10 % y était invisible.
+        background-color: rgba(255, 255, 255, 0.3);
         border-radius: 3px;
         overflow: hidden;
 

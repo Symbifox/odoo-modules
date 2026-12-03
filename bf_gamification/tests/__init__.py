@@ -7,3 +7,4 @@ from . import test_manifest
 from . import test_noms_affiches
 from . import test_celebration
 from . import test_wizard_owner
+from . import test_backfill
