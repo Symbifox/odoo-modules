@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Déménagé de bf_gamification 18.0.3.3.0 ; l'identifiant suit l'enregistrement. -->
+    <data noupdate="1">
+        <record id="xp_rule_ticket_resolve" model="bf.gamification.xp.rule">
+            <field name="name">Ticket r&#233;solu</field>
+            <field name="source">helpdesk</field>
+            <field name="trigger">complete</field>
+            <field name="xp_amount">5</field>
+            <field name="condition_description">Ticket pass&#233; en &#171; R&#233;solu &#187;</field>
+        </record>
+    </data>
+</odoo>

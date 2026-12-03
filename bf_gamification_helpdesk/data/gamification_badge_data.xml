@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Déménagés de bf_gamification 18.0.3.3.0. La Meute : la catégorie reste au cœur. -->
+    <data noupdate="1">
+        <record id="badge_first_ticket" model="bf.gamification.badge">
+            <field name="name">D&#233;panneur</field>
+            <field name="description">R&#233;soudre votre premier ticket d'assistance</field>
+            <field name="category_id" ref="bf_gamification.badge_cat_teamwork"/>
+            <field name="xp_reward">10</field>
+            <field name="rarity">common</field>
+            <field name="condition_type">automatic</field>
+            <field name="condition_model">helpdesk.ticket</field>
+            <field name="condition_domain">[('stage_id.fold', '=', True)]</field>
+            <field name="condition_threshold">1</field>
+            <field name="condition_user_field">user_id</field>
+            <field name="popup_effect">confetti</field>
+            <field name="popup_message">Toujours pr&#234;t &#224; aider la meute !</field>
+        </record>
+        <record id="badge_10_tickets" model="bf.gamification.badge">
+            <field name="name">D&#233;panneur Aguerri</field>
+            <field name="description">R&#233;soudre 10 tickets &#8212; on vous fait confiance</field>
+            <field name="category_id" ref="bf_gamification.badge_cat_teamwork"/>
+            <field name="xp_reward">25</field>
+            <field name="rarity">uncommon</field>
+            <field name="condition_type">automatic</field>
+            <field name="condition_model">helpdesk.ticket</field>
+            <field name="condition_domain">[('stage_id.fold', '=', True)]</field>
+            <field name="condition_threshold">10</field>
+            <field name="condition_user_field">user_id</field>
+            <field name="popup_effect">confetti</field>
+            <field name="popup_message">La meute peut compter sur vous !</field>
+        </record>
+        <record id="badge_25_tickets" model="bf.gamification.badge">
+            <field name="name">Renard Serviable</field>
+            <field name="description">R&#233;soudre 25 tickets &#8212; toujours pr&#234;t &#224; d&#233;panner</field>
+            <field name="category_id" ref="bf_gamification.badge_cat_teamwork"/>
+            <field name="xp_reward">50</field>
+            <field name="rarity">rare</field>
+            <field name="condition_type">automatic</field>
+            <field name="condition_model">helpdesk.ticket</field>
+            <field name="condition_domain">[('stage_id.fold', '=', True)]</field>
+            <field name="condition_threshold">25</field>
+            <field name="condition_user_field">user_id</field>
+            <field name="popup_effect">fireworks</field>
+            <field name="popup_message">Le h&#233;ros de la meute !</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Déménagé de bf_gamification 18.0.3.3.0. `noupdate` : un gestionnaire peut le
+         renommer, l'ajuster ou l'archiver sans que la prochaine montée le remette. -->
+    <data noupdate="1">
+        <record id="challenge_resolve_ticket" model="bf.gamification.challenge">
+            <field name="name">R&#233;soudre un ticket</field>
+            <field name="description">Un ticket de support r&#233;solu aujourd'hui</field>
+            <field name="icon">fa-life-ring</field>
+            <field name="source">helpdesk</field>
+            <field name="model_name">helpdesk.ticket</field>
+            <field name="target">1</field>
+            <field name="xp_reward">10</field>
+            <field name="sequence">70</field>
+        </record>
+    </data>
+</odoo>

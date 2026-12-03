@@ -25,7 +25,7 @@ already BUSL keep their earlier date, and anything flipped since converts four
 years from its own release. The `LICENSE` file inside each module states its
 exact parameters, and it governs.
 
-**13 modules are AGPL-3**, and not by choice: the fundraising, donation-receipt,
+**14 modules are AGPL-3**, and not by choice: the fundraising, donation-receipt,
 helpdesk, Desjardins statement-import and email Cc/Bcc modules, and the two branding bridges for
 the contract and helpdesk emails, extend Odoo Community Association code that is itself AGPL-3,
 so they inherit it.
@@ -251,8 +251,9 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_food_allergen` | Symbifox: food allergens | 18.0.1.1.0 | BUSL-1.1 | One shared list of Health Canada's priority food allergens for the Symbifox food modules |
 | `bf_fundraising_core` | Levée de fonds — Cœur | 18.0.1.1.0 | AGPL-3 | Donor management and fundraising structure (Funds / Campaigns / Appeals / Packages) on top of the Donation module — comparable to Raiser's Edge |
 | `bf_fundraising_web` | Levée de fonds — Web & Portail donateur | 18.0.1.1.1 | AGPL-3 | Public website donation form + donor portal (giving history and official receipt download) |
-| `bf_gamification` | Fox Quest | 18.0.3.2.3 | BUSL-1.1 | Gamification system with XP, levels, badges, and rewards |
+| `bf_gamification` | Fox Quest | 18.0.3.3.0 | BUSL-1.1 | Gamification system with XP, levels, badges, and rewards |
 | `bf_gamification_contact_absence` | Fox Quest : absences déclarées et constance | 18.0.1.0.0 | BUSL-1.1 | A declared, corrected, archived or removed absence recomputes the Fox Quest streak |
+| `bf_gamification_helpdesk` | Fox Quest : tickets d'assistance | 18.0.1.0.0 | AGPL-3 | Fox Quest XP, badges and daily challenge for resolved helpdesk tickets |
 | `bf_gamification_hr_holidays` | Fox Quest : congés de constance dans Congés | 18.0.1.0.0 | BUSL-1.1 | An approved constance day off becomes a Time Off allocation |
 | `bf_gantt` | Échéancier | 18.0.1.7.2 | BUSL-1.1 | Gantt schedules for Odoo Community, on a project or standalone, shareable on the portal without a seat, exportable to branded PDF, PNG, SVG, XLSX and MS Project |
 | `bf_health` | Healthy Fox | 18.0.2.7.1 | LGPL-3 | Personal health, training and nutrition: medications, vitals, lab results, screenings, workouts (GPX import), food log (Open Food Facts barcodes), daily metrics and a private mood journal; every record private to its owner |
@@ -558,7 +559,7 @@ against the commits pinned in
 | Module | Source | Required by |
 |---|---|---|
 | `om_account_followup` | [Odoo Mates](https://github.com/odoomates/odooapps) (LGPL-3) | `bluefox_branding`, and so everything built on it (`hosting_management`, `bf_gamification`, the `bf_school_*` and `privacy_*` families, among others) |
-| `helpdesk_mgmt` | [OCA/helpdesk](https://github.com/OCA/helpdesk) | `bf_helpdesk`, `bluefox_branding_helpdesk`, `bf_gamification`, `bf_chatter_chronological`, `bf_color_helpdesk`, `bf_cx_helpdesk`, `bf_nfc_helpdesk` |
+| `helpdesk_mgmt` | [OCA/helpdesk](https://github.com/OCA/helpdesk) | `bf_helpdesk`, `bluefox_branding_helpdesk`, `bf_gamification_helpdesk`, `bf_chatter_chronological`, `bf_color_helpdesk`, `bf_cx_helpdesk`, `bf_nfc_helpdesk` |
 | `helpdesk_mgmt_project` | [OCA/helpdesk](https://github.com/OCA/helpdesk) | `bf_helpdesk` |
 | `helpdesk_mgmt_merge`, `helpdesk_ticket_related` | [OCA/helpdesk](https://github.com/OCA/helpdesk) | `bf_helpdesk_merge` |
 | `contract` | [OCA/contract](https://github.com/OCA/contract) | `bluefox_branding_contract`, `hosting_management_contract` |
@@ -585,10 +586,10 @@ file inside each module governs and carries its exact parameters.
   **LGPL-3.0-or-later four years after its release**.
 - **115 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
-- **13 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
+- **14 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
   Community Association code that is itself AGPL-3. Five are the fundraising
   and donation-receipt modules; `bf_helpdesk` is a fork-style extension of
-  OCA `helpdesk_mgmt`, and three bridges extend it or `helpdesk_mgmt`;
+  OCA `helpdesk_mgmt`, and four bridges extend it or `helpdesk_mgmt`;
   `bf_statement_import_desjardins` extends `account_statement_import_ofx` and
   `account_statement_import_file_reconcile_oca`; `bf_email_management_cc_bcc`
   extends `mail_composer_cc_bcc` and `mail_quoted_reply`; `bluefox_branding_contract`
@@ -603,8 +604,8 @@ resolved at runtime, so the module installs on its own: `daily_todo_digest`,
 `bf_bureau` and `bf_chatter_chronological` no longer require one. Where it is
 structural — an inherited model, an extended view, a typed relation —
 `bf_helpdesk`, `bf_cx_fundraising`, `bf_cx_helpdesk`, `bf_nfc_helpdesk`,
-`bf_preferred_name_receipt`, the three bridges `bluefox_branding_contract`,
-`bluefox_branding_helpdesk` and `hosting_management_contract`, and
+`bf_preferred_name_receipt`, the four bridges `bluefox_branding_contract`,
+`bluefox_branding_helpdesk`, `hosting_management_contract` and `bf_gamification_helpdesk`, and
 `bf_document_nextcloud_sync` cannot be detached without removing the feature.
 And `bf_email_systray` and
 `bf_nextcloud_browser` could technically drop theirs, but the BUSL module *is*
