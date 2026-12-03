@@ -1,0 +1,89 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_survey_export_sign
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 01:17+0000\n"
+"PO-Revision-Date: 2026-11-29 00:23+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_survey_export_sign
+#. odoo-python
+#: code:addons/bf_survey_export_sign/models/survey_user_input.py:0
+msgid "A mandatory signature is missing from this response."
+msgstr "Il manque une signature obligatoire à cette participation."
+
+#. module: bf_survey_export_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_export_sign.report_bf_survey_answers_sign
+msgid "Not signed (name entered as text)"
+msgstr "Non signée (nom saisi comme texte)"
+
+#. module: bf_survey_export_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_export_sign.report_bf_survey_answers_sign
+msgid "Signature"
+msgstr "Signature"
+
+#. module: bf_survey_export_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_export_sign.report_bf_survey_answers_sign
+msgid "Signature image unavailable"
+msgstr "Image de la signature indisponible"
+
+#. module: bf_survey_export_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_export_sign.report_bf_survey_answers_sign
+msgid "Signed on"
+msgstr "Signé le"
+
+#. module: bf_survey_export_sign
+#. odoo-python
+#: code:addons/bf_survey_export_sign/models/survey_user_input.py:0
+msgid "Signed, but not sealed when it was submitted: a later change to the answers would not be detected."
+msgstr "Signée, mais non scellée à l'envoi : une modification ultérieure des réponses ne serait pas détectée."
+
+#. module: bf_survey_export_sign
+#. odoo-python
+#: code:addons/bf_survey_export_sign/models/survey_user_input.py:0
+msgid "Signed, but not submitted yet: the answers can still change."
+msgstr "Signée, mais pas encore envoyée : les réponses peuvent encore changer."
+
+#. module: bf_survey_export_sign
+#: model:ir.model,name:bf_survey_export_sign.model_survey_survey
+msgid "Survey"
+msgstr "Sondage"
+
+#. module: bf_survey_export_sign
+#: model:ir.model,name:bf_survey_export_sign.model_survey_user_input
+msgid "Survey User Input"
+msgstr "Entrée utilisateur du sondage"
+
+#. module: bf_survey_export_sign
+#. odoo-python
+#: code:addons/bf_survey_export_sign/models/survey_user_input.py:0
+msgid "The answers of this response were changed after it was signed and submitted: they are not the answers that were signed."
+msgstr "Les réponses de cette participation ont été modifiées après sa signature et son envoi : ce ne sont pas celles qui ont été signées."
+
+#. module: bf_survey_export_sign
+#. odoo-python
+#: code:addons/bf_survey_export_sign/models/survey_user_input.py:0
+msgid "The image of the signature cannot be found: it is not printed."
+msgstr "L'image de la signature est introuvable : elle n'est pas imprimée."
+
+#. module: bf_survey_export_sign
+#. odoo-python
+#: code:addons/bf_survey_export_sign/models/survey_user_input.py:0
+msgid "The recorded signature no longer matches the one that was given: it is not printed."
+msgstr "La signature enregistrée ne correspond plus à celle qui a été donnée : elle n'est pas imprimée."
+
+#. module: bf_survey_export_sign
+#. odoo-python
+#: code:addons/bf_survey_export_sign/models/survey_user_input.py:0
+msgid "This is a test response."
+msgstr "Ceci est une participation d'essai."

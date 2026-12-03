@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The styles of the signature pieces. wkhtmltopdf: no flexbox, so
+         tables and blocks only. -->
+    <template id="bf_survey_pdf_style_sign" inherit_id="bf_survey_export.bf_survey_pdf_style">
+        <xpath expr="//style" position="after">
+            <style>
+                .bfs-notice { margin: 3mm 0 4mm; padding: 2.5mm 3.5mm; border-left: 1.2mm solid #b42318; background: #fdecea; color: #7a1a12; font-weight: bold; page-break-inside: avoid; }
+                .bfs-notice.warning { border-left-color: #b54708; background: #fef4e6; color: #7a3e06; }
+                .bfs-sig { page-break-inside: avoid; }
+                .bfs-sig img { display: block; max-height: 22mm; max-width: 70mm; }
+                .bfs-sig .bfs-line { border-top: 0.3mm solid #555; width: 70mm; margin-top: 1mm; padding-top: 1mm; }
+                .bfs-sig .bfs-who { font-weight: bold; }
+                .bfs-sig .bfs-when { font-size: 85%; color: #555; }
+                .bfs-typed { font-size: 85%; color: #7a3e06; font-style: italic; }
+                .bfs-box { page-break-inside: avoid; }
+                .bfs-box .bfs-pad { border: 0.3mm solid #999; height: 22mm; width: 90mm; position: relative; margin-top: 1.5mm; }
+                .bfs-box .bfs-x { position: absolute; left: 3mm; bottom: 3mm; font-size: 120%; color: #777; }
+                .bfs-box .bfs-rule { position: absolute; left: 8mm; right: 4mm; bottom: 4mm; border-top: 0.3mm solid #999; }
+                .bfs-box .bfs-name-label { margin-top: 2.5mm; font-size: 90%; color: #555; }
+            </style>
+        </xpath>
+    </template>
+
+    <!-- A response: the warning under the header, the signature in its row. -->
+    <template id="report_bf_survey_answers_sign" inherit_id="bf_survey_export.report_bf_survey_answers">
+        <xpath expr="//table[hasclass('meta')]" position="after">
+            <div t-foreach="answer._bf_signature_notices()" t-as="bfs_notice" t-att-class="'bfs-notice ' + bfs_notice['level']" t-out="bfs_notice['text']"/>
+        </xpath>
+        <xpath expr="//div[hasclass('long')]" position="after">
+            <div t-elif="item['kind'] == 'signature'" class="bfs-sig">
+                <img t-if="item['image']" t-att-src="item['image']" alt="Signature"/>
+                <span t-else="" class="none">Signature image unavailable</span>
+                <div class="bfs-line">
+                    <div t-if="item['name']" class="bfs-who" t-out="item['name']"/>
+                    <div t-if="item['signed_at']" class="bfs-when">Signed on <t t-out="item['signed_at']"/></div>
+                </div>
+            </div>
+            <t t-elif="item['kind'] == 'bfs_typed'">
+                <div class="long" t-out="item['value']"/>
+                <div class="bfs-typed">Not signed (name entered as text)</div>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- The blank questionnaire: a box to sign in, and the name field. -->
+    <template id="report_bf_survey_questions_sign" inherit_id="bf_survey_export.report_bf_survey_questions">
+        <xpath expr="//div[hasclass('field') and hasclass('tall')]" position="after">
+            <div t-elif="qtype == 'bf_signature'" class="bfs-box">
+                <t t-if="row.get('bf_sign_name')">
+                    <div class="bfs-name-label" t-out="row['bf_sign_name']"/>
+                    <div class="field"/>
+                </t>
+                <div class="bfs-pad" t-translation="off"><span class="bfs-x">X</span><span class="bfs-rule"/></div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

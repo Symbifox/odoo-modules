@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**327 modules are BUSL-1.1.** The source is published and auditable, and **you
+**328 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -470,6 +470,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_survey_answer_sheet` | Survey Answer Sheet | 18.0.1.2.0 | LGPL-3 | Each completed response filed by itself: a branded PDF of the answers, password-protected, in the respondent's own folder |
 | `bf_survey_certificate` | Branded Course Certificates | 18.0.1.2.0 | BUSL-1.1 | Certification documents in the company's own brand: a branded PDF, a verifiable certificate number with its public page, and a branded success email |
 | `bf_survey_export` | BF Survey Export | 18.0.1.1.0 | LGPL-3 | Export a survey's questions to an Excel workbook or a PDF, and one response to a PDF, in the colours of a theme chosen on the survey |
+| `bf_survey_export_sign` | BF Survey Export - Signature | 18.0.1.0.1 | BUSL-1.1 | Print the signatures of bf_survey_sign in the PDFs of bf_survey_export |
 | `bf_survey_live` | Séance en direct : la trame et les écrans | 18.0.1.5.0 | BUSL-1.1 | A presentation deck between the questions, word cloud, teams, podium and the join code on every screen, for a live survey session |
 | `bf_survey_numbering` | BF Survey Numbering | 18.0.1.1.0 | LGPL-3 | Number a survey's sections and questions by themselves (2, 2.1, 2.1.1), and move questions from one section to another |
 | `bf_survey_print` | BF Survey Print | 18.0.1.0.0 | LGPL-3 | Printing a survey breaks at the right places: a section starts a new sheet and a question is kept in one piece |
@@ -581,7 +582,7 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **327 modules: BUSL-1.1.** Production use for your own internal business
+- **328 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later four years after its release**.
