@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Wizards are owner-scoped (pattern of bf_flux): a transient model is a
+    real table, and Odoo 18 does not restrict it to its creator on its own. The
+    rule is global, so no administration group reads a colleague's wizard.
+-->
+<odoo>
+    <record id="bf_flux_trancher_rule_owner" model="ir.rule">
+        <field name="name">Decide an item's exposure: its author only</field>
+        <field name="model_id" ref="model_bf_flux_trancher"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

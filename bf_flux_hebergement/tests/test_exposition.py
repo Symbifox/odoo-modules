@@ -170,7 +170,7 @@ class TestThreatMatrix(PileCase):
         corps = mail.body_html
         self.assertIn("Threat Matrix", mail.subject)
         self.assertIn("Nextcloud est touché.", corps)
-        self.assertIn("Hors de notre pile", corps, "la matrice a ses colonnes")
+        self.assertIn("Hors pile ou corrigé", corps, "la matrice a ses colonnes")
         self.assertIn("Notre pile dans ce courriel", corps)
         self.assertIn("Proxy Essai", corps)
         # Le touché d'abord, le possible ensuite, le hors pile en dernier.

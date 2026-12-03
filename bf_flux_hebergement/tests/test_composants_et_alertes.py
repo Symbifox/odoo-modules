@@ -10,6 +10,9 @@ from odoo.addons.bf_flux_ia.tests.test_jugement import FauxModele
 from .test_exposition import PileCase
 
 
+GROUPE_HEB = "hosting_management.group_hosting_manager"
+
+
 @tagged("post_install", "-at_install")
 class TestComposants(PileCase):
 
@@ -209,6 +212,71 @@ class TestObjetEtTache(PileCase):
             "bf_flux_hebergement.projet_taches_id", str(self.projet.id))
         tache = self.env["project.task"].browse(ret.action_creer_tache()["res_id"])
         self.assertEqual(tache.name, "Mise à jour Nextcloud Essai : CVE-2026-7777")
+
+    def test_corrige_chez_nous(self):
+        """NPM 2.17.1 : correctifs de nginx 1.31.9 rétroportés sur un openresty
+        qui affiche 1.31.8.1. La gestion tranche, pour toutes les listes."""
+        a = self._retenir(self.liste_a, "Nextcloud Essai: RCE (CVE-2026-8888)")
+        a.element_id.resume = "Affects Nextcloud Essai before 34.0.6."
+        b = self.env["bf.flux.retenue"].create({
+            "liste_id": self.liste_b.id, "element_id": a.element_id.id, "motifs": "toute la source"})
+        (a | b)._flux_evaluer_exposition()
+        self.assertEqual(a.exposition, "touche")
+        with self.assertRaises(AccessError):
+            a.with_user(self.u_gestion).action_marquer_corrige()
+        action = a.with_user(self.u_atelier).action_marquer_corrige()
+        Trancher = self.env[action["res_model"]].with_user(self.u_atelier).with_context(action["context"])
+        with self.assertRaises(UserError):
+            Trancher.create({"raison": "  "}).action_confirmer()
+        assistant = Trancher.create({"raison": "Correctif rétroporté dans 34.0.5-2"})
+        # L'assistant est à son auteur : un autre gestionnaire ne le lit pas.
+        self.u_projet.groups_id = [(4, self.env.ref(GROUPE_HEB).id)]
+        self.assertFalse(self.env["bf.flux.trancher"].with_user(self.u_projet).search(
+            [("id", "=", assistant.id)]))
+        # L'avis Debian de la même CVE est un autre élément : la décision vaut
+        # pour la faille, lui aussi passe « corrigé ».
+        debian = self._retenir(self.liste_a, "Debian DSA: nextcloud essai CVE-2026-8888")
+        debian.element_id.resume = "Nextcloud Essai before 34.0.6 is affected."
+        debian._flux_evaluer_exposition()
+        self.assertEqual(debian.exposition, "touche")
+        assistant.action_confirmer()
+        self.assertEqual((a | b | debian).mapped("exposition"), ["corrige"] * 3)
+        self.assertFalse(a.exposition_service_ids)
+        self.assertEqual(a.flux_corrige_par, self.u_atelier)
+        self.assertEqual(a.flux_corrige_raison, "Correctif rétroporté dans 34.0.5-2")
+        # Ni la raison ni la personne ne partent à Gen.
+        donnees = str(a._flux_donnees_ia())
+        self.assertNotIn("rétroporté", donnees)
+        self.assertNotIn(self.u_atelier.name, donnees)
+        (a | b)._flux_evaluer_exposition()
+        self.assertEqual(a.exposition, "corrige", "la relecture garde la décision")
+        # Un service touché déployé après la décision la rend caduque.
+        self._service("Nextcloud d'un nouveau client", self.nextcloud, self.v_nc)
+        (a | debian)._flux_evaluer_exposition()
+        self.assertEqual((a | debian).mapped("exposition"), ["touche", "touche"])
+        self.env["hosting.service"].search([("name", "=", "Nextcloud d'un nouveau client")]).state = "expired"
+        (a | debian)._flux_evaluer_exposition()
+        self.assertEqual(debian.exposition, "corrige")
+        # Rouvrir depuis l'avis Debian rouvre la décision prise sur l'autre avis.
+        debian.with_user(self.u_atelier).action_rouvrir_exposition()
+        self.assertEqual((a | b | debian).mapped("exposition"), ["touche"] * 3)
+        self.assertFalse(a.flux_corrige_le)
+
+    def test_matrice_en_anglais(self):
+        """La Threat Matrix d'un destinataire anglais : libellés de la matrice et
+        badges dans sa langue, pas en français."""
+        if not self.env["res.lang"]._lang_get("en_CA"):
+            self.env["res.lang"]._activate_lang("en_CA")
+        self.env["ir.module.module"]._load_module_terms(["bf_flux_hebergement"], ["en_CA"], overwrite=True)
+        ret = self._retenir(self.liste_a, "Nextcloud Essai: RCE (CVE-2026-9999)")
+        ret.element_id.resume = "Affects Nextcloud Essai before 34.0.6."
+        ret._flux_evaluer_exposition()
+        self.u_atelier.lang = "en_CA"
+        tm = self.env.ref("bf_flux_hebergement.categorie_threat_matrix")
+        _sujet, corps = tm._flux_rendre(self.u_atelier, ret, "p", 25)
+        self.assertIn("Off our stack or fixed", corps)
+        self.assertIn("Affected", corps)
+        self.assertNotIn("Hors pile ou corrigé", corps)
 
     def test_tache_reservee(self):
         ret = self._retenir(self.liste_a, "Nextcloud Essai: RCE")

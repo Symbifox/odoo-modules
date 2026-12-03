@@ -5,7 +5,7 @@ from collections import OrderedDict
 from odoo import _, api, fields, models
 
 from .exposition import RANG, version_tuple
-from .flux_retenue import ETATS_EN_SERVICE, LIBELLES
+from .flux_retenue import ETATS_EN_SERVICE
 
 COULEURS = {
     "touche": ("#B91C1C", "#FFFFFF"),
@@ -15,7 +15,21 @@ COULEURS = {
 }
 # Les lignes et les colonnes de la matrice, de la plus grave à la moins grave.
 LIGNES = [("alerte", "Alerte"), ("a_lire", "Importante"), ("aucune", "À suivre")]
-COLONNES = [("touche", "Touché"), ("possible", "Possible"), ("autre", "Hors de notre pile")]
+COLONNES = [("touche", "Touché"), ("possible", "Possible"), ("autre", "Hors pile ou corrigé")]
+
+
+def lignes_et_colonnes(env):
+    """Les libellés de la matrice dans la langue du destinataire (le rendu se
+    fait sous son `lang`) : écrits en dur, une Threat Matrix partait à moitié
+    française à un destinataire anglais."""
+    lignes = {"alerte": env._("Alerte"), "a_lire": env._("Importante"), "aucune": env._("À suivre")}
+    colonnes = {"touche": env._("Touché"), "possible": env._("Possible"), "autre": env._("Hors pile ou corrigé")}
+    return [(k, lignes[k]) for k, _l in LIGNES], [(k, colonnes[k]) for k, _c in COLONNES]
+
+
+def libelle(env, niveau):
+    """Le niveau d'exposition dans la langue courante, comme sa sélection."""
+    return dict(env["bf.flux.retenue"]._fields["exposition"]._description_selection(env)).get(niveau, "")
 CELLULE = {
     ("alerte", "touche"): "#B91C1C", ("alerte", "possible"): "#EF4444", ("alerte", "autre"): "#FCA5A5",
     ("a_lire", "touche"): "#EF4444", ("a_lire", "possible"): "#F59E0B", ("a_lire", "autre"): "#FDE68A",
@@ -108,6 +122,11 @@ class FluxCategorie(models.Model):
             return retenues, {}
         return super()._flux_fusionner_cve(retenues)
 
+    def _flux_dedoublonner(self):
+        # Par client, chaque client garde sa carte : un élément y figure sous
+        # chacun des clients que nomment les sujets de ses listes.
+        return super()._flux_dedoublonner() and self.regroupement != "client"
+
     def _flux_priorite_fusion(self, retenue):
         # Le pire niveau d'exposition garde la carte (et son badge).
         return RANG.get(retenue.sudo().exposition or "hors_pile", 9)
@@ -115,7 +134,7 @@ class FluxCategorie(models.Model):
     def _flux_badges(self, retenue):
         badges = super()._flux_badges(retenue)
         if self._flux_utilise_la_pile() and retenue.exposition in COULEURS:
-            badges.insert(0, (LIBELLES[retenue.exposition],) + COULEURS[retenue.exposition])
+            badges.insert(0, (libelle(self.env, retenue.exposition),) + COULEURS[retenue.exposition])
         return badges
 
     # ---------------------------------------------------------------- blocs
@@ -132,7 +151,8 @@ class FluxCategorie(models.Model):
             return res
         if code == "matrice":
             valeurs["matrice"] = self._flux_matrice(valeurs["retenues"])
-            valeurs.update(lignes=LIGNES, colonnes=COLONNES, cellule=CELLULE)
+            lignes, colonnes = lignes_et_colonnes(self.env)
+            valeurs.update(lignes=lignes, colonnes=colonnes, cellule=CELLULE)
             return bool(valeurs["retenues"])
         if code == "pile":
             valeurs["pile"] = self._flux_pile(valeurs["retenues"])
@@ -167,7 +187,7 @@ class FluxCategorie(models.Model):
                                               if s.installed_version_id})) or "—",
                 "services": len(services),
                 "derniere": logiciel.latest_version or "—",
-                "exposition": LIBELLES.get(pire, ""),
+                "exposition": libelle(self.env, pire) if pire else "",
                 "couleur": COULEURS.get(pire, ("#F3F4F6", "#2D3031")),
                 "elements": len(siennes),
             })

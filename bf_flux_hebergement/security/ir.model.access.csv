@@ -1,2 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_flux_composant_gestion,flux.composant.gestion,model_bf_flux_composant,hosting_management.group_hosting_manager,1,1,1,1
+access_flux_trancher_gestion,flux.trancher.gestion,model_bf_flux_trancher,hosting_management.group_hosting_manager,1,1,1,1

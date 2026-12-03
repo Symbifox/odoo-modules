@@ -35,7 +35,14 @@ installed version with what the text says is affected.
   affected item goes out right away, even when the list does not alert
   otherwise, only to alert recipients who manage Hosting, once per person and
   per item or CVE. The AI judge keeps a veto: set aside or scored under 50,
-  nothing goes out, and the item stays in the digest.
+  nothing goes out (the item follows the list's threshold for the digest).
+- **Fixed on our side.** A backported fix does not show in a version string
+  (a proxy carrying nginx 1.31.9's fixes on an OpenResty that still reports
+  1.31.8.1). A Hosting manager marks the item "Fixed on our side" with a
+  reason. The decision holds for the CVE (the distributions' notices too),
+  for every list and every re-read, until reopened, or until a service that
+  was not exposed when it was taken becomes exposed. Neither the reason nor
+  the person is sent to the AI judge.
 - **A subject that counts**: "Threat Matrix: 1 affected, 5 possible (25
   items)", or "nothing affects us".
 - **An update task in one click** from an affected or possible item, in the

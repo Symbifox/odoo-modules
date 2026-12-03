@@ -4,7 +4,7 @@
     "summary": "Chaque avis de veille croisé avec les logiciels d'Hébergement et "
                "les services qui tournent : version installée contre version "
                "touchée ; Threat Matrix, bulletin de la pile, vue par client",
-    "version": "18.0.1.1.1",
+    "version": "18.0.1.1.2",
     "category": "Productivity",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -17,6 +17,7 @@
     "depends": ["bf_flux_ia", "hosting_management"],
     "data": [
         "security/ir.model.access.csv",
+        "security/bf_wizard_owner_rules.xml",
         "data/flux_blocs.xml",
         "data/flux_categories.xml",
         "data/flux_modeles.xml",
@@ -54,6 +55,9 @@ module fait ce tri, en Python et sans modèle :
   la liste n'alerte pas autrement, aux seules personnes qui gèrent
   l'Hébergement, une fois par personne et par élément ou CVE. Gen, qui lit
   l'exposition, garde un veto : écarté ou noté sous 50, rien ne part.
+* **Corrigé chez nous** : un correctif rétroporté ne se voit pas dans une
+  chaîne de version ; la gestion de l'Hébergement tranche à la main, avec sa
+  raison, pour toutes les listes, jusqu'à ce qu'elle rouvre.
 * **Une tâche de mise à jour d'un bouton**, dans le projet nommé par le
   paramètre `bf_flux_hebergement.projet_taches_id` : exposition, version
   corrigée lue dans l'avis, services, lien vers l'avis.

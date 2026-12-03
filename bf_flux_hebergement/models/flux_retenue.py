@@ -18,7 +18,8 @@ CVE = re.compile(r"\bCVE-\d{4}-\d{4,}\b", re.I)
 PARAM_PROJET = "bf_flux_hebergement.projet_taches_id"
 # Une même faille alertée par une autre liste, dans cette fenêtre : pas deux fois.
 FENETRE_DOUBLON = timedelta(days=7)
-# Sous cette note de Gen, un élément « touché » n'alerte pas (il reste livré).
+# Sous cette note de Gen, un élément « touché » n'alerte pas (il est livré si la
+# note passe le seuil de la liste, écarté sinon).
 NOTE_ALERTE_TOUCHE = 50
 NOTES_DE_VERSION = re.compile(r"github\.com/[^/]+/[^/]+/releases\.atom$")
 # L'état de notre pile et nos clients exposés : ce que l'Hébergement montre déjà
@@ -74,6 +75,22 @@ class FluxListe(models.Model):
              "moins de 50, rien ne part. À activer liste par liste.")
 
 
+class FluxElement(models.Model):
+    _inherit = "bf.flux.element"
+
+    # Une chaîne de version ne voit pas un correctif rétroporté (NPM 2.17.1 porte
+    # les correctifs de nginx 1.31.9 sur un openresty qui affiche 1.31.8.1) : la
+    # gestion de l'Hébergement tranche à la main, pour toutes les listes.
+    flux_corrige_raison = fields.Char("Corrigé chez nous : pourquoi", readonly=True, copy=False, groups=GROUPE)
+    flux_corrige_par = fields.Many2one("res.users", "Tranché par", readonly=True, copy=False, groups=GROUPE)
+    flux_corrige_le = fields.Datetime("Tranché le", readonly=True, copy=False, groups=GROUPE)
+    # Les services vus exposés au moment de trancher : un service exposé de plus
+    # (un nouveau déploiement d'une version touchée) rouvre l'exposition seul.
+    flux_corrige_service_ids = fields.Many2many(
+        "hosting.service", "bf_flux_element_corrige_service_rel", "element_id", "service_id",
+        string="Services tranchés", readonly=True, copy=False, groups=GROUPE)
+
+
 class FluxRetenue(models.Model):
     _inherit = "bf.flux.retenue"
 
@@ -94,6 +111,9 @@ class FluxRetenue(models.Model):
     exposition_partner_ids = fields.Many2many(
         "res.partner", "bf_flux_retenue_exposition_partner_rel", "retenue_id", "partner_id",
         string="Clients exposés", readonly=True, groups=GROUPE)
+    flux_corrige_raison = fields.Char(related="element_id.flux_corrige_raison", groups=GROUPE)
+    flux_corrige_par = fields.Many2one(related="element_id.flux_corrige_par", groups=GROUPE)
+    flux_corrige_le = fields.Datetime(related="element_id.flux_corrige_le", groups=GROUPE)
 
     # ------------------------------------------------------------ calcul
 
@@ -121,6 +141,7 @@ class FluxRetenue(models.Model):
             inventaire = self.env.context.get("flux_inventaire")
         if inventaire is None:
             inventaire = self._flux_inventaire()
+        decisions = self._flux_decisions()
         for ret in self:
             elem = ret.element_id
             brut = " ".join(filter(None, [elem.titre, elem.resume]))
@@ -139,9 +160,57 @@ class FluxRetenue(models.Model):
                 if par_alias:
                     nommes.append((log, srvs, par_alias))
             vals = ret._flux_exposition_de(nommes, lues)
+            decision = ret._flux_decision(decisions)
+            exposes = set(vals["exposition_service_ids"][0][2]) if vals["exposition_service_ids"][0][0] == 6 else set()
+            if decision and vals["exposition"] in ("touche", "possible") \
+                    and exposes <= set(decision.flux_corrige_service_ids.ids):
+                # Ni la raison ni la personne : le détail part à Gen, elles restent
+                # sur l'élément tranché.
+                vals.update({
+                    "exposition": "corrige",
+                    "exposition_detail": _(
+                        "Corrigé chez nous (tranché le %(le)s). Lu : %(lu)s",
+                        le=fields.Date.to_string(decision.flux_corrige_le),
+                        lu=vals["exposition_detail"] or "")[:250],
+                    "exposition_service_ids": [(5, 0, 0)],
+                    "exposition_partner_ids": [(5, 0, 0)],
+                })
             if ret._flux_exposition_differe(vals):
                 ret.write(vals)
         return self
+
+    @api.model
+    def _flux_decisions(self):
+        """{"elements": {id: élément tranché}, "cves": {CVE: élément tranché}} :
+        une décision vaut pour la faille, donc pour l'avis Debian de la même CVE."""
+        tranches = self.env["bf.flux.element"].sudo().search([("flux_corrige_le", "!=", False)])
+        par_cve = {}
+        for elem in tranches.sorted("flux_corrige_le", reverse=True):
+            for cve in CVE.findall(" ".join(filter(None, [elem.titre, elem.resume]))):
+                par_cve.setdefault(cve.upper(), elem)
+        return {"elements": {e.id: e for e in tranches}, "cves": par_cve}
+
+    def _flux_decision(self, decisions=None):
+        """L'élément tranché qui vaut pour cette retenue : le sien, sinon celui
+        d'une même CVE ; vide sinon."""
+        self.ensure_one()
+        decisions = decisions or self._flux_decisions()
+        elem = decisions["elements"].get(self.element_id.id)
+        if elem:
+            return elem
+        for cve in sorted(self._flux_cves()):
+            if cve in decisions["cves"]:
+                return decisions["cves"][cve]
+        return self.env["bf.flux.element"].sudo().browse()
+
+    def _flux_retenues_concernees(self, cves):
+        """Les retenues à relire après une décision : celles de l'élément et
+        celles des avis qui citent l'une des mêmes CVE."""
+        Element = self.env["bf.flux.element"].sudo()
+        elems = self.element_id
+        for cve in cves:
+            elems |= Element.search(["|", ("titre", "ilike", cve), ("resume", "ilike", cve)], limit=200)
+        return elems.retenue_ids
 
     def _flux_exposition_differe(self, vals):
         self.ensure_one()
@@ -231,6 +300,8 @@ class FluxRetenue(models.Model):
         # Logiciels et versions seulement : jamais un nom de client, jamais un service.
         ret = self.sudo()
         if ret.exposition and ret.exposition != "hors_pile":
+            # Le détail ne porte que logiciels et versions (une décision humaine
+            # n'y met que sa date) : ni client, ni service, ni nom.
             donnees["exposition_a_notre_pile"] = f"{LIBELLES[ret.exposition]} : {ret.exposition_detail or ''}"
         return donnees
 
@@ -352,8 +423,64 @@ class FluxRetenue(models.Model):
             vals["partner_id"] = self.exposition_partner_ids.id
         return vals
 
+    def action_marquer_corrige(self):
+        """Ouvre l'assistant qui tranche : l'élément est corrigé chez nous, pour
+        toutes ses retenues, tant qu'on ne le rouvre pas. Un assistant, parce que
+        la gestion de l'Hébergement n'écrit pas sur une retenue de flux."""
+        self.ensure_one()
+        if not (self.env.su or self.env.user.has_group(GROUPE)):
+            raise AccessError(_("Trancher l'exposition est réservé à la gestion de l'Hébergement."))
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Corrigé chez nous"),
+            "res_model": "bf.flux.trancher",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_retenue_id": self.id},
+        }
+
+    def _flux_trancher(self, raison):
+        raison = (raison or "").strip()
+        if not raison:
+            raise UserError(_("Dites pourquoi c'est corrigé chez nous : la décision le garde."))
+        for ret in self.sudo():
+            ret.element_id.write({"flux_corrige_raison": raison[:200], "flux_corrige_par": self.env.uid,
+                                  "flux_corrige_le": fields.Datetime.now(),
+                                  "flux_corrige_service_ids": [(6, 0, ret.exposition_service_ids.ids)]})
+            ret._flux_retenues_concernees(ret._flux_cves())._flux_evaluer_exposition()
+
+    def action_rouvrir_exposition(self):
+        if not (self.env.su or self.env.user.has_group(GROUPE)):
+            raise AccessError(_("Trancher l'exposition est réservé à la gestion de l'Hébergement."))
+        for ret in self.sudo():
+            decision = ret._flux_decision()
+            cves = ret._flux_cves() | set(CVE.findall(" ".join(filter(None, [decision.titre, decision.resume]))))
+            (ret.element_id | decision).write({
+                "flux_corrige_raison": False, "flux_corrige_par": False, "flux_corrige_le": False,
+                "flux_corrige_service_ids": [(5, 0, 0)]})
+            ret._flux_retenues_concernees({c.upper() for c in cves})._flux_evaluer_exposition()
+        return True
+
     def action_evaluer_exposition(self):
         if not (self.env.su or self.env.user.has_group(GROUPE)):
             raise AccessError(_("Relire l'exposition est réservé à la gestion de l'Hébergement."))
         self.sudo()._flux_evaluer_exposition()
         return True
+
+
+class FluxTrancher(models.TransientModel):
+    _name = "bf.flux.trancher"
+    _description = "Trancher l'exposition d'un élément de veille"
+
+    retenue_id = fields.Many2one("bf.flux.retenue", required=True, ondelete="cascade")
+    raison = fields.Char(
+        "Pourquoi c'est corrigé chez nous", required=True,
+        help="Par exemple : correctif rétroporté dans la version installée, "
+             "mitigation en place, composant désactivé. Gardé avec la décision.")
+
+    def action_confirmer(self):
+        self.ensure_one()
+        if not (self.env.su or self.env.user.has_group(GROUPE)):
+            raise AccessError(_("Trancher l'exposition est réservé à la gestion de l'Hébergement."))
+        self.retenue_id._flux_trancher(self.raison)
+        return {"type": "ir.actions.act_window_close"}

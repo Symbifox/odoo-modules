@@ -82,7 +82,8 @@ msgid ""
 "<span style=\"padding: 0 6px; border-radius: 3px; background: #B91C1C; "
 "color: #FFFFFF;\">fin de vie</span>"
 msgstr ""
-"<span style=\"padding: 0 6px; border-radius: 3px; background: #B91C1C; color: #FFFFFF;\">end of life</span>"
+"<span style=\"padding: 0 6px; border-radius: 3px; background: #B91C1C; "
+"color: #FFFFFF;\">end of life</span>"
 
 #. module: bf_flux_hebergement
 #: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_liste__flux_alerte_touche
@@ -96,7 +97,8 @@ msgid ""
 "Aucun projet pour les tâches de mise à jour : poser l'identifiant du projet "
 "dans le paramètre système « %s »."
 msgstr ""
-"No project for update tasks: set the project ID in the system parameter \"%s\"."
+"No project for update tasks: set the project ID in the system parameter "
+"\"%s\"."
 
 #. module: bf_flux_hebergement
 #: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_categorie_bloc__bloc
@@ -130,7 +132,8 @@ msgid ""
 "Ce que l'élément touche de notre pile, version installée contre version "
 "touchée. Vide : pas encore évalué."
 msgstr ""
-"What the item affects in our stack, installed version against affected version. Empty: not assessed yet."
+"What the item affects in our stack, installed version against affected "
+"version. Empty: not assessed yet."
 
 #. module: bf_flux_hebergement
 #: model:bf.flux.categorie,consigne_gen:bf_flux_hebergement.categorie_veille_techno_pile
@@ -140,7 +143,9 @@ msgid ""
 "annoncées, migrations à prévoir. Laisse de côté les failles de sécurité : la"
 " Threat Matrix les porte."
 msgstr ""
-"What changes for the software we run: new major versions, licence or price changes, announced end of support, migrations to plan. Leave out security vulnerabilities: the Threat Matrix covers them."
+"What changes for the software we run: new major versions, licence or price "
+"changes, announced end of support, migrations to plan. Leave out security "
+"vulnerabilities: the Threat Matrix covers them."
 
 #. module: bf_flux_hebergement
 #: model:bf.flux.categorie,description:bf_flux_hebergement.categorie_veille_techno_pile
@@ -148,7 +153,8 @@ msgid ""
 "Chaque semaine : les nouvelles versions, changements de licence et fins de "
 "support des logiciels que nous faisons tourner, et nos versions en retard."
 msgstr ""
-"Every week: new versions, licence changes and end of support for the software we run, and our outdated versions."
+"Every week: new versions, licence changes and end of support for the "
+"software we run, and our outdated versions."
 
 #. module: bf_flux_hebergement
 #: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_retenue__exposition_partner_ids
@@ -163,7 +169,10 @@ msgid ""
 "possible mais pas tranché, et ce qu'il faudrait vérifier pour trancher. Dis "
 "en une phrase si rien ne nous touche. N'invente aucune version."
 msgstr ""
-"Start with what affects a version we run, with the service and the fixed version when the advisory gives it. Then what is possible but not settled, and what should be checked to settle it. Say in one sentence if nothing affects us. Never make up a version."
+"Start with what affects a version we run, with the service and the fixed "
+"version when the advisory gives it. Then what is possible but not settled, "
+"and what should be checked to settle it. Say in one sentence if nothing "
+"affects us. Never make up a version."
 
 #. module: bf_flux_hebergement
 #: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_composant__nom
@@ -227,7 +236,9 @@ msgid ""
 "urgence et ce qu'il touche de notre pile (version installée contre version "
 "touchée), avec la synthèse de Gen en tête."
 msgstr ""
-"Twice a day, at set times: each security advisory placed by its urgency and what it affects in our stack (installed version against affected version), with Gen's briefing at the top."
+"Twice a day, at set times: each security advisory placed by its urgency and "
+"what it affects in our stack (installed version against affected version), "
+"with Gen's briefing at the top."
 
 #. module: bf_flux_hebergement
 #: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_composant__display_name
@@ -324,7 +335,8 @@ msgid ""
 "leur dépôt GitHub. Gen fait ressortir les correctifs de sécurité et les fins"
 " de support."
 msgstr ""
-"The versions released by the software we run, taken from their GitHub repository. Gen brings out security fixes and end of support."
+"The versions released by the software we run, taken from their GitHub "
+"repository. Gen brings out security fixes and end of support."
 
 #. module: bf_flux_hebergement
 #: model:ir.model,name:bf_flux_hebergement.model_bf_flux_liste
@@ -364,7 +376,8 @@ msgid ""
 "Ne jamais croiser ce logiciel avec la veille (un nom trop courant, un outil "
 "interne)."
 msgstr ""
-"Never match this software against the news watch (a name too common, an internal tool)."
+"Never match this software against the news watch (a name too common, an "
+"internal tool)."
 
 #. module: bf_flux_hebergement
 #: model:ir.model.fields,field_description:bf_flux_hebergement.field_hosting_software__flux_alias
@@ -392,7 +405,9 @@ msgid "Par client exposé"
 msgstr "By exposed client"
 
 #. module: bf_flux_hebergement
+#. odoo-python
 #: model:ir.model.fields.selection,name:bf_flux_hebergement.selection__bf_flux_retenue__exposition__possible
+#: code:addons/bf_flux_hebergement/models/flux_categorie.py:0
 msgid "Possible"
 msgstr "Possible"
 
@@ -466,7 +481,8 @@ msgid ""
 "Seulement ce qui nomme un logiciel que nous faisons tourner, avec l'état de "
 "chacun et les versions en retard."
 msgstr ""
-"Only what names software we run, with the state of each and the outdated versions."
+"Only what names software we run, with the state of each and the outdated "
+"versions."
 
 #. module: bf_flux_hebergement
 #: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_modele__generateur
@@ -495,7 +511,9 @@ msgid "Touche notre pile : %(detail)s. %(raison)s"
 msgstr "Affects our stack: %(detail)s. %(raison)s"
 
 #. module: bf_flux_hebergement
+#. odoo-python
 #: model:ir.model.fields.selection,name:bf_flux_hebergement.selection__bf_flux_retenue__exposition__touche
+#: code:addons/bf_flux_hebergement/models/flux_categorie.py:0
 msgid "Touché"
 msgstr "Affected"
 
@@ -527,7 +545,10 @@ msgid ""
 "postgresql pour Odoo). Le nom, le code long et l'image Docker sont déjà "
 "cherchés."
 msgstr ""
-"One per line: the other names under which a CVE or an advisory names this software or what it bundles (nginx and openresty for Nginx Proxy Manager, postgresql for Odoo). The name, the long code and the Docker image are already searched."
+"One per line: the other names under which a CVE or an advisory names this "
+"software or what it bundles (nginx and openresty for Nginx Proxy Manager, "
+"postgresql for Odoo). The name, the long code and the Docker image are "
+"already searched."
 
 #. module: bf_flux_hebergement
 #: model:ir.model.fields,help:bf_flux_hebergement.field_bf_flux_liste__flux_alerte_touche
@@ -535,14 +556,14 @@ msgid ""
 "Un élément dont la version touchée est en service chez nous part tout de "
 "suite aux personnes à alerter qui gèrent l'Hébergement, même si la liste "
 "n'alerte pas autrement et même si Gen ne l'a pas dit urgent. Gen lit "
-"l'exposition : s'il écarte l'élément ou lui donne moins de 50, rien ne part. "
-"À activer liste par liste."
+"l'exposition : s'il écarte l'élément ou lui donne moins de 50, rien ne part."
+" À activer liste par liste."
 msgstr ""
 "An item whose affected version is running in our stack goes out right away "
 "to the people to alert who manage Hosting, even if the list does not alert "
-"otherwise and even if Gen did not call it urgent. Gen reads the exposure: if "
-"it sets the item aside or scores it below 50, nothing goes out. Turn on list "
-"by list."
+"otherwise and even if Gen did not call it urgent. Gen reads the exposure: if"
+" it sets the item aside or scores it below 50, nothing goes out. Turn on "
+"list by list."
 
 #. module: bf_flux_hebergement
 #: model:bf.flux.modele,ia_consigne:bf_flux_hebergement.modele_versions_pile
@@ -552,7 +573,10 @@ msgid ""
 "changement qui casse une mise à jour. Note moyenne : une version majeure. "
 "Note basse : une préversion, une version mineure sans sécurité."
 msgstr ""
-"A firm that hosts this software for its clients. High score: a version that fixes a security vulnerability, an end of support, a change that breaks an update. Medium score: a major version. Low score: a pre-release, a minor version with no security content."
+"A firm that hosts this software for its clients. High score: a version that "
+"fixes a security vulnerability, an end of support, a change that breaks an "
+"update. Medium score: a major version. Low score: a pre-release, a minor "
+"version with no security content."
 
 #. module: bf_flux_hebergement
 #: model:bf.flux.categorie,description:bf_flux_hebergement.categorie_vue_client
@@ -560,7 +584,8 @@ msgid ""
 "Usage interne seulement : pour chaque client, ce qui touche un service que "
 "nous lui hébergeons et ce que la presse dit de lui."
 msgstr ""
-"Internal use only: for each client, what affects a service we host for them and what the press says about them."
+"Internal use only: for each client, what affects a service we host for them "
+"and what the press says about them."
 
 #. module: bf_flux_hebergement
 #: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.hosting_software_form_flux
@@ -604,7 +629,8 @@ msgid ""
 "Vide : pas de filtre. Sinon, seuls les éléments qui nomment un logiciel en "
 "service chez nous sont livrés."
 msgstr ""
-"Empty: no filter. Otherwise, only items that name software running in our stack are delivered."
+"Empty: no filter. Otherwise, only items that name software running in our "
+"stack are delivered."
 
 #. module: bf_flux_hebergement
 #: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.flux_retenue_form_hebergement
@@ -654,3 +680,137 @@ msgstr "Item retained by a list"
 #: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.bloc_pile
 msgid "Éléments"
 msgstr "Items"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_element__flux_corrige_raison
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_retenue__flux_corrige_raison
+msgid "Corrigé chez nous : pourquoi"
+msgstr "Fixed on our side: why"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_element__flux_corrige_par
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_retenue__flux_corrige_par
+msgid "Tranché par"
+msgstr "Decided by"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_element__flux_corrige_le
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_retenue__flux_corrige_le
+msgid "Tranché le"
+msgstr "Decided on"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_trancher__raison
+msgid "Pourquoi c'est corrigé chez nous"
+msgstr "Why it is fixed on our side"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,help:bf_flux_hebergement.field_bf_flux_trancher__raison
+msgid ""
+"Par exemple : correctif rétroporté dans la version installée, mitigation en "
+"place, composant désactivé. Gardé avec la décision."
+msgstr ""
+"For example: fix backported into the installed version, mitigation in place,"
+" component disabled. Kept with the decision."
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid "Corrigé chez nous (tranché le %(le)s). Lu : %(lu)s"
+msgstr "Fixed on our side (decided on %(le)s). Read: %(lu)s"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid "Trancher l'exposition est réservé à la gestion de l'Hébergement."
+msgstr "Deciding the exposure is reserved to Hosting managers."
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_retenue.py:0
+msgid "Dites pourquoi c'est corrigé chez nous : la décision le garde."
+msgstr "Say why it is fixed on our side: the decision keeps it."
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.flux_retenue_form_hebergement
+msgid "Corrigé chez nous"
+msgstr "Fixed on our side"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.flux_retenue_form_hebergement
+msgid "Rouvrir l'exposition"
+msgstr "Reopen the exposure"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.flux_retenue_form_hebergement
+msgid ""
+"Une chaîne de version ne voit pas un correctif rétroporté : tranchez à la "
+"main, pour toutes les listes."
+msgstr ""
+"A version string cannot show a backported fix: decide by hand, for every "
+"list."
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.flux_trancher_form
+msgid "Correctif rétroporté dans la version installée, mitigation en place…"
+msgstr "Fix backported into the installed version, mitigation in place…"
+
+#. module: bf_flux_hebergement
+#: model:ir.model,name:bf_flux_hebergement.model_bf_flux_element
+msgid "Élément de flux"
+msgstr "Feed item"
+
+#. module: bf_flux_hebergement
+#: model:ir.model,name:bf_flux_hebergement.model_bf_flux_trancher
+msgid "Trancher l'exposition d'un élément de veille"
+msgstr "Decide a watch item's exposure"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.flux_trancher_form
+msgid "Annuler"
+msgstr "Cancel"
+
+#. module: bf_flux_hebergement
+#: model_terms:ir.ui.view,arch_db:bf_flux_hebergement.flux_trancher_form
+msgid ""
+"Une chaîne de version ne voit pas un correctif rétroporté. Votre décision "
+"vaut pour toutes les listes qui ont retenu cet élément, et chaque relecture "
+"la garde, jusqu'à ce que vous rouvriez l'exposition."
+msgstr ""
+"A version string cannot show a backported fix. Your decision holds for every"
+" list that kept this item, and every re-read keeps it, until you reopen the "
+"exposure."
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_trancher__retenue_id
+msgid "Retenue"
+msgstr "Kept item"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_categorie.py:0
+msgid "Alerte"
+msgstr "Alert"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_categorie.py:0
+msgid "Importante"
+msgstr "Important"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_categorie.py:0
+msgid "À suivre"
+msgstr "To follow"
+
+#. module: bf_flux_hebergement
+#. odoo-python
+#: code:addons/bf_flux_hebergement/models/flux_categorie.py:0
+msgid "Hors pile ou corrigé"
+msgstr "Off our stack or fixed"
+
+#. module: bf_flux_hebergement
+#: model:ir.model.fields,field_description:bf_flux_hebergement.field_bf_flux_element__flux_corrige_service_ids
+msgid "Services tranchés"
+msgstr "Services decided"
