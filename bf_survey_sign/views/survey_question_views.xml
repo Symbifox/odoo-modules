@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="survey_question_form_inherit_bf_survey_sign" model="ir.ui.view">
+        <field name="name">survey.question.form.inherit.bf_survey_sign</field>
+        <field name="model">survey.question</field>
+        <field name="inherit_id" ref="survey.survey_question_form"/>
+        <field name="arch" type="xml">
+            <!-- No correct answer to set on a signature. -->
+            <xpath expr="//page[@name='answers']" position="attributes">
+                <attribute name="invisible">is_page or question_type in ['text_box', 'bf_signature'] or scoring_type == 'no_scoring' and question_type in ['numerical_box', 'date', 'datetime']</attribute>
+            </xpath>
+            <!-- The placeholder goes in the signer's name field. -->
+            <xpath expr="//field[@name='question_placeholder']" position="attributes">
+                <attribute name="invisible">question_type not in ['text_box', 'char_box', 'date', 'datetime', 'numerical_box', 'bf_signature'] or question_type == 'bf_signature' and not bf_sign_ask_name</attribute>
+            </xpath>
+            <xpath expr="//field[@name='question_placeholder']" position="before">
+                <field name="bf_sign_ask_name" invisible="question_type != 'bf_signature'"/>
+                <field name="bf_sign_name_label" invisible="question_type != 'bf_signature' or not bf_sign_ask_name"
+                       placeholder="Full name"/>
+            </xpath>
+            <xpath expr="//div[hasclass('o_preview_questions')]" position="inside">
+                <div invisible="question_type != 'bf_signature'" class="p-3 text-center text-muted">
+                    <i class="fa fa-pencil fa-2x mb-2" role="img" aria-label="Signature" title="Signature"/>
+                    <p class="mb-0">The respondent signs in a box: draw, type a name or upload an image.</p>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

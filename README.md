@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**326 modules are BUSL-1.1.** The source is published and auditable, and **you
+**327 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -474,6 +474,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_survey_numbering` | BF Survey Numbering | 18.0.1.1.0 | LGPL-3 | Number a survey's sections and questions by themselves (2, 2.1, 2.1.1), and move questions from one section to another |
 | `bf_survey_print` | BF Survey Print | 18.0.1.0.0 | LGPL-3 | Printing a survey breaks at the right places: a section starts a new sheet and a question is kept in one piece |
 | `bf_survey_priorities` | BF Survey Priorities | 18.0.1.0.0 | LGPL-3 | Weight the columns of a matrix (priority 1, 2, 3) and read the weighted trend of all respondents, on the results page, in Excel and PDF |
+| `bf_survey_sign` | BF Survey Sign | 18.0.1.2.0 | BUSL-1.1 | Signature question for surveys, signed in the form with the bf_sign pad |
 | `bf_survey_upload` | BF Survey Upload | 18.0.1.5.0 | LGPL-3 | File-upload question type for Odoo surveys |
 | `bf_systray_prefs` | Symbifox — Préférences de la barre système | 18.0.1.1.0 | LGPL-3 | Per-user show/hide of systray (notification-tray) icons, via a gear menu |
 | `bf_tailored_course` | Tailored courses | 18.0.1.1.1 | BUSL-1.1 | One eLearning course per learner, composed from a lesson bank: only the lessons of the apps installed here, pre-ticked from the menus the learner sees |
@@ -580,7 +581,7 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **326 modules: BUSL-1.1.** Production use for your own internal business
+- **327 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later four years after its release**.

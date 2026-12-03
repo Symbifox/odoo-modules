@@ -1,0 +1,444 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_survey_sign
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 02:55+0000\n"
+"PO-Revision-Date: 2026-12-03 02:55+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.survey_question_form_inherit_bf_survey_sign
+msgid ""
+"<i class=\"fa fa-pencil fa-2x mb-2\" role=\"img\" aria-label=\"Signature\" "
+"title=\"Signature\"/>"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature
+msgid ""
+"<select class=\"form-select o_bf_sign_font\" aria-label=\"Handwriting style\">\n"
+"                        <option value=\"'Caveat', cursive\">Handwritten</option>\n"
+"                        <option value=\"'Dancing Script', cursive\">Cursive</option>\n"
+"                        <option value=\"'Great Vibes', cursive\">Elegant</option>\n"
+"                    </select>"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature_print
+msgid ""
+"<small class=\"text-muted o_bf_sign_print_typed\">Typed name, given before "
+"the signature box was added.</small>"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature
+msgid ""
+"<small class=\"text-muted\">PNG or JPG. The image is fitted to the signature"
+" box.</small>"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature_print
+msgid "<span>Signed electronically on</span>"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature
+msgid "<span>Signed on</span>"
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_question_answer.py:0
+msgid ""
+"A choice answered in a response signed and submitted cannot be moved to "
+"another question."
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_question_answer.py:0
+msgid ""
+"A choice answered in a response signed and submitted is taken off its "
+"question by deleting it from the questionnaire."
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.survey_page_print_inherit_bf_survey_sign
+msgid "A mandatory signature is missing from this response."
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_question.py:0
+msgid ""
+"A question answered in a response signed and submitted cannot be deleted: "
+"its answers would be deleted with it. Questions: %(questions)s"
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_user_input.py:0
+msgid "A response signed and submitted cannot be reopened."
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_user_input_line.py:0
+msgid "A signature can only be given in the survey itself."
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_user_input_line__answer_type
+msgid "Answer Type"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_question__bf_sign_ask_name
+msgid "Ask for the signer's name"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_user_input_line__bf_signed_user_agent
+msgid "Browser"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields.selection,name:bf_survey_sign.selection__survey_user_input__bf_signature_status__altered
+msgid "Changed after signing"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature
+msgid "Clear"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature
+msgid "Draw"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields.selection,name:bf_survey_sign.selection__survey_user_input_line__bf_signature_mode__draw
+msgid "Drawn"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_user_input__bf_answers_sha256
+msgid "Fingerprint of the submitted answers"
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_question.py:0
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.survey_question_form_inherit_bf_survey_sign
+msgid "Full name"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,help:bf_survey_sign.field_survey_user_input__bf_answers_sha256
+msgid ""
+"HMAC-SHA-256 of every answer, signatures included, taken when the survey was"
+" submitted, keyed with a secret of the module that survey managers cannot "
+"read. Only set on responses that carry a signature."
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model,name:bf_survey_sign.model_ir_http
+msgid "HTTP Routing"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_user_input_line__value_bf_signature
+msgid "Has a signature"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_user_input_line__bf_signed_ip
+msgid "IP address"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_user_input_line__bf_signature_sha256
+msgid "Image fingerprint (SHA-256)"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,help:bf_survey_sign.field_survey_question__bf_sign_name_label
+msgid "Label of the name field, for example \"Name and title\". Empty: \"Full name\"."
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_question__bf_sign_name_label
+msgid "Name field label"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields.selection,name:bf_survey_sign.selection__survey_user_input__bf_signature_status__none
+msgid "No signature"
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-javascript
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_question.py:0
+#: code:addons/bf_survey_sign/static/src/js/survey_form_signature.js:0
+msgid "Please enter your name."
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-javascript
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_question.py:0
+#: code:addons/bf_survey_sign/static/src/js/survey_form_signature.js:0
+msgid "Please sign in the box."
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_question__question_type
+msgid "Question Type"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,help:bf_survey_sign.field_survey_question__bf_sign_ask_name
+msgid ""
+"Show a name field above the signature box. The name is required with the "
+"signature."
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature
+msgid "Sign again"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature
+msgid "Sign here"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_user_input__bf_signature_status
+#: model:ir.model.fields.selection,name:bf_survey_sign.selection__survey_question__question_type__bf_signature
+#: model:ir.model.fields.selection,name:bf_survey_sign.selection__survey_user_input_line__answer_type__bf_signature
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature_print
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.survey_user_input_line_view_form_inherit_bf_survey_sign
+msgid "Signature"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_user_input_line__bf_signature_data_uri
+msgid "Signature (data URI)"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_user_input_line__bf_signature_image
+msgid "Signature image"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_user_input_line__bf_signature_mode
+msgid "Signature method"
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_user_input_line.py:0
+#: model:ir.model.fields.selection,name:bf_survey_sign.selection__survey_user_input__bf_signature_status__signed
+msgid "Signed"
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_user_input_line.py:0
+msgid "Signed by %(name)s"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_user_input_line__bf_signed_at
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_result_signature
+msgid "Signed on"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_user_input_line__bf_signed_at_display
+msgid "Signed on (UTC and local time)"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.survey_page_print_inherit_bf_survey_sign
+msgid ""
+"Signed, but not sealed when it was submitted: a later change to the answers "
+"would not be detected."
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields.selection,name:bf_survey_sign.selection__survey_user_input__bf_signature_status__unsealed
+msgid "Signed, not sealed at submission"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields.selection,name:bf_survey_sign.selection__survey_user_input__bf_signature_status__pending
+msgid "Signed, not submitted yet"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_result_signature
+msgid "Signer"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields.selection,name:bf_survey_sign.selection__survey_user_input__bf_signature_status__missing
+msgid "Submitted without its mandatory signature"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields,field_description:bf_survey_sign.field_survey_question_answer__bf_detached_survey_id
+msgid "Survey (taken off the questionnaire)"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model,name:bf_survey_sign.model_survey_question_answer
+msgid "Survey Label"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model,name:bf_survey_sign.model_survey_question
+msgid "Survey Question"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model,name:bf_survey_sign.model_survey_user_input
+msgid "Survey User Input"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model,name:bf_survey_sign.model_survey_user_input_line
+msgid "Survey User Input Line"
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_user_input.py:0
+msgid "The fingerprint of the submitted answers cannot be changed."
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature_print
+msgid "The image of the signature cannot be read: it is not shown."
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_user_input.py:0
+msgid "The questions of a response signed and submitted cannot be changed."
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature_print
+msgid ""
+"The recorded signature is no longer the one that was given: it is not shown."
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.survey_question_form_inherit_bf_survey_sign
+msgid "The respondent signs in a box: draw, type a name or upload an image."
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-javascript
+#: code:addons/bf_survey_sign/static/src/js/survey_form_signature.js:0
+msgid "The signature box could not be loaded. Reload the page and try again."
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-javascript
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_question.py:0
+#: code:addons/bf_survey_sign/static/src/js/survey_form_signature.js:0
+msgid "The signature image is too large."
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_user_input.py:0
+msgid "There is no signature to keep. Please sign in the box."
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_user_input.py:0
+msgid "This answer cannot be overwritten."
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-javascript
+#: code:addons/bf_survey_sign/static/src/js/survey_form_signature.js:0
+msgid "This image cannot be read. Choose a PNG or JPG file."
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature_print
+msgid "This question was skipped"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.survey_page_print_inherit_bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.survey_user_input_view_form_inherit_bf_survey_sign
+msgid ""
+"This response was changed after it was signed: an answer or a signature is "
+"no longer the one that was given."
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature
+msgid "Type"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature
+msgid "Type your name"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields.selection,name:bf_survey_sign.selection__survey_user_input_line__bf_signature_mode__type
+msgid "Typed"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_result_signature
+msgid "Typed name"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model_terms:ir.ui.view,arch_db:bf_survey_sign.question_signature
+msgid "Upload"
+msgstr ""
+
+#. module: bf_survey_sign
+#: model:ir.model.fields.selection,name:bf_survey_sign.selection__survey_user_input_line__bf_signature_mode__upload
+msgid "Uploaded image"
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_user_input.py:0
+msgid ""
+"Who answered a response signed and submitted, and to which survey, cannot be"
+" changed."
+msgstr ""
+
+#. module: bf_survey_sign
+#. odoo-python
+#: code:addons/bf_survey_sign/models/survey_question.py:0
+msgid "signature"
+msgstr ""

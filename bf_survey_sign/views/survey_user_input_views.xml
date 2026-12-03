@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Response: the signature status, and a warning when an answer was
+         changed after the survey was submitted. -->
+    <record id="survey_user_input_view_form_inherit_bf_survey_sign" model="ir.ui.view">
+        <field name="name">survey.user_input.form.inherit.bf_survey_sign</field>
+        <field name="model">survey.user_input</field>
+        <field name="inherit_id" ref="survey.survey_user_input_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <field name="bf_signature_status" invisible="1"/>
+                <div class="alert alert-danger mb-0 o_bf_sign_altered" role="alert"
+                     invisible="bf_signature_status != 'altered'">
+                    This response was changed after it was signed: an answer or a signature is no longer the one that was given.
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='email']" position="after">
+                <field name="bf_signature_status" invisible="bf_signature_status == 'none'"
+                       decoration-success="bf_signature_status == 'signed'"
+                       decoration-warning="bf_signature_status == 'unsealed'"
+                       decoration-danger="bf_signature_status in ('altered', 'missing')" widget="badge"/>
+                <field name="bf_answers_sha256" groups="base.group_no_one"
+                       invisible="not bf_answers_sha256"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Answer line: the signature itself and its trail. -->
+    <record id="survey_user_input_line_view_form_inherit_bf_survey_sign" model="ir.ui.view">
+        <field name="name">survey.user_input.line.form.inherit.bf_survey_sign</field>
+        <field name="model">survey.user_input.line</field>
+        <field name="inherit_id" ref="survey.survey_user_input_line_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='value_char_box']" position="attributes">
+                <attribute name="invisible">answer_type not in ['char_box', 'bf_signature']</attribute>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Signature" invisible="answer_type != 'bf_signature'">
+                    <field name="bf_signature_image" widget="image" readonly="1"
+                           options="{'size': [0, 120]}" colspan="2"/>
+                    <field name="bf_signature_mode" readonly="1"/>
+                    <field name="bf_signed_at" readonly="1"/>
+                    <field name="bf_signed_ip" readonly="1"/>
+                    <field name="bf_signed_user_agent" readonly="1"/>
+                    <field name="bf_signature_sha256" readonly="1" groups="base.group_no_one"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

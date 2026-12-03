@@ -1,0 +1,111 @@
+// The three handwriting fonts of bf_sign (SIL OFL), served by bf_sign itself.
+@font-face {
+    font-family: 'Caveat';
+    font-style: normal;
+    font-display: swap;
+    src: url('/bf_sign/static/fonts/Caveat.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Dancing Script';
+    font-style: normal;
+    font-display: swap;
+    src: url('/bf_sign/static/fonts/DancingScript.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Great Vibes';
+    font-style: normal;
+    font-display: swap;
+    src: url('/bf_sign/static/fonts/GreatVibes.woff2') format('woff2');
+}
+
+.o_bf_survey_signature {
+    max-width: 36rem;
+
+    .o_bf_sign_type_row {
+        display: flex;
+        gap: .5rem;
+
+        &.d-none {
+            display: none !important;
+        }
+        .o_bf_sign_font {
+            max-width: 11rem;
+        }
+    }
+
+    .o_bf_sign_pad_wrap {
+        position: relative;
+        border: 1px dashed #9aa4ad;
+        border-radius: .5rem;
+        background: #fff;
+    }
+    .o_bf_sign_pad {
+        display: block;
+        width: 100%;
+        height: 11rem;
+        touch-action: none;
+        cursor: crosshair;
+    }
+    // The "sign here with the X" line: drawn by CSS under the canvas, so it
+    // never ends up in the signature image.
+    .o_bf_sign_cross {
+        position: absolute;
+        left: 1rem;
+        right: 1rem;
+        bottom: 2.2rem;
+        border-bottom: 1px solid #c3cbd2;
+        color: #8a939b;
+        font-weight: 600;
+        line-height: 1;
+        pointer-events: none;
+    }
+    .o_bf_sign_hint {
+        position: absolute;
+        right: 1rem;
+        bottom: .6rem;
+        color: #8a939b;
+        font-size: .85rem;
+        pointer-events: none;
+    }
+}
+
+.o_bf_sign_stored_box {
+    max-width: 36rem;
+    border: 1px solid #dee2e6;
+    border-radius: .5rem;
+    background: #fff;
+    padding: .5rem;
+
+    .o_bf_sign_stored_img {
+        display: block;
+        max-width: 100%;
+        max-height: 9rem;
+        margin: 0 auto;
+    }
+}
+
+// Blank printed sheet: a line for the name and a box to sign by hand.
+.o_bf_survey_signature_print {
+    .o_bf_sign_print_name_line {
+        max-width: 36rem;
+        padding-top: 1.6rem;
+        border-bottom: 1px solid #adb5bd;
+    }
+    .o_bf_sign_print_blank_box {
+        position: relative;
+        max-width: 36rem;
+        height: 8rem;
+        border: 1px solid #adb5bd;
+        border-radius: .5rem;
+        page-break-inside: avoid;
+
+        .o_bf_sign_cross {
+            position: absolute;
+            left: 1rem;
+            right: 1rem;
+            bottom: 1.6rem;
+            border-bottom: 1px solid #adb5bd;
+            font-weight: 600;
+        }
+    }
+}

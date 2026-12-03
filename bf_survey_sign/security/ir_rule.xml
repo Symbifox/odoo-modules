@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A choice taken off its question because a signed response answered
+         with it (survey.question.answer.unlink) has no question left: Odoo's
+         rule for survey officers reads the survey through the question, and
+         an officer could no longer open that response. Read only, through
+         the survey the choice came from, with the same restriction. -->
+    <record id="survey_question_answer_rule_detached_survey_user" model="ir.rule">
+        <field name="name">Survey question answer: officer: taken off the questionnaire, read</field>
+        <field name="model_id" ref="survey.model_survey_question_answer"/>
+        <field name="domain_force">[
+            '&amp;', '&amp;', ('question_id', '=', False), ('matrix_question_id', '=', False),
+            '&amp;', ('bf_detached_survey_id', '!=', False),
+            '|', ('bf_detached_survey_id.restrict_user_ids', 'in', user.id),
+                 ('bf_detached_survey_id.restrict_user_ids', '=', False)]
+        </field>
+        <field name="groups" eval="[(4, ref('survey.group_survey_user'))]"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="0"/>
+        <field name="perm_create" eval="0"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+</odoo>

@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Form: the signature question in the question container, after the
+         last native type (same anchor as bf_survey_upload). -->
+    <template id="question_container_inherit_bf_survey_sign"
+              inherit_id="survey.question_container">
+        <xpath expr="//t[@t-call='survey.question_matrix']" position="after">
+            <t t-if="question.question_type == 'bf_signature'"
+               t-call="bf_survey_sign.question_signature"/>
+        </xpath>
+    </template>
+
+    <template id="question_signature" name="Question: signature">
+        <t t-set="stored_signature"
+           t-value="answer_lines.filtered(lambda l: l.answer_type == 'bf_signature' and l.bf_signature_image)[:1] if answer_lines else False"/>
+        <!-- data-question-type lets the native form walk this question like
+             the others; it has no case for it, the bf_survey_sign script
+             collects the answer. -->
+        <div class="o_bf_survey_signature"
+             data-question-type="bf_signature"
+             t-att-data-question-id="question.id"
+             t-att-data-max-bytes="question._bf_max_signature_bytes()"
+             t-att-data-constr-error-msg="question.constr_error_msg or None"
+             t-att-data-stored="'1' if stored_signature else '0'">
+            <div t-if="question.bf_sign_ask_name" class="mb-3 o_bf_sign_name_row">
+                <label class="form-label mb-1" t-att-for="'bf_sign_name_%s' % question.id"
+                       t-out="question._bf_sign_name_label()"/>
+                <input type="text" class="form-control o_bf_sign_name" maxlength="256"
+                       autocomplete="name"
+                       t-att-id="'bf_sign_name_%s' % question.id"
+                       t-att-placeholder="question.question_placeholder"
+                       t-att-value="stored_signature.value_char_box if stored_signature else None"/>
+            </div>
+
+            <div t-if="stored_signature" class="o_bf_sign_stored">
+                <div class="o_bf_sign_stored_box">
+                    <img class="o_bf_sign_stored_img" alt="Signature"
+                         t-att-src="stored_signature.bf_signature_data_uri"/>
+                </div>
+                <div class="d-flex flex-wrap align-items-center justify-content-between mt-1 gap-2">
+                    <small class="text-muted">
+                        <span>Signed on</span>
+                        <span t-out="stored_signature.bf_signed_at_display"/>
+                    </small>
+                    <button type="button" class="btn btn-sm btn-link p-0 o_bf_sign_redo">Sign again</button>
+                </div>
+            </div>
+
+            <div t-attf-class="o_bf_sign_pad_block #{'d-none' if stored_signature else ''}">
+                <div class="btn-group btn-group-sm mb-2 o_bf_sign_modes" role="group">
+                    <button type="button" class="btn btn-outline-secondary active" data-bf-sign-mode="draw">Draw</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bf-sign-mode="type">Type</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bf-sign-mode="upload">Upload</button>
+                </div>
+                <div class="o_bf_sign_type_row d-none mb-2">
+                    <input type="text" class="form-control o_bf_sign_typed" maxlength="80"
+                           placeholder="Type your name"/>
+                    <select class="form-select o_bf_sign_font" aria-label="Handwriting style">
+                        <option value="'Caveat', cursive">Handwritten</option>
+                        <option value="'Dancing Script', cursive">Cursive</option>
+                        <option value="'Great Vibes', cursive">Elegant</option>
+                    </select>
+                </div>
+                <div class="o_bf_sign_upload_row d-none mb-2">
+                    <input type="file" class="form-control o_bf_sign_file" accept="image/png,image/jpeg"/>
+                    <small class="text-muted">PNG or JPG. The image is fitted to the signature box.</small>
+                </div>
+                <div class="o_bf_sign_pad_wrap">
+                    <canvas class="o_bf_sign_pad"/>
+                    <span class="o_bf_sign_cross" aria-hidden="true" t-translation="off">X</span>
+                    <div class="o_bf_sign_hint">Sign here</div>
+                </div>
+                <div class="d-flex justify-content-between align-items-start mt-1 gap-2">
+                    <small class="text-danger o_bf_sign_notice" role="alert" aria-live="polite"/>
+                    <button type="button" class="btn btn-sm btn-link p-0 o_bf_sign_clear">Clear</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Printed survey and review of a submitted answer. -->
+    <template id="survey_page_print_inherit_bf_survey_sign"
+              inherit_id="survey.survey_page_print">
+        <xpath expr="//t[@t-call='survey.question_matrix']" position="after">
+            <t t-if="question.question_type == 'bf_signature'"
+               t-call="bf_survey_sign.question_signature_print"/>
+        </xpath>
+        <!-- The status of the response, above its answers: the page is what
+             the respondent and a manager look at to see what was signed. -->
+        <xpath expr="//div[hasclass('o_survey_print')]/div[hasclass('mt-5')]" position="before">
+            <t t-set="bf_sign_status" t-value="answer and answer.bf_signature_status"/>
+            <div t-if="bf_sign_status == 'altered'" role="alert"
+                 class="alert alert-danger mt-4 o_bf_sign_print_notice o_bf_sign_print_altered">
+                This response was changed after it was signed: an answer or a signature is no longer the one that was given.
+            </div>
+            <div t-elif="bf_sign_status == 'missing'" role="alert"
+                 class="alert alert-danger mt-4 o_bf_sign_print_notice o_bf_sign_print_missing">
+                A mandatory signature is missing from this response.
+            </div>
+            <div t-elif="bf_sign_status == 'unsealed'" role="alert"
+                 class="alert alert-warning mt-4 o_bf_sign_print_notice o_bf_sign_print_unsealed">
+                Signed, but not sealed when it was submitted: a later change to the answers would not be detected.
+            </div>
+        </xpath>
+    </template>
+
+    <template id="question_signature_print" name="Question: signature (printed)">
+        <t t-set="printed_line" t-value="answer_lines[:1] if answer_lines else False"/>
+        <div class="o_survey_answer_wrapper o_bf_survey_signature_print" t-att-data-name="question.id">
+            <t t-if="printed_line and printed_line.answer_type == 'bf_signature'">
+                <div t-if="printed_line.value_char_box" class="mb-1">
+                    <span class="text-muted" t-out="question._bf_sign_name_label()"/>:
+                    <strong t-out="printed_line.value_char_box"/>
+                </div>
+                <!-- Only the image that was signed: one replaced afterwards is
+                     not shown as if it had been. -->
+                <t t-set="printed_state" t-value="printed_line._bf_image_state()"/>
+                <div t-if="printed_state == 'intact'" class="o_bf_sign_stored_box">
+                    <img class="o_bf_sign_stored_img" alt="Signature"
+                         t-att-src="printed_line.bf_signature_data_uri"/>
+                </div>
+                <div t-elif="printed_state == 'unreadable'" class="text-danger o_bf_sign_print_unavailable">
+                    The image of the signature cannot be read: it is not shown.
+                </div>
+                <div t-else="" class="text-danger o_bf_sign_print_unavailable">
+                    The recorded signature is no longer the one that was given: it is not shown.
+                </div>
+                <small class="text-muted o_bf_sign_print_signed_on">
+                    <span>Signed electronically on</span>
+                    <span t-out="printed_line.bf_signed_at_display"/>
+                </small>
+            </t>
+            <!-- A question turned into a signature after some people had
+                 answered it as a text question: their typed name stays. -->
+            <t t-elif="printed_line and printed_line.answer_type == 'char_box'">
+                <div>
+                    <strong t-out="printed_line.value_char_box"/>
+                </div>
+                <small class="text-muted o_bf_sign_print_typed">Typed name, given before the signature box was added.</small>
+            </t>
+            <div t-elif="printed_line and printed_line.skipped" class="row g-0">
+                <div class="col-12 o_survey_choice_question_skipped mt-1">
+                    This question was skipped
+                </div>
+            </div>
+            <!-- Blank sheet: a line for the name and a box to sign. -->
+            <t t-else="">
+                <div t-if="question.bf_sign_ask_name" class="o_bf_sign_print_name_line mb-3">
+                    <span class="text-muted" t-out="question._bf_sign_name_label()"/>
+                </div>
+                <div class="o_bf_sign_print_blank_box">
+                    <span class="o_bf_sign_cross" t-translation="off">X</span>
+                </div>
+            </t>
+        </div>
+    </template>
+
+    <!-- Results page: who signed and when. Images stay on each response. -->
+    <template id="survey_page_statistics_question_inherit_bf_survey_sign"
+              inherit_id="survey.survey_page_statistics_question">
+        <xpath expr="//ul[hasclass('nav')][hasclass('btn-group')]" position="attributes">
+            <attribute name="t-if">question.question_type not in ['text_box', 'char_box', 'bf_signature'] and question_answered</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='survey.question_result_matrix']" position="after">
+            <t t-elif="question.question_type == 'bf_signature'"
+               t-call="bf_survey_sign.question_result_signature"/>
+        </xpath>
+    </template>
+
+    <template id="question_result_signature" name="Question: signature result">
+        <t t-set="signed_lines" t-value="question_data['answer_line_done_ids']"/>
+        <div class="o_survey_results_table_wrapper overflow-auto">
+            <table class="table table-hover table-sm" t-att-id="'survey_table_question_%d' % question.id">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Signer</th>
+                        <th>Signed on</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="signed_lines" t-as="signed_line">
+                        <td>
+                            <a t-att-href="signed_line.user_input_id.get_print_url()" t-out="signed_line_index + 1"/>
+                        </td>
+                        <td t-out="signed_line.value_char_box or '-'"/>
+                        <td>
+                            <span t-if="signed_line.bf_signed_at" t-out="signed_line.bf_signed_at_display"/>
+                            <span t-elif="signed_line.answer_type == 'char_box'" class="text-muted">Typed name</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+</odoo>
