@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_property_organisation_form_camera_privacy" model="ir.ui.view">
+        <field name="name">bf.property.organisation.form.camera.privacy</field>
+        <field name="model">bf.property.organisation</field>
+        <field name="inherit_id" ref="bf_property_camera.view_property_organisation_form_camera"/>
+        <field name="arch" type="xml">
+            <field name="camera_log_retention_days" position="after">
+                <div class="alert alert-warning" role="alert" colspan="2"
+                     invisible="not camera_log_retention_warning">
+                    <field name="camera_log_retention_warning" readonly="1" nolabel="1"/>
+                </div>
+            </field>
+        </field>
+    </record>
+</odoo>

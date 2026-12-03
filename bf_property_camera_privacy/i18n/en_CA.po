@@ -1,0 +1,195 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_property_camera_privacy
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 19:29+0000\n"
+"PO-Revision-Date: 2026-12-02 19:29+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: en_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: bf_property_camera_privacy
+#. odoo-python
+#: code:addons/bf_property_camera_privacy/models/bf_property_camera.py:0
+msgid ""
+"Aucune politique de conservation n'est déclarée pour la vidéosurveillance."
+msgstr "No retention policy is declared for video surveillance."
+
+#. module: bf_property_camera_privacy
+#. odoo-python
+#: code:addons/bf_property_camera_privacy/models/bf_property_organisation.py:0
+msgid ""
+"Aucune politique de conservation n'est déclarée pour le journal des caméras."
+msgstr "No retention policy is declared for the camera journal."
+
+#. module: bf_property_camera_privacy
+#: model:privacy.notice,name:bf_property_camera_privacy.notice_property_video_surveillance
+msgid "Avis : vidéosurveillance de l'immeuble"
+msgstr "Notice: building video surveillance"
+
+#. module: bf_property_camera_privacy
+#: model:ir.model,name:bf_property_camera_privacy.model_bf_property_camera
+msgid "Caméra"
+msgstr "Camera"
+
+#. module: bf_property_camera_privacy
+#: model:ir.model.fields,help:bf_property_camera_privacy.field_bf_property_camera__retention_declared
+msgid ""
+"Ce que la politique de conservation de la vidéosurveillance annonce au "
+"registre des activités de traitement."
+msgstr ""
+"What the video surveillance retention policy announces in the register of "
+"processing activities."
+
+#. module: bf_property_camera_privacy
+#: model_terms:privacy.purpose,plain_language_summary:bf_property_camera_privacy.purpose_property_video_accountability
+msgid ""
+"Chaque fois qu'une personne autorisée regarde ou copie des images,\n"
+"                l'organisation consigne qui, quand, pourquoi et à qui elles ont été\n"
+"                remises. Si vous demandez à voir les images qui vous montrent, votre\n"
+"                demande et la réponse sont aussi consignées. Ce journal sert à rendre\n"
+"                compte de l'usage des caméras, et il est supprimé au délai fixé par\n"
+"                l'organisation, sauf pendant un recours."
+msgstr ""
+"Each time an authorised person watches or copies footage,\n"
+"                the organisation records who, when, why and to whom it was\n"
+"                handed. If you ask to see the footage that shows you, your\n"
+"                request and the answer are recorded too. This journal accounts\n"
+"                for how the cameras are used, and it is deleted after the period\n"
+"                set by the organisation, except during a recourse."
+
+#. module: bf_property_camera_privacy
+#: model:ir.model.fields,field_description:bf_property_camera_privacy.field_bf_property_camera__retention_declared
+msgid "Durée déclarée au registre"
+msgstr "Period declared in the register"
+
+#. module: bf_property_camera_privacy
+#: model:ir.model.fields,field_description:bf_property_camera_privacy.field_bf_property_organisation__camera_log_retention_declared
+msgid "Durée déclarée au registre (journal des caméras)"
+msgstr "Period declared in the register (camera journal)"
+
+#. module: bf_property_camera_privacy
+#: model_terms:privacy.purpose,plain_language_summary:bf_property_camera_privacy.purpose_property_video_surveillance
+msgid "L'organisation n'utilise aucune reconnaissance faciale."
+msgstr "The organisation uses no facial recognition."
+
+#. module: bf_property_camera_privacy
+#: model_terms:privacy.purpose,plain_language_summary:bf_property_camera_privacy.purpose_property_video_surveillance
+msgid ""
+"L'organisation réserve les images à quelques personnes qu'elle nomme, et\n"
+"                seulement pour un motif : un incident, une demande d'un corps policier,\n"
+"                une demande de votre part. Elle consigne chaque consultation et chaque\n"
+"                copie."
+msgstr ""
+"The organisation reserves the footage for a few people it names, and\n"
+"                only for a reason: an incident, a request from a police force, a\n"
+"                request from you. It records each viewing and each\n"
+"                copy."
+
+#. module: bf_property_camera_privacy
+#. odoo-python
+#: code:addons/bf_property_camera_privacy/models/bf_property_organisation.py:0
+msgid ""
+"Le registre des traitements annonce %(declared)d jours pour le journal des "
+"caméras, cette organisation en applique %(applied)d."
+msgstr ""
+"The register of processing announces %(declared)d days for the camera "
+"journal; this organisation applies %(applied)d."
+
+#. module: bf_property_camera_privacy
+#. odoo-python
+#: code:addons/bf_property_camera_privacy/models/bf_property_camera.py:0
+msgid ""
+"Le registre des traitements annonce %(declared)d jours, cette caméra garde "
+"ses images %(applied)d jours."
+msgstr ""
+"The register of processing announces %(declared)d days; this camera keeps "
+"its footage %(applied)d days."
+
+#. module: bf_property_camera_privacy
+#. odoo-python
+#: code:addons/bf_property_camera_privacy/models/bf_property_camera.py:0
+msgid ""
+"Le registre des traitements annonce %(declared)d jours, et aucune "
+"conservation n'est déclarée pour cette caméra."
+msgstr ""
+"The register of processing announces %(declared)d days, and no retention is "
+"declared for this camera."
+
+#. module: bf_property_camera_privacy
+#. odoo-python
+#: code:addons/bf_property_camera_privacy/models/bf_property_organisation.py:0
+msgid ""
+"Le registre des traitements annonce %(declared)d jours, et cette "
+"organisation ne purge pas le journal des caméras."
+msgstr ""
+"The register of processing announces %(declared)d days, and this "
+"organisation does not purge the camera journal."
+
+#. module: bf_property_camera_privacy
+#: model_terms:privacy.purpose,plain_language_summary:bf_property_camera_privacy.purpose_property_video_surveillance
+msgid ""
+"Les images restent dans l'enregistreur ou chez son fournisseur, et\n"
+"                s'effacent d'elles-mêmes après la durée fixée par l'organisation. Le\n"
+"                logiciel de gestion ne garde aucune image."
+msgstr ""
+"The footage stays in the recorder or with its provider, and\n"
+"                erases itself after the period set by the organisation. The\n"
+"                management software keeps no footage."
+
+#. module: bf_property_camera_privacy
+#: model:ir.model,name:bf_property_camera_privacy.model_bf_property_organisation
+msgid "Organisation responsable d'un immeuble"
+msgstr "Organisation answering for an immovable"
+
+#. module: bf_property_camera_privacy
+#: model_terms:privacy.purpose,plain_language_summary:bf_property_camera_privacy.purpose_property_video_surveillance
+msgid ""
+"Une caméra peut filmer l'entrée de l'immeuble, notamment au portier. Une\n"
+"                affiche vous en avise avant que vous entriez dans son champ, et dit si la\n"
+"                caméra capte aussi le son. L'organisation limite le champ de chaque caméra\n"
+"                à ce que la sécurité exige, et ne filme pas l'intérieur des logements."
+msgstr ""
+"A camera may film the building entrance, including at the intercom. A\n"
+"                sign tells you so before you enter its field, and says whether the\n"
+"                camera also records sound. The organisation limits each camera's field\n"
+"                to what safety requires, and does not film the inside of the units."
+
+#. module: bf_property_camera_privacy
+#: model:privacy.purpose,name:bf_property_camera_privacy.purpose_property_video_accountability
+msgid "Vidéosurveillance : journal et demandes d'accès"
+msgstr "Video surveillance: journal and access requests"
+
+#. module: bf_property_camera_privacy
+#: model:privacy.purpose,name:bf_property_camera_privacy.purpose_property_video_surveillance
+msgid "Vidéosurveillance de l'immeuble"
+msgstr "Building video surveillance"
+
+#. module: bf_property_camera_privacy
+#: model_terms:privacy.purpose,plain_language_summary:bf_property_camera_privacy.purpose_property_video_surveillance
+msgid ""
+"Vous pouvez demander à voir les images qui vous montrent, et à faire\n"
+"                corriger un renseignement à votre sujet. La réponse vous est due dans les\n"
+"                30 jours."
+msgstr ""
+"You may ask to see the footage that shows you, and to have\n"
+"                information about you corrected. You are owed an answer within\n"
+"                30 days."
+
+#. module: bf_property_camera_privacy
+#: model:ir.model.fields,field_description:bf_property_camera_privacy.field_bf_property_camera__retention_warning
+msgid "Écart de conservation"
+msgstr "Retention gap"
+
+#. module: bf_property_camera_privacy
+#: model:ir.model.fields,field_description:bf_property_camera_privacy.field_bf_property_organisation__camera_log_retention_warning
+msgid "Écart de conservation (journal des caméras)"
+msgstr "Retention gap (camera journal)"

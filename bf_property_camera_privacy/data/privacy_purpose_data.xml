@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Pas de consentement : la caméra du portier sert la sécurité des
+             occupants et des biens (LPRPSP art. 4 et 5 : une finalité sérieuse
+             et légitime, et seulement ce qui est nécessaire). On informe par
+             l'affiche et par l'avis (art. 8), on ne demande pas. La
+             reconnaissance faciale serait autre chose (LCCJTI art. 44 et 45) :
+             le module n'en fait pas. -->
+        <record id="purpose_property_video_surveillance" model="privacy.purpose">
+            <field name="code">property_video_surveillance</field>
+            <!-- Sans société : comme la finalité du contrôle d'accès, elle vaut
+                 pour toutes les sociétés de la base. -->
+            <field name="company_id" eval="False"/>
+            <field name="name">Vidéosurveillance de l'immeuble</field>
+            <field name="plain_language_summary"><![CDATA[
+                <p>Une caméra peut filmer l'entrée de l'immeuble, notamment au portier. Une
+                affiche vous en avise avant que vous entriez dans son champ, et dit si la
+                caméra capte aussi le son. L'organisation limite le champ de chaque caméra
+                à ce que la sécurité exige, et ne filme pas l'intérieur des logements.</p>
+                <p>Les images restent dans l'enregistreur ou chez son fournisseur, et
+                s'effacent d'elles-mêmes après la durée fixée par l'organisation. Le
+                logiciel de gestion ne garde aucune image.</p>
+                <p>L'organisation réserve les images à quelques personnes qu'elle nomme, et
+                seulement pour un motif : un incident, une demande d'un corps policier,
+                une demande de votre part. Elle consigne chaque consultation et chaque
+                copie.</p>
+                <p>Vous pouvez demander à voir les images qui vous montrent, et à faire
+                corriger un renseignement à votre sujet. La réponse vous est due dans les
+                30 jours.</p>
+                <p>L'organisation n'utilise aucune reconnaissance faciale.</p>
+            ]]></field>
+            <field name="requires_consent" eval="False"/>
+            <field name="requires_express_opt_in" eval="False"/>
+            <field name="context_scope">general</field>
+            <field name="channel_scope">video</field>
+        </record>
+
+        <record id="notice_property_video_surveillance" model="privacy.notice">
+            <field name="name">Avis : vidéosurveillance de l'immeuble</field>
+            <field name="company_id" eval="False"/>
+            <field name="purpose_id" ref="purpose_property_video_surveillance"/>
+            <field name="body_fr"><![CDATA[
+                <p>L'organisation qui administre votre immeuble peut filmer l'entrée de
+                l'immeuble, notamment au portier, pour la sécurité des occupants et des
+                biens. Une affiche vous en avise avant que vous entriez dans le champ d'une
+                caméra, et dit si elle capte aussi le son. L'organisation limite le champ
+                de chaque caméra à ce que la sécurité exige et décrit, pour chacune, ce qui
+                est filmé et ce qui ne l'est pas ; elle ne filme pas l'intérieur des
+                logements.</p>
+                <p>Les images sont gardées dans l'enregistreur ou chez le fournisseur du
+                service, et s'effacent d'elles-mêmes après la durée fixée par
+                l'organisation. Le logiciel de gestion de l'immeuble ne garde aucune
+                image. L'organisation n'utilise aucune reconnaissance faciale.</p>
+                <p>L'organisation réserve les images aux personnes qu'elle a nommées, et
+                seulement pour un motif : un incident, une demande d'un corps policier ou
+                une demande de votre part. Elle consigne chaque consultation et chaque
+                copie : qui, quand, pourquoi et à qui les images ont été remises.</p>
+                <p>Si le fournisseur garde les images hors du Québec, l'organisation
+                l'évalue au préalable, sous une entente écrite.</p>
+                <p>Vous pouvez demander à voir les images qui vous montrent, et à faire
+                corriger un renseignement personnel qui vous concerne. La réponse vous est
+                due dans les 30 jours. Les autres personnes qu'on y reconnaîtrait sont
+                masquées avant que les images vous soient remises ; si elles ne peuvent
+                pas l'être, l'accès peut vous être refusé pour cette partie. Un refus vous
+                est motivé par écrit, avec votre recours devant la Commission d'accès à
+                l'information.</p>
+            ]]></field>
+            <field name="body_en"><![CDATA[
+                <p>The organisation that administers your building may film the building
+                entrance, including at the intercom, for the safety of occupants and
+                property. A sign tells you so before you enter a camera's field, and says
+                whether it also records sound. The organisation limits each camera's field
+                to what safety requires and describes, for each one, what is filmed and
+                what is not; it does not film the inside of the units.</p>
+                <p>The footage is kept in the recorder or by the service provider, and
+                erases itself after the period set by the organisation. The building
+                management software keeps no footage. The organisation uses no facial
+                recognition.</p>
+                <p>The organisation reserves the footage for the people it has named, and
+                only for a reason: an incident, a request from a police force, or a
+                request from you. It records each viewing and each copy: who, when, why,
+                and to whom the footage was handed.</p>
+                <p>If the provider keeps the footage outside Québec, the organisation
+                assesses this beforehand, under a written agreement.</p>
+                <p>You may ask to see the footage that shows you, and to have personal
+                information about you corrected. You are owed an answer within 30 days.
+                Other people who could be recognised are masked before the footage is
+                handed to you; if they cannot be, access to that part may be refused. A
+                refusal is explained to you in writing, with your recourse before the
+                Commission d'accès à l'information.</p>
+            ]]></field>
+        </record>
+
+        <!-- 30 jours : la durée que propose le guide de la CAI sur la
+             vidéosurveillance, pas une durée imposée par un texte. L'écart avec
+             la conservation de chaque caméra est montré sur sa fiche. -->
+        <record id="retention_property_video_surveillance" model="privacy.retention.policy">
+            <field name="purpose_id" ref="purpose_property_video_surveillance"/>
+            <field name="company_id" eval="False"/>
+            <field name="retention_days">30</field>
+            <field name="trigger_on">expiration</field>
+            <field name="destruction_method">delete</field>
+            <field name="data_categories">Images (et son, si une caméra le capte) des personnes qui entrent dans le champ d'une caméra : résidents, visiteurs, livreurs, entrepreneurs, personnel. Gardées dans l'enregistreur ou chez le fournisseur du service, jamais dans le logiciel.</field>
+            <field name="notes">L'effacement des images se règle dans l'enregistreur : le logiciel ne peut pas le faire. Chaque caméra déclare sa conservation, et sa fiche montre l'écart avec cette politique. Le journal des consultations et les demandes d'accès relèvent d'une autre finalité : « Vidéosurveillance : journal et demandes d'accès ».</field>
+        </record>
+
+        <!-- Le journal et les demandes ne sont pas des images : ils documentent
+             qui les a regardées et ce qu'on a répondu aux personnes filmées.
+             Une finalité à part, pour que sa durée (365 jours) ne contredise
+             pas les 30 jours des images. -->
+        <record id="purpose_property_video_accountability" model="privacy.purpose">
+            <field name="code">property_video_accountability</field>
+            <field name="company_id" eval="False"/>
+            <field name="name">Vidéosurveillance : journal et demandes d'accès</field>
+            <field name="plain_language_summary"><![CDATA[
+                <p>Chaque fois qu'une personne autorisée regarde ou copie des images,
+                l'organisation consigne qui, quand, pourquoi et à qui elles ont été
+                remises. Si vous demandez à voir les images qui vous montrent, votre
+                demande et la réponse sont aussi consignées. Ce journal sert à rendre
+                compte de l'usage des caméras, et il est supprimé au délai fixé par
+                l'organisation, sauf pendant un recours.</p>
+            ]]></field>
+            <field name="requires_consent" eval="False"/>
+            <field name="requires_express_opt_in" eval="False"/>
+            <field name="context_scope">general</field>
+            <field name="channel_scope">all</field>
+        </record>
+
+        <!-- 365 jours = la valeur PAR DÉFAUT de l'organisation, pas une durée
+             imposée par un texte. L'écart avec ce qu'elle applique est montré
+             sur sa fiche (onglet Accès). -->
+        <record id="retention_property_video_accountability" model="privacy.retention.policy">
+            <field name="purpose_id" ref="purpose_property_video_accountability"/>
+            <field name="company_id" eval="False"/>
+            <field name="retention_days">365</field>
+            <field name="trigger_on">expiration</field>
+            <field name="destruction_method">delete</field>
+            <field name="data_categories">Journal des consultations et des extractions d'images : la personne qui a regardé ou copié (employé nommé à la caméra), la date, le motif et ses précisions, la période des images, à qui elles ont été remises, la demande d'accès liée. Historique des personnes autorisées à voir les images (suivi de la fiche de chaque caméra), gardé tant que la caméra existe. Demandes d'accès aux images : nom de la personne qui demande, contact facultatif, caméras et période visées, dates de réception et de réponse, réponse et ses motifs, masquage des tiers, recours en cours.</field>
+            <field name="notes">La purge est faite chaque nuit par bf_property_camera : chaque ligne du journal à sa propre date, et une demande répondue quand plus aucune ligne ne s'y rattache. Jamais une demande sans réponse ni une demande en recours, ni ce qui la documente.</field>
+        </record>
+    </data>
+</odoo>
