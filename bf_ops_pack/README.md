@@ -8,6 +8,7 @@ Bundle meta-module for consulting/MSP operations on Odoo 18 CE. Brings together 
 | Module | Role |
 |---|---|
 | [`bf_email_management`](../bf_email_management) | IMAP unified inbox + chatter projection |
+| [`bf_email_management_cc_bcc`](../bf_email_management_cc_bcc) | Cc, Bcc, quoted replies and « Reply all » for the inbox (AGPL-3 bridge to two OCA modules) |
 | [`bf_mail_import`](../bf_mail_import) | Drop `.eml` files into the chatter |
 | [`bf_mail_subject_clean`](../bf_mail_subject_clean) | Prevent `Re: Re: Re:` stacking |
 | [`bf_mail_vigie`](../bf_mail_vigie) | Re-route misrouted chatter emails |
@@ -30,4 +31,8 @@ Installing `bf_ops_pack` installs all of the above. Uninstalling it does **not**
 
 LGPL-3.0-or-later. See the [`LICENSE`](LICENSE) file. Until 2026-11-30, this version and earlier ones were distributed under the Business Source License 1.1 (BUSL-1.1).
 
-The pack holds no code. The modules it installs keep their own licences: five of the ten it lists are BUSL-1.1, four are LGPL-3, and `bf_helpdesk` is AGPL-3 (it brings in the OCA's `helpdesk_mgmt`).
+The pack holds no code. The modules it installs keep their own licences: five of the eleven it lists are BUSL-1.1, four are LGPL-3, and two are AGPL-3: `bf_helpdesk` (it brings in the OCA's `helpdesk_mgmt`) and `bf_email_management_cc_bcc` (it extends the OCA's `mail_composer_cc_bcc` and `mail_quoted_reply`).
+
+## Changelog
+
+- **18.0.1.2.0**: the pack now installs `bf_email_management_cc_bcc`. Cc, Bcc, quoted replies and « Reply all » left `bf_email_management` for that bridge; installing the pack keeps them.
