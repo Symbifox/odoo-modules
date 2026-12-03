@@ -2,10 +2,10 @@
 # The module's source strings are written in English.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_editorial 18.0.1.11.0\n"
+"Project-Id-Version: bf_editorial 18.0.1.12.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-12 08:36+0000\n"
-"PO-Revision-Date: 2026-10-12 08:36+0000\n"
+"POT-Creation-Date: 2026-12-03 04:47+0000\n"
+"PO-Revision-Date: 2026-12-03 04:47+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -47,7 +47,19 @@ msgstr ""
 #. module: bf_editorial
 #. odoo-python
 #: code:addons/bf_editorial/models/entree.py:0
-msgid "%s blocking to-do(s) left in the checklist."
+msgid "%(step)s: %(missing)s"
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "%(words)s words out of %(floor)s."
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "%s blocking finishing touch(es) open."
 msgstr ""
 
 #. module: bf_editorial
@@ -105,6 +117,13 @@ msgid "%s: no slot"
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid ""
+"%s: the source changed on substance since the review, to be reviewed again"
+msgstr ""
+
+#. module: bf_editorial
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
 msgid "<strong>Publishing is held back.</strong>"
 msgstr ""
@@ -159,6 +178,7 @@ msgstr ""
 
 #. module: bf_editorial
 #: model:bf.editorial.stage,name:bf_editorial.stage_abandoned
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_stage__milestone__abandoned
 msgid "Abandoned"
 msgstr ""
 
@@ -170,7 +190,8 @@ msgstr ""
 #. module: bf_editorial
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
 msgid ""
-"Accept in writing the judgment-based reasons that hold back publication."
+"Accept in writing the reasons that hold back publication, for this entry, "
+"including on the scheduled date."
 msgstr ""
 
 #. module: bf_editorial
@@ -184,40 +205,35 @@ msgid "Accurate"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__message_needaction
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__message_needaction
 msgid "Action Needed"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__active
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist_template__active
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__active
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_stage__active
 msgid "Active"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__activity_ids
 msgid "Activities"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__activity_exception_decoration
 msgid "Activity Exception Decoration"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__activity_state
 msgid "Activity State"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__activity_type_icon
 msgid "Activity Type Icon"
 msgstr ""
@@ -311,6 +327,13 @@ msgid ""
 msgstr ""
 
 #. module: bf_editorial
+#: model:ir.model.fields,help:bf_editorial.field_bf_editorial_calendar__aging_warn_days
+msgid ""
+"An entry that has been in the same stage for this many days shows its age in"
+" yellow on the kanban card. 0 = never."
+msgstr ""
+
+#. module: bf_editorial
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
 msgid "Angle"
 msgstr ""
@@ -321,6 +344,48 @@ msgid "Angle, promise and audience settled."
 msgstr ""
 
 #. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__approval_stale
+msgid "Approval lapsed"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__approval_ok
+msgid "Approval obtained"
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Approval withdrawn by %s."
+msgstr ""
+
+#. module: bf_editorial
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
+msgid "Approve"
+msgstr ""
+
+#. module: bf_editorial
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
+msgid "Approve the review. The approval lapses if the source text changes."
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__approved_by
+msgid "Approved by"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__approved_on
+msgid "Approved on"
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Approved."
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_source__archive_url
 msgid "Archived copy"
 msgstr ""
@@ -328,12 +393,23 @@ msgstr ""
 #. module: bf_editorial
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_bf_editorial_waiver_form
 msgid ""
-"As soon as the article text changes, the waiver stops covering anything and "
-"the guard resumes."
+"As soon as one of these reasons changes, or the QA reports something new, "
+"the waiver stops covering it and the guard resumes."
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Assign a reviewer first (Execution section)."
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Assign a reviewer."
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__user_id
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__user_id
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_search
@@ -341,7 +417,6 @@ msgid "Assignee"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__message_attachment_count
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__message_attachment_count
 msgid "Attachment Count"
@@ -374,6 +449,7 @@ msgstr ""
 
 #. module: bf_editorial
 #: model:bf.editorial.stage,name:bf_editorial.stage_blocked
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_stage__milestone__blocked
 msgid "Blocked"
 msgstr ""
 
@@ -408,6 +484,21 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__blog_id
 #: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_calendar__kind__blog
 msgid "Blog"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model,name:bf_editorial.model_blog_post
+msgid "Blog Post"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model,name:bf_editorial.model_blog_tag
+msgid "Blog Tag"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model,name:bf_editorial.model_blog_tag_category
+msgid "Blog Tag Category"
 msgstr ""
 
 #. module: bf_editorial
@@ -478,7 +569,6 @@ msgid "Campaign"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_bf_editorial_waiver_form
 msgid "Cancel"
 msgstr ""
@@ -503,11 +593,6 @@ msgstr ""
 #. module: bf_editorial
 #: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_entry__pattern__case
 msgid "Case study"
-msgstr ""
-
-#. module: bf_editorial
-#: model:ir.ui.menu,name:bf_editorial.menu_editorial_checklist_tpl
-msgid "Check templates"
 msgstr ""
 
 #. module: bf_editorial
@@ -536,11 +621,6 @@ msgstr ""
 #. module: bf_editorial
 #: model:ir.model,name:bf_editorial.model_bf_editorial_checklist_template
 msgid "Checklist template"
-msgstr ""
-
-#. module: bf_editorial
-#: model:ir.actions.act_window,name:bf_editorial.action_editorial_checklist_template
-msgid "Checklist templates"
 msgstr ""
 
 #. module: bf_editorial
@@ -576,12 +656,23 @@ msgid "Clean"
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Clear the QA findings."
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Cleared"
+msgstr ""
+
+#. module: bf_editorial
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_proposal_form
 msgid "Close"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__color_resolved_index
 #: model:ir.model.fields,help:bf_editorial.field_blog_tag_category__color_resolved_index
 msgid "Closest Odoo palette index, for views that only understand 0-11."
@@ -593,28 +684,24 @@ msgid "Closing stage"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__color
 #: model:ir.model.fields,field_description:bf_editorial.field_blog_tag_category__color
 msgid "Color"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__color_source
 #: model:ir.model.fields,field_description:bf_editorial.field_blog_tag_category__color_source
 msgid "Color Source"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__color_hex
 #: model:ir.model.fields,help:bf_editorial.field_blog_tag_category__color_hex
 msgid "Color of the record for everyone (hex)."
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__color_resolved
 #: model:ir.model.fields,help:bf_editorial.field_blog_tag_category__color_resolved
 msgid ""
@@ -623,7 +710,6 @@ msgid ""
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__company_id
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__company_id
 msgid "Company"
@@ -640,7 +726,11 @@ msgid "Comparison"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
+#: model:ir.model,name:bf_editorial.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.ui.menu,name:bf_editorial.menu_editorial_config
 msgid "Configuration"
 msgstr ""
@@ -658,6 +748,11 @@ msgstr ""
 #. module: bf_editorial
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_claim__correction
 msgid "Correction applied"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,help:bf_editorial.field_bf_editorial_checklist__offset_days
+msgid "Counted back from the entry's planned date."
 msgstr ""
 
 #. module: bf_editorial
@@ -681,7 +776,6 @@ msgid "Create a first entry"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_scan, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__create_uid
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist__create_uid
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist_template__create_uid
@@ -697,7 +791,6 @@ msgid "Created by"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_scan, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__create_date
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist__create_date
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist_template__create_date
@@ -728,6 +821,12 @@ msgid "Date approved, the scheduled job takes care of it."
 msgstr ""
 
 #. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__stage_age_days
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_kanban
+msgid "Days in this stage"
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__days_since_last
 msgid "Days since"
 msgstr ""
@@ -740,6 +839,13 @@ msgstr ""
 #. module: bf_editorial
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__dead_source_count
 msgid "Dead sources"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,help:bf_editorial.field_bf_editorial_checklist_template__offset_days
+msgid ""
+"Deadline of the line, counted back from the entry's planned date: 5 means "
+"five days before. 0 = the planned date itself."
 msgstr ""
 
 #. module: bf_editorial
@@ -791,7 +897,6 @@ msgid "Deterministic editorial checks"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_scan, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__display_name
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist__display_name
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist_template__display_name
@@ -807,14 +912,12 @@ msgid "Display Name"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__color_resolved
 #: model:ir.model.fields,field_description:bf_editorial.field_blog_tag_category__color_resolved
 msgid "Displayed color"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__color_resolved_index
 #: model:ir.model.fields,field_description:bf_editorial.field_blog_tag_category__color_resolved_index
 msgid "Displayed color (Odoo palette)"
@@ -826,7 +929,6 @@ msgid "Documented module"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_meeting_timer
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist__done
 msgid "Done"
 msgstr ""
@@ -842,8 +944,6 @@ msgid "Done on"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
-#. odoo-python
 #: model:bf.editorial.stage,name:bf_editorial.stage_draft
 msgid "Draft"
 msgstr ""
@@ -852,6 +952,17 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_editorial/models/proposition.py:0
 msgid "Draft waiting for %s days."
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist__deadline
+msgid "Due"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist__offset_days
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist_template__offset_days
+msgid "Due (days before)"
 msgstr ""
 
 #. module: bf_editorial
@@ -969,6 +1080,8 @@ msgid "Entry"
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__is_blocked
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_kanban
@@ -987,7 +1100,10 @@ msgid "Execution"
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
 #: model:bf.editorial.stage,name:bf_editorial.stage_factcheck
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_stage__milestone__checking
 msgid "Fact-check"
 msgstr ""
 
@@ -1002,7 +1118,6 @@ msgid "Fact-checked on"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__failed_message_ids
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__failed_message_ids
 msgid "Failed Messages"
@@ -1029,6 +1144,33 @@ msgstr ""
 #: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_entry__qa_state__findings
 #: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_version__qa_state__findings
 msgid "Findings"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,help:bf_editorial.field_bf_editorial_version__structure_fingerprint
+msgid "Fingerprint of this slot's structure, refreshed with the word count."
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,help:bf_editorial.field_bf_editorial_version__text_fingerprint
+msgid ""
+"Fingerprint of this slot's text, refreshed with the word count. The "
+"reviewer's approval is checked against it."
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.actions.act_window,name:bf_editorial.action_editorial_checklist_template
+#: model:ir.ui.menu,name:bf_editorial.menu_editorial_checklist_tpl
+msgid "Finishing touch templates"
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+#: model:bf.editorial.stage,name:bf_editorial.stage_finishing
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_stage__milestone__finishing
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
+msgid "Finishing touches"
 msgstr ""
 
 #. module: bf_editorial
@@ -1063,26 +1205,26 @@ msgid "Follow the general setting"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__message_follower_ids
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__message_follower_ids
 msgid "Followers"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__message_partner_ids
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__message_partner_ids
 msgid "Followers (Partners)"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_stage__milestone__framing
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
 msgid "Framing"
 msgstr ""
@@ -1109,13 +1251,22 @@ msgid "Get informed"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Get the reviewer's approval."
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_entry__stage_age_level__warn
+msgid "Getting old"
+msgstr ""
+
+#. module: bf_editorial
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_search
 msgid "Group by"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__has_message
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__has_message
 msgid "Has Message"
@@ -1142,7 +1293,6 @@ msgid "Human proofreading done"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_scan, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__id
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist__id
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist_template__id
@@ -1158,31 +1308,28 @@ msgid "ID"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__activity_exception_icon
 msgid "Icon"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__activity_exception_icon
 msgid "Icon to indicate an exception activity."
 msgstr ""
 
 #. module: bf_editorial
 #: model:bf.editorial.stage,name:bf_editorial.stage_idea
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_stage__milestone__idea
 msgid "Idea"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_calendar__message_needaction
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_calendar__message_has_error
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_calendar__message_has_sms_error
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__message_has_error
@@ -1196,10 +1343,18 @@ msgid "Imprecise"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_meeting_timer
-#. odoo-javascript
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_search
 msgid "In progress"
+msgstr ""
+
+#. module: bf_editorial
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
+msgid "In this stage for"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__stage_date
+msgid "In this stage since"
 msgstr ""
 
 #. module: bf_editorial
@@ -1209,7 +1364,6 @@ msgid "Inline color with low contrast: %s."
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__message_is_follower
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__message_is_follower
 msgid "Is Follower"
@@ -1275,7 +1429,6 @@ msgid "Last HTTP code"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_scan, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__write_uid
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist__write_uid
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist_template__write_uid
@@ -1291,7 +1444,6 @@ msgid "Last Updated by"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_scan, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__write_date
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist__write_date
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist_template__write_date
@@ -1320,6 +1472,12 @@ msgid ""
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Link the post."
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__task_id
 msgid "Linked task"
 msgstr ""
@@ -1332,11 +1490,6 @@ msgstr ""
 #. module: bf_editorial
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_version__lang_code
 msgid "Locale Code"
-msgstr ""
-
-#. module: bf_editorial
-#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
-msgid "Manual to-dos"
 msgstr ""
 
 #. module: bf_editorial
@@ -1361,45 +1514,49 @@ msgid "Mechanical repair: nothing to fix."
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__message_content
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__message_content
 msgid "Message Content"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__message_has_error
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__message_has_error
 msgid "Message Delivery error"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__message_search
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__message_search
 msgid "Message Search"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_calendar__message_content
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__message_content
 msgid "Message content, to be used only in searches"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_calendar__message_search
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__message_search
 msgid "Message search, to be used only in searches"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__message_ids
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__message_ids
 msgid "Messages"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_stage__milestone
+msgid "Milestone"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__path_done_count
+msgid "Milestones cleared"
 msgstr ""
 
 #. module: bf_editorial
@@ -1418,6 +1575,11 @@ msgid "Mixed"
 msgstr ""
 
 #. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_waiver__mode
+msgid "Mode"
+msgstr ""
+
+#. module: bf_editorial
 #: model_terms:ir.ui.view,arch_db:bf_editorial.res_config_settings_view_form_editorial
 msgid "Multilingual policy"
 msgstr ""
@@ -1428,13 +1590,11 @@ msgid "Must be published after"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__name
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_source__name
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_stage__name
@@ -1454,25 +1614,21 @@ msgid "Newsletter"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__activity_calendar_event_id
 msgid "Next Activity Calendar Event"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__activity_date_deadline
 msgid "Next Activity Deadline"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__activity_summary
 msgid "Next Activity Summary"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__activity_type_id
 msgid "Next Activity Type"
 msgstr ""
@@ -1486,6 +1642,17 @@ msgstr ""
 #. module: bf_editorial
 #: model:ir.model,name:bf_editorial.model_bf_editorial_proposal
 msgid "Next article proposal"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__path_next
+msgid "Next step"
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Next step:"
 msgstr ""
 
 #. module: bf_editorial
@@ -1557,6 +1724,11 @@ msgid "No: the source language is enough"
 msgstr ""
 
 #. module: bf_editorial
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_entry__stage_age_level__ok
+msgid "Normal"
+msgstr ""
+
+#. module: bf_editorial
 #. odoo-python
 #: code:addons/bf_editorial/models/entree.py:0
 msgid ""
@@ -1570,18 +1742,12 @@ msgid "Note"
 msgstr ""
 
 #. module: bf_editorial
-#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_proposal_line__score
-msgid "Score"
-msgstr ""
-
-#. module: bf_editorial
 #. odoo-python
 #: code:addons/bf_editorial/models/entree.py:0
 msgid "Nothing stands in the way of publishing."
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__message_needaction_counter
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__message_needaction_counter
 msgid "Number of Actions"
@@ -1598,21 +1764,18 @@ msgid "Number of entries"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__message_has_error_counter
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__message_has_error_counter
 msgid "Number of errors"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_calendar__message_needaction_counter
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_calendar__message_has_error_counter
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__message_has_error_counter
 msgid "Number of messages with delivery error"
@@ -1633,18 +1796,24 @@ msgid ""
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Only the reviewer (%s) or Editorial management can approve this entry."
+msgstr ""
+
+#. module: bf_editorial
 #: model:bf.editorial.checklist.template,name:bf_editorial.checklist_tpl_og
 msgid "Open Graph image set"
 msgstr ""
 
 #. module: bf_editorial
-#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_proposal_form
-msgid "Open the entry"
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__open_checklist_count
+msgid "Open finishing touches"
 msgstr ""
 
 #. module: bf_editorial
-#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__open_checklist_count
-msgid "Open to-dos"
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_proposal_form
+msgid "Open the entry"
 msgstr ""
 
 #. module: bf_editorial
@@ -1659,6 +1828,17 @@ msgid "Over the last %s publications:"
 msgstr ""
 
 #. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist__is_overdue
+msgid "Overdue"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__overdue_checklist_count
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_kanban
+msgid "Overdue finishing touches"
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_calendar__require_all_langs
 msgid ""
 "Overrides, for this calendar, the general multilingual policy set in the "
@@ -1666,10 +1846,19 @@ msgid ""
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__color_hex
 #: model:ir.model.fields,field_description:bf_editorial.field_blog_tag_category__color_hex
 msgid "Own color"
+msgstr ""
+
+#. module: bf_editorial
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_list
+msgid "Path"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__path_mini_html
+msgid "Path (card)"
 msgstr ""
 
 #. module: bf_editorial
@@ -1778,8 +1967,19 @@ msgid "Proposed by the machine"
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Publication"
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model,name:bf_editorial.model_bf_editorial_proposal_line
 msgid "Publication candidate"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__path_html
+msgid "Publication path"
 msgstr ""
 
 #. module: bf_editorial
@@ -1797,9 +1997,44 @@ msgid "Publish"
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_waiver__mode__override
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_bf_editorial_waiver_form
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
+msgid "Publish anyway"
+msgstr ""
+
+#. module: bf_editorial
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
+msgid ""
+"Publish now over the preflight guard. You state why; the reasons and your "
+"explanation go to the chatter."
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Publish, or schedule a date."
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_stage__milestone__published
 #: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_version__state__published
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
 msgid "Published"
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid ""
+"Published OVERRIDING the preflight guard, by %(qui)s.\n"
+"\n"
+"Reasons overridden:\n"
+"%(motifs)s\n"
+"\n"
+"Reason: %(raison)s"
 msgstr ""
 
 #. module: bf_editorial
@@ -1820,6 +2055,20 @@ msgid "Published entries"
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Published from the blog, outside the workshop, preflight guard green."
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid ""
+"Published from the blog, outside the workshop. The preflight guard was not consulted; it would have refused:\n"
+"%s"
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__lang_ids
 msgid "Published languages"
 msgstr ""
@@ -1837,6 +2086,14 @@ msgstr ""
 
 #. module: bf_editorial
 #. odoo-python
+#: code:addons/bf_editorial/wizard/derogation.py:0
+msgid ""
+"Publishing over the guard without a written reason cannot be reviewed later."
+" Say why it goes out anyway."
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
 #: code:addons/bf_editorial/models/entree.py:0
 msgid "Publishing requires the \"Editorial management\" group."
 msgstr ""
@@ -1847,7 +2104,6 @@ msgid "Publishing slot due"
 msgstr ""
 
 #. module: bf_editorial
-#: model:bf.editorial.stage,name:bf_editorial.stage_qa
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_version__qa_state
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
 msgid "QA"
@@ -1880,7 +2136,6 @@ msgid "Rank"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__rating_ids
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__rating_ids
 msgid "Ratings"
@@ -1910,12 +2165,21 @@ msgid ""
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid ""
+"Read the article, then press \"Approve\" on the entry. The approval lapses "
+"if the text changes."
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__reader_problem
 msgid "Reader problem"
 msgstr ""
 
 #. module: bf_editorial
 #: model:bf.editorial.stage,name:bf_editorial.stage_ready
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_stage__milestone__ready
 msgid "Ready"
 msgstr ""
 
@@ -1961,6 +2225,11 @@ msgid "Recompute"
 msgstr ""
 
 #. module: bf_editorial
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
+msgid "Request review"
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__require_all_langs
 msgid "Require all languages"
 msgstr ""
@@ -1968,6 +2237,11 @@ msgstr ""
 #. module: bf_editorial
 #: model:ir.model.fields,field_description:bf_editorial.field_res_config_settings__bf_editorial_require_all_langs
 msgid "Require all languages before considering an entry published"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__require_approval
+msgid "Require reviewer approval"
 msgstr ""
 
 #. module: bf_editorial
@@ -1979,14 +2253,62 @@ msgid ""
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__activity_user_id
 msgid "Responsible User"
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+#: model:bf.editorial.stage,name:bf_editorial.stage_qa
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_stage__milestone__review
+msgid "Review"
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Review approval lapsed: the source text changed since %s approved it."
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Review approved by %s."
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Review every required language."
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Review not approved by %s."
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Review not approved: no reviewer assigned."
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Review requested"
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_version__state__reviewed
 msgid "Reviewed"
+msgstr ""
+
+#. module: bf_editorial
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
+msgid "Reviewed again"
 msgstr ""
 
 #. module: bf_editorial
@@ -2017,19 +2339,30 @@ msgid "Run the QA"
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Run the QA."
+msgstr ""
+
+#. module: bf_editorial
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
 msgid "SEO"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__message_has_sms_error
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr ""
 
 #. module: bf_editorial
+#: model:ir.model.fields,help:bf_editorial.field_bf_editorial_calendar__aging_alert_days
+msgid "Same, in red. 0 = never."
+msgstr ""
+
+#. module: bf_editorial
 #: model:bf.editorial.stage,name:bf_editorial.stage_scheduled
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_stage__milestone__scheduled
 msgid "Scheduled"
 msgstr ""
 
@@ -2051,8 +2384,24 @@ msgid "Scheduled publication refused, %s blocking point(s)."
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Scheduled: the job publishes it on the approved date."
+msgstr ""
+
+#. module: bf_editorial
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
+msgid "Schedules an activity for the reviewer, with a link to this entry."
+msgstr ""
+
+#. module: bf_editorial
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_calendar_form
 msgid "Scope"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_proposal_line__score
+msgid "Score"
 msgstr ""
 
 #. module: bf_editorial
@@ -2091,6 +2440,14 @@ msgid "Sets up calendars, approves dates and publishes."
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid ""
+"Setting the scheduled publication requires the \"Editorial management\" "
+"group."
+msgstr ""
+
+#. module: bf_editorial
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_bf_editorial_waiver_form
 msgid "Sign"
 msgstr ""
@@ -2098,9 +2455,16 @@ msgstr ""
 #. module: bf_editorial
 #. odoo-python
 #: code:addons/bf_editorial/models/entree.py:0
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_waiver__mode__sign
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_bf_editorial_waiver_form
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
 msgid "Sign a waiver"
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "Signing a waiver requires the \"Editorial management\" group."
 msgstr ""
 
 #. module: bf_editorial
@@ -2129,9 +2493,28 @@ msgid "Social post"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_claim__source_id
 msgid "Source"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__approved_fingerprint
+msgid "Source at approval"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_version__reviewed_fingerprint
+msgid "Source at review"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__qa_waiver_fingerprint
+msgid "Source at signing"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_version__source_changed
+msgid "Source changed since review"
 msgstr ""
 
 #. module: bf_editorial
@@ -2153,6 +2536,21 @@ msgid "Stage"
 msgstr ""
 
 #. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__stage_age_level
+msgid "Stage age"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__aging_alert_days
+msgid "Stage age: alert (days)"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__aging_warn_days
+msgid "Stage age: warning (days)"
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.actions.act_window,name:bf_editorial.action_editorial_stage
 #: model:ir.ui.menu,name:bf_editorial.menu_editorial_stage
 msgid "Stages"
@@ -2164,19 +2562,40 @@ msgid "Stale waiver"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_entry__stage_age_level__alert
+msgid "Stalled"
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_version__state
 msgid "State"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "State the thesis and the promise (Angle tab)."
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__activity_state
 msgid ""
 "Status based on activities\n"
 "Overdue: Due date is already passed\n"
 "Today: Activity date is today\n"
 "Planned: Future activities."
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_version__structure_fingerprint
+msgid "Structure fingerprint"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,help:bf_editorial.field_bf_editorial_version__reviewed_fingerprint
+msgid ""
+"Structure fingerprint of the source slot when this slot was reviewed. When "
+"the source moves on substance, this slot no longer counts as reviewed."
 msgstr ""
 
 #. module: bf_editorial
@@ -2209,10 +2628,28 @@ msgid ""
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__color_text
 #: model:ir.model.fields,field_description:bf_editorial.field_blog_tag_category__color_text
 msgid "Text color"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_version__text_fingerprint
+msgid "Text fingerprint"
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__approved_fingerprint
+msgid ""
+"Text fingerprint of the source slot at approval. When the source text "
+"changes, the approval lapses."
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__qa_waiver_fingerprint
+msgid ""
+"Text fingerprint of the source slot at signing. As soon as the text changes,"
+" the waiver no longer covers anything."
 msgstr ""
 
 #. module: bf_editorial
@@ -2233,13 +2670,6 @@ msgid ""
 msgstr ""
 
 #. module: bf_editorial
-#: model_terms:ir.ui.view,arch_db:bf_editorial.view_bf_editorial_waiver_form
-msgid ""
-"The QA keeps saying what it sees. What you are signing is the refusal to "
-"publish: it gives way on the reasons below, and on those only."
-msgstr ""
-
-#. module: bf_editorial
 #. odoo-python
 #: code:addons/bf_editorial/models/entree.py:0
 msgid "The approved date has passed, but the preflight guard refused:<br/>%s"
@@ -2248,6 +2678,14 @@ msgstr ""
 #. module: bf_editorial
 #: model:ir.model.constraint,message:bf_editorial.constraint_bf_editorial_calendar_cadence_positive
 msgid "The cadence cannot be negative."
+msgstr ""
+
+#. module: bf_editorial
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_bf_editorial_waiver_form
+msgid ""
+"The checks keep saying what they see. What you are signing is the refusal to"
+" publish: it gives way on the reasons below, word for word, and on those "
+"only."
 msgstr ""
 
 #. module: bf_editorial
@@ -2266,6 +2704,30 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_editorial/models/entree.py:0
 msgid "The editorial QA left open findings."
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,help:bf_editorial.field_bf_editorial_checklist__deadline
+msgid ""
+"The entry's planned date, minus the line's offset. Empty when the entry has "
+"no planned date."
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,help:bf_editorial.field_bf_editorial_stage__milestone
+msgid ""
+"The fact that places an entry in this stage. An entry goes by itself to the "
+"stage of the first milestone it has not cleared. Without a milestone, the "
+"stage is only reached by hand, and the entry stays there until something "
+"changes."
+msgstr ""
+
+#. module: bf_editorial
+#: model_terms:ir.actions.act_window,help:bf_editorial.action_editorial_checklist_template
+msgid ""
+"The finishing touches that come back with every article: visuals, alt text, "
+"cross-links. Each line can fall due a few days before the planned date. A "
+"blocking line holds back publication as long as it is open."
 msgstr ""
 
 #. module: bf_editorial
@@ -2292,13 +2754,6 @@ msgid ""
 msgstr ""
 
 #. module: bf_editorial
-#: model_terms:ir.actions.act_window,help:bf_editorial.action_editorial_checklist_template
-msgid ""
-"The manual to-dos that come back with every article: visuals, proofreading, "
-"cross-links. A blocking line holds back publication as long as it is open."
-msgstr ""
-
-#. module: bf_editorial
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__source_version
 msgid "The module version documented at the time of the check."
 msgstr ""
@@ -2310,19 +2765,32 @@ msgid "The post content has changed: the editorial QA needs to be run again."
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "The post is empty."
+msgstr ""
+
+#. module: bf_editorial
 #: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
 msgid "The preflight guard also applies on this date."
 msgstr ""
 
 #. module: bf_editorial
-#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
-msgid "The preflight guard will refuse and explain why."
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_bf_editorial_waiver_form
+msgid ""
+"The preflight guard refuses this publication for the reasons below. You are "
+"about to publish anyway, right now."
 msgstr ""
 
 #. module: bf_editorial
 #. odoo-python
 #: code:addons/bf_editorial/models/proposition.py:0
 msgid "The ratio calls for a \"%s\" post."
+msgstr ""
+
+#. module: bf_editorial
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_bf_editorial_waiver_form
+msgid "The reasons and your explanation go to the chatter under your name."
 msgstr ""
 
 #. module: bf_editorial
@@ -2346,6 +2814,19 @@ msgstr ""
 msgid ""
 "The site whose blog this calendar feeds. Empty for a flow that does not "
 "publish articles."
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,help:bf_editorial.field_bf_editorial_version__source_changed
+msgid ""
+"The source slot changed on substance (a paragraph, a heading, a number, a "
+"link) after this slot was reviewed. A rewording does not count. The slot "
+"must be reviewed again."
+msgstr ""
+
+#. module: bf_editorial
+#: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__approval_stale
+msgid "The source text changed since the approval."
 msgstr ""
 
 #. module: bf_editorial
@@ -2377,9 +2858,13 @@ msgstr ""
 #. module: bf_editorial
 #. odoo-python
 #: code:addons/bf_editorial/models/entree.py:0
-msgid ""
-"There is nothing to sign: no judgment-based reason holds this entry back. "
-"What remains at preflight gets fixed, not signed."
+msgid "There is nothing to sign: nothing holds this entry back."
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "These fields are set by the approval and waiver actions only: %s"
 msgstr ""
 
 #. module: bf_editorial
@@ -2401,12 +2886,23 @@ msgid "This criterion can only be compared with \"=\" or \"!=\"."
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "This entry has no reviewer: only Editorial management can approve it."
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid "This entry is already published."
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_version__lang_code
 msgid "This field is used to set/get locales for user"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_scan
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist__name
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_checklist_template__name
 msgid "Title"
@@ -2434,8 +2930,6 @@ msgid "Topic freshness"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_meeting_timer
-#. odoo-javascript
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__tag_ids
 msgid "Topics"
 msgstr ""
@@ -2484,13 +2978,19 @@ msgid ""
 msgstr ""
 
 #. module: bf_editorial
+#: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__approval_ok
+msgid ""
+"True when the calendar does not require approval, or when the reviewer "
+"approved and the source has not changed since."
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_calendar__slot_due
 msgid ""
 "True when the time since the last publication reaches the target cadence."
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__activity_exception_decoration
 msgid "Type of the exception activity on record."
 msgstr ""
@@ -2571,6 +3071,13 @@ msgid "Visuals produced and placed"
 msgstr ""
 
 #. module: bf_editorial
+#: model:bf.editorial.stage,description:bf_editorial.stage_finishing
+msgid ""
+"Visuals, alt text, cross-links: the blocking lines of the Finishing touches "
+"tab."
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__qa_waiver_reason
 msgid "Waiver reason"
 msgstr ""
@@ -2614,14 +3121,12 @@ msgid "Website"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_calendar__website_message_ids
 #: model:ir.model.fields,field_description:bf_editorial.field_bf_editorial_entry__website_message_ids
 msgid "Website Messages"
 msgstr ""
 
 #. module: bf_editorial
-#. modules: bf_editorial, bf_subscription
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_calendar__website_message_ids
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_entry__website_message_ids
 msgid "Website communication history"
@@ -2660,6 +3165,13 @@ msgid "When blocking, it prevents publishing as long as it is open."
 msgstr ""
 
 #. module: bf_editorial
+#: model:ir.model.fields,help:bf_editorial.field_bf_editorial_calendar__require_approval
+msgid ""
+"When checked, an entry cannot pass the preflight guard until its reviewer "
+"has approved it. The approval lapses when the source text changes."
+msgstr ""
+
+#. module: bf_editorial
 #: model:ir.model.fields,help:bf_editorial.field_blog_tag_category__is_pillar
 msgid "When checked, this category counts in a calendar's ratio."
 msgstr ""
@@ -2694,6 +3206,11 @@ msgstr ""
 #. module: bf_editorial
 #: model:ir.model.fields,help:bf_editorial.field_bf_editorial_waiver__reason
 msgid "Why these reasons are acceptable on this particular article."
+msgstr ""
+
+#. module: bf_editorial
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
+msgid "Withdraw approval"
 msgstr ""
 
 #. module: bf_editorial
@@ -2737,7 +3254,10 @@ msgid ""
 msgstr ""
 
 #. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
 #: model:bf.editorial.stage,name:bf_editorial.stage_writing
+#: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_stage__milestone__writing
 #: model:res.groups,name:bf_editorial.group_editorial_user
 msgid "Writing"
 msgstr ""
@@ -2751,6 +3271,14 @@ msgstr ""
 #. module: bf_editorial
 #: model:ir.model.fields.selection,name:bf_editorial.selection__bf_editorial_calendar__require_all_langs__yes
 msgid "Yes: all languages before counting as published"
+msgstr ""
+
+#. module: bf_editorial
+#. odoo-python
+#: code:addons/bf_editorial/models/entree.py:0
+msgid ""
+"You are the assignee of this entry: approving your own text is reserved to "
+"Editorial management."
 msgstr ""
 
 #. module: bf_editorial
@@ -2771,6 +3299,16 @@ msgstr ""
 msgid ""
 "[%(lang)s] Structure differs from the source: %(a)s elements against %(b)s. "
 "Translation probably partial."
+msgstr ""
+
+#. module: bf_editorial
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_kanban
+msgid "d"
+msgstr ""
+
+#. module: bf_editorial
+#: model_terms:ir.ui.view,arch_db:bf_editorial.view_editorial_entry_form
+msgid "day(s)"
 msgstr ""
 
 #. module: bf_editorial

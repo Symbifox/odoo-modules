@@ -23,9 +23,9 @@
                             help="Empty headings and table scopes, in all languages. Nothing that calls for judgment."/>
                     <button name="action_open_waiver" type="object"
                             string="Sign a waiver" class="btn-secondary"
-                            invisible="preflight_ok or published_date or qa_waived"
+                            invisible="preflight_ok or published_date or (qa_waived and not qa_waiver_stale)"
                             groups="bf_editorial.group_editorial_manager"
-                            help="Accept in writing the judgment-based reasons that hold back publication."/>
+                            help="Accept in writing the reasons that hold back publication, for this entry, including on the scheduled date."/>
                     <button name="action_revoke_waiver" type="object"
                             string="Revoke the waiver" class="btn-secondary"
                             invisible="not qa_waived"
@@ -33,10 +33,28 @@
                     <button name="action_publish" type="object" string="Publish"
                             class="btn-primary" invisible="published_date or not preflight_ok"
                             groups="bf_editorial.group_editorial_manager"/>
-                    <button name="action_publish" type="object" string="Publish"
-                            class="btn-secondary" invisible="published_date or preflight_ok"
+                    <button name="action_open_override" type="object"
+                            string="Publish anyway" class="btn-secondary"
+                            invisible="published_date or preflight_ok"
                             groups="bf_editorial.group_editorial_manager"
-                            help="The preflight guard will refuse and explain why."/>
+                            help="Publish now over the preflight guard. You state why; the reasons and your explanation go to the chatter."/>
+                    <button name="action_request_review" type="object"
+                            string="Request review" class="btn-secondary"
+                            invisible="published_date or approval_ok or not reviewer_id"
+                            help="Schedules an activity for the reviewer, with a link to this entry."/>
+                    <button name="action_approve" type="object"
+                            string="Approve" class="btn-secondary"
+                            invisible="published_date or approval_ok"
+                            groups="bf_editorial.group_editorial_manager"
+                            help="Approve the review. The approval lapses if the source text changes."/>
+                    <button name="action_approve" type="object"
+                            string="Approve" class="btn-secondary"
+                            invisible="published_date or approval_ok or reviewer_id != uid"
+                            groups="!bf_editorial.group_editorial_manager"
+                            help="Approve the review. The approval lapses if the source text changes."/>
+                    <button name="action_revoke_approval" type="object"
+                            string="Withdraw approval" class="btn-secondary"
+                            invisible="published_date or not approved_by"/>
                     <field name="stage_id" widget="statusbar" options="{'clickable': '1'}"/>
                 </header>
                 <sheet>
@@ -47,6 +65,12 @@
                     <div class="oe_title">
                         <label for="name" string="Working title"/>
                         <h1><field name="name" placeholder="The title may change, this one stays"/></h1>
+                    </div>
+                    <div class="mb-3" invisible="published_date">
+                        <field name="path_html" nolabel="1" readonly="1"/>
+                        <div class="small text-muted">
+                            In this stage for <field name="stage_age_days" class="oe_inline" readonly="1"/> day(s)
+                        </div>
                     </div>
                     <group>
                         <group string="Framing">
@@ -60,6 +84,10 @@
                         <group string="Execution">
                             <field name="user_id"/>
                             <field name="reviewer_id"/>
+                            <field name="approved_by" invisible="not approved_by"/>
+                            <field name="approved_on" invisible="not approved_by"/>
+                            <field name="approval_stale" invisible="not approval_stale"
+                                   decoration-danger="approval_stale"/>
                             <field name="planned_date"/>
                             <field name="scheduled_publish_date"
                                    help="The preflight guard also applies on this date."/>
@@ -68,7 +96,7 @@
                         </group>
                     </group>
 
-                    <div class="alert alert-warning" role="alert" invisible="preflight_ok">
+                    <div class="alert alert-warning" role="alert" invisible="preflight_ok or published_date">
                         <strong>Publishing is held back.</strong>
                         <field name="preflight_summary" nolabel="1"/>
                     </div>
@@ -94,6 +122,7 @@
                     <field name="is_blocked" invisible="1"/>
                     <field name="qa_waived" invisible="1"/>
                     <field name="qa_waiver_stale" invisible="1"/>
+                    <field name="approval_ok" invisible="1"/>
 
                     <notebook>
 
@@ -108,6 +137,11 @@
                                     <field name="translator_id"/>
                                     <field name="translated_date"/>
                                     <field name="qa_state" readonly="1"/>
+                                    <field name="source_changed" readonly="1"
+                                           optional="show"/>
+                                    <button name="action_mark_reviewed" type="object"
+                                            string="Reviewed again" icon="fa-check"
+                                            invisible="not source_changed"/>
                                     <field name="slug" readonly="1" optional="hide"/>
                                 </list>
                             </field>
@@ -125,13 +159,17 @@
                             </group>
                         </page>
 
-                        <page string="Manual to-dos" name="controle">
+                        <page string="Finishing touches" name="controle">
                             <field name="checklist_ids" nolabel="1">
-                                <list editable="bottom" decoration-muted="done">
+                                <list editable="bottom" decoration-muted="done"
+                                      decoration-danger="is_overdue">
                                     <field name="sequence" widget="handle"/>
                                     <field name="done" widget="boolean_toggle"/>
                                     <field name="name"/>
                                     <field name="is_blocking"/>
+                                    <field name="offset_days" optional="hide"/>
+                                    <field name="deadline" readonly="1" optional="show"/>
+                                    <field name="is_overdue" column_invisible="1"/>
                                     <field name="note"/>
                                     <field name="done_by" readonly="1" optional="show"/>
                                     <field name="done_date" readonly="1" optional="hide"/>
@@ -246,6 +284,10 @@
                 <field name="color"/>
                 <field name="preflight_ok"/>
                 <field name="is_blocked"/>
+                <field name="stage_age_level"/>
+                <field name="stage_age_days"/>
+                <field name="overdue_checklist_count"/>
+                <field name="published_date"/>
                 <templates>
                     <t t-name="card">
                         <div class="oe_kanban_content">
@@ -261,9 +303,21 @@
                                 <field name="tag_ids" widget="many2many_tags"
                                        options="{'color_field': 'color'}"/>
                             </div>
+                            <div class="mt-1" t-if="!record.published_date.raw_value">
+                                <field name="path_mini_html"/>
+                            </div>
                             <div class="o_kanban_record_bottom mt-2">
                                 <div class="oe_kanban_bottom_left">
                                     <field name="planned_date" widget="date"/>
+                                    <span t-if="!record.published_date.raw_value and record.stage_age_days.raw_value"
+                                          t-attf-class="ms-2 badge #{record.stage_age_level.raw_value == 'alert' ? 'text-bg-danger' : (record.stage_age_level.raw_value == 'warn' ? 'text-bg-warning' : 'text-bg-light')}"
+                                          title="Days in this stage">
+                                        <t t-esc="record.stage_age_days.raw_value"/> d
+                                    </span>
+                                    <span t-if="!record.published_date.raw_value and record.overdue_checklist_count.raw_value"
+                                          class="ms-1 badge text-bg-danger" title="Overdue finishing touches">
+                                        <i class="fa fa-clock-o"/> <t t-esc="record.overdue_checklist_count.raw_value"/>
+                                    </span>
                                 </div>
                                 <div class="oe_kanban_bottom_right">
                                     <field name="user_id" widget="many2one_avatar_user"/>
@@ -297,6 +351,8 @@
                 <field name="langs_complete" optional="show"/>
                 <field name="qa_state" optional="show"/>
                 <field name="preflight_ok"/>
+                <field name="path_done_count" string="Path" optional="show"/>
+                <field name="stage_age_days" optional="hide"/>
                 <field name="is_blocked" optional="hide"/>
                 <field name="version_drift" optional="hide"/>
                 <field name="raw_visits" optional="hide" sum="Visits (raw)"/>

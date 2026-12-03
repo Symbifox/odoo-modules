@@ -8,100 +8,122 @@
             <field name="name">Idea</field>
             <field name="sequence">10</field>
             <field name="description">A topic identified, nothing written.</field>
+            <field name="milestone">idea</field>
         </record>
         <record id="stage_selected" model="bf.editorial.stage">
             <field name="name">Selected</field>
             <field name="sequence">20</field>
             <field name="description">The topic is a go, the angle is still being sought.</field>
             <field name="fold">True</field>
+            <field name="active" eval="False"/>
         </record>
         <record id="stage_brief" model="bf.editorial.stage">
             <field name="name">Brief</field>
             <field name="sequence">30</field>
             <field name="description">Angle, promise and audience settled.</field>
-            <field name="fold">True</field>
+            <field name="milestone">framing</field>
         </record>
         <record id="stage_writing" model="bf.editorial.stage">
             <field name="name">Writing</field>
             <field name="sequence">40</field>
-            <field name="fold">True</field>
+            <field name="milestone">writing</field>
         </record>
         <record id="stage_draft" model="bf.editorial.stage">
             <field name="name">Draft</field>
             <field name="sequence">50</field>
             <field name="description">The text exists in Odoo, unpublished.</field>
+            <field name="active" eval="False"/>
         </record>
         <record id="stage_factcheck" model="bf.editorial.stage">
             <field name="name">Fact-check</field>
             <field name="sequence">60</field>
             <field name="description">Claims and sources under verification.</field>
-            <field name="fold">True</field>
+            <field name="milestone">checking</field>
+        </record>
+        <!-- 18.0.1.12.0 : les finitions ont leur étape, entre la
+             vérification et la relecture. -->
+        <record id="stage_finishing" model="bf.editorial.stage">
+            <field name="name">Finishing touches</field>
+            <field name="sequence">65</field>
+            <field name="description">Visuals, alt text, cross-links: the blocking lines of the Finishing touches tab.</field>
+            <field name="milestone">finishing</field>
         </record>
         <record id="stage_qa" model="bf.editorial.stage">
-            <field name="name">QA</field>
+            <field name="name">Review</field>
             <field name="sequence">70</field>
-            <field name="fold">True</field>
+            <field name="milestone">review</field>
         </record>
         <record id="stage_ready" model="bf.editorial.stage">
             <field name="name">Ready</field>
             <field name="sequence">80</field>
             <field name="description">Preflight guard green, waiting for a slot.</field>
-            <field name="fold">True</field>
+            <field name="milestone">ready</field>
         </record>
         <record id="stage_scheduled" model="bf.editorial.stage">
             <field name="name">Scheduled</field>
             <field name="sequence">90</field>
             <field name="description">Date approved, the scheduled job takes care of it.</field>
-            <field name="fold">True</field>
+            <field name="milestone">scheduled</field>
         </record>
         <record id="stage_published" model="bf.editorial.stage">
             <field name="name">Live</field>
             <field name="sequence">100</field>
             <field name="is_closing">True</field>
             <field name="fold">True</field>
+            <field name="milestone">published</field>
         </record>
         <record id="stage_blocked" model="bf.editorial.stage">
             <field name="name">Blocked</field>
             <field name="sequence">110</field>
             <field name="fold">True</field>
+            <field name="milestone">blocked</field>
         </record>
         <record id="stage_abandoned" model="bf.editorial.stage">
             <field name="name">Abandoned</field>
             <field name="sequence">120</field>
             <field name="is_abandoned">True</field>
             <field name="fold">True</field>
+            <field name="milestone">abandoned</field>
         </record>
 
-        <!-- Gabarits de liste de contrôle : les restes humains qui reviennent
-             à chaque article. -->
+        <!-- Gabarits de finitions : ce qui revient à chaque article, avec son
+             échéance comptée à rebours depuis la date prévue. La relecture
+             humaine n'en est plus une depuis 18.0.1.12.0 : c'est l'approbation
+             du relecteur qui la porte. -->
         <record id="checklist_tpl_images" model="bf.editorial.checklist.template">
             <field name="name">Visuals produced and placed</field>
             <field name="sequence">10</field>
             <field name="kind">blog</field>
+            <field name="offset_days">5</field>
         </record>
         <record id="checklist_tpl_alt" model="bf.editorial.checklist.template">
             <field name="name">Alt text written in each language</field>
             <field name="sequence">20</field>
             <field name="kind">blog</field>
+            <field name="offset_days">3</field>
         </record>
         <record id="checklist_tpl_og" model="bf.editorial.checklist.template">
             <field name="name">Open Graph image set</field>
             <field name="sequence">30</field>
             <field name="kind">blog</field>
+            <field name="offset_days">3</field>
         </record>
         <record id="checklist_tpl_read" model="bf.editorial.checklist.template">
             <field name="name">Human proofreading done</field>
             <field name="sequence">40</field>
+            <field name="active" eval="False"/>
         </record>
         <record id="checklist_tpl_crosslink" model="bf.editorial.checklist.template">
             <field name="name">Cross-links placed in the cited articles</field>
             <field name="sequence">50</field>
             <field name="kind">blog</field>
+            <field name="offset_days">1</field>
         </record>
         <record id="checklist_tpl_blurbs" model="bf.editorial.checklist.template">
             <field name="name">Blurbs written in each language</field>
             <field name="sequence">60</field>
             <field name="is_blocking">False</field>
+            <field name="offset_days">1</field>
         </record>
 
         <!-- Publication différée. Toutes les heures : une date approuvée à la

@@ -11,6 +11,7 @@ réécrit à chaque sauvegarde. Le signaler comme défaut ferait perdre du temps
 à chaque passe.
 """
 
+import hashlib
 import re
 
 from odoo import _, api, fields, models
@@ -27,6 +28,29 @@ READY_STATES = ("reviewed", "published")
 _TAG_RE = re.compile(r"<[^>]+>")
 _WS_RE = re.compile(r"\s+")
 
+# L'empreinte de STRUCTURE d'un créneau : ce qui change le fond d'un article,
+# pas sa formulation. Les blocs (titres, paragraphes, listes, tableaux,
+# images, citations), le texte des titres, les liens, les images et les
+# nombres. Une coquille corrigée ne la change pas ; un paragraphe, un chiffre,
+# un lien ou un intertitre de plus la changent.
+#
+# ⚠️ Pas une date de modification : WPML marque « à mettre à jour » sur la date
+# et ses usagers s'en plaignent en masse (faux positifs à chaque retouche).
+# Un bloc compte s'il porte du texte : l'éditeur d'Odoo sème des `<p><br></p>`
+# (dans la quasi-totalité des billets), et ajouter une ligne vide n'est pas un
+# changement de fond. Une image ou un tableau comptent toujours.
+_TEXT_BLOCK_RE = re.compile(
+    r"<(h[1-6]|p|li|blockquote|pre)\b[^>]*>(.*?)</\1>", re.IGNORECASE | re.DOTALL,
+)
+_SOLID_BLOCK_RE = re.compile(r"<(table|tr|img|figure)\b[^>]*>", re.IGNORECASE)
+_HEADING_RE = re.compile(r"<(h[1-6])\b[^>]*>(.*?)</\1>", re.IGNORECASE | re.DOTALL)
+# `href` et `src` seuls : pas `data-original-src` (un recadrage d'image le
+# change sans rien changer au fond).
+_HREF_RE = re.compile(
+    r"""(?<![\w-])(?:href|src)\s*=\s*["']([^"']+)["']""", re.IGNORECASE,
+)
+_NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*")
+
 
 def text_from_html(html):
     """Extraire le texte lisible d'un fragment HTML."""
@@ -39,6 +63,51 @@ def text_from_html(html):
     ):
         text = text.replace(entity, char)
     return _WS_RE.sub(" ", text).strip()
+
+
+def structure_fingerprint(html):
+    """L'empreinte de structure d'un fragment HTML. Vide pour un créneau vide.
+
+    Les titres et les nombres se lisent pour eux-mêmes ; les liens se
+    comparent sans leur ancre ni leur langue de chemin (« /fr/ », « /en/ ») :
+    le créneau anglais d'un lien interne pointe ailleurs que le français, et
+    ce n'est pas un changement de fond.
+    """
+    if not html or not text_from_html(html):
+        return False
+    blocs = [
+        m.group(1).lower() for m in _TEXT_BLOCK_RE.finditer(html)
+        if text_from_html(m.group(2))
+    ] + [m.group(1).lower() for m in _SOLID_BLOCK_RE.finditer(html)]
+    # Un titre vide (`<h2><br></h2>`, que l'éditeur sème et que la réparation
+    # mécanique retire) n'est pas du fond : il ne compte pas.
+    titres = [
+        t for t in (
+            text_from_html(m.group(2)).lower() for m in _HEADING_RE.finditer(html)
+        ) if t
+    ]
+    liens = sorted(
+        re.sub(r"^/[a-z]{2}(?:_[A-Z]{2})?/", "/", url.split("#")[0])
+        for url in _HREF_RE.findall(html)
+    )
+    # Les nombres du texte seul : ceux des attributs (largeurs, identifiants)
+    # bougent sans que le fond bouge.
+    nombres = _NUMBER_RE.findall(text_from_html(html))
+    brut = "\x1f".join([
+        " ".join(blocs), "|".join(titres), "|".join(liens), " ".join(nombres),
+    ])
+    return hashlib.sha1(brut.encode("utf-8")).hexdigest()
+
+
+def text_fingerprint(html):
+    """L'empreinte du TEXTE lui-même, espaces normalisés. Sert à l'approbation :
+    on approuve un texte, et « nous recommandons » devenu « nous déconseillons »
+    ne change aucune structure. Une coquille la change aussi, et c'est assumé :
+    le relecteur ré-approuve d'un clic."""
+    texte = text_from_html(html)
+    if not texte:
+        return False
+    return hashlib.sha1(texte.encode("utf-8")).hexdigest()
 
 
 class EditorialVersion(models.Model):
@@ -82,6 +151,31 @@ class EditorialVersion(models.Model):
     )
     qa_findings = fields.Text(string="Findings", readonly=True)
 
+    # --- version sœur ------------------------------------------------------
+    structure_fingerprint = fields.Char(
+        string="Structure fingerprint", readonly=True, copy=False,
+        help="Fingerprint of this slot's structure, refreshed with the "
+             "word count.",
+    )
+    text_fingerprint = fields.Char(
+        string="Text fingerprint", readonly=True, copy=False,
+        help="Fingerprint of this slot's text, refreshed with the word "
+             "count. The reviewer's approval is checked against it.",
+    )
+    reviewed_fingerprint = fields.Char(
+        string="Source at review", readonly=True, copy=False,
+        help="Structure fingerprint of the source slot when this slot was "
+             "reviewed. When the source moves on substance, this slot no "
+             "longer counts as reviewed.",
+    )
+    source_changed = fields.Boolean(
+        string="Source changed since review",
+        compute="_compute_source_changed", store=True,
+        help="The source slot changed on substance (a paragraph, a "
+             "heading, a number, a link) after this slot was reviewed. A "
+             "rewording does not count. The slot must be reviewed again.",
+    )
+
     _sql_constraints = [
         (
             "lang_unique_per_entry",
@@ -102,6 +196,50 @@ class EditorialVersion(models.Model):
                 raise ValidationError(_(
                     "An entry can only have one source language."
                 ))
+
+    @api.depends(
+        "is_source", "state", "reviewed_fingerprint",
+        "entry_id.version_ids.is_source",
+        "entry_id.version_ids.structure_fingerprint",
+    )
+    def _compute_source_changed(self):
+        for version in self:
+            if version.is_source or version.state != "reviewed":
+                # Un créneau publié est sorti : son retard sur la source se
+                # règle par une nouvelle relecture, pas par la garde.
+                version.source_changed = False
+                continue
+            source = version.entry_id.version_ids.filtered("is_source")[:1]
+            version.source_changed = bool(
+                version.reviewed_fingerprint
+                and source.structure_fingerprint
+                and source.structure_fingerprint != version.reviewed_fingerprint
+            )
+
+    def _source_fingerprint(self):
+        self.ensure_one()
+        source = self.entry_id.version_ids.filtered("is_source")[:1]
+        return source.structure_fingerprint or False
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        versions = super().create(vals_list)
+        for version in versions.filtered(lambda v: v.state == "reviewed"):
+            version.reviewed_fingerprint = version._source_fingerprint()
+        return versions
+
+    def write(self, vals):
+        """Figer l'empreinte de la source au moment où le créneau est relu."""
+        result = super().write(vals)
+        if vals.get("state") == "reviewed":
+            for version in self:
+                version.reviewed_fingerprint = version._source_fingerprint()
+        return result
+
+    def action_mark_reviewed(self):
+        """Relire de nouveau un créneau dont la source a changé."""
+        self.write({"state": "reviewed"})
+        return True
 
     def _post_content(self):
         """Le contenu du billet dans la langue de ce créneau.
@@ -128,10 +266,17 @@ class EditorialVersion(models.Model):
             langs = self.env["res.lang"].search([("active", "=", True)])
         langs = langs.filtered(lambda lang: lang.code not in IGNORED_SLOTS)
 
+        # La langue source : celle du site du calendrier, sinon celle du site du
+        # billet, sinon celle de la société. Sans source, les mots valent 0, et
+        # l'approbation comme la dérogation ne se périmeraient jamais (cas d'un
+        # calendrier sans site).
         default_lang = (
             entry.calendar_id.website_id.default_lang_id
-            if entry.calendar_id and entry.calendar_id.website_id
-            else self.env["res.lang"].browse()
+            or entry.post_id.website_id.default_lang_id
+            or self.env["res.lang"]._lang_get(
+                (entry.company_id or self.env.company).partner_id.lang
+                or self.env.lang or "en_US"
+            )
         )
 
         result = self.browse()
@@ -141,7 +286,11 @@ class EditorialVersion(models.Model):
             ], limit=1)
             content = entry.post_id.with_context(lang=lang.code).content or ""
             words = len(text_from_html(content).split())
-            values = {"word_count": words}
+            values = {
+                "word_count": words,
+                "structure_fingerprint": structure_fingerprint(content),
+                "text_fingerprint": text_fingerprint(content),
+            }
             if not version:
                 values.update({
                     "entry_id": entry.id,
@@ -151,8 +300,18 @@ class EditorialVersion(models.Model):
                 })
                 version = self.create(values)
             else:
-                version.write(values)
+                # N'écrire que ce qui change : une écriture identique relance
+                # quand même le calcul de l'étape, et effacerait une étape
+                # posée à la main à chaque enregistrement du billet.
+                changes = {k: v for k, v in values.items() if version[k] != v}
+                if changes:
+                    version.write(changes)
             result |= version
+        # Des créneaux sans source (nés avant qu'une langue source soit connue) :
+        # désigner celui de la langue par défaut, sinon le premier.
+        if result and not entry.version_ids.filtered("is_source"):
+            source = result.filtered(lambda v: v.lang_id == default_lang)[:1] or result[:1]
+            source.is_source = True
         return result
 
     def action_freeze_slug(self):

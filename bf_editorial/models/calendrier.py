@@ -68,6 +68,21 @@ class EditorialCalendar(models.Model):
         string="Word floor", default=1900,
         help="Below this, an entry cannot pass the preflight guard.",
     )
+    require_approval = fields.Boolean(
+        string="Require reviewer approval", default=True,
+        help="When checked, an entry cannot pass the preflight guard until "
+             "its reviewer has approved it. The approval lapses when the "
+             "source text changes.",
+    )
+    aging_warn_days = fields.Integer(
+        string="Stage age: warning (days)", default=7,
+        help="An entry that has been in the same stage for this many days "
+             "shows its age in yellow on the kanban card. 0 = never.",
+    )
+    aging_alert_days = fields.Integer(
+        string="Stage age: alert (days)", default=14,
+        help="Same, in red. 0 = never.",
+    )
     pillar_ids = fields.Many2many(
         "blog.tag.category", string="Pillars",
         domain=[("is_pillar", "=", True)],

@@ -30,7 +30,7 @@ pre-flight gate.
 
 - **Editorial entries**, attached to a post or standing alone, carrying the
   angle, the promise, the audience, the target keyword, sources, checked claims
-  and the list of outstanding human steps.
+  and the finishing touches still open.
 - **Language slots**: one version per language with its own state, word count
   and slug frozen at publication. The "All languages reviewed" and "All
   languages delivered" boxes are computed from those slots, and can be
@@ -54,7 +54,9 @@ pre-flight gate.
   moved since the last fact-check.
 - **Signed waivers**: when a finding is acceptable on this particular article,
   the editor says so in writing and the refusal yields — on that ground, on
-  that ground only, and until the text moves again.
+  that ground only, and until the text moves again. Since 18.0.1.12.0 every
+  reason can be signed, word for word, and the whole signature lapses as soon
+  as the source text changes.
 - **Mechanical repairs**: the two findings that call for no judgement at all —
   an empty heading left by the editor, a table header without a scope — are
   fixed by one button, across every language.
@@ -62,6 +64,40 @@ pre-flight gate.
 - **Calendar colors** (v18.0.1.10.0): the editorial calendar takes the color
   set on each pillar, through `bf_color` (default rule « Entrées éditoriales
   selon le pilier »). A pillar with no color keeps the calendar's usual color.
+
+## Publication path (18.0.1.12.0)
+
+- **A computed path**: six milestones (framing, writing, checking, finishing
+  touches, review, publication) computed from the facts already in the entry,
+  shown at the top of the form and as dots on the kanban card, with the next
+  step spelled out. The stage follows the first milestone not yet reached; it
+  can still be moved by hand, and the hand holds until the next fact moves.
+  Idea and Abandoned remain decisions, and as long as nothing is filled in
+  (hook, thesis, promise, post) a stage set by hand holds. The stage is stored,
+  a deliberate exception to "store only decisions": the kanban groups on it.
+- **Finishing touches** (formerly the checklist of human steps), each with a
+  deadline counted back from the planned date (images D-5, alt text and Open
+  Graph D-3, cross-links and blurbs D-1), red when overdue.
+- **Age in stage** on every card, amber then red at thresholds set on the
+  calendar (7 and 14 days by default).
+- **Reviewer approval**: an "Approve" button for the reviewer (or editorial
+  management), a "Request review" activity, and a preflight reason until the
+  review is approved. The approval is named, dated, and lapses as soon as the
+  source text changes. An assignee does not approve their own text. Per
+  calendar, on by default.
+- **Sister language slot**: a slot already reviewed goes back to "to review"
+  when its source changes on substance (a paragraph, a heading, a number, a
+  link), not on a rewording or an empty line.
+- **Publish anyway**: editorial management can publish at once despite the
+  preflight guard, with a mandatory reason; what was overridden goes to the
+  chatter under their name.
+- **Publication outside the workshop**: a post published from the blog is
+  recorded by the workshop (date, stage, reviewed slots), and the chatter says
+  what the guard would have refused. A post scheduled natively by Odoo (future
+  date) is recorded once it is live; an abandoned entry never is.
+- Approval and waiver fields are only set by their actions: a direct write is
+  refused, and so is a scheduled publication date set outside editorial
+  management.
 
 ## What it does not do
 

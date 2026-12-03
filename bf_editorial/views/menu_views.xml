@@ -42,7 +42,7 @@
               parent="menu_editorial_config" action="action_editorial_stage"
               sequence="20"/>
 
-    <menuitem id="menu_editorial_checklist_tpl" name="Check templates"
+    <menuitem id="menu_editorial_checklist_tpl" name="Finishing touch templates"
               parent="menu_editorial_config"
               action="action_editorial_checklist_template" sequence="30"/>
 

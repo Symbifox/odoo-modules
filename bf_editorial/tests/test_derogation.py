@@ -18,6 +18,7 @@ class TestDerogation(TransactionCase):
     def setUp(self):
         super().setUp()
         self.calendrier = self.env["bf.editorial.calendar"].create({
+            "require_approval": False,
             "name": "Dérogation",
             "require_all_langs": "no",
             "word_floor": 0,
@@ -69,9 +70,9 @@ class TestDerogation(TransactionCase):
         self.assertTrue(self.entree.qa_waived_on)
 
     # --- elle ne déborde pas ---------------------------------------------
-    def test_elle_ne_couvre_pas_un_motif_de_fait(self):
-        """Un reste bloquant n'est pas un jugement : il se règle, il ne se
-        signe pas. La signature ne doit pas l'emporter avec le reste."""
+    def test_elle_ne_couvre_pas_un_motif_apparu_apres(self):
+        """Depuis 18.0.1.12.0 tous les motifs se signent, mais mot pour mot : une
+        finition bloquante apparue APRÈS la signature n'est pas couverte."""
         self._signer()
         self.env["bf.editorial.checklist"].create({
             "entry_id": self.entree.id,
@@ -81,7 +82,8 @@ class TestDerogation(TransactionCase):
         self.entree.invalidate_recordset()
         self.assertFalse(self.entree.preflight_ok)
         self.assertTrue(
-            any("reste" in p for p in self.entree._preflight_problems())
+            any("finition" in p or "finishing" in p
+                for p in self.entree._preflight_problems())
         )
 
     def test_rien_a_signer_leve_une_erreur(self):

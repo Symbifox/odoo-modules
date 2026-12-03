@@ -13,6 +13,7 @@ class TestPreflight(TransactionCase):
     def setUp(self):
         super().setUp()
         self.calendar = self.env["bf.editorial.calendar"].create({
+            "require_approval": False,
             "name": "Banc d'essai",
             "cadence_days": 4,
             "word_floor": 100,
@@ -35,7 +36,7 @@ class TestPreflight(TransactionCase):
         self.assertIn("QA", str(caught.exception))
 
     def test_reste_bloquant_retient(self):
-        # L'entrée naît avec les restes de ses gabarits : c'est voulu.
+        # L'entrée naît avec les finitions de ses gabarits : c'est voulu.
         # Ce test porte sur autre chose, on part donc d'une liste vide.
         self.entry.checklist_ids.unlink()
         self.entry.qa_state = "clean"
@@ -46,11 +47,11 @@ class TestPreflight(TransactionCase):
         })
         self.entry.invalidate_recordset()
         self.assertTrue(
-            any("reste" in p for p in self.entry._preflight_problems())
+            any("finition" in p or "finishing" in p for p in self.entry._preflight_problems())
         )
 
     def test_reste_non_bloquant_laisse_passer(self):
-        # L'entrée naît avec les restes de ses gabarits : c'est voulu.
+        # L'entrée naît avec les finitions de ses gabarits : c'est voulu.
         # Ce test porte sur autre chose, on part donc d'une liste vide.
         self.entry.checklist_ids.unlink()
         self.entry.qa_state = "clean"
@@ -61,7 +62,7 @@ class TestPreflight(TransactionCase):
         })
         self.entry.invalidate_recordset()
         self.assertFalse(
-            any("reste" in p for p in self.entry._preflight_problems())
+            any("finition" in p or "finishing" in p for p in self.entry._preflight_problems())
         )
 
     def test_dependance_non_publiee_bloque(self):
@@ -76,7 +77,7 @@ class TestPreflight(TransactionCase):
         self.assertIn("Doit sortir avant", self.entry.blocking_summary)
 
     def test_entree_prete_passe(self):
-        # L'entrée naît avec les restes de ses gabarits : c'est voulu.
+        # L'entrée naît avec les finitions de ses gabarits : c'est voulu.
         # Ce test porte sur autre chose, on part donc d'une liste vide.
         self.entry.checklist_ids.unlink()
         self.entry.qa_state = "clean"
@@ -85,7 +86,7 @@ class TestPreflight(TransactionCase):
         self.assertTrue(self.entry.preflight_ok)
 
     def test_publication_pose_la_date_et_l_etape(self):
-        # L'entrée naît avec les restes de ses gabarits : c'est voulu.
+        # L'entrée naît avec les finitions de ses gabarits : c'est voulu.
         # Ce test porte sur autre chose, on part donc d'une liste vide.
         self.entry.checklist_ids.unlink()
         self.entry.qa_state = "clean"
@@ -97,7 +98,7 @@ class TestPreflight(TransactionCase):
     def test_cron_ne_publie_pas_une_entree_non_prete(self):
         """Le point le plus important du module : une date approuvée ne passe
         pas outre la garde. Sinon un article part sans sa traduction."""
-        # L'entrée naît avec les restes de ses gabarits : c'est voulu.
+        # L'entrée naît avec les finitions de ses gabarits : c'est voulu.
         # Ce test porte sur autre chose, on part donc d'une liste vide.
         self.entry.checklist_ids.unlink()
         self.entry.scheduled_publish_date = "2000-01-01 00:00:00"
@@ -106,7 +107,7 @@ class TestPreflight(TransactionCase):
         self.assertTrue(self.entry.activity_ids)
 
     def test_cron_publie_une_entree_prete(self):
-        # L'entrée naît avec les restes de ses gabarits : c'est voulu.
+        # L'entrée naît avec les finitions de ses gabarits : c'est voulu.
         # Ce test porte sur autre chose, on part donc d'une liste vide.
         self.entry.checklist_ids.unlink()
         self.entry.qa_state = "clean"
@@ -167,6 +168,7 @@ class TestPreflightLangues(TransactionCase):
         self.fr = Lang.search([("code", "=", "fr_FR")], limit=1)
         self.en = Lang.search([("code", "=", "en_US")], limit=1)
         self.calendar = self.env["bf.editorial.calendar"].create({
+            "require_approval": False,
             "name": "Banc bilingue",
             "cadence_days": 4,
             "word_floor": 0,

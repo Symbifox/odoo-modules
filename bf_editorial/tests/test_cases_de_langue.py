@@ -25,6 +25,7 @@ class TestCasesDeLangue(TransactionCase):
         self.en = Lang.search([("code", "=", "en_US")], limit=1)
         self.es = Lang.search([("code", "=", "es_ES")], limit=1)
         self.calendar = self.env["bf.editorial.calendar"].create({
+            "require_approval": False,
             "name": "Banc des cases",
             "cadence_days": 4,
             "word_floor": 0,

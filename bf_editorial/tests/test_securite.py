@@ -19,6 +19,7 @@ class TestSecurite(TransactionCase):
             ])],
         })
         self.cal = self.env["bf.editorial.calendar"].create({
+            "require_approval": False,
             "name": "Sécurité", "require_all_langs": "no", "word_floor": 10,
         })
         self.entry = self.env["bf.editorial.entry"].create({
@@ -43,6 +44,7 @@ class TestSecurite(TransactionCase):
         ir.rule ne se propage pas à travers une relation."""
         autre = self.env["res.company"].create({"name": "Autre société"})
         cal_b = self.env["bf.editorial.calendar"].create({
+            "require_approval": False,
             "name": "Flux B", "company_id": autre.id, "require_all_langs": "no",
         })
         entry_b = self.env["bf.editorial.entry"].create({

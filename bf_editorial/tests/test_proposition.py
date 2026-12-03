@@ -17,6 +17,7 @@ class TestProposition(TransactionCase):
             "name": "Produit", "is_pillar": True, "target_share": 40.0,
         })
         self.calendar = self.env["bf.editorial.calendar"].create({
+            "require_approval": False,
             "name": "Flux d'essai",
             "cadence_days": 4,
             "word_floor": 100,
@@ -151,10 +152,12 @@ class TestPropositionDepuisLeMenu(TransactionCase):
             "user_id": self.autre.id, "sequence": 900,
         })
         self.sien = self.env["bf.editorial.calendar"].create({
+            "require_approval": False,
             "name": "Flux de l'utilisateur", "sequence": 90,
             "user_id": self.env.uid, "require_all_langs": "no",
         })
         self.autre_flux = self.env["bf.editorial.calendar"].create({
+            "require_approval": False,
             "name": "Flux d'un autre", "sequence": 1,
             "user_id": self.autre.id, "require_all_langs": "no",
         })

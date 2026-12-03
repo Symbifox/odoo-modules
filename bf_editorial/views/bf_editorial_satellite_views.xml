@@ -9,10 +9,12 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="description"/>
+                <field name="milestone"/>
                 <field name="is_closing"/>
                 <field name="is_abandoned"/>
                 <field name="fold"/>
                 <field name="calendar_ids" widget="many2many_tags" optional="hide"/>
+                <field name="active" optional="hide"/>
             </list>
         </field>
     </record>
@@ -33,17 +35,18 @@
                 <field name="kind"/>
                 <field name="pillar_ids" widget="many2many_tags"/>
                 <field name="is_blocking"/>
+                <field name="offset_days"/>
             </list>
         </field>
     </record>
 
     <record id="action_editorial_checklist_template" model="ir.actions.act_window">
-        <field name="name">Checklist templates</field>
+        <field name="name">Finishing touch templates</field>
         <field name="res_model">bf.editorial.checklist.template</field>
         <field name="view_mode">list</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Add a template line</p>
-            <p>The manual to-dos that come back with every article: visuals, proofreading, cross-links. A blocking line holds back publication as long as it is open.</p>
+            <p>The finishing touches that come back with every article: visuals, alt text, cross-links. Each line can fall due a few days before the planned date. A blocking line holds back publication as long as it is open.</p>
         </field>
     </record>
 

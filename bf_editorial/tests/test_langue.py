@@ -51,7 +51,7 @@ class TestLangue(TransactionCase):
 
     def _calendrier(self, **valeurs):
         base = {"name": "Essai de langue", "require_all_langs": "no",
-                "word_floor": 0}
+                "word_floor": 0, "require_approval": False}
         base.update(valeurs)
         return self.env["bf.editorial.calendar"].create(base)
 

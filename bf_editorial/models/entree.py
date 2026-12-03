@@ -7,18 +7,45 @@ production. Les mesures — mots, visites, dérive de version, complétude des
 langues — se calculent.
 """
 
+from datetime import timedelta
+
+from markupsafe import Markup
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from . import reparation
 from .version import IGNORED_SLOTS, READY_STATES
 
-# Les motifs de refus qu'un humain peut signer. Ce sont les deux motifs de
-# JUGEMENT : la QA a vu quelque chose qu'on accepte de publier quand même, ou
-# l'article est plus court que le plancher et on le sort quand même. Les
-# autres motifs sont des FAITS — une dépendance pas sortie, une source morte,
-# une langue pas relue — et un fait ne se signe pas, il se règle.
-WAIVABLE = ("qa_findings", "word_floor")
+# Les motifs de refus qu'un humain peut signer. Jusqu'en 18.0.1.11, seuls les
+# deux motifs de JUGEMENT (constats de QA, plancher de mots) se signaient, et
+# les FAITS (une finition ouverte, une langue pas relue, une source morte) ne
+# se signaient pas. Depuis 18.0.1.12.0, tous se
+# signent. La signature reste mot pour mot : un motif qui porte ses chiffres
+# (« 3 finitions ») sort de la signature dès que le chiffre change.
+WAIVABLE = (
+    "blocked", "checklist", "qa_todo", "qa_findings", "word_floor",
+    "version_drift", "dead_source", "claims", "approval", "langs",
+)
+
+# Les champs qu'aucun écrit ordinaire ne pose : une approbation ou une
+# dérogation se FORGERAIT par un simple `write` RPC (l'attribut `readonly` n'est
+# qu'une affaire d'interface), et le travail planifié publierait en `sudo` sur
+# la foi d'une signature que personne n'a donnée. Seules les actions les posent,
+# en `sudo` (un contexte, lui, se passe par RPC).
+PROTECTED = frozenset({
+    "approved_by", "approved_on", "approved_fingerprint",
+    "qa_waived", "qa_waiver_reason", "qa_waiver_problems",
+    "qa_waiver_findings", "qa_waived_by", "qa_waived_on",
+    "qa_waiver_fingerprint",
+})
+
+# Les six jalons du chemin de publication, dans l'ordre où on les franchit.
+# Les quatre premiers et la relecture se calculent ; « publication » est le
+# geste final. Libellés traduits dans `_path_labels`.
+PATH = ("framing", "writing", "checking", "finishing", "review", "publication")
+
+
 
 
 class EditorialEntry(models.Model):
@@ -64,10 +91,29 @@ class EditorialEntry(models.Model):
     color = fields.Integer(string="Color", related="pillar_id.color")
 
     # --- cycle ------------------------------------------------------------
+    # Depuis 18.0.1.12.0, l'étape se CALCULE : l'entrée va d'elle-même
+    # dans l'étape du premier jalon qu'elle n'a pas franchi. Elle reste
+    # modifiable à la main, et la main tient jusqu'au prochain fait qui bouge.
+    # ⚠️ Entorse assumée à « ne stocker que les décisions » : le kanban groupe
+    # par étape, et on ne groupe que sur du stocké. Toutes les dépendances sont
+    # des champs stockés ; ce qui ne l'est pas (dérive de version) reste dans
+    # la garde et dans le chemin, pas dans l'étape.
     stage_id = fields.Many2one(
         "bf.editorial.stage", string="Stage", index=True, tracking=True,
-        group_expand="_group_expand_stage", default=lambda s: s._default_stage(),
-        ondelete="restrict",
+        group_expand="_group_expand_stage",
+        compute="_compute_stage_id", store=True, readonly=False,
+        ondelete="restrict", copy=False,
+    )
+    stage_date = fields.Datetime(
+        string="In this stage since", copy=False,
+        compute="_compute_stage_id", store=True, readonly=False,
+    )
+    stage_age_days = fields.Integer(
+        string="Days in this stage", compute="_compute_stage_age",
+    )
+    stage_age_level = fields.Selection(
+        [("ok", "Normal"), ("warn", "Getting old"), ("alert", "Stalled")],
+        string="Stage age", compute="_compute_stage_age",
     )
     planned_date = fields.Date(string="Planned date", tracking=True)
     scheduled_publish_date = fields.Datetime(
@@ -89,6 +135,28 @@ class EditorialEntry(models.Model):
         tracking=True,
     )
     reviewer_id = fields.Many2one("res.users", string="Reviewer", tracking=True)
+    # --- approbation de la relecture -----------------------------------------
+    approved_by = fields.Many2one(
+        "res.users", string="Approved by", readonly=True, copy=False,
+        tracking=True,
+    )
+    approved_on = fields.Datetime(
+        string="Approved on", readonly=True, copy=False,
+    )
+    approved_fingerprint = fields.Char(
+        string="Source at approval", readonly=True, copy=False,
+        help="Text fingerprint of the source slot at approval. When "
+             "the source text changes, the approval lapses.",
+    )
+    approval_stale = fields.Boolean(
+        string="Approval lapsed", compute="_compute_approval",
+        help="The source text changed since the approval.",
+    )
+    approval_ok = fields.Boolean(
+        string="Approval obtained", compute="_compute_approval",
+        help="True when the calendar does not require approval, or when "
+             "the reviewer approved and the source has not changed since.",
+    )
     task_id = fields.Many2one("project.task", string="Linked task")
     campaign_id = fields.Many2one("utm.campaign", string="Campaign")
 
@@ -194,7 +262,11 @@ class EditorialEntry(models.Model):
         "bf.editorial.checklist", "entry_id", string="Checklist",
     )
     open_checklist_count = fields.Integer(
-        string="Open to-dos", compute="_compute_checklist_stats",
+        string="Open finishing touches", compute="_compute_checklist_stats",
+    )
+    overdue_checklist_count = fields.Integer(
+        string="Overdue finishing touches",
+        compute="_compute_checklist_stats",
     )
     word_count = fields.Integer(
         string="Words (source language)", compute="_compute_language_state",
@@ -274,6 +346,11 @@ class EditorialEntry(models.Model):
     qa_waived_on = fields.Datetime(
         string="Waiver signed on", readonly=True, copy=False,
     )
+    qa_waiver_fingerprint = fields.Char(
+        string="Source at signing", readonly=True, copy=False,
+        help="Text fingerprint of the source slot at signing. As soon as "
+             "the text changes, the waiver no longer covers anything.",
+    )
     qa_waiver_stale = fields.Boolean(
         string="Stale waiver", compute="_compute_qa_waiver_stale",
         help="True when a waiver exists but the text has changed since. "
@@ -288,6 +365,18 @@ class EditorialEntry(models.Model):
         string="Preflight", compute="_compute_preflight",
     )
 
+    # --- chemin de publication ----------------------------------------------
+    path_html = fields.Html(
+        string="Publication path", compute="_compute_path", sanitize=False,
+    )
+    path_mini_html = fields.Html(
+        string="Path (card)", compute="_compute_path", sanitize=False,
+    )
+    path_done_count = fields.Integer(
+        string="Milestones cleared", compute="_compute_path",
+    )
+    path_next = fields.Char(string="Next step", compute="_compute_path")
+
     # --- mesures brutes ---------------------------------------------------
     raw_visits = fields.Integer(
         string="Visits (raw)", related="post_id.visits", readonly=True,
@@ -297,12 +386,20 @@ class EditorialEntry(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Poser d'emblée les restes humains prévus par les gabarits.
+        """Poser d'emblée les finitions prévues par les gabarits.
 
         Sans ce crochet les gabarits ne servaient à rien : rien n'appelait
         ``_apply_templates``, et la méthode étant privée elle n'était pas non
         plus joignable depuis l'extérieur. Une entrée naissait sans liste.
         """
+        now = fields.Datetime.now()
+        for vals in vals_list:
+            self._check_protected(vals)
+            self._check_schedule_right(vals)
+            # Une étape fournie à la création (colonne du kanban, import) court-
+            # circuite le calcul, `stage_date` comprise : la poser ici.
+            if vals.get("stage_id"):
+                vals.setdefault("stage_date", now)
         entries = super().create(vals_list)
         for entry in entries:
             self.env["bf.editorial.checklist"]._apply_templates(entry)
@@ -318,6 +415,414 @@ class EditorialEntry(models.Model):
     @api.model
     def _default_stage(self):
         return self.env["bf.editorial.stage"].search([], order="sequence", limit=1)
+
+    def _check_protected(self, vals):
+        forges = PROTECTED.intersection(vals)
+        if forges and not self.env.su:
+            raise AccessError(_(
+                "These fields are set by the approval and waiver actions "
+                "only: %s", ", ".join(sorted(forges)),
+            ))
+
+    def _check_schedule_right(self, vals):
+        """La date de publication programmée est un « go » : le travail planifié
+        publie seul, en super-usager. Le groupe Direction « approuve les dates »
+        ; un rédacteur ne se la donne pas."""
+        if vals.get("scheduled_publish_date") and not self.env.su and not \
+                self.env.user.has_group("bf_editorial.group_editorial_manager"):
+            raise AccessError(_(
+                "Setting the scheduled publication requires the \"Editorial "
+                "management\" group."
+            ))
+
+    def write(self, vals):
+        """Une étape posée à la main remet aussi le compteur d'âge à zéro."""
+        self._check_protected(vals)
+        self._check_schedule_right(vals)
+        if "stage_id" in vals and "stage_date" not in vals:
+            vals = dict(vals, stage_date=fields.Datetime.now())
+        return super().write(vals)
+
+    # --- l'étape calculée -------------------------------------------------
+    def _waived_codes(self):
+        """Les codes de motifs qu'une dérogation valide couvre aujourd'hui.
+
+        Le chemin et l'étape en tiennent compte comme la garde : un motif signé
+        ne retient plus l'entrée dans son jalon (sans quoi une entrée sous le
+        plancher de mots n'atteindrait jamais « Prêt », même dérogée).
+        """
+        self.ensure_one()
+        if not self.qa_waived or self.qa_waiver_stale:
+            return set()
+        canon = self.with_context(lang=self._canon_lang())
+        signes = set((self.qa_waiver_problems or "").split("\n"))
+        return {
+            code for code, message in canon._preflight_findings()
+            if code in WAIVABLE and message in signes
+        }
+
+    def _milestones(self):
+        """Les jalons du chemin, chacun (code, franchi, ce qui manque).
+
+        Ne lit QUE des champs stockés, ou des calculs faits de champs stockés :
+        c'est la condition pour que l'étape, qui en dépend, se stocke sans
+        mentir. La dérive de version (lue dans ir.module.module) n'en est pas.
+        """
+        self.ensure_one()
+        source = self.version_ids.filtered("is_source")[:1]
+        words = source.word_count if source else 0
+        floor = self.calendar_id.word_floor or 0
+        couverts = self._waived_codes()
+
+        framing_ok = bool(self.thesis and self.promise)
+        if self.kind != "blog":
+            writing_ok, writing_missing = True, ""
+        elif not self.post_id:
+            writing_ok, writing_missing = False, _("Link the post.")
+        elif not words:
+            writing_ok, writing_missing = False, _("The post is empty.")
+        elif floor and words < floor and "word_floor" in couverts:
+            writing_ok, writing_missing = True, ""
+        elif floor and words < floor:
+            writing_ok = False
+            writing_missing = _("%(words)s words out of %(floor)s.",
+                                words=words, floor=floor)
+        else:
+            writing_ok, writing_missing = True, ""
+
+        todo_claims = len(self.claim_ids.filtered(lambda c: c.verdict == "todo"))
+        dead = len(self.source_ids.filtered("is_dead"))
+        checking_missing = []
+        if todo_claims and "claims" not in couverts:
+            checking_missing.append(_("%s claim(s) without a verdict.", todo_claims))
+        if dead and "dead_source" not in couverts:
+            checking_missing.append(_("%s source(s) no longer respond.", dead))
+
+        open_lines = len(self.checklist_ids.filtered(
+            lambda c: not c.done and c.is_blocking
+        ))
+        if "checklist" in couverts:
+            open_lines = 0
+
+        review_missing = []
+        # Une dérogation VALIDE passe par `couverts` ; une dérogation périmée ne
+        # franchit rien (sans quoi l'étape dirait « Prêt » quand la garde
+        # refuse).
+        qa_ok = self.qa_state == "clean"
+        if self.qa_state == "todo" and "qa_todo" not in couverts:
+            review_missing.append(_("Run the QA."))
+        elif self.qa_state != "todo" and not qa_ok and "qa_findings" not in couverts:
+            review_missing.append(_("Clear the QA findings."))
+        if not self._langs_reviewed() and "langs" not in couverts:
+            review_missing.append(_("Review every required language."))
+        if not self._approval_ok() and "approval" not in couverts:
+            review_missing.append(
+                _("Get the reviewer's approval.") if self.reviewer_id
+                else _("Assign a reviewer.")
+            )
+
+        return [
+            ("framing", framing_ok,
+             "" if framing_ok else _("State the thesis and the promise (Angle tab).")),
+            ("writing", writing_ok, writing_missing),
+            ("checking", not checking_missing, " ".join(checking_missing)),
+            ("finishing", not open_lines,
+             _("%s blocking finishing touch(es) open.", open_lines) if open_lines else ""),
+            ("review", not review_missing, " ".join(review_missing)),
+            ("publication", bool(self.published_date),
+             "" if self.published_date else (
+                 _("Scheduled: the job publishes it on the approved date.")
+                 if self.scheduled_publish_date else _("Publish, or schedule a date.")
+             )),
+        ]
+
+    def _target_milestone(self):
+        """Le code de jalon de l'étape où l'entrée doit se trouver."""
+        self.ensure_one()
+        if self.published_date:
+            return "published"
+        if self.is_blocked and "blocked" not in self._waived_codes():
+            return "blocked"
+        if not (self.hook or self.thesis or self.promise or self.post_id):
+            # Une entrée qui sort de Bloqué n'est pas redevenue une idée : on y
+            # avait travaillé, elle reprend au cadrage.
+            if self.stage_id.milestone == "blocked":
+                return "framing"
+            return "idea"
+        for code, done, _missing in self._milestones()[:5]:
+            if not done:
+                return code
+        return "scheduled" if self.scheduled_publish_date else "ready"
+
+    @api.depends(
+        "published_date", "is_blocked", "hook", "thesis", "promise",
+        "post_id", "kind", "calendar_id.word_floor",
+        "version_ids.word_count", "version_ids.is_source",
+        "version_ids.state", "version_ids.source_changed",
+        "version_ids.lang_id", "calendar_id.lang_ids",
+        "calendar_id.require_all_langs", "calendar_id.require_approval",
+        "claim_ids.verdict", "source_ids.is_dead",
+        "checklist_ids.done", "checklist_ids.is_blocking",
+        "qa_state", "qa_waived", "qa_findings", "qa_waiver_findings",
+        "reviewer_id", "approved_by", "approved_fingerprint",
+        "version_ids.text_fingerprint", "scheduled_publish_date",
+        "calendar_id.website_id.language_ids", "qa_waiver_problems",
+        "qa_waiver_fingerprint", "source_ids.is_dead",
+    )
+    def _compute_stage_id(self):
+        stages = self.env["bf.editorial.stage"].search(
+            [("milestone", "!=", False)], order="sequence, id",
+        )
+        now = fields.Datetime.now()
+        for entry in self:
+            current = entry.stage_id
+            target = current
+            # Les décisions tiennent : une idée pas encore retenue (on l'en sort
+            # à la main, c'est le « on y va »), un abandon, ou une sortie
+            # constatée hors de l'atelier (clôture sans date de publication).
+            # Une idée publiée, elle, passe en clôture.
+            #
+            # Et tant qu'aucun fait n'est saisi (ni accroche, ni thèse, ni
+            # promesse, ni billet), il n'y a rien à calculer : l'étape posée à
+            # la main tient. Les entrées sociales, vidéo et infolettre n'ont
+            # souvent aucun de ces faits : sans cette règle, la migration
+            # les renverrait toutes en Idée, « Prêt » compris.
+            rien_saisi = not (entry.hook or entry.thesis or entry.promise
+                              or entry.post_id)
+            sticky = current and (
+                current.is_abandoned
+                or (current.milestone == "idea" and not entry.published_date)
+                or (current.is_closing and not entry.published_date)
+                or (rien_saisi and not entry.published_date
+                    and not entry.is_blocked and current.milestone != "blocked")
+            )
+            if not sticky:
+                code = entry._target_milestone()
+                candidates = stages.filtered(
+                    lambda s, c=code: s.milestone == c and (
+                        not s.calendar_ids or entry.calendar_id in s.calendar_ids
+                    )
+                )
+                if candidates:
+                    target = candidates[0]
+            if not target:
+                target = entry._default_stage()
+            if target != current:
+                entry.stage_date = now
+            else:
+                # Première mesure (migration) : la dernière écriture est la
+                # meilleure approximation de l'entrée dans l'étape.
+                entry.stage_date = entry.stage_date or entry.write_date or now
+            entry.stage_id = target
+
+    @api.depends("stage_date", "calendar_id.aging_warn_days",
+                 "calendar_id.aging_alert_days")
+    def _compute_stage_age(self):
+        now = fields.Datetime.now()
+        for entry in self:
+            age = max((now - entry.stage_date).days, 0) if entry.stage_date else 0
+            entry.stage_age_days = age
+            calendar = entry.calendar_id
+            warn = calendar.aging_warn_days if calendar else 7
+            alert = calendar.aging_alert_days if calendar else 14
+            if entry.published_date or entry.stage_id.is_abandoned:
+                level = "ok"
+            elif alert and age >= alert:
+                level = "alert"
+            elif warn and age >= warn:
+                level = "warn"
+            else:
+                level = "ok"
+            entry.stage_age_level = level
+
+    # --- le chemin, tel qu'il s'affiche --------------------------------------
+    def _path_labels(self):
+        return {
+            "framing": _("Framing"),
+            "writing": _("Writing"),
+            "checking": _("Fact-check"),
+            "finishing": _("Finishing touches"),
+            "review": _("Review"),
+            "publication": _("Publication"),
+        }
+
+    @api.depends(
+        "published_date", "is_blocked", "hook", "thesis", "promise",
+        "post_id", "kind", "calendar_id", "version_ids.word_count",
+        "version_ids.state", "version_ids.source_changed",
+        "claim_ids.verdict", "source_ids.is_dead", "checklist_ids.done",
+        "checklist_ids.is_blocking", "qa_state", "qa_waived",
+        "qa_findings", "reviewer_id", "approved_by", "approved_fingerprint",
+        "scheduled_publish_date",
+    )
+    @api.depends_context("lang")
+    def _compute_path(self):
+        labels = self._path_labels()
+        for entry in self:
+            steps = entry._milestones()
+            current = next((c for c, done, _m in steps if not done), None)
+            done_count = sum(1 for _c, done, _m in steps if done)
+            items, dots = [], []
+            for code, done, missing in steps:
+                if done:
+                    state, icon = "text-success", "fa-check-circle"
+                elif code == current:
+                    state = "text-danger" if entry.is_blocked else "text-warning"
+                    icon = "fa-dot-circle-o"
+                else:
+                    state, icon = "text-muted", "fa-circle-o"
+                tip = missing or _("Cleared")
+                items.append(Markup(
+                    '<li class="d-flex align-items-center me-3 {state}" title="{tip}">'
+                    '<i class="fa {icon} me-1" role="img" aria-label="{tip}"></i>'
+                    '<span class="{weight}">{label}</span></li>'
+                ).format(
+                    state=state, tip=tip, icon=icon, label=labels[code],
+                    weight="fw-bold" if code == current else "",
+                ))
+                dots.append(Markup(
+                    '<i class="fa {icon} {state} me-1" title="{label}: {tip}" '
+                    'role="img" aria-label="{label}: {tip}"></i>'
+                ).format(icon=icon, state=state, label=labels[code], tip=tip))
+            if current:
+                nxt = dict((c, m) for c, _d, m in steps)[current]
+                entry.path_next = _(
+                    "%(step)s: %(missing)s", step=labels[current], missing=nxt,
+                ) if nxt else labels[current]
+            else:
+                entry.path_next = False
+            html = Markup('<ol class="list-unstyled d-flex flex-wrap mb-1">%s</ol>') % Markup("").join(items)
+            if entry.is_blocked:
+                html += Markup('<div class="text-danger small"><i class="fa fa-ban me-1"></i>%s</div>') % (
+                    entry.blocking_summary or _("Entry blocked"))
+            if current:
+                html += Markup('<div class="small"><strong>%s</strong> %s</div>') % (
+                    _("Next step:"), entry.path_next)
+            entry.path_html = html
+            entry.path_mini_html = Markup('<span class="text-nowrap">%s</span>') % Markup("").join(dots)
+            entry.path_done_count = done_count
+
+    # --- approbation --------------------------------------------------------
+    def _source_fingerprint(self):
+        """L'empreinte du TEXTE source : on approuve, on signe, un texte."""
+        self.ensure_one()
+        source = self.version_ids.filtered("is_source")[:1]
+        return source.text_fingerprint or False
+
+    def _approval_ok(self):
+        self.ensure_one()
+        if not self.calendar_id or not self.calendar_id.require_approval:
+            return True
+        if not self.approved_by:
+            return False
+        return (self.approved_fingerprint or False) == self._source_fingerprint()
+
+    @api.depends("approved_by", "approved_fingerprint", "calendar_id.require_approval",
+                 "version_ids.text_fingerprint", "version_ids.is_source")
+    def _compute_approval(self):
+        for entry in self:
+            entry.approval_ok = entry._approval_ok()
+            entry.approval_stale = bool(
+                entry.approved_by
+                and (entry.approved_fingerprint or False) != entry._source_fingerprint()
+            )
+
+    def _check_can_approve(self):
+        self.ensure_one()
+        manager = self.env.user.has_group("bf_editorial.group_editorial_manager")
+        if self.reviewer_id and self.env.user != self.reviewer_id and not manager:
+            raise AccessError(_(
+                "Only the reviewer (%s) or Editorial management can approve "
+                "this entry.", self.reviewer_id.name,
+            ))
+        if not self.reviewer_id and not manager:
+            raise AccessError(_(
+                "This entry has no reviewer: only Editorial management can "
+                "approve it."
+            ))
+        if self.user_id and self.env.user == self.user_id and not manager:
+            raise AccessError(_(
+                "You are the assignee of this entry: approving your own text "
+                "is reserved to Editorial management."
+            ))
+
+    def action_approve(self):
+        """Approuver la relecture : une décision nommée, datée, et qui tombe
+        d'elle-même quand le fond du texte bouge."""
+        for entry in self:
+            entry._check_can_approve()
+            entry.sudo().write({
+                "approved_by": self.env.user.id,
+                "approved_on": fields.Datetime.now(),
+                "approved_fingerprint": entry._source_fingerprint(),
+            })
+            # sudo garde l'uid : c'est bien le relecteur qui ferme SA demande,
+            # sans dépendre des droits que d'autres modules exigent au passage
+            # (pièces jointes lues par `_action_done`).
+            entry.activity_ids.filtered(
+                lambda a: a.summary in entry._review_summaries()
+            ).sudo().action_feedback(feedback=_("Approved."))
+            entry.message_post(body=_("Review approved by %s.", self.env.user.name))
+        return True
+
+    def _review_summaries(self):
+        """Le résumé d'une demande de relecture, dans chaque langue où il a
+        pu être écrit (celle du relecteur, au moment de la demande)."""
+        self.ensure_one()
+        langs = {self._canon_lang(), self.reviewer_id.lang or "en_US", "en_US"}
+        return {self.with_context(lang=code).env._("Review requested") for code in langs}
+
+    def _langs_reviewed(self):
+        """Toutes les langues exigées sont-elles relues ? Même règle que
+        `langs_ready`, lue sur les champs stockés des créneaux."""
+        self.ensure_one()
+        # ⚠️ La politique générale vit dans ir.config_parameter, qui n'est pas
+        # une dépendance : la changer ne redéplace les entrées qu'au prochain
+        # fait qui bouge. La garde, elle, la relit à chaque fois.
+        if not self.calendar_id or not self.calendar_id._requires_all_langs():
+            return True
+        required = self._required_langs()
+        for lang in required:
+            version = self.version_ids.filtered(lambda v, l=lang: v.lang_id == l)[:1]
+            if not version or version.state not in READY_STATES or version.source_changed:
+                return False
+        return True
+
+    def action_revoke_approval(self):
+        for entry in self:
+            entry._check_can_approve()
+            if not entry.approved_by:
+                continue
+            entry.sudo().write({
+                "approved_by": False,
+                "approved_on": False,
+                "approved_fingerprint": False,
+            })
+            entry.message_post(body=_("Approval withdrawn by %s.", self.env.user.name))
+        return True
+
+    def action_request_review(self):
+        """Poser une activité au relecteur. Le courriel d'activité porte le
+        lien vers l'entrée : un clic, puis « Approuver »."""
+        for entry in self:
+            if not entry.reviewer_id:
+                raise UserError(_("Assign a reviewer first (Execution section)."))
+            today = fields.Date.context_today(self)
+            due = today
+            if entry.planned_date and entry.planned_date - timedelta(days=1) > today:
+                due = entry.planned_date - timedelta(days=1)
+            reviewer = entry.with_context(lang=entry.reviewer_id.lang or entry._canon_lang())
+            reviewer.activity_schedule(
+                "mail.mail_activity_data_todo",
+                date_deadline=due,
+                summary=reviewer.env._("Review requested"),
+                note=reviewer.env._(
+                    "Read the article, then press \"Approve\" on the entry. "
+                    "The approval lapses if the text changes."
+                ),
+                user_id=entry.reviewer_id.id,
+            )
+        return True
 
     @api.model
     def _group_expand_stage(self, stages, domain):
@@ -380,7 +885,8 @@ class EditorialEntry(models.Model):
                 and entry.source_version != current
             )
 
-    @api.depends("checklist_ids.done")
+    @api.depends("checklist_ids.done", "checklist_ids.is_blocking",
+                 "checklist_ids.deadline")
     def _compute_checklist_stats(self):
         for entry in self:
             entry.open_checklist_count = len(
@@ -388,10 +894,13 @@ class EditorialEntry(models.Model):
                     lambda c: not c.done and c.is_blocking
                 )
             )
+            entry.overdue_checklist_count = len(
+                entry.checklist_ids.filtered("is_overdue")
+            )
 
     @api.depends(
         "version_ids.state", "version_ids.word_count", "version_ids.lang_id",
-        "version_ids.is_source", "calendar_id",
+        "version_ids.is_source", "version_ids.source_changed", "calendar_id",
     )
     @api.depends_context("lang")
     def _compute_language_state(self):
@@ -427,8 +936,13 @@ class EditorialEntry(models.Model):
                 ))
                 if version.state != "published":
                     missing.append(lang.name)
-                if version.state not in READY_STATES:
+                if version.state not in READY_STATES or version.source_changed:
                     not_ready.append(lang.name)
+                if version.source_changed:
+                    lines.append(_(
+                        "%s: the source changed on substance since the "
+                        "review, to be reviewed again", lang.name,
+                    ))
 
             entry.langs_complete = not missing
             entry.langs_ready = not not_ready
@@ -515,7 +1029,13 @@ class EditorialEntry(models.Model):
                 moved = entry._move_required_slots(
                     "reviewed", ("todo", "translated"),
                 )
-                entry._log_slot_move(moved, "reviewed")
+                # Un créneau déjà « relu » mais dont la source a changé : cocher
+                # vaut relecture nouvelle, sinon la case se décoche d'elle-même.
+                perimes = entry.version_ids.filtered(
+                    lambda v: v.lang_id in required and v.source_changed
+                )
+                perimes.action_mark_reviewed()
+                entry._log_slot_move(moved | perimes, "reviewed")
             else:
                 # Un créneau publié ne se « dé-relit » pas : l'article est
                 # sorti. Si tous le sont, la case se recoche d'elle-même.
@@ -548,7 +1068,7 @@ class EditorialEntry(models.Model):
     @api.depends(
         "langs_complete", "open_checklist_count", "qa_state", "is_blocked",
         "word_count", "word_floor", "version_drift", "dead_source_count",
-        "unverified_claim_count", "calendar_id",
+        "unverified_claim_count", "calendar_id", "approval_ok",
     )
     @api.depends_context("lang")
     def _compute_preflight(self):
@@ -576,11 +1096,17 @@ class EditorialEntry(models.Model):
                 ))
             entry.preflight_summary = "\n".join(lignes)
 
-    @api.depends("qa_waived", "qa_waiver_findings", "qa_findings")
+    @api.depends("qa_waived", "qa_waiver_findings", "qa_findings",
+                 "qa_waiver_fingerprint", "version_ids.text_fingerprint",
+                 "version_ids.is_source")
     def _compute_qa_waiver_stale(self):
+        """Une signature tombe quand la QA voit autre chose, OU quand le texte
+        bouge. La seconde condition manquait : signée pendant que la QA était
+        « à passer », une dérogation ne se périmait jamais, et le texte pouvait être réécrit sous une garde verte."""
         for entry in self:
             entry.qa_waiver_stale = bool(entry.qa_waived) and (
                 (entry.qa_waiver_findings or "") != (entry.qa_findings or "")
+                or (entry.qa_waiver_fingerprint or False) != entry._source_fingerprint()
             )
 
     def _preflight_problems(self, ignore_waiver=False):
@@ -611,10 +1137,9 @@ class EditorialEntry(models.Model):
     def _preflight_findings(self):
         """Les motifs de refus, chacun avec son code. Liste vide = feu vert.
 
-        Le code sert à savoir lequel se signe : les motifs de JUGEMENT (la QA
-        a vu quelque chose, l'article est court) se signent, les motifs de
-        FAIT (une dépendance n'est pas sortie, une source est morte, une
-        langue n'a pas été relue) ne se signent pas — ils se règlent.
+        Le code sert à savoir lequel se signe et quel jalon il retient. Depuis
+        18.0.1.12.0, tous se signent (`WAIVABLE`), mot pour mot, et la
+        signature tombe dès que le texte source change.
         """
         self.ensure_one()
         problems = []
@@ -626,7 +1151,7 @@ class EditorialEntry(models.Model):
 
         if self.open_checklist_count:
             problems.append(("checklist", _(
-                "%s blocking to-do(s) left in the checklist.",
+                "%s blocking finishing touch(es) open.",
                 self.open_checklist_count,
             )))
 
@@ -662,6 +1187,21 @@ class EditorialEntry(models.Model):
             problems.append(("claims", _(
                 "%s claim(s) without a verdict.", self.unverified_claim_count,
             )))
+
+        if not self._approval_ok():
+            if not self.reviewer_id:
+                problems.append(("approval", _(
+                    "Review not approved: no reviewer assigned."
+                )))
+            elif self.approved_by:
+                problems.append(("approval", _(
+                    "Review approval lapsed: the source text changed "
+                    "since %s approved it.", self.approved_by.name,
+                )))
+            else:
+                problems.append(("approval", _(
+                    "Review not approved by %s.", self.reviewer_id.name,
+                )))
 
         # La politique multilingue est la dernière, parce que c'est celle qui
         # se règle et qu'il faut la lire en connaissant le reste.
@@ -775,9 +1315,7 @@ class EditorialEntry(models.Model):
         problems = self._waivable_problems()
         if not problems:
             raise UserError(_(
-                "There is nothing to sign: no judgment-based reason holds "
-                "this entry back. What remains at preflight gets fixed, "
-                "not signed."
+                "There is nothing to sign: nothing holds this entry back."
             ))
         wizard = self.env["bf.editorial.waiver"].create({
             "entry_id": self.id,
@@ -795,18 +1333,24 @@ class EditorialEntry(models.Model):
     def _sign_waiver(self, reason):
         """Poser la signature. Appelée par la fenêtre, jamais par un bouton."""
         self.ensure_one()
+        if not self.env.user.has_group("bf_editorial.group_editorial_manager"):
+            raise AccessError(_(
+                "Signing a waiver requires the \"Editorial management\" "
+                "group."
+            ))
         problems = self._waivable_problems()
         if not problems:
             raise UserError(_("There is nothing left to sign."))
         # Figés dans la langue canonique (voir `_canon_lang`) ; `problems` reste celui de la personne.
         figes = self.with_context(lang=self._canon_lang())._waivable_problems()
-        self.write({
+        self.sudo().write({
             "qa_waived": True,
             "qa_waiver_reason": reason,
             "qa_waiver_problems": "\n".join(figes),
             "qa_waiver_findings": self.qa_findings or False,
             "qa_waived_by": self.env.user.id,
             "qa_waived_on": fields.Datetime.now(),
+            "qa_waiver_fingerprint": self._source_fingerprint(),
         })
         self.message_post(body=_(
             "Waiver signed by %(qui)s.\n\nReasons "
@@ -829,13 +1373,14 @@ class EditorialEntry(models.Model):
                 ))
             if not entry.qa_waived:
                 continue
-            entry.write({
+            entry.sudo().write({
                 "qa_waived": False,
                 "qa_waiver_reason": False,
                 "qa_waiver_problems": False,
                 "qa_waiver_findings": False,
                 "qa_waived_by": False,
                 "qa_waived_on": False,
+                "qa_waiver_fingerprint": False,
             })
             entry.message_post(body=_(
                 "Waiver revoked by %s. The preflight guard resumes.",
@@ -886,6 +1431,10 @@ class EditorialEntry(models.Model):
             return False
 
         self.post_id.invalidate_recordset(["content"])
+        # L'écriture SQL ne passe pas par le crochet du billet : les mots et
+        # les empreintes se rafraîchissent ici, sinon la péremption tomberait
+        # à la retouche suivante, attribuée à tort.
+        self.action_sync_from_post()
         lignes = []
         phrases = {
             "titres_vides": _("%s empty heading(s) replaced by a spacer"),
@@ -928,6 +1477,50 @@ class EditorialEntry(models.Model):
             ("{%s}" % lang, html, self.post_id.id),
         )
 
+    def action_open_override(self):
+        """Ouvrir la fenêtre « Publier quand même ».
+
+        Pas de dérogation à signer d'abord : la fenêtre montre tout ce qu'on
+        outrepasse, exige une raison écrite, et publie tout de suite. Le
+        chatter garde les motifs et la raison, sous le nom de qui l'a fait.
+        """
+        self.ensure_one()
+        if not self.env.user.has_group("bf_editorial.group_editorial_manager"):
+            raise AccessError(_(
+                "Publishing requires the \"Editorial management\" group."
+            ))
+        if self.published_date:
+            raise UserError(_("This entry is already published."))
+        problems = self._preflight_problems()
+        if not problems:
+            return self.action_publish()
+        wizard = self.env["bf.editorial.waiver"].create({
+            "entry_id": self.id,
+            "mode": "override",
+            "problems": "\n".join("• " + p for p in problems),
+        })
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "bf.editorial.waiver",
+            "res_id": wizard.id,
+            "view_mode": "form",
+            "target": "new",
+            "name": _("Publish anyway"),
+        }
+
+    def _publish_override(self, reason):
+        """Publier en outrepassant la garde. Appelée par la fenêtre seulement."""
+        self.ensure_one()
+        if not self.env.user.has_group("bf_editorial.group_editorial_manager"):
+            raise AccessError(_(
+                "Publishing requires the \"Editorial management\" group."
+            ))
+        if self.published_date:
+            raise UserError(_("This entry is already published."))
+        problems = self._preflight_problems()
+        self._do_publish(override=(reason, problems) if problems else None)
+        return True
+
     def action_publish(self):
         """Publier, si et seulement si la garde de pré-vol est verte.
 
@@ -950,11 +1543,16 @@ class EditorialEntry(models.Model):
             entry._do_publish()
         return True
 
-    def _do_publish(self):
-        """L'écriture proprement dite. Isolée pour que le cron la partage."""
+    def _do_publish(self, override=None):
+        """L'écriture proprement dite. Isolée pour que le cron la partage.
+
+        ``override`` : (raison, motifs) quand on publie en outrepassant la garde.
+        """
         self.ensure_one()
         if self.post_id and not self.post_id.is_published:
-            self.post_id.sudo().write({"is_published": True})
+            self.post_id.sudo().with_context(
+                bf_editorial_publishing=True,
+            ).write({"is_published": True})
         closing = self.env["bf.editorial.stage"].search(
             [("is_closing", "=", True)], order="sequence", limit=1,
         )
@@ -963,7 +1561,18 @@ class EditorialEntry(models.Model):
             values["stage_id"] = closing.id
         self.write(values)
         self._release_versions()
-        if self.qa_waived and not self.qa_waiver_stale:
+        if override:
+            raison, motifs = override
+            # Trois gestes distincts, trois traces distinctes : au vert, sous
+            # dérogation signée, en outrepassant. On doit pouvoir les compter.
+            self.message_post(body=_(
+                "Published OVERRIDING the preflight guard, by %(qui)s.\n\n"
+                "Reasons overridden:\n%(motifs)s\n\nReason: %(raison)s",
+                qui=self.env.user.name,
+                motifs="\n".join("• " + p for p in motifs),
+                raison=raison,
+            ))
+        elif self.qa_waived and not self.qa_waiver_stale:
             # Publier sous dérogation et publier au vert ne sont pas le même
             # geste. Le chatter doit pouvoir les distinguer des mois plus tard.
             self.message_post(body=_(
@@ -978,7 +1587,60 @@ class EditorialEntry(models.Model):
         else:
             self.message_post(body=_("Published, preflight guard green."))
 
-    def _release_versions(self):
+    def _record_outside_publication_due(self):
+        """Constater, parmi ces entrées, celles dont le billet est DÉJÀ visible.
+
+        Exclues : une entrée déjà publiée, une entrée abandonnée (son abandon
+        est une décision, un billet en ligne ne l'écrase pas), et un billet
+        planifié nativement par Odoo (publié, mais à une date future : il n'est
+        pas encore visible).
+        """
+        now = fields.Datetime.now()
+        dues = self.filtered(
+            lambda e: not e.published_date
+            and e.post_id and e.post_id.is_published
+            and not e.stage_id.is_abandoned
+            and (e.post_id.published_date or now) <= now
+        )
+        for entry in dues:
+            entry._record_outside_publication()
+        return dues
+
+    def _record_outside_publication(self):
+        """Prendre acte d'un billet publié hors de l'atelier.
+
+        La date est celle du billet, l'étape passe à la clôture, les créneaux
+        sortent avec l'article. Le chatter dit ce que la garde aurait refusé :
+        c'est la trace qui manquait.
+        """
+        self.ensure_one()
+        if self.published_date or not self.post_id:
+            return False
+        problems = self._preflight_problems()
+        closing = self.env["bf.editorial.stage"].search(
+            [("is_closing", "=", True)], order="sequence", limit=1,
+        )
+        values = {
+            "published_date": self.post_id.published_date or fields.Datetime.now(),
+        }
+        if closing:
+            values["stage_id"] = closing.id
+        self.write(values)
+        self._release_versions(only_reviewed=True)
+        if problems:
+            self.message_post(body=_(
+                "Published from the blog, outside the workshop. The preflight "
+                "guard was not consulted; it would have refused:\n%s",
+                "\n".join("• " + p for p in problems),
+            ))
+        else:
+            self.message_post(body=_(
+                "Published from the blog, outside the workshop, preflight "
+                "guard green."
+            ))
+        return True
+
+    def _release_versions(self, only_reviewed=False):
         """Faire sortir les créneaux de langue avec l'article.
 
         Un créneau relu qui reste « à relire » après la publication ferait
@@ -994,6 +1656,11 @@ class EditorialEntry(models.Model):
         if required:
             versions = versions.filtered(lambda v: v.lang_id in required)
         pending = versions.filtered(lambda v: v.state != "published")
+        if only_reviewed:
+            # Constat d'une sortie hors de l'atelier : seul un créneau relu est
+            # réputé sorti. Un créneau jamais traduit reste à faire (le repli de
+            # langue du site sert alors le texte de la source).
+            pending = pending.filtered(lambda v: v.state == "reviewed")
         if pending:
             pending.write({"state": "published"})
         self.version_ids.action_freeze_slug()
@@ -1007,6 +1674,10 @@ class EditorialEntry(models.Model):
         Elle est signalée à son responsable plutôt que publiée à moitié.
         """
         now = fields.Datetime.now()
+        # Les billets planifiés nativement par Odoo, devenus visibles depuis.
+        self.search([
+            ("published_date", "=", False), ("post_id.is_published", "=", True),
+        ])._record_outside_publication_due()
         due = self.search([
             ("scheduled_publish_date", "<=", now),
             ("published_date", "=", False),
@@ -1018,9 +1689,14 @@ class EditorialEntry(models.Model):
             entry = entry.with_context(lang=entry.user_id.lang or entry._canon_lang())
             problems = entry._preflight_problems()
             if problems:
+                # Une fois suffit : le travail planifié passe toutes les heures,
+                # et un refus déjà signalé n'a pas à l'être vingt-quatre fois.
+                resume = entry.env._("Scheduled publication refused")
+                if entry.activity_ids.filtered(lambda a: a.summary == resume):
+                    continue
                 entry.activity_schedule(
                     "mail.mail_activity_data_todo",
-                    summary=entry.env._("Scheduled publication refused"),
+                    summary=resume,
                     note=entry.env._(
                         "The approved date has passed, but the preflight "
                         "guard refused:<br/>%s",

@@ -15,6 +15,7 @@ class TestAuditRecalcul(TransactionCase):
     def setUp(self):
         super().setUp()
         self.cal = self.env["bf.editorial.calendar"].create({
+            "require_approval": False,
             "name": "Audit", "require_all_langs": "no", "word_floor": 100,
         })
         self.e = self.env["bf.editorial.entry"].create({

@@ -131,6 +131,7 @@ class TestReparationSurUnBillet(TransactionCase):
             ),
         })
         self.calendrier = self.env["bf.editorial.calendar"].create({
+            "require_approval": False,
             "name": "Réparation", "require_all_langs": "no", "word_floor": 0,
         })
         self.entree = self.env["bf.editorial.entry"].create({

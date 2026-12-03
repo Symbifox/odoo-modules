@@ -7,12 +7,21 @@
         <field name="arch" type="xml">
             <form string="Sign a waiver">
                 <field name="entry_id" invisible="1"/>
-                <div class="alert alert-warning" role="alert">
+                <field name="mode" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="mode != 'sign'">
                     <p>
-                        The QA keeps saying what it sees. What you are signing is the refusal to publish: it gives way on the reasons below, and on those only.
+                        The checks keep saying what they see. What you are signing is the refusal to publish: it gives way on the reasons below, word for word, and on those only.
                     </p>
                     <p class="mb-0">
-                        As soon as the article text changes, the waiver stops covering anything and the guard resumes.
+                        As soon as one of these reasons changes, or the QA reports something new, the waiver stops covering it and the guard resumes.
+                    </p>
+                </div>
+                <div class="alert alert-danger" role="alert" invisible="mode != 'override'">
+                    <p>
+                        The preflight guard refuses this publication for the reasons below. You are about to publish anyway, right now.
+                    </p>
+                    <p class="mb-0">
+                        The reasons and your explanation go to the chatter under your name.
                     </p>
                 </div>
                 <group>
@@ -20,12 +29,15 @@
                            readonly="1"/>
                 </group>
                 <group>
-                    <field name="reason" nolabel="1" colspan="2"
+                    <field name="reason" nolabel="1" colspan="2" required="1"
                            placeholder="Why these reasons are acceptable on this article."/>
                 </group>
                 <footer>
                     <button name="action_sign" type="object" string="Sign"
-                            class="btn-primary"/>
+                            class="btn-primary" invisible="mode != 'sign'"/>
+                    <button name="action_override" type="object"
+                            string="Publish anyway" class="btn-danger"
+                            invisible="mode != 'override'"/>
                     <button string="Cancel" class="btn-secondary"
                             special="cancel"/>
                 </footer>

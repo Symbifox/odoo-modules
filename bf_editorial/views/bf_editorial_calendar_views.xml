@@ -37,6 +37,9 @@
                         <group string="Rules">
                             <field name="cadence_days"/>
                             <field name="word_floor"/>
+                            <field name="require_approval"/>
+                            <field name="aging_warn_days"/>
+                            <field name="aging_alert_days"/>
                             <field name="lang_ids" widget="many2many_tags"/>
                             <field name="require_all_langs"/>
                             <field name="campaign_id"/>

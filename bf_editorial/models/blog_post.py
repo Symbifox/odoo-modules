@@ -50,8 +50,28 @@ class BlogPost(models.Model):
         afficher un vert périmé.
         """
         result = super().write(vals)
+        # ⚠️ sudo (l'uid reste, pour la trace) : un éditeur du site sans groupe
+        # éditorial ne lit pas les entrées, et la simple
+        # lecture du lien levait une AccessError sur son bouton « Publier ».
+        posts = self.sudo()
+        if (vals.get("is_published") or vals.get("website_published")) and not \
+                self.env.context.get("bf_editorial_publishing"):
+            # Publié depuis le blogue, sans passer par l'atelier : l'atelier en
+            # prend acte au lieu d'ignorer la sortie : sans quoi un article en
+            # ligne passait encore pour « à publier ». Une date de
+            # publication FUTURE est la planification native d'Odoo : le billet
+            # n'est pas encore visible, le travail planifié le constatera.
+            posts.filtered("is_published").mapped(
+                "editorial_entry_ids"
+            )._record_outside_publication_due()
+        if "content" in vals:
+            # Les mots et les empreintes de chaque créneau suivent le billet :
+            # c'est d'eux que le chemin, l'approbation et la version sœur
+            # tiennent leur état. Lecture seule du billet, jamais d'écriture.
+            for entry in posts.mapped("editorial_entry_ids"):
+                self.env["bf.editorial.version"].sudo()._sync_from_post(entry)
         if "content" in vals or "name" in vals:
-            entries = self.mapped("editorial_entry_ids").filtered(
+            entries = posts.mapped("editorial_entry_ids").filtered(
                 lambda e: e.qa_state != "todo"
             )
             if entries:

@@ -5,7 +5,10 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.11.2",
+    # 18.0.1.12.0 : chemin de publication calculé, finitions à
+    #   échéance, approbation du relecteur, version sœur à relire, garde
+    #   outrepassable (dérogation sur tous les motifs, « Publier quand même »).
+    "version": "18.0.1.12.0",
     "category": "Marketing",
     "summary": "Calendrier éditorial, cadence mesurée et contrôles de publication"
                " pour le blogue — l'état se calcule, seules les décisions se stockent",
@@ -26,7 +29,16 @@ Fonctionnalités
 ---------------
 * **Entrée éditoriale** rattachée ou non à un billet : angle, promesse,
   audience, mot-clé visé, dépendances de publication, sources et affirmations
-  vérifiées, liste de contrôle des restes humains.
+  vérifiées, finitions à échéance (visuels, texte alternatif, liens croisés).
+* **Chemin de publication** : six jalons calculés depuis les faits (cadrage,
+  rédaction, vérification, finitions, relecture, publication), en haut du
+  formulaire et sur la carte. L'étape suit d'elle-même le premier jalon non
+  franchi, et la carte dit depuis combien de jours l'entrée y est.
+* **Approbation du relecteur** : nommée, datée, et périmée dès que le texte
+  source change.
+* **Version sœur** : un créneau relu repasse « à relire » quand la source
+  change sur le fond (paragraphe, intertitre, chiffre, lien), pas à chaque
+  coquille.
 * **Créneaux de langue** : une entrée porte une version par langue, avec son
   état, ses mots et son slug figé. Une entrée reste incomplète tant que toutes
   ses langues requises ne sont pas sorties, et ce comportement se règle.
@@ -41,11 +53,13 @@ Fonctionnalités
   images sans texte alternatif, couleurs en ligne à faible contraste,
   marqueurs de rédaction oubliés, plancher de mots, cohérence de structure
   entre créneaux de langue.
-* **Garde de pré-vol** : la publication refuse tant que la liste de contrôle
-  n'est pas verte, que la publication soit manuelle ou différée.
-* **Dérogation signée** : quand un constat est acceptable sur cet article-là,
-  la direction éditoriale le dit par écrit et le refus cède sur ce motif, sur
-  celui-là seulement, et jusqu'à ce que le texte bouge.
+* **Garde de pré-vol** : la publication refuse tant que les finitions, la QA,
+  les langues ou l'approbation ne sont pas vertes, que la publication soit
+  manuelle ou différée. « Publier quand même » passe outre, raison écrite à
+  l'appui, et le chatter le dit.
+* **Dérogation signée** : quand un motif est acceptable sur cet article-là,
+  la direction éditoriale le dit par écrit et le refus cède sur ce motif, mot
+  pour mot, y compris à la date planifiée, et jusqu'à ce qu'il change.
 * **Réparations mécaniques** : les deux défauts qui n'appellent aucun
   arbitrage (titre vide laissé par l'éditeur, en-tête de tableau sans portée)
   se corrigent d'un bouton, dans toutes les langues.
