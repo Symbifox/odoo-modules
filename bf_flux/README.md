@@ -58,6 +58,24 @@ in quarterly earnings calls from issuers in the right industry.
 - **Polling interval in minutes**, 15 at the least, which is the polling step.
   Watched topics' lists come first in the email digest.
 
+- **Delivery categories.** Each person chooses, list by list, a category and a
+  frequency: twice a day at two fixed hours in their own time zone, daily,
+  weekly, or none. One email goes out per person and category, assembled from
+  reusable blocks (header, greeting, summary, "read first", cards by group,
+  titles only, footer). With no category, the "Simple digest" keeps the
+  former subject and content. A twice-daily slot wakes the sender at the hour
+  itself instead of waiting for the hourly run.
+- **One line per CVE.** In a category that asks for it, the vendor's advisory
+  and the distributions' notices for the same CVE become one card, with "Also
+  at: …" underneath. A notice citing more than three CVEs (a monthly bulletin)
+  is never merged.
+- **List templates.** A template carries sources (name, address, full text or
+  not), terms, exclusions, watched topics with their nature, and the suggested
+  category. "Create the list" builds it once; pressed again, it completes the
+  existing list without duplicating anything. Sources already known in the
+  company are reused. Starter templates: Mentions of us (your company's name),
+  Tech news in French.
+
 ## What it does not do
 
 - It does not judge relevance beyond rules. AI scoring belongs in a bridge
@@ -70,6 +88,9 @@ in quarterly earnings calls from issuers in the right industry.
 - `bf.flux.sujet.description`: who a watched topic is and which namesakes to
   ignore, read by the AI bridge.
 - `bf.flux.element._flux_nettoyer_texte()`: strip a site's page template.
+- `bf.flux.categorie._flux_priorite_fusion()`: which notice heads a CVE group.
+- `bf.flux.modele._flux_sources_calculees()`: sources computed by a template's
+  generator rather than listed.
 
 ## Wizards are owner-scoped
 

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La synthèse de Gen, en tête du courriel. Reçoit `synthese` :
+         texte, points [(retenue, pourquoi)], erreur. -->
+    <template id="bloc_synthese_gen" name="Flux : bloc synthèse de Gen">
+        <div style="margin: 0 0 18px 0; padding: 12px 14px; background: #E0F2FB; border-radius: 4px;">
+            <div style="font-size: 12px; font-weight: bold; color: #0B6A94; text-transform: uppercase; letter-spacing: 0.5px;">La synthèse de Gen</div>
+            <t t-if="synthese['texte']">
+                <p style="margin: 6px 0 0 0; color: #2D3031;" t-out="synthese['texte']"/>
+                <ul t-if="synthese['points']" style="margin: 8px 0 0 0; padding-left: 18px;">
+                    <li t-foreach="synthese['points']" t-as="p" style="margin-bottom: 4px;">
+                        <a t-att-href="url_lire(p[0])" t-out="p[0].titre" style="color: #0B6A94;"/>
+                        <t t-if="p[1]"> : <t t-out="p[1]"/></t>
+                    </li>
+                </ul>
+            </t>
+            <p t-else="" style="margin: 6px 0 0 0; color: #6B7280; font-size: 13px;">Synthèse indisponible pour cet envoi : les éléments suivent, triés.</p>
+        </div>
+    </template>
+</odoo>

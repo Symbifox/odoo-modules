@@ -79,6 +79,7 @@
                             <field name="sujet_ids" context="{'default_liste_id': id}">
                                 <list decoration-muted="etat == 'propose'">
                                     <field name="name"/>
+                                    <field name="nature" optional="show"/>
                                     <field name="partner_id" optional="show"/>
                                     <field name="langues" optional="hide"/>
                                     <field name="etat" widget="badge" decoration-success="etat == 'actif'"/>

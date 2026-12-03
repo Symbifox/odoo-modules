@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Les blocs réutilisables des livraisons de veille. Chaque catégorie en
+         assemble une suite ; la mise en page commune (bluefox_branding, ou
+         bf_flux_branding) les enveloppe. Styles en ligne : c'est un courriel.
+
+         Valeurs reçues : categorie, user, retenues, groupes (titre, url, total,
+         autres, retenues), total, periode, url_abonnements, url_lire(r),
+         badges(r), doublons(r), montrer_raison, resume_court(t), date_locale(dt),
+         ligne. -->
+
+    <template id="bloc_entete" name="Flux : bloc en-tête">
+        <div style="margin: 0 0 16px 0; padding: 0 0 10px 0; border-bottom: 2px solid #29ABE1;">
+            <div style="font-size: 20px; font-weight: bold; color: #2D3031;" t-out="categorie.name"/>
+            <div style="font-size: 13px; color: #6B7280; margin-top: 4px;">
+                <t t-out="total"/> élément<t t-if="total != 1">s</t>
+                <t t-if="periode"> · <t t-out="periode"/></t>
+            </div>
+        </div>
+    </template>
+
+    <template id="bloc_intro" name="Flux : bloc salutation">
+        <p style="margin: 0 0 12px 0;">Bonjour <t t-out="user.name or ''"/>,</p>
+        <p style="margin: 0 0 16px 0;">Voici ce que vos listes de flux ont retenu depuis le dernier résumé.</p>
+    </template>
+
+    <template id="bloc_sommaire" name="Flux : bloc sommaire">
+        <table t-if="groupes" style="border-collapse: collapse; margin: 0 0 16px 0; font-size: 13px;">
+            <tr t-foreach="groupes" t-as="g">
+                <td style="padding: 2px 12px 2px 0;"><a t-att-href="g['url']" t-out="g['titre']" style="color: #0B6A94;"/></td>
+                <td style="padding: 2px 0; text-align: right; color: #2D3031;"><t t-out="g['total']"/></td>
+            </tr>
+        </table>
+        <p t-if="not groupes" style="margin: 0 0 16px 0; color: #6B7280;">Rien de neuf depuis le dernier envoi.</p>
+    </template>
+
+    <!-- Une carte : titre, émetteur et date, badges, chapeau, raison du jugement. -->
+    <template id="carte" name="Flux : carte d'élément">
+        <div style="margin: 0 0 14px 0; padding: 8px 10px; border-left: 3px solid #29ABE1; background: #F7F9FA;">
+            <div style="font-weight: bold;"><a t-att-href="url_lire(r)" t-out="r.titre" style="color: #0B6A94; text-decoration: none;"/></div>
+            <div style="font-size: 12px; color: #6B7280; margin-top: 2px;">
+                <t t-out="r.emetteur or ''"/><t t-if="r.emetteur and r.date_publication"> · </t><t t-out="date_locale(r.date_publication)"/>
+                <t t-foreach="badges(r)" t-as="b">
+                    <span t-attf-style="display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 3px; background: #{b[1]}; color: #{b[2]}; font-size: 11px;" t-out="b[0]"/>
+                </t>
+            </div>
+            <div t-if="r.element_id.resume" style="font-size: 13px; margin-top: 4px; color: #2D3031;" t-out="resume_court(r.element_id.resume)"/>
+            <t t-set="aussi" t-value="doublons(r) if doublons else False"/>
+            <div t-if="aussi" style="font-size: 12px; margin-top: 4px; color: #6B7280;">
+                Aussi chez : <t t-out="', '.join(sorted(set([e for e in aussi.mapped('emetteur') if e] or aussi.element_id.source_ids.mapped('name'))))"/>
+            </div>
+            <div t-if="montrer_raison and r.raison" style="font-size: 12px; margin-top: 4px; color: #374151;">
+                <i>Gen : <t t-out="r.raison"/></i>
+            </div>
+        </div>
+    </template>
+
+    <template id="bloc_top" name="Flux : bloc les plus importants">
+        <t t-if="retenues">
+            <h3 style="margin: 16px 0 8px 0; font-size: 16px; color: #2D3031;">À lire en premier</h3>
+            <t t-foreach="retenues[:5]" t-as="r"><t t-call="bf_flux.carte"/></t>
+        </t>
+    </template>
+
+    <template id="bloc_cartes" name="Flux : bloc cartes par groupe">
+        <t t-foreach="groupes" t-as="g">
+            <h3 t-if="len(groupes) &gt; 1 or categorie.regroupement != 'aucun'" style="margin: 20px 0 8px 0; font-size: 16px; color: #2D3031;">
+                <t t-out="g['titre']"/>
+                <span style="font-weight: normal; color: #6B7280; font-size: 13px;"> · <t t-out="g['total']"/></span>
+            </h3>
+            <t t-foreach="g['retenues']" t-as="r"><t t-call="bf_flux.carte"/></t>
+            <p t-if="g['autres']" style="margin: 6px 0 0 0; font-size: 13px;">
+                Et <t t-out="g['autres']"/> autre<t t-if="g['autres'] &gt; 1">s</t> :
+                <a t-att-href="g['url']">tout voir dans Odoo</a>.
+            </p>
+        </t>
+    </template>
+
+    <!-- Le format du résumé d'avant : titre et émetteur seulement. -->
+    <template id="bloc_cartes_compactes" name="Flux : bloc titres seuls">
+        <t t-foreach="groupes" t-as="g">
+            <h3 style="margin: 20px 0 8px 0; font-size: 16px;">
+                <t t-out="g['titre']"/>
+                <span style="font-weight: normal; color: #6B7280; font-size: 13px;">
+                    · <t t-out="g['total']"/> élément<t t-if="g['total'] &gt; 1">s</t>
+                </span>
+            </h3>
+            <ul style="padding-left: 18px; margin: 0;">
+                <li t-foreach="g['retenues']" t-as="r" style="margin-bottom: 8px;">
+                    <a t-att-href="url_lire(r)" t-out="r.titre"/>
+                    <t t-if="r.emetteur"><br/><span style="color: #6B7280; font-size: 12px;" t-out="r.emetteur"/></t>
+                </li>
+            </ul>
+            <p t-if="g['autres']" style="margin: 6px 0 0 0; font-size: 13px;">
+                Et <t t-out="g['autres']"/> autre<t t-if="g['autres'] &gt; 1">s</t> :
+                <a t-att-href="g['url']">tout voir dans Odoo</a>.
+            </p>
+        </t>
+    </template>
+
+    <template id="bloc_pied" name="Flux : bloc pied">
+        <p t-if="categorie.code == 'resume_simple'" style="margin: 24px 0 0 0; font-size: 12px; color: #6B7280;">
+            Vous recevez ce résumé parce que ces listes vous sont adressées, nommément ou par votre service ou l'un de vos projets.
+            <a t-att-href="url_abonnements">Régler la fréquence ou se désabonner</a>.
+        </p>
+        <p t-else="" style="margin: 24px 0 0 0; font-size: 12px; color: #6B7280;">
+            <t t-if="categorie.description"><t t-out="categorie.description"/><br/></t>
+            Vous recevez ce courriel parce que ces listes vous sont adressées, nommément ou par votre service ou l'un de vos projets.
+            <a t-att-href="url_abonnements">Changer la catégorie, la fréquence ou se désabonner</a>.
+        </p>
+    </template>
+
+    <!-- Le gabarit de courriel commun : le corps est assemblé par la catégorie
+         et voyage dans le contexte, déjà rendu. Un seul mail.template pour
+         toutes les catégories. -->
+    <record id="mail_template_livraison" model="mail.template">
+        <field name="name">Flux RSS : livraison de veille</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="subject">{{ ctx.get('flux_sujet') or 'Vos flux' }}</field>
+        <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="lang">{{ object.lang }}</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px;"><t t-out="ctx.get('flux_corps') or ''"/></div>
+        </field>
+    </record>
+</odoo>

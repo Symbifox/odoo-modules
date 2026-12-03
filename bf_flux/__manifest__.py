@@ -3,7 +3,7 @@
     "name": "Flux RSS",
     "summary": "Des flux RSS relevés, dédoublonnés et triés par règles, "
                "diffusés par service ou par projet dans Discuss et par courriel",
-    "version": "18.0.1.2.4",
+    "version": "18.0.1.4.0",
     "category": "Productivity",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -22,6 +22,9 @@
         "security/bf_flux_rules.xml",
         "data/ir_cron.xml",
         "data/mail_template.xml",
+        "data/flux_blocs.xml",
+        "data/flux_categories.xml",
+        "data/flux_modeles.xml",
         "wizard/poser_projet_views.xml",
         "views/flux_source_views.xml",
         "views/flux_element_views.xml",
@@ -29,6 +32,8 @@
         "views/flux_liste_views.xml",
         "views/flux_sujet_views.xml",
         "views/flux_preference_views.xml",
+        "views/flux_categorie_views.xml",
+        "views/flux_modele_views.xml",
         "views/flux_menus.xml",
     ],
     "description": """
@@ -67,8 +72,24 @@ Ce qu'il fait
   désabonner d'une liste sans quitter son service.
 * **La diffusion se fait dans Discuss et par courriel.** Chaque liste a son
   canal, tenu au fil de ses membres. Le résumé courriel est quotidien,
-  hebdomadaire ou coupé, au choix de chacun ; il porte la mise en page de la
+  hebdomadaire, deux fois par jour ou coupé, au choix de chacun ; il porte la mise en page de la
   maison et s'arrête à 25 éléments par liste, avec un lien vers le reste.
+* **Une catégorie de livraison dit ce que le courriel prend et comment il se
+  lit.** Chacun choisit, pour chaque liste, une catégorie et une fréquence :
+  deux fois par jour à heures fixes (dans son fuseau), chaque jour, chaque
+  semaine. Une catégorie assemble des blocs réutilisables (en-tête, sommaire,
+  cartes, titres seuls, pied) sous la mise en page commune ; les modules de
+  liaison en ajoutent (synthèse de Gen, matrice des menaces, état de la pile).
+  Catégories de départ ici : Résumé simple (le format d'avant), Veille
+  sectorielle par sujet, On parle de nous.
+* **Une ligne par CVE.** La même faille arrive par la CVE, l'avis de l'éditeur
+  et celui de chaque distribution : une catégorie les lit sur une seule carte,
+  les autres sources nommées dessous (sauf le résumé simple, inchangé).
+* **Des modèles de listes** créent une veille d'un bouton : sources vérifiées,
+  termes, sujets et catégorie suggérée. Recréer depuis un modèle complète la
+  liste existante au lieu d'en faire une deuxième.
+* **Un sujet surveillé a une nature** (nous, client, concurrent, fournisseur,
+  partenaire, secteur) : une catégorie peut ne prendre qu'une nature.
 * **Un élément se pose au fil d'un projet** d'un geste.
 
 Ce qu'il ne fait pas

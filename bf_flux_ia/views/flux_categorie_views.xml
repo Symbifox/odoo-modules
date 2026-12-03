@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="flux_categorie_form_ia" model="ir.ui.view">
+        <field name="name">bf.flux.categorie.form.ia</field>
+        <field name="model">bf.flux.categorie</field>
+        <field name="inherit_id" ref="bf_flux.flux_categorie_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='filtres']" position="inside">
+                <field name="note_min"/>
+                <field name="niveau_min"/>
+            </xpath>
+            <xpath expr="//group[@name='gen']" position="inside">
+                <field name="role_gen"/>
+            </xpath>
+            <xpath expr="//field[@name='bloc_ids']" position="before">
+                <label for="consigne_gen" invisible="role_gen != 'synthese'"/>
+                <field name="consigne_gen" invisible="role_gen != 'synthese'"
+                       placeholder="Ce que la synthèse doit faire ressortir."/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="flux_categorie_list_ia" model="ir.ui.view">
+        <field name="name">bf.flux.categorie.list.ia</field>
+        <field name="model">bf.flux.categorie</field>
+        <field name="inherit_id" ref="bf_flux.flux_categorie_list"/>
+        <field name="arch" type="xml">
+            <field name="regroupement" position="after">
+                <field name="role_gen"/>
+            </field>
+        </field>
+    </record>
+</odoo>

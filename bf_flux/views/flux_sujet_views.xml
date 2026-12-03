@@ -7,6 +7,7 @@
             <list decoration-muted="etat == 'propose'">
                 <field name="name"/>
                 <field name="liste_id"/>
+                <field name="nature" optional="show"/>
                 <field name="partner_id" optional="show"/>
                 <field name="langues" optional="show"/>
                 <field name="etat" widget="badge" decoration-success="etat == 'actif'"/>
@@ -37,6 +38,7 @@
                         <group>
                             <field name="liste_id"/>
                             <field name="partner_id"/>
+                            <field name="nature"/>
                             <field name="langues"/>
                             <field name="active" invisible="1"/>
                         </group>

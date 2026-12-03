@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Modèles de listes de veille. Chaque adresse a été relevée le
+         2026-12-03 : elle répond, et elle a des éléments. Les modules de
+         liaison en ajoutent (bf_flux_ia, bf_flux_hebergement). -->
+
+    <record id="modele_on_parle_de_nous" model="bf.flux.modele">
+        <field name="name">On parle de nous</field>
+        <field name="code">on_parle_de_nous</field>
+        <field name="sequence">10</field>
+        <field name="description">Les nouvelles qui nomment la société : sa recherche Google News, en français et en anglais. Ajoutez vos marques et vos produits comme sujets de nature « nous ».</field>
+        <field name="categorie_id" ref="bf_flux.categorie_on_parle_de_nous"/>
+        <field name="sujet_societe" eval="True"/>
+    </record>
+
+    <record id="modele_techno_fr" model="bf.flux.modele">
+        <field name="name">Actualité techno en français</field>
+        <field name="code">techno_fr</field>
+        <field name="sequence">60</field>
+        <field name="description">L'actualité numérique en français, pour un résumé quotidien sans tri : Le Monde Pixels et ZDNet France.</field>
+        <field name="categorie_id" ref="bf_flux.categorie_resume_simple"/>
+        <field name="sources">Le Monde, Pixels | https://www.lemonde.fr/pixels/rss_full.xml | entière
+ZDNet France | https://www.zdnet.fr/feeds/rss/actualites/ | entière</field>
+    </record>
+</odoo>

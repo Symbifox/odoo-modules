@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="flux_modele_view_list" model="ir.ui.view">
+        <field name="name">bf.flux.modele.list</field>
+        <field name="model">bf.flux.modele</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="description"/>
+                <field name="categorie_id"/>
+                <field name="liste_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="flux_modele_view_form" model="ir.ui.view">
+        <field name="name">bf.flux.modele.form</field>
+        <field name="model">bf.flux.modele</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_creer_liste" type="object" class="btn-primary"
+                            string="Créer la liste" invisible="liste_count"/>
+                    <button name="action_creer_liste" type="object"
+                            string="Compléter la liste" invisible="not liste_count"
+                            help="Ajoute à la liste ce qui lui manque : une source neuve, un logiciel arrivé dans la pile."/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_voir_listes" type="object" class="oe_stat_button" icon="fa-list">
+                            <field name="liste_count" widget="statinfo" string="Listes"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="categorie_id"/>
+                            <field name="generateur"/>
+                            <field name="sujet_societe"/>
+                        </group>
+                        <group>
+                            <field name="description" nolabel="1" colspan="2"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Sources" name="sources">
+                            <field name="sources" placeholder="Nom | https://… | entière"/>
+                        </page>
+                        <page string="Termes et sujets" name="termes">
+                            <group>
+                                <field name="termes"/>
+                                <field name="exclusions"/>
+                                <field name="sujets" placeholder="Nom | concurrent"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_flux_modele" model="ir.actions.act_window">
+        <field name="name">Modèles de listes</field>
+        <field name="res_model">bf.flux.modele</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Une veille prête à l'emploi</p>
+            <p>Un modèle crée une liste d'un bouton : sources vérifiées, termes, sujets et catégorie de livraison.</p>
+        </field>
+    </record>
+</odoo>

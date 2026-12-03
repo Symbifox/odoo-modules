@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Modèles qui demandent le tri de Gen. Adresses relevées le 2026-12-03 :
+         chacune répond et a des éléments. OVH, Migadu, la CAI, SEAO et
+         CanadaBuys n'offrent pas de flux utilisable ce jour-là ; Google News
+         les remplace là où une recherche suffit. -->
+
+    <record id="modele_cyber_pme" model="bf.flux.modele">
+        <field name="name">Cybersécurité des PME</field>
+        <field name="code">cyber_pme</field>
+        <field name="sequence">20</field>
+        <field name="description">Les avis des centres officiels (Canada, France, États-Unis) et l'actualité des attaques, triés par Gen pour une PME : ce qui touche des logiciels courants, pas la géopolitique.</field>
+        <field name="categorie_id" ref="bf_flux_ia.categorie_top5"/>
+        <field name="sources">Centre canadien pour la cybersécurité | https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&amp;lang=fr | entière
+CERT-FR, alertes | https://www.cert.ssi.gouv.fr/alerte/feed/ | entière
+CERT-FR, avis | https://www.cert.ssi.gouv.fr/avis/feed/ | entière
+CISA, avis | https://www.cisa.gov/cybersecurity-advisories/all.xml | entière
+BleepingComputer | https://www.bleepingcomputer.com/feed/ | entière
+Google News : cybersécurité PME Québec | https://news.google.com/rss/search?q=cybers%C3%A9curit%C3%A9+PME+Qu%C3%A9bec&amp;hl=fr-CA&amp;gl=CA&amp;ceid=CA:fr | entière</field>
+        <field name="ia_actif" eval="True"/>
+        <field name="ia_seuil">0</field>
+        <field name="ia_consigne">Une PME québécoise de 5 à 50 personnes, sans équipe de sécurité. Note haute : une faille exploitée dans un logiciel courant (Microsoft 365, Windows, navigateurs, VPN, routeurs, sauvegardes, logiciels comptables), une fraude qui vise les PME, une obligation qui change. Note basse : la géopolitique, les grandes entreprises, les produits industriels. Note nulle : le contenu commandité.</field>
+    </record>
+
+    <record id="modele_reglementaire" model="bf.flux.modele">
+        <field name="name">Réglementaire et vie privée</field>
+        <field name="code">reglementaire</field>
+        <field name="sequence">30</field>
+        <field name="description">La Loi 25, la Commission d'accès à l'information, le Commissariat fédéral à la protection de la vie privée et les règlements publiés à la Gazette du Canada.</field>
+        <field name="categorie_id" ref="bf_flux_ia.categorie_veille_reglementaire"/>
+        <field name="sources">Google News : Loi 25 | https://news.google.com/rss/search?q=%22Loi+25%22+renseignements+personnels&amp;hl=fr-CA&amp;gl=CA&amp;ceid=CA:fr | entière
+Google News : Commission d'accès à l'information | https://news.google.com/rss/search?q=%22Commission+d%27acc%C3%A8s+%C3%A0+l%27information%22&amp;hl=fr-CA&amp;gl=CA&amp;ceid=CA:fr | entière
+Commissariat à la protection de la vie privée du Canada | https://www.priv.gc.ca/en/rss/news/ | entière
+Gazette du Canada, Partie II | https://gazette.gc.ca/rss/p2-fra.xml</field>
+        <field name="termes">renseignements personnels
+vie privée
+protection des données
+cybersécurité
+privacy
+données personnelles</field>
+        <field name="ia_actif" eval="True"/>
+        <field name="ia_seuil">40</field>
+        <field name="ia_consigne">Une PME du Québec qui doit se conformer à la Loi 25 et aux lois fédérales. Note haute : une obligation nouvelle ou modifiée, une décision ou une sanction de la CAI ou du Commissariat, une date d'entrée en vigueur. Note basse : une opinion générale, un événement, un règlement sans rapport avec les données ou le numérique.</field>
+    </record>
+
+    <record id="modele_appels_offres" model="bf.flux.modele">
+        <field name="name">Appels d'offres et subventions</field>
+        <field name="code">appels_offres</field>
+        <field name="sequence">40</field>
+        <field name="description">Les appels d'offres en informatique au Québec et les subventions au virage numérique des PME, cherchés dans Google News. Ajoutez des sujets pour vos créneaux.</field>
+        <field name="categorie_id" ref="bf_flux_ia.categorie_appels_offres"/>
+        <field name="sources">Google News : appels d'offres informatique Québec | https://news.google.com/rss/search?q=%22appel+d%27offres%22+informatique+Qu%C3%A9bec&amp;hl=fr-CA&amp;gl=CA&amp;ceid=CA:fr | entière
+Google News : subventions PME numérique Québec | https://news.google.com/rss/search?q=subvention+PME+num%C3%A9rique+Qu%C3%A9bec&amp;hl=fr-CA&amp;gl=CA&amp;ceid=CA:fr | entière</field>
+        <field name="ia_actif" eval="True"/>
+        <field name="ia_seuil">50</field>
+        <field name="ia_consigne">Une firme de services TI pour PME et OBNL. Note haute : un appel d'offres ouvert ou un programme d'aide avec une date limite, auquel une petite firme TI peut répondre ou qu'elle peut faire connaître à ses clients. Note basse : un contrat déjà attribué, un grand chantier d'infrastructure, une subvention hors numérique.</field>
+    </record>
+
+    <record id="modele_sante_fournisseurs" model="bf.flux.modele">
+        <field name="name">Santé des fournisseurs</field>
+        <field name="code">sante_fournisseurs</field>
+        <field name="sequence">50</field>
+        <field name="description">Les pages d'état des services dont on dépend : GitHub, Cloudflare, Anthropic et Hetzner. Tout incident est retenu ; Gen dit ce qui dure ou ce qui nous touche.</field>
+        <field name="categorie_id" ref="bf_flux_ia.categorie_sante_fournisseurs"/>
+        <field name="sources">État de GitHub | https://www.githubstatus.com/history.rss | entière
+État de Cloudflare | https://www.cloudflarestatus.com/history.rss | entière
+État d'Anthropic | https://status.anthropic.com/history.rss | entière
+État de Hetzner | https://status.hetzner.com/en.atom | entière</field>
+        <field name="sujets">GitHub | fournisseur
+Cloudflare | fournisseur
+Anthropic | fournisseur
+Hetzner | fournisseur</field>
+        <field name="ia_actif" eval="True"/>
+        <field name="ia_seuil">0</field>
+        <field name="ia_consigne">Une firme qui héberge des services pour ses clients et dépend de ces fournisseurs. Note haute : une panne en cours ou longue, une région nord-américaine ou européenne touchée, une API ou un service de messagerie touché. Note basse : une maintenance planifiée courte, un incident résolu en quelques minutes.</field>
+    </record>
+
+    <record id="modele_concurrence" model="bf.flux.modele">
+        <field name="name">Veille concurrentielle</field>
+        <field name="code">concurrence</field>
+        <field name="sequence">70</field>
+        <field name="description">Une liste vide prête à recevoir vos concurrents : ajoutez chacun comme sujet de nature « concurrent » (Google News s'ouvre tout seul). Gen retient les annonces, les prix, les embauches et les clients gagnés.</field>
+        <field name="categorie_id" ref="bf_flux_ia.categorie_veille_concurrentielle"/>
+        <field name="ia_actif" eval="True"/>
+        <field name="ia_seuil">40</field>
+        <field name="ia_consigne">Ce qui change la position d'un concurrent : nouveau produit, prix, acquisition, financement, client important gagné ou perdu, embauche ou départ d'un dirigeant, ouverture d'un bureau. Pas les publications de routine ni les offres d'emploi.</field>
+    </record>
+</odoo>

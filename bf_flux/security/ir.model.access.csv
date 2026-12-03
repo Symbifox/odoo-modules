@@ -13,3 +13,10 @@ access_flux_poser_projet_user,flux.poser.projet.user,model_bf_flux_poser_projet,
 access_flux_lecture_user,flux.lecture.user,model_bf_flux_lecture,base.group_user,1,1,1,1
 access_flux_sujet_user,flux.sujet.user,model_bf_flux_sujet,base.group_user,1,0,0,0
 access_flux_sujet_gestion,flux.sujet.gestion,model_bf_flux_sujet,group_flux_gestion,1,1,1,1
+access_flux_categorie_user,flux.categorie.user,model_bf_flux_categorie,base.group_user,1,0,0,0
+access_flux_categorie_gestion,flux.categorie.gestion,model_bf_flux_categorie,group_flux_gestion,1,1,1,1
+access_flux_categorie_bloc_user,flux.categorie.bloc.user,model_bf_flux_categorie_bloc,base.group_user,1,0,0,0
+access_flux_categorie_bloc_gestion,flux.categorie.bloc.gestion,model_bf_flux_categorie_bloc,group_flux_gestion,1,1,1,1
+access_flux_apercu_gestion,flux.apercu.gestion,model_bf_flux_apercu,group_flux_gestion,1,1,1,0
+access_flux_modele_user,flux.modele.user,model_bf_flux_modele,base.group_user,1,0,0,0
+access_flux_modele_gestion,flux.modele.gestion,model_bf_flux_modele,group_flux_gestion,1,1,1,1

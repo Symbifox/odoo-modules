@@ -3,7 +3,7 @@
     "name": "Flux RSS : tri par IA",
     "summary": "Un modèle de langage note la pertinence de ce que les règles "
                "d'une liste ont retenu, et écarte ce qui ne sert pas, en disant pourquoi",
-    "version": "18.0.1.1.2",
+    "version": "18.0.1.3.0",
     "category": "Productivity",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -17,7 +17,12 @@
     "depends": ["bf_flux"],
     "data": [
         "data/ir_cron.xml",
+        "data/flux_blocs.xml",
+        "data/flux_categories.xml",
+        "data/flux_modeles.xml",
         "views/flux_liste_views.xml",
+        "views/flux_categorie_views.xml",
+        "views/flux_modele_views.xml",
     ],
     "description": """
 Flux RSS : tri par IA
@@ -42,6 +47,18 @@ retenu : le coût suit le volume retenu, pas celui du flux.
   attendre le résumé. Un courriel part alors tout de suite, derrière quatre
   gardes tenues en code : publication récente, un seul courriel par événement
   (même raconté par cinq sources), plafond par jour, destinataires nommés.
+* **Gen dans les livraisons.** Une catégorie de livraison donne un rôle à
+  Gen : aucun, la note et la raison sur chaque carte, ou en plus une synthèse
+  en tête écrite à l'envoi sur ce que le courriel contient (mêmes gardes que
+  le tri ; une panne laisse partir le courriel sans synthèse). Elle peut aussi
+  ne livrer qu'à partir d'une note ou d'une urgence. Catégories de départ :
+  Top 5 à lire, Revue hebdomadaire de Gen, Veille concurrentielle, Veille
+  réglementaire et conformité, Appels d'offres et subventions, Santé des
+  fournisseurs.
+* **Des modèles de listes prêts à l'emploi**, avec leur consigne pour Gen et
+  des sources vérifiées : Cybersécurité des PME, Réglementaire et vie privée,
+  Appels d'offres et subventions, Santé des fournisseurs, Veille
+  concurrentielle.
 * **Les homonymes écartés.** Pour une liste de sujets surveillés, le modèle lit
   la description de chaque sujet et note 0 ce qui porte le nom sans en parler.
 """,

@@ -25,6 +25,10 @@ class FluxRetenue(models.Model):
     date_publication = fields.Datetime(
         related="element_id.date_publication", store=True)
     motifs = fields.Char("Retenu pour", readonly=True)
+    sujet_ids = fields.Many2many(
+        "bf.flux.sujet", "bf_flux_retenue_sujet_rel", "retenue_id", "sujet_id",
+        string="Sujets", readonly=True,
+        help="Les sujets surveillés qui ont nommé l'élément.")
     etat = fields.Selection(
         [("a_juger", "À juger"), ("retenu", "Retenu"), ("ecarte", "Écarté")],
         string="État", default="retenu", required=True, index=True,

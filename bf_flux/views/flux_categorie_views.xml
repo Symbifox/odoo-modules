@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="flux_categorie_list" model="ir.ui.view">
+        <field name="name">bf.flux.categorie.list</field>
+        <field name="model">bf.flux.categorie</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="frequence_defaut"/>
+                <field name="tri"/>
+                <field name="regroupement"/>
+                <field name="interne" optional="show"/>
+                <field name="preference_count"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="flux_categorie_form" model="ir.ui.view">
+        <field name="name">bf.flux.categorie.form</field>
+        <field name="model">bf.flux.categorie</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_apercu" type="object" string="Aperçu sur sept jours"
+                            class="btn-secondary" groups="bf_flux.group_flux_gestion"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_voir_abonnements" type="object" class="oe_stat_button" icon="fa-users">
+                            <field name="preference_count" widget="statinfo" string="Abonnements"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archivée" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Threat Matrix"/></h1>
+                    </div>
+                    <field name="description" placeholder="Ce que la personne reçoit, en une phrase."/>
+                    <notebook>
+                        <page string="Ce qu'elle prend" name="prend">
+                            <group>
+                                <group>
+                                    <field name="code"/>
+                                    <field name="liste_ids" widget="many2many_tags"/>
+                                    <field name="nature_sujet"/>
+                                    <field name="interne"/>
+                                    <field name="groupe_id"/>
+                                    <field name="active" invisible="1"/>
+                                </group>
+                                <group name="filtres"/>
+                            </group>
+                        </page>
+                        <page string="Fréquences" name="frequences">
+                            <group>
+                                <group>
+                                    <field name="frequence_defaut"/>
+                                    <field name="permet_biquotidien"/>
+                                    <field name="permet_quotidien"/>
+                                    <field name="permet_hebdomadaire"/>
+                                </group>
+                                <group invisible="not permet_biquotidien">
+                                    <field name="heure_1" widget="float_time"/>
+                                    <field name="heure_2" widget="float_time"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Mise en page" name="mise_en_page">
+                            <group>
+                                <group>
+                                    <field name="tri"/>
+                                    <field name="regroupement"/>
+                                    <field name="limite"/>
+                                    <field name="fusionner_cve"/>
+                                    <field name="envoyer_si_vide"/>
+                                </group>
+                                <group name="gen"/>
+                            </group>
+                            <field name="bloc_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="bloc"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="flux_apercu_form" model="ir.ui.view">
+        <field name="name">bf.flux.apercu.form</field>
+        <field name="model">bf.flux.apercu</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="corps" nolabel="1"/>
+                <footer><button string="Fermer" special="cancel" class="btn-secondary"/></footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_flux_categorie" model="ir.actions.act_window">
+        <field name="name">Catégories de livraison</field>
+        <field name="res_model">bf.flux.categorie</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Une catégorie dit ce qu'un courriel de veille prend et comment il se lit.</p>
+        </field>
+    </record>
+</odoo>

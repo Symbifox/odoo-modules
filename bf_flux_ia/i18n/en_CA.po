@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0-20260817\n"
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-27 11:07+0000\n"
-"PO-Revision-Date: 2026-09-27 11:07+0000\n"
+"POT-Creation-Date: 2026-12-03 08:47+0000\n"
+"PO-Revision-Date: 2026-12-03 08:47+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: en_CA\n"
@@ -29,9 +29,13 @@ msgid ""
 "alertes par 24 h, paramètre bf_flux_ia.alertes_par_jour_max) vaut toujours. "
 "Le jour est celui du premier destinataire, dans son fuseau. Une alerte "
 "retenue par un plafond reste visible sur l'élément, avec sa raison."
-msgstr "0: no cap of the list's own; the tenant's safety cap (20 alerts per 24 h, parameter bf_flux_ia.alertes_par_jour_max) always applies. The day is the first recipient's, in their time zone. An alert held back by a cap stays visible on the item, with its reason."
+msgstr ""
+"0: no cap. The day is that of the first person alerted, in their time zone. "
+"An alert held back by the cap stays visible on the item, with its reason."
 
 #. module: bf_flux_ia
+#. odoo-python
+#: code:addons/bf_flux_ia/models/flux_categorie.py:0
 #: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_retenue__alerte_etat
 #: model:ir.model.fields.selection,name:bf_flux_ia.selection__bf_flux_retenue__urgence__alerte
 msgid "Alerte"
@@ -42,6 +46,11 @@ msgstr "Alert"
 #: code:addons/bf_flux_ia/models/flux_retenue.py:0
 msgid "Alerte %(liste)s : %(titre)s"
 msgstr "Alert %(liste)s: %(titre)s"
+
+#. module: bf_flux_ia
+#: model:ir.model.fields.selection,name:bf_flux_ia.selection__bf_flux_categorie__niveau_min__alerte
+msgid "Alerte seulement"
+msgstr "Alert only"
 
 #. module: bf_flux_ia
 #: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_liste__alerte_active
@@ -70,9 +79,28 @@ msgid "Alertée le"
 msgstr "Alerted on"
 
 #. module: bf_flux_ia
+#: model:bf.flux.categorie,name:bf_flux_ia.categorie_appels_offres
+#: model:bf.flux.modele,name:bf_flux_ia.modele_appels_offres
+msgid "Appels d'offres et subventions"
+msgstr "Tenders and grants"
+
+#. module: bf_flux_ia
+#: model:bf.flux.categorie,description:bf_flux_ia.categorie_appels_offres
+msgid ""
+"Appels d'offres, programmes de subvention et de financement : les mieux "
+"notés d'abord, avec l'échéance et l'admissibilité que Gen a relevées."
+msgstr ""
+"Tenders, grant and funding programs: highest scored first, with the deadline and eligibility Gen noted."
+
+#. module: bf_flux_ia
 #: model:ir.model.fields,help:bf_flux_ia.field_bf_flux_liste__ia_actif
 msgid "Après les règles, un modèle de langage note chaque élément retenu."
 msgstr "After the rules, a language model scores each retained item."
+
+#. module: bf_flux_ia
+#: model:ir.model.fields.selection,name:bf_flux_ia.selection__bf_flux_categorie__role_gen__aucun
+msgid "Aucun"
+msgstr "None"
 
 #. module: bf_flux_ia
 #. odoo-python
@@ -86,9 +114,72 @@ msgid "Aucune"
 msgstr "None"
 
 #. module: bf_flux_ia
+#: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_categorie_bloc__bloc
+msgid "Bloc"
+msgstr "Block"
+
+#. module: bf_flux_ia
+#: model:ir.model,name:bf_flux_ia.model_bf_flux_categorie_bloc
+msgid "Bloc d'une catégorie de livraison"
+msgstr "Delivery category block"
+
+#. module: bf_flux_ia
+#: model:ir.model,name:bf_flux_ia.model_bf_flux_categorie
+msgid "Catégorie de livraison de veille"
+msgstr "News watch delivery category"
+
+#. module: bf_flux_ia
+#: model:bf.flux.categorie,description:bf_flux_ia.categorie_veille_concurrentielle
+msgid ""
+"Ce que font les concurrents surveillés : offres, prix, embauches, "
+"partenariats, clients gagnés. Une synthèse de Gen, puis les articles par "
+"concurrent."
+msgstr ""
+"What watched competitors are doing: offerings, prices, hires, partnerships, clients won. A briefing from Gen, then the articles by competitor."
+
+#. module: bf_flux_ia
+#: model:ir.model.fields,help:bf_flux_ia.field_bf_flux_categorie__consigne_gen
+msgid "Ce que la synthèse doit faire ressortir, en mots simples."
+msgstr "What the briefing should bring out, in plain words."
+
+#. module: bf_flux_ia
+#: model_terms:ir.ui.view,arch_db:bf_flux_ia.flux_categorie_form_ia
+msgid "Ce que la synthèse doit faire ressortir."
+msgstr "What the briefing should bring out."
+
+#. module: bf_flux_ia
+#: model:bf.flux.categorie,consigne_gen:bf_flux_ia.categorie_revue_gen
+msgid ""
+"Ce qui a changé cette semaine et qui compte pour une petite firme de "
+"consultation TI québécoise : tendances, décisions, risques. Regroupe ce qui "
+"raconte la même histoire."
+msgstr ""
+"What changed this week that matters to a small Quebec IT consulting firm: trends, decisions, risks. Group together what tells the same story."
+
+#. module: bf_flux_ia
+#: model:bf.flux.modele,ia_consigne:bf_flux_ia.modele_concurrence
+msgid ""
+"Ce qui change la position d'un concurrent : nouveau produit, prix, "
+"acquisition, financement, client important gagné ou perdu, embauche ou "
+"départ d'un dirigeant, ouverture d'un bureau. Pas les publications de "
+"routine ni les offres d'emploi."
+msgstr ""
+"What changes a competitor's position: new product, pricing, acquisition, funding, major client won or lost, executive hired or departed, new office opened. Not routine posts or job postings."
+
+#. module: bf_flux_ia
 #: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_liste__ia_consigne
+#: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_modele__ia_consigne
 msgid "Ce qui compte pour cette liste"
 msgstr "What matters for this list"
+
+#. module: bf_flux_ia
+#: model:bf.flux.categorie,consigne_gen:bf_flux_ia.categorie_veille_reglementaire
+msgid ""
+"Ce qui crée, change ou abroge une obligation pour une PME québécoise ou "
+"canadienne : quoi, pour qui, à partir de quand. Expose les impacts, ne "
+"conseille pas."
+msgstr ""
+"What creates, changes or repeals an obligation for a Quebec or Canadian small business: what, for whom, starting when. Lay out the impacts, do not advise."
 
 #. module: bf_flux_ia
 #: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_liste__alerte_consigne
@@ -101,15 +192,33 @@ msgid "Ce qui ne peut pas attendre le résumé du lendemain."
 msgstr "What cannot wait for the next day's digest."
 
 #. module: bf_flux_ia
+#: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_categorie__consigne_gen
+msgid "Consigne de la synthèse"
+msgstr "Briefing instructions"
+
+#. module: bf_flux_ia
 #: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_retenue__alerte_mail_id
 msgid "Courriel d'alerte"
 msgstr "Alert email"
+
+#. module: bf_flux_ia
+#: model:bf.flux.modele,name:bf_flux_ia.modele_cyber_pme
+msgid "Cybersécurité des PME"
+msgstr "Small business cybersecurity"
 
 #. module: bf_flux_ia
 #: model:ir.model.fields,help:bf_flux_ia.field_bf_flux_liste__ia_seuil
 msgid "De 0 à 100. Sous ce seuil, l'élément est écarté, avec sa raison."
 msgstr ""
 "From 0 to 100. Below this threshold, the item is set aside, with its reason."
+
+#. module: bf_flux_ia
+#: model:ir.model.fields,help:bf_flux_ia.field_bf_flux_categorie__note_min
+msgid ""
+"De 0 à 100. Un élément jugé sous cette note n'est pas livré. Un élément pas "
+"encore jugé passe : une panne du modèle ne doit pas faire taire la veille."
+msgstr ""
+"From 0 to 100. An item judged below this score is not delivered. An item not yet judged goes through: a model outage must not silence the news watch."
 
 #. module: bf_flux_ia
 #: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_liste__ia_delai_heures
@@ -157,10 +266,37 @@ msgid "Importante"
 msgstr "Important"
 
 #. module: bf_flux_ia
+#: model:ir.model.fields.selection,name:bf_flux_ia.selection__bf_flux_categorie__niveau_min__a_lire
+msgid "Importante ou alerte"
+msgstr "Important or alert"
+
+#. module: bf_flux_ia
 #. odoo-python
 #: code:addons/bf_flux_ia/models/flux_retenue.py:0
 msgid "Jugement indisponible : retenu par les règles seules."
 msgstr "Judgement unavailable: kept by the rules alone."
+
+#. module: bf_flux_ia
+#: model:bf.flux.modele,description:bf_flux_ia.modele_reglementaire
+msgid ""
+"La Loi 25, la Commission d'accès à l'information, le Commissariat fédéral à "
+"la protection de la vie privée et les règlements publiés à la Gazette du "
+"Canada."
+msgstr ""
+"Quebec's Law 25, the Commission d'accès à l'information, the federal Office of the Privacy Commissioner and regulations published in the Canada Gazette."
+
+#. module: bf_flux_ia
+#: model:ir.model.constraint,message:bf_flux_ia.constraint_bf_flux_categorie_note_min_borne
+msgid "La note minimale va de 0 à 100."
+msgstr "The minimum score ranges from 0 to 100."
+
+#. module: bf_flux_ia
+#: model:ir.model.fields,help:bf_flux_ia.field_bf_flux_categorie__role_gen
+msgid ""
+"La note vient du tri par IA de la liste. La synthèse est écrite au moment de"
+" l'envoi, sur ce que le courriel contient."
+msgstr ""
+"The score comes from the list's AI sorting. The briefing is written at send time, on what the email contains."
 
 #. module: bf_flux_ia
 #: model:ir.model.fields,help:bf_flux_ia.field_bf_flux_retenue__alerte_deja
@@ -168,6 +304,11 @@ msgid ""
 "La retenue déjà alertée qui racontait le même événement, selon le modèle."
 msgstr ""
 "The already alerted item that told the same event, according to the model."
+
+#. module: bf_flux_ia
+#: model_terms:ir.ui.view,arch_db:bf_flux_ia.bloc_synthese_gen
+msgid "La synthèse de Gen"
+msgstr "Gen's briefing"
 
 #. module: bf_flux_ia
 #: model:ir.model.constraint,message:bf_flux_ia.constraint_bf_flux_liste_alerte_plafond_positif
@@ -189,6 +330,39 @@ msgstr ""
 "email goes out right away to the named people."
 
 #. module: bf_flux_ia
+#: model:bf.flux.modele,description:bf_flux_ia.modele_appels_offres
+msgid ""
+"Les appels d'offres en informatique au Québec et les subventions au virage "
+"numérique des PME, cherchés dans Google News. Ajoutez des sujets pour vos "
+"créneaux."
+msgstr ""
+"IT tenders in Quebec and digital transformation grants for small businesses, searched in Google News. Add topics for your niches."
+
+#. module: bf_flux_ia
+#: model:bf.flux.modele,description:bf_flux_ia.modele_cyber_pme
+msgid ""
+"Les avis des centres officiels (Canada, France, États-Unis) et l'actualité "
+"des attaques, triés par Gen pour une PME : ce qui touche des logiciels "
+"courants, pas la géopolitique."
+msgstr ""
+"Advisories from official centres (Canada, France, United States) and news about attacks, sorted by Gen for a small business: what affects common software, not geopolitics."
+
+#. module: bf_flux_ia
+#: model:bf.flux.categorie,description:bf_flux_ia.categorie_top5
+msgid ""
+"Les cinq éléments les mieux notés par Gen, avec sa raison. Rien d'autre."
+msgstr "The five items Gen scored highest, with its reason. Nothing else."
+
+#. module: bf_flux_ia
+#: model:bf.flux.modele,description:bf_flux_ia.modele_sante_fournisseurs
+msgid ""
+"Les pages d'état des services dont on dépend : GitHub, Cloudflare, Anthropic"
+" et Hetzner. Tout incident est retenu ; Gen dit ce qui dure ou ce qui nous "
+"touche."
+msgstr ""
+"The status pages of the services we depend on: GitHub, Cloudflare, Anthropic and Hetzner. Every incident is retained; Gen says what is lasting or what affects us."
+
+#. module: bf_flux_ia
 #: model:ir.model,name:bf_flux_ia.model_bf_flux_liste
 msgid "Liste de distribution de flux"
 msgstr "Feed distribution list"
@@ -198,6 +372,20 @@ msgstr "Feed distribution list"
 #: code:addons/bf_flux_ia/models/flux_retenue.py:0
 msgid "Liste « %(liste)s », retenu pour : %(motifs)s."
 msgstr "List \"%(liste)s\", retained for: %(motifs)s."
+
+#. module: bf_flux_ia
+#: model:bf.flux.categorie,description:bf_flux_ia.categorie_veille_reglementaire
+msgid ""
+"Lois, règlements, décisions et lignes directrices qui changent une "
+"obligation (vie privée, fiscalité, cybersécurité, travail), avec ce que ça "
+"change pour une PME."
+msgstr ""
+"Laws, regulations, decisions and guidelines that change an obligation (privacy, tax, cybersecurity, employment), with what it changes for a small business."
+
+#. module: bf_flux_ia
+#: model:ir.model,name:bf_flux_ia.model_bf_flux_modele
+msgid "Modèle de liste de veille"
+msgstr "News watch list template"
 
 #. module: bf_flux_ia
 #: model:ir.model.fields.selection,name:bf_flux_ia.selection__bf_flux_retenue__alerte_etat__doublon
@@ -215,9 +403,45 @@ msgid "N'alerter que sur du neuf (h)"
 msgstr "Only alert on fresh news (h)"
 
 #. module: bf_flux_ia
+#. odoo-python
+#: code:addons/bf_flux_ia/models/flux_categorie.py:0
+msgid "Note %s"
+msgstr "Score %s"
+
+#. module: bf_flux_ia
+#: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_categorie__note_min
+msgid "Note minimale"
+msgstr "Minimum score"
+
+#. module: bf_flux_ia
+#: model:bf.flux.categorie,description:bf_flux_ia.categorie_sante_fournisseurs
+msgid ""
+"Pannes, incidents, rachats, hausses de prix et fins de service chez les "
+"fournisseurs surveillés, deux fois par jour."
+msgstr ""
+"Outages, incidents, acquisitions, price increases and end of service at watched suppliers, twice a day."
+
+#. module: bf_flux_ia
 #: model:ir.model.fields.selection,name:bf_flux_ia.selection__bf_flux_retenue__alerte_etat__sans_destinataire
 msgid "Personne à alerter"
 msgstr "Nobody to alert"
+
+#. module: bf_flux_ia
+#: model:bf.flux.categorie,consigne_gen:bf_flux_ia.categorie_appels_offres
+msgid ""
+"Pour chaque appel ou programme : qui peut répondre, le montant, l'échéance. "
+"Les échéances les plus proches d'abord."
+msgstr ""
+"For each tender or program: who can apply, the amount, the deadline. Nearest deadlines first."
+
+#. module: bf_flux_ia
+#: model:bf.flux.categorie,consigne_gen:bf_flux_ia.categorie_veille_concurrentielle
+msgid ""
+"Pour chaque concurrent nommé : ce qu'il lance, ce qu'il change à ses prix ou"
+" à son offre, qui il embauche, avec qui il s'allie, quels clients il gagne. "
+"Dis ce que ça change pour nous, sans conseiller."
+msgstr ""
+"For each named competitor: what it launches, what it changes in its prices or offering, who it hires, who it partners with, which clients it wins. Say what it changes for us, without advising."
 
 #. module: bf_flux_ia
 #. odoo-python
@@ -241,7 +465,29 @@ msgid "Retenue par le plafond du jour"
 msgstr "Held back by the daily cap"
 
 #. module: bf_flux_ia
+#: model:bf.flux.categorie,name:bf_flux_ia.categorie_revue_gen
+msgid "Revue hebdomadaire de Gen"
+msgstr "Gen's weekly review"
+
+#. module: bf_flux_ia
+#: model:bf.flux.modele,name:bf_flux_ia.modele_reglementaire
+msgid "Réglementaire et vie privée"
+msgstr "Regulatory and privacy"
+
+#. module: bf_flux_ia
+#: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_categorie__role_gen
+msgid "Rôle de Gen"
+msgstr "Gen's role"
+
+#. module: bf_flux_ia
+#: model:bf.flux.categorie,name:bf_flux_ia.categorie_sante_fournisseurs
+#: model:bf.flux.modele,name:bf_flux_ia.modele_sante_fournisseurs
+msgid "Santé des fournisseurs"
+msgstr "Supplier health"
+
+#. module: bf_flux_ia
 #: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_liste__ia_seuil
+#: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_modele__ia_seuil
 msgid "Seuil de pertinence"
 msgstr "Relevance threshold"
 
@@ -255,12 +501,29 @@ msgstr ""
 " rules after this delay. An outage never blocks the news watch."
 
 #. module: bf_flux_ia
+#: model:ir.model.fields.selection,name:bf_flux_ia.selection__bf_flux_categorie_bloc__bloc__synthese_gen
+msgid "Synthèse de Gen"
+msgstr "Gen's briefing"
+
+#. module: bf_flux_ia
+#: model_terms:ir.ui.view,arch_db:bf_flux_ia.bloc_synthese_gen
+msgid "Synthèse indisponible pour cet envoi : les éléments suivent, triés."
+msgstr "Briefing unavailable for this send: the items follow, sorted."
+
+#. module: bf_flux_ia
+#: model:bf.flux.categorie,name:bf_flux_ia.categorie_top5
+msgid "Top 5 à lire"
+msgstr "Top 5 to read"
+
+#. module: bf_flux_ia
 #: model_terms:ir.ui.view,arch_db:bf_flux_ia.flux_liste_form_ia
+#: model_terms:ir.ui.view,arch_db:bf_flux_ia.flux_modele_view_form_ia
 msgid "Tri par IA"
 msgstr "AI sorting"
 
 #. module: bf_flux_ia
 #: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_liste__ia_actif
+#: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_modele__ia_actif
 msgid "Trier par IA"
 msgstr "Sort with AI"
 
@@ -268,6 +531,78 @@ msgstr "Sort with AI"
 #: model:ir.model.fields.selection,name:bf_flux_ia.selection__bf_flux_retenue__alerte_etat__perimee
 msgid "Trop ancienne pour alerter"
 msgstr "Too old to alert"
+
+#. module: bf_flux_ia
+#: model:bf.flux.modele,ia_consigne:bf_flux_ia.modele_reglementaire
+msgid ""
+"Une PME du Québec qui doit se conformer à la Loi 25 et aux lois fédérales. "
+"Note haute : une obligation nouvelle ou modifiée, une décision ou une "
+"sanction de la CAI ou du Commissariat, une date d'entrée en vigueur. Note "
+"basse : une opinion générale, un événement, un règlement sans rapport avec "
+"les données ou le numérique."
+msgstr ""
+"A Quebec small business that must comply with Law 25 and federal laws. High score: a new or amended obligation, a decision or penalty from the CAI or the Privacy Commissioner's Office, an effective date. Low score: a general opinion, an event, a regulation unrelated to data or digital."
+
+#. module: bf_flux_ia
+#: model:bf.flux.modele,ia_consigne:bf_flux_ia.modele_cyber_pme
+msgid ""
+"Une PME québécoise de 5 à 50 personnes, sans équipe de sécurité. Note haute "
+": une faille exploitée dans un logiciel courant (Microsoft 365, Windows, "
+"navigateurs, VPN, routeurs, sauvegardes, logiciels comptables), une fraude "
+"qui vise les PME, une obligation qui change. Note basse : la géopolitique, "
+"les grandes entreprises, les produits industriels. Note nulle : le contenu "
+"commandité."
+msgstr ""
+"A Quebec small business of 5 to 50 people, with no security team. High score: an exploited vulnerability in common software (Microsoft 365, Windows, browsers, VPNs, routers, backups, accounting software), a fraud targeting small businesses, a changing obligation. Low score: geopolitics, large companies, industrial products. Zero score: sponsored content."
+
+#. module: bf_flux_ia
+#: model:bf.flux.modele,ia_consigne:bf_flux_ia.modele_appels_offres
+msgid ""
+"Une firme de services TI pour PME et OBNL. Note haute : un appel d'offres "
+"ouvert ou un programme d'aide avec une date limite, auquel une petite firme "
+"TI peut répondre ou qu'elle peut faire connaître à ses clients. Note basse :"
+" un contrat déjà attribué, un grand chantier d'infrastructure, une "
+"subvention hors numérique."
+msgstr ""
+"An IT services firm for small businesses and non-profits. High score: an open tender or an assistance program with a deadline, that a small IT firm can respond to or tell its clients about. Low score: a contract already awarded, a large infrastructure project, a non-digital grant."
+
+#. module: bf_flux_ia
+#: model:bf.flux.modele,ia_consigne:bf_flux_ia.modele_sante_fournisseurs
+msgid ""
+"Une firme qui héberge des services pour ses clients et dépend de ces "
+"fournisseurs. Note haute : une panne en cours ou longue, une région nord-"
+"américaine ou européenne touchée, une API ou un service de messagerie "
+"touché. Note basse : une maintenance planifiée courte, un incident résolu en"
+" quelques minutes."
+msgstr ""
+"A firm that hosts services for its clients and depends on these suppliers. High score: an ongoing or long outage, a North American or European region affected, an API or email service affected. Low score: a short planned maintenance, an incident resolved within minutes."
+
+#. module: bf_flux_ia
+#: model:bf.flux.categorie,description:bf_flux_ia.categorie_revue_gen
+msgid ""
+"Une fois par semaine, ce que Gen retient de la semaine : une synthèse en "
+"tête, puis les dix meilleurs éléments de chaque liste."
+msgstr ""
+"Once a week, what Gen takes from the week: a briefing at the top, then the ten best items from each list."
+
+#. module: bf_flux_ia
+#: model:bf.flux.modele,description:bf_flux_ia.modele_concurrence
+msgid ""
+"Une liste vide prête à recevoir vos concurrents : ajoutez chacun comme sujet"
+" de nature « concurrent » (Google News s'ouvre tout seul). Gen retient les "
+"annonces, les prix, les embauches et les clients gagnés."
+msgstr ""
+"An empty list ready for your competitors: add each one as a topic of type \"Competitor\" (Google News opens on its own). Gen keeps announcements, prices, hires and clients won."
+
+#. module: bf_flux_ia
+#: model:ir.model.fields.selection,name:bf_flux_ia.selection__bf_flux_categorie__role_gen__note
+msgid "Une note par élément"
+msgstr "A score per item"
+
+#. module: bf_flux_ia
+#: model:ir.model.fields.selection,name:bf_flux_ia.selection__bf_flux_categorie__role_gen__synthese
+msgid "Une note par élément et une synthèse en tête"
+msgstr "A score per item and a briefing at the top"
 
 #. module: bf_flux_ia
 #. odoo-python
@@ -288,6 +623,30 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_retenue__urgence
 msgid "Urgence"
 msgstr "Urgency"
+
+#. module: bf_flux_ia
+#: model:ir.model.fields,field_description:bf_flux_ia.field_bf_flux_categorie__niveau_min
+msgid "Urgence minimale"
+msgstr "Minimum urgency"
+
+#. module: bf_flux_ia
+#: model:bf.flux.categorie,name:bf_flux_ia.categorie_veille_concurrentielle
+#: model:bf.flux.modele,name:bf_flux_ia.modele_concurrence
+msgid "Veille concurrentielle"
+msgstr "Competitor watch"
+
+#. module: bf_flux_ia
+#: model:bf.flux.categorie,name:bf_flux_ia.categorie_veille_reglementaire
+msgid "Veille réglementaire et conformité"
+msgstr "Regulatory and compliance watch"
+
+#. module: bf_flux_ia
+#: model:ir.model.fields,help:bf_flux_ia.field_bf_flux_categorie__niveau_min
+msgid ""
+"Vide : pas de filtre. L'urgence vient du tri par IA ; sans alerte sur la "
+"liste, une note de 60 et plus compte « importante »."
+msgstr ""
+"Empty: no filter. Urgency comes from AI sorting; with no alert on the list, a score of 60 or more counts as \"important\"."
 
 #. module: bf_flux_ia
 #. odoo-python

@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Catégories qui demandent Gen. noupdate : on les règle chez soi. -->
+    <data noupdate="1">
+        <record id="categorie_top5" model="bf.flux.categorie">
+            <field name="name">Top 5 à lire</field>
+            <field name="code">top5</field>
+            <field name="sequence">40</field>
+            <field name="description">Les cinq éléments les mieux notés par Gen, avec sa raison. Rien d'autre.</field>
+            <field name="frequence_defaut">quotidien</field>
+            <field name="tri">note</field>
+            <field name="regroupement">aucun</field>
+            <field name="role_gen">note</field>
+            <field name="note_min">40</field>
+            <field name="bloc_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'bloc': 'entete'}),
+                (0, 0, {'sequence': 20, 'bloc': 'top'}),
+                (0, 0, {'sequence': 90, 'bloc': 'pied'})]"/>
+        </record>
+
+        <record id="categorie_revue_gen" model="bf.flux.categorie">
+            <field name="name">Revue hebdomadaire de Gen</field>
+            <field name="code">revue_gen</field>
+            <field name="sequence">50</field>
+            <field name="description">Une fois par semaine, ce que Gen retient de la semaine : une synthèse en tête, puis les dix meilleurs éléments de chaque liste.</field>
+            <field name="frequence_defaut">hebdomadaire</field>
+            <field name="permet_biquotidien" eval="False"/>
+            <field name="permet_quotidien" eval="False"/>
+            <field name="tri">note</field>
+            <field name="regroupement">liste</field>
+            <field name="limite">10</field>
+            <field name="role_gen">synthese</field>
+            <field name="consigne_gen">Ce qui a changé cette semaine et qui compte pour une petite firme de consultation TI québécoise : tendances, décisions, risques. Regroupe ce qui raconte la même histoire.</field>
+            <field name="bloc_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'bloc': 'entete'}),
+                (0, 0, {'sequence': 20, 'bloc': 'synthese_gen'}),
+                (0, 0, {'sequence': 30, 'bloc': 'sommaire'}),
+                (0, 0, {'sequence': 40, 'bloc': 'cartes'}),
+                (0, 0, {'sequence': 90, 'bloc': 'pied'})]"/>
+        </record>
+
+        <record id="categorie_veille_concurrentielle" model="bf.flux.categorie">
+            <field name="name">Veille concurrentielle</field>
+            <field name="code">veille_concurrentielle</field>
+            <field name="sequence">70</field>
+            <field name="description">Ce que font les concurrents surveillés : offres, prix, embauches, partenariats, clients gagnés. Une synthèse de Gen, puis les articles par concurrent.</field>
+            <field name="frequence_defaut">hebdomadaire</field>
+            <field name="permet_biquotidien" eval="False"/>
+            <field name="nature_sujet">concurrent</field>
+            <field name="tri">note</field>
+            <field name="regroupement">sujet</field>
+            <field name="role_gen">synthese</field>
+            <field name="consigne_gen">Pour chaque concurrent nommé : ce qu'il lance, ce qu'il change à ses prix ou à son offre, qui il embauche, avec qui il s'allie, quels clients il gagne. Dis ce que ça change pour nous, sans conseiller.</field>
+            <field name="bloc_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'bloc': 'entete'}),
+                (0, 0, {'sequence': 20, 'bloc': 'synthese_gen'}),
+                (0, 0, {'sequence': 30, 'bloc': 'sommaire'}),
+                (0, 0, {'sequence': 40, 'bloc': 'cartes'}),
+                (0, 0, {'sequence': 90, 'bloc': 'pied'})]"/>
+        </record>
+
+        <record id="categorie_veille_reglementaire" model="bf.flux.categorie">
+            <field name="name">Veille réglementaire et conformité</field>
+            <field name="code">veille_reglementaire</field>
+            <field name="sequence">90</field>
+            <field name="description">Lois, règlements, décisions et lignes directrices qui changent une obligation (vie privée, fiscalité, cybersécurité, travail), avec ce que ça change pour une PME.</field>
+            <field name="frequence_defaut">hebdomadaire</field>
+            <field name="permet_biquotidien" eval="False"/>
+            <field name="tri">note</field>
+            <field name="regroupement">liste</field>
+            <field name="role_gen">synthese</field>
+            <field name="note_min">30</field>
+            <field name="consigne_gen">Ce qui crée, change ou abroge une obligation pour une PME québécoise ou canadienne : quoi, pour qui, à partir de quand. Expose les impacts, ne conseille pas.</field>
+            <field name="bloc_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'bloc': 'entete'}),
+                (0, 0, {'sequence': 20, 'bloc': 'synthese_gen'}),
+                (0, 0, {'sequence': 30, 'bloc': 'cartes'}),
+                (0, 0, {'sequence': 90, 'bloc': 'pied'})]"/>
+        </record>
+
+        <record id="categorie_appels_offres" model="bf.flux.categorie">
+            <field name="name">Appels d'offres et subventions</field>
+            <field name="code">appels_offres</field>
+            <field name="sequence">100</field>
+            <field name="description">Appels d'offres, programmes de subvention et de financement : les mieux notés d'abord, avec l'échéance et l'admissibilité que Gen a relevées.</field>
+            <field name="frequence_defaut">quotidien</field>
+            <field name="tri">note</field>
+            <field name="regroupement">aucun</field>
+            <field name="role_gen">synthese</field>
+            <field name="note_min">40</field>
+            <field name="consigne_gen">Pour chaque appel ou programme : qui peut répondre, le montant, l'échéance. Les échéances les plus proches d'abord.</field>
+            <field name="bloc_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'bloc': 'entete'}),
+                (0, 0, {'sequence': 20, 'bloc': 'synthese_gen'}),
+                (0, 0, {'sequence': 30, 'bloc': 'cartes'}),
+                (0, 0, {'sequence': 90, 'bloc': 'pied'})]"/>
+        </record>
+
+        <record id="categorie_sante_fournisseurs" model="bf.flux.categorie">
+            <field name="name">Santé des fournisseurs</field>
+            <field name="code">sante_fournisseurs</field>
+            <field name="sequence">110</field>
+            <field name="description">Pannes, incidents, rachats, hausses de prix et fins de service chez les fournisseurs surveillés, deux fois par jour.</field>
+            <field name="frequence_defaut">biquotidien</field>
+            <field name="nature_sujet">fournisseur</field>
+            <field name="tri">note</field>
+            <field name="regroupement">sujet</field>
+            <field name="role_gen">note</field>
+            <field name="bloc_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'bloc': 'entete'}),
+                (0, 0, {'sequence': 30, 'bloc': 'cartes'}),
+                (0, 0, {'sequence': 90, 'bloc': 'pied'})]"/>
+        </record>
+    </data>
+</odoo>

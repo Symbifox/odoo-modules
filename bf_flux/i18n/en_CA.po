@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0-20260817\n"
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-27 11:07+0000\n"
-"PO-Revision-Date: 2026-09-27 11:07+0000\n"
+"POT-Creation-Date: 2026-12-03 08:47+0000\n"
+"PO-Revision-Date: 2026-12-03 08:47+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: en_CA\n"
@@ -15,6 +15,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_categorie.py:0
+msgid "%(cat)s : %(n)s élément(s)"
+msgstr "%(cat)s: %(n)s item(s)"
 
 #. module: bf_flux
 #. odoo-python
@@ -34,7 +40,14 @@ msgstr ""
 msgid ""
 "%s sujet(s) proposé(s) : à valider un par un, avec leur description et leurs"
 " exclusions."
-msgstr "%s topic(s) proposed: validate them one by one, with their description and exclusions."
+msgstr ""
+"%s topic(s) proposed: validate them one by one, with their description and "
+"exclusions."
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_categorie__limite
+msgid "0 : la valeur du module (25). Au-delà, un lien mène au reste."
+msgstr "0: the module's value (25). Beyond that, a link leads to the rest."
 
 #. module: bf_flux
 #: model:mail.template,body_html:bf_flux.mail_template_resume
@@ -96,6 +109,15 @@ msgstr ""
 "        "
 
 #. module: bf_flux
+#: model:mail.template,body_html:bf_flux.mail_template_livraison
+msgid ""
+"<div style=\"margin: 0px; padding: 0px;\"><t t-out=\"ctx.get('flux_corps') or ''\"/></div>\n"
+"        "
+msgstr ""
+"<div style=\"margin: 0px; padding: 0px;\"><t t-out=\"ctx.get('flux_corps') or ''\"/></div>\n"
+"        "
+
+#. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_element_kanban_lecteur
 msgid "<i class=\"fa fa-thumb-tack\" title=\"Poser au fil d'un projet\"/>"
 msgstr "<i class=\"fa fa-thumb-tack\" title=\"Post to a project's thread\"/>"
@@ -110,37 +132,50 @@ msgstr ""
 "Photos accompanying this release"
 
 #. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__preference_count
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_categorie_form
+msgid "Abonnements"
+msgstr "Subscriptions"
+
+#. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__message_needaction
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__message_needaction
 msgid "Action Needed"
-msgstr ""
+msgstr "Action Needed"
 
 #. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__active
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__active
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__active
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__active
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_sujet__active
 msgid "Active"
-msgstr ""
+msgstr "Active"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__activity_ids
 msgid "Activities"
-msgstr ""
+msgstr "Activities"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__activity_exception_decoration
 msgid "Activity Exception Decoration"
-msgstr ""
+msgstr "Activity Exception Decoration"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__activity_state
 msgid "Activity State"
-msgstr ""
+msgstr "Activity State"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__activity_type_icon
 msgid "Activity Type Icon"
-msgstr ""
+msgstr "Activity Type Icon"
+
+#. module: bf_flux
+#: model:bf.flux.modele,name:bf_flux.modele_techno_fr
+msgid "Actualité techno en français"
+msgstr "Tech news in French"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__emetteur_url
@@ -153,9 +188,28 @@ msgid "Adresse du flux"
 msgstr "Feed address"
 
 #. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_categorie__description
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_preference__categorie_description
+msgid "Affiché à la personne qui choisit une catégorie pour une liste."
+msgstr "Shown to the person choosing a category for a list."
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_modele__sujet_societe
+msgid "Ajoute la société courante comme sujet de nature « nous »."
+msgstr "Adds the current company as a topic of type \"Us\"."
+
+#. module: bf_flux
 #: model:res.groups,comment:bf_flux.group_flux_gestion
 msgid "Ajoute les sources, règle les listes et leur audience."
 msgstr "Adds sources, sets up lists and their audience."
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_modele_view_form
+msgid ""
+"Ajoute à la liste ce qui lui manque : une source neuve, un logiciel arrivé "
+"dans la pile."
+msgstr ""
+"Adds what the list is missing: a new source, software newly added to the stack."
 
 #. module: bf_flux
 #: model_terms:ir.actions.act_window,help:bf_flux.action_flux_source
@@ -172,6 +226,27 @@ msgstr "English"
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_poser_projet_form
 msgid "Annuler"
 msgstr "Cancel"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_apercu__corps
+msgid "Aperçu"
+msgstr "Preview"
+
+#. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_categorie.py:0
+msgid "Aperçu : %s"
+msgstr "Preview: %s"
+
+#. module: bf_flux
+#: model:ir.model,name:bf_flux.model_bf_flux_apercu
+msgid "Aperçu d'une catégorie de livraison"
+msgstr "Delivery category preview"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_categorie_form
+msgid "Aperçu sur sept jours"
+msgstr "Seven-day preview"
 
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_liste_form
@@ -193,6 +268,7 @@ msgid "Archivé"
 msgstr "Archived"
 
 #. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_categorie_form
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_liste_form
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_source_form
 msgid "Archivée"
@@ -207,7 +283,13 @@ msgstr "Archived"
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__message_attachment_count
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__message_attachment_count
 msgid "Attachment Count"
-msgstr ""
+msgstr "Attachment Count"
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie__regroupement__aucun
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_modele__generateur__aucun
+msgid "Aucun"
+msgstr "None"
 
 #. module: bf_flux
 #. odoo-python
@@ -218,7 +300,7 @@ msgstr "No client with an active project that is not already watched."
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_liste_form
 msgid "Audience"
-msgstr ""
+msgstr "Audience"
 
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_element_search_lecteur
@@ -226,9 +308,34 @@ msgid "Aujourd'hui"
 msgstr "Today"
 
 #. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.carte
+msgid "Aussi chez :"
+msgstr "Also from:"
+
+#. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_sujet__variantes
 msgid "Autres graphies"
 msgstr "Other spellings"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie_bloc__bloc
+msgid "Bloc"
+msgstr "Block"
+
+#. module: bf_flux
+#: model:ir.model,name:bf_flux.model_bf_flux_categorie_bloc
+msgid "Bloc d'une catégorie de livraison"
+msgstr "Delivery category block"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__bloc_ids
+msgid "Blocs"
+msgstr "Blocks"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_intro
+msgid "Bonjour"
+msgstr "Hello"
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_liste__membre_user_ids
@@ -244,14 +351,108 @@ msgid "Canal Discussion"
 msgstr "Discuss channel"
 
 #. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie_bloc__bloc__cartes
+msgid "Cartes détaillées, par groupe"
+msgstr "Detailed cards, by group"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie_bloc__categorie_id
+msgid "Categorie"
+msgstr "Category"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_preference__categorie_id
+msgid "Catégorie"
+msgstr "Category"
+
+#. module: bf_flux
+#: model:ir.model,name:bf_flux.model_bf_flux_categorie
+msgid "Catégorie de livraison de veille"
+msgstr "News watch delivery category"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__categorie_id
+msgid "Catégorie suggérée"
+msgstr "Suggested category"
+
+#. module: bf_flux
+#: model:ir.actions.act_window,name:bf_flux.action_flux_categorie
+#: model:ir.ui.menu,name:bf_flux.menu_flux_categories
+msgid "Catégories de livraison"
+msgstr "Delivery categories"
+
+#. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_modele.py:0
+msgid ""
+"Ce modèle ne trouve aucune source à poser : rien dans les données du "
+"locataire ne lui en donne."
+msgstr ""
+"This template finds no source to add: nothing in the tenant's data provides one."
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__description
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_preference__categorie_description
+msgid "Ce qu'elle livre"
+msgstr "What it delivers"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_categorie_form
+msgid "Ce qu'elle prend"
+msgstr "What it takes"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__description
+msgid "Ce qu'elle surveille"
+msgstr "What it watches"
+
+#. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_source_form
 msgid "Ce que ce flux apporte, sa densité, sa rotation…"
 msgstr "What this feed brings, how dense it is, how fast it rotates…"
 
 #. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_sujet__nature
+msgid ""
+"Ce que ce nom est pour nous. Les catégories de livraison s'en servent : la "
+"veille concurrentielle ne prend que les concurrents, « On parle de nous » "
+"que notre marque."
+msgstr ""
+"What this name is to us. Delivery categories use it: the competitor watch takes only competitors, \"Mentions of us\" only our brand."
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_categorie__groupe_id
+msgid ""
+"Ce que la catégorie montre (l'état de notre pile, nos clients) n'est livré "
+"qu'aux membres de ce groupe, même rendu par le cron."
+msgstr ""
+"What the category shows (the state of our stack, our clients) is delivered only to members of this group, even when rendered by the cron."
+
+#. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_liste_form
 msgid "Ce que la liste surveille, pour qui"
 msgstr "What the list watches, for whom"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_categorie_form
+msgid "Ce que la personne reçoit, en une phrase."
+msgstr "What the person receives, in one sentence."
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_preference__categorie_id
+msgid ""
+"Ce que le courriel prend de cette liste et comment il se lit. Vide : le "
+"résumé simple."
+msgstr ""
+"What the email takes from this list and how it reads. Empty: the simple digest."
+
+#. module: bf_flux
+#: model:bf.flux.categorie,description:bf_flux.categorie_veille_sujet
+msgid ""
+"Ce qui a paru sur chaque sujet surveillé et chaque secteur, regroupé par "
+"sujet, avec le chapeau de l'article."
+msgstr ""
+"What appeared on each watched topic and each industry, grouped by topic, with the article's summary."
 
 #. module: bf_flux
 #: model:ir.model.constraint,message:bf_flux.constraint_bf_flux_element_cle_unique
@@ -264,20 +465,37 @@ msgid "Cet élément est déjà retenu par cette liste."
 msgstr "This item is already retained by this list."
 
 #. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_pied
+msgid "Changer la catégorie, la fréquence ou se désabonner"
+msgstr "Change the category or frequency, or unsubscribe"
+
+#. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__resume
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_element_form
 msgid "Chapeau"
 msgstr "Summary"
 
 #. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie__frequence_defaut__quotidien
 #: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_preference__frequence__quotidien
 msgid "Chaque jour"
 msgstr "Daily"
 
 #. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__permet_quotidien
+msgid "Chaque jour permis"
+msgstr "Daily allowed"
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie__frequence_defaut__hebdomadaire
 #: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_preference__frequence__hebdomadaire
 msgid "Chaque semaine"
 msgstr "Weekly"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__permet_hebdomadaire
+msgid "Chaque semaine permis"
+msgstr "Weekly allowed"
 
 #. module: bf_flux
 #: model_terms:ir.actions.act_window,help:bf_flux.action_flux_sujet
@@ -290,13 +508,40 @@ msgstr ""
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_sujet__partner_id
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_sujet__nature__client
 msgid "Client"
 msgstr "Client"
 
 #. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie__nature_sujet__client
+msgid "Clients"
+msgstr "Clients"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__code
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__code
+msgid "Code"
+msgstr "Code"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_modele_view_form
+msgid "Compléter la liste"
+msgstr "Complete the list"
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_sujet__nature__concurrent
+msgid "Concurrent"
+msgstr "Competitor"
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie__nature_sujet__concurrent
+msgid "Concurrents"
+msgstr "Competitors"
+
+#. module: bf_flux
 #: model:ir.ui.menu,name:bf_flux.menu_flux_config
 msgid "Configuration"
-msgstr ""
+msgstr "Configuration"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__coupures
@@ -304,28 +549,52 @@ msgid "Couper le texte à partir de"
 msgstr "Cut text from"
 
 #. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_apercu__create_uid
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__create_uid
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie_bloc__create_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__create_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_lecture__create_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__create_uid
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__create_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_poser_projet__create_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_preference__create_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_retenue__create_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__create_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_sujet__create_uid
 msgid "Created by"
-msgstr ""
+msgstr "Created by"
 
 #. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_apercu__create_date
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__create_date
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie_bloc__create_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__create_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_lecture__create_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__create_date
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__create_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_poser_projet__create_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_preference__create_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_retenue__create_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__create_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_sujet__create_date
 msgid "Created on"
-msgstr ""
+msgstr "Created on"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_modele_view_form
+msgid "Créer la liste"
+msgstr "Create the list"
+
+#. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_modele.py:0
+msgid "Créer une liste depuis un modèle est réservé à la gestion des flux."
+msgstr "Creating a list from a template is reserved to feed managers."
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__modele_id
+msgid "Créée depuis le modèle"
+msgstr "Created from template"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__pour_moi
@@ -373,9 +642,37 @@ msgstr ""
 "watch, a guest from another department."
 
 #. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_modele__generateur
+msgid ""
+"Des sources tirées des données du locataire, en plus des sources écrites."
+msgstr ""
+"Sources drawn from the tenant's data, in addition to the written sources."
+
+#. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__description
 msgid "Description"
-msgstr ""
+msgstr "Description"
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie__frequence_defaut__biquotidien
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_preference__frequence__biquotidien
+msgid "Deux fois par jour"
+msgstr "Twice a day"
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_preference__heure_1
+msgid "Deux fois par jour : heure du premier envoi, dans votre fuseau."
+msgstr "Twice a day: time of the first send, in your time zone."
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_preference__heure_2
+msgid "Deux fois par jour : heure du second envoi, dans votre fuseau."
+msgstr "Twice a day: time of the second send, in your time zone."
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__permet_biquotidien
+msgid "Deux fois par jour permis"
+msgstr "Twice a day allowed"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_retenue__diffusee
@@ -383,16 +680,20 @@ msgid "Diffusée au canal"
 msgstr "Posted to channel"
 
 #. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_apercu__display_name
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__display_name
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie_bloc__display_name
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__display_name
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_lecture__display_name
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__display_name
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__display_name
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_poser_projet__display_name
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_preference__display_name
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_retenue__display_name
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__display_name
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_sujet__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "Display Name"
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_element__emetteur_url
@@ -407,12 +708,22 @@ msgstr "Unsubscribed"
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_poser_projet__element_id
 msgid "Element"
-msgstr ""
+msgstr "Element"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__element_count
 msgid "Element Count"
-msgstr ""
+msgstr "Element Count"
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie_bloc__bloc__entete
+msgid "En-tête : titre, période, compte"
+msgstr "Header: title, period, count"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__envoyer_si_vide
+msgid "Envoyer même sans élément"
+msgstr "Send even with no items"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__texte_essais
@@ -420,10 +731,17 @@ msgid "Essais"
 msgstr "Attempts"
 
 #. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_cartes
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_cartes_compactes
+msgid "Et"
+msgstr "And"
+
+#. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__exclusions
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__exclusions
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_sujet__exclusions
 msgid "Exclusions"
-msgstr ""
+msgstr "Exclusions"
 
 #. module: bf_flux
 #. odoo-python
@@ -436,6 +754,17 @@ msgstr "Invalid regular expression in the exclusions: %s"
 #: code:addons/bf_flux/models/flux_liste.py:0
 msgid "Expression régulière invalide dans « %(champ)s » : %(err)s"
 msgstr "Invalid regular expression in \"%(champ)s\": %(err)s"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__failed_message_ids
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__failed_message_ids
+msgid "Failed Messages"
+msgstr "Failed Messages"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_apercu_form
+msgid "Fermer"
+msgstr "Close"
 
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_source_form
@@ -452,6 +781,11 @@ msgstr "RSS Feeds"
 #: model:ir.actions.server,name:bf_flux.cron_synchroniser_ir_actions_server
 msgid "Flux RSS : aligner les canaux sur les services et projets"
 msgstr "RSS Feeds: align channels with departments and projects"
+
+#. module: bf_flux
+#: model:mail.template,name:bf_flux.mail_template_livraison
+msgid "Flux RSS : livraison de veille"
+msgstr "RSS Feeds: news watch delivery"
 
 #. module: bf_flux
 #: model:ir.actions.server,name:bf_flux.cron_releve_ir_actions_server
@@ -484,18 +818,28 @@ msgstr "Feeds · %s"
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__message_follower_ids
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__message_follower_ids
 msgid "Followers"
-msgstr ""
+msgstr "Followers"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__message_partner_ids
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__message_partner_ids
 msgid "Followers (Partners)"
-msgstr ""
+msgstr "Followers (Partners)"
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_source__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
-msgstr ""
+msgstr "Font awesome icon e.g. fa-tasks"
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_sujet__nature__fournisseur
+msgid "Fournisseur"
+msgstr "Supplier"
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie__nature_sujet__fournisseur
+msgid "Fournisseurs"
+msgstr "Suppliers"
 
 #. module: bf_flux
 #: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_source__langue_preferee__fr
@@ -509,44 +853,80 @@ msgid "Français et anglais"
 msgstr "French and English"
 
 #. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__frequence_defaut
+msgid "Fréquence par défaut"
+msgstr "Default frequency"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_categorie_form
+msgid "Fréquences"
+msgstr "Frequencies"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.carte
+msgid "Gen :"
+msgstr "Gen:"
+
+#. module: bf_flux
 #: model:res.groups,name:bf_flux.group_flux_gestion
 msgid "Gestion des flux"
 msgstr "Feed management"
 
 #. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_preference__user_groupe_ids
+msgid "Groupes de la personne"
+msgstr "Person's groups"
+
+#. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__has_message
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__has_message
 msgid "Has Message"
-msgstr ""
+msgstr "Has Message"
 
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_sujet_form
 msgid ""
 "Herning\n"
 "handball"
-msgstr "Herning\nhandball"
+msgstr ""
+"Herning\n"
+"handball"
 
 #. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_categorie__heure_1
+msgid "Heure du premier envoi biquotidien, dans le fuseau de la personne."
+msgstr "Time of the first twice-daily send, in the person's time zone."
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_categorie__heure_2
+msgid "Heure du second envoi biquotidien, dans le fuseau de la personne."
+msgstr "Time of the second twice-daily send, in the person's time zone."
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_apercu__id
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__id
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie_bloc__id
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__id
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_lecture__id
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__id
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__id
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_poser_projet__id
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_preference__id
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_retenue__id
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__id
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_sujet__id
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__activity_exception_icon
 msgid "Icon"
-msgstr ""
+msgstr "Icon"
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_source__activity_exception_icon
 msgid "Icon to indicate an exception activity."
-msgstr ""
+msgstr "Icon to indicate an exception activity."
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__cle
@@ -563,10 +943,15 @@ msgstr ""
 "what removes duplicates."
 
 #. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_categorie__code
+msgid "Identifiant stable, pour les modules et les essais."
+msgstr "Stable identifier, for modules and tests."
+
+#. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_liste__message_needaction
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_source__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr ""
+msgstr "If checked, new messages require your attention."
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_liste__message_has_error
@@ -574,24 +959,52 @@ msgstr ""
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_source__message_has_error
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_source__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
-msgstr ""
+msgstr "If checked, some messages have a delivery error."
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__image_url
 msgid "Image"
-msgstr ""
+msgstr "Image"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__interne
+msgid "Interne seulement"
+msgstr "Internal only"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__message_is_follower
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__message_is_follower
 msgid "Is Follower"
+msgstr "Is Follower"
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_categorie__interne
+msgid "Jamais livrée à un compte externe (portail), même abonné à la liste."
 msgstr ""
+"Never delivered to an external (portal) account, even if subscribed to the list."
+
+#. module: bf_flux
+#: model:bf.flux.modele,description:bf_flux.modele_techno_fr
+msgid ""
+"L'actualité numérique en français, pour un résumé quotidien sans tri : Le "
+"Monde Pixels et ZDNet France."
+msgstr ""
+"Digital news in French, for a daily digest without sorting: Le Monde Pixels and ZDNet France."
 
 #. module: bf_flux
 #. odoo-python
 #: code:addons/bf_flux/models/flux_source.py:0
 msgid "L'adresse du flux doit commencer par http:// ou https://."
 msgstr "The feed address must start with http:// or https://."
+
+#. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_categorie.py:0
+msgid ""
+"L'aperçu d'une catégorie est réservé à la gestion des flux, et à qui la "
+"catégorie est permise."
+msgstr ""
+"Previewing a category is reserved to feed managers and to those allowed the category."
 
 #. module: bf_flux
 #: model:ir.model.constraint,message:bf_flux.constraint_bf_flux_source_cadence_positive
@@ -601,12 +1014,57 @@ msgstr ""
 "The interval must be at least 15 minutes: that is how often polling runs."
 
 #. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_modele__categorie_id
+msgid ""
+"La catégorie de livraison posée pour la personne qui crée la liste, si elle "
+"lui est permise."
+msgstr ""
+"The delivery category set for the person who creates the list, if it is allowed to them."
+
+#. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_preference.py:0
+msgid "La catégorie « %(cat)s » est réservée au groupe « %(groupe)s »."
+msgstr "The category \"%(cat)s\" is reserved to the group \"%(groupe)s\"."
+
+#. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_preference.py:0
+msgid "La catégorie « %(cat)s » ne livre pas la liste « %(liste)s »."
+msgstr "The category \"%(cat)s\" does not deliver the list \"%(liste)s\"."
+
+#. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_preference.py:0
+msgid "La catégorie « %(cat)s » ne se livre pas à cette fréquence."
+msgstr "The category \"%(cat)s\" is not delivered at this frequency."
+
+#. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_categorie.py:0
+msgid "La fréquence par défaut doit être permise."
+msgstr "The default frequency must be allowed."
+
+#. module: bf_flux
+#: model:ir.model.constraint,message:bf_flux.constraint_bf_flux_categorie_limite_positive
+msgid "La limite ne peut pas être négative."
+msgstr "The limit cannot be negative."
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie__tri__note
+msgid "La meilleure note d'abord"
+msgstr "Highest score first"
+
+#. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_source__rattrapage_du
 msgid ""
 "La prochaine relève réussie ramènera l'arriéré de la recherche : retenu, "
 "jamais diffusé ni alerté. Reposé à chaque changement d'adresse et à chaque "
 "réactivation."
-msgstr "The next successful poll will bring back the search's backlog: retained, never delivered or alerted. Set again on every address change and every reactivation."
+msgstr ""
+"The next successful poll will bring back the search's backlog: retained, "
+"never delivered or alerted. Set again on every address change and every "
+"reactivation."
 
 #. module: bf_flux
 #: model:ir.module.category,description:bf_flux.module_category_flux
@@ -643,28 +1101,36 @@ msgid "Langues"
 msgstr "Languages"
 
 #. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_apercu__write_uid
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__write_uid
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie_bloc__write_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__write_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_lecture__write_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__write_uid
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__write_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_poser_projet__write_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_preference__write_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_retenue__write_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__write_uid
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_sujet__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "Last Updated by"
 
 #. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_apercu__write_date
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__write_date
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie_bloc__write_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__write_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_lecture__write_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__write_date
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__write_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_poser_projet__write_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_preference__write_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_retenue__write_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__write_date
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_sujet__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "Last Updated on"
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_sujet__partner_id
@@ -674,9 +1140,25 @@ msgstr ""
 "The client this topic comes from, if it was proposed from active clients."
 
 #. module: bf_flux
+#: model:ir.model.constraint,message:bf_flux.constraint_bf_flux_modele_code_unique
+msgid "Le code d'un modèle est unique."
+msgstr "A template's code is unique."
+
+#. module: bf_flux
+#: model:ir.model.constraint,message:bf_flux.constraint_bf_flux_categorie_code_unique
+msgid "Le code d'une catégorie est unique."
+msgstr "A category's code is unique."
+
+#. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_liste__project_ids
 msgid "Les abonnés internes de ces projets reçoivent la liste."
 msgstr "The internal followers of these projects receive the list."
+
+#. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_categorie.py:0
+msgid "Les deux heures d'envoi doivent différer."
+msgstr "The two send times must differ."
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_liste__department_ids
@@ -695,6 +1177,25 @@ msgstr ""
 "News from your lists arrive here. An item opened or marked read goes away."
 
 #. module: bf_flux
+#: model:bf.flux.modele,description:bf_flux.modele_on_parle_de_nous
+msgid ""
+"Les nouvelles qui nomment la société : sa recherche Google News, en français"
+" et en anglais. Ajoutez vos marques et vos produits comme sujets de nature «"
+" nous »."
+msgstr ""
+"News that names the company: its Google News search, in French and English. Add your brands and products as topics of type \"Us\"."
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie_bloc__bloc__top
+msgid "Les plus importants (cinq premiers)"
+msgstr "Most important (top five)"
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie__tri__date
+msgid "Les plus récents d'abord"
+msgstr "Most recent first"
+
+#. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_retenue__etat
 msgid ""
 "Les règles retiennent. Un module de jugement peut ensuite écarter ce qui a "
@@ -702,6 +1203,26 @@ msgid ""
 msgstr ""
 "Rules retain. A judgement module can then set aside what passed the rules, "
 "saying why."
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_retenue__sujet_ids
+msgid "Les sujets surveillés qui ont nommé l'élément."
+msgstr "The watched topics that named the item."
+
+#. module: bf_flux
+#: model:bf.flux.categorie,description:bf_flux.categorie_resume_simple
+msgid "Les titres retenus par vos listes, par liste, sans tri ni commentaire."
+msgstr ""
+"The headlines retained by your lists, by list, without sorting or comment."
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_categorie__fusionner_cve
+msgid ""
+"Les éléments qui citent la même CVE (l'avis de l'éditeur, celui de chaque "
+"distribution) se lisent sur une seule carte, avec les autres sources nommées"
+" dessous. Sans effet sur une liste qui ne cite pas de CVE."
+msgstr ""
+"Items that cite the same CVE (the vendor's advisory, each distribution's) read as a single card, with the other sources named below. No effect on a list that cites no CVE."
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__lien
@@ -733,10 +1254,22 @@ msgstr "Feed distribution list"
 #. module: bf_flux
 #: model:ir.actions.act_window,name:bf_flux.action_flux_liste
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__listes_noms
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__liste_count
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__liste_ids
 #: model:ir.ui.menu,name:bf_flux.menu_flux_listes
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_modele_view_form
 msgid "Listes"
 msgstr "Lists"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__liste_ids
+msgid "Listes créées"
+msgstr "Created lists"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__liste_ids
+msgid "Listes permises"
+msgstr "Allowed lists"
 
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_source_form
@@ -785,19 +1318,59 @@ msgstr "My subscriptions"
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__texte_message
 msgid "Message"
-msgstr ""
+msgstr "Message"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__message_content
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__message_content
+msgid "Message Content"
+msgstr "Message Content"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__message_has_error
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__message_has_error
 msgid "Message Delivery error"
-msgstr ""
+msgstr "Message Delivery error"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__message_search
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__message_search
+msgid "Message Search"
+msgstr "Message Search"
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_liste__message_content
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_source__message_content
+msgid "Message content, to be used only in searches"
+msgstr "Message content, to be used only in searches"
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_liste__message_search
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_source__message_search
+msgid "Message search, to be used only in searches"
+msgstr "Message search, to be used only in searches"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__message_ids
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__message_ids
 msgid "Messages"
-msgstr ""
+msgstr "Messages"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_categorie_form
+msgid "Mise en page"
+msgstr "Layout"
+
+#. module: bf_flux
+#: model:ir.model,name:bf_flux.model_bf_flux_modele
+msgid "Modèle de liste de veille"
+msgstr "News watch list template"
+
+#. module: bf_flux
+#: model:ir.actions.act_window,name:bf_flux.action_flux_modele
+#: model:ir.ui.menu,name:bf_flux.menu_flux_modeles
+msgid "Modèles de listes"
+msgstr "List templates"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_poser_projet__commentaire
@@ -807,7 +1380,20 @@ msgstr "Covering note"
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__my_activity_date_deadline
 msgid "My Activity Deadline"
+msgstr "My Activity Deadline"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_sujet__nature
+msgid "Nature"
+msgstr "Type"
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_categorie__nature_sujet
+msgid ""
+"Ne garde que les éléments retenus par un sujet surveillé de cette nature. "
+"Vide : pas de filtre."
 msgstr ""
+"Keeps only the items retained by a watched topic of this type. Empty: no filter."
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_preference__desabonne
@@ -819,22 +1405,29 @@ msgstr ""
 "without leaving their department or project."
 
 #. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Next Activity Calendar Event"
+
+#. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__activity_date_deadline
 msgid "Next Activity Deadline"
-msgstr ""
+msgstr "Next Activity Deadline"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__activity_summary
 msgid "Next Activity Summary"
-msgstr ""
+msgstr "Next Activity Summary"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__activity_type_id
 msgid "Next Activity Type"
-msgstr ""
+msgstr "Next Activity Type"
 
 #. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__name
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__name
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__name
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__name
 msgid "Nom"
 msgstr "Name"
@@ -860,6 +1453,16 @@ msgid "Nom surveillé"
 msgstr "Watched name"
 
 #. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_modele_view_form
+msgid "Nom | concurrent"
+msgstr "Name | concurrent"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_modele_view_form
+msgid "Nom | https://… | entière"
+msgstr "Name | https://… | entière"
+
+#. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__membre_count
 msgid "Nombre de membres"
 msgstr "Number of members"
@@ -877,12 +1480,18 @@ msgstr "Unread"
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__note
 msgid "Note"
-msgstr ""
+msgstr "Note"
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_retenue__note
 msgid "Note de 0 à 100, posée par un module de jugement."
 msgstr "Score from 0 to 100, set by a judgement module."
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie__nature_sujet__nous
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_sujet__nature__nous
+msgid "Nous (notre marque)"
+msgstr "Us (our brand)"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__derniers_nouveaux
@@ -893,25 +1502,36 @@ msgstr "New on last pass"
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__message_needaction_counter
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__message_needaction_counter
 msgid "Number of Actions"
-msgstr ""
+msgstr "Number of Actions"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__message_has_error_counter
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__message_has_error_counter
 msgid "Number of errors"
-msgstr ""
+msgstr "Number of errors"
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_liste__message_needaction_counter
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_source__message_needaction_counter
 msgid "Number of messages requiring action"
-msgstr ""
+msgstr "Number of messages requiring action"
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_liste__message_has_error_counter
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_source__message_has_error_counter
 msgid "Number of messages with delivery error"
-msgstr ""
+msgstr "Number of messages with delivery error"
+
+#. module: bf_flux
+#: model:bf.flux.categorie,name:bf_flux.categorie_on_parle_de_nous
+#: model:bf.flux.modele,name:bf_flux.modele_on_parle_de_nous
+msgid "On parle de nous"
+msgstr "Mentions of us"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__tri
+msgid "Ordre"
+msgstr "Sort order"
 
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_retenue_form
@@ -931,6 +1551,16 @@ msgid "Page sans texte lisible"
 msgstr "Page with no readable text"
 
 #. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie__regroupement__liste
+msgid "Par liste"
+msgstr "By list"
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie__regroupement__sujet
+msgid "Par sujet surveillé"
+msgstr "By watched topic"
+
+#. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_liste__sources_entieres_ids
 msgid ""
 "Parmi les sources de la liste, celles dont la catégorie fait déjà le tri : "
@@ -940,6 +1570,16 @@ msgstr ""
 "Among the list's sources, those whose category already does the sorting: "
 "everything they bring is kept, minus the exclusions. The others go through "
 "the terms and issuers."
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_sujet__nature__partenaire
+msgid "Partenaire"
+msgstr "Partner"
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie__nature_sujet__partenaire
+msgid "Partenaires"
+msgstr "Partners"
 
 #. module: bf_flux
 #: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_preference__frequence__aucun
@@ -961,6 +1601,11 @@ msgstr "People"
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_retenue__note
 msgid "Pertinence"
 msgstr "Relevance"
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie_bloc__bloc__pied
+msgid "Pied : pourquoi vous recevez ceci"
+msgstr "Footer: why you receive this"
 
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_poser_projet_form
@@ -1008,6 +1653,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_poser_projet_form
 msgid "Pourquoi c'est utile au projet (facultatif)"
 msgstr "Why it matters to the project (optional)"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__heure_1
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_preference__heure_1
+msgid "Premier envoi"
+msgstr "First send"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__rattrapage_du
@@ -1085,7 +1736,7 @@ msgstr "Judgement reason"
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__rating_ids
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__rating_ids
 msgid "Ratings"
-msgstr ""
+msgstr "Ratings"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_retenue__rattrapage
@@ -1103,6 +1754,11 @@ msgstr "Search: %(nom)s (%(lg)s)"
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_sujet_form
 msgid "Recherches"
 msgstr "Searches"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__regroupement
+msgid "Regroupement"
+msgstr "Grouping"
 
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_element_search
@@ -1141,7 +1797,7 @@ msgstr "Mark unread"
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__activity_user_id
 msgid "Responsible User"
-msgstr ""
+msgstr "Responsible User"
 
 #. module: bf_flux
 #: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_retenue__etat__retenu
@@ -1189,6 +1845,25 @@ msgid "Retenus par une liste"
 msgstr "Retained by a list"
 
 #. module: bf_flux
+#: model:bf.flux.categorie,description:bf_flux.categorie_on_parle_de_nous
+msgid ""
+"Revue de presse de notre marque : chaque mention d'un sujet surveillé de "
+"nature « Nous », le jour même."
+msgstr ""
+"Press review of our brand: every mention of a watched topic of type \"Us\", the same day."
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_sommaire
+msgid "Rien de neuf depuis le dernier envoi."
+msgstr "Nothing new since the last send."
+
+#. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_categorie.py:0
+msgid "Rien à livrer."
+msgstr "Nothing to deliver."
+
+#. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_liste_form
 msgid "Règles"
 msgstr "Rules"
@@ -1202,6 +1877,11 @@ msgstr "Fetch full text"
 #: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_element__texte_etat__ok
 msgid "Récupéré"
 msgstr "Fetched"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_pied
+msgid "Régler la fréquence ou se désabonner"
+msgstr "Set the frequency or unsubscribe"
 
 #. module: bf_flux
 #. odoo-python
@@ -1226,20 +1906,60 @@ msgstr ""
 "change nothing."
 
 #. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__groupe_id
+msgid "Réservée au groupe"
+msgstr "Reserved to group"
+
+#. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_preference__frequence
 msgid "Résumé courriel"
 msgstr "Email digest"
 
 #. module: bf_flux
+#: model:bf.flux.categorie,name:bf_flux.categorie_resume_simple
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_preference_list
+msgid "Résumé simple"
+msgstr "Simple digest"
+
+#. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__message_has_sms_error
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__message_has_sms_error
 msgid "SMS Delivery error"
-msgstr ""
+msgstr "SMS Delivery error"
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie_bloc__bloc__intro
+msgid "Salutation et phrase d'introduction"
+msgstr "Greeting and opening sentence"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__heure_2
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_preference__heure_2
+msgid "Second envoi"
+msgstr "Second send"
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie__nature_sujet__secteur
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_sujet__nature__secteur
+msgid "Secteur ou thème"
+msgstr "Industry or theme"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__sequence
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie_bloc__sequence
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__sequence
+msgid "Sequence"
+msgstr "Sequence"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__department_ids
 msgid "Services"
 msgstr "Departments"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__nature_sujet
+msgid "Seulement les sujets de nature"
+msgstr "Only topics of type"
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_source__derniers_vus
@@ -1264,6 +1984,11 @@ msgid "Société"
 msgstr "Company"
 
 #. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie_bloc__bloc__sommaire
+msgid "Sommaire : compte par groupe"
+msgstr "Overview: count per group"
+
+#. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__sources_noms
 msgid "Source"
 msgstr "Source"
@@ -1286,9 +2011,16 @@ msgstr ""
 #: model:ir.actions.act_window,name:bf_flux.action_flux_source
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__source_ids
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__source_ids
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__sources
 #: model:ir.ui.menu,name:bf_flux.menu_flux_sources
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_modele_view_form
 msgid "Sources"
-msgstr ""
+msgstr "Sources"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__generateur
+msgid "Sources calculées"
+msgstr "Computed sources"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__sources_entieres_ids
@@ -1303,6 +2035,10 @@ msgid ""
 "Today: Activity date is today\n"
 "Planned: Future activities."
 msgstr ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
 
 #. module: bf_flux
 #. odoo-python
@@ -1318,16 +2054,23 @@ msgstr "Watched topic"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__sujets
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_retenue__sujet_ids
 msgid "Sujets"
 msgstr "Subjects"
 
 #. module: bf_flux
 #: model:ir.actions.act_window,name:bf_flux.action_flux_sujet
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__sujet_ids
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__sujets
 #: model:ir.ui.menu,name:bf_flux.menu_flux_sujets
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_liste_form
 msgid "Sujets surveillés"
 msgstr "Watched topics"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__sujet_societe
+msgid "Surveiller le nom de la société"
+msgstr "Watch the company name"
 
 #. module: bf_flux
 #: model_terms:ir.actions.act_window,help:bf_flux.action_flux_sujet
@@ -1357,8 +2100,14 @@ msgstr "Suspending a topic is reserved to feed management."
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__termes
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_modele__termes
 msgid "Termes du secteur"
 msgstr "Industry terms"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_modele_view_form
+msgid "Termes et sujets"
+msgstr "Terms and topics"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__texte_etat
@@ -1378,10 +2127,20 @@ msgid "Texte en échec"
 msgstr "Text failed"
 
 #. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.flux_categorie_form
+msgid "Threat Matrix"
+msgstr "Threat Matrix"
+
+#. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__titre
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_retenue__titre
 msgid "Titre"
 msgstr "Title"
+
+#. module: bf_flux
+#: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie_bloc__bloc__cartes_compactes
+msgid "Titres seuls, par groupe"
+msgstr "Headlines only, by group"
 
 #. module: bf_flux
 #: model:ir.actions.act_window,name:bf_flux.action_flux_element
@@ -1397,7 +2156,15 @@ msgstr "All read"
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_source__activity_exception_decoration
 msgid "Type of the exception activity on record."
+msgstr "Type of the exception activity on record."
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_categorie__envoyer_si_vide
+msgid ""
+"Un bulletin à heure fixe qui dit « rien de neuf » vaut parfois mieux qu'un "
+"silence qu'on ne sait pas lire."
 msgstr ""
+"A bulletin at a set time that says \"nothing new\" is sometimes better than a silence nobody can read."
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_source__coupures
@@ -1409,6 +2176,14 @@ msgstr ""
 "One line opening per line, case-insensitive. The full text stops at the "
 "first line that starts this way: attachments, \"read also\", distributor "
 "notices."
+
+#. module: bf_flux
+#: model_terms:ir.actions.act_window,help:bf_flux.action_flux_modele
+msgid ""
+"Un modèle crée une liste d'un bouton : sources vérifiées, termes, sujets et "
+"catégorie de livraison."
+msgstr ""
+"A template creates a list in one click: verified sources, terms, topics and delivery category."
 
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_liste_form
@@ -1427,14 +2202,32 @@ msgstr ""
 msgid ""
 "Un nom ou une graphie se cherche tel quel dans les nouvelles : pas "
 "d'expression régulière (« %s »)."
-msgstr "A name or spelling is searched as written in the news: no regular expression (\"%s\")."
+msgstr ""
+"A name or spelling is searched as written in the news: no regular expression"
+" (\"%s\")."
 
 #. module: bf_flux
 #. odoo-python
 #: code:addons/bf_flux/models/flux_sujet.py:0
 msgid ""
 "Un nom surveillé d'une ou deux lettres retiendrait presque tout (« %s »)."
-msgstr "A watched name of one or two letters would retain almost everything (\"%s\")."
+msgstr ""
+"A watched name of one or two letters would retain almost everything "
+"(\"%s\")."
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_modele__sujets
+msgid ""
+"Un par ligne : nom | nature (nous, client, concurrent, fournisseur, "
+"partenaire, secteur). Chaque sujet ouvre sa recherche Google News."
+msgstr ""
+"One per line: name | type (nous, client, concurrent, fournisseur, partenaire, secteur). Each topic opens its own Google News search."
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_modele__exclusions
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_modele__termes
+msgid "Un par ligne, comme sur une liste."
+msgstr "One per line, as on a list."
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_liste__emetteurs_notes
@@ -1500,6 +2293,29 @@ msgid "Un émetteur dont tout compte, un par ligne"
 msgstr "An issuer whose every release counts, one per line"
 
 #. module: bf_flux
+#: model_terms:ir.actions.act_window,help:bf_flux.action_flux_categorie
+msgid ""
+"Une catégorie dit ce qu'un courriel de veille prend et comment il se lit."
+msgstr "A category says what a news watch email takes and how it reads."
+
+#. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_categorie.py:0
+msgid "Une catégorie permet au moins une fréquence."
+msgstr "A category allows at least one frequency."
+
+#. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_categorie.py:0
+msgid "Une heure d'envoi va de 0 h à 23 h 59."
+msgstr "A send time ranges from 0:00 to 23:59."
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__fusionner_cve
+msgid "Une ligne par CVE"
+msgstr "One line per CVE"
+
+#. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_liste_form
 msgid ""
 "Une ligne par mot ou expression, sans égard à la casse ni aux accents.\n"
@@ -1509,6 +2325,15 @@ msgstr ""
 "One line per word or phrase, regardless of case or accents.\n"
 "                                A line starting with \"re:\" is a regular expression.\n"
 "                                With no industry term and no specialised issuer, the list takes everything its sources bring, minus the exclusions."
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_modele__sources
+msgid ""
+"Une par ligne : Nom | adresse du flux | entière. « entière » : tout ce que "
+"la source apporte est retenu (un avis de sécurité, une page d'état), sans "
+"passer par les termes."
+msgstr ""
+"One per line: Name | feed address | entière. \"entière\" (whole): everything the source brings is retained (a security advisory, a status page), without going through the terms."
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_sujet__variantes
@@ -1546,6 +2371,11 @@ msgid "Une source prise en entier doit aussi être une source de la liste."
 msgstr "A source taken whole must also be one of the list's sources."
 
 #. module: bf_flux
+#: model_terms:ir.actions.act_window,help:bf_flux.action_flux_modele
+msgid "Une veille prête à l'emploi"
+msgstr "A ready-to-use news watch"
+
+#. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_source__texte_complet
 msgid ""
 "Va chercher la page de chaque élément. Le chapeau du flux ne suffit pas "
@@ -1572,22 +2402,62 @@ msgid "Valider un sujet est réservé à la gestion des flux."
 msgstr "Validating a topic is reserved to feed management."
 
 #. module: bf_flux
+#: model:bf.flux.categorie,name:bf_flux.categorie_veille_sujet
+msgid "Veille sectorielle par sujet"
+msgstr "Industry watch by topic"
+
+#. module: bf_flux
+#: model:ir.model.fields,help:bf_flux.field_bf_flux_categorie__liste_ids
+msgid ""
+"Vide : toute liste. Sinon, seule une de ces listes peut être livrée sous "
+"cette catégorie."
+msgstr ""
+"Empty: any list. Otherwise, only one of these lists can be delivered under this category."
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_intro
+msgid "Voici ce que vos listes de flux ont retenu depuis le dernier résumé."
+msgstr "Here is what your feed lists retained since the last digest."
+
+#. module: bf_flux
 #. odoo-python
-#: code:addons/bf_flux/models/flux_preference.py:0
+#: code:addons/bf_flux/models/flux_categorie.py:0
 msgid "Vos flux : %s élément(s) retenu(s)"
 msgstr "Your feeds: %s item(s) retained"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_pied
+msgid ""
+"Vous recevez ce courriel parce que ces listes vous sont adressées, nommément"
+" ou par votre service ou l'un de vos projets."
+msgstr ""
+"You receive this email because these lists are addressed to you, by name or through your department or one of your projects."
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_pied
+msgid ""
+"Vous recevez ce résumé parce que ces listes vous sont adressées, nommément "
+"ou par votre service ou l'un de vos projets."
+msgstr ""
+"You receive this digest because these lists are addressed to you, by name or through your department or one of your projects."
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__website_message_ids
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_source__website_message_ids
 msgid "Website Messages"
-msgstr ""
+msgstr "Website Messages"
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_liste__website_message_ids
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_source__website_message_ids
 msgid "Website communication history"
-msgstr ""
+msgstr "Website communication history"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_cartes
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_cartes_compactes
+msgid "autre"
+msgstr "other"
 
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_liste_form
@@ -1610,6 +2480,32 @@ msgstr ""
 "re:\\bAI\\b"
 
 #. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_preference.py:0
+msgid "depuis le %s"
+msgstr "since %s"
+
+#. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_categorie.py:0
+msgid "les sept derniers jours (aperçu)"
+msgstr "the last seven days (preview)"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_cartes
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_cartes_compactes
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_entete
+msgid "s"
+msgstr "s"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_cartes
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_cartes_compactes
+msgid "tout voir dans Odoo"
+msgstr "see them all in Odoo"
+
+#. module: bf_flux
+#: model:mail.template,subject:bf_flux.mail_template_livraison
 #: model:mail.template,subject:bf_flux.mail_template_resume
 msgid "{{ ctx.get('flux_sujet') or 'Vos flux' }}"
 msgstr "{{ ctx.get('flux_sujet') or 'Your feeds' }}"
@@ -1624,6 +2520,11 @@ msgstr "To judge"
 #: model:ir.ui.menu,name:bf_flux.menu_flux_a_lire
 msgid "À lire"
 msgstr "To read"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_top
+msgid "À lire en premier"
+msgstr "Read first"
 
 #. module: bf_flux
 #: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_element__texte_etat__a_faire
@@ -1701,6 +2602,11 @@ msgid "Éléments de %s"
 msgstr "Items of %s"
 
 #. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__limite
+msgid "Éléments par groupe"
+msgstr "Items per group"
+
+#. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__retenue_ids
 msgid "Éléments retenus"
 msgstr "Retained items"
@@ -1734,3 +2640,9 @@ msgstr "Dual-line issuers"
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_sujet__etat
 msgid "État"
 msgstr "State"
+
+#. module: bf_flux
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_cartes_compactes
+#: model_terms:ir.ui.view,arch_db:bf_flux.bloc_entete
+msgid "élément"
+msgstr "item"

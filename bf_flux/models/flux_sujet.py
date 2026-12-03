@@ -70,6 +70,14 @@ class FluxSujet(models.Model):
         "bf.flux.liste", string="Liste", required=True, ondelete="cascade",
         index=True, check_company=True)
     company_id = fields.Many2one(related="liste_id.company_id", store=True)
+    nature = fields.Selection(
+        [("nous", "Nous (notre marque)"), ("client", "Client"),
+         ("concurrent", "Concurrent"), ("fournisseur", "Fournisseur"),
+         ("partenaire", "Partenaire"), ("secteur", "Secteur ou thème")],
+        string="Nature", default="client", required=True, index=True,
+        help="Ce que ce nom est pour nous. Les catégories de livraison s'en "
+             "servent : la veille concurrentielle ne prend que les concurrents, "
+             "« On parle de nous » que notre marque.")
     partner_id = fields.Many2one(
         "res.partner", string="Client", ondelete="set null",
         help="Le client dont vient ce sujet, s'il a été proposé depuis les clients actifs.")

@@ -21,5 +21,15 @@ follows the retained volume, not the feed's. Reaches the model through
   the first recipient's time zone, named recipients. Each held-back alert keeps
   its reason on the item. The alert's Message-ID starts with `bf-flux-alerte-`,
   so an inbox watcher can recognise it.
-- Extension point: `bf.flux.retenue._flux_apres_alerte()`, another channel after
-  the email (a night push, for instance).
+- **Gen in a delivery category.** A category gives the model a role: none, a
+  score threshold on what it sends, or a synthesis written at sending time,
+  one call per person and category, on top of the email. An outage sends the
+  email without the synthesis.
+- **Templates with their brief.** A list template can carry the AI brief and
+  threshold. Starter templates with verified sources: Small business
+  cybersecurity, Regulatory and privacy, Calls for tenders and grants,
+  Supplier health (status pages), Competitive watch.
+- Extension points: `bf.flux.retenue._flux_apres_alerte()`, another channel
+  after the email (a night push, for instance); `_flux_alerte_users(list)`,
+  who receives an alert; `_flux_alerte_pourquoi()`, the opening line of its
+  body.

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="flux_modele_view_form_ia" model="ir.ui.view">
+        <field name="name">bf.flux.modele.form.ia</field>
+        <field name="model">bf.flux.modele</field>
+        <field name="inherit_id" ref="bf_flux.flux_modele_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='termes']" position="after">
+                <page string="Tri par IA" name="ia">
+                    <group>
+                        <field name="ia_actif"/>
+                        <field name="ia_seuil" invisible="not ia_actif"/>
+                        <field name="ia_consigne" invisible="not ia_actif"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

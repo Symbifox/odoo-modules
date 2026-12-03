@@ -130,6 +130,8 @@ class FluxListe(models.Model):
         "discuss.channel", string="Canal Discussion", readonly=True, copy=False,
         ondelete="set null")
     retenue_ids = fields.One2many("bf.flux.retenue", "liste_id", string="Éléments retenus")
+    modele_id = fields.Many2one(
+        "bf.flux.modele", string="Créée depuis le modèle", readonly=True, ondelete="set null")
     sujet_ids = fields.One2many(
         "bf.flux.sujet", "liste_id", string="Sujets surveillés",
         context={"active_test": False},
@@ -182,6 +184,19 @@ class FluxListe(models.Model):
         motifs = self._flux_motifs_regles(element)
         return motifs + [m for m in par_sujet if m not in motifs]
 
+    def _flux_sujets_qui_retiennent(self, element):
+        """Les sujets surveillés qui nomment l'élément. Gardés sur la retenue :
+        le motif est une phrase traduite, pas une donnée qu'on relit."""
+        self.ensure_one()
+        sujets = self.env["bf.flux.sujet"]
+        for sujet in self._flux_sujets_actifs():
+            try:
+                if sujet._flux_motifs(element):
+                    sujets |= sujet
+            except re.error:
+                continue
+        return sujets
+
     def _flux_motifs_regles(self, element):
         texte = " ".join(filter(None, [
             element.titre, element.resume, element.emetteur, element.sujets]))
@@ -219,6 +234,7 @@ class FluxListe(models.Model):
                     vals.append({
                         "liste_id": liste.id, "element_id": elem.id,
                         "motifs": ", ".join(motifs)[:500],
+                        "sujet_ids": [(6, 0, liste._flux_sujets_qui_retiennent(elem).ids)],
                     })
         return Retenue.create(vals)
 

@@ -44,6 +44,9 @@ PREFIXE_ALERTE = "bf-flux-alerte-"
 # Fenêtre dans laquelle deux alertes sur le même événement sont un doublon.
 FENETRE_EVENEMENT = timedelta(hours=24)
 URGENCES = ("aucune", "a_lire", "alerte")
+# Sans urgence demandée au modèle, une note à partir de ce seuil se lit
+# « importante » dans les livraisons (matrice, filtre d'urgence minimale).
+NOTE_A_LIRE = 60
 
 SYSTEME = """Tu évalues la pertinence d'éléments de veille (communiqués, \
 articles) pour une liste de distribution. Tu reçois la consigne de la liste, \
@@ -130,14 +133,7 @@ class FluxRetenue(models.Model):
     def _flux_message(self, liste):
         """Consigne, sujets, alertes déjà parties, puis le lot : dans cet ordre,
         les éléments toujours en dernier."""
-        elements = [{
-            "id": ret.id,
-            "titre": ret.element_id.titre,
-            "emetteur": ret.element_id.emetteur or "",
-            "chapeau": (ret.element_id.resume or "")[:CHAPEAU_MAX],
-            "retenu_par_les_regles_pour": ret.motifs or "",
-            "publie_le": fields.Datetime.to_string(ret.element_id.date_publication) or "",
-        } for ret in self]
+        elements = [ret._flux_donnees_ia() for ret in self]
         parties = [f"Consigne de la liste « {liste.name} » :\n"
                    f"{liste.ia_consigne or liste.description or liste.name}"]
         sujets = liste.sujet_ids.filtered(lambda s: s.active and s.etat == "actif")
@@ -156,6 +152,30 @@ class FluxRetenue(models.Model):
                  for r in recentes], ensure_ascii=False))
         parties.append(f"Éléments :\n{json.dumps(elements, ensure_ascii=False)}")
         return "\n\n".join(parties)
+
+    def _flux_donnees_ia(self, chapeau=CHAPEAU_MAX):
+        """Ce que le modèle lit d'une retenue. Point d'accroche : la liaison avec
+        l'hébergement y ajoute l'exposition à notre pile."""
+        self.ensure_one()
+        return {
+            "id": self.id,
+            "titre": self.element_id.titre,
+            "emetteur": self.element_id.emetteur or "",
+            "chapeau": (self.element_id.resume or "")[:chapeau],
+            "retenu_par_les_regles_pour": self.motifs or "",
+            "publie_le": fields.Datetime.to_string(self.element_id.date_publication) or "",
+        }
+
+    def _flux_niveau(self):
+        """Le niveau d'urgence lu par les livraisons : l'urgence que le modèle a
+        dite quand la liste alerte, sinon la note (une liste sans alerte ne
+        demande pas d'urgence au modèle)."""
+        self.ensure_one()
+        if self.urgence in ("alerte", "a_lire"):
+            return self.urgence
+        if self.raison and self.note >= NOTE_A_LIRE:
+            return "a_lire"
+        return "aucune"
 
     def _flux_systeme(self, liste):
         systeme = SYSTEME
@@ -306,13 +326,13 @@ class FluxRetenue(models.Model):
                 _logger.info("Flux : alerte retenue par le plafond (%s) : %s",
                              liste.name, self.element_id.titre)
                 return "plafond"
-        if not liste.alerte_user_ids.partner_id.filtered("email"):
+        if not self._flux_alerte_users(liste).partner_id.filtered("email"):
             return "sans_destinataire"
         return False
 
     def _flux_debut_du_jour(self, liste):
         """Minuit, dans le fuseau de la première personne alertée, en UTC naïf."""
-        fuseau = pytz.timezone(liste.alerte_user_ids.sorted("id")[:1].tz or "UTC")
+        fuseau = pytz.timezone(self._flux_alerte_users(liste).sorted("id")[:1].tz or "UTC")
         local = pytz.utc.localize(fields.Datetime.now()).astimezone(fuseau)
         minuit = fuseau.localize(datetime.combine(local.date(), time.min))
         return minuit.astimezone(pytz.utc).replace(tzinfo=None)
@@ -320,19 +340,20 @@ class FluxRetenue(models.Model):
     def _flux_envoyer_alerte(self, liste):
         self.ensure_one()
         elem = self.element_id
-        destinataires = liste.alerte_user_ids.partner_id.filtered("email")
+        users = self._flux_alerte_users(liste)
+        destinataires = users.partner_id.filtered("email")
         domaine = self._flux_domaine_message()
         corps = Markup(
             "<p><strong>{alerte}</strong> {raison}</p>"
             "<p><a href=\"{lien}\">{titre}</a><br/>{emetteur}{publie}</p>"
             "<p style=\"color:#6f6f6f\">{pied}</p>"
         ).format(
-            alerte=_("Pourquoi maintenant :"), raison=self.raison or "",
+            alerte=_("Pourquoi maintenant :"), raison=self._flux_alerte_pourquoi(),
             lien=elem._flux_url_lire(), titre=elem.titre,
             emetteur=elem.emetteur or "",
             publie=(" · " + format_datetime(
-                self.env, elem.date_publication, tz=liste.alerte_user_ids.sorted("id")[:1].tz or "UTC",
-                dt_format="short", lang_code=liste.alerte_user_ids.sorted("id")[:1].lang))
+                self.env, elem.date_publication, tz=users.sorted("id")[:1].tz or "UTC",
+                dt_format="short", lang_code=users.sorted("id")[:1].lang))
             if elem.date_publication else "",
             pied=_("Liste « %(liste)s », retenu pour : %(motifs)s.", liste=liste.name, motifs=self.motifs or ""),
         )
@@ -353,6 +374,20 @@ class FluxRetenue(models.Model):
             file_courriel.sudo()._trigger()
         self._flux_apres_alerte()
         return "envoyee"
+
+    def _flux_alerte_users(self, liste):
+        """Qui reçoit l'alerte. Point d'accroche : le contexte
+        `flux_alerte_destinataires` (des identifiants d'usagers) restreint la
+        liste des personnes à alerter, jamais ne l'élargit."""
+        users = liste.alerte_user_ids
+        permis = self.env.context.get("flux_alerte_destinataires")
+        return users.filtered(lambda u: u.id in permis) if permis is not None else users
+
+    def _flux_alerte_pourquoi(self):
+        """La phrase en tête de l'alerte. Point d'accroche : l'exposition à notre
+        pile la précède (bf_flux_hebergement)."""
+        self.ensure_one()
+        return self.raison or ""
 
     def _flux_domaine_message(self):
         """Le domaine du Message-ID : celui des courriels du locataire, sinon

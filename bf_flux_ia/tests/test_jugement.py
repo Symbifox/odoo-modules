@@ -288,6 +288,9 @@ class TestSujetsEtHomonymes(JugementCase):
 
     def setUp(self):
         super().setUp()
+        # Une base copiée d'une base réelle peut déjà avoir un sujet qui alerte :
+        # il partage la source Google News de l'essai et doublerait l'alerte.
+        self.env["bf.flux.liste"].search([]).write({"alerte_active": False})
         self.liste = self.env["bf.flux.liste"].create({
             "name": "Sujets surveillés", "ia_actif": True, "ia_seuil": 50,
             "alerte_active": True, "alerte_user_ids": [(6, 0, self.u_gestion.ids)],

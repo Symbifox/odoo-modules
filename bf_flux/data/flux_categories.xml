@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Catégories de départ du module de base. noupdate : on les règle chez
+         soi (blocs, heures, listes) sans qu'une montée les remette à zéro.
+         Les catégories qui ont besoin de Gen ou de la pile vivent dans
+         bf_flux_ia et bf_flux_hebergement. -->
+    <data noupdate="1">
+        <record id="categorie_resume_simple" model="bf.flux.categorie">
+            <field name="name">Résumé simple</field>
+            <field name="code">resume_simple</field>
+            <field name="fusionner_cve" eval="False"/>
+            <field name="sequence">10</field>
+            <field name="description">Les titres retenus par vos listes, par liste, sans tri ni commentaire.</field>
+            <field name="frequence_defaut">quotidien</field>
+            <field name="tri">date</field>
+            <field name="regroupement">liste</field>
+            <field name="bloc_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'bloc': 'intro'}),
+                (0, 0, {'sequence': 20, 'bloc': 'cartes_compactes'}),
+                (0, 0, {'sequence': 90, 'bloc': 'pied'})]"/>
+        </record>
+
+        <record id="categorie_veille_sujet" model="bf.flux.categorie">
+            <field name="name">Veille sectorielle par sujet</field>
+            <field name="code">veille_sujet</field>
+            <field name="sequence">60</field>
+            <field name="description">Ce qui a paru sur chaque sujet surveillé et chaque secteur, regroupé par sujet, avec le chapeau de l'article.</field>
+            <field name="frequence_defaut">hebdomadaire</field>
+            <field name="permet_biquotidien" eval="False"/>
+            <field name="tri">date</field>
+            <field name="regroupement">sujet</field>
+            <field name="limite">10</field>
+            <field name="bloc_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'bloc': 'entete'}),
+                (0, 0, {'sequence': 20, 'bloc': 'sommaire'}),
+                (0, 0, {'sequence': 30, 'bloc': 'cartes'}),
+                (0, 0, {'sequence': 90, 'bloc': 'pied'})]"/>
+        </record>
+
+        <record id="categorie_on_parle_de_nous" model="bf.flux.categorie">
+            <field name="name">On parle de nous</field>
+            <field name="code">on_parle_de_nous</field>
+            <field name="sequence">80</field>
+            <field name="description">Revue de presse de notre marque : chaque mention d'un sujet surveillé de nature « Nous », le jour même.</field>
+            <field name="frequence_defaut">quotidien</field>
+            <field name="nature_sujet">nous</field>
+            <field name="tri">date</field>
+            <field name="regroupement">sujet</field>
+            <field name="bloc_ids" eval="[(5, 0, 0),
+                (0, 0, {'sequence': 10, 'bloc': 'entete'}),
+                (0, 0, {'sequence': 30, 'bloc': 'cartes'}),
+                (0, 0, {'sequence': 90, 'bloc': 'pied'})]"/>
+        </record>
+    </data>
+</odoo>
