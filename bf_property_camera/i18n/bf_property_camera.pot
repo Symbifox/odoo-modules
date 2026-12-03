@@ -1,0 +1,1549 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_property_camera
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 01:12+0000\n"
+"PO-Revision-Date: 2026-12-03 01:12+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "%(cam)s (%(point)s) : filme %(fov)s."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "%d jours"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid ""
+"%s n'a pas l'accès Immobilier / Consultation : il ne pourrait pas ouvrir "
+"cette caméra."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid ""
+"%s n'a pas l'accès Immobilier / Consultation : il ne pourrait pas ouvrir "
+"cette demande."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__date_due
+msgid ""
+"30 jours après la réception (art. 32 LPRPSP). Sans réponse à cette date, la "
+"demande est réputée refusée."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__has_stream_url
+msgid "A un lien"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid "Accès aux images"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_request__state__granted
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_request_form
+msgid "Accès donné"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_request__state__partial
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_request_form
+msgid "Accès partiel"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_needaction
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__active
+msgid "Active"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid "Affiche"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__sign_missing
+msgid "Affiche manquante"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__sign_date
+msgid "Affiche posée le"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "Affiche posée le %(date)s%(where)s."
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_open_form
+msgid "Annuler"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid "Archivée"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_search
+msgid "Archivées"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_attachment_count
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "Aucun son capté."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "Aucune affiche déclarée : à poser avant de filmer."
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid ""
+"Aucune affiche n'est déclarée. Les personnes doivent être avisées\n"
+"                        avant d'entrer dans le champ de la caméra."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid "Aucune caméra visée n'enregistre : il n'y a pas d'images à remettre."
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.actions.act_window,help:bf_property_camera.action_camera_log
+msgid "Aucune consultation ni extraction"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_request_form
+msgid "Aucune image"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_request__state__no_images
+msgid "Aucune image (déjà effacées ou jamais captées)"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_log__reason__other
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_open__reason__other
+msgid "Autre motif"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__erasure_warning
+msgid "Avertissement"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model,name:bf_property_camera.model_bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__camera_id
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__camera_id
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_log_search
+msgid "Caméra"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+#: model:ir.actions.act_window,name:bf_property_camera.action_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_access_point__camera_ids
+#: model:ir.ui.menu,name:bf_property_camera.menu_camera
+#: model:ir.ui.menu,name:bf_property_camera.menu_camera_root
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_access_point_form_camera
+msgid "Caméras"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_access_point.py:0
+msgid "Caméras : %s"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.actions.server,name:bf_property_camera.cron_camera_purge_ir_actions_server
+msgid "Caméras : purger le journal (Loi 25)"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__camera_ids
+msgid "Caméras visées"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__can_view_images
+msgid "Can View Images"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__records_audio
+msgid "Capte le son"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_search
+msgid "Captent le son"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.actions.act_window,help:bf_property_camera.action_camera
+msgid ""
+"Ce qu'elle filme et ce qu'elle ne filme pas, l'affiche, la conservation des\n"
+"               images et qui y a accès. Symbifox ne garde aucune image : il tient le registre\n"
+"               que la Loi 25 demande de pouvoir montrer."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__field_excluded
+msgid ""
+"Ce que la caméra ne doit pas voir : portes de logement, fenêtres, voie "
+"publique, clavier du portier."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid ""
+"Ce que le logiciel garde : la description de chaque caméra, qui a accès aux "
+"images, un journal de chaque ouverture du flux et de chaque extraction (qui,"
+" quand, pourquoi, à qui), et les demandes d'accès des personnes filmées. "
+"Aucune image, aucun identifiant de connexion à l'enregistreur."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__field_excluded
+msgid "Ce qui est exclu du champ"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__field_of_view
+msgid "Ce qui est filmé"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid ""
+"Cette caméra capte le son. C'est plus intrusif que l'image : la raison\n"
+"                        doit figurer dans l'évaluation des facteurs relatifs à la vie privée."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/wizard/bf_property_camera_open.py:0
+msgid "Cette caméra est archivée."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/wizard/bf_property_camera_open.py:0
+msgid "Cette caméra n'a pas de lien vers le flux."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_log.py:0
+msgid "Cette caméra n'est pas visée par la demande d'accès choisie."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/wizard/bf_property_camera_open.py:0
+msgid "Cette demande d'accès a déjà reçu sa réponse."
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid "Champ filmé"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.actions.act_window,help:bf_property_camera.action_camera_log
+msgid ""
+"Chaque ouverture du flux depuis Symbifox et chaque extraction d'images\n"
+"               consignée y paraît : qui, quand, pourquoi, et à qui les images ont été remises."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid "Choisissez au moins une caméra."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__closed_at
+msgid "Close le"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "Conservation de ce journal : %s."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__retention_days
+msgid "Conservation des images (jours)"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_organisation__camera_log_retention_days
+msgid "Conservation du journal des caméras (jours)"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_open_form
+msgid "Consigner"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.actions.act_window,help:bf_property_camera.action_camera_request
+msgid "Consigner une demande d'accès aux images"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid "Consigner une extraction"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_open_form
+msgid ""
+"Consignez ici une copie d'images faite dans l'interface du fabricant :\n"
+"                    quelles images, pourquoi, et à qui elles ont été remises."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_log__kind__consultation
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_open__kind__consultation
+msgid "Consultation du flux"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model,name:bf_property_camera.model_bf_property_camera_log
+msgid "Consultation ou extraction d'images"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__log_count
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_log_search
+msgid "Consultations"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_organisation__camera_log_retention_days
+msgid ""
+"Consultations, extractions et demandes d'accès répondues : supprimées après "
+"ce délai. 0 = jamais, à justifier dans l'EFVP. Une demande sans réponse, ou "
+"en recours, n'est jamais supprimée."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__partner_id
+msgid "Contact"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__create_uid
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__create_uid
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__create_uid
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__create_date
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__create_date
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__create_date
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__request_id
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__request_id
+msgid "Demande d'accès"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model,name:bf_property_camera.model_bf_property_camera_request
+#: model:mail.activity.type,name:bf_property_camera.mail_activity_camera_request
+msgid "Demande d'accès aux images"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_log__reason__access_request
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_open__reason__access_request
+msgid "Demande d'accès d'une personne filmée"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_log__reason__police
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_open__reason__police
+msgid "Demande d'un corps policier"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.actions.act_window,name:bf_property_camera.action_camera_request
+#: model:ir.ui.menu,name:bf_property_camera.menu_camera_request
+msgid "Demandes d'accès aux images"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__display_name
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__display_name
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__display_name
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.actions.act_window,help:bf_property_camera.action_camera
+msgid "Déclarer une caméra"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__field_of_view
+msgid ""
+"Décrire le champ : p. ex. « le vestibule, de la porte extérieure à la porte "
+"intérieure ». Le guide de la CAI demande un champ limité à ce que la "
+"finalité exige."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__sign_location
+msgid "Emplacement de l'affiche"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera__recording_mode__continuous
+msgid "En continu"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera__recording_mode__live_only
+msgid "En direct seulement (rien n'est enregistré)"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_request_search
+msgid "En recours"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__recording_mode
+msgid "Enregistrement"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid ""
+"Enregistrement : %(mode)s ; conservation de %(days)d jours ; images gardées "
+": %(where)s%(provider)s."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera__storage_location__local
+msgid "Enregistreur sur place"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "Exclu du champ : %s."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "Exclu du champ : rien n'est déclaré, à compléter."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_log__kind__extraction
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_open__kind__extraction
+msgid "Extraction d'images"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_log_search
+msgid "Extractions"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__provider
+msgid "Fabricant ou service"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__partner_id
+msgid ""
+"Facultatif : une personne filmée n'est pas toujours au dossier (visiteur, "
+"livreur)."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__third_parties_masked
+msgid ""
+"Fait hors du logiciel, avant de remettre les images : les autres personnes "
+"visibles ne doivent pas être reconnaissables. L'accès ne se refuse, pour ce "
+"qui les révélerait, que si cela risque de leur nuire sérieusement et "
+"qu'elles n'y consentent pas (art. 40)."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_follower_ids
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_partner_ids
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__kind
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__kind
+msgid "Geste"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__log_ids
+msgid "Gestes consignés"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__has_message
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__id
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__id
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__id
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__id
+msgid "ID"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__message_needaction
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__message_has_error
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__message_has_sms_error
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__message_has_error
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__period_to
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__period_to
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__period_to
+msgid "Images au"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__period_from
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__period_from
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__period_from
+msgid "Images du"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__building_id
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__building_id
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_search
+msgid "Immeuble"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_log__reason__incident
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_open__reason__incident
+msgid "Incident dans l'immeuble"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid "Indiquez la date de la réponse."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_is_follower
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__log_ids
+#: model:ir.ui.menu,name:bf_property_camera.menu_camera_log
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid "Journal"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid "Journal : %s"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.actions.act_window,name:bf_property_camera.action_camera_log
+msgid "Journal des caméras"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__stream_url
+msgid ""
+"L'adresse de l'interface du fabricant ou de l'enregistreur, sans identifiant"
+" ni mot de passe. Elle s'ouvre dans un nouvel onglet, et chacun s'y connecte"
+" avec son propre compte. Jamais un lien de partage, qui donne accès aux "
+"images sans connexion : c'est un secret."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid ""
+"L'adresse du flux contient un identifiant ou un mot de passe (« nom:secret@ "
+"»). Un secret ne se met jamais dans une adresse : chacun ouvre l'interface "
+"du fabricant avec son propre compte."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid ""
+"L'adresse du flux contient un jeton (JWT). Retirez-le : chacun ouvre "
+"l'interface du fabricant avec son propre compte."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid ""
+"L'adresse du flux doit commencer par https:// (ou http:// pour un "
+"enregistreur du réseau local). Un flux RTSP ou une autre adresse ne s'ouvre "
+"pas dans le navigateur."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid "L'adresse du flux est mal formée."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid "L'adresse du flux n'a pas de nom d'hôte."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid ""
+"L'adresse du flux ne doit contenir ni espace, ni caractère de contrôle, ni "
+"barre oblique inverse."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid ""
+"L'adresse du flux porte des paramètres « ; » (p. ex. jsessionid), qui "
+"contiennent d'ordinaire une session. Retirez-les."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid ""
+"L'adresse du flux porte un paramètre « %s », qui contient d'ordinaire un "
+"secret. Retirez-le : chacun ouvre l'interface du fabricant avec son propre "
+"compte."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__sign_date
+msgid "L'affiche avise les personnes avant qu'elles entrent dans le champ."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid ""
+"L'enregistreur commencera à effacer ces images le %(date)s, avant l'échéance"
+" de la réponse. Extrayez-les d'ici là."
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_open_form
+msgid ""
+"L'ouverture est consignée au journal à votre nom, avec son motif. Le flux\n"
+"                    s'ouvre dans un nouvel onglet ; connectez-vous à l'interface du fabricant\n"
+"                    avec votre propre compte."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "La conservation ne peut pas être négative."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid ""
+"La date de la réponse se situe entre la réception de la demande et "
+"aujourd'hui."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid ""
+"La date de réception d'une demande répondue ne change plus : l'échéance de "
+"30 jours en dépend."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_log.py:0
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid "La fin de la période précède son début."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__access_point_id
+msgid "La porte ou le portier que la caméra surveille."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__write_uid
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__write_uid
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__write_uid
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__write_date
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__write_date
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__write_date
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__date
+msgid "Le"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid ""
+"Le chemin de l'adresse contient « %s », qui annonce d'ordinaire un secret. "
+"Retirez-le : chacun ouvre l'interface du fabricant avec son propre compte."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__images_erased_on
+msgid ""
+"Le début de la période demandée, plus la conservation la plus courte des "
+"caméras visées : à cette date, l'enregistreur commence à effacer les images "
+"demandées."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_log.py:0
+msgid ""
+"Le journal des caméras ne se corrige pas : consignez une nouvelle ligne."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_log.py:0
+msgid ""
+"Le journal des caméras ne se supprime pas à la main : la purge de nuit le "
+"fait au délai de l'organisation."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid ""
+"Le journal ne voit que les ouvertures du flux faites depuis le logiciel. Une"
+" consultation par l'application du fabricant ou à l'écran de l'enregistreur "
+"n'y paraît pas : l'organisation la consigne par « Consigner une extraction »"
+" si elle copie des images, et encadre les autres accès chez le fabricant."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid ""
+"Le logiciel ne fait aucune reconnaissance faciale ni autre biométrie. Si "
+"l'enregistreur ou le service du fabricant en offre (recherche par visage), "
+"la fonction est désactivée, ou déclarée à la Commission d'accès à "
+"l'information avant usage (LCCJTI, art. 44 et 45)."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__provider
+msgid "Le nom seulement. Aucun identifiant, aucun mot de passe."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid ""
+"Le paramètre « %s » porte une autre adresse ou un identifiant. Retirez-le : "
+"il peut contenir un secret."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid "Le point d'accès %(point)s n'est pas dans l'immeuble %(building)s."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__records_audio
+msgid ""
+"Le son est plus intrusif que l'image et rarement nécessaire. À justifier "
+"dans l'EFVP."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid ""
+"Le suivi de la fiche de chaque caméra garde l'historique des personnes "
+"autorisées à voir les images, tant que la caméra existe."
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid "Le vestibule, de la porte extérieure à la porte intérieure"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid "Les caméras visées doivent toutes être à l'organisation de la demande."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid ""
+"Les images de cette période ont probablement déjà été effacées (conservation"
+" de %(days)d jours). Vérifiez l'enregistreur."
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid "Les portes de logement, le clavier du portier, la rue"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__third_parties_masked
+msgid "Les tiers ont été masqués"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__stream_url
+msgid "Lien vers le flux"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_has_error
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_ids
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid "Modèle, emplacement, particularités…"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__reason
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__reason
+msgid "Motif"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__name
+msgid "Nom"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_request_form
+msgid "Nom de la personne filmée"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid "Nom seulement, sans identifiant"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_access_point__camera_count
+msgid "Nombre de caméras"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__note
+msgid "Note"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera__storage_location__cloud_canada
+msgid "Nuage hébergé au Canada, hors Québec"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera__storage_location__cloud_quebec
+msgid "Nuage hébergé au Québec"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera__storage_location__cloud_abroad
+msgid "Nuage hébergé hors du Canada"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__message_needaction_counter
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__message_has_error_counter
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__organisation_id
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__organisation_id
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__organisation_id
+msgid "Organisation"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model,name:bf_property_camera.model_bf_property_organisation
+msgid "Organisation responsable d'un immeuble"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_open_form
+msgid "Ouvrir le flux"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model,name:bf_property_camera.model_bf_property_camera_open
+msgid "Ouvrir le flux d'une caméra ou consigner une extraction"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__storage_location
+msgid "Où sont gardées les images"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__user_id
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_log_search
+msgid "Par"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "Personne n'a accès aux images depuis le logiciel."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__requester_name
+msgid "Personne qui demande"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "Personnes qui ont accès aux images : %d."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__sign_photo
+msgid "Photo de l'affiche"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model,name:bf_property_camera.model_bf_property_access_point
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__access_point_id
+msgid "Point d'accès"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__decision_note
+msgid ""
+"Pour un refus ou un accès partiel : le motif, la disposition de la loi "
+"invoquée, et le recours devant la Commission d'accès à l'information (art. "
+"34)."
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_request_form
+msgid ""
+"Pour un refus ou un accès partiel : le motif, la disposition invoquée et le "
+"recours devant la Commission d'accès à l'information."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__images_erased_on
+msgid "Premières images effacées le"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_log.py:0
+msgid ""
+"Précisez le motif : quel incident, quel corps policier et quel dossier, ou "
+"lequel."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__reason_note
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__reason_note
+msgid "Précisions"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__viewer_ids
+msgid "Qui a accès aux images"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__rating_ids
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_log.py:0
+msgid "Rattachez la demande d'accès qui motive ce geste."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__recourse_pending
+msgid "Recours en cours devant la CAI"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid ""
+"Refus ou accès partiel : gardez une copie des images demandées tant que la "
+"personne peut s'adresser à la Commission d'accès à l'information (30 jours "
+"après la réponse) et pendant tout recours. L'enregistreur, lui, les "
+"effacera."
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_request_form
+msgid "Refuser"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_request__state__refused
+msgid "Refusée"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_log_search
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_request_search
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_search
+msgid "Regrouper par"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__recipient
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_open__recipient
+msgid "Remises à"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__user_id
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__user_id
+msgid "Responsable"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_request_form
+msgid "Retirée"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_request__state__withdrawn
+msgid "Retirée par la personne"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__user_id
+msgid "Reçoit les demandes d'accès aux images de cette caméra."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_request__state__received
+msgid "Reçue"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__date_received
+msgid "Reçue le"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_request_form
+msgid "Rouvrir"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__retention_days
+msgid ""
+"Réglage de l'enregistreur ou du service infonuagique, pas du logiciel : "
+"Symbifox ne garde aucune image. Le guide de la CAI propose une trentaine de "
+"jours, sauf incident."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:mail.activity.type,summary:bf_property_camera.mail_activity_camera_request
+msgid "Répondre dans les 30 jours"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid "Répondre dans les 30 jours (art. 32)"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__date_decision
+msgid "Répondu le"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__decision_note
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_request_form
+msgid "Réponse"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__date_due
+msgid "Réponse due le"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_search
+msgid "Sans affiche"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid "Seul le responsable de la demande, ou un gestionnaire, la modifie."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid "Seul un gestionnaire confie une demande à quelqu'un d'autre."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid "Seul un gestionnaire constate la fin d'un recours."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid "Seul un gestionnaire corrige la date de réception."
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid ""
+"Seules ces personnes ouvrent le flux depuis Symbifox, et chaque\n"
+"                                ouverture ou extraction est consignée au journal, avec son motif."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__viewer_ids
+msgid ""
+"Seules ces personnes ouvrent le flux depuis Symbifox, et chaque ouverture "
+"est consignée au journal."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__company_id
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_log__company_id
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__company_id
+msgid "Société"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "Son capté : à justifier."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera__recording_mode__motion
+msgid "Sur détection de mouvement"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__recourse_pending
+msgid ""
+"Tant qu'il est coché, la demande et son journal ne sont jamais purgés : ce "
+"qui fait l'objet d'une demande d'accès se garde le temps d'épuiser les "
+"recours."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid ""
+"Un refus ou un accès partiel se motive par écrit : la disposition invoquée "
+"et le recours devant la Commission d'accès à l'information (art. 34)."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid ""
+"Une adresse en http:// ne vaut que pour un enregistreur du réseau local. Sur"
+" Internet, l'adresse doit être en https://."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid ""
+"Une caméra qui a un journal de consultations ne se supprime pas : archivez-"
+"la."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera.py:0
+msgid ""
+"Une caméra qui a un journal ne change pas d'immeuble : archivez-la et "
+"déclarez-en une nouvelle."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_log__camera_id
+msgid "Une caméra qui a un journal s'archive, elle ne se supprime pas."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid ""
+"Une caméra visée enregistre sans conservation déclarée : vérifiez dans "
+"l'enregistreur combien de temps les images sont gardées, et extrayez-les "
+"d'abord."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid "Une demande ne peut pas être reçue dans le futur."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid "Une demande se crée reçue, puis on y répond."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid "Une demande à répondre n'a pas de date de réponse."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_request.py:0
+msgid ""
+"Une demande à répondre, en recours, ou que le journal documente ne se "
+"supprime pas : la purge de nuit la retire à son délai."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_log.py:0
+msgid "Une extraction dit quelles images : du quand au quand."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_camera_log.py:0
+msgid "Une extraction dit à qui les images ont été remises."
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.actions.act_window,help:bf_property_camera.action_camera_request
+msgid ""
+"Une personne filmée peut demander à voir les images qui la montrent. La\n"
+"               réponse est due dans les 30 jours, et l'enregistreur efface souvent les\n"
+"               images avant : la fiche dit quand."
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/wizard/bf_property_camera_open.py:0
+msgid "Vous n'êtes pas parmi les personnes qui ont accès aux images de %s."
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_log__reason__maintenance
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera_open__reason__maintenance
+msgid "Vérification du fonctionnement"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera__website_message_ids
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera__website_message_ids
+#: model:ir.model.fields,help:bf_property_camera.field_bf_property_camera_request__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid "https://… (sans identifiant ni mot de passe)"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid "illimitée, à justifier"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid "p. ex. Caméra du portier, entrée nord"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_open_form
+msgid "p. ex. Service de police, dossier 2026-1234"
+msgstr ""
+
+#. module: bf_property_camera
+#. odoo-python
+#: code:addons/bf_property_camera/models/bf_property_organisation.py:0
+msgid ""
+"À encadrer hors du logiciel : entente écrite avec le fournisseur du nuage, "
+"s'il y en a un, et évaluation préalable si les images sont gardées hors du "
+"Québec (LPRPSP, art. 17) ; réglage de la conservation dans l'enregistreur "
+"lui-même."
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_form
+msgid "À l'extérieur, à côté du portier"
+msgstr ""
+
+#. module: bf_property_camera
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_request_search
+msgid "À répondre"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields.selection,name:bf_property_camera.selection__bf_property_camera__storage_location__unknown
+msgid "À vérifier auprès du fournisseur"
+msgstr ""
+
+#. module: bf_property_camera
+#: model:ir.model.fields,field_description:bf_property_camera.field_bf_property_camera_request__state
+#: model_terms:ir.ui.view,arch_db:bf_property_camera.view_camera_request_search
+msgid "État"
+msgstr ""

@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ Caméras ============ -->
+    <record id="view_camera_list" model="ir.ui.view">
+        <field name="name">bf.property.camera.list</field>
+        <field name="model">bf.property.camera</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="sign_missing">
+                <field name="building_id"/>
+                <field name="name"/>
+                <field name="access_point_id"/>
+                <field name="recording_mode" optional="show"/>
+                <field name="retention_days" optional="show"/>
+                <field name="storage_location" optional="hide"/>
+                <field name="sign_date" optional="show"/>
+                <field name="sign_missing" column_invisible="1"/>
+                <field name="user_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_camera_form" model="ir.ui.view">
+        <field name="name">bf.property.camera.form</field>
+        <field name="model">bf.property.camera</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_stream" type="object" string="Ouvrir le flux"
+                            class="btn-primary" icon="fa-external-link"
+                            invisible="not can_view_images or not has_stream_url"/>
+                    <button name="action_log_extraction" type="object" string="Consigner une extraction"
+                            invisible="not can_view_images"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_log" type="object" class="oe_stat_button" icon="fa-list"
+                                groups="bf_property_core.group_bf_property_manager">
+                            <field name="log_count" widget="statinfo" string="Journal"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archivée" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="can_view_images" invisible="1"/>
+                    <field name="has_stream_url" invisible="1"/>
+                    <field name="sign_missing" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="not sign_missing">
+                        Aucune affiche n'est déclarée. Les personnes doivent être avisées
+                        avant d'entrer dans le champ de la caméra.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="not records_audio">
+                        Cette caméra capte le son. C'est plus intrusif que l'image : la raison
+                        doit figurer dans l'évaluation des facteurs relatifs à la vie privée.
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="p. ex. Caméra du portier, entrée nord"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="building_id"/>
+                            <field name="access_point_id" context="{'default_building_id': building_id}"/>
+                            <field name="user_id"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="recording_mode"/>
+                            <field name="retention_days"/>
+                            <field name="records_audio"/>
+                            <field name="storage_location"/>
+                            <field name="provider" placeholder="Nom seulement, sans identifiant"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Champ filmé" name="field">
+                            <group>
+                                <field name="field_of_view" placeholder="Le vestibule, de la porte extérieure à la porte intérieure"/>
+                                <field name="field_excluded" placeholder="Les portes de logement, le clavier du portier, la rue"/>
+                            </group>
+                        </page>
+                        <page string="Affiche" name="sign">
+                            <group>
+                                <field name="sign_date"/>
+                                <field name="sign_location" placeholder="À l'extérieur, à côté du portier"/>
+                                <field name="sign_photo" widget="image" class="oe_avatar"/>
+                            </group>
+                        </page>
+                        <page string="Accès aux images" name="viewers">
+                            <p class="text-muted">
+                                Seules ces personnes ouvrent le flux depuis Symbifox, et chaque
+                                ouverture ou extraction est consignée au journal, avec son motif.
+                            </p>
+                            <field name="viewer_ids" widget="many2many_tags"/>
+                            <group groups="bf_property_core.group_bf_property_manager">
+                                <field name="stream_url" widget="url"
+                                       placeholder="https://… (sans identifiant ni mot de passe)"/>
+                            </group>
+                        </page>
+                    </notebook>
+                    <field name="note" placeholder="Modèle, emplacement, particularités…"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_camera_search" model="ir.ui.view">
+        <field name="name">bf.property.camera.search</field>
+        <field name="model">bf.property.camera</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="building_id"/>
+                <field name="access_point_id"/>
+                <filter name="sign_missing_f" string="Sans affiche" domain="[('sign_date', '=', False)]"/>
+                <filter name="audio" string="Captent le son" domain="[('records_audio', '=', True)]"/>
+                <separator/>
+                <filter name="archived" string="Archivées" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_building" string="Immeuble" context="{'group_by': 'building_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_camera" model="ir.actions.act_window">
+        <field name="name">Caméras</field>
+        <field name="res_model">bf.property.camera</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Déclarer une caméra</p>
+            <p>Ce qu'elle filme et ce qu'elle ne filme pas, l'affiche, la conservation des
+               images et qui y a accès. Symbifox ne garde aucune image : il tient le registre
+               que la Loi 25 demande de pouvoir montrer.</p>
+        </field>
+    </record>
+
+    <!-- ============ Journal ============ -->
+    <record id="view_camera_log_list" model="ir.ui.view">
+        <field name="name">bf.property.camera.log.list</field>
+        <field name="model">bf.property.camera.log</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="date" options="{'show_seconds': false}"/>
+                <field name="camera_id"/>
+                <field name="building_id" optional="show"/>
+                <field name="user_id"/>
+                <field name="kind"/>
+                <field name="reason"/>
+                <field name="request_id" optional="show"/>
+                <field name="recipient" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_camera_log_form" model="ir.ui.view">
+        <field name="name">bf.property.camera.log.form</field>
+        <field name="model">bf.property.camera.log</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="camera_id"/>
+                            <field name="user_id"/>
+                            <field name="date" options="{'show_seconds': false}"/>
+                            <field name="kind"/>
+                        </group>
+                        <group>
+                            <field name="reason"/>
+                            <field name="request_id"/>
+                            <field name="period_from" invisible="not period_from" options="{'show_seconds': false}"/>
+                            <field name="period_to" invisible="not period_to" options="{'show_seconds': false}"/>
+                            <field name="recipient" invisible="not recipient"/>
+                        </group>
+                    </group>
+                    <field name="reason_note"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_camera_log_search" model="ir.ui.view">
+        <field name="name">bf.property.camera.log.search</field>
+        <field name="model">bf.property.camera.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="camera_id"/>
+                <field name="user_id"/>
+                <field name="building_id"/>
+                <filter name="extraction" string="Extractions" domain="[('kind', '=', 'extraction')]"/>
+                <filter name="consultation" string="Consultations" domain="[('kind', '=', 'consultation')]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_camera" string="Caméra" context="{'group_by': 'camera_id'}"/>
+                    <filter name="group_user" string="Par" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_camera_log" model="ir.actions.act_window">
+        <field name="name">Journal des caméras</field>
+        <field name="res_model">bf.property.camera.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune consultation ni extraction</p>
+            <p>Chaque ouverture du flux depuis Symbifox et chaque extraction d'images
+               consignée y paraît : qui, quand, pourquoi, et à qui les images ont été remises.</p>
+        </field>
+    </record>
+
+    <!-- ============ Demandes d'accès aux images ============ -->
+    <record id="view_camera_request_list" model="ir.ui.view">
+        <field name="name">bf.property.camera.request.list</field>
+        <field name="model">bf.property.camera.request</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'received' and erasure_warning"
+                  decoration-muted="state not in ('received',)">
+                <field name="date_received"/>
+                <field name="requester_name"/>
+                <field name="organisation_id" optional="show"/>
+                <field name="camera_ids" widget="many2many_tags" optional="show"/>
+                <field name="date_due" widget="remaining_days" invisible="state != 'received'"/>
+                <field name="erasure_warning" column_invisible="1"/>
+                <field name="user_id"/>
+                <field name="state" widget="badge" decoration-info="state == 'received'"
+                       decoration-success="state == 'granted'"/>
+                <field name="activity_ids" widget="list_activity" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_camera_request_form" model="ir.ui.view">
+        <field name="name">bf.property.camera.request.form</field>
+        <field name="model">bf.property.camera.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_grant" type="object" string="Accès donné" class="btn-primary"
+                            invisible="state != 'received'"/>
+                    <button name="action_partial" type="object" string="Accès partiel"
+                            invisible="state != 'received'"/>
+                    <button name="action_refuse" type="object" string="Refuser"
+                            invisible="state != 'received'"/>
+                    <button name="action_no_images" type="object" string="Aucune image"
+                            invisible="state != 'received'"/>
+                    <button name="action_withdrawn" type="object" string="Retirée"
+                            invisible="state != 'received'"/>
+                    <button name="action_reopen" type="object" string="Rouvrir"
+                            invisible="state == 'received'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="received"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="not erasure_warning">
+                        <field name="erasure_warning" readonly="1" nolabel="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="requester_name"/>
+                        <h1><field name="requester_name" placeholder="Nom de la personne filmée"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="camera_ids" widget="many2many_tags"/>
+                            <field name="organisation_id"/>
+                            <field name="user_id"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="date_received"/>
+                            <field name="date_due"/>
+                            <field name="period_from" options="{'show_seconds': false}"/>
+                            <field name="period_to" options="{'show_seconds': false}"/>
+                            <field name="images_erased_on"/>
+                        </group>
+                    </group>
+                    <group string="Réponse">
+                        <field name="date_decision" invisible="state == 'received'"/>
+                        <field name="recourse_pending"/>
+                        <field name="decision_note" placeholder="Pour un refus ou un accès partiel : le motif, la disposition invoquée et le recours devant la Commission d'accès à l'information."/>
+                        <field name="third_parties_masked"/>
+                    </group>
+                    <field name="log_ids" readonly="1" invisible="not log_ids"
+                           groups="bf_property_core.group_bf_property_manager">
+                        <list>
+                            <field name="date" options="{'show_seconds': false}"/>
+                            <field name="camera_id"/>
+                            <field name="user_id"/>
+                            <field name="kind"/>
+                            <field name="recipient"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_camera_request_search" model="ir.ui.view">
+        <field name="name">bf.property.camera.request.search</field>
+        <field name="model">bf.property.camera.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="requester_name"/>
+                <field name="camera_ids"/>
+                <filter name="open" string="À répondre" domain="[('state', '=', 'received')]"/>
+                <filter name="recourse" string="En recours" domain="[('recourse_pending', '=', True)]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="group_state" string="État" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_camera_request" model="ir.actions.act_window">
+        <field name="name">Demandes d'accès aux images</field>
+        <field name="res_model">bf.property.camera.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Consigner une demande d'accès aux images</p>
+            <p>Une personne filmée peut demander à voir les images qui la montrent. La
+               réponse est due dans les 30 jours, et l'enregistreur efface souvent les
+               images avant : la fiche dit quand.</p>
+        </field>
+    </record>
+
+    <!-- ============ Assistant ============ -->
+    <record id="view_camera_open_form" model="ir.ui.view">
+        <field name="name">bf.property.camera.open.form</field>
+        <field name="model">bf.property.camera.open</field>
+        <field name="arch" type="xml">
+            <form>
+                <p class="text-muted" invisible="kind != 'consultation'">
+                    L'ouverture est consignée au journal à votre nom, avec son motif. Le flux
+                    s'ouvre dans un nouvel onglet ; connectez-vous à l'interface du fabricant
+                    avec votre propre compte.
+                </p>
+                <p class="text-muted" invisible="kind != 'extraction'">
+                    Consignez ici une copie d'images faite dans l'interface du fabricant :
+                    quelles images, pourquoi, et à qui elles ont été remises.
+                </p>
+                <group>
+                    <field name="camera_id"/>
+                    <field name="kind" invisible="1"/>
+                    <field name="reason"/>
+                    <field name="request_id" invisible="reason != 'access_request'"
+                           required="reason == 'access_request'"/>
+                    <field name="reason_note" required="reason in ('incident', 'police', 'other')"/>
+                    <field name="period_from" required="kind == 'extraction'" invisible="kind != 'extraction'" options="{'show_seconds': false}"/>
+                    <field name="period_to" required="kind == 'extraction'" invisible="kind != 'extraction'" options="{'show_seconds': false}"/>
+                    <field name="recipient" required="kind == 'extraction'" invisible="kind != 'extraction'"
+                           placeholder="p. ex. Service de police, dossier 2026-1234"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" class="btn-primary"
+                            string="Ouvrir le flux" invisible="kind != 'consultation'"/>
+                    <button name="action_confirm" type="object" class="btn-primary"
+                            string="Consigner" invisible="kind != 'extraction'"/>
+                    <button special="cancel" string="Annuler"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============ Point d'accès et organisation ============ -->
+    <record id="view_access_point_form_camera" model="ir.ui.view">
+        <field name="name">bf.property.access.point.form.camera</field>
+        <field name="model">bf.property.access.point</field>
+        <field name="inherit_id" ref="bf_property_access.view_access_point_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_cameras" type="object" class="oe_stat_button" icon="fa-video-camera">
+                    <field name="camera_count" widget="statinfo" string="Caméras"/>
+                </button>
+            </div>
+        </field>
+    </record>
+
+    <record id="view_property_organisation_form_camera" model="ir.ui.view">
+        <field name="name">bf.property.organisation.form.camera</field>
+        <field name="model">bf.property.organisation</field>
+        <field name="inherit_id" ref="bf_property_access.view_property_organisation_form_access"/>
+        <field name="arch" type="xml">
+            <field name="access_log_retention_days" position="after">
+                <field name="camera_log_retention_days"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- ============ Menus ============ -->
+    <menuitem id="menu_camera_root" name="Caméras" parent="bf_property_access.menu_access_root" sequence="70"/>
+    <menuitem id="menu_camera" name="Caméras" parent="menu_camera_root"
+              action="action_camera" sequence="10"/>
+    <menuitem id="menu_camera_request" name="Demandes d'accès aux images" parent="menu_camera_root"
+              action="action_camera_request" sequence="20"/>
+    <menuitem id="menu_camera_log" name="Journal" parent="menu_camera_root"
+              action="action_camera_log" sequence="30"
+              groups="bf_property_core.group_bf_property_manager"/>
+</odoo>

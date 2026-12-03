@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Cloisonnement multi-société. -->
+        <record id="rule_camera_company" model="ir.rule">
+            <field name="name">Caméras : multi-société</field>
+            <field name="model_id" ref="model_bf_property_camera"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_camera_log_company" model="ir.rule">
+            <field name="name">Journal des caméras : multi-société</field>
+            <field name="model_id" ref="model_bf_property_camera_log"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_camera_request_company" model="ir.rule">
+            <field name="name">Demandes d'accès aux images : multi-société</field>
+            <field name="model_id" ref="model_bf_property_camera_request"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <!-- Une demande d'accès nomme une personne filmée et ce qu'elle veut
+             voir. La Consultation LIT celles dont elle répond, ou qui visent
+             une caméra dont elle voit les images ; elle n'ÉCRIT et ne CRÉE que
+             celles dont elle répond (lire n'est pas répondre : la date de la
+             réponse décide de la purge). Le Gestionnaire : toutes. Les règles
+             de groupe s'additionnent, par droit. -->
+        <record id="rule_camera_request_user" model="ir.rule">
+            <field name="name">Demandes d'accès aux images : lire les siennes et celles de ses caméras</field>
+            <field name="model_id" ref="model_bf_property_camera_request"/>
+            <field name="groups" eval="[(4, ref('bf_property_core.group_bf_property_user'))]"/>
+            <field name="domain_force">['|', ('user_id', '=', user.id), ('camera_ids.viewer_ids', 'in', user.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="rule_camera_request_user_answer" model="ir.rule">
+            <field name="name">Demandes d'accès aux images : répondre aux siennes</field>
+            <field name="model_id" ref="model_bf_property_camera_request"/>
+            <field name="groups" eval="[(4, ref('bf_property_core.group_bf_property_user'))]"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+        <record id="rule_camera_request_manager" model="ir.rule">
+            <field name="name">Demandes d'accès aux images : toutes (gestionnaire)</field>
+            <field name="model_id" ref="model_bf_property_camera_request"/>
+            <field name="groups" eval="[(4, ref('bf_property_core.group_bf_property_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- Assistant : à son auteur seulement (un transitoire sans règle se lit par le voisin). -->
+        <record id="rule_camera_open_owner" model="ir.rule">
+            <field name="name">Ouvrir le flux : son auteur seulement</field>
+            <field name="model_id" ref="model_bf_property_camera_open"/>
+            <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        </record>
+    </data>
+
+    <data noupdate="1">
+        <record id="mail_activity_camera_request" model="mail.activity.type">
+            <field name="name">Demande d'accès aux images</field>
+            <field name="summary">Répondre dans les 30 jours</field>
+            <field name="res_model">bf.property.camera.request</field>
+            <field name="icon">fa-video-camera</field>
+            <field name="delay_count">30</field>
+        </record>
+    </data>
+</odoo>
