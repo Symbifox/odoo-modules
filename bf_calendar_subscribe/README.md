@@ -17,7 +17,7 @@ its busy times out of online booking.
   sharing links see *Busy*), have no reminder, no agenda, and are read only:
   they are changed in the other calendar, never here. Only busy events are
   imported unless you ask for free ones too. Locations are imported on request.
-- Busy imported events close online booking slots (`resource_booking`,
+- Busy imported events close online booking slots (`bf_booking`,
   `bf_appointment`).
 - Imported events never leave Odoo: not to Nextcloud, not as invitations.
 - The address is visible to you only (it gives read access to that calendar).
