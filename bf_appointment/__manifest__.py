@@ -560,7 +560,10 @@
     #   organisateur, invités confirmés) portent un `.ics` en `METHOD:CANCEL` ;
     #   l'invité reçoit son invitation dans la langue de la personne qui réserve,
     #   avec le `.ics`, et sans être salué par la partie locale de son adresse.
-    "version": "18.0.3.0.0",
+    # 18.0.3.0.1: plus de couleur par défaut sur `color_hex` (« #714B67 », le mauve
+    #   d'Odoo) : vide, la page publique prend la couleur principale de l'organisation.
+    #   Chaque nouveau type sortait mauve. Les types existants gardent leur couleur.
+    "version": "18.0.3.0.1",
     "category": "Appointments",
     "summary": "Public self-service booking pages extending the Symbifox booking core",
     'author': 'Les services de consultation Blue Fox, Inc.',

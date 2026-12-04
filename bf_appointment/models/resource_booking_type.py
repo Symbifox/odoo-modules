@@ -83,13 +83,14 @@ class ResourceBookingType(models.Model):
         help="Nombre d'heures avant le rendez-vous pour l'envoi d'un courriel de "
              "rappel.",
     )
+    # Pas de défaut : vide, la page publique prend la couleur principale de
+    # l'organisation (Identité de marque). Le défaut « #714B67 » passait devant
+    # elle, et chaque nouveau type sortait au mauve d'Odoo.
     color_hex = fields.Char(
         string="Couleur d'accent",
-        default="#714B67",
-        help="Couleur (hex) de l'accent sur la page publique. Valeur Odoo par défaut; "
-             "à personnaliser par type de rendez-vous. Pour les couleurs à l'échelle "
-             "de "
-             "l'organisation, voir Paramètres → Général → Identité de marque.",
+        help="Couleur (hex) de l'accent sur la page publique de ce type. Vide : la "
+             "couleur principale de l'organisation (Paramètres → Général → Identité "
+             "de marque).",
     )
     duration_options = fields.Char(
         string="Durées proposées (minutes)",

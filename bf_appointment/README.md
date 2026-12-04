@@ -586,6 +586,14 @@ in the `bf_booking` README, and its `tools/rename_resource_booking.sql`.
 Tests: `tests/test_ics_reservation.py`, `tests/test_k_parmi_n.py`, and the portal cases
 of `tests/test_titre_complet.py`.
 
+## No default accent colour (18.0.3.0.1)
+
+A new appointment type no longer starts with Odoo's purple (`#714B67`) as its accent
+colour. The field is now empty by default, and an empty field lets the public page use the
+organisation's primary colour (*Settings → General → Brand identity*). Before, every new
+type came out purple until someone changed it by hand. Existing types keep the colour they
+have.
+
 ## Notes on the confirmation links
 
 Booking, cancellation, guest-confirmation and attendance links travel by email and by
