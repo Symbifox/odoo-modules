@@ -10,7 +10,9 @@
     #   droits, hors du `try`. Rapprochement en sudo, entièrement sous le `try`,
     #   un point de sauvegarde par essai ; la règle de société remise dans le
     #   domaine (société du type, à défaut les sociétés actives).
-    "version": "18.0.1.1.1",
+    # 18.0.1.1.2: le cœur de réservation passe de `resource_booking` (OCA)
+    #   à `bf_booking`, écrit pour la famille. Seuls les renvois changent (un essai).
+    "version": "18.0.1.1.2",
     "category": "Sales/CRM",
     "summary": "Un rendez-vous pris fait avancer la cible de démarchage toute seule",
     "description": """

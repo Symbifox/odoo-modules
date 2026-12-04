@@ -1,7 +1,7 @@
 # Outreach — bookings (`bf_outreach_appointment`)
 
 A bridge between **Outreach campaigns** (`bf_outreach`) and **Appointments**
-(`bf_appointment`, on top of OCA's `resource_booking`).
+(`bf_appointment`, on top of the Symbifox booking core, `bf_booking`).
 
 When a booking reaches *scheduled* or *confirmed* for the contact behind an outreach
 target, the module:

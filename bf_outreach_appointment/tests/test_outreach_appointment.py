@@ -183,9 +183,9 @@ class TestOutreachAppointmentBridge(TransactionCase):
         booker = self.env["res.users"].create({
             "name": "Booker without outreach", "login": "booker.outreach@example.test",
             # Booking manager, as whoever books from the back office: a plain booking
-            # user may only create the bookings they attend (OCA rule).
+            # user may only create the bookings they attend (core rule).
             "groups_id": [(6, 0, [self.env.ref("base.group_user").id,
-                                  self.env.ref("resource_booking.group_manager").id])],
+                                  self.env.ref("bf_booking.group_manager").id])],
         })
         self.assertFalse(booker.has_group("bf_outreach.group_bf_outreach_user"))
         booking = self.env["resource.booking"].with_user(booker).create({
