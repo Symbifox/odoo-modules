@@ -12,19 +12,19 @@
             <field name="name">Broker</field>
             <field name="category_id" ref="module_category_bf_visit"/>
             <!-- 🔴 Un courtier LIT le moteur de réservation : sans
-                 `resource_booking.group_user`, il publie son inscription puis
+                 `bf_booking.group_user`, il publie son inscription puis
                  se fait refuser la lecture du type qu'il vient de fabriquer
                  (« You are not allowed to access Resource Booking Type »).
                  Trouvé en jouant le parcours comme un courtier, pas comme
                  administrateur. -->
-            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('resource_booking.group_user'))]"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('bf_booking.group_user'))]"/>
             <field name="comment">Sets up their own listings, keeps the register, records arrivals.</field>
         </record>
 
         <record id="group_bf_visit_manager" model="res.groups">
             <field name="name">Manager</field>
             <field name="category_id" ref="module_category_bf_visit"/>
-            <field name="implied_ids" eval="[(4, ref('bf_appointment_visit.group_bf_visit_user')), (4, ref('resource_booking.group_manager'))]"/>
+            <field name="implied_ids" eval="[(4, ref('bf_appointment_visit.group_bf_visit_user')), (4, ref('bf_booking.group_manager'))]"/>
             <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
             <field name="comment">Sees every listing of the company, and is the only one who can correct a register that is already closed.</field>
         </record>

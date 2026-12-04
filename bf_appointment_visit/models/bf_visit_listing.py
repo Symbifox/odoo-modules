@@ -427,8 +427,8 @@ class BfVisitListing(models.Model):
         """Refuser la coupe d'une plage où une visite tient encore debout.
 
         🔴 Sans ce contrôle, c'est Odoo qui refuse, et il le dit mal : la
-        contrainte d'OCA sur `resource.calendar` lève « Cannot schedule these
-        bookings… », qui ne nomme ni la plage retirée ni ce qu'il faut faire.
+        contrainte du cœur sur `resource.calendar` lève son refus générique de
+        planification, qui ne nomme ni la plage retirée ni ce qu'il faut faire.
         Mesuré au banc le 2026-09-11. On préfère nommer les visites, et laisser
         la personne décider de les déplacer.
         """

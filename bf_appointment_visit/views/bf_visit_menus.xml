@@ -5,7 +5,7 @@
     <menuitem
         id="menu_bf_visit_root"
         name="Property Showings"
-        parent="resource_booking.resource_booking_main_menu"
+        parent="bf_booking.resource_booking_main_menu"
         sequence="25"
         groups="bf_appointment_visit.group_bf_visit_user"/>
 
