@@ -10,7 +10,9 @@
     #   stocké joue en end-migrate ; pre-migrate refuse la montée si bf_cx
     #   18.0.1.14.1 (qui fait suivre au rail des évaluations la mise en page
     #   du gabarit) ou la mise en page commune manque.
-    "version": "18.0.1.3.1",
+    # 18.0.1.3.2: le cœur de réservation passe de `resource_booking` (OCA)
+    #   à `bf_booking`, écrit pour la famille. Seuls les renvois changent.
+    "version": "18.0.1.3.2",
     "post_init_hook": "post_init_hook",
     "category": "Marketing/Customer Experience",
     "author": "Les services de consultation Blue Fox, Inc.",
