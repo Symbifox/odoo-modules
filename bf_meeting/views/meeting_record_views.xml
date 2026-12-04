@@ -7,6 +7,12 @@
         <field name="model">meeting.record</field>
         <field name="arch" type="xml">
             <list default_order="date desc">
+                <header>
+                    <button name="action_mark_report_sent_manually" type="object"
+                            string="Marquer envoyé à la main"
+                            icon="fa-check-square-o"
+                            confirm="Déclarer les comptes rendus cochés comme transmis hors Odoo ? Ceux en brouillon ou révisés passeront à « Envoyé » sans qu'aucun courriel ne parte. Ceux déjà envoyés restent tels quels."/>
+                </header>
                 <field name="date"/>
                 <field name="room_name"/>
                 <field name="meeting_type_icon" string="" optional="show" width="40px"/>
@@ -125,7 +131,7 @@
                     <button name="action_mark_report_sent_manually" type="object"
                             string="Marquer envoyé à la main"
                             icon="fa-check-square-o"
-                            invisible="report_state == 'sent' and not report_sent_manually"
+                            invisible="report_state == 'sent'"
                             confirm="Déclarer que ce compte rendu a été transmis hors Odoo ? Il passera à « Envoyé » sans qu'aucun courriel ne parte."/>
                     <button name="action_unmark_report_sent_manually" type="object"
                             string="Retirer l'envoi manuel"
@@ -222,6 +228,8 @@
                         <group>
                             <field name="room_name"/>
                             <field name="location" invisible="meeting_type in ('phone', 'async')"/>
+                            <field name="videocall_location" widget="url"
+                                   invisible="meeting_type in ('in_person', 'phone', 'async') and not videocall_location"/>
                             <field name="series_name"/>
                             <field name="organizer_id"/>
                             <field name="lang"/>

@@ -40,7 +40,10 @@ class ResCompany(models.Model):
              "activité « Réviser le compte rendu ». Une seule passe "
              "automatique par compte rendu ; pour donner des consignes, "
              "relancer avec le bouton. Sans effet si Gen n'est pas installé "
-             "et allumé sur l'instance.",
+             "et allumé sur l'instance. La passe lit des verbatims qui "
+             "peuvent venir de l'extérieur (appels, messages vocaux) : à "
+             "cocher seulement quand le pont de Gen restreint ses passes "
+             "détachées.",
     )
     meeting_gen_installed = fields.Boolean(
         string="Gen installé",

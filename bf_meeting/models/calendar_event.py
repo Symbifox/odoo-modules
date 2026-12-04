@@ -1,6 +1,12 @@
-from odoo import api, fields, models
+from datetime import timedelta
+
+from markupsafe import Markup, escape
+
+from odoo import _, api, fields, models
 from odoo.osv import expression
 from odoo.tools import is_html_empty
+
+from .linkify import is_bare_url
 
 
 class CalendarEvent(models.Model):
@@ -83,9 +89,17 @@ class CalendarEvent(models.Model):
         string="Besoin d'un ordre du jour",
         compute='_compute_bf_needs_agenda',
         search='_search_bf_needs_agenda',
-        help="Vrai si la rencontre est à venir, n'a pas d'ordre du jour lié et "
-             "n'est pas marquée comme dispensée.",
+        help="Vrai si la rencontre tombe dans l'horizon de préparation "
+             "(ir.config_parameter bf_meeting.needs_agenda_horizon_days, "
+             "30 jours par défaut), n'a pas d'ordre du jour lié et n'est pas "
+             "marquée comme dispensée.",
     )
+
+    # Horizon du témoin, en jours. Sans borne haute, il était vrai sur des
+    # milliers de rencontres à venir d'une base réelle : des séries récurrentes
+    # couraient des décennies en avant, et une poignée seulement tombait dans les
+    # sept jours. Le filtre « Besoin d'un OdJ » cessait d'être une liste de travail.
+    BF_NEEDS_AGENDA_HORIZON_DAYS = 30
 
     @api.model
     def _bf_default_responsible_id(self):
@@ -206,14 +220,19 @@ class CalendarEvent(models.Model):
             if agenda.duration_planned and not event.allday \
                     and self.env.context.get('default_meeting_agenda_id') != agenda.id:
                 event.duration = agenda.duration_planned / 60.0
+            # Chaque champ de l'OdJ va à son pendant. Le lien n'est
+            # posé qu'en visio ou en hybride : une rencontre en personne ou au
+            # téléphone n'a pas de salle virtuelle à annoncer.
+            link = (agenda.videocall_location or '').strip()
             location = (agenda.location or '').strip()
-            if location:
-                is_url = location.startswith(('http://', 'https://'))
-                if is_url and agenda.meeting_type in ('video', 'hybrid'):
-                    if not event.videocall_location:
-                        event.videocall_location = location
-                elif not event.location:
-                    event.location = location
+            if link and agenda.meeting_type in ('video', 'hybrid'):
+                if not event.videocall_location:
+                    event.videocall_location = link
+            elif link and not location:
+                # Comme avant ce lot : hors visio, l'adresse va au lieu.
+                location = link
+            if location and not event.location:
+                event.location = location
             if is_html_empty(event.description):
                 description = agenda._bf_event_description()
                 if description:
@@ -228,15 +247,41 @@ class CalendarEvent(models.Model):
             if target and target.calendar_event_id != event:
                 target.calendar_event_id = event.id
 
+    @api.model
+    def _bf_needs_agenda_horizon(self):
+        """Fin de la fenêtre du témoin, ou False quand il n'y a pas de borne.
+
+        ⚠️ Le calcul ET la recherche passent par ici. Un horizon posé d'un seul
+        côté ferait mentir le filtre « Besoin d'un OdJ » par rapport à la
+        bannière du formulaire, et c'est le genre d'écart qu'aucun essai ne
+        voit s'il ne regarde qu'un des deux chemins.
+
+        `0` (ou une valeur illisible) retire la borne et rend exactement le
+        comportement d'avant cette borne.
+        """
+        brut = self.env['ir.config_parameter'].sudo().get_param(
+            'bf_meeting.needs_agenda_horizon_days',
+            self.BF_NEEDS_AGENDA_HORIZON_DAYS,
+        )
+        try:
+            jours = int(brut)
+        except (TypeError, ValueError):
+            jours = self.BF_NEEDS_AGENDA_HORIZON_DAYS
+        if jours <= 0:
+            return False
+        return fields.Datetime.now() + timedelta(days=jours)
+
     @api.depends('meeting_agenda_ids', 'bf_skip_agenda', 'start')
     def _compute_bf_needs_agenda(self):
         now = fields.Datetime.now()
+        horizon = self._bf_needs_agenda_horizon()
         for event in self:
             event.bf_needs_agenda = bool(
                 not event.bf_skip_agenda
                 and not event.meeting_agenda_ids
                 and event.start
                 and event.start >= now
+                and (not horizon or event.start <= horizon)
             )
 
     def _search_bf_needs_agenda(self, operator, value):
@@ -244,16 +289,151 @@ class CalendarEvent(models.Model):
             return [('id', '=', False)]
         positive = (operator == '=' and value) or (operator == '!=' and not value)
         now = fields.Datetime.now()
+        horizon = self._bf_needs_agenda_horizon()
         domain = [
             ('bf_skip_agenda', '=', False),
             ('meeting_agenda_ids', '=', False),
             ('start', '>=', now),
         ]
+        if horizon:
+            domain.append(('start', '<=', horizon))
         if positive:
             return domain
         # ⚠️ Un '!' ne porte que sur le terme qui le suit : sans la forme
         # normale, il ne niait que la dispense.
         return ['!'] + expression.normalize_domain(domain)
+
+    def _bf_all_attendees_internal(self):
+        """Vrai quand aucun invité du dehors ne figure sur cette rencontre.
+
+        ⚠️ Jumeau de `bf_calendar_invite._bf_outside_guests()`, écrit ici parce
+        que ce module ne dépend pas de celui-là. Même piège tenu : `user_ids`
+        masque les comptes archivés, donc `active_test=False`. Sans ça le
+        partenaire d'un collègue PARTI redevient un « invité externe » et une
+        rencontre d'équipe cesse d'en être une.
+        """
+        self.ensure_one()
+        partners = self.attendee_ids.partner_id or self.partner_ids
+        if not partners:
+            return False
+        return all(
+            any(not u.share
+                for u in p.with_context(active_test=False).user_ids)
+            for p in partners
+        )
+
+    def _bf_agenda_link(self, partner=None):
+        """Le lien vers l'ordre du jour de cette rencontre, ou False.
+
+        Rend False dès qu'une condition manque, et c'est le point : une ligne
+        « Ordre du jour » sans lien derrière est pire que pas de ligne.
+
+        - aucun OdJ vivant (ni archivé, ni annulé) rattaché : False;
+        - `partner` donné : ce partenaire doit porter un compte interne. C'est
+          le chemin de l'invitation du cœur, qui rédige UN message par invité :
+          la ligne ne paraît que dans la copie des collègues;
+        - `partner` absent : toute la rencontre doit être interne. C'est le
+          chemin d'un message unique pour toute la liste (bouton COURRIEL, avis
+          de changement, rappel de la veille) et celui du `.ics`, qui est le
+          même fichier pour tout le monde.
+
+        Deux surfaces appellent avec un partenaire, et c'est le même
+        raisonnement : l'invitation que le cœur rédige invité par invité
+        (`calendar.attendee.bf_agenda_url`), et la copie poussée dans l'agenda
+        Nextcloud d'une personne (`calendar_nextcloud_sync`, qui passe le
+        propriétaire de l'agenda). Une surface par destinataire peut montrer le
+        lien au collègue sans le montrer au client; un fichier unique, non.
+
+        ⛔ C'est le lien INTERNE de la fiche, jamais celui de la page de
+        contribution : son jeton est un secret partagé, il n'a rien à faire
+        dans un courriel qu'un externe peut recevoir ou faire suivre.
+
+        ⚠️ La lecture de `meeting_agenda_ids` passe par les règles
+        d'enregistrement de l'appelant. Qui ne peut pas lire l'OdJ n'en met pas
+        le lien dans un courriel : la ligne tombe, elle ne mène jamais à un
+        refus d'accès.
+        """
+        agenda = self._bf_agenda_lisible(partner)
+        if not agenda:
+            return False
+        base = self.env['ir.config_parameter'].sudo().get_param('web.base.url', '')
+        if not base:
+            return False
+        return '%s/odoo/meeting.agenda/%s' % (base.rstrip('/'), agenda.id)
+
+    def _bf_agenda_lisible(self, partner=None):
+        """L'ordre du jour vivant de cette rencontre, s'il est montrable.
+
+        Rend un ensemble **vide** dès qu'une condition manque. Toutes les
+        surfaces qui montrent quelque chose de l'ordre du jour dans un envoi
+        passent par ici : le lien (`_bf_agenda_link`) et la consigne de
+        préparation (`_bf_agenda_brief_html`). Une seule décision, un seul
+        endroit à corriger le jour où elle change.
+
+        `partner` donné : ce partenaire doit porter un compte interne (surface
+        par destinataire). `partner` absent : toute la rencontre doit être
+        interne (fichier ou message unique pour toute la liste).
+        """
+        self.ensure_one()
+        # 🔴 Une lecture sur un modèle sans ACL LÈVE, elle ne rend pas vide. Sans
+        # cette garde, un interne qui n'a pas les Rencontres et qui invite
+        # quelqu'un faisait échouer le rendu du corps de l'invitation, et le
+        # courriel ne partait plus du tout, à personne (même piège que
+        # dans `bf_calendar_mobile`).
+        Agenda = self.env['meeting.agenda']
+        if not Agenda.has_access('read'):
+            return Agenda
+        agenda = self.meeting_agenda_ids.filtered(
+            lambda a: a.active and a.state != 'cancelled')[:1]
+        if not agenda:
+            return Agenda
+        if partner is not None:
+            if not any(not u.share
+                       for u in partner.with_context(active_test=False).user_ids):
+                return Agenda
+        elif not self._bf_all_attendees_internal():
+            return Agenda
+        return agenda
+
+    def _bf_agenda_brief_html(self, partner=None):
+        """Objectifs, contexte et préparation de l'ordre du jour, ou ``False``.
+
+        Ce qui manquait à l'invitation d'un collègue
+        n'était pas un lien de plus : c'était de savoir **ce qu'il doit
+        préparer** sans avoir à ouvrir quoi que ce soit. Le bloc ne paraît donc
+        que là où il y a quelque chose à dire, et jamais chez un externe : il
+        porte du contexte de projet.
+
+        ⚠️ Même porte que le lien, par `_bf_agenda_lisible`. Et comme le lien,
+        ça **ne lève jamais** : un bloc absent vaut mieux qu'une invitation qui
+        ne part pas.
+
+        Rend du `Markup` : les trois morceaux viennent de champs `Html` déjà
+        assainis par Odoo, sauf `objectives` qui est du texte brut et qui est
+        donc échappé ici, ses retours à la ligne compris.
+        """
+        agenda = self._bf_agenda_lisible(partner)
+        if not agenda:
+            return False
+        morceaux = []
+        objectifs = (agenda.objectives or '').strip()
+        if objectifs:
+            morceaux.append((_("Objectives"),
+                             Markup('<br/>').join(
+                                 escape(ligne) for ligne in objectifs.splitlines())))
+        for titre, valeur in ((_("Context"), agenda.context_html),
+                              (_("Preparation"), agenda.preparation_html)):
+            if not is_html_empty(valeur):
+                morceaux.append((titre, Markup(valeur)))
+        if not morceaux:
+            return False
+        return Markup('').join(
+            Markup('<p style="margin:0 0 8px 0;font-size:13px;line-height:20px;'
+                   'color:#6b7280;font-weight:600;text-transform:uppercase;'
+                   'letter-spacing:0.04em;">%s</p>'
+                   '<div style="margin:0 0 16px 0;font-size:15px;line-height:24px;'
+                   'color:#374151;font-weight:300;">%s</div>') % (titre, corps)
+            for titre, corps in morceaux)
 
     def action_create_meeting_record(self):
         """Créer un compte rendu à partir de cet événement calendrier.
@@ -269,7 +449,10 @@ class CalendarEvent(models.Model):
         vals = {
             'date': self.start,
             'room_name': self.name,
-            'location': self.location or '',
+            # Une adresse seule au lieu est un lien de visio : elle n'y est pas
+            # recopiée, le calcul du champ visio la reprend.
+            'location': '' if is_bare_url(self.location) else (self.location or ''),
+            'videocall_location': self.env['bf.meeting.link.mixin']._bf_event_video_link(self),
             'duration_minutes': duration_minutes,
             'calendar_event_id': self.id,
             # Seed Présences (the report's participant source), status « present ».
@@ -306,7 +489,9 @@ class CalendarEvent(models.Model):
             'default_calendar_event_id': self.id,
             'default_date': self.start,
             'default_duration_planned': duration_minutes,
-            'default_location': self.location or '',
+            'default_location': '' if is_bare_url(self.location) else (self.location or ''),
+            'default_videocall_location':
+                self.env['bf.meeting.link.mixin']._bf_event_video_link(self) or '',
             'default_participant_ids': [(6, 0, partner_ids)],
         }
         if self.user_id:
@@ -536,3 +721,30 @@ class CalendarEvent(models.Model):
                 vals['bf_skip_dashboard'] = True
             if vals:
                 event.write(vals)
+
+
+class CalendarAttendee(models.Model):
+    """Le lien vers l'ordre du jour, à hauteur d'un invité.
+
+    Pourquoi un champ et pas l'appel de méthode : le corps de l'invitation que
+    le cœur envoie tout seul est un QWeb **en ligne** dans le `body_html` d'un
+    `mail.template`, et une méthode privée y a déjà rendu « 'NoneType' object
+    is not callable » (essais de `bf_calendar_invite` 6.x). Quand ce rendu
+    échoue, le courriel ne part plus du tout, à personne. La lecture d'un champ,
+    elle, passe partout.
+    """
+    _inherit = 'calendar.attendee'
+
+    bf_agenda_url = fields.Char(
+        string="Lien vers l'ordre du jour",
+        compute='_compute_bf_agenda_url',
+        help="Lien vers l'ordre du jour de la rencontre, vide quand il n'y en "
+             "a pas, quand cet invité n'est pas un collègue interne, ou quand "
+             "le lecteur n'a pas accès aux ordres du jour.",
+    )
+
+    @api.depends('event_id', 'partner_id')
+    def _compute_bf_agenda_url(self):
+        for attendee in self:
+            attendee.bf_agenda_url = attendee.event_id._bf_agenda_link(
+                attendee.partner_id) or ''

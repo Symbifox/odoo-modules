@@ -35,7 +35,10 @@
         &#160;·&#160; <strong style="color:#374151;">Planned duration:</strong> <t t-out="object.duration_planned"/> min
     </t>
     <t t-if="object.location">
-        &#160;·&#160; <strong style="color:#374151;">Location:</strong> <t t-out="object.location"/>
+        &#160;·&#160; <strong style="color:#374151;">Location:</strong> <t t-out="object._bf_linkify(object.location)"/>
+    </t>
+    <t t-if="object.videocall_location">
+        &#160;·&#160; <strong style="color:#374151;">Video link:</strong> <t t-out="object._bf_linkify(object.videocall_location)"/>
     </t>
 </p>
 

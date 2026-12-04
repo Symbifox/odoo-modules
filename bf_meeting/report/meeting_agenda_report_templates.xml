@@ -249,7 +249,7 @@
                                 <div class="ma-meta-item">
                                     <div class="ma-meta-label">Location</div>
                                     <div class="ma-meta-value">
-                                        <t t-out="doc.location"/>
+                                        <t t-out="doc._bf_linkify(doc.location)"/>
                                     </div>
                                 </div>
                             </t>
@@ -262,6 +262,16 @@
                                 </div>
                             </div>
                         </div>
+                        <!-- Le lien de visio sur sa propre ligne : en cellule du tableau
+                             d'en-tête, une adresse longue s'écrasait en colonne. -->
+                        <t t-if="doc.videocall_location">
+                            <div class="ma-meta" style="padding-top: 0;">
+                                <div class="ma-meta-label">Video link</div>
+                                <div class="ma-meta-value" style="font-size: 11pt; word-break: break-all;">
+                                    <t t-out="doc._bf_linkify(doc.videocall_location)"/>
+                                </div>
+                            </div>
+                        </t>
 
                         <!-- KPI -->
                         <div class="ma-kpi-grid">

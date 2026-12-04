@@ -291,6 +291,17 @@ class TestMigrationCoquille(TransactionCase):
         documents.loader.exec_module(mig_3_72)
         self.assertEqual(francais.count(mig_3_72.BLOCK), 1)
         francais = francais.replace(mig_3_72.BLOCK, '')
+        # 18.0.3.77.0 y rend le lieu cliquable et ajoute le lien de visio.
+        liens = importlib.util.spec_from_file_location(
+            'bf_meeting_mig_3_77_0', DONNEES.parent.parent / 'migrations' / '18.0.3.77.0'
+            / 'post-migrate.py')
+        mig_3_77 = importlib.util.module_from_spec(liens)
+        liens.loader.exec_module(mig_3_77)
+        bloc_visio = mig_3_77.BLOC_VISIO % mig_3_77.libelle_visio('fr_CA')
+        self.assertEqual(francais.count(bloc_visio), 1)
+        francais = francais.replace(bloc_visio, '')
+        for ancien, nouveau in mig_3_77.TEMPLATES['bf_meeting.meeting_agenda_mail_template']:
+            francais = francais.replace(nouveau, ancien)
         self.assertEqual(''.join(self.post.retirer_coquille(odj).split()),
                          ''.join(francais.split()))
 

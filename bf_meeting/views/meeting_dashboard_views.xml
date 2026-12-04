@@ -103,8 +103,9 @@
                 Aucune rencontre à traiter — tout est à jour !
             </p>
             <p>
-                Cette liste contient les rencontres avec participants externes
-                qui nécessitent encore une action.
+                Cette liste contient les rencontres à au moins deux participants,
+                ou qui ont déjà un ordre du jour ou un compte rendu, et qui
+                nécessitent encore une action.
             </p>
         </field>
     </record>

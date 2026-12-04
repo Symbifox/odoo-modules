@@ -14,6 +14,18 @@
     <t t-name="bf_meeting.PopoverSkipAgenda"
        t-inherit="calendar.AttendeeCalendarCommonPopover.footer"
        t-inherit-mode="extension">
+        <!--
+          Le lien vers l'OdJ se range avec les actions, à côté de Modifier :
+          c'est une navigation, pas un état. Il ne paraît que si la bulle a reçu
+          un OdJ, donc que si l'usager peut l'ouvrir.
+        -->
+        <xpath expr="//t[@t-if='isEventDeletable']" position="before">
+            <a t-if="bfAgenda" href="#"
+               class="btn btn-outline-secondary o_cw_popover_bf_agenda"
+               t-att-title="bfAgenda.name"
+               t-on-click.prevent="bfOpenAgenda">Ordre du jour</a>
+        </xpath>
+
         <xpath expr="//t[@t-if='isEventDeletable']" position="before">
             <a t-if="bfDisplaySkipAgenda" href="#"
                class="btn o_cw_popover_bf_skip"

@@ -141,6 +141,65 @@
             <field name="groups" eval="[(4, ref('group_meeting_manager'))]"/>
         </record>
 
+        <!--
+          La porte « je suis participant ».
+
+          La règle par projet, juste au-dessus, ne connaît que l'abonnement, et
+          `project_id` est obligatoire sur un OdJ : sa première branche
+          (`project_id = False`) ne s'ouvre jamais. Constaté sur des bases réelles :
+          des dizaines de rencontres d'équipe (plus d'un collègue interne invité)
+          en 180 jours, aucune avec un OdJ, et un usager Rencontres non
+          gestionnaire ne pouvait lire aucun des OdJ récents, y compris ceux de
+          SES rencontres.
+
+          ⚠️ Lecture seulement. Être invité ne donne pas le droit de réécrire
+          l'ordre du jour de quelqu'un d'autre : `perm_write`, `perm_create` et
+          `perm_unlink` restent fermés, et `_get_rules` ne sert cette règle
+          qu'en mode lecture.
+
+          ⚠️ Elle ÉLARGIT la règle par projet, elle ne la remplace pas : les
+          règles de groupe d'un même modèle s'additionnent en OU
+          (`ir.rule._compute_domain`), les règles globales en ET.
+
+          Deux branches, parce que les deux listes existent pour de vrai : les
+          participants de l'OdJ, et les invités de la rencontre liée (un OdJ
+          créé depuis l'événement recopie la seconde dans la première, mais un
+          OdJ créé à la main ne le fait pas).
+
+          ⛔ Les comptes rendus ne sont pas touchés : ils restent par projet.
+          Un invité n'est pas un destinataire (voir `bf_meeting_portal`).
+        -->
+        <record id="rule_meeting_agenda_participant" model="ir.rule">
+            <field name="name">Ordres du jour : participant de la rencontre (lecture)</field>
+            <field name="model_id" ref="model_meeting_agenda"/>
+            <field name="domain_force">[
+                '|',
+                ('participant_ids', 'in', [user.partner_id.id]),
+                ('calendar_event_id.partner_ids', 'in', [user.partner_id.id])
+            ]</field>
+            <field name="groups" eval="[(4, ref('group_meeting_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Un OdJ lisible sans ses sujets serait une coquille vide. -->
+        <record id="rule_meeting_agenda_topic_participant" model="ir.rule">
+            <field name="name">Sujets OdJ : participant de la rencontre (lecture)</field>
+            <field name="model_id" ref="model_meeting_agenda_topic"/>
+            <field name="domain_force">[
+                '|',
+                ('agenda_id.participant_ids', 'in', [user.partner_id.id]),
+                ('agenda_id.calendar_event_id.partner_ids', 'in', [user.partner_id.id])
+            ]</field>
+            <field name="groups" eval="[(4, ref('group_meeting_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
         <!-- Attendance: follow meeting access -->
         <record id="rule_meeting_attendance_user" model="ir.rule">
             <field name="name">Présences : Membres du projet</field>

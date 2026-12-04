@@ -18,3 +18,11 @@ from . import test_dashboard_annulees
 from . import test_documents_partages
 from . import test_sujets_du_pdf
 from . import test_wizard_owner
+from . import test_agenda_participant_access
+from . import test_lien_odj_sortant
+from . import test_lien_odj_vers_nextcloud
+from . import test_brief_odj_interne
+from . import test_liens_cliquables
+from . import test_reponse_rattachee
+from . import test_envoi_manuel_en_lot
+from . import test_reprise_liens_courriel

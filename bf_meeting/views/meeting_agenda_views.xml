@@ -300,6 +300,8 @@
                         </group>
                         <group>
                             <field name="location" invisible="meeting_type in ('phone', 'async')"/>
+                            <field name="videocall_location" widget="url"
+                                   invisible="meeting_type in ('in_person', 'phone', 'async') and not videocall_location"/>
                             <field name="series_name"/>
                             <field name="organizer_id"/>
                             <field name="lang"/>

@@ -180,6 +180,24 @@
                 <!-- Lu par le bouton « Aucune préparation » de la bulle, qui
                      bascule cette case sans passer par le formulaire. -->
                 <field name="bf_skip_agenda" invisible="1"/>
+                <!--
+                  Le bouton « Ordre du jour » de la bulle.
+
+                  ⚠️ `groups=` est obligatoire : ce champ est calculé et sa
+                  lecture traverse `meeting.agenda`. Sans la garde, le client
+                  web le demanderait pour tout le monde et un interne sans les
+                  Rencontres ne pourrait plus ouvrir la grille.
+                  Avec elle, le serveur retire le nœud dans `get_view` et sa
+                  seule présence dans `rawRecord` prouve le groupe.
+
+                  Le coût est d'une requête groupée par chargement de grille :
+                  la lecture d'un One2many se préfetche pour tous les
+                  événements affichés d'un coup, elle n'est pas rejouée par
+                  événement. Et elle est filtrée par les règles, donc le champ
+                  est vide pour qui ne peut pas ouvrir l'OdJ.
+                -->
+                <field name="meeting_agenda_id" invisible="1"
+                       groups="bf_meeting.group_meeting_user"/>
             </xpath>
         </field>
     </record>

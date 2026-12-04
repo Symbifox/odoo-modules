@@ -17,6 +17,7 @@ from .agenda_diff import LISTED_HEAD, SNAPSHOT_VERSION, build_snapshot, diff_sna
 from .meeting_record import (
     _MAX_REFINE_MESSAGE,
     _REFINE_STALE_MINUTES,
+    KEEP_SENT_MAIL,
     _format_meeting_date_display,
     _langue_automatique,
     _langue_de_repli,
@@ -106,7 +107,7 @@ class MeetingAgenda(models.Model):
     _name = 'meeting.agenda'
     _description = 'Ordre du jour'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'bf.meeting.document.mixin',
-                'bf.meeting.lang.mixin']
+                'bf.meeting.lang.mixin', 'bf.meeting.link.mixin']
     _order = 'date desc, id desc'
     # Documents envoyés avec l'OdJ : ceux d'avant la rencontre.
     _bf_shared_windows = ('always', 'pre', 'custom')
@@ -142,6 +143,17 @@ class MeetingAgenda(models.Model):
     )
     location = fields.Char(
         string='Lieu',
+    )
+    # Le lien de la visio, à part du lieu comme sur `calendar.event` : calcul
+    # et règles dans `bf.meeting.link.mixin`.
+    videocall_location = fields.Char(
+        string='Lien de visio',
+        compute='_compute_videocall_location',
+        store=True,
+        readonly=False,
+        # Un champ calculé ne se recopie pas par défaut : « Dupliquer » une fiche
+        # sans rencontre perdait son lien, que l'ancien lieu emportait.
+        copy=True,
     )
     meeting_type = fields.Selection(
         [
@@ -1015,6 +1027,57 @@ class MeetingAgenda(models.Model):
                              subtype_xmlid='mail.mt_note')
         return True
 
+    # Ce qui fait apparaître ou disparaître le lien vers l'ordre du jour dans
+    # la copie Nextcloud de la rencontre. `_bf_agenda_link` ne retient qu'un
+    # ordre du jour `active` et non `cancelled` : archiver ou annuler retire
+    # donc le lien, exactement comme le détacher.
+    _BF_CHAMPS_LIEN_NC = ('calendar_event_id', 'active', 'state')
+
+    def _bf_lien_nc_bouge(self, vals):
+        """Cette écriture change-t-elle ce que Nextcloud doit montrer ?
+
+        ⚠️ Pas « touche-t-elle un champ de la liste » : `state` en fait partie,
+        mais un ordre du jour qui passe de brouillon à confirmé n'annule rien,
+        donc le lien reste le même. Répondre oui là coûterait une écriture
+        CalDAV à chaque confirmation, c'est-à-dire sur la transition la plus
+        courante de toutes, pour reposer un VEVENT identique.
+        """
+        if {'calendar_event_id', 'active'} & set(vals):
+            return True
+        if 'state' not in vals:
+            return False
+        # Seul le franchissement de la frontière « annulé » compte.
+        return (vals.get('state') == 'cancelled'
+                or any(rec.state == 'cancelled' for rec in self))
+
+    def _bf_rencontres_du_lien(self):
+        """Les rencontres dont la copie Nextcloud dépend de ces ordres du jour."""
+        return self.with_context(active_test=False).mapped('calendar_event_id')
+
+    def _bf_pousser_lien_nc(self, rencontres):
+        """Demande à `calendar_nextcloud_sync` de repousser la propriété URL.
+
+        🔴 **Lien MOU** (`hasattr`, aucun import, aucune dépendance au
+        manifeste) : `bf_meeting` tourne chez des locataires qui n'ont pas de
+        synchronisation Nextcloud, et l'inverse est vrai aussi. Même décision
+        que les liens mous de l'autre côté (`bf_ics_sequence`,
+        `bf_event_status`, `_bf_agenda_link`).
+
+        ⚠️ Une poussée qui échoue ne doit JAMAIS empêcher d'enregistrer un
+        ordre du jour : le module de synchronisation journalise déjà ses
+        échecs, avertit l'usager et son cron de reprise repassera.
+        """
+        if not rencontres or self.env.context.get('skip_nc_sync'):
+            return
+        if not hasattr(rencontres, '_bf_nc_pousser_url'):
+            return
+        try:
+            rencontres._bf_nc_pousser_url()
+        except Exception as e:  # noqa: BLE001 - journalisé, jamais bloquant
+            _logger.warning(
+                "Lien d'ordre du jour non repoussé vers Nextcloud pour %s : %s",
+                rencontres.ids, e)
+
     @api.model_create_multi
     def create(self, vals_list):
         # La préférence de société ne peut pas être le défaut du champ (voir le
@@ -1031,6 +1094,9 @@ class MeetingAgenda(models.Model):
                 company.meeting_resend_changes_default)
         records = super().create(vals_list)
         records.filtered('calendar_event_id')._bf_follow_event()
+        # Un ordre du jour créé déjà lié à une rencontre : sa copie Nextcloud
+        # doit reprendre le lien tout de suite (rien d'autre ne la touchera).
+        records._bf_pousser_lien_nc(records._bf_rencontres_du_lien())
         ICP = self.env["ir.config_parameter"].sudo()
         auto = ICP.get_param("bf_meeting.agenda_auto_refine", "1") in ("1", "true", "True")
         # Comme la passe automatique des comptes rendus : rien ne part si Gen
@@ -1047,12 +1113,27 @@ class MeetingAgenda(models.Model):
         return records
 
     def write(self, vals):
+        # ⚠️ Les rencontres d'AVANT comme celles d'APRÈS : détacher un ordre du
+        # jour doit retirer le lien de l'ancienne copie Nextcloud, et le
+        # déplacer touche les deux.
+        touche = self._bf_lien_nc_bouge(vals)
+        avant = self._bf_rencontres_du_lien() if touche else None
         res = super().write(vals)
         # Lier une rencontre recale l'OdJ sur elle, de quelque côté que vienne
         # le lien : ce formulaire, le champ « Ordre du jour » de la rencontre
         # (son inverse écrit ici), la prise de rendez-vous ou le pont.
         if vals.get('calendar_event_id') and not self.env.context.get('bf_following_event'):
             self._bf_follow_event()
+        if touche:
+            self._bf_pousser_lien_nc(avant | self._bf_rencontres_du_lien())
+        return res
+
+    def unlink(self):
+        # Les rencontres se relèvent AVANT : après, les ordres du jour n'ont
+        # plus de champs à lire.
+        rencontres = self._bf_rencontres_du_lien()
+        res = super().unlink()
+        self.browse()._bf_pousser_lien_nc(rencontres)
         return res
 
     def action_confirm(self):
@@ -1101,6 +1182,10 @@ class MeetingAgenda(models.Model):
             updates['participant_ids'] = [(6, 0, previous.participant_ids.ids)]
         if not self.location and previous.location:
             updates['location'] = previous.location
+        # Une série garde souvent la même salle de visio d'une fois à l'autre ;
+        # la rencontre liée, si elle a la sienne, la remplace (calcul du champ).
+        if not self.videocall_location and previous.videocall_location:
+            updates['videocall_location'] = previous.videocall_location
         if self.meeting_type == 'video' and previous.meeting_type != 'video':
             updates['meeting_type'] = previous.meeting_type
         self.write(updates)
@@ -1281,6 +1366,41 @@ class MeetingAgenda(models.Model):
     def action_reset_draft(self):
         """Remettre en brouillon."""
         self.write({'state': 'draft'})
+
+    def message_post(self, **kwargs):
+        """Un courriel entrant n'abonne pas son auteur.
+
+        Le relevé IMAP poste la réponse d'un client en abonnant son auteur
+        (`mail_create_nosubscribe` à faux dès que l'expéditeur est connu).
+        Abonné, il recevrait ensuite par courriel chaque message public du
+        fil, y compris la réponse d'un AUTRE destinataire. Seul le relevé est
+        visé (`from_alias`) : qui écrit depuis Odoo reste abonné.
+        """
+        if self.env.context.get('from_alias'):
+            return super(MeetingAgenda, self.with_context(
+                mail_create_nosubscribe=True)).message_post(**kwargs)
+        return super().message_post(**kwargs)
+
+    @api.model
+    def _get_thread_with_access(self, thread_id, mode="read", **kwargs):
+        """🔴 Le jeton de contribution n'ouvre pas le fil.
+
+        Le portail d'Odoo prend `access_token` comme jeton du fil
+        (`_mail_post_token_field`) : qui le présente lit en sudo les messages
+        non internes et leurs pièces jointes (`/mail/chatter_fetch`), et publie
+        au fil (`/mail/message/post`). Ici, ce champ est le jeton du lien de
+        contribution, remis dans le courriel à CHAQUE destinataire. Depuis que
+        les réponses des clients arrivent au fil, en commentaire public, un
+        destinataire lisait donc la réponse d'un autre, pièces comprises.
+
+        Fermé au modèle, comme pour les réservations (bf_appointment) :
+        seul l'accès propre de la personne connectée ouvre le fil. La page de
+        contribution n'en dépend pas, elle résout son jeton elle-même
+        (`_resolve_agenda`) et ne montre jamais le fil.
+        """
+        for cle in ("token", "hash", "pid"):
+            kwargs.pop(cle, None)
+        return super()._get_thread_with_access(thread_id, mode, **kwargs)
 
     def _message_post_after_hook(self, message, msg_values):
         """Horodater le départ RÉEL d'un courriel sur l'ordre du jour.
@@ -1470,6 +1590,7 @@ class MeetingAgenda(models.Model):
             'date': _('Date'),
             'duration': _('Planned duration'),
             'location': _('Location'),
+            'videocall': _('Video link'),
             'participants': _('Participants'),
             'objectives': _('Objectives'),
             'preparation': _('Preparation'),
@@ -1561,7 +1682,15 @@ class MeetingAgenda(models.Model):
             self.write({'sent_date': fields.Datetime.now()})
         self.flush_recordset(['sent_date', 'contributions_open'])
 
-        template.send_mail(self.id, force_send=True)
+        # `auto_delete` à faux, et dans le CODE plutôt que dans le gabarit, que
+        # le locataire peut retoucher depuis l'interface : un `mail.mail` effacé
+        # après l'envoi emporte son `mail.message`, donc le Message-Id du
+        # courriel. Or le routage d'Odoo ne rattache une réponse qu'en
+        # retrouvant ce Message-Id dans `mail.message` : sans lui, la réponse
+        # du client n'arrive nulle part et dort dans la boîte relevée.
+        # Gardé, le courriel reste au fil de l'ordre du jour, et c'est aussi
+        # la trace de son départ, destinataire par destinataire.
+        template.send_mail(self.id, force_send=True, email_values=dict(KEEP_SENT_MAIL))
         # Le courriel est parti : `sent_date` ne dit que « un envoi a été
         # amorcé », c'est ici que se pose la preuve d'envoi.
         self.write({
@@ -1828,6 +1957,7 @@ class MeetingAgenda(models.Model):
             'date': self.date,
             'room_name': self.name,
             'location': self.location,
+            'videocall_location': self.videocall_location,
             'meeting_type': self.meeting_type,
             # La langue de l'OdJ, figée seulement si l'OdJ l'était : sinon elle
             # suit ensuite les présences et les destinataires du compte rendu.

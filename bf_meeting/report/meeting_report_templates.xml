@@ -282,7 +282,7 @@
                             <!-- Summary -->
                             <t t-if="doc.summary">
                                 <div class="mr-section-title">Summary</div>
-                                <p><t t-out="doc.summary"/></p>
+                                <p><t t-out="doc._bf_linkify(doc.summary)"/></p>
                             </t>
 
                             <!-- Topics -->
@@ -292,7 +292,7 @@
                                     <t t-if="topic.get('points')">
                                         <ul>
                                             <t t-foreach="topic['points']" t-as="point">
-                                                <li><t t-out="point"/></li>
+                                                <li><t t-out="doc._bf_linkify(point)"/></li>
                                             </t>
                                         </ul>
                                     </t>
@@ -386,8 +386,8 @@
                                 <ul>
                                     <t t-foreach="data['open_questions']" t-as="q">
                                         <li>
-                                            <t t-if="isinstance(q, str)"><t t-out="q"/></t>
-                                            <t t-else=""><t t-out="q.get('question', str(q))"/></t>
+                                            <t t-if="isinstance(q, str)"><t t-out="doc._bf_linkify(q)"/></t>
+                                            <t t-else=""><t t-out="doc._bf_linkify(q.get('question', str(q)))"/></t>
                                         </li>
                                     </t>
                                 </ul>
@@ -399,8 +399,8 @@
                                 <ul>
                                     <t t-foreach="data['deliverables']" t-as="d">
                                         <li>
-                                            <t t-if="isinstance(d, str)"><t t-out="d"/></t>
-                                            <t t-else=""><t t-out="d.get('description', str(d))"/></t>
+                                            <t t-if="isinstance(d, str)"><t t-out="doc._bf_linkify(d)"/></t>
+                                            <t t-else=""><t t-out="doc._bf_linkify(d.get('description', str(d)))"/></t>
                                         </li>
                                     </t>
                                 </ul>

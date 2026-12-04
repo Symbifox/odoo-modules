@@ -24,6 +24,7 @@ HEAD_LABELS = (
     ('date', 'Date'),
     ('duration', 'Durée prévue'),
     ('location', 'Lieu'),
+    ('videocall', 'Lien de visio'),
     ('participants', 'Participants'),
     ('objectives', 'Objectifs'),
     ('preparation', 'Préparation'),
@@ -75,6 +76,9 @@ def build_snapshot(agenda):
             'date': str(agenda.date or ''),
             'duration': agenda.duration_planned or 0,
             'location': agenda.location or '',
+            # Un repère pris avant la 18.0.3.77.0 n'a pas cette clé : l'écart
+            # l'ignore (voir `diff_snapshots`), il n'annonce rien d'ajouté.
+            'videocall': agenda.videocall_location or '',
             'participants': sorted(agenda.participant_ids.mapped('name')),
             'objectives': digest(agenda.objectives),
             'preparation': digest(agenda.preparation_html),

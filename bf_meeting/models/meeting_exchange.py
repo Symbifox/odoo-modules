@@ -31,6 +31,8 @@ from markupsafe import Markup, escape
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from .linkify import fold_location, unfold_location
+
 _logger = logging.getLogger(__name__)
 
 # Nom de format et version. La version ne bouge que si la forme change d'une
@@ -191,8 +193,15 @@ class MeetingExchange(models.AbstractModel):
             actions.append({
                 'name': (task.name or '')[:MAX_LINE],
                 'assignees': ', '.join(task.user_ids.mapped('name'))[:MAX_LINE],
-                'deadline': task.date_deadline.strftime('%Y-%m-%d')
-                            if task.date_deadline else '',
+                # 🔴 Le JOUR DU LECTEUR, pas le jour UTC. `date_deadline` est un
+                # Datetime, et bf_timezone le normalise à minuit UTC du
+                # LENDEMAIN de la date québécoise : un strftime brut envoyait au
+                # pair le jour suivant l'échéance réelle : sur une base réelle, plus
+                # du tiers des tâches ont un jour UTC qui n'est pas celui de
+                # Montréal. Même forme que le rapport PDF, qui était déjà juste.
+                'deadline': fields.Datetime.context_timestamp(
+                    record.with_context(tz=record._bf_tz_lecteur()), task.date_deadline
+                ).strftime('%Y-%m-%d') if task.date_deadline else '',
             })
 
         def _flatten(values, key, limit):
@@ -218,7 +227,10 @@ class MeetingExchange(models.AbstractModel):
                 'room_name': (record.room_name or '')[:MAX_LINE],
                 'date': fields.Datetime.to_string(record.date) if record.date else '',
                 'duration_minutes': record.duration_minutes or 0,
-                'location': (record.location or '')[:MAX_LINE],
+                # Le lien de visio voyage replié : un pair en 3.76.1 ne lit que
+                # `location`, un pair en 3.77 le déplie.
+                'location': fold_location(record.location,
+                                          record.videocall_location)[:MAX_LINE],
                 'series_name': (record.series_name or '')[:MAX_LINE],
                 'lang': record.lang or '',
                 'project': (record.project_id.name or '')[:MAX_LINE],
@@ -622,7 +634,8 @@ class MeetingExchange(models.AbstractModel):
             'name': meeting['name'] or meeting['room_name'] or _('Compte rendu reçu'),
             'room_name': meeting['room_name'],
             'duration_minutes': meeting['duration_minutes'],
-            'location': meeting['location'],
+            'location': unfold_location(meeting['location'])[0],
+            'videocall_location': unfold_location(meeting['location'])[1] or False,
             'series_name': meeting['series_name'],
             'summary': meeting['summary'],
             'structured_notes_json': json.dumps(structured, ensure_ascii=False),

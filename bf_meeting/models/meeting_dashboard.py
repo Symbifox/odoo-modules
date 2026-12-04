@@ -565,9 +565,15 @@ class MeetingDashboard(models.AbstractModel):
 class MeetingDashboardLine(models.Model):
     """Vue SQL : une ligne par `calendar.event` dans le périmètre dashboard.
 
-    Filtre : événement actif, non all-day, avec participants externes,
-    `bf_skip_agenda=False`, et soit (a) date future ≤ +30j, soit (b) date passée
-    dont le compte rendu n'a pas encore été envoyé.
+    Filtre : événement actif, non all-day, ni dispensé (`bf_skip_agenda`) ni
+    écarté (`bf_skip_dashboard`), qui a au moins deux participants OU porte
+    déjà un OdJ ou un CR, et soit (a) date future ≤ +90 j, soit (b) date passée
+    de moins de 180 j dont le compte rendu n'a pas encore été envoyé.
+
+    ⚠️ Deux participants, pas « des participants externes » : une rencontre
+    d'équipe y entre comme une rencontre client (constaté sur le code
+    servi en 18.0.3.77.2). Seule une rencontre à un seul participant, sans OdJ
+    ni CR, reste dehors.
 
     Colonnes booléennes = cases à cocher du tableau de suivi (OdJ rédigé /
     révisé / envoyé, En attente de la rencontre, CR rédigé / révisé / envoyé).

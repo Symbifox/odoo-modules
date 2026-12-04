@@ -1,6 +1,6 @@
 {
     'name': 'Rencontres',
-    'version': '18.0.3.72.9',
+    'version': '18.0.3.77.5',
     'category': 'Services/Meetings',
     'summary': 'Gestion des rencontres, ordres du jour et comptes rendus',
     'description': """
@@ -29,8 +29,10 @@ Unification OdJ et compte rendu
 Un même ``calendar.event`` peut porter un ordre du jour et un compte rendu :
 la création d'un compte rendu depuis un événement déjà rattaché à un OdJ lie
 automatiquement les deux et propage le projet. Le champ calculé
-``bf_needs_agenda`` sur ``calendar.event`` signale les rencontres à venir
-sans OdJ ; une case ``bf_skip_agenda`` permet de dispenser les rencontres
+``bf_needs_agenda`` sur ``calendar.event`` signale les rencontres sans OdJ
+qui tombent dans l'horizon de préparation (ICP
+``bf_meeting.needs_agenda_horizon_days``, 30 jours par défaut, ``0`` pour
+aucune borne) ; une case ``bf_skip_agenda`` permet de dispenser les rencontres
 internes courtes ou récurrentes. Un cron quotidien crée une activité « À
 faire » sur l'organisateur si l'OdJ n'a pas été envoyé et que la rencontre
 arrive dans les 7 jours.

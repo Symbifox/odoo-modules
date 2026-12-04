@@ -16,7 +16,15 @@ from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 
 from odoo.addons.bf_ai_bridge.tools import transport
 
+from .linkify import linkify_text
+
 _logger = logging.getLogger(__name__)
+
+# Valeurs d'envoi des courriels d'ordre du jour et de compte rendu partis par
+# `mail.template.send_mail()` : le `mail.mail` est gardé après l'envoi, sinon
+# son `mail.message`, et avec lui le Message-Id auquel une réponse se
+# rattache, disparaît. Lu seulement : `send_mail_batch` le recopie.
+KEEP_SENT_MAIL = {'auto_delete': False}
 
 # L'étape où le raffinage des comptes rendus range la tâche qui porte la rencontre
 # (temps de la séance) : jamais un élément d'action.
@@ -207,7 +215,7 @@ class MeetingRecord(models.Model):
     _name = 'meeting.record'
     _description = 'Compte rendu de réunion'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'bf.meeting.document.mixin',
-                'bf.meeting.lang.mixin']
+                'bf.meeting.lang.mixin', 'bf.meeting.link.mixin']
     _order = 'date desc, id desc'
     # Documents envoyés avec le compte rendu : ceux d'après la rencontre.
     _bf_shared_windows = ('always', 'post', 'custom')
@@ -251,6 +259,17 @@ class MeetingRecord(models.Model):
     )
     location = fields.Char(
         string='Lieu',
+    )
+    # Le lien de la visio, à part du lieu comme sur `calendar.event` : calcul
+    # et règles dans `bf.meeting.link.mixin`.
+    videocall_location = fields.Char(
+        string='Lien de visio',
+        compute='_compute_videocall_location',
+        store=True,
+        readonly=False,
+        # Un champ calculé ne se recopie pas par défaut : « Dupliquer » une fiche
+        # sans rencontre perdait son lien, que l'ancien lieu emportait.
+        copy=True,
     )
     meeting_type = fields.Selection(
         [
@@ -812,7 +831,11 @@ class MeetingRecord(models.Model):
 
     def _render_notes_html(self, data):
         """Render structured notes JSON to HTML. User-supplied strings are
-        escaped to prevent XSS via crafted verbatims / structured notes."""
+        escaped to prevent XSS via crafted verbatims / structured notes.
+
+        Points et livrables passent par `linkify_text`, qui échappe AVANT de
+        lier : leurs adresses web deviennent des liens, rien d'autre ne
+        devient du HTML."""
         parts = []
 
         for topic in self._iter_entries(data.get('topics')):
@@ -824,7 +847,7 @@ class MeetingRecord(models.Model):
             if points:
                 parts.append('<ul>')
                 for point in points:
-                    parts.append(f'<li>{escape(point)}</li>')
+                    parts.append(f'<li>{linkify_text(point)}</li>')
                 parts.append('</ul>')
 
         deliverables = self._iter_entries(data.get('deliverables'))
@@ -833,13 +856,13 @@ class MeetingRecord(models.Model):
             for d in deliverables:
                 desc = d if isinstance(d, str) else (
                     d.get('description', str(d)) if isinstance(d, dict) else str(d))
-                parts.append(f'<li>{escape(desc)}</li>')
+                parts.append(f'<li>{linkify_text(desc)}</li>')
             parts.append('</ul>')
 
         return Markup(''.join(parts)) if parts else False
 
     def _render_open_questions_html(self, data):
-        """Render open questions from JSON (escaped)."""
+        """Render open questions from JSON (escaped, then linked)."""
         questions = self._iter_entries(data.get('open_questions'))
         if not questions:
             return False
@@ -847,7 +870,7 @@ class MeetingRecord(models.Model):
         for q in questions:
             text = q if isinstance(q, str) else (
                 q.get('question', str(q)) if isinstance(q, dict) else str(q))
-            parts.append(f'<li>{escape(text)}</li>')
+            parts.append(f'<li>{linkify_text(text)}</li>')
         parts.append('</ul>')
         return Markup(''.join(parts))
 
@@ -1182,6 +1205,20 @@ class MeetingRecord(models.Model):
         self.ensure_one()
         return _format_meeting_date_display(self)
 
+    def message_post(self, **kwargs):
+        """Un courriel entrant n'abonne pas son auteur.
+
+        Le relevé IMAP poste la réponse d'un client en abonnant son auteur
+        (`mail_create_nosubscribe` à faux dès que l'expéditeur est connu).
+        Abonné, il recevrait ensuite par courriel chaque message public du
+        fil, y compris la réponse d'un AUTRE destinataire. Seul le relevé est
+        visé (`from_alias`) : qui écrit depuis Odoo reste abonné.
+        """
+        if self.env.context.get('from_alias'):
+            return super(MeetingRecord, self.with_context(
+                mail_create_nosubscribe=True)).message_post(**kwargs)
+        return super().message_post(**kwargs)
+
     def action_send_report(self):
         """Ouvrir l'assistant d'envoi du rapport par courriel."""
         self.ensure_one()
@@ -1254,7 +1291,8 @@ class MeetingRecord(models.Model):
         # small worker pool, stalled every other request. The mail is queued
         # (state « outgoing ») and the scheduler cron is triggered so it leaves
         # within seconds without holding an HTTP worker.
-        email_values = {}
+        # Le Message-Id doit survivre à l'envoi : voir KEEP_SENT_MAIL.
+        email_values = dict(KEEP_SENT_MAIL)
         attachment = self._bf_exchange_attachment()
         if attachment:
             # `send_mail_batch` écrase `attachment_ids` avec `email_values`,
@@ -1266,7 +1304,7 @@ class MeetingRecord(models.Model):
         # qui suit. La société visée est déjà en tête d'`allowed_ids`.
         template.with_context(
             allowed_company_ids=allowed_ids,
-        ).send_mail(self.id, force_send=False, email_values=email_values or None)
+        ).send_mail(self.id, force_send=False, email_values=email_values)
         self.env.ref('mail.ir_cron_mail_scheduler_action')._trigger()
         self.write({
             'report_state': 'sent',
@@ -1328,9 +1366,14 @@ class MeetingRecord(models.Model):
         cette porte, son état restait « brouillon / révisé » indéfiniment et
         tous les compteurs (tableau de bord, relances) le comptaient comme
         resté à faire.
+
+        Elle sert aussi en lot, depuis la liste : un compte rendu déjà
+        « Envoyé », par Odoo ou par une déclaration précédente, est laissé tel
+        quel, sans nouvelle note au fil. Rien ne part, ni ici ni dans `write` :
+        seule une note interne est posée au fil.
         """
         for rec in self:
-            if rec.report_state == 'sent' and not rec.report_sent_manually:
+            if rec.report_state == 'sent':
                 continue
             rec.write({
                 'report_state': 'sent',
@@ -1780,10 +1823,23 @@ class MeetingRecord(models.Model):
     # renvoie au PDF joint, ce repli est ce qui garantit qu'aucun sujet ne se perd.
     _BF_PUCE = re.compile(r"<li[^>]*>(.*?)</li>", re.S | re.I)
 
+    _BF_LIEN = re.compile(r"""<a\b[^>]*?\bhref\s*=\s*(["'])(.*?)\1[^>]*>(.*?)</a\s*>""", re.S | re.I)
+
     @api.model
     def _bf_texte_simple(self, fragment):
-        """Texte simple d'un fragment HTML : le gabarit PDF échappe ce qu'il sort."""
-        sans_balise = re.sub(r"<[^>]+>", " ", fragment or "")
+        """Texte simple d'un fragment HTML : le gabarit PDF échappe ce qu'il sort.
+
+        Un lien dont le texte n'est pas l'adresse la garde entre parenthèses,
+        « le document (https://…) » : le courriel ne recopie plus les sujets, le
+        PDF est le seul endroit où elle reste, et `_bf_linkify` la refait lien.
+        """
+        def lien(m):
+            adresse = _unescape(m.group(2)).strip()
+            texte = re.sub(r"\s+", " ", _unescape(re.sub(r"<[^>]+>", " ", m.group(3)))).strip()
+            if not re.match(r"https?://", adresse, re.I) or adresse in texte:
+                return m.group(3)
+            return f"{m.group(3)} ({m.group(2).strip()})" if texte else m.group(2).strip()
+        sans_balise = re.sub(r"<[^>]+>", " ", self._BF_LIEN.sub(lien, fragment or ""))
         return re.sub(r"\s+", " ", _unescape(sans_balise)).strip()
 
     @api.model
