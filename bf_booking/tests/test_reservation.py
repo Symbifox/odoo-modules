@@ -1,0 +1,488 @@
+# Copyright 2026 Les services de consultation Blue Fox, Inc.
+# License BUSL-1.1 (see LICENSE).
+"""La réservation : règles R1 à R12 et R16 à R23, R25, R28 de la spécification."""
+
+from datetime import date, timedelta
+from unittest.mock import patch
+
+from odoo import Command, fields
+from odoo.exceptions import ValidationError
+from odoo.tests import tagged
+
+from .common import Coeur, CoeurCase
+
+
+@tagged("post_install", "-at_install", "bf_booking")
+class TestReservation(CoeurCase):
+    # -- R1 ----------------------------------------------------------------
+
+    def test_r1_etat_suit_l_evenement_et_l_archivage(self):
+        booking = self._reservation()
+        self.assertEqual(booking.state, "pending")
+        booking.start = self.lundi
+        self.assertTrue(booking.meeting_id)
+        self.assertEqual(booking.state, "scheduled")
+        booking.meeting_id.attendee_ids.filtered(
+            lambda a: a.partner_id == self.demandeur
+        ).state = "accepted"
+        self.assertEqual(booking.state, "confirmed")
+        booking.active = False
+        self.assertEqual(booking.state, "canceled")
+
+    def test_r1_le_passage_a_confirmee_repasse_le_controle(self):
+        booking = self._reservation(self.lundi)
+        appels = []
+        modele = type(booking)
+        original = modele._check_scheduling
+
+        def espion(records):
+            appels.append(records.ids)
+            return original(records)
+
+        with patch.object(modele, "_check_scheduling", espion):
+            booking.meeting_id.attendee_ids.filtered(
+                lambda a: a.partner_id == self.demandeur
+            ).state = "accepted"
+            self.assertEqual(booking.state, "confirmed")
+        self.assertIn([booking.id], appels)
+
+    # -- R2 ----------------------------------------------------------------
+
+    def test_r2_demandeur_premier_participant_ecriture_et_recherche(self):
+        autre = self.env["res.partner"].create({"name": "Autre essai cœur"})
+        booking = self._reservation(
+            partner_ids=[Command.set([self.demandeur.id, autre.id])]
+        )
+        self.assertEqual(booking.partner_id, booking.partner_ids[0])
+        booking.partner_id = autre
+        self.assertEqual(booking.partner_ids, autre)
+        self.assertIn(booking, self.Booking.search([("partner_id", "=", autre.id)]))
+        self.assertNotIn(
+            booking, self.Booking.search([("partner_id", "=", self.demandeur.id)])
+        )
+
+    # -- R3 ----------------------------------------------------------------
+
+    def test_r3_organisateur_par_defaut_puis_celui_de_l_evenement(self):
+        booking = self._reservation(self.lundi)
+        self.assertTrue(booking.user_id)
+        booking.meeting_id.user_id = self.usager
+        self.assertEqual(booking.user_id, self.usager)
+
+    # -- R4, R6 --------------------------------------------------------------
+
+    def test_r4_debut_suit_l_evenement_et_deplanifier_le_vide(self):
+        booking = self._reservation(self.lundi)
+        plus_tard = self.lundi + timedelta(hours=2)
+        booking.meeting_id.write(
+            {"start": plus_tard, "stop": plus_tard + timedelta(hours=1)}
+        )
+        self.assertEqual(booking.start, plus_tard)
+        Coeur.action_unschedule(booking)
+        self.assertFalse(booking.meeting_id)
+        self.assertFalse(booking.start)
+        self.assertFalse(booking.stop)
+
+    def test_r6_fin_debut_plus_duree(self):
+        booking = self._reservation(self.lundi, duration=1.5)
+        self.assertEqual(booking.stop, self.lundi + timedelta(hours=1.5))
+        sans_debut = self._reservation()
+        self.assertFalse(sans_debut.stop)
+
+    # -- R5 ----------------------------------------------------------------
+
+    def test_r5_duree_du_contexte_du_type_puis_de_l_evenement(self):
+        neuve = self.Booking.new({"type_id": self.type.id})
+        self.assertEqual(neuve.duration, self.type.duration)
+        neuve = self.Booking.with_context(default_duration=2.5).new(
+            {"type_id": self.type.id}
+        )
+        self.assertEqual(neuve.duration, 2.5)
+        booking = self._reservation(self.lundi)
+        self.assertEqual(booking.duration, 1.0)
+        booking.meeting_id.write(
+            {"stop": self.lundi + timedelta(hours=2), "duration": 2.0}
+        )
+        self.assertEqual(booking.duration, 2.0)
+
+    # -- R7, R8 --------------------------------------------------------------
+
+    def test_r7_combinaison_recalculee_au_changement_de_debut(self):
+        premiere = self._reservation(self.lundi)
+        self.assertEqual(premiere.combination_id, self.combi_a)
+        seconde = self._reservation(self.lundi)
+        self.assertEqual(seconde.combination_id, self.combi_b, "A est prise : B")
+        seconde.start = self.lundi + timedelta(hours=3)
+        self.assertEqual(seconde.combination_id, self.combi_b, "l'actuelle d'abord")
+        manuelle = self._reservation(
+            combination_auto_assign=False, combination_id=self.combi_b.id
+        )
+        manuelle.start = self.lundi + timedelta(hours=5)
+        self.assertEqual(manuelle.combination_id, self.combi_b)
+
+    def test_r8_meilleure_combinaison(self):
+        sans_debut = self.Booking.new(
+            {"type_id": self.type.id, "combination_id": self.combi_b.id}
+        )
+        self.assertEqual(Coeur._get_best_combination(sans_debut), self.combi_b)
+        libre = self.Booking.new({"type_id": self.type.id, "start": self.lundi})
+        self.assertEqual(Coeur._get_best_combination(libre), self.combi_a)
+        self._reservation(self.lundi)
+        self._reservation(self.lundi)
+        pleine = self.Booking.new({"type_id": self.type.id, "start": self.lundi})
+        self.assertFalse(Coeur._get_best_combination(pleine))
+        with self.assertRaises(ValidationError):
+            Coeur._get_best_combination(pleine.with_context(using_portal=True))
+
+    # -- R9 ----------------------------------------------------------------
+
+    def test_r9_lieu_et_lien_du_type(self):
+        self.type.write(
+            {
+                "location": "Bureau essai",
+                "videocall_location": "https://visio.invalid/a",
+            }
+        )
+        booking = self._reservation(self.lundi)
+        self.assertEqual(booking.location, "Bureau essai")
+        self.assertEqual(booking.videocall_location, "https://visio.invalid/a")
+        booking.meeting_id.location = "Ailleurs essai"
+        self.assertEqual(booking.location, "Ailleurs essai")
+
+    # -- R10, R11 -------------------------------------------------------------
+
+    def test_r10_en_retard_selon_le_delai_du_type(self):
+        self.type.modifications_deadline = 24
+        maintenant = self.maintenant()
+        bientot = self.Booking.new(
+            {"type_id": self.type.id, "start": maintenant + timedelta(hours=2)}
+        )
+        loin = self.Booking.new(
+            {"type_id": self.type.id, "start": maintenant + timedelta(days=3)}
+        )
+        rien = self.Booking.new({"type_id": self.type.id})
+        for booking, attendu in ((bientot, True), (loin, False), (rien, False)):
+            Coeur._compute_is_overdue(booking)
+            self.assertEqual(booking.is_overdue, attendu)
+
+    def test_r11_modifiable_sauf_en_retard_hors_gestionnaire_ou_au_portail(self):
+        passee = self.Booking.new(
+            {"type_id": self.type.id, "start": self.maintenant() - timedelta(hours=1)}
+        )
+        self.assertTrue(passee.is_overdue)
+        self.assertTrue(passee.is_modifiable, "OdooBot est gestionnaire d'office")
+        self.assertFalse(passee.with_context(using_portal=True).is_modifiable)
+        self.assertFalse(passee.with_user(self.usager).is_modifiable)
+        a_venir = self.Booking.new({"type_id": self.type.id, "start": self.lundi})
+        self.assertTrue(
+            a_venir.with_user(self.usager).with_context(using_portal=True).is_modifiable
+        )
+
+    # -- R12 ----------------------------------------------------------------
+
+    def test_r12_controle_de_planification(self):
+        type_bureau = self._type(
+            "Type bureau essai cœur", self.horaire_bureau, [self.combi_a]
+        )
+        soir = self.lundi.replace(hour=20)
+        evenement = self._evenement(soir)
+        hors_heures = self.Booking.new(
+            {
+                "type_id": type_bureau.id,
+                "partner_ids": [Command.set(self.demandeur.ids)],
+                "combination_auto_assign": False,
+                "combination_id": self.combi_a.id,
+                "meeting_id": evenement.id,
+                "start": soir,
+                "duration": 1.0,
+            }
+        )
+        with self.assertRaisesRegex(ValidationError, "Créneau indisponible"):
+            Coeur._check_scheduling(hors_heures)
+        sans_combinaison = self.Booking.new(
+            {
+                "type_id": self.type.id,
+                "combination_auto_assign": False,
+                "meeting_id": evenement.id,
+                "start": soir,
+                "duration": 1.0,
+            }
+        )
+        with self.assertRaisesRegex(
+            ValidationError, "Aucune ressource n'est attribuée"
+        ):
+            Coeur._check_scheduling(sans_combinaison)
+        # Une réservation terminée n'est plus contrôlée.
+        passe = self.lundi.replace(year=2020, hour=20)
+        ancienne = self.Booking.new(
+            {
+                "type_id": type_bureau.id,
+                "combination_auto_assign": False,
+                "combination_id": self.combi_a.id,
+                "meeting_id": self._evenement(passe).id,
+                "start": passe,
+                "duration": 1.0,
+            }
+        )
+        Coeur._check_scheduling(ancienne)
+        # Une combinaison archivée garde ses ressources.
+        self.combi_b.active = False
+        archivee = self.Booking.new(
+            {
+                "type_id": self.type.id,
+                "combination_auto_assign": False,
+                "combination_id": self.combi_b.id,
+                "meeting_id": evenement.id,
+                "start": soir,
+                "duration": 1.0,
+            }
+        )
+        Coeur._check_scheduling(archivee)
+
+    # -- R16 ----------------------------------------------------------------
+
+    def test_r16_contexte_du_calendrier_du_portail(self):
+        booking = self._reservation()
+        valeurs = booking._get_calendar_context(2030, 1)
+        self.assertEqual(
+            set(valeurs),
+            {
+                "booking",
+                "calendar",
+                "now",
+                "res_lang",
+                "slots",
+                "start",
+                "weekday_names",
+            },
+        )
+        self.assertEqual(valeurs["start"].date(), date(2030, 1, 1))
+        self.assertEqual((valeurs["start"].hour, valeurs["start"].minute), (0, 0))
+        self.assertTrue(valeurs["now"].tzinfo)
+        langue = valeurs["res_lang"]
+        self.assertEqual(valeurs["calendar"].firstweekday, int(langue.week_start) - 1)
+        self.assertIn(langue.week_start, valeurs["weekday_names"])
+        self.assertIn(date(2030, 1, 31), valeurs["slots"])
+        self.assertIn(date(2030, 2, 1), valeurs["slots"], "le mois plus la durée")
+
+    # -- R17 ----------------------------------------------------------------
+
+    def test_r17_synchronisation_de_l_evenement(self):
+        Evenement = type(self.env["calendar.event"])
+        contextes = {"create": [], "write": []}
+        creer, ecrire = Evenement.create, Evenement.write
+
+        def espion_creer(records, vals_list):
+            contextes["create"].append(dict(records.env.context))
+            return creer(records, vals_list)
+
+        def espion_ecrire(records, vals):
+            contextes["write"].append(dict(records.env.context))
+            return ecrire(records, vals)
+
+        with (
+            patch.object(Evenement, "create", espion_creer),
+            patch.object(Evenement, "write", espion_ecrire),
+        ):
+            booking = self._reservation(self.lundi)
+            self.assertTrue(booking.meeting_id)
+            self.assertIn(booking.id, contextes["create"][0]["syncing_booking_ids"])
+            booking.duration = 2.0
+            self.assertEqual(booking.meeting_id.stop, self.lundi + timedelta(hours=2))
+            deplacement = [c for c in contextes["write"] if c.get("from_ui")]
+            self.assertTrue(deplacement, "un déplacement est annoncé")
+            self.assertIn(booking.id, deplacement[0]["syncing_booking_ids"])
+        evenement = booking.meeting_id
+        booking.start = False
+        self.assertFalse(evenement.exists())
+
+    # -- R18 ----------------------------------------------------------------
+
+    def test_r18_valeurs_de_l_evenement(self):
+        type_u = self._type("Type usager essai cœur", self.horaire, [self.combi_u])
+        booking = self._reservation(self.lundi, type_id=type_u.id)
+        valeurs = Coeur._prepare_meeting_vals(booking)
+        self.assertEqual(valeurs["show_as"], "busy")
+        self.assertFalse(valeurs["res_model_id"])
+        self.assertFalse(valeurs["res_id"])
+        self.assertEqual(valeurs["resource_booking_ids"], [Command.set(booking.ids)])
+        self.assertEqual(valeurs["name"], f"{self.demandeur.name} - {type_u.name}")
+        self.assertEqual(valeurs["user_id"], booking.user_id.id)
+        self.assertEqual(
+            (valeurs["start"], valeurs["stop"]), (booking.start, booking.stop)
+        )
+        partenaires = {commande[1] for commande in valeurs["partner_ids"]}
+        self.assertTrue(
+            all(commande[0] == Command.LINK for commande in valeurs["partner_ids"])
+        )
+        self.assertEqual(partenaires, {self.demandeur.id, self.usager.partner_id.id})
+        booking.name = "Titre essai"
+        self.assertEqual(Coeur._prepare_meeting_vals(booking)["name"], "Titre essai")
+
+    # -- R19 ----------------------------------------------------------------
+
+    def test_r19_nom_affiche(self):
+        booking = self._reservation()
+        self.assertEqual(
+            booking.display_name, f"{self.demandeur.name} - {self.type.name}"
+        )
+        portail = booking.with_context(using_portal=True)
+        self.assertEqual(portail.display_name, f"# {booking.id}")
+        booking.start = self.lundi
+        self.assertTrue(
+            booking.display_name.endswith(" - " + booking.meeting_id.display_time),
+            booking.display_name,
+        )
+        booking.name = "Titre essai"
+        self.assertEqual(booking.display_name, "Titre essai")
+        self.assertEqual(
+            booking.with_context(using_portal=True).display_name,
+            f"# {booking.id} - Titre essai",
+        )
+
+    # -- R20 ----------------------------------------------------------------
+
+    def _activite(self, booking):
+        return self.env["mail.activity"].create(
+            {
+                "res_model_id": self.env["ir.model"]._get_id("res.partner"),
+                "res_id": self.demandeur.id,
+                "activity_type_id": self.env.ref(
+                    "bf_booking.mail_activity_data_resource_booking"
+                ).id,
+                "booking_id": booking.id,
+                "user_id": self.env.user.id,
+            }
+        )
+
+    def test_r20_activites_liees(self):
+        booking = self._reservation()
+        activite = self._activite(booking)
+        booking.write({"name": "Écriture sans début"})
+        booking.start = self.lundi
+        self.assertEqual(activite.date_deadline, self.lundi.date())
+        self.assertEqual(activite.calendar_event_id, booking.meeting_id)
+        sans_debut = self._reservation()
+        autre = self._activite(sans_debut)
+        sans_debut.write({"meeting_id": False})
+        self.assertGreater(autre.date_deadline.year, fields.Date.today().year + 900)
+        evenement = booking.meeting_id
+        booking.unlink()
+        self.assertFalse(evenement.exists())
+        self.assertFalse(activite.exists())
+
+    # -- R21, R22 -------------------------------------------------------------
+
+    def test_r21_abonnes_de_la_combinaison(self):
+        booking = self._reservation()
+        abonnes = booking._message_auto_subscribe_followers(
+            {"combination_id": self.combi_u.id}, []
+        )
+        self.assertIn(
+            (self.usager.partner_id.id, [], "bf_booking.message_combination_assigned"),
+            abonnes,
+        )
+        par_lui = booking.with_user(self.usager)._message_auto_subscribe_followers(
+            {"combination_id": self.combi_u.id}, []
+        )
+        self.assertIn((self.usager.partner_id.id, [], False), par_lui)
+        # Un usager actif garde son partenaire actif : seul le SQL l'archive.
+        self.env.cr.execute(
+            "UPDATE res_partner SET active = false WHERE id = %s",
+            [self.usager.partner_id.id],
+        )
+        self.usager.partner_id.invalidate_recordset(["active"])
+        self.assertFalse(
+            [
+                a
+                for a in booking._message_auto_subscribe_followers(
+                    {"combination_id": self.combi_u.id}, []
+                )
+                if a[0] == self.usager.partner_id.id
+            ]
+        )
+
+    def test_r22_destinataires_suggeres(self):
+        booking = self._reservation()
+        suggeres = booking._message_get_suggested_recipients()
+        self.assertIn(self.demandeur.id, [s.get("partner_id") for s in suggeres])
+
+    # -- R23 ----------------------------------------------------------------
+
+    def test_r23_planifier(self):
+        booking = self._reservation(duration=1.5)
+        action = booking.action_schedule()
+        self.assertEqual(action["res_model"], "calendar.event")
+        self.assertEqual([v[1] for v in action["views"]], ["calendar", "list", "form"])
+        contexte = action["context"]
+        self.assertEqual(contexte["calendar_slot_duration"], "01:30")
+        self.assertEqual(
+            contexte["default_resource_booking_ids"], [Command.set(booking.ids)]
+        )
+        self.assertEqual(contexte["default_name"], "")
+        self.assertFalse(contexte["default_res_model_id"])
+        self.assertFalse(contexte["default_res_id"])
+
+    def test_r23_confirmer(self):
+        type_u = self._type("Type usager confirmer essai", self.horaire, [self.combi_u])
+        booking = self._reservation(self.lundi, type_id=type_u.id)
+        Coeur.action_confirm(booking)
+        participants = booking.meeting_id.attendee_ids
+        self.assertIn(self.usager.partner_id, participants.partner_id)
+        demandeur = participants.filtered(lambda a: a.partner_id == self.demandeur)
+        self.assertEqual(demandeur.state, "accepted")
+        self.assertEqual(booking.state, "confirmed")
+        moi = self.env.user.partner_id
+        booking.meeting_id.partner_ids = [Command.link(moi.id)]
+        Coeur.action_confirm(booking.with_context(confirm_own_attendance=True))
+        self.assertEqual(
+            booking.meeting_id.attendee_ids.filtered(
+                lambda a: a.partner_id == moi
+            ).state,
+            "accepted",
+        )
+
+    def test_r23_deplanifier_garde_les_activites(self):
+        booking = self._reservation(self.lundi)
+        activite = self._activite(booking)
+        booking.write({"meeting_id": booking.meeting_id.id})
+        self.assertTrue(activite.calendar_event_id)
+        evenement = booking.meeting_id
+        Coeur.action_unschedule(booking)
+        self.assertFalse(evenement.exists())
+        self.assertTrue(activite.exists())
+        self.assertFalse(activite.calendar_event_id)
+        self.assertEqual(booking.state, "pending")
+
+    def test_r23_annuler_archive_et_efface_le_jeton(self):
+        booking = self._reservation(self.lundi)
+        booking._portal_ensure_token()
+        Coeur.action_cancel(booking)
+        self.assertFalse(booking.active)
+        self.assertFalse(booking.access_token)
+        self.assertEqual(booking.state, "canceled")
+        booking.toggle_active()
+        self.assertTrue(booking.active)
+
+    def test_r23_ouvrir_le_portail(self):
+        booking = self._reservation()
+        action = booking.action_open_portal()
+        self.assertEqual(action["type"], "ir.actions.act_url")
+        self.assertTrue(action["url"].startswith(f"/my/bookings/{booking.id}"))
+
+    # -- R25, R28 -------------------------------------------------------------
+
+    def test_r25_adresse_du_portail(self):
+        booking = self._reservation()
+        self.assertEqual(booking.access_url, f"/my/bookings/{booking.id}")
+
+    def test_r28_etiquettes_du_type_au_formulaire(self):
+        etiquette = self.env["calendar.event.type"].create(
+            {"name": "Étiquette essai cœur"}
+        )
+        self.type.categ_ids = etiquette
+        booking = self.Booking.new({"type_id": self.type.id})
+        booking._onchange_type_id_categ_ids()
+        self.assertEqual(booking.categ_ids._origin, etiquette)
+        par_orm = self._reservation()
+        self.assertFalse(par_orm.categ_ids, "sans effet sur une écriture par l'ORM")

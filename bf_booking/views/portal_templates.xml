@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Accueil du portail : la tuile des réservations. -->
+    <template id="portal_my_home" inherit_id="portal.portal_my_home"
+              name="Portail : réservations" customize_show="True" priority="60">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-set="portal_client_category_enable" t-value="True"/>
+        </xpath>
+        <div id="portal_client_category" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/calendar/static/description/icon.svg'"/>
+                <t t-set="title">Réservations</t>
+                <t t-set="url" t-value="'/my/bookings'"/>
+                <t t-set="text">Consulter vos réservations</t>
+                <t t-set="placeholder_count" t-value="'booking_count'"/>
+            </t>
+        </div>
+    </template>
+
+    <!-- Fil d'Ariane : « Réservations », puis la réservation ouverte. -->
+    <template id="portal_breadcrumbs" inherit_id="portal.portal_breadcrumbs"
+              name="Portail : fil d'Ariane des réservations" priority="60">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'booking' or booking_sudo"
+                t-attf-class="breadcrumb-item #{'active' if not booking_sudo else ''}">
+                <a t-if="booking_sudo" t-attf-href="/my/bookings?{{ keep_query() }}">Réservations</a>
+                <t t-else="">Réservations</t>
+            </li>
+            <li t-if="booking_sudo" class="breadcrumb-item active">
+                <t t-out="booking_sudo.name"/>
+            </li>
+        </xpath>
+    </template>
+
+    <!-- La liste des réservations que la personne connectée peut lire. -->
+    <template id="portal_my_bookings" name="Portail : mes réservations">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Réservations</t>
+            </t>
+            <div t-if="not bookings" class="alert alert-info" role="status">
+                Vous n'avez aucune réservation.
+            </div>
+            <t t-if="bookings" t-call="portal.portal_table">
+                <thead>
+                    <tr class="active">
+                        <th>Réservation</th>
+                        <th>Type</th>
+                        <th>Début</th>
+                        <th class="text-end">État</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="bookings" t-as="booking">
+                        <td>
+                            <a t-att-href="booking.get_portal_url()" t-out="booking.display_name"/>
+                        </td>
+                        <td><span t-field="booking.type_id"/></td>
+                        <td><span t-field="booking.start"/></td>
+                        <td class="text-end"><span t-field="booking.state"/></td>
+                    </tr>
+                </tbody>
+            </t>
+        </t>
+    </template>
+
+    <!-- La fiche d'une réservation, en lecture seule. -->
+    <template id="portal_my_booking" name="Portail : une réservation">
+        <t t-call="portal.portal_layout">
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h4 class="mb-0" t-out="booking_sudo.display_name"/>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-3">Type</dt>
+                        <dd class="col-sm-9" t-out="booking_sudo.type_id.display_name"/>
+                        <dt class="col-sm-3">Début</dt>
+                        <dd class="col-sm-9">
+                            <span t-if="booking_sudo.start" t-field="booking_sudo.start"
+                                  t-options="{'tz_name': booking_tz}"/>
+                            <span t-else="">À planifier</span>
+                        </dd>
+                        <dt class="col-sm-3">Durée</dt>
+                        <dd class="col-sm-9">
+                            <span t-field="booking_sudo.duration" t-options="{'widget': 'float_time'}"/>
+                        </dd>
+                        <dt class="col-sm-3">État</dt>
+                        <dd class="col-sm-9"><span t-field="booking_sudo.state"/></dd>
+                    </dl>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

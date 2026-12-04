@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+resource_booking_portal,Réservations (portail),model_resource_booking,base.group_portal,1,0,0,0
+resource_booking_user,Réservations (usager),model_resource_booking,group_user,1,1,1,0
+resource_booking_manager,Réservations (gestionnaire),model_resource_booking,group_manager,1,1,1,1
+resource_booking_type_user,Types de réservation (usager),model_resource_booking_type,group_user,1,0,0,0
+resource_booking_type_manager,Types de réservation (gestionnaire),model_resource_booking_type,group_manager,1,1,1,1
+resource_booking_combination_user,Combinaisons (usager),model_resource_booking_combination,group_user,1,0,0,0
+resource_booking_combination_manager,Combinaisons (gestionnaire),model_resource_booking_combination,group_manager,1,1,1,1
+resource_booking_type_combination_rel_user,Combinaisons offertes (usager),model_resource_booking_type_combination_rel,group_user,1,0,0,0
+resource_booking_type_combination_rel_manager,Combinaisons offertes (gestionnaire),model_resource_booking_type_combination_rel,group_manager,1,1,1,1
+resource_resource_manager,Ressources (gestionnaire des réservations),resource.model_resource_resource,group_manager,1,1,1,1

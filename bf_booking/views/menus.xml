@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="resource_booking_main_menu" name="Réservations"
+              groups="bf_booking.group_user"
+              web_icon="calendar,static/description/icon.png"
+              sequence="40"/>
+
+    <menuitem id="resource_booking_menu" name="Réservations"
+              parent="resource_booking_main_menu"
+              action="resource_booking_action" sequence="10"/>
+
+    <menuitem id="resource_booking_type_menu" name="Types"
+              parent="resource_booking_main_menu"
+              action="resource_booking_type_action" sequence="20"/>
+
+    <menuitem id="resource_booking_combination_menu" name="Combinaisons"
+              parent="resource_booking_main_menu"
+              action="resource_booking_combination_action" sequence="30"/>
+
+    <menuitem id="resource_booking_type_configuration_menu" name="Configuration"
+              parent="resource_booking_main_menu"
+              groups="bf_booking.group_manager" sequence="100"/>
+
+    <menuitem id="menu_resource_resource" name="Ressources"
+              parent="resource_booking_type_configuration_menu"
+              action="resource.action_resource_resource_tree" sequence="10"/>
+
+    <menuitem id="menu_resource_calendar" name="Horaires de travail"
+              parent="resource_booking_type_configuration_menu"
+              action="resource.action_resource_calendar_form" sequence="20"/>
+
+    <menuitem id="menu_view_resource_calendar_leaves_search" name="Congés"
+              parent="resource_booking_type_configuration_menu"
+              action="resource.action_resource_calendar_leave_tree" sequence="30"/>
+</odoo>

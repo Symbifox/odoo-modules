@@ -1,0 +1,144 @@
+# Copyright 2026 Les services de consultation Blue Fox, Inc.
+# License BUSL-1.1 (see LICENSE).
+"""L'événement d'agenda d'une réservation."""
+
+import pytz
+from babel.dates import format_datetime
+
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
+
+_FORMATS_INTERVALLE = {
+    "dayname": "EEEE",
+    "day": "d",
+    "month": "MMMM y",
+    "time": "HH:mm",
+}
+
+
+class CalendarEvent(models.Model):
+    _inherit = "calendar.event"
+
+    resource_booking_ids = fields.One2many(
+        "resource.booking", "meeting_id", string="Réservations"
+    )
+
+    @api.constrains("resource_booking_ids", "start", "stop")
+    def _check_bookings_scheduling(self):
+        self.sudo().mapped("resource_booking_ids")._check_scheduling()
+
+    def _verifier_reservations_modifiables(self):
+        """Refuser de toucher un événement dont une réservation est figée (R11)."""
+        figees = (
+            self.sudo()
+            .mapped("resource_booking_ids")
+            .filtered(lambda b: not b.is_modifiable)
+        )
+        if figees:
+            raise ValidationError(
+                _(
+                    "Le délai de modification de ces réservations est dépassé : %s",
+                    ", ".join(figees.mapped("display_name")),
+                )
+            )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        crees = [None] * len(vals_list)
+        ordinaires = [
+            i for i, vals in enumerate(vals_list) if "resource_booking_ids" not in vals
+        ]
+        if ordinaires:
+            lot = super().create([vals_list[i] for i in ordinaires])
+            for i, evenement in zip(ordinaires, lot, strict=True):
+                crees[i] = evenement
+        for i, vals in enumerate(vals_list):
+            if crees[i] is not None:
+                continue
+            crees[i] = super(
+                CalendarEvent,
+                self.with_context(
+                    resource_booking_ids=vals["resource_booking_ids"],
+                    mail_notify_author=True,
+                ),
+            ).create([vals])
+        return self.browse([evenement.id for evenement in crees])
+
+    def write(self, vals):
+        avant = {evenement.id: (evenement.start, evenement.stop) for evenement in self}
+        result = super().write(vals)
+        if {"start", "stop", "start_date", "stop_date", "allday", "duration"} & set(
+            vals
+        ):
+            deplaces = self.filtered(lambda e: avant.get(e.id) != (e.start, e.stop))
+            deplaces._verifier_reservations_modifiables()
+        return result
+
+    def unlink(self):
+        self._verifier_reservations_modifiables()
+        return super().unlink()
+
+    def _participants_acceptes_d_office(self):
+        """Les partenaires à faire naître « acceptés » : les usagers d'une combinaison
+        choisie à la main (7.1)."""
+        Booking = self.env["resource.booking"]
+        commandes = self.env.context.get("resource_booking_ids")
+        partenaires = self.env["res.partner"]
+        if commandes:
+            for commande in commandes:
+                if not isinstance(commande, (list, tuple)):
+                    continue
+                if commande[0] == 0:
+                    valeurs = commande[2] or {}
+                    if not valeurs.get("combination_auto_assign", True) and valeurs.get(
+                        "partner_id"
+                    ):
+                        partenaires |= partenaires.browse(valeurs["partner_id"])
+                elif commande[0] == 6:
+                    manuelles = (
+                        Booking.sudo()
+                        .browse(commande[2])
+                        .filtered(lambda b: not b.combination_auto_assign)
+                    )
+                    partenaires |= (
+                        manuelles.combination_id.resource_ids.user_id.partner_id
+                    )
+            return partenaires
+        if self:
+            reservations = self.sudo().mapped("resource_booking_ids")
+            partenaires |= reservations.combination_id.resource_ids.user_id.partner_id
+        return partenaires
+
+    def _attendees_values(self, partner_commands):
+        commandes = super()._attendees_values(partner_commands)
+        acceptes = self._participants_acceptes_d_office()
+        if not acceptes:
+            return commandes
+        for commande in commandes:
+            if commande[0] == 0 and commande[2].get("partner_id") in acceptes.ids:
+                commande[2]["state"] = "accepted"
+        return commandes
+
+    def get_interval(self, interval, tz=None):
+        """Une partie de l'heure de début (jour, nom du jour, mois, heure).
+
+        Sert aux avis.
+
+        Le fuseau est celui de l'horaire du type de la réservation liée, s'il y
+        en a une ; sinon, celui qu'on demande.
+        """
+        self.ensure_one()
+        fuseau_type = (
+            self.sudo().resource_booking_ids[:1].type_id.resource_calendar_id.tz
+        )
+        fuseau = fuseau_type or tz
+        parent = getattr(super(), "get_interval", None)
+        if parent:
+            return parent(interval, tz=fuseau)
+        debut = pytz.utc.localize(self.start)
+        if fuseau and not self.allday:
+            debut = debut.astimezone(pytz.timezone(fuseau))
+        langue = self.env.context.get("lang") or self.env.user.lang or "en_US"
+        return format_datetime(
+            debut, _FORMATS_INTERVALLE.get(interval, interval), locale=langue
+        )

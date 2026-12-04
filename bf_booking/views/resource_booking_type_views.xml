@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="resource_booking_type_view_form" model="ir.ui.view">
+        <field name="name">resource.booking.type.form</field>
+        <field name="model">resource.booking.type</field>
+        <field name="arch" type="xml">
+            <form string="Type de réservation">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_bookings" type="object"
+                                class="oe_stat_button" icon="fa-calendar">
+                            <field name="booking_count" widget="statinfo" string="Réservations"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Ex. : Rencontre de 30 minutes"/></h1>
+                    </div>
+                    <group name="main">
+                        <group name="timing">
+                            <field name="duration" widget="float_time"/>
+                            <field name="slot_duration" widget="float_time"/>
+                            <field name="modifications_deadline" widget="float_time"/>
+                            <field name="resource_calendar_id"/>
+                        </group>
+                        <group name="place">
+                            <field name="combination_assignment"/>
+                            <field name="location"/>
+                            <field name="videocall_location" widget="url"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="combinations" string="Combinaisons offertes">
+                            <field name="combination_rel_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="combination_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="meeting" string="Rencontre">
+                            <group>
+                                <field name="alarm_ids" widget="many2many_tags"/>
+                                <field name="categ_ids" widget="many2many_tags"/>
+                            </group>
+                            <label for="requester_advice"/>
+                            <field name="requester_advice"
+                                   placeholder="Ce que le demandeur doit savoir ou préparer."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="resource_booking_type_view_tree" model="ir.ui.view">
+        <field name="name">resource.booking.type.list</field>
+        <field name="model">resource.booking.type</field>
+        <field name="arch" type="xml">
+            <list string="Types de réservation">
+                <field name="name"/>
+                <field name="duration" widget="float_time"/>
+                <field name="slot_duration" widget="float_time" optional="hide"/>
+                <field name="resource_calendar_id" optional="show"/>
+                <field name="combination_assignment" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="resource_booking_type_view_search" model="ir.ui.view">
+        <field name="name">resource.booking.type.search</field>
+        <field name="model">resource.booking.type</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="resource_calendar_id"/>
+                <filter name="inactive" string="Archivés" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="resource_booking_type_action" model="ir.actions.act_window">
+        <field name="name">Types de réservation</field>
+        <field name="res_model">resource.booking.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créez un premier type de réservation.</p>
+            <p>Un type fixe la durée, l'horaire offert et les ressources qui le servent.</p>
+        </field>
+    </record>
+
+    <record id="resource_booking_combination_view_form" model="ir.ui.view">
+        <field name="name">resource.booking.combination.form</field>
+        <field name="model">resource.booking.combination</field>
+        <field name="arch" type="xml">
+            <form string="Combinaison de ressources">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_bookings" type="object"
+                                class="oe_stat_button" icon="fa-calendar">
+                            <field name="booking_count" widget="statinfo" string="Réservations"/>
+                        </button>
+                        <button name="action_open_resource_booking_types" type="object"
+                                class="oe_stat_button" icon="fa-list">
+                            <field name="type_count" widget="statinfo" string="Types"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archivée" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <field name="resource_ids" widget="many2many_tags"/>
+                        <field name="forced_calendar_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="resource_booking_combination_view_tree" model="ir.ui.view">
+        <field name="name">resource.booking.combination.list</field>
+        <field name="model">resource.booking.combination</field>
+        <field name="arch" type="xml">
+            <list string="Combinaisons de ressources">
+                <field name="name"/>
+                <field name="resource_ids" widget="many2many_tags" optional="hide"/>
+                <field name="forced_calendar_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="resource_booking_combination_view_search" model="ir.ui.view">
+        <field name="name">resource.booking.combination.search</field>
+        <field name="model">resource.booking.combination</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="resource_ids"/>
+                <field name="forced_calendar_id"/>
+                <filter name="inactive" string="Archivées" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="resource_booking_combination_action" model="ir.actions.act_window">
+        <field name="name">Combinaisons de ressources</field>
+        <field name="res_model">resource.booking.combination</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créez une combinaison de ressources.</p>
+            <p>Une combinaison réunit des ressources qu'une réservation occupe en même temps ; elle n'est libre que si chacune l'est.</p>
+        </field>
+    </record>
+</odoo>

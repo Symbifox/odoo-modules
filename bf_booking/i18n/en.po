@@ -1,0 +1,983 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_booking
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_booking
+#. odoo-python
+#: code:addons/bf_booking/models/resource_booking_combination.py:0
+msgid "%(ressources)s (horaire imposé : %(horaire)s)"
+msgstr "%(ressources)s (imposed schedule: %(horaire)s)"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.message_combination_assigned
+msgid ""
+".\n"
+"                C'est pourquoi vous êtes affecté à la"
+msgstr ".\n                That is why you are assigned to the"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__access_warning
+msgid "Access warning"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__active
+msgid "Actif"
+msgstr "Active"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_mail_activity_type__category
+msgid "Action"
+msgstr "Action"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__message_needaction
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_mail_activity_type__category
+msgid ""
+"Actions may trigger specific behavior like opening calendar view or "
+"automatically mark as done when a document is uploaded"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__active
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_combination__active
+msgid "Active"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__activity_ids
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model,name:bf_booking.model_mail_activity
+msgid "Activity"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__activity_exception_decoration
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__activity_state
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model,name:bf_booking.model_mail_activity_type
+msgid "Activity Type"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__activity_type_icon
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model,name:bf_booking.model_mail_activity_schedule
+msgid "Activity schedule plan Wizard"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__booking_activity_ids
+msgid "Activités liées"
+msgstr "Linked activities"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_form
+msgid "Annuler"
+msgstr "Cancel"
+
+#. module: bf_booking
+#: model:ir.model.fields.selection,name:bf_booking.selection__resource_booking__state__canceled
+msgid "Annulée"
+msgstr "Canceled"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_type_view_form
+msgid "Archivé"
+msgstr "Archived"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_combination_view_form
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_form
+msgid "Archivée"
+msgstr "Archived"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_combination_view_search
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_search
+msgid "Archivées"
+msgstr "Archived"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_type_view_search
+msgid "Archivés"
+msgstr "Archived"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__message_attachment_count
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__combination_auto_assign
+msgid "Attribution automatique"
+msgstr "Automatic assignment"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__combination_assignment
+msgid "Attribution des combinaisons"
+msgstr "Combination assignment"
+
+#. module: bf_booking
+#: model:ir.model.fields.selection,name:bf_booking.selection__resource_booking_type__combination_assignment__random
+msgid "Au hasard"
+msgstr "Random"
+
+#. module: bf_booking
+#. odoo-python
+#: code:addons/bf_booking/models/resource_booking.py:0
+msgid "Aucune combinaison de ressources n'est libre pour ce créneau : %s"
+msgstr "No resource combination is free for this slot: %s"
+
+#. module: bf_booking
+#: model_terms:ir.actions.act_window,help:bf_booking.resource_booking_action
+msgid "Aucune réservation pour l'instant."
+msgstr "No bookings yet."
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.message_combination_assigned
+msgid "Bonjour,"
+msgstr "Hello,"
+
+#. module: bf_booking
+#: model:ir.model,name:bf_booking.model_calendar_event
+msgid "Calendar Event"
+msgstr ""
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_type_view_form
+msgid "Ce que le demandeur doit savoir ou préparer."
+msgstr "What the requester should know or prepare."
+
+#. module: bf_booking
+#. odoo-python
+#: code:addons/bf_booking/models/resource_booking.py:0
+msgid ""
+"Aucune ressource n'est attribuée à :\n"
+"%s\n"
+"Choisissez une combinaison parmi celles que le type offre."
+msgstr ""
+"No resource is assigned to:\n"
+"%s\n"
+"Pick one of the combinations offered by the type."
+
+#. module: bf_booking
+#. odoo-python
+#: code:addons/bf_booking/models/resource_booking.py:0
+msgid ""
+"Créneau indisponible pour :\n"
+"%s\n"
+"Vérifiez l'horaire du type, celui des ressources et leurs autres rendez-"
+"vous."
+msgstr ""
+"Time slot unavailable for:\n"
+"%s\n"
+"Check the type's schedule, the resources' schedules and their other "
+"appointments."
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking__combination_auto_assign
+msgid ""
+"Cochée, la combinaison est choisie selon les disponibilités à chaque "
+"changement d'heure ou de type."
+msgstr "When checked, the combination is chosen from availability whenever the time or the type changes."
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type_combination_rel__combination_id
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_search
+msgid "Combinaison"
+msgstr "Combination"
+
+#. module: bf_booking
+#: model:ir.model,name:bf_booking.model_resource_booking_combination
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__combination_id
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_combination_view_form
+msgid "Combinaison de ressources"
+msgstr "Resource combination"
+
+#. module: bf_booking
+#: model:ir.model,name:bf_booking.model_resource_booking_type_combination_rel
+msgid "Combinaison offerte par un type de réservation"
+msgstr "Combination offered by a booking type"
+
+#. module: bf_booking
+#: model:ir.ui.menu,name:bf_booking.resource_booking_combination_menu
+msgid "Combinaisons"
+msgstr "Combinations"
+
+#. module: bf_booking
+#: model:ir.actions.act_window,name:bf_booking.resource_booking_combination_action
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_combination_view_tree
+msgid "Combinaisons de ressources"
+msgstr "Resource combinations"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__combination_rel_ids
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_type_view_form
+msgid "Combinaisons offertes"
+msgstr "Offered combinations"
+
+#. module: bf_booking
+#. odoo-python
+#: code:addons/bf_booking/models/resource_booking.py:0
+msgid "Commentaire : %s"
+msgstr "Comment: %s"
+
+#. module: bf_booking
+#: model:ir.ui.menu,name:bf_booking.resource_booking_type_configuration_menu
+msgid "Configuration"
+msgstr "Configuration"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_form
+msgid "Confirmer"
+msgstr "Confirm"
+
+#. module: bf_booking
+#: model:ir.model.fields.selection,name:bf_booking.selection__resource_booking__state__confirmed
+msgid "Confirmée"
+msgstr "Confirmed"
+
+#. module: bf_booking
+#: model:ir.ui.menu,name:bf_booking.menu_view_resource_calendar_leaves_search
+msgid "Congés"
+msgstr "Time off"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__requester_advice
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__requester_advice
+msgid "Conseils au demandeur"
+msgstr "Advice for the requester"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.portal_my_home
+msgid "Consulter vos réservations"
+msgstr "View your bookings"
+
+#. module: bf_booking
+#: model:ir.model,name:bf_booking.model_res_partner
+msgid "Contact"
+msgstr "Contact"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__create_uid
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_combination__create_uid
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__create_uid
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type_combination_rel__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__create_date
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_combination__create_date
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__create_date
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type_combination_rel__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: bf_booking
+#: model_terms:ir.actions.act_window,help:bf_booking.resource_booking_type_action
+msgid "Créez un premier type de réservation."
+msgstr "Create a first booking type."
+
+#. module: bf_booking
+#: model_terms:ir.actions.act_window,help:bf_booking.resource_booking_combination_action
+msgid "Créez une combinaison de ressources."
+msgstr "Create a resource combination."
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking__access_url
+msgid "Customer Portal URL"
+msgstr ""
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_search
+msgid "Date"
+msgstr "Date"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__partner_id
+msgid "Demandeur"
+msgstr "Requester"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__description
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_form
+msgid "Description"
+msgstr "Description"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__display_name
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_combination__display_name
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__display_name
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type_combination_rel__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__duration
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__duration
+#: model_terms:ir.ui.view,arch_db:bf_booking.portal_my_booking
+msgid "Durée"
+msgstr "Duration"
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking_type__duration
+msgid "Durée d'une réservation, en heures."
+msgstr "Length of a booking, in hours."
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__start
+#: model_terms:ir.ui.view,arch_db:bf_booking.portal_my_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.portal_my_bookings
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_search
+msgid "Début"
+msgstr "Start"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__modifications_deadline
+msgid "Délai de modification"
+msgstr "Modification deadline"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__is_overdue
+msgid "Délai dépassé"
+msgstr "Overdue"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_form
+msgid "Déplanifier"
+msgstr "Unschedule"
+
+#. module: bf_booking
+#: model:ir.model.fields.selection,name:bf_booking.selection__resource_booking__state__pending
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_search
+msgid "En attente"
+msgstr "Pending"
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking__duration
+msgid "En heures."
+msgstr "In hours."
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_type_view_form
+msgid "Ex. : Rencontre de 30 minutes"
+msgstr "E.g.: 30-minute meeting"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__stop
+msgid "Fin"
+msgstr "End"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__message_follower_ids
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__message_partner_ids
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking__activity_type_icon
+#: model:ir.model.fields,help:bf_booking.field_resource_booking_type__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: bf_booking
+#: model:res.groups,name:bf_booking.group_manager
+msgid "Gestionnaire"
+msgstr "Manager"
+
+#. module: bf_booking
+#: model:res.groups,comment:bf_booking.group_manager
+msgid "Gère les types, les combinaisons et toutes les réservations."
+msgstr "Manages types, combinations and every booking."
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__has_message
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_combination__forced_calendar_id
+msgid "Horaire imposé"
+msgstr "Imposed schedule"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__resource_calendar_id
+msgid "Horaire offert"
+msgstr "Offered schedule"
+
+#. module: bf_booking
+#: model:ir.ui.menu,name:bf_booking.menu_resource_calendar
+msgid "Horaires de travail"
+msgstr "Working schedules"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__id
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_combination__id
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__id
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type_combination_rel__id
+msgid "ID"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__activity_exception_icon
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking__activity_exception_icon
+#: model:ir.model.fields,help:bf_booking.field_resource_booking_type__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking__message_needaction
+#: model:ir.model.fields,help:bf_booking.field_resource_booking_type__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking__message_has_error
+#: model:ir.model.fields,help:bf_booking.field_resource_booking__message_has_sms_error
+#: model:ir.model.fields,help:bf_booking.field_resource_booking_type__message_has_error
+#: model:ir.model.fields,help:bf_booking.field_resource_booking_type__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__message_is_follower
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_form
+msgid "L'événement d'agenda de cette réservation sera supprimé. Continuer ?"
+msgstr "The calendar event of this booking will be deleted. Continue?"
+
+#. module: bf_booking
+#: model:ir.model.constraint,message:bf_booking.constraint_resource_booking_type_duration_positive
+msgid "La durée d'une réservation doit être positive."
+msgstr "A booking duration must be positive."
+
+#. module: bf_booking
+#: model:ir.model.fields.selection,name:bf_booking.selection__resource_booking_type__combination_assignment__sorted
+msgid "La première libre, dans l'ordre"
+msgstr "The first free one, in order"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__write_uid
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_combination__write_uid
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__write_uid
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type_combination_rel__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__write_date
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_combination__write_date
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__write_date
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type_combination_rel__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_booking
+#. odoo-python
+#: code:addons/bf_booking/models/calendar_event.py:0
+msgid "Le délai de modification de ces réservations est dépassé : %s"
+msgstr "The modification deadline of these bookings has passed: %s"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_search
+msgid "Les miennes"
+msgstr "Mine"
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking_combination__resource_ids
+msgid ""
+"Les ressources qu'une réservation occupe en même temps. La combinaison "
+"n'est libre que si chacune l'est."
+msgstr ""
+"The resources a booking occupies at the same time. The combination is free "
+"only when each of them is."
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__videocall_location
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__videocall_location
+msgid "Lien de la rencontre"
+msgstr "Meeting link"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__location
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__location
+msgid "Lieu"
+msgstr "Location"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__message_has_error
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__message_ids
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__is_modifiable
+msgid "Modifiable"
+msgstr "Modifiable"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__my_activity_date_deadline
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__activity_calendar_event_id
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__activity_date_deadline
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__activity_summary
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__activity_type_id
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_combination__name
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__name
+msgid "Nom"
+msgstr "Name"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type_combination_rel__type_name
+msgid "Nom du type"
+msgstr "Type name"
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking_type__modifications_deadline
+msgid ""
+"Nombre d'heures avant le début en deçà duquel on ne peut plus réserver ni "
+"modifier."
+msgstr "Number of hours before the start below which booking or changing is no longer possible."
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_res_partner__resource_booking_count
+#: model:ir.model.fields,field_description:bf_booking.field_res_users__resource_booking_count
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_combination__booking_count
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__booking_count
+msgid "Nombre de réservations"
+msgstr "Number of bookings"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_combination__type_count
+msgid "Nombre de types"
+msgstr "Number of types"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking__message_needaction_counter
+#: model:ir.model.fields,help:bf_booking.field_resource_booking_type__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking__message_has_error_counter
+#: model:ir.model.fields,help:bf_booking.field_resource_booking_type__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__user_id
+msgid "Organisateur"
+msgstr "Organizer"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.mail_activity_schedule_view_form
+#: model_terms:ir.ui.view,arch_db:bf_booking.mail_activity_view_form_popup
+#: model_terms:ir.ui.view,arch_db:bf_booking.message_combination_assigned
+msgid "Ouvrir la réservation"
+msgstr "Open the booking"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_form
+msgid "Partager"
+msgstr "Share"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__partner_ids
+msgid "Participants"
+msgstr "Attendees"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__slot_duration
+msgid "Pas entre deux créneaux"
+msgstr "Step between two slots"
+
+#. module: bf_booking
+#: model:res.groups,comment:bf_booking.group_user
+msgid "Peut réserver des ressources."
+msgstr "Can book resources."
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_form
+msgid "Planifier"
+msgstr "Schedule"
+
+#. module: bf_booking
+#. odoo-python
+#: code:addons/bf_booking/models/resource_booking.py:0
+msgid "Planifier la réservation"
+msgstr "Schedule the booking"
+
+#. module: bf_booking
+#: model:ir.model.fields.selection,name:bf_booking.selection__resource_booking__state__scheduled
+msgid "Planifiée"
+msgstr "Scheduled"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_search
+msgid "Planifiées"
+msgstr "Scheduled"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_form
+msgid "Portail"
+msgstr "Portal"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__access_url
+msgid "Portal Access URL"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__alarm_ids
+msgid "Rappels par défaut"
+msgstr "Default reminders"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_search
+msgid "Regrouper par"
+msgstr "Group by"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_form
+msgid "Remettre en attente"
+msgstr "Put back on hold"
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking_combination__forced_calendar_id
+msgid "Rempli, il remplace l'horaire de chaque ressource de la combinaison."
+msgstr "When set, it replaces the schedule of every resource in the combination."
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_type_view_form
+msgid "Rencontre"
+msgstr "Meeting"
+
+#. module: bf_booking
+#: model:ir.model,name:bf_booking.model_resource_calendar
+msgid "Resource Working Time"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model,name:bf_booking.model_resource_resource
+msgid "Resources"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__activity_user_id
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_combination__resource_ids
+#: model:ir.ui.menu,name:bf_booking.menu_resource_resource
+msgid "Ressources"
+msgstr "Resources"
+
+#. module: bf_booking
+#: model:ir.model,name:bf_booking.model_resource_booking
+#: model:ir.model.fields,field_description:bf_booking.field_mail_activity__booking_id
+#: model:ir.model.fields.selection,name:bf_booking.selection__mail_activity_type__category__resource_booking
+#: model:mail.activity.type,name:bf_booking.mail_activity_data_resource_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.portal_my_bookings
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_form
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_tree
+msgid "Réservation"
+msgstr "Booking"
+
+#. module: bf_booking
+#: model:ir.actions.act_window,name:bf_booking.resource_booking_action
+#: model:ir.model.fields,field_description:bf_booking.field_calendar_event__resource_booking_ids
+#: model:ir.model.fields,field_description:bf_booking.field_res_partner__resource_booking_ids
+#: model:ir.model.fields,field_description:bf_booking.field_res_users__resource_booking_ids
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_combination__booking_ids
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__booking_ids
+#: model:ir.module.category,name:bf_booking.category_resource_booking
+#: model:ir.ui.menu,name:bf_booking.resource_booking_main_menu
+#: model:ir.ui.menu,name:bf_booking.resource_booking_menu
+#: model_terms:ir.ui.view,arch_db:bf_booking.portal_breadcrumbs
+#: model_terms:ir.ui.view,arch_db:bf_booking.portal_my_bookings
+#: model_terms:ir.ui.view,arch_db:bf_booking.portal_my_home
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_combination_view_form
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_type_view_form
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_calendar
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_tree
+#: model_terms:ir.ui.view,arch_db:bf_booking.view_partner_form
+msgid "Réservations"
+msgstr "Bookings"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__access_token
+msgid "Security Token"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__company_id
+msgid "Société"
+msgstr "Company"
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking__activity_state
+#: model:ir.model.fields,help:bf_booking.field_resource_booking_type__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type_combination_rel__sequence
+msgid "Séquence"
+msgstr "Sequence"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__name
+msgid "Titre"
+msgstr "Title"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_form
+msgid "Titre facultatif"
+msgstr "Optional title"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__type_id
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type_combination_rel__type_id
+#: model_terms:ir.ui.view,arch_db:bf_booking.portal_my_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.portal_my_bookings
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_search
+msgid "Type"
+msgstr "Type"
+
+#. module: bf_booking
+#: model:ir.model,name:bf_booking.model_resource_booking_type
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_type_view_form
+msgid "Type de réservation"
+msgstr "Booking type"
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking__activity_exception_decoration
+#: model:ir.model.fields,help:bf_booking.field_resource_booking_type__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.ui.menu,name:bf_booking.resource_booking_type_menu
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_combination_view_form
+msgid "Types"
+msgstr "Types"
+
+#. module: bf_booking
+#: model:ir.actions.act_window,name:bf_booking.resource_booking_type_action
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_type_view_tree
+msgid "Types de réservation"
+msgstr "Booking types"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_combination__type_rel_ids
+msgid "Types qui l'offrent"
+msgstr "Types offering it"
+
+#. module: bf_booking
+#: model_terms:ir.actions.act_window,help:bf_booking.resource_booking_type_action
+msgid ""
+"Un type fixe la durée, l'horaire offert et les ressources qui le servent."
+msgstr "A type sets the duration, the offered schedule and the resources that serve it."
+
+#. module: bf_booking
+#: model:ir.model.constraint,message:bf_booking.constraint_resource_booking_unique_meeting_id
+msgid "Un événement ne peut appartenir qu'à une seule réservation."
+msgstr "An event can belong to one booking only."
+
+#. module: bf_booking
+#: model_terms:ir.actions.act_window,help:bf_booking.resource_booking_combination_action
+msgid ""
+"Une combinaison réunit des ressources qu'une réservation occupe en même "
+"temps ; elle n'est libre que si chacune l'est."
+msgstr ""
+"A combination groups resources that a booking occupies at the same time; it "
+"is free only when each of them is."
+
+#. module: bf_booking
+#. odoo-python
+#: code:addons/bf_booking/models/mail_activity.py:0
+msgid ""
+"On ouvre une réservation pour un seul document à la fois : sélectionnez-en "
+"un seul."
+msgstr ""
+"A booking is opened for one document at a time: select a single one."
+
+#. module: bf_booking
+#: model:ir.model.constraint,message:bf_booking.constraint_resource_booking_combination_required_if_event
+msgid "Une réservation planifiée doit avoir une combinaison de ressources."
+msgstr "A scheduled booking must have a resource combination."
+
+#. module: bf_booking
+#: model_terms:ir.actions.act_window,help:bf_booking.resource_booking_action
+msgid ""
+"Une réservation réunit un demandeur, un type et les ressources qui le "
+"servent."
+msgstr "A booking brings together a requester, a type and the resources that serve it."
+
+#. module: bf_booking
+#: model:res.groups,name:bf_booking.group_user
+msgid "Usager"
+msgstr "User"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.message_combination_assigned
+msgid "Vous faites partie de la combinaison de ressources"
+msgstr "You are part of the resource combination"
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.portal_my_bookings
+msgid "Vous n'avez aucune réservation."
+msgstr "You have no bookings."
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__website_message_ids
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking__website_message_ids
+#: model:ir.model.fields,help:bf_booking.field_resource_booking_type__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: bf_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.portal_my_booking
+msgid "À planifier"
+msgstr "To schedule"
+
+#. module: bf_booking
+#: model:ir.model.fields,help:bf_booking.field_resource_booking_type__slot_duration
+msgid "Écart, en heures, entre deux heures de début offertes."
+msgstr "Gap, in hours, between two offered start times."
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__state
+#: model_terms:ir.ui.view,arch_db:bf_booking.portal_my_booking
+#: model_terms:ir.ui.view,arch_db:bf_booking.portal_my_bookings
+#: model_terms:ir.ui.view,arch_db:bf_booking.resource_booking_view_search
+msgid "État"
+msgstr "Status"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__categ_ids
+msgid "Étiquettes"
+msgstr "Tags"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking_type__categ_ids
+msgid "Étiquettes par défaut"
+msgstr "Default tags"
+
+#. module: bf_booking
+#: model:ir.model.fields,field_description:bf_booking.field_resource_booking__meeting_id
+msgid "Événement"
+msgstr "Event"
+

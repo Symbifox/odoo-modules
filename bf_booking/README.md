@@ -1,0 +1,116 @@
+# Symbifox Booking Core (`bf_booking`)
+
+Book a **combination of resources** (people, rooms, equipment) for a meeting,
+with a calendar event, availability checks and a minimal customer portal. This
+is the booking core of the Symbifox appointment family (`bf_appointment` and
+its extensions), which adds public booking pages, reminders and the rest.
+
+## Concepts
+
+- **Booking type** (`resource.booking.type`): a duration, an offered working
+  schedule, a minimum notice, a step between offered start times, and the
+  resource combinations that can serve it (in order, or at random).
+- **Resource combination** (`resource.booking.combination`): a set of resources
+  that a booking occupies at the same time; the combination is available only
+  when each of its resources is. A combination may impose its own schedule on
+  every resource.
+- **Booking** (`resource.booking`): a requester (and other attendees), a type,
+  a combination and, once scheduled, a calendar event. Its state follows the
+  event: *pending* (no event), *scheduled*, *confirmed* (the requester has
+  accepted), *canceled* (archived).
+
+## Behaviour worth knowing
+
+- When automatic assignment is on, the combination is chosen again whenever the
+  start changes: the current one if it is still free, otherwise the first free
+  one by priority.
+- A scheduled booking must fit within the type's working hours and the
+  combination's availability. Existing calendar events of the resources count
+  as busy time while a booking is being analysed, so an existing appointment
+  blocks the slot.
+- Changing a type, a combination, a resource, a working schedule or a calendar
+  event re-checks the bookings involved. Bookings that are already over are
+  not checked.
+- Moving or deleting the event of a booking whose modification deadline has
+  passed is refused, except for booking managers.
+- When the combination was chosen by hand, the users of its resources are added
+  to the event as *accepted*.
+- Activities of the *Booking* category open (or create) the booking. Marking
+  one done with a comment appends that comment to the booking's description.
+
+## Portal
+
+`/my/bookings` lists the bookings the signed-in user can read; `/my/bookings/<id>`
+shows a read-only sheet to anyone with access (own rights or the access token).
+The schedule, confirm and cancel routes perform **no action** in the core: they
+lead back to the sheet. A module offering real pages (such as `bf_appointment`)
+overrides them. Denied or missing bookings redirect to `/my`.
+
+## Security
+
+Two groups under *Bookings*: **User** (books resources) and **Manager**
+(configuration and every booking; OdooBot and the administrator are members).
+Portal users see the bookings they attend or follow; users also see those where
+they are one of the combination's resources; types and bookings are limited to
+the active company or none.
+
+Known limitation of the core installed on its own: when a resource, or a working
+schedule a resource uses, changes, the core checks that no scheduled booking falls
+outside the new availability, and it reads the bookings with the current user's
+rights. A user with no *Bookings* group (an HR officer creating an employee, say)
+then gets an access error. `bf_appointment` runs that check with elevated rights
+and lifts the limitation; the whole appointment family installs it.
+
+## Languages
+
+Sources are in French, like the rest of the family. `i18n/en.po` provides the
+English labels for `en_*` languages other than the source (`en_CA`, for
+instance).
+
+## Upgrading from the former core
+
+The module replaces the OCA `resource_booking` module, which `bf_appointment`
+extended up to 18.0.2.70.x, with the same models, tables, fields and XML
+identifiers. No code is taken from it: only the names that form the interface
+(models, fields, methods called by the family, XML identifiers) are kept, so
+existing bookings, links and discussion threads carry over unchanged.
+
+On a database that had `resource_booking` installed, the module is **renamed in
+the database** before the upgrade (`ir_module_module`, `ir_model_data` and the
+related rows), outside this module; do **not** uninstall `resource_booking`
+first, since its uninstall removes data the family keeps. The script is
+[`tools/rename_resource_booking.sql`](tools/rename_resource_booking.sql): stop
+Odoo for the database, back it up, run the script with `psql`, then upgrade
+`bf_booking`, `bf_appointment` and every installed module of the family in
+one run (for instance `-u bf_booking,bf_appointment,bf_appointment_poll`).
+It checks the state before acting and refuses anything unexpected, and it can be
+replayed safely.
+
+The `18.0.2.0.0` migration recomputes the stored combination names and gives the `noupdate` access rules and activity
+type the labels of a fresh install.
+
+## Dependencies
+
+`calendar`, `mail`, `portal`, `resource`, and `web_calendar_slot_duration`
+(so the *Schedule* action opens the calendar with the booking's slot length).
+`web_calendar_slot_duration` comes from [OCA/web](https://github.com/OCA/web)
+(LGPL-3) and must be on the `addons_path`.
+
+## Licensing (BUSL-1.1)
+
+This module is licensed under the **Business Source License 1.1**; see
+[`LICENSE`](LICENSE) for the full terms.
+
+- **Licensor:** Les services de consultation Blue Fox, Inc.
+- **Licensed Work:** `bf_booking` — Symbifox Booking Core.
+- **Additional Use Grant:** you may use the Licensed Work in production for your
+  own internal business operations. Providing it to third parties as a product
+  or service (hosted, managed or resold) requires a separate written agreement
+  with the Licensor.
+- **Change Date:** 2030-12-04. On that date, the Licensed Work becomes available
+  under the **LGPL-3.0-or-later**.
+
+The manifest declares `"license": "Other proprietary"`, the closest value Odoo
+accepts for a BUSL-licensed module.
+
+Author: Les services de consultation Blue Fox, Inc. — <https://symbifox.com>

@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**329 modules are BUSL-1.1.** The source is published and auditable, and **you
+**330 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -90,11 +90,11 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_activity_calendar_link` | BF Activités - Lien Calendrier | 18.0.1.2.0 | LGPL-3 | Link existing calendar events to activities |
 | `bf_activity_cancel_note` | Symbifox — Activity Cancel Note | 18.0.1.0.1 | LGPL-3 | Cancelling an activity can leave a note in the chatter, like marking it done |
 | `bf_ai_bridge` | AI Bridge (socket transport) | 18.0.1.2.0 | LGPL-3 | The single transport to the AI bridge service |
-| `bf_appointment` | Symbifox Appointment | 18.0.2.70.3 | BUSL-1.1 | Self-service public booking pages (extends `resource_booking`) |
-| `bf_appointment_google_meet` | Symbifox Appointment — Google Meet | 18.0.1.1.0 | LGPL-3 | Adds Google Meet as a videoconference provider on appointment types. The Meet is attached to the host's own Google Calendar event; Nextcloud Talk is the fallback. |
+| `bf_appointment` | Symbifox Appointment | 18.0.3.0.0 | BUSL-1.1 | Self-service public booking pages (extends the booking core, `bf_booking`) |
+| `bf_appointment_google_meet` | Symbifox Appointment — Google Meet | 18.0.1.1.1 | LGPL-3 | Adds Google Meet as a videoconference provider on appointment types. The Meet is attached to the host's own Google Calendar event; Nextcloud Talk is the fallback. |
 | `bf_appointment_meeting` | Symbifox Appointment Agenda | 18.0.1.2.0 | BUSL-1.1 | Creates the meeting agenda when an appointment is booked, and hands the booker its link |
-| `bf_appointment_poll` | Symbifox Appointment Polls | 18.0.1.18.2 | BUSL-1.1 | Availability polling: propose slots, collect answers, book the meeting |
-| `bf_appointment_visit` | Symbifox Property Showings | 18.0.1.2.1 | BUSL-1.1 | Showing appointments for real estate: seller availability, visit register, approval loop, occupied dwellings |
+| `bf_appointment_poll` | Symbifox Appointment Polls | 18.0.1.18.3 | BUSL-1.1 | Availability polling: propose slots, collect answers, book the meeting |
+| `bf_appointment_visit` | Symbifox Property Showings | 18.0.1.2.2 | BUSL-1.1 | Showing appointments for real estate: seller availability, visit register, approval loop, occupied dwellings |
 | `bf_appointment_visit_property` | Visites de propriétés — pont Immeubles | 18.0.1.0.0 | LGPL-3 | Show a dwelling from your portfolio without retyping its address: address, occupant and the 24-hour notice for a rented unit come from the Immeubles socle |
 | `bf_apps_menu` | Menu des applications cherchable | 18.0.1.2.0 | LGPL-3 | The apps menu becomes a keyboard-searchable grid of icons; on a phone, Odoo's own drawer gets the same search field |
 | `bf_attachment_version` | Versionnement des pièces jointes | 18.0.1.2.0 | BUSL-1.1 | Keeps the previous content whenever an attachment is overwritten |
@@ -116,6 +116,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_bi_report` | BF BI Reports | 18.0.1.0.4 | BUSL-1.1 | Power BI style reports on named measures: slicers, cross-filtering, drill-through, rich visuals |
 | `bf_bi_timesheet` | BF BI - Professional services | 18.0.1.0.3 | BUSL-1.1 | Professional services dashboard: hours, revenue, labour cost and margin |
 | `bf_bloc_notes` | BF Bloc-notes | 18.0.4.6.5 | LGPL-3 | Rich quick notes with multi-record links, sharing with named people, groups and channels, one-click activity conversion, free colors and three layouts, keyboard shortcuts, and systray icon (Alt+N) |
+| `bf_booking` | Symbifox Booking Core | 18.0.2.0.0 | BUSL-1.1 | Booking core of the appointment family: bookable types, resources and combinations, availability, booking lifecycle, minimal portal |
 | `bf_bookmarks` | Signets partagés | 18.0.1.5.5 | BUSL-1.1 | Company, team and personal bookmarks kept in Odoo and carried to the browser by the Symbifox extension |
 | `bf_budget` | Budgets opérationnels | 18.0.1.5.1 | BUSL-1.1 | Operating budget by ledger position, compared against actual and committed spend |
 | `bf_budget_analytic` | Budgets opérationnels — second axe analytique | 18.0.1.0.0 | BUSL-1.1 | Unfolds a budget line into the analytic lines it reads, each viewer under their own rights, and shows the hours beside the dollars |
@@ -131,7 +132,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_calculator` | BF Calculatrice | 18.0.1.3.2 | LGPL-3 | Top-bar calculator: history, labels in the math, reverse tax, hours, dates, Bank of Canada rates, post to chatter |
 | `bf_calendar_address` | BF Calendar — the address comes from the address book | 18.0.1.0.0 | LGPL-3 | A meeting with a customer gets the customer's address as its place, taken from the address book, on one line a phone can turn into directions. Suggested, never imposed: the picker lists the addresses already on file, and a place typed or picked by hand is never overwritten. |
 | `bf_calendar_block` | BF Calendar Work Blocks | 18.0.1.1.0 | LGPL-3 | Book typed blocks of time (focus, production, meeting slot, catch-up), each with its own pictogram and colour in the calendar, and carried to other calendars as a category. |
-| `bf_calendar_block_appointment` | BF Calendar Work Blocks - Online Booking | 18.0.1.0.1 | LGPL-3 | Meeting slots booked in your calendar open online booking times, on top of your working hours. |
+| `bf_calendar_block_appointment` | BF Calendar Work Blocks - Online Booking | 18.0.1.0.2 | LGPL-3 | Meeting slots booked in your calendar open online booking times, on top of your working hours. |
 | `bf_calendar_block_meeting` | BF Calendar Work Blocks - Meetings | 18.0.1.0.0 | LGPL-3 | Work blocks (focus, production, meeting slot, catch-up) need neither an agenda nor minutes, and stay off the meetings dashboard. |
 | `bf_calendar_hold` | BF Calendar Held Slots | 18.0.1.0.3 | LGPL-3 | Hold several candidate slots for a meeting that has to move, see them on the meeting and in their own colour, and move the meeting to the one that is chosen: the others are released. |
 | `bf_calendar_invite` | BF Calendar — usable invitations | 18.0.7.0.9 | LGPL-3 | Branded calendar invitations written in the guests' language, carrying the .ics and a link to the attendee's invitation page, plus a prefilled SMS body. |
@@ -174,7 +175,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_crm_project` | Tasks linked to opportunities | 18.0.1.0.0 | BUSL-1.1 | Link project tasks to CRM opportunities: Opportunity field on the task, Tasks button and next task deadline on the opportunity |
 | `bf_cx` | Expérience client | 18.0.1.14.1 | BUSL-1.1 | Customer experience measurement: NPS programs, continuous feedback, complaints and consent-tracked testimonials |
 | `bf_cx_ai` | Expérience client : analyse IA des verbatims | 18.0.1.2.4 | LGPL-3 | Sentiment, themes and a one-line summary of customer comments, through the AI bridge |
-| `bf_cx_appointment` | Expérience client : feedback post-rendez-vous | 18.0.1.3.1 | BUSL-1.1 | Three-smiley feedback request when an appointment is completed (opt-in) |
+| `bf_cx_appointment` | Expérience client : feedback post-rendez-vous | 18.0.1.3.2 | BUSL-1.1 | Three-smiley feedback request when an appointment is completed (opt-in) |
 | `bf_cx_crm` | Expérience client - sondage post-perte CRM | 18.0.1.2.0 | BUSL-1.1 | Automatic win/loss survey when a CRM opportunity is marked lost |
 | `bf_cx_dashboard` | Expérience client - tuile tableau de bord | 18.0.1.2.0 | BUSL-1.1 | NPS tile with pending detractors and open complaints on the Symbifox dashboard |
 | `bf_cx_digest` | Expérience client - digest quotidien | 18.0.1.2.0 | BUSL-1.1 | Customer-experience section (follow-ups, complaints, NPS) in the daily digest |
@@ -336,7 +337,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_org_chart_people` | Organigramme des personnes | 18.0.1.1.1 | BUSL-1.1 | Qui relève de qui, sur les contacts, avec le dessin et son PDF |
 | `bf_otp` | Symbifox OTP | 18.0.12.3.3 | LGPL-3 | One-time-code vault whose server can read no seed: encryption and code generation happen in the browser |
 | `bf_outreach` | Campagnes de démarchage | 18.0.1.5.3 | BUSL-1.1 | Track call, email and letter outreach campaigns, with a follow-up cadence per channel |
-| `bf_outreach_appointment` | Démarchage — rendez-vous | 18.0.1.1.1 | BUSL-1.1 | A confirmed booking logs a meeting and advances the outreach target on its own |
+| `bf_outreach_appointment` | Démarchage — rendez-vous | 18.0.1.1.2 | BUSL-1.1 | A confirmed booking logs a meeting and advances the outreach target on its own |
 | `bf_outreach_call` | Démarchage — appels journalisés | 18.0.1.1.1 | BUSL-1.1 | Reconciles the calls actually placed with the outreach targets, duration included |
 | `bf_outreach_email` | Démarchage — réponses courriel | 18.0.1.1.1 | BUSL-1.1 | Recognises replies from outreach targets in the received-email archive |
 | `bf_outreach_privacy` | Démarchage — pont Vie privée (Loi 25) | 18.0.1.0.0 | BUSL-1.1 | Privacy bridge for outreach: prospecting purpose in the register, retention of prospects, a hashed opt-out list and verified destruction recorded in the register |
@@ -570,7 +571,7 @@ against the commits pinned in
 | `mail_composer_cc_bcc` | [OCA/mail](https://github.com/OCA/mail) | `bf_email_management_cc_bcc`; optional for `bf_persona` |
 | `mail_quoted_reply` | [OCA/mail](https://github.com/OCA/mail) | `bf_email_management` |
 | `mail_tracking` | [OCA/mail](https://github.com/OCA/mail) | `privacy_breach_notice_mail_tracking` |
-| `resource_booking`, `web_calendar_slot_duration` | [OCA/calendar](https://github.com/OCA/calendar), [OCA/web](https://github.com/OCA/web) | `bf_appointment` (the second through the first) |
+| `web_calendar_slot_duration` | [OCA/web](https://github.com/OCA/web) | `bf_booking` |
 | `collabora_odoo` | [Collabora Productivity](https://github.com/CollaboraOnline/collabora_odoo) (MPL-2.0) | `bf_collabora_online` |
 
 ## Compatibility
@@ -583,7 +584,7 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **329 modules: BUSL-1.1.** Production use for your own internal business
+- **330 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later four years after its release**.
@@ -608,7 +609,8 @@ resolved at runtime, so the module installs on its own: `daily_todo_digest`,
 structural — an inherited model, an extended view, a typed relation —
 `bf_helpdesk`, `bf_cx_fundraising`, `bf_cx_helpdesk`, `bf_nfc_helpdesk`,
 `bf_preferred_name_receipt`, the four bridges `bluefox_branding_contract`,
-`bluefox_branding_helpdesk`, `hosting_management_contract` and `bf_gamification_helpdesk`, and
+`bluefox_branding_helpdesk`, `hosting_management_contract` and `bf_gamification_helpdesk`,
+`bf_calendar_block_appointment`, `bf_appointment_google_meet` and
 `bf_document_nextcloud_sync` cannot be detached without removing the feature.
 And `bf_email_systray` and
 `bf_nextcloud_browser` could technically drop theirs, but the BUSL module *is*

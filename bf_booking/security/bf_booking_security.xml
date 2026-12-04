@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="category_resource_booking" model="ir.module.category">
+        <field name="name">Réservations</field>
+        <field name="sequence">60</field>
+    </record>
+
+    <record id="group_user" model="res.groups">
+        <field name="name">Usager</field>
+        <field name="category_id" ref="category_resource_booking"/>
+        <field name="comment">Peut réserver des ressources.</field>
+    </record>
+
+    <!-- OdooBot et l'administrateur y sont inscrits d'office : sans cela, une
+         réservation dont le délai est dépassé cesse d'être modifiable pour eux. -->
+    <record id="group_manager" model="res.groups">
+        <field name="name">Gestionnaire</field>
+        <field name="category_id" ref="category_resource_booking"/>
+        <field name="implied_ids" eval="[(4, ref('group_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Gère les types, les combinaisons et toutes les réservations.</field>
+    </record>
+
+    <data noupdate="1">
+        <record id="rule_resource_booking_type_company" model="ir.rule">
+            <field name="name">Types de réservation : société active ou aucune</field>
+            <field name="model_id" ref="model_resource_booking_type"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        </record>
+
+        <record id="rule_resource_booking_company" model="ir.rule">
+            <field name="name">Réservations : type de la société active ou sans société</field>
+            <field name="model_id" ref="model_resource_booking"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[('type_id.company_id', 'in', company_ids + [False])]</field>
+        </record>
+
+        <record id="rule_resource_booking_portal" model="ir.rule">
+            <field name="name">Réservations : portail, participant ou abonné</field>
+            <field name="model_id" ref="model_resource_booking"/>
+            <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+            <field name="domain_force">['|', ('partner_ids', 'child_of', user.partner_id.ids), ('message_partner_ids', 'child_of', user.partner_id.ids)]</field>
+        </record>
+
+        <record id="rule_resource_booking_user" model="ir.rule">
+            <field name="name">Réservations : usager, participant, abonné ou ressource</field>
+            <field name="model_id" ref="model_resource_booking"/>
+            <field name="groups" eval="[(4, ref('group_user'))]"/>
+            <field name="domain_force">['|', '|', ('partner_ids', 'child_of', user.partner_id.ids), ('message_partner_ids', 'child_of', user.partner_id.ids), ('combination_id.resource_ids.user_id', 'in', user.ids)]</field>
+        </record>
+
+        <record id="rule_resource_booking_manager" model="ir.rule">
+            <field name="name">Réservations : gestionnaire, toutes</field>
+            <field name="model_id" ref="model_resource_booking"/>
+            <field name="groups" eval="[(4, ref('group_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+    </data>
+</odoo>
