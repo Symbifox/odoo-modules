@@ -557,13 +557,15 @@ msgid ""
 "suite aux personnes à alerter qui gèrent l'Hébergement, même si la liste "
 "n'alerte pas autrement et même si Gen ne l'a pas dit urgent. Gen lit "
 "l'exposition : s'il écarte l'élément ou lui donne moins de 50, rien ne part."
-" À activer liste par liste."
+" Exige donc le tri par IA : sans lui, la note reste à 0 et rien ne part. À "
+"activer liste par liste."
 msgstr ""
 "An item whose affected version is running in our stack goes out right away "
 "to the people to alert who manage Hosting, even if the list does not alert "
 "otherwise and even if Gen did not call it urgent. Gen reads the exposure: if"
-" it sets the item aside or scores it below 50, nothing goes out. Turn on "
-"list by list."
+" it sets the item aside or scores it below 50, nothing goes out. It "
+"therefore needs AI sorting: without it, the score stays at 0 and nothing "
+"goes out. Turn on list by list."
 
 #. module: bf_flux_hebergement
 #: model:bf.flux.modele,ia_consigne:bf_flux_hebergement.modele_versions_pile

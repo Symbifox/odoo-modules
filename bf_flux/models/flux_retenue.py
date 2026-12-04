@@ -24,7 +24,10 @@ class FluxRetenue(models.Model):
     emetteur = fields.Char(related="element_id.emetteur")
     date_publication = fields.Datetime(
         related="element_id.date_publication", store=True)
-    motifs = fields.Char("Retenu pour", readonly=True)
+    motifs = fields.Char("Retenu pour (stocké)", readonly=True)
+    # Ce qu'on affiche : « toute la source » est une valeur témoin stockée en
+    # français ; elle se dit dans la langue de qui lit.
+    motifs_affiches = fields.Char("Retenu pour", compute="_compute_motifs_affiches")
     sujet_ids = fields.Many2many(
         "bf.flux.sujet", "bf_flux_retenue_sujet_rel", "retenue_id", "sujet_id",
         string="Sujets", readonly=True,
@@ -47,6 +50,21 @@ class FluxRetenue(models.Model):
         ("liste_element_unique", "UNIQUE(liste_id, element_id)",
          "Cet élément est déjà retenu par cette liste."),
     ]
+
+    @api.depends("motifs")
+    @api.depends_context("lang")
+    def _compute_motifs_affiches(self):
+        for ret in self:
+            ret.motifs_affiches = ret._flux_motifs_affiches()
+
+    def _flux_motifs_affiches(self):
+        """Les motifs dans la langue de qui lit : la valeur témoin « toute la
+        source » est stockée en français."""
+        from .flux_liste import TOUTE_LA_SOURCE
+        self.ensure_one()
+        if self.motifs == TOUTE_LA_SOURCE:
+            return self.env._("toute la source")
+        return self.motifs or ""
 
     def _flux_juger(self):
         """Point d'accroche du jugement. Sans module de jugement, les règles

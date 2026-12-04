@@ -209,7 +209,8 @@ msgid ""
 "Ajoute à la liste ce qui lui manque : une source neuve, un logiciel arrivé "
 "dans la pile."
 msgstr ""
-"Adds what the list is missing: a new source, software newly added to the stack."
+"Adds what the list is missing: a new source, software newly added to the "
+"stack."
 
 #. module: bf_flux
 #: model_terms:ir.actions.act_window,help:bf_flux.action_flux_source
@@ -388,7 +389,8 @@ msgid ""
 "Ce modèle ne trouve aucune source à poser : rien dans les données du "
 "locataire ne lui en donne."
 msgstr ""
-"This template finds no source to add: nothing in the tenant's data provides one."
+"This template finds no source to add: nothing in the tenant's data provides "
+"one."
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_categorie__description
@@ -418,7 +420,8 @@ msgid ""
 "veille concurrentielle ne prend que les concurrents, « On parle de nous » "
 "que notre marque."
 msgstr ""
-"What this name is to us. Delivery categories use it: the competitor watch takes only competitors, \"Mentions of us\" only our brand."
+"What this name is to us. Delivery categories use it: the competitor watch "
+"takes only competitors, \"Mentions of us\" only our brand."
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_categorie__groupe_id
@@ -426,7 +429,8 @@ msgid ""
 "Ce que la catégorie montre (l'état de notre pile, nos clients) n'est livré "
 "qu'aux membres de ce groupe, même rendu par le cron."
 msgstr ""
-"What the category shows (the state of our stack, our clients) is delivered only to members of this group, even when rendered by the cron."
+"What the category shows (the state of our stack, our clients) is delivered "
+"only to members of this group, even when rendered by the cron."
 
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_liste_form
@@ -444,7 +448,8 @@ msgid ""
 "Ce que le courriel prend de cette liste et comment il se lit. Vide : le "
 "résumé simple."
 msgstr ""
-"What the email takes from this list and how it reads. Empty: the simple digest."
+"What the email takes from this list and how it reads. Empty: the simple "
+"digest."
 
 #. module: bf_flux
 #: model:bf.flux.categorie,description:bf_flux.categorie_veille_sujet
@@ -452,7 +457,8 @@ msgid ""
 "Ce qui a paru sur chaque sujet surveillé et chaque secteur, regroupé par "
 "sujet, avec le chapeau de l'article."
 msgstr ""
-"What appeared on each watched topic and each industry, grouped by topic, with the article's summary."
+"What appeared on each watched topic and each industry, grouped by topic, "
+"with the article's summary."
 
 #. module: bf_flux
 #: model:ir.model.constraint,message:bf_flux.constraint_bf_flux_element_cle_unique
@@ -981,7 +987,8 @@ msgstr "Is Follower"
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_categorie__interne
 msgid "Jamais livrée à un compte externe (portail), même abonné à la liste."
 msgstr ""
-"Never delivered to an external (portal) account, even if subscribed to the list."
+"Never delivered to an external (portal) account, even if subscribed to the "
+"list."
 
 #. module: bf_flux
 #: model:bf.flux.modele,description:bf_flux.modele_techno_fr
@@ -989,7 +996,8 @@ msgid ""
 "L'actualité numérique en français, pour un résumé quotidien sans tri : Le "
 "Monde Pixels et ZDNet France."
 msgstr ""
-"Digital news in French, for a daily digest without sorting: Le Monde Pixels and ZDNet France."
+"Digital news in French, for a daily digest without sorting: Le Monde Pixels "
+"and ZDNet France."
 
 #. module: bf_flux
 #. odoo-python
@@ -1004,7 +1012,8 @@ msgid ""
 "L'aperçu d'une catégorie est réservé à la gestion des flux, et à qui la "
 "catégorie est permise."
 msgstr ""
-"Previewing a category is reserved to feed managers and to those allowed the category."
+"Previewing a category is reserved to feed managers and to those allowed the "
+"category."
 
 #. module: bf_flux
 #: model:ir.model.constraint,message:bf_flux.constraint_bf_flux_source_cadence_positive
@@ -1019,7 +1028,8 @@ msgid ""
 "La catégorie de livraison posée pour la personne qui crée la liste, si elle "
 "lui est permise."
 msgstr ""
-"The delivery category set for the person who creates the list, if it is allowed to them."
+"The delivery category set for the person who creates the list, if it is "
+"allowed to them."
 
 #. module: bf_flux
 #. odoo-python
@@ -1183,7 +1193,8 @@ msgid ""
 " et en anglais. Ajoutez vos marques et vos produits comme sujets de nature «"
 " nous »."
 msgstr ""
-"News that names the company: its Google News search, in French and English. Add your brands and products as topics of type \"Us\"."
+"News that names the company: its Google News search, in French and English. "
+"Add your brands and products as topics of type \"Us\"."
 
 #. module: bf_flux
 #: model:ir.model.fields.selection,name:bf_flux.selection__bf_flux_categorie_bloc__bloc__top
@@ -1222,7 +1233,9 @@ msgid ""
 "distribution) se lisent sur une seule carte, avec les autres sources nommées"
 " dessous. Sans effet sur une liste qui ne cite pas de CVE."
 msgstr ""
-"Items that cite the same CVE (the vendor's advisory, each distribution's) read as a single card, with the other sources named below. No effect on a list that cites no CVE."
+"Items that cite the same CVE (the vendor's advisory, each distribution's) "
+"read as a single card, with the other sources named below. No effect on a "
+"list that cites no CVE."
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_element__lien
@@ -1393,7 +1406,8 @@ msgid ""
 "Ne garde que les éléments retenus par un sujet surveillé de cette nature. "
 "Vide : pas de filtre."
 msgstr ""
-"Keeps only the items retained by a watched topic of this type. Empty: no filter."
+"Keeps only the items retained by a watched topic of this type. Empty: no "
+"filter."
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_preference__desabonne
@@ -1812,6 +1826,7 @@ msgstr "Retained by"
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_retenue__motifs
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_retenue__motifs_affiches
 msgid "Retenu pour"
 msgstr "Retained for"
 
@@ -1850,7 +1865,8 @@ msgid ""
 "Revue de presse de notre marque : chaque mention d'un sujet surveillé de "
 "nature « Nous », le jour même."
 msgstr ""
-"Press review of our brand: every mention of a watched topic of type \"Us\", the same day."
+"Press review of our brand: every mention of a watched topic of type \"Us\", "
+"the same day."
 
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.bloc_sommaire
@@ -2164,7 +2180,8 @@ msgid ""
 "Un bulletin à heure fixe qui dit « rien de neuf » vaut parfois mieux qu'un "
 "silence qu'on ne sait pas lire."
 msgstr ""
-"A bulletin at a set time that says \"nothing new\" is sometimes better than a silence nobody can read."
+"A bulletin at a set time that says \"nothing new\" is sometimes better than "
+"a silence nobody can read."
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_source__coupures
@@ -2183,7 +2200,8 @@ msgid ""
 "Un modèle crée une liste d'un bouton : sources vérifiées, termes, sujets et "
 "catégorie de livraison."
 msgstr ""
-"A template creates a list in one click: verified sources, terms, topics and delivery category."
+"A template creates a list in one click: verified sources, terms, topics and "
+"delivery category."
 
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.flux_liste_form
@@ -2221,7 +2239,8 @@ msgid ""
 "Un par ligne : nom | nature (nous, client, concurrent, fournisseur, "
 "partenaire, secteur). Chaque sujet ouvre sa recherche Google News."
 msgstr ""
-"One per line: name | type (nous, client, concurrent, fournisseur, partenaire, secteur). Each topic opens its own Google News search."
+"One per line: name | type (nous, client, concurrent, fournisseur, "
+"partenaire, secteur). Each topic opens its own Google News search."
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_modele__exclusions
@@ -2333,7 +2352,9 @@ msgid ""
 "la source apporte est retenu (un avis de sécurité, une page d'état), sans "
 "passer par les termes."
 msgstr ""
-"One per line: Name | feed address | entière. \"entière\" (whole): everything the source brings is retained (a security advisory, a status page), without going through the terms."
+"One per line: Name | feed address | entière. \"entière\" (whole): everything"
+" the source brings is retained (a security advisory, a status page), without"
+" going through the terms."
 
 #. module: bf_flux
 #: model:ir.model.fields,help:bf_flux.field_bf_flux_sujet__variantes
@@ -2412,7 +2433,8 @@ msgid ""
 "Vide : toute liste. Sinon, seule une de ces listes peut être livrée sous "
 "cette catégorie."
 msgstr ""
-"Empty: any list. Otherwise, only one of these lists can be delivered under this category."
+"Empty: any list. Otherwise, only one of these lists can be delivered under "
+"this category."
 
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.bloc_intro
@@ -2431,7 +2453,8 @@ msgid ""
 "Vous recevez ce courriel parce que ces listes vous sont adressées, nommément"
 " ou par votre service ou l'un de vos projets."
 msgstr ""
-"You receive this email because these lists are addressed to you, by name or through your department or one of your projects."
+"You receive this email because these lists are addressed to you, by name or "
+"through your department or one of your projects."
 
 #. module: bf_flux
 #: model_terms:ir.ui.view,arch_db:bf_flux.bloc_pied
@@ -2439,7 +2462,8 @@ msgid ""
 "Vous recevez ce résumé parce que ces listes vous sont adressées, nommément "
 "ou par votre service ou l'un de vos projets."
 msgstr ""
-"You receive this digest because these lists are addressed to you, by name or through your department or one of your projects."
+"You receive this digest because these lists are addressed to you, by name or"
+" through your department or one of your projects."
 
 #. module: bf_flux
 #: model:ir.model.fields,field_description:bf_flux.field_bf_flux_liste__website_message_ids
@@ -2646,3 +2670,14 @@ msgstr "State"
 #: model_terms:ir.ui.view,arch_db:bf_flux.bloc_entete
 msgid "élément"
 msgstr "item"
+
+#. module: bf_flux
+#: model:ir.model.fields,field_description:bf_flux.field_bf_flux_retenue__motifs
+msgid "Retenu pour (stocké)"
+msgstr "Retained for (stored)"
+
+#. module: bf_flux
+#. odoo-python
+#: code:addons/bf_flux/models/flux_retenue.py:0
+msgid "toute la source"
+msgstr "whole source"

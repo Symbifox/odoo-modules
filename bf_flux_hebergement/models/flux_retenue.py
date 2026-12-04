@@ -72,7 +72,8 @@ class FluxListe(models.Model):
              "tout de suite aux personnes à alerter qui gèrent l'Hébergement, même "
              "si la liste n'alerte pas autrement et même si Gen ne l'a pas dit "
              "urgent. Gen lit l'exposition : s'il écarte l'élément ou lui donne "
-             "moins de 50, rien ne part. À activer liste par liste.")
+             "moins de 50, rien ne part. Exige donc le tri par IA : sans lui, la "
+             "note reste à 0 et rien ne part. À activer liste par liste.")
 
 
 class FluxElement(models.Model):

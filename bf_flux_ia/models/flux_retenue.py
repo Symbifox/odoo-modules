@@ -355,7 +355,7 @@ class FluxRetenue(models.Model):
                 self.env, elem.date_publication, tz=users.sorted("id")[:1].tz or "UTC",
                 dt_format="short", lang_code=users.sorted("id")[:1].lang))
             if elem.date_publication else "",
-            pied=_("Liste « %(liste)s », retenu pour : %(motifs)s.", liste=liste.name, motifs=self.motifs or ""),
+            pied=_("Liste « %(liste)s », retenu pour : %(motifs)s.", liste=liste.name, motifs=self._flux_motifs_affiches()),
         )
         valeurs = {
             "subject": _("Alerte %(liste)s : %(titre)s", liste=liste.name, titre=elem.titre)[:250],

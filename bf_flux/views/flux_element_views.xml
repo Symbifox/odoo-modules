@@ -62,7 +62,7 @@
                             <field name="retenue_ids" readonly="1">
                                 <list>
                                     <field name="liste_id"/>
-                                    <field name="motifs"/>
+                                    <field name="motifs_affiches"/>
                                     <field name="etat"/>
                                     <field name="raison" optional="show"/>
                                 </list>
@@ -108,7 +108,7 @@
                 <field name="liste_id"/>
                 <field name="titre"/>
                 <field name="emetteur" optional="show"/>
-                <field name="motifs"/>
+                <field name="motifs_affiches"/>
                 <field name="etat" optional="show"/>
                 <field name="note" optional="hide"/>
                 <field name="raison" optional="hide"/>
@@ -138,7 +138,7 @@
                             <field name="date_publication"/>
                         </group>
                         <group>
-                            <field name="motifs"/>
+                            <field name="motifs_affiches"/>
                             <field name="note"/>
                             <field name="raison"/>
                             <field name="diffusee"/>
@@ -157,7 +157,7 @@
             <search>
                 <field name="titre"/>
                 <field name="liste_id"/>
-                <field name="motifs"/>
+                <field name="motifs_affiches"/>
                 <filter name="retenus" string="Retenus" domain="[('etat', '=', 'retenu')]"/>
                 <filter name="ecartes" string="Écartés au jugement" domain="[('etat', '=', 'ecarte')]"/>
                 <group expand="0" string="Regrouper par">

@@ -62,6 +62,18 @@ class TestUneLigneParCve(LivraisonCase):
         gardees = self.cat._flux_un_par_element(self.cat._flux_ordonner(a | b))
         self.assertEqual(gardees, b)
 
+    def test_toute_la_source_dans_la_langue_de_qui_lit(self):
+        from odoo.addons.bf_flux.models.flux_liste import TOUTE_LA_SOURCE
+        if not self.env["res.lang"]._lang_get("en_CA"):
+            self.env["res.lang"]._activate_lang("en_CA")
+        self.env["ir.module.module"]._load_module_terms(["bf_flux"], ["en_CA"], overwrite=True)
+        ret = self._retenir(self.liste_a, "Avis d'une source entière")
+        ret.motifs = TOUTE_LA_SOURCE
+        self.assertEqual(ret.with_context(lang="en_CA").motifs_affiches, "whole source")
+        self.assertEqual(ret.with_context(lang="fr_CA").motifs_affiches, "toute la source")
+        ret.motifs = "Lockheed"
+        self.assertEqual(ret.with_context(lang="en_CA").motifs_affiches, "Lockheed")
+
     def test_par_liste_chaque_liste_garde_la_sienne(self):
         a = self._retenir(self.liste_a, "Avis partagé par deux listes")
         self.env["bf.flux.retenue"].create({

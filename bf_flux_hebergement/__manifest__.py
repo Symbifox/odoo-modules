@@ -4,7 +4,7 @@
     "summary": "Chaque avis de veille croisé avec les logiciels d'Hébergement et "
                "les services qui tournent : version installée contre version "
                "touchée ; Threat Matrix, bulletin de la pile, vue par client",
-    "version": "18.0.1.1.3",
+    "version": "18.0.1.1.4",
     "category": "Productivity",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
