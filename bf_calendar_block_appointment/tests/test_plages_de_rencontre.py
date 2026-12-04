@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Les plages de rencontre ouvrent la prise de rendez-vous."""
 
 from datetime import datetime

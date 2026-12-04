@@ -57,7 +57,10 @@ class CalendarEvent(models.Model):
 
     @api.model
     def _bf_plages_ouvertes(self, utilisateurs, debut, fin):
-        """``{id d'usager: Intervals}`` de ses plages de rencontre entre ``debut`` et ``fin``."""
+        """``{id d'usager: Intervals}`` de ses plages de rencontre.
+
+        Entre ``debut`` et ``fin``.
+        """
         if not utilisateurs:
             return {}
         debut_utc = debut.astimezone(pytz.utc).replace(tzinfo=None)
@@ -67,7 +70,8 @@ class CalendarEvent(models.Model):
         events = self.sudo().with_context(active_test=True).search([
             ("bf_block_type_id.bf_opens_booking", "=", True),
             ("user_id", "in", utilisateurs.ids),
-            "|", "&", ("allday", "=", False), "&", ("start", "<", fin_utc), ("stop", ">", debut_utc),
+            "|", "&", ("allday", "=", False),
+            "&", ("start", "<", fin_utc), ("stop", ">", debut_utc),
             "&", ("allday", "=", True), "&",
             ("start_date", "<=", (fin_utc + timedelta(days=1)).date()),
             ("stop_date", ">=", (debut_utc - timedelta(days=1)).date()),
@@ -87,7 +91,8 @@ class CalendarEvent(models.Model):
             if event.allday:
                 tz = pytz.timezone(event.user_id.tz or "UTC")
                 d = tz.localize(datetime.combine(event.start_date, time.min))
-                f = tz.localize(datetime.combine(event.stop_date + timedelta(days=1), time.min))
+                f = tz.localize(datetime.combine(
+                    event.stop_date + timedelta(days=1), time.min))
             else:
                 d = pytz.utc.localize(event.start)
                 f = pytz.utc.localize(event.stop)
@@ -112,7 +117,8 @@ class ResourceCalendar(models.Model):
         if not personnes:
             return result
         plages = self.env["calendar.event"]._bf_plages_ouvertes(
-            self.env["res.users"].browse([r.user_id.id for r in personnes]), start_dt, end_dt)
+            self.env["res.users"].browse([r.user_id.id for r in personnes]),
+            start_dt, end_dt)
         for ressource in personnes:
             ajout = plages.get(ressource.user_id.id)
             if ajout:
@@ -125,14 +131,8 @@ class ResourceBooking(models.Model):
 
     def _get_intervals(self, start_dt, end_dt, combination=None):
         result = super()._get_intervals(start_dt, end_dt, combination=combination)
-        try:
-            booking_id = self.id or self._origin.id or -1
-        except AttributeError:
-            booking_id = -1
-        combinaisons = (
-            combination or self.combination_id
-            or self.mapped("type_id.combination_rel_ids.combination_id")
-        ).with_context(analyzing_booking=booking_id)
+        combinaisons = self._combinaisons_analysees(combination).with_context(
+            **self._contexte_d_analyse())
         personnes = combinaisons.mapped("resource_ids").filtered(
             lambda r: r.resource_type == "user" and r.user_id)
         if not personnes:
@@ -160,37 +160,54 @@ class ResourceCalendarJournees(models.Model):
     _inherit = "resource.calendar"
 
     @api.model
-    def _calendar_event_busy_intervals(self, start_dt, end_dt, resource, analyzed_booking_id):
+    def _calendar_event_busy_intervals(self, start_dt, end_dt, resource,
+                                       analyzed_booking_id):
         """Une journée entière occupée ferme toute la journée locale de la personne.
 
-        Stockée de 8 h à 18 h UTC, elle ne
-        fermait que 4 h à 14 h à Montréal (21 h à 7 h à Auckland), pour une
-        journée entière importée d'un autre agenda comme pour une journée
-        entière d'Odoo. Les intervalles d'origine restent ; on y ajoute les
+        Odoo la stocke de 8 h à 18 h UTC : seule, elle ne fermait que de 4 h à
+        14 h à Montréal (et de 21 h à 7 h à Auckland), qu'elle vienne d'un autre
+        agenda ou d'Odoo. Les intervalles d'origine restent ; on y ajoute les
         journées locales complètes.
         """
-        result = super()._calendar_event_busy_intervals(start_dt, end_dt, resource, analyzed_booking_id)
-        utilisateur = resource.resource_type == "user" and resource.user_id.active and resource.user_id
-        if not utilisateur:
+        result = super()._calendar_event_busy_intervals(
+            start_dt, end_dt, resource, analyzed_booking_id)
+        if resource and resource.resource_type == "user" and resource.user_id.active:
+            usager = resource.user_id
+        else:
+            usager = None
+        if not usager:
             return result
-        debut = start_dt.astimezone(pytz.utc).date() - timedelta(days=1)
-        fin = end_dt.astimezone(pytz.utc).date() + timedelta(days=1)
-        journees = self.env["calendar.event"].with_context(active_test=True).search([
-            ("allday", "=", True), ("show_as", "=", "busy"),
-            ("partner_ids", "=", utilisateur.partner_id.id),
-            ("start_date", "<=", fin), ("stop_date", ">=", debut),
+        partenaire = usager.partner_id
+        premier_jour = (start_dt.astimezone(pytz.utc) - timedelta(days=1)).date()
+        dernier_jour = (end_dt.astimezone(pytz.utc) + timedelta(days=1)).date()
+        journees = self.env["calendar.event"].search([
+            ("active", "=", True),
+            ("allday", "=", True),
+            ("show_as", "=", "busy"),
+            ("partner_ids", "in", partenaire.ids),
+            ("start_date", "<=", dernier_jour),
+            ("stop_date", ">=", premier_jour),
         ])
-        tz = pytz.timezone(resource.tz or utilisateur.tz or "UTC")
-        ajouts = []
-        for event in journees:
-            if event.resource_booking_ids.id == analyzed_booking_id:
-                continue
-            if event.user_id != utilisateur and any(
-                    a.partner_id == utilisateur.partner_id and a.state == "declined"
-                    for a in event.attendee_ids):
-                continue
-            d = tz.localize(datetime.combine(event.start_date, time.min))
-            f = tz.localize(datetime.combine(event.stop_date + timedelta(days=1), time.min))
-            ajouts.append((max(d, start_dt), min(f, end_dt), self.env["resource.calendar.leaves"]))
-        ajouts = [a for a in ajouts if a[0] < a[1]]
-        return result | Intervals(ajouts) if ajouts else result
+
+        def la_retient(evenement):
+            if analyzed_booking_id in evenement.resource_booking_ids.ids:
+                return False
+            declinee = any(
+                presence.partner_id == partenaire and presence.state == "declined"
+                for presence in evenement.attendee_ids)
+            return evenement.user_id == usager or not declinee
+
+        fuseau = pytz.timezone(resource.tz or usager.tz or "UTC")
+        sortie = start_dt.tzinfo or pytz.utc
+
+        def minuit(jour):
+            return fuseau.localize(datetime.combine(jour, time.min)).astimezone(sortie)
+
+        rien = self.env["resource.calendar.leaves"]
+        bornes = (
+            (max(minuit(ev.start_date), start_dt),
+             min(minuit(ev.stop_date + timedelta(days=1)), end_dt))
+            for ev in journees.filtered(la_retient)
+        )
+        return result | Intervals(
+            [(debut, fin, rien) for debut, fin in bornes if debut < fin])

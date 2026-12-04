@@ -9,7 +9,7 @@ the slot close that part of it, as anywhere else. Meeting slots are always shown
 as available. Outside online booking (timesheets, leaves, payroll), a meeting
 slot is not working time.
 
-Installed automatically with `bf_calendar_block`, `resource_booking` and `bf_appointment`; the
+Installed automatically with `bf_calendar_block` and `bf_appointment`; the
 *Meeting slot* type of `bf_calendar_block` opens booking.
 
 ## Version History
