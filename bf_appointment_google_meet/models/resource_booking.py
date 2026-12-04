@@ -7,7 +7,7 @@ add a Meet to THAT event, rather than to a throwaway one: the link lives with
 the real meeting, and a client signed in to Google with the invited address
 joins without having to ask to be let in.
 
-Order of things at confirmation (`bf_appointment.action_confirm`): OCA creates
+Order of things at confirmation (`bf_appointment.action_confirm`): the core creates
 or updates the event, which pushes it to Google; then `_generate_video_url`
 runs, and its result is written on the booking, which rewrites the event and
 patches Google again. Those later patches go out without

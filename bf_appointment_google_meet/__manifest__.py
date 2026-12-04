@@ -3,7 +3,9 @@
     "summary": "Adds Google Meet as a videoconference provider on appointment "
                "types. The Meet is attached to the host's own Google Calendar "
                "event; Nextcloud Talk is the fallback.",
-    "version": "18.0.1.1.0",
+    # 18.0.1.1.1: the booking core moves from `resource_booking` (OCA) to
+    #   `bf_booking`, written for the family. Only references change (one test).
+    "version": "18.0.1.1.1",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

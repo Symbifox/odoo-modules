@@ -3,7 +3,7 @@
 Google is not reachable from a test. `FakeGoogle` stands in for the Calendar
 v3 service and keeps the one piece of state that matters: the Meet attached to
 the event. Everything above it is real: the booking, its confirmation, the
-event OCA creates, the routing to the host's Google config and the push made
+event the core creates, the routing to the host's Google config and the push made
 by `calendar_nextcloud_sync`.
 """
 
@@ -428,7 +428,7 @@ class TestGoogleMeetBooking(TransactionCase):
             "name": "Assistant", "login": "bf_meet_assistant",
             "groups_id": [Command.set([
                 self.env.ref("base.group_user").id,
-                self.env.ref("resource_booking.group_manager").id,
+                self.env.ref("bf_booking.group_manager").id,
             ])],
         })
         self.assertFalse(assistant.has_group("base.group_system"))
