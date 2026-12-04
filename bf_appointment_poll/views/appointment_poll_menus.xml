@@ -3,7 +3,7 @@
     <!-- Se greffe sous le menu de rendez-vous du module parent. -->
     <menuitem id="menu_appointment_poll"
               name="Availability polls"
-              parent="resource_booking.resource_booking_main_menu"
+              parent="bf_booking.resource_booking_main_menu"
               action="appointment_poll_action"
               sequence="15"/>
 </odoo>

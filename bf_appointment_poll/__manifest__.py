@@ -156,7 +156,9 @@
     #   n'est pas active : sur une base en_US seule, `env.lang` levait et
     #   l'anonymisation d'une réservation qui a un sondage tombait, cron
     #   compris. Repli sur la langue de l'environnement, sinon l'anglais.
-    "version": "18.0.1.18.2",
+    # 18.0.1.18.3: le cœur de réservation passe de `resource_booking` (OCA)
+    #   à `bf_booking`, écrit pour la famille. Seuls les renvois changent.
+    "version": "18.0.1.18.3",
     "category": "Appointments",
     "summary": "Proposer plusieurs créneaux, récolter les disponibilités, "
                "puis fixer la rencontre",

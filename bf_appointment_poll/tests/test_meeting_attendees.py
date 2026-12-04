@@ -142,7 +142,7 @@ class TestPollMeetingAttendees(TransactionCase):
         # il faut les couper toutes les trois pour que ce test veuille dire
         # quelque chose : `_prepare_meeting_vals` à la création,
         # `_bf_ensure_meeting_attendees` juste après, et `action_confirm`
-        # d'OCA qui fait `meeting.partner_ids |= booking.partner_ids`. En
+        # du cœur qui fait `meeting.partner_ids |= booking.partner_ids`. En
         # laisser une debout rend le test vert quoi qu'on écrive ici.
         #
         # Que les trois aient échoué ensemble en production est justement ce
