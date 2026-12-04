@@ -72,7 +72,7 @@
 
     <menuitem id="menu_appointment_onetime"
               name="Créer un lien de réservation"
-              parent="resource_booking.resource_booking_main_menu"
+              parent="bf_booking.resource_booking_main_menu"
               action="bf_appointment_onetime_wizard_action"
               sequence="12"/>
 </odoo>

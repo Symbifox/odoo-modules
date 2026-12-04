@@ -28,3 +28,5 @@ from . import test_langue_lien_personnel
 from . import test_presence_demandeur
 from . import test_wizard_owner
 from . import test_mention_sans_case
+from . import test_k_parmi_n
+from . import test_ics_reservation

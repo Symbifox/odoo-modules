@@ -34,27 +34,28 @@
     </record>
 
     <!--
-      Les deux boutons « Annuler » d'OCA passent par la boîte de dialogue.
+      Les deux boutons « Annuler » du formulaire du cœur `bf_booking` passent
+      par la boîte de dialogue.
 
-      Ils sont remplacés plutôt que masqués : ils portent un `confirm` qui
-      promet « This will remove the associated meeting », ce qui n'est plus vrai
-      depuis ce lot. Une confirmation qui décrit autre chose que ce qui va se
-      passer est pire qu'aucune.
+      Ils sont remplacés plutôt que masqués : celui d'une réservation qui a un
+      événement porte un `confirm` qui annonce la suppression de l'événement,
+      ce qui n'est plus vrai depuis ce lot. Une confirmation qui décrit autre
+      chose que ce qui va se passer est pire qu'aucune.
 
-      ⚠️ Deux `xpath` identiques, et ce n'est pas une faute de copie. OCA
+      ⚠️ Deux `xpath` identiques, et ce n'est pas une faute de copie. Le cœur
       déclare DEUX boutons `action_cancel` — un pour la réservation sans
       événement, un pour celle qui en a un, avec le `confirm` — et l'héritage de
       vues refuse `confirm` comme sélecteur (« View inheritance may not use
       attribute 'confirm' as a selector »), tout comme `invisible`. Il ne reste
       donc que l'ordre du document : le premier `xpath` prend le premier bouton
       et pose le nôtre, le second prend celui qui reste et le retire. Les deux
-      cas d'OCA tiennent dans une seule condition, puisque la boîte de dialogue
+      cas du cœur tiennent dans une seule condition, puisque la boîte de dialogue
       se comporte pareil qu'il y ait un événement ou non.
     -->
     <record id="resource_booking_form_inherit_bf_cancel" model="ir.ui.view">
         <field name="name">resource.booking.form.bf.cancel</field>
         <field name="model">resource.booking</field>
-        <field name="inherit_id" ref="resource_booking.resource_booking_view_form"/>
+        <field name="inherit_id" ref="bf_booking.resource_booking_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//button[@name='action_cancel']" position="replace">
                 <button name="action_bf_cancel" string="Annuler" type="object"
@@ -65,7 +66,7 @@
             <!--
               ⚠️ « Déprogrammer » disparaît une fois la réservation annulée, et
               c'est une conséquence directe de garder l'événement : la condition
-              d'OCA est `not meeting_id`, et le `meeting_id` survit maintenant à
+              du cœur est `not meeting_id`, et le `meeting_id` survit maintenant à
               l'annulation. Sans cette ligne, une réservation annulée affiche un
               bouton qui effacerait la trace barrée qu'on vient d'y laisser.
             -->

@@ -67,7 +67,7 @@ class TestExtensionPoints(TransactionCase):
 
         ⚠️ Ne jamais fabriquer une heure à la main : `_bf_create_booking`
         refuse désormais tout instant hors grille, et il a raison — hors
-        disponibilités, OCA n'affecte aucune ressource et la réservation naît
+        disponibilités, le cœur n'affecte aucune ressource et la réservation naît
         corrompue. Trois de ces tests fabriquaient leur heure et sont tombés
         le jour où le garde-fou est arrivé.
         """
@@ -234,7 +234,7 @@ class TestExtensionPoints(TransactionCase):
         """🔴 Une heure hors disponibilités doit être refusée AVANT création.
 
         Vérifier après coup ne marche pas : lire `combination_id` déclenche la
-        validation d'OCA, qui lève avant qu'on puisse dire quoi que ce soit, et
+        validation du cœur, qui lève avant qu'on puisse dire quoi que ce soit, et
         l'enregistrement corrompu reste dans la transaction pour exploser plus
         loin sur une opération sans rapport.
         """

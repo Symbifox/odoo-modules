@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Un compte interne sans le groupe Réservations ouvre une rencontre enregistrée.
 
-`resource_booking` (OCA) pose `resource_booking_ids` dans le formulaire de
+Le cœur `bf_booking` pose `resource_booking_ids` dans le formulaire de
 rencontre sans groupe. Le client web lit tous les champs d'une vue, invisibles
 compris : sans la garde de `views/calendar_event_booking_access.xml`, ce compte
 recevait un refus d'accès sur `resource.booking` en ouvrant n'importe quelle
@@ -33,7 +33,7 @@ class TestRencontreSansReservations(TransactionCase):
         cls.avec = cls.env["res.users"].create({
             "name": "Agenda avec réservations", "login": "bf_agenda_avec_reservations",
             "email": "agenda.avec.reservations@example.com",
-            "groups_id": [Command.set(groupes + [cls.env.ref("resource_booking.group_user").id])]})
+            "groups_id": [Command.set(groupes + [cls.env.ref("bf_booking.group_user").id])]})
         cls.rencontre = cls.env["calendar.event"].create({
             "name": "Rencontre ordinaire", "start": "2026-10-20 14:00:00",
             "stop": "2026-10-20 15:00:00",
@@ -47,6 +47,6 @@ class TestRencontreSansReservations(TransactionCase):
         self.assertIn("resource_booking_ids", avec)
 
     def test_la_rencontre_s_ouvre_sans_le_groupe(self):
-        self.assertFalse(self.sans.has_group("resource_booking.group_user"))
+        self.assertFalse(self.sans.has_group("bf_booking.group_user"))
         with Form(self.rencontre.with_user(self.sans)) as form:
             self.assertEqual(form.name, "Rencontre ordinaire")

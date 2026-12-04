@@ -3,7 +3,7 @@ import hmac
 import logging
 import re
 import uuid
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 try:
     from zoneinfo import ZoneInfo
@@ -17,7 +17,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.osv import expression
 from odoo.tools.misc import hmac as hmac_base
 
-from odoo.addons.resource_booking.models.resource_booking import (
+from odoo.addons.bf_booking.models.resource_booking import (
     _availability_is_fitting,
 )
 
@@ -201,6 +201,16 @@ class ResourceBooking(models.Model):
              "courriel d'annulation ne peut plus dire QUEL rendez-vous vient "
              "d'être annulé.",
     )
+    bf_ics_sequence = fields.Integer(
+        string="Révision du .ics",
+        copy=False,
+        readonly=True,
+        help="Plancher du SEQUENCE (RFC 5545) des fichiers .ics envoyés pour "
+             "ce rendez-vous. Monte au déplacement et à l'annulation, pour "
+             "qu'un agenda reconnaisse le fichier suivant comme plus récent. "
+             "Le SEQUENCE envoyé est le plus grand de ce plancher et de celui "
+             "de l'événement d'agenda.",
+    )
 
     # --- Provenance (lot d'ouverture 2.40.0) -------------------------------
     # ⚠️ Volontairement NON typé. Un Many2one vers `appointment.poll` (ou vers
@@ -331,37 +341,9 @@ class ResourceBooking(models.Model):
              "il dit que la rencontre ne doit pas être enregistrée.",
     )
 
-    # --- Libellés français des champs de base OCA (resource.booking) ---
-    # Le fr.po OCA est vide → ses libellés ressortent en anglais sur un backend
-    # fr_CA. Redéfinition incrémentale du seul `string` (comodel/compute/store
-    # conservés par le merge ORM). La sélection `state` est aussi francisée.
-    name = fields.Char(string="Nom de la réservation")
-    type_id = fields.Many2one(string="Type de rendez-vous")
-    partner_ids = fields.Many2many(string="Demandeur(s)")
-    user_id = fields.Many2one(string="Organisateur")
-    combination_id = fields.Many2one(string="Combinaison de ressources")
-    combination_auto_assign = fields.Boolean(string="Attribution automatique des ressources")
-    meeting_id = fields.Many2one(string="Événement d'agenda")
-    location = fields.Char(string="Lieu")
-    videocall_location = fields.Char(string="URL de vidéoconférence")
-    description = fields.Html(string="Description")
-    categ_ids = fields.Many2many(string="Étiquettes")
-    start = fields.Datetime(string="Début")
-    stop = fields.Datetime(string="Fin")
-    duration = fields.Float(string="Durée (heures)")
-    state = fields.Selection(
-        [
-            ("pending", "En attente"),
-            ("scheduled", "Planifié"),
-            ("confirmed", "Confirmé"),
-            ("canceled", "Annulé"),
-        ],
-        string="État",
-    )
-
     # K-of-N support: actual subset of combination resources that took the slot.
     # Equal to combination_id.resource_ids when min_required is 0 / >= N
-    # (standard OCA behavior). For K-of-N (min_required = K < N), holds the K
+    # (standard core behavior). For K-of-N (min_required = K < N), holds the K
     # resources that were free at booking time. Used by _prepare_meeting_vals
     # to add only those partners as calendar.event attendees.
     # Stored computed so it's set BEFORE _sync_meeting fires (which is
@@ -398,8 +380,10 @@ class ResourceBooking(models.Model):
           fois par ressource, sur un compute stocké déclenché à chaque écriture
           de `start`.
         """
-        import pytz
         from itertools import combinations as _icombs
+
+        import pytz
+
         from odoo.addons.resource.models.utils import Intervals
         for rec in self:
             combo = rec.combination_id
@@ -645,8 +629,8 @@ class ResourceBooking(models.Model):
         """Suppress calendar.event invite/update notifications, then guarantee
         the expected attendees are on the event.
 
-        OCA's resource_booking._sync_meeting creates and writes the linked
-        calendar.event with mail_notify_author=True (set in OCA's
+        The core's _sync_meeting creates and writes the linked
+        calendar.event with mail_notify_author=True (set in the core's
         calendar_event create override) and from_ui=True on reschedule.
         Both paths fire the stock Odoo "Date mise à jour" notification to
         the booker, on top of our own branded confirmation/reminder
@@ -686,14 +670,14 @@ class ResourceBooking(models.Model):
         reste en place. Le retrait des ressources non retenues d'un K-of-N reste
         la responsabilité d'`action_confirm`.
         """
-        # Même garde de récursion que l'implémentation OCA.
+        # Même garde de récursion que la synchronisation du cœur (R17).
         already_syncing = self.env.context.get("syncing_booking_ids") or []
-        for one in self - self.browse(already_syncing):
-            meeting = one.meeting_id
-            if not (meeting and one.start):
+        for reservation in self - self.browse(already_syncing):
+            meeting = reservation.meeting_id
+            if not (meeting and reservation.start):
                 continue
             missing = (
-                one.partner_ids | one._bf_assigned_partners()
+                reservation.partner_ids | reservation._bf_assigned_partners()
             ) - meeting.partner_ids
             if missing:
                 meeting.with_context(
@@ -706,7 +690,7 @@ class ResourceBooking(models.Model):
 
         ⚠️ Le contrôle de disponibilité est une LECTURE, et deux lectures
         simultanées voient la même place libre. Avec le plafond habituel de 1,
-        c'est sans conséquence : la contrainte d'OCA repose sur l'événement
+        c'est sans conséquence : la contrainte du cœur repose sur l'événement
         d'agenda déjà écrit, et la deuxième transaction échoue. Au-delà de 1,
         deux visiteurs peuvent lire « 2 réservations sur 3 » en même temps et
         écrire tous les deux, ce qui donne 4 personnes pour 3 places.
@@ -714,6 +698,10 @@ class ResourceBooking(models.Model):
         On pose donc un verrou sur la LIGNE DU TYPE, et seulement quand l'heure
         est écrite sur un type à plusieurs places : la page publique, qui ne
         fait que regarder la grille, n'attend jamais.
+
+        Un déplacement monte aussi la révision du `.ics` (`_bf_ics_revisions`),
+        dans la même écriture : une écriture à part repasserait par la
+        synchronisation de l'événement.
         """
         if self and {"start", "duration"} & set(vals) and self._bf_is_staff_user():
             # Déplacement par l'équipe, voir `_bf_moved_by_staff`.
@@ -728,7 +716,76 @@ class ResourceBooking(models.Model):
                     "ORDER BY id FOR UPDATE",
                     (tuple(types.ids),),
                 )
-        return super().write(vals)
+        revisions = self._bf_ics_revisions(vals)
+        if not revisions:
+            return super().write(vals)
+        if len(self) == 1:
+            return super().write(dict(vals, bf_ics_sequence=revisions[self.id]))
+        resultat = True
+        for reservation in self:
+            valeurs = vals
+            if reservation.id in revisions:
+                valeurs = dict(vals, bf_ics_sequence=revisions[reservation.id])
+            resultat = super(ResourceBooking, reservation).write(valeurs) and resultat
+        return resultat
+
+    # ------------------------------------------------------------------
+    # Identité du .ics
+    # ------------------------------------------------------------------
+
+    def _bf_ics_uid(self):
+        """L'UID de tout `.ics` envoyé pour cette réservation.
+
+        🔴 La formule est celle que la confirmation emploie depuis toujours, à
+        l'octet : les réservations déjà confirmées ont reçu cet UID, et leurs
+        avis suivants doivent retrouver la même entrée d'agenda. La changer
+        doublerait la rencontre dans l'agenda de chacune.
+        """
+        self.ensure_one()
+        base_url = self.get_base_url()
+        hote = base_url.split("//")[1] if "//" in base_url else "odoo"
+        return f"bf-appointment-{self.id}@{hote}"
+
+    def _bf_ics_sequence(self):
+        """Le SEQUENCE du prochain `.ics` de cette réservation.
+
+        Le plus grand du plancher de la réservation et de la révision de son
+        événement d'agenda, quand `bf_calendar_invite` en tient une (lien mou) :
+        l'avis de changement de ce module part avec celle de l'événement, et le
+        rappel suivant ne doit pas reculer derrière lui.
+        """
+        self.ensure_one()
+        sequence = self.bf_ics_sequence or 0
+        evenement = self.sudo().meeting_id
+        if evenement and "bf_ics_sequence" in evenement._fields:
+            sequence = max(sequence, evenement.bf_ics_sequence or 0)
+        return sequence
+
+    def _bf_ics_revisions(self, vals):
+        """{id: nouveau plancher} des réservations que `vals` déplace.
+
+        Un déplacement est un changement de `start` ou de `duration` sur une
+        réservation qui avait déjà une heure : la première prise de créneau
+        n'est pas une révision. Retirer l'heure en est une : l'événement
+        disparaît avec elle, et celui de la prochaine heure repart de zéro,
+        alors que les agendas tiennent encore l'ancien `.ics`.
+        """
+        revisions = {}
+        if not {"start", "duration"} & set(vals):
+            return revisions
+        for reservation in self:
+            if not reservation.start or not reservation.active:
+                continue
+            bouge = (
+                "start" in vals
+                and fields.Datetime.to_datetime(vals["start"]) != reservation.start
+            ) or (
+                "duration" in vals
+                and float(vals["duration"] or 0) != float(reservation.duration or 0)
+            )
+            if bouge:
+                revisions[reservation.id] = reservation._bf_ics_sequence() + 1
+        return revisions
 
     # ------------------------------------------------------------------
     # Déplacer par l'équipe, depuis l'agenda ou la fiche (2.62.0)
@@ -746,7 +803,7 @@ class ResourceBooking(models.Model):
             return False
         user = self.env.user
         return bool(user) and user._is_internal() and user.has_group(
-            "resource_booking.group_manager"
+            "bf_booking.group_manager"
         )
 
     def _bf_moved_by_staff(self):
@@ -755,8 +812,8 @@ class ResourceBooking(models.Model):
         Les disponibilités d'un type disent ce qu'on OFFRE au client. Elles ne
         disent pas où l'équipe a le droit de placer une rencontre qu'elle a
         négociée elle-même. Mesuré en production : déplacer un rendez-vous hors
-        des heures offertes rendait « Cannot schedule these bookings because
-        no resources are selected for them », sans issue.
+        des heures offertes rendait le refus anglais de l'ancien cœur, qui
+        disait qu'aucune ressource n'était choisie, sans issue.
 
         🔴 Le rôle ne suffit pas, il faut aussi le drapeau
         `bf_staff_reschedule`, posé par les deux portes d'un déplacement : la
@@ -773,7 +830,7 @@ class ResourceBooking(models.Model):
         """Ne jamais lâcher la ressource en place, hors de la page publique.
 
         🔴 C'est ICI que naissait le faux motif. À chaque changement d'heure,
-        `_compute_combination_id` d'OCA repasse par cette méthode. Quand
+        `_compute_combination_id` du cœur repasse par cette méthode. Quand
         aucune combinaison n'est libre au nouvel horaire, elle rend un vide et
         la ressource est effacée. Ensuite, de deux choses l'une : la contrainte
         Python refuse une réservation « sans ressource » (le message rencontré
@@ -782,7 +839,7 @@ class ResourceBooking(models.Model):
 
         Garder la combinaison ramène la décision là où elle doit se prendre,
         dans `_check_scheduling`, qui laisse passer un gestionnaire et donne la
-        vraie raison aux autres. La page publique n'est pas touchée : OCA y
+        vraie raison aux autres. La page publique n'est pas touchée : le cœur y
         lève son propre refus avant d'arriver au vide.
 
         La combinaison n'est gardée que si le type l'offre encore : après un
@@ -804,10 +861,11 @@ class ResourceBooking(models.Model):
         Tout le reste (heures offertes, créneau déjà pris) est un choix qu'il
         fait en connaissance de cause, et le suivi de `start` dit qui l'a fait.
 
-        Pour les autres, la décision reste celle d'OCA : on n'en réécrit que
-        le message, parce qu'il est en anglais (le fr.po d'OCA est vide) et
-        parce qu'une ressource vidée par l'attribution automatique veut dire
-        « personne n'est libre », pas « personne n'a été choisi ».
+        Pour les autres, la décision reste celle du cœur : on n'en réécrit que
+        le message, parce qu'une ressource vidée par l'attribution automatique
+        veut dire « personne n'est libre », pas « personne n'a été choisi », et
+        pour donner le motif de chaque réservation. Le message de l'ancien cœur
+        était de plus en anglais (son fr.po était vide).
         """
         if self._bf_moved_by_staff():
             sans_ressource = self.filtered("meeting_id") - self.with_context(
@@ -821,37 +879,35 @@ class ResourceBooking(models.Model):
         except ValidationError:
             message = self._bf_scheduling_message()
             if not message:
-                # Notre lecture ne retrouve pas le refus d'OCA : son message
+                # Notre lecture ne retrouve pas le refus du cœur : son message
                 # vaut mieux qu'aucun.
                 raise
             raise ValidationError(message) from None
 
     def _bf_scheduling_problems(self):
-        """[(réservation, motif)] pour chaque réservation qui ne tient pas.
-
-        Même lecture que `_check_scheduling` d'OCA, pour que le motif affiché
-        soit celui qui a réellement bloqué.
+        """Même lecture que le contrôle de planification du cœur (R12), pour que
+        le motif affiché soit celui qui a réellement bloqué.
         """
         problemes = []
-        now = fields.Datetime.now()
-        for booking in self.filtered("meeting_id"):
-            if not booking.with_context(active_test=False).combination_id.resource_ids:
-                if booking.combination_auto_assign:
-                    motif = _("aucune ressource n'est libre à cet horaire")
+        maintenant = fields.Datetime.now()
+        for reservation in self.filtered("meeting_id"):
+            combinaison = reservation.with_context(active_test=False).combination_id
+            if not combinaison.resource_ids:
+                if reservation.combination_auto_assign:
+                    motif = _("aucune ressource libre à cet horaire")
                 else:
-                    motif = _("aucune ressource n'est attribuée")
-                problemes.append((booking, motif))
+                    motif = _("aucune ressource attribuée")
+                problemes.append((reservation, motif))
                 continue
-            if booking.stop and booking.stop < now:
+            if not reservation.start or (
+                reservation.stop and reservation.stop < maintenant
+            ):
                 continue
-            start_dt = fields.Datetime.context_timestamp(booking, booking.start)
-            end_dt = fields.Datetime.context_timestamp(booking, booking.stop)
-            disponible = booking._get_intervals(start_dt, end_dt)
-            if not _availability_is_fitting(disponible, start_dt, end_dt):
-                problemes.append((booking, _(
-                    "l'horaire sort des disponibilités du type ou de la "
-                    "ressource, ou la ressource est déjà prise"
-                )))
+            debut = reservation._en_fuseau(reservation.start)
+            fin = reservation._en_fuseau(reservation.stop or reservation.start)
+            disponible = reservation._get_intervals(debut, fin)
+            if not _availability_is_fitting(disponible, debut, fin):
+                problemes.append((reservation, _("créneau non libre")))
         return problemes
 
     def _bf_scheduling_message(self):
@@ -859,11 +915,14 @@ class ResourceBooking(models.Model):
         if not problemes:
             return ""
         lignes = "\n".join(
-            "- %s : %s" % (booking.display_name, motif)
-            for booking, motif in problemes
+            f"{booking.display_name} : {motif}" for booking, motif in problemes
         )
-        message = _("Ces rendez-vous ne peuvent pas être placés à cet horaire :\n\n%s",
-                    lignes)
+        message = _(
+            "Horaire refusé pour :\n%s\n"
+            "Vérifiez l'horaire du type, celui de la ressource et ses autres "
+            "rendez-vous.",
+            lignes,
+        )
         if not self._bf_is_staff_user():
             message += "\n\n" + _(
                 "Un gestionnaire des rendez-vous peut les déplacer quand même."
@@ -895,7 +954,7 @@ class ResourceBooking(models.Model):
         personne recevrait un courriel lui redemandant ce qu'elle vient
         d'accorder.
 
-        OCA's action_confirm unions in `combination_id.resource_ids.user_id.partner_id`
+        The core's action_confirm unions in `combination_id.resource_ids.user_id.partner_id`
         on the meeting (re-adding ALL combination resources, including non-attendees
         for K-of-N). We post-process to keep only `attendee_resource_ids` partners.
         """
@@ -928,7 +987,7 @@ class ResourceBooking(models.Model):
             for booking in self:
                 try:
                     booking._bf_ensure_consents(source_note="action_confirm")
-                except Exception:  # noqa: BLE001
+                except Exception:
                     _logger.exception(
                         "Consentements à la confirmation (réservation %s)", booking.id)
         return result
@@ -978,7 +1037,7 @@ class ResourceBooking(models.Model):
         # Le sujet réel du rendez-vous, pas la consigne du formulaire.
         vals["description"] = self._bf_meeting_description()
         # 🔴 La marque d'annulation se repose ICI, et pas seulement dans
-        # `action_cancel`. `_sync_meeting` d'OCA tourne à CHAQUE écriture sur la
+        # `action_cancel`. `_sync_meeting` du cœur tourne à CHAQUE écriture sur la
         # réservation et réécrit l'événement depuis ce dictionnaire, qui pose
         # `show_as="busy"` en dur. Marquer l'événement une fois et s'en remettre
         # au ciel, c'est le voir repasser en « occupé » à la première écriture
@@ -1004,7 +1063,7 @@ class ResourceBooking(models.Model):
         # Remove any partners from the full set that aren't in the K subset,
         # then ensure the K subset partners are present.
         partner_cmd = list(vals.get("partner_ids", []))
-        # Strip OCA's add commands for non-attendee resource partners
+        # Strip the core's add commands for non-attendee resource partners
         excluded_partner_ids = (full_resource_partners - attendee_partners).ids
         partner_cmd = [
             cmd for cmd in partner_cmd
@@ -1020,7 +1079,7 @@ class ResourceBooking(models.Model):
     def toggle_active(self):
         """Reviving a cancelled booking gives it back to the queue, as before.
 
-        ⚠️ Written because keeping the meeting quietly changed what OCA's
+        ⚠️ Written because keeping the meeting quietly changed what the core's
         "Set pending" button does. `state` is computed from `meeting_id`: with
         the meeting deleted, un-archiving returned the booking to `pending`,
         which is what the label promises. With the meeting kept, the very same
@@ -1087,16 +1146,16 @@ class ResourceBooking(models.Model):
     def action_cancel(self):
         """Override to preserve access_token AND unlink the orphan calendar.event.
 
-        Two OCA resource_booking gotchas patched here:
+        Two booking-core gotchas patched here:
 
         1. action_cancel clears access_token, which breaks the "Voir le
            rendez-vous" link in previously-sent confirmation emails. We
            preserve the token so the booker still lands on the confirmation
            page (showing cancelled state).
-        2. action_cancel sets active=False on the booking but leaves the
-           linked calendar.event behind. The orphan event keeps blocking
-           slots in combinations._get_intervals(), so the same combination
-           shows "no availability" on slots that should be free. We unlink
+        2. The old core's action_cancel set active=False on the booking but
+           left the linked calendar.event behind. The orphan event kept
+           blocking slots in combinations._get_intervals(), so the same
+           combination showed "no availability" on slots that should be free. We unlink
            the calendar.event after cancellation. The
            calendar_event._track_subtype override already suppresses any
            tracking notifications on these events, so the unlink is silent.
@@ -1109,6 +1168,11 @@ class ResourceBooking(models.Model):
         keep = self._bf_can_keep_meetings()
         kept = self.mapped("meeting_id") if keep else self.env["calendar.event"]
         meeting_ids = [] if keep else [b.meeting_id.id for b in self if b.meeting_id]
+        # L'annulation est une révision du `.ics` (RFC 5545 §3.8.7.4) : un
+        # `METHOD:CANCEL` au même SEQUENCE que l'invitation n'est pas plus
+        # récent qu'elle, et un agenda peut l'écarter. Lue AVANT : l'événement,
+        # et sa révision, peuvent disparaître avec l'annulation.
+        revisions = {b.id: b._bf_ics_sequence() + 1 for b in self if b.active}
         result = super(
             ResourceBooking, self.with_context(bf_cancel_keep_meeting=keep)
         ).action_cancel()
@@ -1119,10 +1183,14 @@ class ResourceBooking(models.Model):
             start = starts.get(booking.id)
             if start and not booking.cancelled_start:
                 booking.sudo().cancelled_start = start
+            if booking.id in revisions:
+                booking.sudo().bf_ics_sequence = max(
+                    revisions[booking.id], booking._bf_ics_sequence() + 1,
+                )
         if meeting_ids:
-            # Belt + suspenders. Current OCA action_unschedule unlinks the
+            # Belt + suspenders. The core's action_unschedule unlinks the
             # meeting before we get here, so .exists() filters those out and
-            # this is usually a no-op. But if a future OCA regression or
+            # this is usually a no-op. But if a future core regression or
             # an alternative cancel path leaves the event behind, this
             # ensures the slot is freed immediately.
             events = (
@@ -1153,7 +1221,7 @@ class ResourceBooking(models.Model):
         # ⚠️ Lu AVANT de poser le jeton, qui est posé juste dessous : un jeton
         # déjà là dit qu'un appel PRÉCÉDENT a donné sa salle à la réservation.
         # Sans lui, c'est une première confirmation, et le lien qu'elle porte
-        # (celui du type, recopié par l'OCA, ou une salle collée à la main)
+        # (celui du type, recopié par le cœur, ou une salle collée à la main)
         # n'est pas le sien : on ne le reprend ni ne le renomme.
         deja_generee = bool(self.video_room_token)
         if not self.video_room_token:
@@ -1539,23 +1607,18 @@ class ResourceBooking(models.Model):
 
     @api.depends("start")
     def _compute_is_overdue(self):
-        """Verrou de modification/annulation.
+        """Le verrou de modification et d'annulation.
 
-        Ventilation du « Modifications Deadline » OCA : ce verrou est désormais
-        piloté par `type_id.modification_lock_hours`, distinct du plancher de
-        disponibilité (`type_id.modifications_deadline`, relabellé « Préavis
-        minimum avant réservation »). Passé le verrou, `is_modifiable` (OCA)
-        tombe à False pour le portail; l'auto-annulation OCA des réservations
-        non confirmées reste inchangée.
+        Il est piloté par `type_id.modification_lock_hours`, distinct du préavis
+        minimum avant réservation (`type_id.modifications_deadline`). Passé le
+        verrou, le portail ne permet plus de modifier.
         """
-        now = fields.Datetime.now()
-        for one in self:
-            if not one.start:
-                one.is_overdue = False
-                continue
-            lock_hours = one.type_id.modification_lock_hours or 0.0
-            deadline = one.start - timedelta(hours=lock_hours)
-            one.is_overdue = now > deadline
+        maintenant = fields.Datetime.now()
+        for booking in self:
+            verrou = timedelta(hours=booking.type_id.modification_lock_hours or 0)
+            booking.is_overdue = bool(booking.start) and (
+                maintenant > booking.start - verrou
+            )
 
     # ---- Locale-aware calendar labels (public scheduling page) ----
 
@@ -1601,8 +1664,8 @@ class ResourceBooking(models.Model):
         locataires qui n'affichent pas leur raison sociale.
 
         ⚠️ `name` est un Char NON traduit : la langue utilisée ici est figée
-        pour toujours. Le formulaire public, lui, peut tourner en anglais sur
-        un simple `Accept-Language` de navigateur — sans `lang` explicite, un
+        pour toujours. Le formulaire public, lui, peut tourner en anglais (un
+        préfixe /en/ ou un témoin `frontend_lang`) — sans `lang` explicite, un
         RDV francophone ressortait « Flexible meeting - … » dans l'agenda.
         L'appelant passe donc la langue du réservant (à défaut celle de
         l'organisateur), jamais celle de la requête HTTP.
@@ -1631,7 +1694,7 @@ class ResourceBooking(models.Model):
         """Titre complet de la rencontre, celui que l'agenda affiche.
 
         Le nom de la réservation est recopié sur l'événement d'agenda à chaque
-        écriture (`_sync_meeting` de l'OCA), et le SUMMARY du .ics le reprend :
+        écriture (`_sync_meeting` du cœur), et le SUMMARY du .ics le reprend :
         c'est le titre que l'organisateur lit dans son agenda et que la
         personne voit dans le sien. Les courriels et le .ics disent la même
         chose. Ils nommaient le TYPE (« Rencontre flexible »), plus court et
@@ -1984,7 +2047,7 @@ class ResourceBooking(models.Model):
     def _bf_meeting_description(self):
         """Corps de l'événement d'agenda : ce que le demandeur a écrit.
 
-        L'OCA pose ``description = type_id.requester_advice``, c'est-à-dire le
+        Le cœur pose ``description = type_id.requester_advice``, c'est-à-dire le
         texte d'accompagnement du formulaire public (« Décrivez brièvement le
         sujet pour qu'on prépare la rencontre… »). C'est une consigne adressée
         au demandeur AVANT qu'il réserve : recopiée dans l'agenda, elle occupe
@@ -2005,7 +2068,7 @@ class ResourceBooking(models.Model):
 
         ⚠️ Le libellé des questions (`appointment.intake.field.name`) et le
         conseil au demandeur sont des champs TRADUITS, et le formulaire public
-        suit l'`Accept-Language` du navigateur. Lus dans la langue de la
+        suit la langue de la page (préfixe /en/ ou témoin). Lus dans la langue de la
         requête, ils ressortent « What is this about? » dans l'agenda d'un RDV
         par ailleurs francophone. On fige donc la langue du demandeur, à défaut
         celle de l'organisateur — même règle que `_bf_build_title`.
@@ -2084,19 +2147,28 @@ class ResourceBooking(models.Model):
     # ---- ICS Generation ----
 
     def _generate_ics_data(self):
-        """Generate ICS calendar data for this booking."""
+        """Generate ICS calendar data for this booking.
+
+        Une réservation annulée rend le même fichier en `METHOD:CANCEL` et
+        `STATUS:CANCELLED`, sur le créneau perdu (`cancelled_start`), sous le
+        même UID et avec un SEQUENCE plus grand : c'est ce qui retire l'entrée
+        de l'agenda. Les invités confirmés sont des ATTENDEE comme la personne
+        qui réserve.
+        """
         self.ensure_one()
-        if not self.start:
+        annulee = self.state == "canceled"
+        debut = self.start or (self.cancelled_start if annulee else False)
+        if not debut:
             return False
         duration_hours = self.duration or 1.0
-        stop = self.start + timedelta(hours=duration_hours)
+        stop = debut + timedelta(hours=duration_hours)
         # Localize once, in the booker display tz, and reuse for BOTH the
         # human-readable DESCRIPTION and DTSTART/DTEND below — otherwise the
         # notes text renders in naive UTC and contradicts the grid time
         # (the same bug class, just in the .ics body instead of the email).
         tzname = self._get_ics_tzname()
         tz = ZoneInfo(tzname)
-        start_local = self.start.replace(tzinfo=ZoneInfo("UTC")).astimezone(tz)
+        start_local = debut.replace(tzinfo=ZoneInfo("UTC")).astimezone(tz)
         end_local = stop.replace(tzinfo=ZoneInfo("UTC")).astimezone(tz)
         base_url = self.get_base_url()
         booking_url = (
@@ -2155,8 +2227,7 @@ class ResourceBooking(models.Model):
         description = "\n".join(desc_parts)
         # Location
         location = self.videocall_location or self.location or ""
-        # UID
-        uid = f"bf-appointment-{self.id}@{base_url.split('//')[1] if '//' in base_url else 'odoo'}"
+        uid = self._bf_ics_uid()
         # Format dates. Odoo stores datetimes naive-UTC. For America/Toronto we
         # ship a matching VTIMEZONE and render DTSTART/DTEND with TZID; for any
         # other zone we have no VTIMEZONE to ship, so we emit the instant in
@@ -2171,7 +2242,7 @@ class ResourceBooking(models.Model):
             dtend_line = f"DTEND;TZID={tzname}:{end_local.strftime('%Y%m%dT%H%M%S')}\r\n"
         else:
             vtimezone_block = ""
-            dtstart_line = f"DTSTART:{self.start.strftime('%Y%m%dT%H%M%S')}Z\r\n"
+            dtstart_line = f"DTSTART:{debut.strftime('%Y%m%dT%H%M%S')}Z\r\n"
             dtend_line = f"DTEND:{stop.strftime('%Y%m%dT%H%M%S')}Z\r\n"
         summary = _escape_ics(
             self.bf_title()
@@ -2190,22 +2261,23 @@ class ResourceBooking(models.Model):
             "VERSION:2.0\r\n"
             "PRODID:-//Blue Fox Inc//BF Appointment//FR\r\n"
             "CALSCALE:GREGORIAN\r\n"
-            "METHOD:REQUEST\r\n"
+            f"METHOD:{'CANCEL' if annulee else 'REQUEST'}\r\n"
             + vtimezone_block
             + "BEGIN:VEVENT\r\n"
             f"UID:{uid}\r\n"
+            f"SEQUENCE:{self._bf_ics_sequence()}\r\n"
             f"DTSTAMP:{dtstamp}\r\n"
             + dtstart_line
             + dtend_line
             + f"SUMMARY:{summary}\r\n"
             f'ORGANIZER;CN="{organizer_name}":mailto:{organizer_email}\r\n'
         )
-        if self.partner_id and self.partner_id.email:
-            attendee_name = _escape_ics_param(self.partner_id.name or "")
+        for attendee_name, attendee_email in self._bf_ics_attendees():
+            cn = f'CN="{_escape_ics_param(attendee_name)}";' if attendee_name else ""
             ics += (
-                f'ATTENDEE;CN="{attendee_name}";ROLE=REQ-PARTICIPANT;'
+                f"ATTENDEE;{cn}ROLE=REQ-PARTICIPANT;"
                 f"PARTSTAT=NEEDS-ACTION;RSVP=TRUE:"
-                f"mailto:{self.partner_id.email}\r\n"
+                f"mailto:{attendee_email}\r\n"
             )
         if location:
             ics += f"LOCATION:{_escape_ics(location)}\r\n"
@@ -2213,11 +2285,34 @@ class ResourceBooking(models.Model):
             ics += f"URL:{self.videocall_location}\r\n"
         ics += f"DESCRIPTION:{_escape_ics(description)}\r\n"
         ics += (
-            "STATUS:CONFIRMED\r\n"
+            f"STATUS:{'CANCELLED' if annulee else 'CONFIRMED'}\r\n"
             "END:VEVENT\r\n"
             "END:VCALENDAR\r\n"
         )
         return ics.encode("utf-8")
+
+    def _bf_ics_attendees(self):
+        """[(nom, adresse)] des ATTENDEE du `.ics` : la personne qui réserve,
+        puis les invités confirmés.
+
+        Un même fichier part à chacun : un invité qui reçoit un `METHOD:REQUEST`
+        où il ne figure pas n'a rien à accepter, et certains agendas
+        l'écartent. Le nom d'un invité n'est donné que s'il est connu
+        (`bf_salutation_name`) : une partie d'adresse n'est pas un nom.
+        """
+        self.ensure_one()
+        participants = []
+        vues = set()
+        if self.partner_id and self.partner_id.email:
+            participants.append((self.partner_id.name or "", self.partner_id.email))
+            vues.add(self.partner_id.email.strip().lower())
+        for invite in self.sudo().guest_ids.filtered(lambda g: g.state == "confirmed"):
+            adresse = (invite.partner_id.email or invite.email or "").strip()
+            if not adresse or adresse.lower() in vues:
+                continue
+            vues.add(adresse.lower())
+            participants.append((invite.bf_salutation_name(), adresse))
+        return participants
 
     def _get_booker_display_tz(self):
         """Timezone for ALL booker-facing renders: the web confirmation page,
@@ -2264,15 +2359,15 @@ class ResourceBooking(models.Model):
         return tz_name if tz_name and tz_name != "UTC" else None
 
     def _get_available_slots(self, start_dt, end_dt):
-        """Re-bucket OCA's portal slot grid into the booker's display timezone.
+        """Re-bucket the core's portal slot grid into the booker's display timezone.
 
-        OCA builds the slot grid from intervals that each retain their own
-        resource calendar's tz. In the NZ two-layer setup that means the
+        The old core built the slot grid from intervals that each kept their own
+        resource calendar's tz. In the NZ two-layer setup that meant the
         Montréal display calendar (America/Toronto) and the Auckland
-        availability calendar (Pacific/Auckland) contribute slots in DIFFERENT
-        offsets, grouped by ``.date()``. A Québec booker then sees Auckland-time
-        bubbles mislabelled under the wrong day -- they pick "19 juin 8h" and it
-        lands on the 18th (measured 2026-06-17).
+        availability calendar (Pacific/Auckland) contributed slots in DIFFERENT
+        offsets, grouped by ``.date()``. A Québec booker then saw Auckland-time
+        bubbles mislabelled under the wrong day -- they picked "19 juin 8h" and
+        it landed on the 18th (measured 2026-06-17).
 
         We convert every slot to ``_get_booker_display_tz()`` (or the explicit
         context tz the picker passes) and regroup by the LOCAL date, deduping
@@ -2397,11 +2492,23 @@ class ResourceBooking(models.Model):
                         "bf_appointment.mail_template_appointment_cancellation",
                     ).sudo()
                     booking._send_appointment_email(
-                        template, attach_ics=False, recipient="booker",
+                        template, attach_ics=True, recipient="booker",
                     )
                 except Exception as error:
                     _logger.error(
                         "Failed to send cancellation email for booking %d: %s",
+                        booking.id, error,
+                    )
+                # Les invités confirmés tiennent la rencontre dans leur agenda
+                # aussi : sans avis, elle y resterait. Ils suivent la case de la
+                # personne qui réserve, puisque c'est elle qui les a conviés.
+                try:
+                    booking.sudo().guest_ids.filtered(
+                        lambda g: g.state == "confirmed"
+                    )._bf_send_cancellation()
+                except Exception as error:  # noqa: BLE001 - voir la docstring
+                    _logger.error(
+                        "Failed to send guest cancellation for booking %d: %s",
                         booking.id, error,
                     )
             if not to_organizer:
@@ -2418,7 +2525,7 @@ class ResourceBooking(models.Model):
                         "bf_appointment.mail_template_organizer_cancellation",
                     ).sudo()
                     booking._send_appointment_email(
-                        org_template, attach_ics=False, recipient="organizer",
+                        org_template, attach_ics=True, recipient="organizer",
                     )
             except Exception as error:
                 _logger.error(
@@ -2729,8 +2836,8 @@ class ResourceBooking(models.Model):
             #
             # Vécu en production du 2026-08-30 au 2026-08-31. L'écriture de
             # `sent_schedule_ids` sur une réservation faisait lever
-            # `_check_scheduling` d'OCA (« Cannot schedule these bookings
-            # because no resources are selected ») : une automatisation du
+            # `_check_scheduling` de l'ancien cœur (son refus anglais, qui
+            # disait qu'aucune ressource n'était choisie) : une automatisation du
             # locataire filtrant sur `state` force un recalcul de `state` au
             # milieu de cette écriture, et la contrainte s'exécute alors sur un
             # enregistrement à moitié écrit. L'exception remontait hors de la
@@ -3197,13 +3304,13 @@ class ResourceBooking(models.Model):
         l'avatar des messages passent tous par ici. Pour une réservation, ce
         jeton est celui que le formulaire public remet au navigateur sur la
         seule adresse tapée : il livrait le nom et l'avatar du `partner_id`
-        (la fiche du carnet, que l'OCA désigne par `_mail_get_partner_fields`)
+        (la fiche du carnet, que le cœur désigne par `_mail_get_partner_fields`)
         et laissait publier sous son nom.
 
         Fermé ici, au modèle, plutôt que route par route : seul l'accès propre
         (droits et règles de la personne connectée) ouvre le fil. Le demandeur
         connecté et l'équipe gardent le leur. Les pages à jeton de ce module
-        n'affichent pas de fil, et le portail de l'OCA ouvert par le jeton
+        n'affichent pas de fil, et le portail du cœur ouvert par le jeton
         renvoie à elles (`controllers/portal.py`).
         """
         for cle in ("token", "hash", "pid"):
@@ -3549,7 +3656,7 @@ class ResourceBooking(models.Model):
             crees |= consent
             try:
                 consent._send_consent_request_email()
-            except Exception:  # noqa: BLE001
+            except Exception:
                 _logger.exception(
                     "Envoi de la demande de consentement « %s » (réservation %s)",
                     ask["code"], self.id,
@@ -3596,7 +3703,7 @@ class ResourceBooking(models.Model):
         if allow_request and not self.env.context.get("bf_no_consent_request"):
             try:
                 self._bf_request_missing_consents()
-            except Exception:  # noqa: BLE001
+            except Exception:
                 _logger.exception(
                     "Demande de consentement hors bande (réservation %s)", self.id,
                 )

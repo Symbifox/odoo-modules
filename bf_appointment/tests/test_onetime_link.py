@@ -382,10 +382,10 @@ class TestOnetimeLink(TransactionCase):
 
         `ir.ui.view._order` vaut `priority, name, id` : à priorité égale c'est
         le NOM qui tranche, et « resource.booking.search.bf_appointment… »
-        passe avant « resource.booking.view.search » d'OCA. L'écran
+        passait avant « resource.booking.view.search » de l'ancien cœur. L'écran
         « Bookings », dont l'action n'épingle aucune recherche, perdait alors
         sa vue de recherche, sa facette « Involving me » ET les filtres de
-        consentement de Blue Fox — qui sont des extensions de la vue d'OCA,
+        consentement de Blue Fox — qui sont des extensions de la vue du cœur,
         donc l'écran par lequel on trouve les réservations sans consentement.
 
         Rien ne regardait la priorité : c'est par là que le défaut est passé.
@@ -397,21 +397,21 @@ class TestOnetimeLink(TransactionCase):
             self.assertEqual(
                 vue.mode, "primary",
                 "%s n'est plus une vue primaire : les attributs qu'elle pose "
-                "s'appliqueraient alors à la vue d'OCA elle-même" % nom)
+                "s'appliqueraient alors à la vue du cœur elle-même" % nom)
             self.assertGreater(
                 vue.priority, 16,
                 "%s est en priorité %d : elle peut voler le défaut du modèle"
                 % (nom, vue.priority))
 
         for type_vue, xmlid in (
-                ("list", "resource_booking.resource_booking_view_tree"),
-                ("form", "resource_booking.resource_booking_view_form"),
-                ("search", "resource_booking.resource_booking_view_search")):
+                ("list", "bf_booking.resource_booking_view_tree"),
+                ("form", "bf_booking.resource_booking_view_form"),
+                ("search", "bf_booking.resource_booking_view_search")):
             _arch, retenue = self.env["resource.booking"]._get_view(
                 view_type=type_vue)
             self.assertEqual(
                 retenue, self.env.ref(xmlid),
-                "le défaut du modèle pour « %s » n'est plus celui d'OCA, mais "
+                "le défaut du modèle pour « %s » n'est plus celui du cœur, mais "
                 "« %s » : tout écran qui ne pinne pas sa vue le subit"
                 % (type_vue, retenue.name))
 
@@ -420,7 +420,7 @@ class TestOnetimeLink(TransactionCase):
 
         `getActiveActions` ne lit que l'arch de la vue COURANTE
         (`web/views/utils.js`) : le contexte de l'action n'y change rien. En
-        cliquant une ligne, on atteignait le formulaire d'OCA avec son bouton
+        cliquant une ligne, on atteignait le formulaire du cœur avec son bouton
         « Nouveau » et son « Supprimer », et la réservation née là sortait de
         la liste par son domaine — exactement ce que la vue disait empêcher.
 
@@ -513,7 +513,7 @@ class TestOnetimeLink(TransactionCase):
         """🔴 La seconde feuille du défaut (`start = False`) est une GARDE.
 
         Mesuré le 2026-11-12, uid 2 : aucune réservation de BF ni de PMEC n'est
-        « en attente » avec un créneau, archivées comprises. OCA dérive l'état
+        « en attente » avec un créneau, archivées comprises. Le cœur dérive l'état
         du `meeting_id` (`_compute_state`), jamais du `start`. Une mutation qui
         retire cette feuille survit donc à tout semis ordinaire — et ça ne dit
         pas que la garde est morte, ça dit qu'aucun contrôle ne la regarde.

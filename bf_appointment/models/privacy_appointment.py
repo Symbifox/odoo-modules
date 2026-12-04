@@ -379,7 +379,7 @@ class ResourceBooking(models.Model):
         - les réponses au questionnaire d'accueil et les invités, avec les
           courriels envoyés aux invités ;
         - les participants, remplacés par le contact « Personne anonymisée »
-          (le champ est obligatoire chez l'OCA), qui reprend l'état de réponse
+          (le champ est obligatoire au cœur), qui reprend l'état de réponse
           du demandeur : une réservation confirmée le reste ;
         - le titre, la description, le motif d'annulation, le lien de visio,
           les jetons et la provenance ;
@@ -524,7 +524,7 @@ class ResourceBooking(models.Model):
 
     def _bf_privacy_requester_state(self):
         """L'état de réponse du demandeur sur l'événement : c'est lui que
-        l'OCA lit pour dire « confirmée »."""
+        le cœur lit pour dire « confirmée »."""
         self.ensure_one()
         for attendee in self.meeting_id.attendee_ids:
             if attendee.partner_id in self.partner_ids:

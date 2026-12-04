@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Une ressource se modifie sans le groupe Réservations.
 
 La contrainte `_check_bookings_scheduling` d'OCA cherchait les réservations
@@ -12,7 +11,7 @@ levait une AccessError. Ces essais tiennent en place :
 * le refus ne nomme ni le client ni la réservation à qui ne peut pas la lire,
   et reste détaillé pour un gestionnaire des rendez-vous ;
 * un administrateur sans groupe Réservations crée un horaire de travail (même
-  contrainte d'OCA sur `resource.calendar`).
+  contrainte du cœur sur `resource.calendar`).
 """
 
 from datetime import timedelta
@@ -22,8 +21,8 @@ from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 _GROUPES_RESERVATIONS = (
-    "resource_booking.group_user",
-    "resource_booking.group_manager",
+    "bf_booking.group_user",
+    "bf_booking.group_manager",
 )
 
 
@@ -67,7 +66,7 @@ class TestRessourceSansGroupe(TransactionCase):
         )
         cls.gestionnaire = new_test_user(
             cls.env, login="gestionnaire_ressource",
-            groups="base.group_user,resource_booking.group_manager",
+            groups="base.group_user,bf_booking.group_manager",
         )
         cls.conseillere = new_test_user(
             cls.env, login="conseillere_ressource", groups="base.group_user",
@@ -97,7 +96,7 @@ class TestRessourceSansGroupe(TransactionCase):
         """L'essai ne vaut rien si une base l'inscrit quand même au groupe."""
         for xmlid in _GROUPES_RESERVATIONS:
             if user.has_group(xmlid):
-                self.skipTest("%s hérite de %s sur cette base" % (user.login, xmlid))
+                self.skipTest(f"{user.login} hérite de {xmlid} sur cette base")
 
     def _reservation(self):
         """Une réservation planifiée à 10 h UTC, dans trois jours."""
@@ -163,7 +162,7 @@ class TestRessourceSansGroupe(TransactionCase):
         self.assertNotIn("Zéphyrine", message)
         self.assertNotIn("Cachemaille", message)
         self.assertNotIn(self.booking_type.name, message)
-        self.assertNotIn("Ces rendez-vous ne peuvent pas", message)
+        self.assertNotIn("Horaire refusé pour", message)
         self.assertIn("Demandez à un gestionnaire des rendez-vous", message)
 
     def test_conflit_detaille_pour_un_gestionnaire(self):
@@ -172,5 +171,5 @@ class TestRessourceSansGroupe(TransactionCase):
             self.ressource.with_user(self.gestionnaire).write(
                 {"tz": "Pacific/Auckland"})
         message = str(refus.exception)
-        self.assertIn("Ces rendez-vous ne peuvent pas être placés", message)
+        self.assertIn("Horaire refusé pour", message)
         self.assertIn("Zéphyrine Cachemaille - Type ressource sans groupe", message)

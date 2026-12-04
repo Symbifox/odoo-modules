@@ -28,7 +28,9 @@ class TestCronRappels(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True, tz="UTC"))
+        cls.env = cls.env(
+            context=dict(cls.env.context, tracking_disable=True, tz="UTC")
+        )
         attendances = [
             Command.create({
                 "name": f"All day {d}", "dayofweek": str(d),
@@ -40,7 +42,7 @@ class TestCronRappels(TransactionCase):
             "name": "24/7 Rappels", "attendance_ids": attendances, "tz": "UTC",
         })
         # Deux ressources : deux réservations peuvent alors coexister à la même
-        # heure sans buter sur « toutes les ressources sont occupées ».
+        # heure sans buter sur le refus d'un créneau sans ressource libre.
         cls.combinations = cls.env["resource.booking.combination"]
         for indice in range(2):
             ressource = cls.env["resource.resource"].create({
@@ -118,16 +120,16 @@ class TestCronRappels(TransactionCase):
 
         def _telephone(self):
             if self.id == fautive.id:
-                raise ValidationError(
-                    "Cannot schedule these bookings because no resources "
-                    "are selected for them"
-                )
+                raise ValidationError("Réservation fautive de l'essai")
             return False
 
         with patch.object(
             type(fautive), "_send_appointment_sms", autospec=True, return_value=False
         ), patch.object(
-            type(fautive), "_appointment_sms_phone", autospec=True, side_effect=_telephone
+            type(fautive),
+            "_appointment_sms_phone",
+            autospec=True,
+            side_effect=_telephone,
         ), patch.object(
             type(fautive), "_send_appointment_email", autospec=True
         ) as envoi:

@@ -14,7 +14,7 @@
          2.54.0, corrigé en 2.54.1). On ancre donc sur le compteur des réservations,
          unique dans la page, et on remonte à l'icône de la même entrée. -->
     <template id="portal_my_home_rendez_vous_icon"
-              inherit_id="resource_booking.portal_my_home"
+              inherit_id="bf_booking.portal_my_home"
               name="Portail : icône Rendez-vous sur la tuile des réservations">
         <xpath expr="//t[@t-set='placeholder_count'][contains(@t-value, 'booking_count')]/preceding-sibling::t[@t-set='icon']"
                position="attributes">

@@ -1,7 +1,6 @@
-# -*- coding: utf-8 -*-
-"""Le contrôle de planification d'OCA, rejoué en sudo.
+"""Le contrôle de planification du cœur, rejoué en sudo.
 
-`resource_booking` (OCA) pose sur `resource.resource` et sur
+Le cœur `bf_booking` pose sur `resource.resource` et sur
 `resource.calendar` une contrainte `_check_bookings_scheduling` : changer
 l'horaire, le fuseau, le type ou l'usager lié d'une ressource (ou les heures
 d'un horaire) ne doit pas faire sortir une réservation déjà placée de ses
@@ -20,7 +19,7 @@ Le contrôle n'a pas à dépendre de qui écrit : il est rejoué en sudo, entier
 Une recherche faite au nom d'un usager à qui une règle cache une partie des
 réservations ne contrôlait d'ailleurs que celles qu'il voyait.
 
-⚠️ Le message de refus d'OCA (et sa réécriture par `_check_scheduling` de ce
+⚠️ Le message de refus du cœur (et sa réécriture par `_check_scheduling` de ce
 module) NOMME chaque réservation en conflit : son sujet, ou « client - type -
 heure ». Rejouer en sudo sans rien d'autre ferait lire à quelqu'un qui n'a
 pas le droit de voir ces réservations le nom d'un client et l'objet de son
@@ -35,7 +34,7 @@ from odoo.exceptions import ValidationError
 def check_bookings_as_sudo(records, check, bookings_domain):
     """Rejouer `check(records)` en sudo, sans rien dévoiler des réservations.
 
-    `check` reçoit l'enregistrement en sudo et appelle la contrainte d'OCA.
+    `check` reçoit l'enregistrement en sudo et appelle la contrainte du cœur.
     `bookings_domain` désigne les réservations que le contrôle peut citer
     (un sur-ensemble suffit : il ne sert qu'à décider du message).
     """
@@ -50,10 +49,9 @@ def check_bookings_as_sudo(records, check, bookings_domain):
         if bookings.with_env(records.env).has_access("read"):
             raise
         raise ValidationError(records.env._(
-            "Cette modification ferait sortir des rendez-vous déjà placés des "
-            "disponibilités de la ressource, ou les placerait sur une "
-            "ressource déjà prise. Demandez à un gestionnaire des rendez-vous "
-            "de les déplacer d'abord."
+            "Modification refusée : des rendez-vous déjà réservés ne tiendraient "
+            "plus dans les heures libres de la ressource.\n"
+            "Demandez à un gestionnaire des rendez-vous de les déplacer d'abord."
         )) from None
 
 
@@ -64,7 +62,7 @@ class ResourceResource(models.Model):
     def _check_bookings_scheduling(self):
         return check_bookings_as_sudo(
             self,
-            lambda records: super(
+            lambda records: super(  # noqa: UP008 — la lambda reçoit `records`, pas `self`
                 ResourceResource, records)._check_bookings_scheduling(),
             [("combination_id.resource_ids", "in", self.ids)],
         )

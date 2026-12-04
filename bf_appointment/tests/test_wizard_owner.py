@@ -36,7 +36,7 @@ WIZARDS = (
 
 # Groups of the author AND the colleague: the same rights, so that only the
 # record rule can tell them apart (a refusal from the ACL would prove nothing).
-GROUPS = "base.group_user,resource_booking.group_manager"
+GROUPS = "base.group_user,bf_booking.group_manager"
 
 # Explicit create values, for a wizard the generic filler cannot build alone.
 VALUES = {}

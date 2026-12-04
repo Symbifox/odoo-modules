@@ -67,6 +67,6 @@ class TestLiensCourrielsOdoo(TransactionCase):
 
     def test_le_chemin_all_bookings_est_pose_sur_l_action_oca(self):
         """Le correctif lui-même : c'est bf_appointment qui pose le chemin."""
-        action = self.env.ref("resource_booking.resource_booking_action")
+        action = self.env.ref("bf_booking.resource_booking_action")
         self.assertEqual(action.path, "all-bookings")
         self.assertIn("form", action.view_mode.split(","))

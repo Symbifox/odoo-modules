@@ -1,87 +1,80 @@
-"""Portail de l'OCA ouvert par le jeton d'une réservation : renvoyé aux pages de ce module.
+"""Le portail `/my/bookings/<id>…` du cœur renvoie aux pages de ce module.
 
-🔴 Le jeton d'une réservation (`access_token`) ouvre deux familles de
+🔴 Le jeton d'une réservation (`access_token`) ouvrait deux familles de
 pages : celles de ce module (`/appointment/b/<id>/<jeton>`) et celles du portail
-de `resource_booking` (`/my/bookings/<id>?access_token=<jeton>`). Les secondes
-n'ont aucune des gardes des premières :
+de l'ancien cœur (`/my/bookings/<id>?access_token=<jeton>`). Les secondes
+n'avaient aucune des gardes des premières : titre complet et participants tels
+qu'au carnet, alors que le formulaire public retrouve la fiche par l'adresse
+TAPÉE ; `/confirm` et `/cancel` qui agissaient sur un simple GET (un antivirus de
+messagerie qui suit les liens suffit), sans contrôle d'expiration du lien
+(`_link_is_usable`), sans les consentements demandés à l'écran.
 
-- la fiche montre le titre complet et les participants tels qu'ils sont au
-  carnet, alors que le formulaire public retrouve la fiche par l'adresse TAPÉE,
-  sans preuve que la personne la possède (voir `bf_page_title`) ;
-- `/confirm` et `/cancel` agissent sur un simple GET (un antivirus de messagerie
-  qui suit les liens suffit), sans le contrôle d'expiration du lien
-  (`_link_is_usable`), sans les consentements demandés à l'écran, et avec les
-  avis de l'OCA au lieu des courriels de ce module.
+Depuis 18.0.3.0.0, le cœur `bf_booking`
+n'offre plus qu'une liste et une fiche minimales, et ce module renvoie TOUTE
+personne qui passe le contrôle d'accès, par jeton ou par ses propres droits
+(le demandeur connecté au portail, l'équipe), vers la page correspondante de
+ce module. Le jeton est fabriqué s'il manque, APRÈS le contrôle. Aucune route
+n'agit, ni par GET ni autrement : ni confirmation, ni annulation.
 
-Quand le jeton est la SEULE chose qui ouvre la réservation à la personne, ces
-routes renvoient donc à la page correspondante de ce module, sans rien faire
-d'autre : ni lecture, ni confirmation, ni annulation. Le jeton n'est pas vérifié
-ici, la page d'arrivée le vérifie (un jeton faux y mène à l'accueil).
+Le parcours d'une personne connectée n'est pas cassé : la liste du portail mène
+à `get_portal_url()`, donc ici, donc à la page du module, qui porte le jeton.
 
-Une personne connectée qui ouvre la réservation par ses propres droits (le
-demandeur au portail, l'équipe) garde le portail de l'OCA, même quand le lien
-porte le jeton : `get_portal_url()` l'ajoute à tous les liens du portail (liste,
-boutons, formulaire de confirmation), et les renvoyer tous briserait son
-parcours.
+Un accès refusé suit le comportement du cœur (redirection vers `/my`).
 """
 from urllib.parse import quote
 
 from odoo.exceptions import AccessError, MissingError
 from odoo.http import request, route
 
-from odoo.addons.resource_booking.controllers import portal
-
-
-def _par_le_jeton_seulement(booking_id, access_token):
-    """Vrai quand un jeton est donné et que la personne n'a pas d'accès propre."""
-    if not access_token:
-        return False
-    booking = request.env["resource.booking"].browse(booking_id)
-    try:
-        booking.check_access("read")
-    except (AccessError, MissingError):
-        return True
-    return not booking.exists()
+from odoo.addons.bf_booking.controllers import portal
 
 
 def _page_du_module(booking_id, access_token, suite=""):
-    return request.redirect(
-        "/appointment/b/%d/%s%s" % (booking_id, quote(str(access_token), safe=""), suite),
-        local=True,
-    )
+    jeton = quote(str(access_token), safe="")
+    return request.redirect(f"/appointment/b/{booking_id}/{jeton}{suite}", local=True)
 
 
-class BookingPortalParJeton(portal.CustomerPortal):
+class BookingPortalRenvoi(portal.CustomerPortal):
+
+    def _bf_renvoi(self, booking_id, access_token, suite=""):
+        """Le renvoi vers la page du module, ou None si l'accès est refusé."""
+        try:
+            booking_sudo = self._document_check_access(
+                "resource.booking", booking_id, access_token)
+        except (AccessError, MissingError):
+            return None
+        return _page_du_module(booking_id, booking_sudo._portal_ensure_token(), suite)
 
     @route()
     def portal_booking_page(self, booking_id, access_token=None, **kwargs):
-        if _par_le_jeton_seulement(booking_id, access_token):
-            return _page_du_module(booking_id, access_token)
-        return super().portal_booking_page(booking_id, access_token=access_token, **kwargs)
+        return self._bf_renvoi(booking_id, access_token) or super().portal_booking_page(
+            booking_id, access_token=access_token, **kwargs)
 
     @route()
     def portal_booking_schedule(
         self, booking_id, access_token=None, year=None, month=None, error=None, **kwargs
     ):
-        if _par_le_jeton_seulement(booking_id, access_token):
-            suite = "/schedule"
-            if year and month:
-                suite += "/%d/%d" % (year, month)
-            return _page_du_module(booking_id, access_token, suite)
-        return super().portal_booking_schedule(
-            booking_id, access_token=access_token, year=year, month=month, error=error, **kwargs
-        )
+        suite = "/schedule"
+        if year and month:
+            suite += f"/{year}/{month}"
+        return self._bf_renvoi(booking_id, access_token, suite) or super(
+        ).portal_booking_schedule(
+            booking_id, access_token=access_token, year=year, month=month, error=error,
+            **kwargs)
 
     @route()
     def portal_booking_cancel(self, booking_id, access_token=None, **kwargs):
         # La page d'annulation du module DEMANDE (GET) ; seul son POST annule.
-        if _par_le_jeton_seulement(booking_id, access_token):
-            return _page_du_module(booking_id, access_token, "/cancel")
-        return super().portal_booking_cancel(booking_id, access_token=access_token, **kwargs)
+        return self._bf_renvoi(
+            booking_id, access_token, "/cancel"
+        ) or super().portal_booking_cancel(
+            booking_id, access_token=access_token, **kwargs)
 
     @route()
-    def portal_booking_confirm(self, booking_id, access_token=None, when=None, **kwargs):
+    def portal_booking_confirm(
+        self, booking_id, access_token=None, when=None, **kwargs
+    ):
         # Le créneau se confirme sur la page du module, par son POST.
-        if _par_le_jeton_seulement(booking_id, access_token):
-            return _page_du_module(booking_id, access_token)
-        return super().portal_booking_confirm(booking_id, access_token, when, **kwargs)
+        return self._bf_renvoi(booking_id, access_token) or super(
+        ).portal_booking_confirm(
+            booking_id, access_token=access_token, when=when, **kwargs)

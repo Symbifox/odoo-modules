@@ -24,8 +24,20 @@ robot (`is_a_bot`), et Odoo ne REDIRIGE jamais un robot — il lui impose la lan
 par défaut en résolvant la requête. Le témoin et l'en-tête, eux, restent
 pleinement honorés sur ces routes-ci, puisque c'est le contrôleur qui les lit,
 APRÈS cette résolution : un robot à navigateur français portant un témoin `en_CA`
-reçoit bien une page anglaise, et sans témoin il reçoit le français de son
-en-tête. Ce qu'un robot ne voit pas, c'est le 303 d'Odoo, et rien d'autre.
+reçoit bien une page anglaise. Ce qu'un robot ne voit pas, c'est le 303
+d'Odoo, et rien d'autre.
+
+🔴 **Le navigateur ne décide plus.** La règle : en
+cas de doute ou d'absence d'information, le site s'affiche dans sa langue par
+défaut. Le module ne lit donc plus `Accept-Language` nulle part : sans préfixe
+ni témoin, c'est la langue du site. Là où `bf_website_seo` est installé, il retire en
+plus la langue de session de la résolution d'Odoo, pour tout le site.
+
+⚠️ Ces essais-ci mesurent le MODULE seul, et doivent tenir chez un locataire qui
+n'a pas `bf_website_seo` : là, Odoo renvoie encore un navigateur anglais vers
+`/en/…` avant que le contrôleur ne parle. D'où un agent de ROBOT partout où le
+module seul est en cause : Odoo ne redirige jamais un robot et lui impose la
+langue du site, si bien que tout ce qui s'en écarte vient du contrôleur.
 """
 
 from odoo import Command
@@ -33,6 +45,7 @@ from odoo.tests import HttpCase, tagged
 
 FR = "fr-CA,fr;q=0.9"
 EN = "en-CA,en;q=0.9"
+ROBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
 
 
 def _type_rdv(env, nom, slug):
@@ -91,8 +104,13 @@ class TestLangueLienPersonnel(HttpCase):
             self.skipTest("site sans couple défaut/anglais publié : publiées = %s, défaut = %s"
                           % (publiees, defaut))
         self.type_rdv = _type_rdv(self.env, "Rencontre langue", "langue-lien-personnel")
+        # La langue de la fiche est EXPLICITE : désormais, une fiche dans
+        # une autre langue que celle du site renvoie le lien vers son préfixe,
+        # et la langue par défaut d'une fiche créée en essai est celle de
+        # l'environnement d'essai (en_US, voisine d'en_CA pour Odoo).
         self.personne = self.env["res.partner"].create({
-            "name": "Personne Langue", "email": "personne-langue@test.invalid"})
+            "name": "Personne Langue", "email": "personne-langue@test.invalid",
+            "lang": self.fr})
         self.lien = self.type_rdv._bf_create_onetime_link(self.personne)
         self.env.cr.flush()
         self.url = "/appointment/b/%d/%s/schedule" % (self.lien.id, self.lien.access_token)
@@ -142,12 +160,14 @@ class TestLangueLienPersonnel(HttpCase):
         for nom in ("frontend_lang", "session_id"):
             del self.opener.cookies[nom]
 
-    def _page(self, url=None, entete=None, temoin=None):
+    def _page(self, url=None, entete=None, temoin=None, agent=None, suivre=True):
         self._oublier_les_temoins()
         if temoin:
             self.opener.cookies.set("frontend_lang", temoin)
         entetes = {"Accept-Language": entete} if entete else {}
-        return self.url_open(url or self.url, headers=entetes)
+        if agent:
+            entetes["User-Agent"] = agent
+        return self.url_open(url or self.url, headers=entetes, allow_redirects=suivre)
 
     # -- le défaut corrigé ici --------------------------------------------------
 
@@ -163,8 +183,7 @@ class TestLangueLienPersonnel(HttpCase):
     def test_la_bascule_du_selecteur_tient_sur_le_parcours_reel(self):
         """Le parcours entier d'un visiteur à navigateur anglais, dans l'ordre.
 
-        1. il ouvre son lien : Odoo le renvoie sur `/en/…` et pose le témoin
-           `en_CA` de lui-même ;
+        1. il suit un lien anglais (`/en/…`) : Odoo pose le témoin `en_CA` ;
         2. il clique « Français » : le sélecteur appelle
            `/website/lang/<code>?r=<url>` (`website_root.js::_onLangChangeClick`),
            qui pose le témoin et renvoie sur l'URL SANS préfixe, la langue par
@@ -185,13 +204,14 @@ class TestLangueLienPersonnel(HttpCase):
         bascule sans avoir d'abord ouvert une page mesurerait ce décalage de
         l'amorce, pas le défaut du module.
         """
+        # ⚠️ Le départ passe par le préfixe, et non par l'adresse nue : sur un
+        # navigateur anglais, l'adresse nue renvoie vers `/en/…` chez un
+        # locataire sans `bf_website_seo` et reste française là où il est
+        # installé. Le parcours mesure la bascule, pas cette différence.
         self._oublier_les_temoins()
         entetes = {"Accept-Language": EN}
-        saut = self.url_open(self.url, headers=entetes, allow_redirects=False)
-        self.assertIn(saut.status_code, (301, 302, 303),
-                      "Odoo envoie un navigateur anglais sur sa langue")
-        self.assertEqual(self._langue(self.url_open(saut.headers["Location"],
-                                                    headers=entetes)), "en")
+        url_en = "/%s%s" % (self.env["res.lang"]._lang_get(self.en).url_code, self.url)
+        self.assertEqual(self._langue(self.url_open(url_en, headers=entetes)), "en")
         self.assertEqual(self.opener.cookies.get("frontend_lang"), self.en)
 
         url_fr = self.env["res.lang"]._lang_get(self.fr).url_code
@@ -207,9 +227,28 @@ class TestLangueLienPersonnel(HttpCase):
 
     # -- ce que la plateforme décide, et qui doit continuer de marcher --------
 
-    def test_sans_temoin_l_en_tete_du_navigateur_decide(self):
-        self.assertEqual(self._langue(self._page(entete=FR)), "fr")
-        self.assertEqual(self._langue(self._page(entete=EN)), "en")
+    def test_sans_temoin_le_module_ne_lit_plus_le_navigateur(self):
+        """🔴 Sans préfixe ni témoin, la langue du SITE, quel que soit
+        l'en-tête. Mesuré au robot, que la plateforme ne redirige jamais : avant
+        le correctif, le contrôleur rendait l'anglais de l'en-tête.
+        """
+        self.assertEqual(self._langue(self._page(entete=FR, agent=ROBOT)), "fr")
+        self.assertEqual(self._langue(self._page(entete=EN, agent=ROBOT)), "fr")
+        self.assertEqual(self._langue(self._page(agent=ROBOT)), "fr")
+
+    def test_l_accueil_ne_renvoie_plus_un_navigateur_anglais_vers_l_anglais(self):
+        """🔴 `/appointment` et `/appointment/<slug>` renvoyaient d'eux-
+        mêmes un en-tête anglais vers `/en/…` (`_maybe_redirect_to_visitor_lang`),
+        même un robot. C'est ainsi qu'une réservation entière s'est faite en anglais. Seul le témoin
+        décide désormais de ce renvoi.
+        """
+        for url in ("/appointment", "/appointment/%s" % self.type_rdv.slug):
+            with self.subTest(route=url):
+                reponse = self._page(url=url, entete=EN, agent=ROBOT, suivre=False)
+                self.assertEqual(reponse.status_code, 200, reponse.headers.get("Location"))
+                saut = self._page(url=url, entete=FR, temoin=self.en, agent=ROBOT, suivre=False)
+                self.assertIn(saut.status_code, (301, 302, 303),
+                              "un témoin anglais doit encore renvoyer vers l'anglais")
 
     def test_un_temoin_anglais_passe_par_la_redirection_d_odoo(self):
         """L'autre sens n'a jamais dépendu du module : une langue résolue qui
@@ -236,7 +275,7 @@ class TestLangueLienPersonnel(HttpCase):
 
     def test_un_temoin_qui_nomme_une_langue_absente_ne_sort_pas_des_langues_actives(self):
         """Un témoin bricolé est ignoré, et la page reste dans une langue servie."""
-        self.assertEqual(self._langue(self._page(entete=EN, temoin="de_DE")), "en")
+        self.assertEqual(self._langue(self._page(entete=EN, temoin="de_DE", agent=ROBOT)), "fr")
         self.assertEqual(
             self._langue(self._page(entete="de-DE,de;q=0.9", temoin="de_DE")), "fr")
 
@@ -256,7 +295,7 @@ class TestLangueLienPersonnel(HttpCase):
         une trace au journal.
         """
         self.assertEqual(self._langue(self._page(entete=FR, temoin="fr\x00CA")), "fr")
-        self.assertEqual(self._langue(self._page(entete=EN, temoin="fr\x00CA")), "en")
+        self.assertEqual(self._langue(self._page(entete=EN, temoin="fr\x00CA", agent=ROBOT)), "fr")
         # ⚠️ Et les deux routes PUBLIQUES, qui sont les seules que la version
         # d'avant faisait tomber : `_apply_locale_from_request()` sort tôt sur
         # elles, mais `_visitor_lang()` et `_maybe_redirect_to_visitor_lang()` y
@@ -312,3 +351,51 @@ class TestLangueLienPersonnel(HttpCase):
             "le site publie encore l'anglais : la mise en scène n'a pas pris")
         self.assertEqual(self._langue(self._page(entete=EN, temoin=self.en)), "fr")
         self.assertEqual(self._langue(self._page(entete=EN, temoin="fr\x00CA")), "fr")
+
+
+    # -- La langue de la FICHE sur les liens des courriels ----------
+
+    def _lien_anglophone(self):
+        anglophone = self.env["res.partner"].create({
+            "name": "Booker English", "email": "booker-english@test.invalid",
+            "lang": self.en})
+        lien = self.type_rdv._bf_create_onetime_link(anglophone)
+        self.env.cr.flush()
+        self.assertEqual(lien.partner_id, anglophone, "le lien doit viser cette fiche")
+        return "/appointment/b/%d/%s" % (lien.id, lien.access_token)
+
+    def test_un_reservant_anglophone_sans_temoin_est_renvoye_vers_l_anglais(self):
+        """🔴 Les liens des courriels
+        n'ont pas de préfixe, et sans témoin (téléphone, navigateur d'une appli
+        de courriel) la page tombait dans la langue du site, alors que la fiche
+        du réservant dit l'anglais. Ce n'est pas un « doute ».
+        """
+        base = self._lien_anglophone()
+        url_code = self.env["res.lang"]._lang_get(self.en).url_code
+        for url in (base, base + "/schedule", base + "/cancel"):
+            with self.subTest(route=url):
+                saut = self._page(url=url, entete=FR, suivre=False)
+                self.assertIn(saut.status_code, (301, 302, 303), url)
+                self.assertTrue(saut.headers["Location"].endswith("/%s%s" % (url_code, url)),
+                                saut.headers["Location"])
+        self.assertEqual(self._langue(self._page(url=base + "/schedule", entete=FR)), "en")
+
+    def test_le_temoin_l_emporte_sur_la_langue_de_la_fiche(self):
+        """Un choix au sélecteur (ou une visite antérieure) reste souverain."""
+        base = self._lien_anglophone()
+        self.assertEqual(self._langue(self._page(url=base + "/schedule", entete=EN,
+                                                 temoin=self.fr)), "fr")
+
+    def test_une_fiche_dans_la_langue_du_site_ne_renvoie_nulle_part(self):
+        saut = self._page(entete=EN, agent=ROBOT, suivre=False)
+        self.assertEqual(saut.status_code, 200, saut.headers.get("Location"))
+
+    def test_un_head_n_est_pas_renvoye_et_n_annule_rien(self):
+        """Le lien « Annuler » des courriels est suivi en HEAD par des antivirus
+        : le renvoi ne vaut que pour un GET.
+        """
+        base = self._lien_anglophone()
+        self._oublier_les_temoins()
+        reponse = self.opener.head(self.base_url() + base + "/cancel", allow_redirects=False,
+                                   timeout=60)
+        self.assertNotIn(reponse.status_code, (301, 302, 303), reponse.headers.get("Location"))

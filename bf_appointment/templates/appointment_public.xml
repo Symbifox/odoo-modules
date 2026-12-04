@@ -425,7 +425,6 @@
         </t>
     </template>
 
-    <!-- Scheduling page (reuses resource_booking's calendar) -->
     <template id="appointment_schedule" name="Appointment Schedule">
         <t t-call="portal.portal_layout">
             <t t-set="breadcrumbs_searchbar" t-value="False"/>
@@ -455,18 +454,11 @@
         </t>
     </template>
 
-    <!-- Custom scheduling calendar adapted for public appointment flow -->
+    <!-- Le calendrier d'une réservation. Les adresses (mois voisins,
+         confirmation) et les formats d'affichage arrivent tout faits du
+         contrôleur, dans `bf_adresses` et `bf_formats`. -->
     <template id="appointment_scheduling_calendar" name="Appointment Scheduling Calendar">
         <t t-set="_en" t-value="(env.context.get('lang') or 'fr_CA').lower().startswith('en')"/>
-        <t t-set="confirm_url"
-           t-value="'/appointment/b/%d/%s/confirm' % (booking.id, access_token)"/>
-        <t t-set="schedule_base_url"
-           t-value="'/appointment/b/%d/%s/schedule' % (booking.id, access_token)"/>
-        <t t-set="date_format" t-value="res_lang.date_format"/>
-        <t t-set="time_format" t-value="res_lang.time_format.replace(':%S', '')"/>
-        <t t-set="start_next" t-value="start + relativedelta(months=1)"/>
-        <t t-set="start_previous" t-value="start - relativedelta(months=1)"/>
-        <t t-set="tz_param" t-value="'?tz=%s' % visitor_tz if visitor_tz else ''"/>
 
         <!-- Fuseau du visiteur, détecté ICI. Cette page est souvent la
              PREMIÈRE du parcours : un lien de réservation personnel reçu par
@@ -509,32 +501,26 @@
             </script>
         </t>
         <t t-set="sorted_days" t-value="sorted(d for d in slots if slots[d])"/>
-        
-<t t-set="brand_primary" t-value="(env.company and env.company.report_brand_primary) or '#714B67'"/>
-<t t-set="brand_dark" t-value="(env.company and env.company.report_brand_dark) or '#212529'"/>
-<div class="bf-appointment-calendar">
-            <!-- Month navigation -->
-            <div class="bf-schedule-nav d-flex justify-content-between align-items-center mb-4">
-                <div>
-                    <a t-if="start &gt; now"
-                       t-attf-href="#{schedule_base_url}/#{start_previous.year}/#{start_previous.month}#{tz_param}"
-                       class="btn btn-sm bf-btn-nav"
-                       t-att-title="'Previous month' if _en else 'Mois précédent'">
-                        <i class="fa fa-chevron-left me-1"/>
-                        <t t-out="'Previous' if _en else 'Précédent'"/>
+        <t t-set="brand_primary" t-value="(env.company and env.company.report_brand_primary) or '#714B67'"/>
+        <div class="bf-appointment-calendar">
+            <nav class="bf-schedule-nav d-flex justify-content-between align-items-center mb-4"
+                 t-att-aria-label="'Months' if _en else 'Mois'">
+                <span>
+                    <a t-if="bf_adresses['precedent']" t-att-href="bf_adresses['precedent']"
+                       class="btn btn-sm bf-btn-nav">
+                        <i class="fa fa-chevron-left me-1" aria-hidden="true"/>
+                        <t t-out="'Previous month' if _en else 'Mois précédent'"/>
                     </a>
-                </div>
+                </span>
                 <h4 class="mb-0 fw-semibold text-capitalize"
                     t-out="booking.appt_format_month(start)"/>
-                <div>
-                    <a t-attf-href="#{schedule_base_url}/#{start_next.year}/#{start_next.month}#{tz_param}"
-                       class="btn btn-sm bf-btn-nav"
-                       t-att-title="'Next month' if _en else 'Mois suivant'">
-                        <t t-out="'Next' if _en else 'Suivant'"/>
-                        <i class="fa fa-chevron-right ms-1"/>
+                <span>
+                    <a t-att-href="bf_adresses['suivant']" class="btn btn-sm bf-btn-nav">
+                        <t t-out="'Next month' if _en else 'Mois suivant'"/>
+                        <i class="fa fa-chevron-right ms-1" aria-hidden="true"/>
                     </a>
-                </div>
-            </div>
+                </span>
+            </nav>
 
             <!-- Active display timezone, shown prominently ABOVE the slots so a
                  booker always knows which timezone the times are in — and so a
@@ -554,16 +540,12 @@
                 </div>
             </t>
 
-            <t t-if="not sorted_days">
-                <div class="alert alert-warning border-0 rounded-3 text-center">
-                    <t t-out="'No times available this month.' if _en else 'Aucun créneau disponible ce mois-ci.'"/>
-                    <a t-attf-href="#{schedule_base_url}/#{start_next.year}/#{start_next.month}#{tz_param}"
-                       class="alert-link fw-semibold ms-1">
-                        <t t-out="'Try next month' if _en else 'Essayer le mois suivant'"/>
-                        <i class="fa fa-chevron-right ms-1"/>
-                    </a>
-                </div>
-            </t>
+            <p t-if="not sorted_days" class="alert alert-warning border-0 rounded-3 text-center">
+                <t t-out="'No slots this month,' if _en else 'Aucun créneau ce mois-ci,'"/>
+                <a t-att-href="bf_adresses['suivant']" class="alert-link fw-semibold">
+                    <t t-out="'see next month' if _en else 'voir le mois suivant'"/>
+                </a>
+            </p>
 
             <!-- Available slots grouped by day -->
             <div class="bf-slot-list">
@@ -573,7 +555,7 @@
                             <span class="bf-slot-day-name text-capitalize"
                                   t-out="booking.appt_format_weekday(day)"/>
                             <span class="bf-slot-day-date"
-                                  t-out="day.strftime(date_format)"/>
+                                  t-out="day.strftime(bf_formats['date'])"/>
                         </div>
                         <div class="bf-slot-bubbles">
                             <!-- La bulle PORTE son créneau, au lieu d'avoir son
@@ -585,9 +567,9 @@
                                         data-bs-toggle="modal"
                                         data-bs-target="#bf-modal-confirm"
                                         t-att-data-bf-when="slot.isoformat()"
-                                        t-att-data-bf-date="slot.strftime(date_format)"
-                                        t-att-data-bf-time="slot.strftime(time_format)"
-                                        t-out="slot.strftime(time_format)"/>
+                                        t-att-data-bf-date="slot.strftime(bf_formats['date'])"
+                                        t-att-data-bf-time="slot.strftime(bf_formats['heure'])"
+                                        t-out="slot.strftime(bf_formats['heure'])"/>
                             </t>
                         </div>
                     </div>
@@ -635,108 +617,99 @@
                  Le repli sans JavaScript ne perd rien : `data-bs-toggle` est
                  déjà du Bootstrap, donc sans JS aucun modal ne s'ouvrait et
                  aucune confirmation n'était possible de toute façon. -->
-            <t t-if="sorted_days">
-                <form method="post"
-                      t-att-action="confirm_url"
-                      id="bf-modal-confirm"
-                      aria-labelledby="bf-modal-confirm-title"
-                      class="modal fade">
-                    <input type="hidden" name="csrf_token"
-                           t-att-value="request.csrf_token()"/>
-                    <input type="hidden" name="access_token"
-                           t-att-value="access_token"/>
-                    <!-- Rempli au clic, depuis la bulle. Vide, le POST est
-                         refusé par le contrôleur et renvoie au calendrier :
-                         une panne de JS ne peut pas réserver au hasard. -->
-                    <input type="hidden" name="when" value="" data-bf-when-field="1"/>
-                    <t t-if="visitor_tz">
-                        <input type="hidden" name="tz"
+            <div t-if="sorted_days" id="bf-modal-confirm" class="modal fade" tabindex="-1"
+                 aria-labelledby="bf-modal-confirm-title" aria-hidden="true">
+                <div t-attf-class="modal-dialog modal-dialog-centered#{' modal-dialog-scrollable' if consent_asks else ''}">
+                    <form method="post" t-att-action="bf_adresses['confirmer']"
+                          class="modal-content bf-modal">
+                        <input type="hidden" name="csrf_token"
+                               t-att-value="request.csrf_token()"/>
+                        <!-- Rempli au clic, depuis la bulle. Vide, le POST est
+                             refusé par le contrôleur et renvoie au calendrier :
+                             une panne de JS ne peut pas réserver au hasard. -->
+                        <input type="hidden" name="when" value="" data-bf-when-field="1"/>
+                        <input t-if="visitor_tz" type="hidden" name="tz"
                                t-att-value="visitor_tz"/>
-                    </t>
-                    <div t-attf-class="modal-dialog modal-dialog-centered#{' modal-dialog-scrollable' if consent_asks else ''}">
-                        <div class="modal-content bf-modal">
-                            <div class="modal-header bf-modal-header"
-                                 id="bf-modal-confirm-title">
-                                <h5 class="mb-0 fw-semibold"
-                                    t-out="'Confirm the meeting' if _en else 'Confirmer le rendez-vous'"/>
-                            </div>
-                            <div class="modal-body p-4">
-                                <p class="text-muted mb-3"
-                                   t-out="'You\'re about to book:' if _en else 'Vous êtes sur le point de réserver :'"/>
-                                <div class="d-flex flex-column gap-2">
-                                    <div class="d-flex align-items-center">
-                                        <i class="fa fa-calendar text-muted me-3" style="width:16px;"/>
-                                        <strong data-bf-date-out="1"/>
-                                    </div>
-                                    <div class="d-flex align-items-center">
-                                        <i class="fa fa-clock-o text-muted me-3" style="width:16px;"/>
-                                        <strong data-bf-time-out="1"/>
-                                    </div>
-                                    <div class="d-flex align-items-center">
-                                        <i class="fa fa-hourglass-half text-muted me-3" style="width:16px;"/>
-                                        <strong t-esc="booking.get_duration_display()"/>
-                                    </div>
-                                </div>
-
-                                <!-- Consentements demandés SUR PLACE (2.49.0).
-                                     Un lien personnel ne passe par aucun formulaire d'accueil :
-                                     sans ce bloc, le créneau se confirmait sans que rien n'ait été
-                                     ni vérifié ni demandé. Le contrôleur ne met ici que ce qui
-                                     manque VRAIMENT à cette personne — un client qui a déjà
-                                     consenti ne revoit jamais la question.
-
-                                     ⚠️ Pas de `required`, contrairement au formulaire d'accueil.
-                                     Là-bas, refuser l'enregistrement laisse le choix d'un autre
-                                     type de rendez-vous; ici, la personne n'a qu'un lien et
-                                     aucune porte de sortie. Un consentement manquant empêche
-                                     l'ENREGISTREMENT, pas le rendez-vous. La case décochée est
-                                     consignée comme un refus, et la réservation le porte.
-
-                                     Le champ caché dit au POST que la question a bien été POSÉE :
-                                     sans lui, une case absente et une case décochée arrivent
-                                     identiques au serveur, et on consignerait des refus que
-                                     personne n'a exprimés. -->
-                                <t t-if="'recording' in consent_asks">
-                                    <t t-set="_brand_co" t-value="booking.type_id.company_id or env.company"/>
-                                    <t t-set="_privacy_url" t-value="(_brand_co and _brand_co.appointment_brand_privacy_url) or env['ir.config_parameter'].sudo().get_param('bf_appointment.privacy_url', '/r/politique-de-confidentialite')"/>
-                                    <t t-set="_company_name" t-value="(_brand_co and (_brand_co.appointment_brand_name or _brand_co.name)) or (_en and 'the organization' or 'l’organisation')"/>
-                                    <input type="hidden" name="bf_consent_shown_recording" value="1"/>
-                                    <div class="form-check mt-4 pt-3 border-top bf-consent-recording">
-                                        <input type="checkbox"
-                                               class="form-check-input"
-                                               id="bf_consent_recording_slot"
-                                               name="bf_consent_recording"
-                                               value="1"/>
-                                        <label class="form-check-label small"
-                                               for="bf_consent_recording_slot">
-                                            <t t-if="_en">
-                                                I agree the meeting may be <strong>recorded (audio and video)</strong> and <strong>transcribed locally</strong> on <t t-out="_company_name"/>'s servers in Montreal (your voice never leaves our infrastructure). The transcript is then analyzed by AI to produce the meeting report, with no use of your data for training. Retention: 24 months after the end of the engagement.
-                                                <a t-att-href="_privacy_url" target="_blank" rel="noopener">Details</a>.
-                                                <span class="text-muted d-block mt-1">Leaving this unticked does not cancel the meeting. It simply will not be recorded.</span>
-                                            </t>
-                                            <t t-else="">
-                                                J’accepte que la rencontre soit <strong>enregistrée (audio et vidéo)</strong> et <strong>transcrite localement</strong> sur les serveurs de <t t-out="_company_name"/> à Montréal (votre voix ne quitte pas notre infrastructure). Le texte transcrit est ensuite analysé par IA pour produire le compte rendu, sans utilisation de vos données pour entraînement. Conservation : 24 mois après la fin du mandat.
-                                                <a t-att-href="_privacy_url" target="_blank" rel="noopener">Détails</a>.
-                                                <span class="text-muted d-block mt-1">Laisser la case décochée n’annule pas la rencontre. Elle ne sera simplement pas enregistrée.</span>
-                                            </t>
-                                        </label>
-                                    </div>
-                                </t>
-                            </div>
-                            <div class="modal-footer border-0">
-                                <button type="button" class="btn btn-outline-secondary"
-                                        data-bs-dismiss="modal"
-                                        t-out="'Cancel' if _en else 'Annuler'"/>
-                                <button type="submit" class="btn bf-btn-accent text-white bf-btn-confirm"
-                                        t-attf-style="background-color: #{(booking.type_id.company_id and booking.type_id.company_id.appointment_brand_primary) or brand_primary};">
-                                    <i class="fa fa-check me-1"/>
-                                    <t t-out="'Confirm' if _en else 'Confirmer'"/>
-                                </button>
-                            </div>
+                        <div class="modal-header bf-modal-header">
+                            <h5 id="bf-modal-confirm-title" class="modal-title mb-0 fw-semibold"
+                                t-out="'Book this time slot' if _en else 'Réserver ce créneau'"/>
                         </div>
-                    </div>
-                </form>
-            </t>
+                        <div class="modal-body p-4">
+                            <p class="text-muted mb-3"
+                               t-out="'You are booking:' if _en else 'Vous réservez :'"/>
+                            <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                                <li class="d-flex align-items-center">
+                                    <i class="fa fa-calendar text-muted me-3" style="width:16px;" aria-hidden="true"/>
+                                    <strong data-bf-date-out="1"/>
+                                </li>
+                                <li class="d-flex align-items-center">
+                                    <i class="fa fa-clock-o text-muted me-3" style="width:16px;" aria-hidden="true"/>
+                                    <strong data-bf-time-out="1"/>
+                                </li>
+                                <li class="d-flex align-items-center">
+                                    <i class="fa fa-hourglass-half text-muted me-3" style="width:16px;" aria-hidden="true"/>
+                                    <strong t-esc="booking.get_duration_display()"/>
+                                </li>
+                            </ul>
+
+                            <!-- Consentements demandés SUR PLACE (2.49.0).
+                                 Un lien personnel ne passe par aucun formulaire d'accueil :
+                                 sans ce bloc, le créneau se confirmait sans que rien n'ait été
+                                 ni vérifié ni demandé. Le contrôleur ne met ici que ce qui
+                                 manque VRAIMENT à cette personne — un client qui a déjà
+                                 consenti ne revoit jamais la question.
+
+                                 ⚠️ Pas de `required`, contrairement au formulaire d'accueil.
+                                 Là-bas, refuser l'enregistrement laisse le choix d'un autre
+                                 type de rendez-vous; ici, la personne n'a qu'un lien et
+                                 aucune porte de sortie. Un consentement manquant empêche
+                                 l'ENREGISTREMENT, pas le rendez-vous. La case décochée est
+                                 consignée comme un refus, et la réservation le porte.
+
+                                 Le champ caché dit au POST que la question a bien été POSÉE :
+                                 sans lui, une case absente et une case décochée arrivent
+                                 identiques au serveur, et on consignerait des refus que
+                                 personne n'a exprimés. -->
+                            <t t-if="'recording' in consent_asks">
+                                <t t-set="_brand_co" t-value="booking.type_id.company_id or env.company"/>
+                                <t t-set="_privacy_url" t-value="(_brand_co and _brand_co.appointment_brand_privacy_url) or env['ir.config_parameter'].sudo().get_param('bf_appointment.privacy_url', '/r/politique-de-confidentialite')"/>
+                                <t t-set="_company_name" t-value="(_brand_co and (_brand_co.appointment_brand_name or _brand_co.name)) or (_en and 'the organization' or 'l’organisation')"/>
+                                <input type="hidden" name="bf_consent_shown_recording" value="1"/>
+                                <div class="form-check mt-4 pt-3 border-top bf-consent-recording">
+                                    <input type="checkbox"
+                                           class="form-check-input"
+                                           id="bf_consent_recording_slot"
+                                           name="bf_consent_recording"
+                                           value="1"/>
+                                    <label class="form-check-label small"
+                                           for="bf_consent_recording_slot">
+                                        <t t-if="_en">
+                                            I agree the meeting may be <strong>recorded (audio and video)</strong> and <strong>transcribed locally</strong> on <t t-out="_company_name"/>'s servers in Montreal (your voice never leaves our infrastructure). The transcript is then analyzed by AI to produce the meeting report, with no use of your data for training. Retention: 24 months after the end of the engagement.
+                                            <a t-att-href="_privacy_url" target="_blank" rel="noopener">Details</a>.
+                                            <span class="text-muted d-block mt-1">Leaving this unticked does not cancel the meeting. It simply will not be recorded.</span>
+                                        </t>
+                                        <t t-else="">
+                                            J’accepte que la rencontre soit <strong>enregistrée (audio et vidéo)</strong> et <strong>transcrite localement</strong> sur les serveurs de <t t-out="_company_name"/> à Montréal (votre voix ne quitte pas notre infrastructure). Le texte transcrit est ensuite analysé par IA pour produire le compte rendu, sans utilisation de vos données pour entraînement. Conservation : 24 mois après la fin du mandat.
+                                            <a t-att-href="_privacy_url" target="_blank" rel="noopener">Détails</a>.
+                                            <span class="text-muted d-block mt-1">Laisser la case décochée n’annule pas la rencontre. Elle ne sera simplement pas enregistrée.</span>
+                                        </t>
+                                    </label>
+                                </div>
+                            </t>
+                        </div>
+                        <div class="modal-footer border-0">
+                            <button type="button" class="btn btn-outline-secondary"
+                                    data-bs-dismiss="modal"
+                                    t-out="'Back' if _en else 'Retour'"/>
+                            <button type="submit" class="btn bf-btn-accent text-white bf-btn-confirm"
+                                    t-attf-style="background-color: #{(booking.type_id.company_id and booking.type_id.company_id.appointment_brand_primary) or brand_primary};">
+                                <i class="fa fa-check me-1" aria-hidden="true"/>
+                                <t t-out="'Book' if _en else 'Réserver'"/>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
     </template>
 
@@ -1004,20 +977,20 @@
         </t>
     </template>
 
-    <!-- Fil d'Ariane du portail. L'OCA y nomme la réservation par son
+    <!-- Fil d'Ariane du portail. Le cœur y nomme la réservation par son
          nom, le titre complet que le formulaire public bâtit sur la fiche
          retrouvée par l'adresse tapée. Les pages à jeton de ce module passent
          `booking_sudo` au gabarit du portail : ce nom s'affichait au-dessus de
          chacune, dès 2.64.2. Le fil porte le même titre que le reste de la
          page (`bf_page_title`). Ces pages ne posent pas `page_name` : seule
          la branche du nom s'y affiche. -->
-    <template id="portal_breadcrumbs_titre_public" inherit_id="resource_booking.portal_breadcrumbs">
+    <template id="portal_breadcrumbs_titre_public" inherit_id="bf_booking.portal_breadcrumbs">
         <xpath expr="//t[@t-out='booking_sudo.name']" position="attributes">
             <attribute name="t-out">booking_sudo.bf_page_title()</attribute>
         </xpath>
-        <!-- « Bookings » : l'OCA n'en livre aucune traduction (msgstr vide dans
-             son fr.po). Les pages de ce module disent leur langue par ternaire,
-             comme ici ; le .po de l'OCA ne se touche pas. -->
+        <!-- Le lien vers la liste : les pages de ce module disent leur langue
+             par ternaire, comme ici. Choix né de l'ancien cœur, qui n'en livrait
+             aucune traduction (msgstr vide dans son fr.po). -->
         <xpath expr="//a[@t-attf-href='/my/bookings?{{ keep_query() }}']" position="attributes">
             <attribute name="t-out">'Bookings' if (env.context.get('lang') or 'fr_CA').lower().startswith('en') else 'Rendez-vous'</attribute>
         </xpath>

@@ -12,7 +12,7 @@
 
     <record id="bf_onb_step_first_type" model="onboarding.onboarding.step">
         <field name="title">Create your first appointment type</field>
-        <field name="description">[action:resource_booking.resource_booking_type_action] Define a bookable resource type so visitors can self-serve a slot.</field>
+        <field name="description">[action:bf_booking.resource_booking_type_action] Define a bookable resource type so visitors can self-serve a slot.</field>
         <field name="button_text">New appointment type</field>
         <field name="done_text">Booking page is live</field>
         <field name="panel_step_open_action_name">bf_open_action</field>

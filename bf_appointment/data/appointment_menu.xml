@@ -2,12 +2,12 @@
 <odoo>
     <!-- Override the root menu: rename to "Rendez-vous" and use our icon -->
     <menuitem
-        id="resource_booking.resource_booking_main_menu"
+        id="bf_booking.resource_booking_main_menu"
         name="Rendez-vous"
         web_icon="bf_appointment,static/description/icon.png"
     />
 
-    <!-- Chemin d'URL de l'action « Bookings » d'OCA.
+    <!-- Chemin d'URL de l'action des réservations du cœur.
 
          La notification organisateur (data/appointment_mail_templates.xml) pointe
          vers /odoo/all-bookings/<id>. En 18.0, /odoo/<segment> ne résout que si
@@ -18,7 +18,7 @@
          gabarit : celui-ci est en noupdate="1", un -u ne le toucherait pas, alors
          qu'un champ posé ici s'applique à chaque mise à jour, sur chaque locataire.
          Nommage aligné sur Odoo lui-même (all-tasks, all-timesheets). -->
-    <record id="resource_booking.resource_booking_action" model="ir.actions.act_window">
+    <record id="bf_booking.resource_booking_action" model="ir.actions.act_window">
         <field name="path">all-bookings</field>
     </record>
 </odoo>

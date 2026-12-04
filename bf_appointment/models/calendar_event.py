@@ -51,6 +51,28 @@ class CalendarEvent(models.Model):
             self = self.with_context(bf_staff_reschedule=True)
         return super().write(vals)
 
+    def _bf_ics_identite_imposee(self):
+        """(UID, SEQUENCE plancher) des `.ics` de la réservation derrière cet
+        événement, ou None.
+
+        Lu par `bf_calendar_invite` (lien mou) quand il bâtit le `.ics` d'un
+        de ses courriels — avis de changement, annulation : la personne tient
+        déjà la rencontre sous l'UID de la réservation, reçu avec sa
+        confirmation, et un autre UID lui ajouterait une deuxième entrée au
+        lieu de déplacer la sienne.
+
+        Une seule réservation, annulées comprises (une annulation garde son
+        événement). Plusieurs réservations sur un même événement n'ont pas un
+        UID commun : l'événement garde alors le sien.
+        """
+        self.ensure_one()
+        reservations = self.env["resource.booking"].sudo().with_context(
+            active_test=False,
+        ).search([("meeting_id", "=", self.id)], limit=2)
+        if len(reservations) != 1:
+            return None
+        return reservations._bf_ics_uid(), reservations._bf_ics_sequence()
+
     def action_bf_open_bookings(self):
         """Ouvrir la réservation derrière cet événement."""
         self.ensure_one()
@@ -76,7 +98,7 @@ class CalendarEvent(models.Model):
     def _cron_cleanup_orphan_booking_events(self):
         """Unlink past calendar.event records orphaned from a resource.booking.
 
-        OCA action_unschedule already unlinks the meeting on a normal cancel,
+        The core's action_unschedule already unlinks the meeting on a normal cancel,
         but custom cleanup scripts (`--cleanup` flags), direct DB ops, or
         future regressions can leave the calendar.event behind. The orphan
         keeps blocking slots in resource_booking_combination._get_intervals

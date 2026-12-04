@@ -168,7 +168,7 @@ class TestAnnulationBackend(TransactionCase):
     def test_une_ecriture_ordinaire_ne_reouvre_pas_le_creneau(self):
         """🔴 Le défaut que `_prepare_meeting_vals` referme.
 
-        `_sync_meeting` d'OCA tourne à chaque écriture sur la réservation et
+        `_sync_meeting` du cœur tourne à chaque écriture sur la réservation et
         réécrit l'événement avec `show_as="busy"` en dur. Une seule écriture
         après l'annulation — n'importe laquelle — rendait donc le créneau
         occupé pour une rencontre annulée, sans rien dire.

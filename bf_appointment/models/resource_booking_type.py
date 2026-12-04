@@ -15,25 +15,29 @@ class ResourceBookingType(models.Model):
     project_id = fields.Many2one(
         "project.project",
         string="Projet associé",
-        help="Projet Odoo dans lequel les tâches issues du Meeting Processor seront créées.",
+        help="Projet Odoo dans lequel les tâches issues du Meeting Processor seront "
+             "créées.",
     )
     is_public = fields.Boolean(
         string="Page publique accessible",
         default=False,
         help="Rend ce type accessible via son URL publique (/appointment/{slug}). "
-             "Indépendant de la visibilité sur la page d'accueil — voir « Lister sur la page d'accueil ».",
+             "Indépendant de la visibilité sur la page d'accueil — voir « Lister sur "
+             "la page d'accueil ».",
     )
     listed_on_landing = fields.Boolean(
         string="Lister sur la page d'accueil",
         default=True,
         help="Affiche ce type dans la liste de la page /appointment. "
-             "Désactivez pour un type « unlisted » : accessible seulement par lien direct.",
+             "Désactivez pour un type « unlisted » : accessible seulement par lien "
+             "direct.",
     )
     slug = fields.Char(
         string="Identifiant URL (slug)",
         index=True,
         copy=False,
-        help="Identifiant lisible utilisé dans l'URL publique de la page de rendez-vous.",
+        help="Identifiant lisible utilisé dans l'URL publique de la page de "
+             "rendez-vous.",
     )
     public_description = fields.Html(
         string="Description publique",
@@ -76,13 +80,15 @@ class ResourceBookingType(models.Model):
     reminder_hours = fields.Float(
         string="Rappel avant le rendez-vous (heures)",
         default=24.0,
-        help="Nombre d'heures avant le rendez-vous pour l'envoi d'un courriel de rappel.",
+        help="Nombre d'heures avant le rendez-vous pour l'envoi d'un courriel de "
+             "rappel.",
     )
     color_hex = fields.Char(
         string="Couleur d'accent",
         default="#714B67",
         help="Couleur (hex) de l'accent sur la page publique. Valeur Odoo par défaut; "
-             "à personnaliser par type de rendez-vous. Pour les couleurs à l'échelle de "
+             "à personnaliser par type de rendez-vous. Pour les couleurs à l'échelle "
+             "de "
              "l'organisation, voir Paramètres → Général → Identité de marque.",
     )
     duration_options = fields.Char(
@@ -175,29 +181,36 @@ class ResourceBookingType(models.Model):
     requires_recording_consent = fields.Boolean(
         string="Demander le consentement d'enregistrement",
         default=True,
-        help="Affiche une case à cocher distincte pour le consentement à l'enregistrement "
-             "et à la transcription par IA. Obligatoire pour les rencontres traitées par "
-             "le Meeting Processor (compte rendu auto). Désactivez pour les rendez-vous "
-             "techniques courts (Synchro 2FA, support) où aucun enregistrement n'est fait.",
+        help="Affiche une case à cocher distincte pour le consentement à "
+             "l'enregistrement "
+             "et à la transcription par IA. Obligatoire pour les rencontres traitées "
+             "par "
+             "le Meeting Processor (compte rendu auto). Désactivez pour les "
+             "rendez-vous "
+             "techniques courts (Synchro 2FA, support) où aucun enregistrement n'est "
+             "fait.",
     )
     recording_notice_id = fields.Many2one(
         "privacy.notice",
         string="Modèle de consentement d'enregistrement",
         domain="[('purpose_id.code', 'in', ['recording', 'recording_audio'])]",
-        help="Notice Loi 25 utilisée quand le consentement d'enregistrement est demandé.",
+        help="Notice Loi 25 utilisée quand le consentement d'enregistrement est "
+             "demandé.",
     )
     offers_newsletter_signup = fields.Boolean(
         string="Offrir l'inscription à l'infolettre",
         default=True,
         help="Affiche une case à cocher OPTIONNELLE (non pré-cochée) pour s'inscrire à "
-             "l'infolettre Blue Fox. Désactivez sur les rendez-vous de support où ce serait "
+             "l'infolettre Blue Fox. Désactivez sur les rendez-vous de support où ce "
+             "serait "
              "tacky (Synchro 2FA, etc.).",
     )
     newsletter_notice_id = fields.Many2one(
         "privacy.notice",
         string="Modèle de consentement infolettre",
         domain="[('purpose_id.code', '=', 'marketing')]",
-        help="Notice LCAP/Loi 25 utilisée quand l'inscription à l'infolettre est offerte.",
+        help="Notice LCAP/Loi 25 utilisée quand l'inscription à l'infolettre est "
+             "offerte.",
     )
     sends_intake_acknowledgement = fields.Boolean(
         string="Envoyer un accusé de réception",
@@ -214,14 +227,14 @@ class ResourceBookingType(models.Model):
         help="Lien complet à partager. Actif uniquement quand le type est publié.",
     )
 
-    # --- Ventilation du « Modifications Deadline » OCA (champ surchargé) ---
-    # L'OCA utilisait un seul champ pour DEUX comportements distincts. On les
+    # --- Ventilation du délai de modification du cœur (champ surchargé) ---
+    # Le cœur utilise un seul champ pour DEUX comportements distincts. On les
     # sépare : `modifications_deadline` conserve le rôle de PLANCHER DE
     # DISPONIBILITÉ (préavis minimum avant réservation, lu tel quel par
-    # resource_booking `_get_available_slots`), et le nouveau
+    # `_get_available_slots` du cœur), et le nouveau
     # `modification_lock_hours` pilote le VERROU DE MODIFICATION/ANNULATION
     # (voir ResourceBooking._compute_is_overdue, surchargé). On garde
-    # required/default de l'OCA sur le champ existant pour ne rien casser.
+    # required/default du cœur sur le champ existant pour ne rien casser.
     modifications_deadline = fields.Float(
         string="Préavis minimum avant réservation (heures)",
         required=True,
@@ -238,31 +251,15 @@ class ResourceBookingType(models.Model):
              "réservation non confirmée est annulée automatiquement.",
     )
 
-    # --- Libellés français des champs de base OCA affichés sur le formulaire ---
-    # L'OCA `resource_booking` ne livre qu'un fr.po vide : ses libellés
-    # ressortent en anglais sur un backend fr_CA. On francise la source (en_US)
-    # par redéfinition incrémentale du seul `string` (les autres attributs OCA —
-    # comodel, relation, sélection, required — sont conservés par le merge ORM).
-    name = fields.Char(string="Nom du type de rendez-vous")
-    company_id = fields.Many2one(string="Société")
-    duration = fields.Float(string="Durée (heures)")
-    slot_duration = fields.Float(string="Intervalle entre les créneaux (heures)")
-    combination_assignment = fields.Selection(string="Attribution des ressources")
-    combination_rel_ids = fields.One2many(string="Combinaisons de ressources disponibles")
-    categ_ids = fields.Many2many(string="Étiquettes par défaut")
-    alarm_ids = fields.Many2many(string="Rappels par défaut")
-    location = fields.Char(string="Lieu")
-    videocall_location = fields.Char(string="URL de vidéoconférence")
-    resource_calendar_id = fields.Many2one(string="Calendrier de disponibilité")
-    requester_advice = fields.Text(string="Conseils au demandeur")
-
     @api.depends("slug")
     def _compute_public_url(self):
         base = self.env["ir.config_parameter"].sudo().get_param("web.base.url", "")
         for record in self:
-            record.public_url = f"{base}/appointment/{record.slug}" if record.slug else ""
+            record.public_url = (
+                f"{base}/appointment/{record.slug}" if record.slug else ""
+            )
 
-    _sql_constraints = [
+    _sql_constraints = [  # noqa: RUF012 — forme attendue par l'ORM
         (
             "slug_unique",
             "UNIQUE(slug)",
@@ -485,10 +482,10 @@ class ResourceBookingType(models.Model):
 
         ⚠️ Le contrôle doit avoir lieu AVANT la création, et pas après.
 
-        OCA affecte la combinaison de ressources par un calcul sur `start`.
+        Le cœur affecte la combinaison de ressources par un calcul sur `start`.
         Hors des disponibilités, ce calcul ne trouve rien et la réservation
         naît sans ressource. Vérifier après coup ne marche pas : lire
-        `combination_id` déclenche le recalcul, donc la validation OCA, qui
+        `combination_id` déclenche le recalcul, donc la validation du cœur, qui
         lève une `ValidationError` avant qu'on ait pu dire quoi que ce soit —
         et l'enregistrement corrompu reste dans la transaction pour exploser
         plus loin, sur une opération sans rapport. Constaté au QA du

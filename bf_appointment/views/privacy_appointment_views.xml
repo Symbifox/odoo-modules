@@ -37,7 +37,7 @@
     <record id="resource_booking_form_privacy" model="ir.ui.view">
         <field name="name">resource.booking.form.bf_appointment.privacy</field>
         <field name="model">resource.booking</field>
-        <field name="inherit_id" ref="resource_booking.resource_booking_view_form"/>
+        <field name="inherit_id" ref="bf_booking.resource_booking_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//sheet" position="before">
                 <div class="alert alert-secondary mb-0" role="status"

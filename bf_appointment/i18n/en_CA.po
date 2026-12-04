@@ -123,36 +123,33 @@ msgstr "Pick another slot. The old one is released and you get a confirmation of
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "aucune ressource n'est libre à cet horaire"
-msgstr "no resource is free at this time"
+msgid "aucune ressource libre à cet horaire"
+msgstr "no resource free at this time"
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/resource_booking.py:0
-msgid "aucune ressource n'est attribuée"
-msgstr "no resource is assigned"
+msgid "aucune ressource attribuée"
+msgstr "no resource assigned"
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "créneau non libre"
+msgstr "time slot not free"
 
 #. module: bf_appointment
 #. odoo-python
 #: code:addons/bf_appointment/models/resource_booking.py:0
 msgid ""
-"l'horaire sort des disponibilités du type ou de la ressource, ou la "
-"ressource est déjà prise"
+"Horaire refusé pour :\n"
+"%s\n"
+"Vérifiez l'horaire du type, celui de la ressource et ses autres rendez-vous."
 msgstr ""
-"the time falls outside the availability of the type or the resource, or the "
-"resource is already taken"
-
-#. module: bf_appointment
-#. odoo-python
-#: code:addons/bf_appointment/models/resource_booking.py:0
-msgid ""
-"Ces rendez-vous ne peuvent pas être placés à cet horaire :\n"
-"\n"
-"%s"
-msgstr ""
-"These appointments cannot be placed at this time:\n"
-"\n"
-"%s"
+"Time refused for:\n"
+"%s\n"
+"Check the type's schedule, the resource's schedule and its other "
+"appointments."
 
 #. module: bf_appointment
 #. odoo-python
@@ -164,10 +161,114 @@ msgstr "An appointment manager can still move them."
 #. odoo-python
 #: code:addons/bf_appointment/models/resource_resource.py:0
 msgid ""
-"Cette modification ferait sortir des rendez-vous déjà placés des "
-"disponibilités de la ressource, ou les placerait sur une ressource déjà "
-"prise. Demandez à un gestionnaire des rendez-vous de les déplacer d'abord."
+"Modification refusée : des rendez-vous déjà réservés ne tiendraient plus "
+"dans les heures libres de la ressource.\n"
+"Demandez à un gestionnaire des rendez-vous de les déplacer d'abord."
 msgstr ""
-"This change would move appointments already scheduled outside the "
-"resource's availability, or onto a resource that is already taken. Ask an "
-"appointment manager to move them first."
+"Change refused: appointments already booked would no longer fit in the "
+"resource's free hours.\n"
+"Ask an appointment manager to move them first."
+
+#. module: bf_appointment
+#: model:mail.template,subject:bf_appointment.mail_template_guest_invitation
+msgid "Invitation : {{ object.booking_id.bf_page_title() }}"
+msgstr "Invitation: {{ object.booking_id.bf_page_title() }}"
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_guest_invitation
+msgid ""
+"\n"
+"<t t-set=\"company\" t-value=\"(object.booking_id.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Invitation</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\"><t t-set=\"nom\" t-value=\"object.bf_salutation_name()\"/>Bonjour<t t-if=\"nom\"> <t t-out=\"nom\"/></t>,</p>\n"
+"        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 8px 0;\">\n"
+"          <strong><t t-out=\"object.booking_id.partner_id.name or ''\"/></strong> vous convie &#224; une rencontre&#160;:\n"
+"          <strong><t t-out=\"object.booking_id.bf_page_title()\"/></strong>.\n"
+"        </p>\n"
+"        <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 4px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
+"         <tr><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:38%;\">Date</td><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.booking_id.start_date_local\"/> <t t-out=\"object.booking_id.start_time_local\"/><t t-if=\"object.booking_id.get_timezone_label()\"><span style=\"font-weight:400; color:#6B7280;\"> (<t t-out=\"object.booking_id.get_timezone_label()\"/>)</span></t></td></tr>\n"
+"         <tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Dur&#233;e</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;\"><t t-out=\"object.booking_id.get_duration_display()\"/></td></tr>\n"
+"         <t t-if=\"object.booking_id.videocall_location\"><tr><td style=\"padding:12px 16px; color:#6B7280; font-size:14px;\">Vid&#233;o</td><td style=\"padding:12px 16px; font-size:14px;\"><a t-att-href=\"object.booking_id.videocall_location\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none; font-weight:600;\">Rejoindre la r&#233;union</a></td></tr></t>\n"
+"        </tbody></table>\n"
+"        <p style=\"font-size:13px; line-height:22px; color:#6B7280; margin:16px 0 0 0;\">\n"
+"          Vous recevez ce message parce que <t t-out=\"object.booking_id.partner_id.name or ''\"/> vous a nomm&#233;\n"
+"          comme participant et l'a confirm&#233;. Pour ne pas y assister, r&#233;pondez-lui directement.\n"
+"        </p>\n"
+"<p style=\"font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:12px; color:#6B7280; margin:24px 0 0 0;\">\n"
+"      Invitation transmise via <t t-out=\"company.name\"/>.\n"
+"     </p>\n"
+msgstr ""
+"\n"
+"<t t-set=\"company\" t-value=\"(object.booking_id.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Invitation</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\"><t t-set=\"nom\" t-value=\"object.bf_salutation_name()\"/>Hello<t t-if=\"nom\"> <t t-out=\"nom\"/></t>,</p>\n"
+"        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 8px 0;\">\n"
+"          <strong><t t-out=\"object.booking_id.partner_id.name or ''\"/></strong> invites you to a meeting:\n"
+"          <strong><t t-out=\"object.booking_id.bf_page_title()\"/></strong>.\n"
+"        </p>\n"
+"        <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 4px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
+"         <tr><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:38%;\">Date</td><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.booking_id.start_date_local\"/> <t t-out=\"object.booking_id.start_time_local\"/><t t-if=\"object.booking_id.get_timezone_label()\"><span style=\"font-weight:400; color:#6B7280;\"> (<t t-out=\"object.booking_id.get_timezone_label()\"/>)</span></t></td></tr>\n"
+"         <tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Duration</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;\"><t t-out=\"object.booking_id.get_duration_display()\"/></td></tr>\n"
+"         <t t-if=\"object.booking_id.videocall_location\"><tr><td style=\"padding:12px 16px; color:#6B7280; font-size:14px;\">Video</td><td style=\"padding:12px 16px; font-size:14px;\"><a t-att-href=\"object.booking_id.videocall_location\" t-attf-style=\"color:{{ brand_primary }}; text-decoration:none; font-weight:600;\">Join the meeting</a></td></tr></t>\n"
+"        </tbody></table>\n"
+"        <p style=\"font-size:13px; line-height:22px; color:#6B7280; margin:16px 0 0 0;\">\n"
+"          You are receiving this message because <t t-out=\"object.booking_id.partner_id.name or ''\"/> named you\n"
+"          as a participant and confirmed it. If you cannot attend, reply to them directly.\n"
+"        </p>\n"
+"<p style=\"font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:12px; color:#6B7280; margin:24px 0 0 0;\">\n"
+"      Invitation sent via <t t-out=\"company.name\"/>.\n"
+"     </p>\n"
+
+#. module: bf_appointment
+#: model:mail.template,subject:bf_appointment.mail_template_guest_cancellation
+msgid "Annulation : {{ object.booking_id.bf_page_title() }}"
+msgstr "Cancelled: {{ object.booking_id.bf_page_title() }}"
+
+#. module: bf_appointment
+#: model:mail.template,body_html:bf_appointment.mail_template_guest_cancellation
+msgid ""
+"\n"
+"<t t-set=\"company\" t-value=\"(object.booking_id.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Annulation</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\"><t t-set=\"nom\" t-value=\"object.bf_salutation_name()\"/>Bonjour<t t-if=\"nom\"> <t t-out=\"nom\"/></t>,</p>\n"
+"        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 8px 0;\">\n"
+"          La rencontre <strong><t t-out=\"object.booking_id.bf_page_title()\"/></strong>,\n"
+"          &#224; laquelle <strong><t t-out=\"object.booking_id.partner_id.name or ''\"/></strong> vous avait convi&#233;, est annul&#233;e.\n"
+"        </p>\n"
+"        <t t-set=\"was\" t-value=\"object.booking_id.get_cancelled_start_display()\"/>\n"
+"        <table t-if=\"was and was[0]\" role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 4px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
+"         <tr><td style=\"padding:12px 16px; color:#6B7280; font-size:14px; width:38%;\">Date pr&#233;vue</td><td style=\"padding:12px 16px; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"was[0]\"/> <t t-out=\"was[1]\"/><t t-if=\"object.booking_id.get_timezone_label()\"><span style=\"font-weight:400; color:#6B7280;\"> (<t t-out=\"object.booking_id.get_timezone_label()\"/>)</span></t></td></tr>\n"
+"        </tbody></table>\n"
+"        <p style=\"font-size:13px; line-height:22px; color:#6B7280; margin:16px 0 0 0;\">\n"
+"          Le fichier joint retire la rencontre de votre agenda.\n"
+"        </p>\n"
+"<p style=\"font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:12px; color:#6B7280; margin:24px 0 0 0;\">\n"
+"      Avis transmis via <t t-out=\"company.name\"/>.\n"
+"     </p>\n"
+msgstr ""
+"\n"
+"<t t-set=\"company\" t-value=\"(object.booking_id.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<t t-set=\"brand_dark\" t-value=\"(company and company.report_brand_dark) or '#212529'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Cancellation</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\"><t t-set=\"nom\" t-value=\"object.bf_salutation_name()\"/>Hello<t t-if=\"nom\"> <t t-out=\"nom\"/></t>,</p>\n"
+"        <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 8px 0;\">\n"
+"          The meeting <strong><t t-out=\"object.booking_id.bf_page_title()\"/></strong>,\n"
+"          to which <strong><t t-out=\"object.booking_id.partner_id.name or ''\"/></strong> had invited you, has been cancelled.\n"
+"        </p>\n"
+"        <t t-set=\"was\" t-value=\"object.booking_id.get_cancelled_start_display()\"/>\n"
+"        <table t-if=\"was and was[0]\" role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 4px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
+"         <tr><td style=\"padding:12px 16px; color:#6B7280; font-size:14px; width:38%;\">Scheduled date</td><td style=\"padding:12px 16px; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"was[0]\"/> <t t-out=\"was[1]\"/><t t-if=\"object.booking_id.get_timezone_label()\"><span style=\"font-weight:400; color:#6B7280;\"> (<t t-out=\"object.booking_id.get_timezone_label()\"/>)</span></t></td></tr>\n"
+"        </tbody></table>\n"
+"        <p style=\"font-size:13px; line-height:22px; color:#6B7280; margin:16px 0 0 0;\">\n"
+"          The attached file removes the meeting from your calendar.\n"
+"        </p>\n"
+"<p style=\"font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:12px; color:#6B7280; margin:24px 0 0 0;\">\n"
+"      Notice sent via <t t-out=\"company.name\"/>.\n"
+"     </p>\n"

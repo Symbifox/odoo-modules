@@ -2,10 +2,12 @@
 
 Adds a `min_required` field. When > 0 and < len(resource_ids), the combination
 is considered available at any slot where AT LEAST that many resources are free
-(instead of OCA's default ALL-of-N behavior).
+(instead of the core's ALL-of-N behavior).
 """
 
 import logging
+import operator
+from functools import reduce
 from itertools import combinations as _icombs
 
 from odoo import _, api, fields, models
@@ -21,12 +23,9 @@ class ResourceBookingCombination(models.Model):
     min_required = fields.Integer(
         string="Minimum Required Resources",
         default=0,
-        help=(
-            "Minimum number of resources that must be free for the booking "
-            "to be accepted. 0 (default) = ALL resources required (OCA default). "
-            "When set to K < len(resources), the combination is considered "
-            "available wherever ANY K resources are simultaneously free."
-        ),
+        help="0 (the default) means every resource of the combination is required. "
+             "A value K lower than the number of resources makes the combination "
+             "available wherever any K of its resources are free at the same time.",
     )
 
     @api.constrains("min_required", "resource_ids")
@@ -41,48 +40,43 @@ class ResourceBookingCombination(models.Model):
                       k=rec.min_required, n=n)
                 )
 
+    def _bf_k_of_n(self):
+        """True when only some of the resources are needed (0 < K < N)."""
+        self.ensure_one()
+        return 0 < self.min_required < len(self.resource_ids)
+
     def _get_intervals(self, start_dt, end_dt):
-        """Override to support K-of-N matching when min_required is set.
+        """Free time of the combinations, honoring `min_required`.
 
-        Standard OCA behavior (min_required=0 or >=len(resources)): intersection
-        of all resources' free intervals → ALL must be free simultaneously.
-
-        K-of-N (0 < min_required < N): union over all K-subsets of the
-        intersection of their free intervals → ANY K free simultaneously.
+        A combination that needs all of its resources keeps the core's answer.
+        One that needs only K of them is free wherever the free times of some K
+        resources overlap: the union, over every group of K resources, of what
+        those K share. The result is the union over the combinations of `self`.
         """
-        base = Intervals([(start_dt, end_dt, self)])
-        result = Intervals([])
-        for combination in self.with_context(exclude_public_holidays=True):
-            n = len(combination.resource_ids)
-            k = combination.min_required
-            if k <= 0 or k >= n:
-                # Standard OCA behavior: ALL resources required
-                combination_intervals = base
-                for res in combination.resource_ids:
-                    if not combination_intervals:
-                        break
-                    calendar = combination.forced_calendar_id or res.calendar_id
-                    combination_intervals &= calendar._work_intervals_batch(
-                        start_dt, end_dt, res
-                    )[res.id]
-                result |= combination_intervals
-                continue
+        combinaisons = self.with_context(exclude_public_holidays=True)
+        partielles = combinaisons.filtered(lambda c: c._bf_k_of_n())
+        fenetre = Intervals([(start_dt, end_dt, self)])
 
-            # K-of-N: union of all C(N, K) subset intersections
-            # Pre-compute each resource's free intervals once.
-            res_free = {}
-            for res in combination.resource_ids:
-                calendar = combination.forced_calendar_id or res.calendar_id
-                res_free[res.id] = calendar._work_intervals_batch(
-                    start_dt, end_dt, res
-                )[res.id]
-            combo_result = Intervals([])
-            for subset in _icombs(combination.resource_ids, k):
-                subset_intervals = base
-                for res in subset:
-                    if not subset_intervals:
-                        break
-                    subset_intervals &= res_free[res.id]
-                combo_result |= subset_intervals
-            result |= combo_result
-        return result
+        def temps_libre(combinaison, ressource):
+            horaire = combinaison.forced_calendar_id or ressource.calendar_id
+            if not horaire:
+                return Intervals([])
+            heures = horaire._work_intervals_batch(start_dt, end_dt, ressource)
+            return fenetre & heures[ressource.id]
+
+        def libre_k_parmi_n(combinaison):
+            libres = {
+                ressource.id: temps_libre(combinaison, ressource)
+                for ressource in combinaison.resource_ids
+            }
+            groupes = _icombs(libres.values(), combinaison.min_required)
+            return reduce(
+                operator.or_,
+                (reduce(operator.and_, groupe) for groupe in groupes),
+                Intervals([]),
+            )
+
+        completes = super(
+            ResourceBookingCombination, combinaisons - partielles
+        )._get_intervals(start_dt, end_dt)
+        return reduce(operator.or_, map(libre_k_parmi_n, partielles), completes)

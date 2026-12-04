@@ -122,7 +122,8 @@ class TestTitreComplet(TransactionCase):
         self.assertEqual(booking.bf_title(), TITRE)
 
     def test_sans_nom_le_titre_est_celui_de_l_evenement(self):
-        """Une réservation créée au backend sans nom : l'OCA nomme l'événement lui-même."""
+        """Une réservation créée au backend sans nom : le cœur nomme l'événement
+        lui-même."""
         evenement = self.env["calendar.event"].create({
             "name": "Titre de l'agenda", "start": fields.Datetime.now(),
             "stop": fields.Datetime.now() + datetime.timedelta(hours=1)})
@@ -170,15 +171,16 @@ class TestTitreComplet(TransactionCase):
     # -- les courriels ---------------------------------------------------------
 
     def test_chaque_gabarit_a_le_titre_pour_objet(self):
-        """Les dix-sept gabarits, tels qu'en base : objet = titre, plus de nom de type."""
+        """Les dix-huit gabarits en base : objet = titre, plus de nom de type."""
         booking = self._reservation()
         invite = self.env["resource.booking.guest"].create({
             "booking_id": booking.id, "name": "Invitée Essai",
             "email": "invitee-titre@test.invalid"})
         gabarits = self.env["ir.model.data"].search([
             ("module", "=", "bf_appointment"), ("model", "=", "mail.template")])
-        # 17 depuis 2.69.0 : l'avis de présence au conseiller.
-        self.assertEqual(len(gabarits), 17)
+        # 17 depuis 2.69.0 : l'avis de présence au conseiller. 18 depuis
+        # 3.0.0 : l'annulation à un invité confirmé.
+        self.assertEqual(len(gabarits), 18)
         for donnee in gabarits:
             gabarit = self.env["mail.template"].browse(donnee.res_id)
             with self.subTest(gabarit=donnee.name):
@@ -493,8 +495,8 @@ class TestTitrePublicFormulaire(HttpCase):
                 titre = re.search(r"<title>(.*?)</title>", pages[nom].text, re.S).group(1).strip()
                 self.assertTrue(titre.startswith(booking.bf_public_title), titre)
                 self.assertIn(tape, titre)
-        # L'OCA n'a aucune traduction de « Bookings ». Le site sert
-        # d'abord sa langue par défaut ; la page en français est demandée par le témoin
+        # L'ancien cœur n'avait aucune traduction de
+        # « Bookings ». Le site sert d'abord sa langue par défaut ; la page en français est demandée par le témoin
         # de langue du site, comme le sélecteur de langue le pose.
         self.assertRegex(pages["confirmation"].text, r'<a href="[^"]*/my/bookings[^"]*">Bookings</a>'
                          if re.search(r'<html lang="en', pages["confirmation"].text) else
@@ -509,7 +511,7 @@ class TestTitrePublicFormulaire(HttpCase):
                 self.assertRegex(page.text, r'<a href="[^"]*/my/bookings[^"]*">Rendez-vous</a>')
                 self.assertNotIn("au carnet", page.text)
 
-    # -- le portail de l'OCA, ouvert par le même jeton -------------------------
+    # -- le portail du cœur, ouvert par le même jeton -------------------------
 
     def _portail(self, booking, suite="", **params):
         """La réponse de la route du portail, après la redirection de langue du site."""
@@ -548,28 +550,39 @@ class TestTitrePublicFormulaire(HttpCase):
                 self.assertIn(page.status_code, (301, 302, 303), page.text[:200])
                 self.assertEqual(urlsplit(page.headers["Location"]).path, arrivee)
         booking.invalidate_recordset()
-        self.assertEqual(booking.state, etat, "le portail de l'OCA ne confirme ni n'annule plus")
+        self.assertEqual(
+            booking.state, etat, "le portail du cœur ne confirme ni n'annule plus")
         self.assertEqual(booking.start, depart)
         # Et la page d'arrivée ne montre rien du carnet.
         page = self.url_open(self._portail(booking).headers["Location"])
         self.assertEqual(page.status_code, 200)
         self.assertNotIn("au carnet", page.text)
 
-    def test_le_proprietaire_connecte_garde_le_portail_de_l_oca(self):
-        """Ses propres droits lui ouvrent la réservation : le jeton des liens ne le renvoie pas.
+    def test_le_proprietaire_connecte_est_renvoye_aux_pages_du_module(self):
+        """Ses propres droits lui ouvrent la réservation : renvoyé lui aussi.
 
-        `get_portal_url()` ajoute le jeton à tous les liens du portail (liste, boutons,
-        formulaire de confirmation) : les renvoyer briserait son parcours.
+        Tout le monde passe par les pages du module. Son
+        parcours n'est pas cassé (la page d'arrivée s'ouvre), et rien n'agit par GET.
         """
-        reponse, booking = self._reserver(name="Nom tapé Essai")
-        usager = new_test_user(self.env, login="portail-proprio-26682", groups="base.group_portal")
+        _reponse, booking = self._reserver(name="Nom tapé Essai")
+        etat, depart = booking.state, booking.start
+        usager = new_test_user(
+            self.env, login="portail-proprio-26682", groups="base.group_portal"
+        )
         booking.message_subscribe(partner_ids=usager.partner_id.ids)
         self.env.cr.flush()
         self.authenticate("portail-proprio-26682", "portail-proprio-26682")
+        base = f"/appointment/b/{booking.id}/{booking.access_token}"
         for suite in ("", "/schedule"):
             with self.subTest(route=suite or "fiche"):
                 page = self._portail(booking, suite)
-                self.assertEqual(page.status_code, 200, page.headers.get("Location"))
+                self.assertIn(page.status_code, (301, 302, 303), page.text[:200])
+                self.assertEqual(urlsplit(page.headers["Location"]).path, base + suite)
+                arrivee = self.url_open(page.headers["Location"])
+                self.assertEqual(arrivee.status_code, 200)
+        booking.invalidate_recordset()
+        self.assertEqual(booking.state, etat)
+        self.assertEqual(booking.start, depart)
 
     def test_l_invitation_d_un_invite_porte_le_titre_public(self):
         """🔴 L'invitation part à une adresse que le demandeur a tapée.
@@ -615,15 +628,20 @@ class TestTitrePublicFormulaire(HttpCase):
         # L'agenda garde la langue de la fiche, comme avant.
         self.assertTrue(booking.name.startswith("Flexible form meeting EN"), booking.name)
 
-    def test_sans_jeton_le_portail_de_l_oca_ne_change_pas(self):
-        """Une personne connectée, sans jeton : le portail de l'OCA, selon ses droits."""
-        reponse, booking = self._reserver(name="Nom tapé Essai")
+    def test_sans_jeton_le_gestionnaire_est_renvoye_avec_un_jeton(self):
+        """Connectée, sans jeton : renvoyée à une adresse qui en porte un."""
+        _reponse, booking = self._reserver(name="Nom tapé Essai")
         new_test_user(self.env, login="portail-essai-26682",
-                      groups="base.group_user,resource_booking.group_manager")
+                      groups="base.group_user,bf_booking.group_manager")
         self.authenticate("portail-essai-26682", "portail-essai-26682")
-        page = self.url_open("/my/bookings/%d" % booking.id, allow_redirects=False)
-        self.assertEqual(page.status_code, 200)
-        self.assertNotIn("/appointment/b/", page.headers.get("Location", ""))
+        page = self.url_open(f"/my/bookings/{booking.id}", allow_redirects=False)
+        self.assertIn(page.status_code, (301, 302, 303), page.text[:200])
+        booking.invalidate_recordset()
+        self.assertTrue(booking.access_token)
+        self.assertEqual(
+            urlsplit(page.headers["Location"]).path,
+            f"/appointment/b/{booking.id}/{booking.access_token}",
+        )
 
     def test_le_nom_tape_et_jamais_la_fiche_retrouvee(self):
         """Le type ne recueille pas la société : une société postée quand même est ignorée."""
@@ -688,7 +706,8 @@ class TestRenvois26641(TransactionCase):
         self.assertIn("color: inherit", bloc)
 
     def test_le_fil_d_ariane_dit_rendez_vous(self):
-        """La branche sans réservation (portail de l'OCA) ; l'autre est lue au vrai chemin."""
+        """La branche sans réservation (portail du cœur) ; l'autre est lue au
+        vrai chemin."""
         # Le portail en fr_CA, que seule une base de locataire a d'office.
         self.env["res.lang"]._activate_lang("fr_CA")
         for langue, attendu, absent in (("fr_CA", "Rendez-vous", "Bookings"),
@@ -1124,7 +1143,7 @@ class TestFilParLeJeton(HttpCase):
 
     def test_une_personne_connectee_avec_des_droits_garde_le_fil(self):
         new_test_user(self.env, login="fil-equipe-26682",
-                      groups="base.group_user,resource_booking.group_manager")
+                      groups="base.group_user,bf_booking.group_manager")
         self.authenticate("fil-equipe-26682", "fil-equipe-26682")
         # Avec le jeton aussi : ses propres droits lui ouvrent le fil.
         fil = self._fil(token=self.booking.access_token)

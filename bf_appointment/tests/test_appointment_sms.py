@@ -126,8 +126,8 @@ class TestAppointmentSms(TransactionCase):
         """A confirmed booking ``hours_out`` in the future.
 
         The offset is a parameter because the single test resource can only
-        hold one booking per slot: two bookings at the same hour collide on
-        "all resources are busy" long before the cron ever sees them.
+        hold one booking per slot: two bookings at the same hour are refused
+        for want of a free resource long before the cron ever sees them.
         """
         booking = self.env["resource.booking"].create({
             "partner_ids": [(6, 0, [partner.id])],

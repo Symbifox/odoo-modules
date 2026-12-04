@@ -531,13 +531,42 @@
     # 18.0.2.70.2: List labels from privacy_consent / privacy_breach_notice are read
     #   translated (_description_selection): their source is English since those
     #   modules switched, and .selection would have written English to the register.
-    "version": "18.0.2.70.3",
+    # 18.0.2.70.1 (publiée avec 18.0.3.0.0) : le navigateur ne décide plus de la langue. En cas de doute ou
+    #   d'absence d'information, le site s'affiche dans sa langue par défaut : un
+    #   `GET /appointment` nu d'un navigateur anglais répondait 303 vers
+    #   `/en/appointment`, et le contact naissait en `en_CA`. Les trois replis sur
+    #   `Accept-Language` sont retirés : la page de lien personnel
+    #   (`_apply_locale_from_request`), la langue d'un contact neuf (`_visitor_lang`)
+    #   et le renvoi de l'accueil et de la fiche d'un type
+    #   (`_maybe_redirect_to_visitor_lang`). Seuls décident le préfixe de l'URL puis
+    #   le témoin `frontend_lang` ; sinon, la langue par défaut du site. Exception
+    #   voulue : sur les liens des courriels (calendrier, confirmation, annulation ;
+    #   GET seulement, sans préfixe ni témoin), la langue de la FICHE du réservant
+    #   renvoie vers son préfixe. ⚠️ Odoo lui-même renvoie encore un navigateur
+    #   anglais vers `/en/…` par la langue de SESSION : les essais du module se
+    #   mesurent donc au robot, que la plateforme ne redirige jamais.
+    # 18.0.3.0.0: le cœur de réservation devient `bf_booking`, écrit pour remplacer
+    #   `resource_booking` (OCA, AGPL-3). Mêmes modèles, mêmes tables : seuls changent
+    #   la dépendance et le préfixe des renvois. Le portail `/my/bookings/<id>…`
+    #   renvoie désormais TOUTE personne qui passe le contrôle d'accès, par jeton ou
+    #   par ses propres droits, vers la page du module correspondante, jeton fabriqué
+    #   au besoin ; le cœur ne garde qu'une liste et une fiche minimales. Migration :
+    #   la donnée d'accueil (`noupdate`) nomme l'action des types sous son nouveau
+    #   préfixe, dans chaque langue. Aussi : un seul UID, `bf-appointment-<id>@<hôte>`,
+    #   sur tout `.ics` d'une réservation, offert aux avis de changement de
+    #   `bf_calendar_invite` par un lien mou (`calendar.event._bf_ics_identite_imposee`,
+    #   lu à partir de sa 18.0.7.5.0, pas encore publiée), et un SEQUENCE
+    #   qui ne recule jamais (`bf_ics_sequence`) ; les avis d'annulation (personne,
+    #   organisateur, invités confirmés) portent un `.ics` en `METHOD:CANCEL` ;
+    #   l'invité reçoit son invitation dans la langue de la personne qui réserve,
+    #   avec le `.ics`, et sans être salué par la partie locale de son adresse.
+    "version": "18.0.3.0.0",
     "category": "Appointments",
-    "summary": "Public self-service booking pages extending Resource Booking",
+    "summary": "Public self-service booking pages extending the Symbifox booking core",
     'author': 'Les services de consultation Blue Fox, Inc.',
     'website': 'https://symbifox.com',
     'license': 'Other proprietary',
-    "depends": ["resource_booking", "portal", "mail", "project", "privacy_consent", "bf_onboarding_base", "bf_timezone"],
+    "depends": ["bf_booking", "portal", "mail", "project", "privacy_consent", "bf_onboarding_base", "bf_timezone"],
     "data": [
         "security/appointment_security.xml",
         "security/ir.model.access.csv",

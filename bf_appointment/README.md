@@ -1,6 +1,7 @@
 # Symbifox Appointment (`bf_appointment`)
 
-Public self-service booking pages, extending *Resource Booking* (OCA).
+Public self-service booking pages, extending the Symbifox booking core
+([`bf_booking`](../bf_booking)).
 
 ## Features
 
@@ -59,7 +60,7 @@ Public self-service booking pages, extending *Resource Booking* (OCA).
   reminder is never silently dropped. Requires an SMS transport module; the
   import is soft, so the channel simply never fires without one.
 - **One bad booking no longer takes the run down.** The reminder cron isolates
-  each booking: a write that raises — an OCA scheduling constraint, say — is
+  each booking: a write that raises — a scheduling constraint of the booking core, say — is
   caught and logged for that booking alone, instead of escaping the loop and
   stopping reminders for everybody. And a "X hours before" reminder is bounded
   on both sides, so booking inside its own window no longer fires it within the
@@ -146,7 +147,7 @@ Public self-service booking pages, extending *Resource Booking* (OCA).
   no resources are selected for them": automatic assignment found no free
   resource at the new time, cleared the one in place, and the check then
   refused a booking with no resource. The resource now stays in place. An
-  appointment manager (`resource_booking.group_manager`) can place the meeting
+  appointment manager (`bf_booking.group_manager`) can place the meeting
   anywhere; anyone else is refused with the real reason, in their language.
   The override applies to moves only: creating a booking outside the offered
   hours is still refused, even for a manager, and the public booking pages stay
@@ -188,7 +189,7 @@ untouched.
 
 ## Meetings open without the Bookings group (18.0.2.64.2)
 
-The OCA `resource_booking` module puts `resource_booking_ids` on the meeting form
+The former booking core (OCA `resource_booking`) put `resource_booking_ids` on the meeting form
 without restricting it to a group. The web client reads every field of a view,
 invisible ones included, so an internal user without the Bookings group got an
 access error when opening any saved meeting. The field is now restricted to that
@@ -243,15 +244,15 @@ booking. Migration 18.0.2.65.0 adds the key to both links of the stored template
 whose request was already sent (`bf_confirm_by_token`): their old link keeps
 working until the meeting ends, and no guest created later is ever marked.
 
-The booking token also opens the `resource_booking` portal
+The booking token also opened the portal of the former core
 (`/my/bookings/<id>?access_token=…`), which has none of the guards of the token
 pages: it shows the full title and the participants as they are in the address
 book, and its `/confirm` and `/cancel` act on a plain GET, without the link expiry
 check, the on-screen consents or this module's emails. When the token is the only
 thing that opens the booking to the visitor, those four routes (page, schedule,
 confirm, cancel) now redirect to the matching page of this module and do nothing
-else. A signed-in user who can open the booking by their own rights keeps the
-portal, links with a token included.
+else. A signed-in user who could open the booking by their own rights kept the
+portal; since 18.0.3.0.0 they are redirected too (see below).
 
 The token no longer opens the booking's message thread either: Odoo's portal
 chatter routes (`/portal/chatter_init`, `/mail/chatter_fetch`, `/mail/message/post`,
@@ -289,7 +290,7 @@ public form (recording, newsletter). The booking itself was declared nowhere.
     `bf_appointment_meeting`, the originating poll in `bf_appointment_poll`);
   - intake answers and guests are deleted, with the emails sent to guests;
   - attendees are replaced by the contact "Personne anonymisée" (the field is
-    required by the OCA), which takes over the requester's response, so a
+    required by the booking core), which takes over the requester's response, so a
     confirmed booking stays confirmed;
   - title, description, cancellation reason, video link, tokens and source are
     cleared, and the location goes back to the type's (an in-person booking
@@ -339,7 +340,7 @@ public form (recording, newsletter). The booking itself was declared nowhere.
 
 ## Resources and schedules editable without the Bookings group (18.0.2.66.1)
 
-The OCA `resource_booking` module checks, whenever a resource's schedule, time
+The booking core checks, whenever a resource's schedule, time
 zone, type or linked user changes (and whenever a working schedule's hours or
 time zone change), that no scheduled booking falls outside its availability. It
 searched the bookings as the current user, so a user without a Bookings group
@@ -532,6 +533,59 @@ information categories) in the register's language, not in the language of whoev
 it. Category labels come from `privacy_consent`, whose source is now English; they are
 read translated, so the register no longer receives English labels in a French house.
 
+## The browser no longer decides the language (18.0.3.0.0)
+
+When in doubt, or with nothing to go on, the site speaks its default language. Many
+French speakers run an English browser, so the browser's `Accept-Language` header says
+nothing reliable about the reader, and it used to send a whole booking through in
+English (a bare `GET /appointment` answered 303 to `/en/appointment`, and the contact
+was born `en_CA`). The three fallbacks on that header are gone: the personal-link pages
+(`_apply_locale_from_request`), the language of a new contact (`_visitor_lang`) and the
+redirect of the landing and type pages (`_maybe_redirect_to_visitor_lang`). Only the URL
+prefix, then the `frontend_lang` cookie, decide; otherwise the site's default language.
+
+One deliberate exception: on the links of booking emails (calendar, confirmation,
+cancellation; `GET` only, with no prefix and no cookie), the language of the booker's
+**contact** sends them to its prefix. The server knows that booker reads English; that is
+not a doubt. Odoo itself may still redirect an English browser to `/en/…` through the
+session language on some sites, so the module's tests use a robot user agent, which the
+platform never redirects.
+
+## A booking core of our own (18.0.3.0.0)
+
+The module no longer extends OCA's `resource_booking` (AGPL-3). It now depends on
+[`bf_booking`](../bf_booking), the Symbifox booking core, written for this family with
+the **same models, tables, fields and XML identifiers**: existing bookings, links and
+discussion threads carry over. Only the dependency and the prefix of references change
+(`resource_booking.group_manager` is now `bf_booking.group_manager`). A database that
+had `resource_booking` installed is renamed first; see *Upgrading from the former core*
+in the `bf_booking` README, and its `tools/rename_resource_booking.sql`.
+
+- **One portal path.** The core keeps only a minimal list and sheet under
+  `/my/bookings`. This module now sends **everyone** who passes the access check on
+  `/my/bookings/<id>…`, by token or by their own rights (a signed-in requester, the
+  team), to the matching page of this module, minting the token after the check when it
+  is missing. No portal route acts, by `GET` or otherwise.
+- **One calendar identity per booking.** Every `.ics` this module sends for a booking
+  carries the same `UID`, `bf-appointment-<id>@<host>`, and a `SEQUENCE` that never goes
+  back (`bf_ics_sequence`, raised on every move and cancellation), so a moved meeting
+  replaces the old entry in the attendee's calendar. The module also exposes that
+  identity as a soft link, `calendar.event._bf_ics_identite_imposee`, for the change
+  notices of `bf_calendar_invite`. ⚠️ The `bf_calendar_invite` published in this
+  repository does not read it yet: with both installed, its own change notice still
+  goes out under the calendar event's `UID`, and a moved meeting can show twice in a
+  guest's calendar until that module catches up.
+- **Cancellations remove the meeting.** The cancellation notices (to the requester, the
+  organizer and, now, confirmed guests) carry an `.ics` with `METHOD:CANCEL`.
+- **Guests in the booker's language.** A guest's invitation goes out in the language of
+  the person who booked, with the `.ics`, and no longer greets them by the local part of
+  their email address.
+- Migration 18.0.3.0.0: the onboarding data (`noupdate`) names the action of booking
+  types under its new prefix, in each language.
+
+Tests: `tests/test_ics_reservation.py`, `tests/test_k_parmi_n.py`, and the portal cases
+of `tests/test_titre_complet.py`.
+
 ## Notes on the confirmation links
 
 Booking, cancellation, guest-confirmation and attendance links travel by email and by
@@ -543,7 +597,7 @@ nobody having clicked.
 
 ## Dependencies
 
-`resource_booking`, `portal`, `mail`, `project`, `privacy_consent`,
+`bf_booking`, `portal`, `mail`, `project`, `privacy_consent`,
 `bf_onboarding_base`, `bf_timezone`.
 
 ## Licence
@@ -555,5 +609,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-30, this version converts automatically to
+- **Change Date**: on 2030-12-04, this version converts automatically to
   **LGPL-3.0-or-later**.

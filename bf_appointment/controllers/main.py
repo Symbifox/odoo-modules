@@ -7,11 +7,10 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote_plus
 
-from dateutil.parser import isoparse
-
 import pytz
+from dateutil.parser import isoparse
+from dateutil.relativedelta import relativedelta
 
-from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.http import Controller, request, route
 from odoo.tools import email_normalize
@@ -192,24 +191,18 @@ def _check_book_rate_limit():
     return bf_rate_limit("book", _BOOK_MAX, _BOOK_WINDOW)
 
 
-# BF only ships fr_CA and en_CA. Anything en* maps to en_CA, everything else
-# (and missing header) falls back to fr_CA.
+# Last-resort default when the site cannot name its own (a dummy LangData).
 _BF_DEFAULT_LANG = "fr_CA"
 
-
-def _resolve_lang_from_accept_header():
-    """Return en_CA if Accept-Language asks for English, fr_CA otherwise."""
-    try:
-        header = request.httprequest.headers.get("Accept-Language", "")
-    except Exception:
-        return _BF_DEFAULT_LANG
-    if not header:
-        return _BF_DEFAULT_LANG
-    # Simple parse: take first non-q-flagged tag, lowercased.
-    first = header.split(",")[0].split(";")[0].strip().lower()
-    if first.startswith("en"):
-        return "en_CA"
-    return _BF_DEFAULT_LANG
+# 🔴 The browser's Accept-Language no longer decides anything here. The
+# rule: when in doubt, or with nothing to go on, the
+# site speaks its default language. Only two things carry a deliberate choice -
+# the URL prefix (an English link followed) and the `frontend_lang` cookie (the
+# language selector, or an English page already visited). The header used to be
+# the fallback behind them, and it is what sent a Montreal prospect with an
+# English browser through a whole booking in English: a bare
+# `GET /appointment` answered 303 to `/en/appointment`. Many French speakers run
+# an English browser; the header says nothing reliable about the reader.
 
 
 def _apply_locale_from_request():
@@ -229,8 +222,8 @@ def _apply_locale_from_request():
     The booking pages reached from confirmation/cancel emails
     (`/appointment/b/<id>/<token>/...`) are prefix-less, so the URL gives no
     language hint. There - and only there - the `frontend_lang` cookie set by
-    the language toggle decides, and the booker's Accept-Language is the
-    first-visit fallback behind it.
+    the language toggle decides, and the site's default language stands behind
+    it. The browser's Accept-Language does not.
 
     Falls back to the site's own default language when the resolved one is not
     published here (e.g. a mono-lingual tenant shipping fr_CA only - setting
@@ -264,9 +257,7 @@ def _apply_locale_from_request():
     # whole block is inert there - asking for an absent language would 400, and
     # serving one the site does not publish strands the visitor on a page whose
     # selector cannot get them out.
-    lang = (_lang_cookie()
-            or _frontend_lang(_resolve_lang_from_accept_header())
-            or _site_default_lang())
+    lang = _lang_cookie() or _site_default_lang()
     if current != lang:
         request.update_context(lang=lang)
 
@@ -349,7 +340,8 @@ def _visitor_lang():
     """Best guess at the visitor's own language, for stamping a new contact.
 
     In order of trust: a language named by the URL, then the `frontend_lang`
-    cookie the toggle sets, then Accept-Language.
+    cookie the toggle sets, then the site's default language - never the
+    browser's Accept-Language.
 
     This exists because the booking form used to create contacts with no `lang`
     at all, so they silently inherited the request context - fr_CA on the
@@ -369,10 +361,47 @@ def _visitor_lang():
     cookie = _lang_cookie()
     if cookie:
         return cookie
-    # Validated against the languages the SITE publishes, not the globally
-    # active ones: this code is written to `res.partner.lang`, and a contact
-    # must not be stamped with a language its site never offers.
-    return _frontend_lang(_resolve_lang_from_accept_header()) or _site_default_lang()
+    # Nothing named a language: the contact is born in the site's own, and the
+    # browser header is not asked (a contact used to be born en_CA from an
+    # English browser and had to be corrected by hand).
+    return _site_default_lang()
+
+
+def _redirect_to_booker_lang(booking_sudo):
+    """Send the booker to their contact's language on an email link, or None.
+
+    The links in booking emails carry no language prefix, and they are often
+    opened on a phone or in a mail app's built-in browser, with no
+    `frontend_lang` cookie. Since the browser header no longer decides,
+    so such a visitor would land on the site's default language - while the
+    server KNOWS the booker speaks English: their contact says so. That is not
+    the "doubt" the rule is about: the contact's language is explicit.
+
+    So, for a GET on a prefix-less token page, with no cookie: when the booker's
+    contact language is published by this site and is not the default, redirect
+    to the same page under its prefix. The prefix then carries the language for
+    the rest of the visit, and Odoo sets the matching cookie itself. A cookie
+    (the selector, or an earlier visit) always wins, as everywhere else in this module.
+
+    Booker routes only (calendar, confirmation, cancellation): guests and
+    attendees open their own links, and the booker's language is not theirs.
+    """
+    if request.httprequest.method != "GET":
+        return None
+    if _url_carries_lang() or _lang_cookie():
+        return None
+    booker = booking_sudo.partner_id or booking_sudo.partner_ids[:1]
+    wanted = _frontend_lang(booker.lang) if booker else None
+    if not wanted or wanted == _site_default_lang():
+        return None
+    lang = _installed_lang(wanted)
+    if not lang or not lang.url_code:
+        return None
+    query = request.httprequest.query_string.decode()
+    target = "/%s%s" % (lang.url_code, request.httprequest.path or "/")
+    if query:
+        target = "%s?%s" % (target, query)
+    return request.redirect(target)
 
 
 def _msg(fr, en):
@@ -387,7 +416,7 @@ def _msg(fr, en):
 
 
 def _maybe_redirect_to_visitor_lang():
-    """Send a first-time visitor to their own language, once, or return None.
+    """Send a returning visitor back to the language they chose, or return None.
 
     Only for GET, and only on a URL that named no language of its own. An
     explicit choice always wins - that is what the 2026-05-20 regression was
@@ -416,7 +445,10 @@ def _maybe_redirect_to_visitor_lang():
     # sending a visitor to `/en/...` on a site that publishes French only
     # answered 404, since Odoo does not route a language the site does not
     # offer (measured on the single-language site of the 27727 bench).
-    wanted = _lang_cookie() or _frontend_lang(_resolve_lang_from_accept_header())
+    # The cookie alone: the browser header no longer sends anyone to `/en/...`
+    # - a bare `GET /appointment` from an English browser used to be
+    # answered 303 here, before Odoo itself even had its say.
+    wanted = _lang_cookie()
     # The SITE's default, not a hardcoded fr_CA: on a tenant defaulting to
     # English, pushing the default language into the URL made Odoo strip the
     # now-redundant prefix straight back off, and the two bounced forever.
@@ -447,6 +479,20 @@ _APPOINTMENT_CSP = (
     "base-uri 'self'; "
     "form-action 'self'"
 )
+
+
+def _heure_postee(valeur):
+    """L'heure postée par une bulle du calendrier, en UTC naïf.
+
+    `None` quand la valeur ne se lit pas comme une date ISO.
+    """
+    try:
+        instant = isoparse(valeur)
+    except (ValueError, TypeError):
+        return None
+    if instant.tzinfo:
+        instant = instant.astimezone(timezone.utc).replace(tzinfo=None)
+    return instant
 
 
 def _apply_security_headers(response):
@@ -997,11 +1043,14 @@ class AppointmentController(Controller):
     ):
         """Show the scheduling calendar for the booking."""
         _apply_locale_from_request()
-        booking_sudo = self._get_booking_sudo(booking_id, token)
+        booking_sudo = self._bf_reservation_par_jeton(booking_id, token)
         if not booking_sudo:
             return request.redirect("/appointment")
-        # Cancelled bookings cannot be rescheduled: OCA clears the resource
-        # combination on cancel, so any POST /confirm would 400. Route the
+        redirect = _redirect_to_booker_lang(booking_sudo)
+        if redirect:
+            return redirect
+        # Cancelled bookings cannot be rescheduled: the old core cleared the
+        # resource combination on cancel, so any POST /confirm would 400. Route the
         # user straight to the confirmation page (which shows the cancelled
         # state) instead of a misleading calendar picker.
         if booking_sudo.state == "canceled":
@@ -1026,6 +1075,7 @@ class AppointmentController(Controller):
         if tz:
             booking_sudo = booking_sudo.with_context(tz=tz)
         calendar_ctx = booking_sudo._get_calendar_context(year, month)
+        langue = calendar_ctx["res_lang"]
         # Effective TZ for the labels next to the picker. Falls back to the
         # booker display tz — the visitor's browser tz when we have it, the
         # type's Montréal display calendar otherwise — so we never show an
@@ -1060,6 +1110,13 @@ class AppointmentController(Controller):
             # où se trouve la personne.
             "detect_tz": not tz,
             "common_timezones": tz_options,
+            "bf_adresses": self._bf_adresses_du_calendrier(
+                booking_id, token, calendar_ctx["start"], calendar_ctx["now"], tz
+            ),
+            "bf_formats": {
+                "date": langue.date_format,
+                "heure": langue.time_format.replace(":%S", ""),
+            },
             **calendar_ctx,
         }
         response = request.render(
@@ -1076,7 +1133,7 @@ class AppointmentController(Controller):
     )
     def appointment_confirm(self, booking_id, token, when, **kwargs):
         """Confirm the booking at the chosen time slot."""
-        booking_sudo = self._get_booking_sudo(booking_id, token)
+        booking_sudo = self._bf_reservation_par_jeton(booking_id, token)
         if not booking_sudo:
             return request.redirect("/appointment")
         # Revérifié ICI et pas seulement à l'affichage : une page ouverte avant
@@ -1105,12 +1162,8 @@ class AppointmentController(Controller):
             if booking_sudo.bf_visitor_tz != posted_tz:
                 booking_sudo.bf_visitor_tz = posted_tz
             booking_sudo = booking_sudo.with_context(tz=posted_tz)
-        try:
-            when_tz_aware = isoparse(when)
-            when_naive = datetime.fromtimestamp(
-                when_tz_aware.timestamp(), tz=timezone.utc
-            ).replace(tzinfo=None)
-        except (ValueError, TypeError):
+        instant_choisi = _heure_postee(when)
+        if instant_choisi is None:
             return request.redirect(
                 f"/appointment/b/{booking_id}/{token}/schedule"
                 f"?error=Format de date invalide."
@@ -1140,7 +1193,7 @@ class AppointmentController(Controller):
         # On consigne seulement les cases que la personne vient de cocher,
         # sans aucune demande par courriel.
         #
-        # ⚠️ `state == "confirmed"` ne suffit pas : l'OCA le CALCULE depuis
+        # ⚠️ `state == "confirmed"` ne suffit pas : le cœur le CALCULE depuis
         # l'invité accepté sur l'événement, donc une acceptation à la main
         # dans l'agenda (ou un demandeur qui est aussi ressource de la
         # combinaison) le pose sans qu'`action_confirm` ait tourné. Le même
@@ -1154,7 +1207,7 @@ class AppointmentController(Controller):
             booking_sudo.state == "confirmed"
             and confirmation_faite
             and debut_precedent
-            and debut_precedent == when_naive
+            and debut_precedent == instant_choisi
         ):
             try:
                 demandes = [a["code"] for a in booking_sudo._bf_missing_consents()]
@@ -1169,20 +1222,21 @@ class AppointmentController(Controller):
                         source_note="/appointment/b/%d/.../confirm" % booking_sudo.id,
                         allow_request=False,
                     )
-            except Exception:  # noqa: BLE001
+            except Exception:
                 _logger.exception(
                     "Consentements sur un créneau renvoyé (réservation %s)",
                     booking_sudo.id)
             return request.redirect(f"/appointment/b/{booking_id}/{token}")
         try:
-            booking_sudo.start = when_naive
+            booking_sudo.start = instant_choisi
         except ValidationError as error:
             tz = kwargs.get("tz", "")
             tz_param = f"&tz={tz}" if tz else ""
+            start = booking_sudo._en_fuseau(instant_choisi)
             return request.redirect(
                 f"/appointment/b/{booking_id}/{token}"
-                f"/schedule/{when_tz_aware:%Y/%m}"
-                f"?error={quote_plus(str(error.args[0]))}{tz_param}"
+                f"/schedule/{start.year}/{start.month}"
+                f"?error={quote_plus(str(error))}{tz_param}"
             )
         booking_sudo.action_confirm()
         # Consentements. C'est ICI que se refermait le trou : un lien personnel
@@ -1203,7 +1257,7 @@ class AppointmentController(Controller):
                 collected=collected,
                 source_note="/appointment/b/%d/.../confirm" % booking_sudo.id,
             )
-        except Exception:  # noqa: BLE001
+        except Exception:
             _logger.exception(
                 "Consentements à la confirmation (réservation %s)", booking_sudo.id)
         # Le créneau est fixé : c'est maintenant qu'on peut demander au
@@ -1216,7 +1270,7 @@ class AppointmentController(Controller):
             if gabarit:
                 try:
                     gabarit.sudo().send_mail(booking_sudo.id, force_send=False)
-                except Exception:  # noqa: BLE001
+                except Exception:
                     _logger.exception(
                         "Envoi de la demande de confirmation d'invités (réservation %s)",
                         booking_sudo.id)
@@ -1235,7 +1289,7 @@ class AppointmentController(Controller):
         # ⚠️ Lien MOU vers `bf_calendar_invite` : ce module tourne chez des
         # locataires qui ne l'ont pas. Sans lui, on retombe exactement sur le
         # comportement d'avant, c'est-à-dire la confirmation.
-        deplacement = bool(debut_precedent) and debut_precedent != when_naive
+        deplacement = bool(debut_precedent) and debut_precedent != instant_choisi
         avis_envoye = False
         if deplacement:
             try:
@@ -1247,7 +1301,7 @@ class AppointmentController(Controller):
                 ):
                     evenement.sudo()._bf_send_change_notice()
                     avis_envoye = True
-            except Exception:  # noqa: BLE001
+            except Exception:
                 _logger.exception(
                     "Avis de déplacement (réservation %s)", booking_sudo.id)
         # Send our branded confirmation email with ICS attachment
@@ -1319,9 +1373,12 @@ class AppointmentController(Controller):
     def appointment_confirmation_page(self, booking_id, token, **kwargs):
         """Show the booking confirmation/details page."""
         _apply_locale_from_request()
-        booking_sudo = self._get_booking_sudo(booking_id, token)
+        booking_sudo = self._bf_reservation_par_jeton(booking_id, token)
         if not booking_sudo:
             return request.redirect("/appointment")
+        redirect = _redirect_to_booker_lang(booking_sudo)
+        if redirect:
+            return redirect
         # Always render the confirmation in the booker display tz so the web
         # page, the confirmation email and the ICS attachment agree. We
         # intentionally do NOT honour a transient ?tz here: the picker's
@@ -1367,9 +1424,13 @@ class AppointmentController(Controller):
         qui poste. La mutation n'a pas bougé d'un pouce.
         """
         _apply_locale_from_request()
-        booking_sudo = self._get_booking_sudo(booking_id, token)
+        booking_sudo = self._bf_reservation_par_jeton(booking_id, token)
         if not booking_sudo:
             return request.redirect("/appointment")
+        # GET seulement (un HEAD n'est pas redirigé, et ne mute toujours pas).
+        redirect = _redirect_to_booker_lang(booking_sudo)
+        if redirect:
+            return redirect
         # ⚠️ `!= "POST"`, PAS `== "GET"`. Werkzeug ajoute HEAD d'office à toute
         # règle qui accepte GET, mais `httprequest.method` vaut alors "HEAD" :
         # la garde écrite en `== "GET"` était donc FAUSSE sur un HEAD, et la
@@ -1413,6 +1474,25 @@ class AppointmentController(Controller):
 
     # ---- Helpers ----
 
+    def _bf_adresses_du_calendrier(self, booking_id, token, debut, maintenant, tz):
+        """Les adresses que le calendrier affiche : mois voisins et confirmation.
+
+        Pas de mois précédent quand le mois affiché est déjà celui de
+        maintenant : il n'y aurait que du passé.
+        """
+        base = f"/appointment/b/{booking_id}/{token}"
+        suffixe = f"?tz={tz}" if tz else ""
+
+        def mois(decalage):
+            jour = debut + relativedelta(months=decalage)
+            return f"{base}/schedule/{jour.year}/{jour.month}{suffixe}"
+
+        return {
+            "precedent": mois(-1) if debut > maintenant else False,
+            "suivant": mois(1),
+            "confirmer": f"{base}/confirm",
+        }
+
     def _get_type_by_slug(self, slug):
         """Get a public booking type by its slug."""
         BookingType = request.env["resource.booking.type"].sudo()
@@ -1421,7 +1501,7 @@ class AppointmentController(Controller):
             limit=1,
         )
 
-    def _get_booking_sudo(self, booking_id, access_token):
+    def _bf_reservation_par_jeton(self, booking_id, access_token):
         """Validate access token and return sudoed booking."""
         if not access_token:
             return False
@@ -1543,7 +1623,7 @@ class AppointmentController(Controller):
         page neutre qui ne dit rien de la réservation ni du carnet.
         """
         _apply_locale_from_request()
-        booking_sudo = self._get_booking_sudo(booking_id, token)
+        booking_sudo = self._bf_reservation_par_jeton(booking_id, token)
         if not booking_sudo:
             return request.redirect("/appointment")
         ecarter = request.httprequest.path.endswith("/decline")
@@ -1625,7 +1705,7 @@ class AppointmentController(Controller):
         un formulaire public, ce qui n'est pas le cas d'un rappel.
         """
         _apply_locale_from_request()
-        booking_sudo = self._get_booking_sudo(booking_id, token)
+        booking_sudo = self._bf_reservation_par_jeton(booking_id, token)
         if not booking_sudo:
             return request.redirect("/appointment")
         decline = request.httprequest.path.endswith("/decline")

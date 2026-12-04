@@ -1,22 +1,22 @@
-"""Booking availability: honour show_as='free' on attended events.
+"""Booking availability: which calendar events hold a resource.
 
-Upstream OCA ``resource_booking`` counts a person-resource as busy whenever
-their partner attends a calendar event (state != declined), regardless of the
-event's ``show_as`` flag. Google-synced all-day events ("Bureau", working
-location, "Occupé(e)") arrive with show_as='free' and the synced user as
-attendee, stored 08:00→18:00 UTC = 4h→14h Montréal — so every workday morning
-was silently removed from the public slot picker (reported by a tenant,
-2026-07-03: the "Questionnaire d'audit initial" type only ever offered
-14h/14h30/15h starts Mon-Thu and nothing on Fridays).
+``_calendar_event_busy_intervals`` is written here in full and replaces the
+core one (no ``super()``). Two rules shape it:
 
-Reimplements ``_calendar_event_busy_intervals`` with two changes:
-
-1. the attendee branch only blocks when the event is marked busy, matching the
-   owner branch and the free/busy semantics of mainstream booking tools;
+1. a person-resource is held by their own agenda only when the event is marked
+   busy. Google-synced all-day events ("Bureau", working location,
+   "Occupé(e)") arrive with show_as='free' and the synced user as attendee,
+   stored 08:00→18:00 UTC = 4h→14h Montréal. Counted as busy, they silently
+   removed every workday morning from the public slot picker (reported by a
+   tenant, 2026-07-03: the "Questionnaire d'audit initial" type only ever
+   offered 14h/14h30/15h starts Mon-Thu and nothing on Fridays);
 2. a booking whose type carries ``slot_capacity > 1`` only closes the slot once
    that many bookings sit on it. Below the cap the slot stays on offer, which
    is what an open house or a group intake needs. With the default capacity of
-   1, the behaviour is bit-for-bit the historical one.
+   1, a single booking closes the slot.
+
+For a person-resource, only the events their partner is invited to are looked
+at, whatever would make them busy.
 """
 
 from pytz import UTC
@@ -24,7 +24,6 @@ from pytz import UTC
 from odoo import api, fields, models
 
 from odoo.addons.resource.models.utils import Intervals
-from odoo.addons.resource_booking.models.resource_calendar import Busy
 
 from .resource_resource import check_bookings_as_sudo
 
@@ -34,7 +33,7 @@ class ResourceCalendar(models.Model):
 
     @api.constrains("attendance_ids", "global_leave_ids", "leave_ids", "tz")
     def _check_bookings_scheduling(self):
-        """Même contrôle qu'OCA, rejoué en sudo : voir `resource_resource.py`.
+        """Même contrôle que le cœur, rejoué en sudo : voir `resource_resource.py`.
 
         Sans lui, créer une société (qui crée son horaire) ou retoucher un
         horaire de travail levait une AccessError pour un administrateur
@@ -42,8 +41,7 @@ class ResourceCalendar(models.Model):
         """
         return check_bookings_as_sudo(
             self,
-            lambda records: super(
-                ResourceCalendar, records)._check_bookings_scheduling(),
+            lambda records: super()._check_bookings_scheduling(),
             ["|",
              ("combination_id.forced_calendar_id", "in", self.ids),
              ("combination_id.resource_ids.calendar_id", "in", self.ids)],
@@ -51,70 +49,63 @@ class ResourceCalendar(models.Model):
 
     @api.model
     def _calendar_event_busy_intervals(
-        self, start_dt, end_dt, resource, analyzed_booking_id
-    ):
-        """Get busy meeting intervals, ignoring show_as='free' invitations."""
-        assert start_dt.tzinfo
-        assert end_dt.tzinfo
-        start_dt, end_dt = (
-            fields.Datetime.to_string(dt.astimezone(UTC)) for dt in (start_dt, end_dt)
-        )
-        intervals = []
-        resource_user = (
-            resource.resource_type == "user"
-            and resource.user_id.active
-            and resource.user_id
-        )
-        if not resource and not resource_user:
-            return Intervals(intervals)
-        domain = [("start", "<=", end_dt), ("stop", ">=", start_dt)]
-        if resource_user:
-            domain += [("partner_ids", "=", resource_user.partner_id.id)]
-        all_events = (
-            self.env["calendar.event"].with_context(active_test=True).search(domain)
-        )
-        for event in all_events:
-            # Is the event the same one we're currently checking?
-            if event.resource_booking_ids.id == analyzed_booking_id:
-                continue
-            try:
-                # Is the event not booking our resource?
-                if resource & event.mapped(
-                    "resource_booking_ids.combination_id.resource_ids"
-                ):
-                    if not self._bf_slot_has_room(
-                        event, event.resource_booking_ids, resource,
-                        analyzed_booking_id,
-                    ):
-                        raise Busy
-                # Special cases when the booked resource is a person.
-                # BF change vs upstream: an event marked "free" never blocks,
-                # even when the resource user attends it.
-                if resource_user and event.show_as == "busy":
-                    # Is it an event belonging to the resource?
-                    if event.user_id == resource_user:
-                        raise Busy
-                    # ... or is he invited to this event?
-                    for attendee in event.attendee_ids:
-                        if (
-                            attendee.partner_id == resource_user.partner_id
-                            and attendee.state != "declined"
-                        ):
-                            raise Busy
-            except Busy:
-                # Add the matched event as a busy interval
-                intervals.append(
-                    (
-                        fields.Datetime.context_timestamp(
-                            event, fields.Datetime.to_datetime(event.start)
-                        ),
-                        fields.Datetime.context_timestamp(
-                            event, fields.Datetime.to_datetime(event.stop)
-                        ),
-                        self.env["resource.calendar.leaves"],
-                    )
-                )
-        return Intervals(intervals)
+            self, start_dt, end_dt, resource, analyzed_booking_id):
+        """Les heures où des événements d'agenda retiennent `resource`.
+
+        Remplace la méthode du cœur, sans `super()` : voir la docstring du
+        module. Fenêtre à bornes incluses, comparée en UTC.
+        """
+        if start_dt.tzinfo is None or end_dt.tzinfo is None:
+            raise ValueError(
+                "Il faut des dates situées dans un fuseau.")
+        if not resource:
+            return Intervals([])
+        usager = self.env["res.users"]
+        if resource.resource_type == "user":
+            usager = resource.user_id
+        personne = bool(usager) and usager.active
+        domaine = [
+            ("active", "=", True),
+            ("start", "<=", end_dt.astimezone(UTC).replace(tzinfo=None)),
+            ("stop", ">=", start_dt.astimezone(UTC).replace(tzinfo=None)),
+        ]
+        if personne:
+            domaine.append(("partner_ids", "in", usager.partner_id.ids))
+        candidats = self.env["calendar.event"].search(domaine)
+
+        def tenu_par_une_reservation(evenement):
+            reservations = evenement.resource_booking_ids
+            if resource not in reservations.combination_id.resource_ids:
+                return False
+            return not self._bf_slot_has_room(
+                evenement, reservations, resource, analyzed_booking_id)
+
+        def tenu_par_son_agenda(evenement):
+            if not personne or evenement.show_as != "busy":
+                return False
+            if evenement.user_id == usager:
+                return True
+            return any(
+                participant.partner_id == usager.partner_id
+                and participant.state != "declined"
+                for participant in evenement.attendee_ids
+            )
+
+        def occupe(evenement):
+            if analyzed_booking_id in evenement.resource_booking_ids.ids:
+                return False
+            return tenu_par_une_reservation(evenement) or tenu_par_son_agenda(evenement)
+
+        rien = self.env["resource.calendar.leaves"]
+        return Intervals([
+            (
+                fields.Datetime.context_timestamp(self, evenement.start),
+                fields.Datetime.context_timestamp(self, evenement.stop),
+                rien,
+            )
+            for evenement in candidats
+            if occupe(evenement)
+        ])
 
     @api.model
     def _bf_slot_has_room(self, event, bookings, resource, analyzed_booking_id):

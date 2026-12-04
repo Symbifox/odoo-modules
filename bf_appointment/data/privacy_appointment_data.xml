@@ -66,7 +66,7 @@
 
         <!--
             Remplace les participants d'une réservation anonymisée : le champ
-            est obligatoire chez l'OCA.
+            est obligatoire au cœur.
 
             ⚠️ Actif, et c'est voulu. Un contact archivé disparaît de la liste
             des participants à la lecture (`active_test`) : la réservation
@@ -81,7 +81,7 @@
 
         <record id="ir_cron_appointment_privacy_anonymize" model="ir.cron">
             <field name="name">Rendez-vous : anonymisation des réservations échues (RDV-001)</field>
-            <field name="model_id" ref="resource_booking.model_resource_booking"/>
+            <field name="model_id" ref="bf_booking.model_resource_booking"/>
             <field name="state">code</field>
             <field name="code">model._cron_bf_privacy_anonymize()</field>
             <field name="interval_number">1</field>

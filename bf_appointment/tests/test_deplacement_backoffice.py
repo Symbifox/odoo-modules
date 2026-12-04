@@ -1,10 +1,8 @@
-# -*- coding: utf-8 -*-
 """Déplacer un rendez-vous depuis l'agenda ou depuis Rendez-vous.
 
-Le refus rencontré en production, tel quel :
-
-    Oh mince !
-    Cannot schedule these bookings because no resources are selected for them:
+Le refus reçu en production : « Oh mince ! », suivi du refus anglais de
+l'ancien cœur, qui disait qu'aucune ressource n'était choisie pour ces
+réservations.
 
 Le mécanisme, lu dans `resource_booking` (OCA) : au déplacement d'une
 réservation à attribution automatique, `_compute_combination_id` cherche une
@@ -67,11 +65,11 @@ class TestDeplacementBackoffice(TransactionCase):
         })
         cls.gestionnaire = new_test_user(
             cls.env, login="gestionnaire_essai",
-            groups="base.group_user,resource_booking.group_manager",
+            groups="base.group_user,bf_booking.group_manager",
         )
         cls.employe = new_test_user(
             cls.env, login="employe_essai",
-            groups="base.group_user,resource_booking.group_user",
+            groups="base.group_user,bf_booking.group_user",
         )
 
     def _jour(self, heure, dans=3):
@@ -87,7 +85,7 @@ class TestDeplacementBackoffice(TransactionCase):
             "combination_id": self.combination.id,
             "start": self._jour(10), "duration": 1.0,
         })
-        # L'employé la suit, sinon la règle d'OCA la lui cache : on veut éprouver
+        # L'employé la suit, sinon la règle du cœur la lui cache : on veut éprouver
         # un refus de planification, pas un refus d'accès.
         resa.message_subscribe(partner_ids=self.employe.partner_id.ids)
         self.assertTrue(resa.meeting_id, "la réservation d'essai n'a pas d'événement")
@@ -132,8 +130,8 @@ class TestDeplacementBackoffice(TransactionCase):
         with self.assertRaises(ValidationError) as ctx:
             resa.with_user(self.employe).write({"start": self._jour(20)})
         message = str(ctx.exception)
-        self.assertNotIn("no resources are selected", message)
-        self.assertIn("sort des disponibilités", message)
+        self.assertNotIn("Aucune ressource n'est attribuée", message)
+        self.assertIn("créneau non libre", message)
         self.assertIn("Un gestionnaire des rendez-vous", message)
         self.assertIn("Cliente d'essai - Type d'essai", message)
         self.assertEqual(resa.combination_id, self.combination)
@@ -145,16 +143,16 @@ class TestDeplacementBackoffice(TransactionCase):
                 "start": self._jour(20), "stop": self._jour(21),
             })
         message = str(ctx.exception)
-        self.assertNotIn("Cannot schedule", message)
-        self.assertIn("sort des disponibilités", message)
+        self.assertNotIn("Aucune ressource n'est attribuée", message)
+        self.assertIn("créneau non libre", message)
 
     # -- Ce qui ne doit PAS changer ----------------------------------------
 
     def test_creation_hors_des_heures_reste_refusee_meme_au_gestionnaire(self):
         # Le passe-droit est celui d'un DÉPLACEMENT. Une création hors des
-        # heures reste refusée, comme dans les essais d'OCA, qui tournent en
-        # super-utilisateur : les comptes d'automatisation aussi sont
-        # gestionnaires, et ils ne sont pas des humains qui décident.
+        # heures reste refusée, comme dans les essais de l'ancien cœur, qui
+        # tournaient en super-utilisateur : les comptes d'automatisation aussi
+        # sont gestionnaires, et ils ne sont pas des humains qui décident.
         with self.assertRaises(ValidationError):
             self.env["resource.booking"].with_user(self.gestionnaire).create({
                 "type_id": self.booking_type.id,

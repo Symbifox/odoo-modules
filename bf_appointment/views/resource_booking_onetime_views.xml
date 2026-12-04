@@ -55,13 +55,13 @@
     <!-- La liste refuse la création ; le formulaire atteint EN CLIQUANT une
          ligne la rendait par la porte d'à côté (bouton « Nouveau », rouage
          « Supprimer »), et la réservation née là sortait de la liste par son
-         domaine. Variante primaire : les extensions BF du formulaire d'OCA
+         domaine. Variante primaire : les extensions BF du formulaire du cœur
          (motif d'annulation, origine, renvoi des invitations) s'y appliquent
          comme sur l'original. -->
     <record id="resource_booking_view_form_onetime" model="ir.ui.view">
         <field name="name">resource.booking.form.bf_appointment.onetime</field>
         <field name="model">resource.booking</field>
-        <field name="inherit_id" ref="resource_booking.resource_booking_view_form"/>
+        <field name="inherit_id" ref="bf_booking.resource_booking_view_form"/>
         <field name="mode">primary</field>
         <field name="priority">32</field>
         <field name="arch" type="xml">
@@ -163,7 +163,7 @@
 
     <menuitem id="menu_appointment_onetime_links"
               name="Liens personnalisés de réservation"
-              parent="resource_booking.resource_booking_main_menu"
+              parent="bf_booking.resource_booking_main_menu"
               action="resource_booking_action_onetime"
               sequence="13"/>
 </odoo>

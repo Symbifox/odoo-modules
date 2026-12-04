@@ -137,10 +137,19 @@ class ResourceBookingGuest(models.Model):
             partenaire = invite.partner_id or Partner.search(
                 [("email", "=ilike", invite.email)], limit=1)
             if not partenaire:
-                partenaire = Partner.create({
+                # Le demandeur a convié cette personne dans SA langue, et c'est
+                # tout ce qu'on sait d'elle. Sans langue, le contact prenait
+                # celle de la société, et l'invitation d'une réservation faite
+                # en anglais partait en français. Un contact
+                # qui existait déjà garde la sienne.
+                valeurs = {
                     "name": invite.name or invite.email,
                     "email": invite.email,
-                })
+                }
+                langue = invite.booking_id.partner_id.lang
+                if langue:
+                    valeurs["lang"] = langue
+                partenaire = Partner.create(valeurs)
             invite.write({
                 "state": "confirmed",
                 "partner_id": partenaire.id,
@@ -180,6 +189,63 @@ class ResourceBookingGuest(models.Model):
         )
         if not gabarit:
             return False
-        for invite in self.filtered(lambda g: g.state == "confirmed"):
-            gabarit.send_mail(invite.id, force_send=False)
+        self.filtered(lambda g: g.state == "confirmed")._bf_send_with_ics(gabarit)
         return True
+
+    def _bf_send_cancellation(self):
+        """L'avis d'annulation à chaque invité confirmé, avec le `.ics`.
+
+        Appelé par `resource.booking._bf_send_cancellation_notices`, donc par
+        la route publique comme par l'assistant d'annulation.
+        """
+        gabarit = self.env.ref(
+            "bf_appointment.mail_template_guest_cancellation",
+            raise_if_not_found=False,
+        )
+        if not gabarit:
+            return False
+        self.filtered(lambda g: g.state == "confirmed")._bf_send_with_ics(gabarit)
+        return True
+
+    def _bf_send_with_ics(self, gabarit):
+        """Un courriel par invité, avec le `.ics` de la réservation.
+
+        Le `.ics` est celui de la réservation, sous son UID : c'est la même
+        rencontre pour l'invité que pour la personne qui l'a convié, et
+        l'annulation doit retirer l'entrée que l'invitation a posée. Il est
+        rendu dans la langue que le gabarit choisit pour le courriel (le nom de
+        la pièce et sa description en dépendent).
+
+        ⚠️ La pièce est posée sur le `mail.mail` après sa création, comme dans
+        `_send_appointment_email` : par `email_values`, elle s'est déjà perdue.
+        """
+        for invite in self:
+            reservation = invite.booking_id.sudo()
+            langue = gabarit.sudo()._render_lang(invite.ids).get(invite.id) or False
+            piece = reservation.with_context(lang=langue)._get_ics_attachment()
+            mail_id = gabarit.sudo().send_mail(invite.id, force_send=False)
+            if piece and mail_id:
+                self.env["mail.mail"].sudo().browse(mail_id).write(
+                    {"attachment_ids": [(4, piece.id)]}
+                )
+        return True
+
+    def bf_salutation_name(self):
+        """Le nom par lequel saluer l'invité, ou "" quand on ne le connaît pas.
+
+        🔴 PUBLIQUE : les gabarits l'appellent, et le QWeb d'un `mail.template`
+        refuse les méthodes en `_`.
+
+        Le formulaire public ne demande que des adresses : le nom d'un invité
+        y est la partie locale de son adresse (`create`), et son contact porte
+        ce nom ou l'adresse entière. « Bonjour jdupont, » cite une adresse, pas
+        une personne : dans ce cas on ne nomme personne.
+        """
+        self.ensure_one()
+        adresse = (self.email or "").strip().lower()
+        locale = adresse.split("@")[0]
+        for nom in (self.partner_id.name, self.name):
+            nom = (nom or "").strip()
+            if nom and nom.lower() not in (adresse, locale):
+                return nom
+        return ""

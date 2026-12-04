@@ -68,7 +68,7 @@ class TestAppointmentCronDedup(TransactionCase):
         })
         # trigger="before" with a very large window so send_at is comfortably in
         # the past regardless of when the test runs, keeps the booking's start
-        # in the future (avoiding OCA scheduling constraints).
+        # in the future (avoiding the core's scheduling constraints).
         cls.schedule = cls.env["appointment.email.schedule"].create({
             "type_id": cls.booking_type.id,
             "trigger": "before",
