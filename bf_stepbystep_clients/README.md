@@ -118,6 +118,39 @@ right under its heading for modules that add a block to the page. The controller
 returns `"direct"`; a bridge module can switch it, for instance to upload through
 `bf_securetransfer` storage.
 
+## "I have nothing to provide here" (v18.0.2.12.0)
+
+An optional document without a file stays *To send*: the client cannot tell
+whether it is still expected, and the mandate manager cannot tell whether it will
+come. Each **optional** document that has no file yet carries a button, *I have
+nothing to provide here*, under its file field. One click:
+
+- shows the document as *Nothing to provide*, in grey, instead of *To send*;
+- logs an internal note on the chatter of the stage's task (the project itself
+  when the stage has no open task), in the client's language, as a deposit does.
+  The client is not made a follower and nothing is emailed;
+- keeps one line in `bf.progression.waiver` (document, date, IP address), listed
+  on the project's **Client portal** tab.
+
+The deposit stays open: the file field is still there, and a file sent later
+turns the document to *Received*; the line stays as a record of what was said. A
+second click records nothing more. The page has no cancel button: a project
+administrator deletes the line on the **Client portal** tab, and the document
+goes back to *To send*.
+
+A **required** document never gets the button, and the route refuses it like
+anything that is not offered (404). An optional document that later becomes
+required goes back to *To send*, even if it had been set aside. The route keeps
+the gates of the deposit: token, publication, access code, and a document of a
+completed or current step of this very project. The lines are read like
+deposits: not those of a private project one does not follow, nor those of
+another company.
+
+The mandate manager is **not** notified by default: four optional documents set
+aside in a row would make four activities and four e-mails. **Progress >
+Configuration > Settings > Optional documents set aside** switches the notice
+on, per company; it then goes through the channels chosen above it.
+
 ## Links on a step (v18.0.2.9.0)
 
 What a stage asks of the client is no longer only documents. In the stage form,
@@ -218,6 +251,36 @@ the device of one file does not travel to another. Its `Secure` flag follows
 the test suite can run over plain HTTP; in production every tenant runs behind
 `proxy_mode = True` and the flag is set.
 
+### Choosing who receives the code (v18.0.2.12.0)
+
+By default the code goes to the email address of the party the page names, that
+is, of the company. **Access code recipient**, on the **Client portal** tab
+(*Project: Administrator* only), sends it to one of that party's contacts
+instead: the person who handles the file.
+
+- Only an **active contact, with an email address, of the party the page
+  names** can be chosen. The form bounds the list and the server enforces the
+  rule. When a bridge makes the page name a beneficiary, the contacts are the
+  beneficiary's, never the payer's.
+- The choice is checked again **each time a code is sent**: a contact archived,
+  deleted, left without a deliverable address, moved to another company or
+  turned into a company itself since then is ignored, and the code goes back to
+  the default address, never to someone outside the named party. Those changes
+  on the contact's own form, and a change of its email address, also **forget
+  the recognised devices and the codes in progress** of the mandate, in the
+  same transaction: if forgetting fails, the contact is not saved either. What
+  changes on a form other than the chosen contact's own is not followed: its
+  parent company moved to another company or deleted, or the client of the
+  project (or the beneficiary), when it is itself a contact, moved to another
+  company or deleted. Merging two contacts is not followed either. Use
+  **Forget the devices and codes** then.
+- **Changing the recipient forgets the recognised devices and the codes in
+  progress**, as the button below does: the next visit asks for a new code,
+  sent to the new address.
+- Changing the client of the project is refused while the chosen recipient is
+  not one of the new client's contacts; the form clears the field by itself. A
+  copy of the project starts without a recipient.
+
 **Forget the devices and codes** (button, *Project: Administrator* only) is there
 for the two cases that happen: someone leaves the client's team although their
 device stays recognised for 90 days, and someone holding the link burns the
@@ -235,6 +298,10 @@ project's **Project Manager**) is notified. Three actions count:
   at 6, 9 and so on. A right code, "Forget the devices and codes" or "New
   address" starts the count again, and so does a day without error. The
   threshold is the system parameter `bf_stepbystep_clients.portal_otp_alert_after`.
+
+A fourth action notifies only when the company asks for it (18.0.2.12.0): an
+optional document the client set aside with *I have nothing to provide here*.
+See that section above.
 
 **Progress > Configuration > Settings** chooses the channels, per company (the
 mandate's, or the manager's when the project has none). They add up:
@@ -396,5 +463,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-03, this version converts automatically to
+- **Change Date**: on 2030-12-05, this version converts automatically to
   **LGPL-3.0-or-later**.

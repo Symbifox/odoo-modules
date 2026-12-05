@@ -100,6 +100,8 @@
                     <div t-elif="message == 'rate'" class="alert alert-danger" role="alert">
                         Too many documents sent in the last hour. Try again later.
                     </div>
+                    <!-- ⚠️ Sur UNE ligne, pour le catalogue (voir la note du code d'accès). -->
+                    <div t-elif="message == 'noted'" class="alert alert-success" role="status">Noted: nothing to provide for this document. You can still send a file at any time.</div>
 
                     <t t-set="current" t-value="[s for s in steps if s['state'] == 'current']"/>
                     <t t-if="not steps">
@@ -157,6 +159,12 @@
                                                     <span t-if="not doc['required']" class="text-muted small">(optional)</span>
                                                 </span>
                                                 <span t-if="doc['count']" class="badge text-bg-success">Received</span>
+                                                <!-- Écartée par le client (18.0.2.12.0) : grise, ni le
+                                                     vert d'une pièce reçue ni le jaune qui relance.
+                                                     ⚠️ Pas `text-bg-secondary` : au site, « secondary »
+                                                     est une couleur de MARQUE du thème (bleu marine au
+                                                     thème par défaut), plus voyante que le jaune. -->
+                                                <span t-elif="doc.get('waived')" class="badge o_progression_portal_waived">Nothing to provide</span>
                                                 <span t-else="" class="badge text-bg-warning">To send</span>
                                             </div>
                                             <div t-if="doc['instructions']" class="o_progression_portal_doc_hint small text-muted mt-1" t-out="doc['instructions']"/>
@@ -170,6 +178,19 @@
                                                     <t t-if="doc['count']">Send another version</t>
                                                     <t t-else="">Send</t>
                                                 </button>
+                                            </form>
+                                            <!-- « Je n'ai rien à fournir ici » (18.0.2.12.0) : sur une
+                                                 pièce FACULTATIVE sans fichier ni déclaration. Son
+                                                 propre formulaire, APRÈS celui du dépôt : le pont S3
+                                                 greffe le sien en `t-elif` juste après le formulaire
+                                                 multipart, et un élément glissé entre les deux
+                                                 casserait la chaîne. Il ne dépend pas du mode de
+                                                 dépôt. Le champ de fichier reste après le clic. -->
+                                            <form t-if="not doc['required'] and not doc['count'] and not doc.get('waived')"
+                                                  method="post" class="o_progression_portal_nothing mt-1"
+                                                  t-attf-action="/progression/#{project.id}/#{token}/nothing/#{doc['id']}">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <button type="submit" class="btn btn-link btn-sm p-0">I have nothing to provide here</button>
                                             </form>
                                         </div>
                                     </div>

@@ -113,7 +113,7 @@ class ProgressionPortail(http.Controller):
 
     # Les messages qu'affiche la page après un dépôt. La clé voyage dans
     # l'adresse : jamais de texte libre venu du visiteur.
-    MESSAGES = ("received", "missing", "type", "empty", "too_large", "rate")
+    MESSAGES = ("received", "missing", "type", "empty", "too_large", "rate", "noted")
 
     @classmethod
     def _progression_valeurs(cls, projet):
@@ -346,6 +346,13 @@ class ProgressionPortail(http.Controller):
         """
         if nomme is None:
             nomme = cls._progression_valeurs(projet).get("portal_client")
+        # 18.0.2.12.0 : le contact CHOISI sur le mandat passe devant, tant
+        # qu'il vaut encore — actif, avec une adresse, et de la partie que la
+        # page nomme. Un choix périmé est ignoré : le code repart à l'adresse
+        # par défaut, jamais chez quelqu'un d'une autre partie.
+        choisi = projet._progression_otp_destinataire_choisi(nomme)
+        if choisi:
+            return choisi.email
         paye_et_lit = projet.sudo().partner_id.commercial_partner_id
         if nomme and nomme != paye_et_lit:
             return nomme.email or ""
@@ -438,3 +445,33 @@ class ProgressionPortail(http.Controller):
         except DepotRefuse as refus:
             return redirect(retour + "?message=%s#doc-%s" % (refus.code, document.id), code=303)
         return redirect(retour + "?message=received#doc-%s" % document.id, code=303)
+
+    @http.route(
+        ["/progression/<int:project_id>/<string:token>/nothing/<int:document_id>"],
+        type="http", auth="public", methods=["POST"], sitemap=False)
+    def progression_nothing(self, project_id, token, document_id, **kw):
+        """« Je n'ai rien à fournir ici » : le client écarte une pièce FACULTATIVE.
+
+        Mêmes gardes que le dépôt, par les mêmes fonctions : jeton, publication,
+        code d'accès, puis une pièce attendue à une étape FAITE ou EN COURS de
+        CE projet. Une de plus : la pièce est facultative. Une pièce requise ne
+        s'écarte pas, même par une requête écrite à la main — elle répond 404
+        comme tout le reste.
+
+        Le dépôt reste ouvert après le clic ; la page le dit.
+        """
+        projet = self._progression_projet(project_id, token)
+        if projet is None:
+            return request.not_found()
+        # La note au fil suit la langue du client, comme la page.
+        projet = self._progression_langue(projet)
+        document = self._progression_document_permis(projet, document_id)
+        if document is None or document.required:
+            return request.not_found()
+        retour = "/progression/%s/%s" % (projet.id, token)
+        declaration = request.env["bf.progression.waiver"].sudo()._declarer(
+            projet, document, ip=request.httprequest.remote_addr)
+        if not declaration:
+            # La pièce a déjà reçu un fichier : elle est « Reçue », rien à dire.
+            return redirect(retour + "#doc-%s" % document.id, code=303)
+        return redirect(retour + "?message=noted#doc-%s" % document.id, code=303)

@@ -37,6 +37,15 @@
                          est déjà le droit d'écrire le projet. -->
                     <group string="Access" groups="project.group_project_manager">
                         <field name="progression_otp_required"/>
+                        <!-- Le destinataire du code (18.0.2.12.0) : un contact de la
+                             partie que la page nomme. Le domaine borne la liste ; la
+                             garde est au modèle (le champ s'écrit par RPC). -->
+                        <field name="progression_named_party_id" invisible="1"/>
+                        <field name="progression_otp_recipient_id"
+                               invisible="not progression_otp_required"
+                               domain="[('commercial_partner_id', '=', progression_named_party_id), ('email', '!=', False)]"
+                               options="{'no_create': True, 'no_open': True}"
+                               placeholder="The address of the party named on the page"/>
                         <button name="action_progression_otp_reset" type="object"
                                 string="Forget the devices and codes" icon="fa-user-times"
                                 invisible="not progression_otp_required"
@@ -65,6 +74,23 @@
                             <field name="checksum" optional="hide"/>
                             <field name="ip_address" optional="hide"/>
                             <field name="attachment_id" optional="show"/>
+                        </list>
+                    </field>
+                    <!-- Les pièces facultatives que le client a écartées (« Je n'ai
+                         rien à fournir ici », 18.0.2.12.0). Supprimer une ligne
+                         remet la pièce à « À envoyer » sur la page : c'est
+                         l'annulation, réservée aux administrateurs de projets. -->
+                    <separator string="Optional documents the client has nothing to provide for"
+                               invisible="not progression_waiver_ids"
+                               groups="project.group_project_user"/>
+                    <field name="progression_waiver_ids"
+                           invisible="not progression_waiver_ids"
+                           groups="project.group_project_user">
+                        <list create="0">
+                            <field name="declared_at"/>
+                            <field name="document_name"/>
+                            <field name="task_id"/>
+                            <field name="ip_address" optional="hide"/>
                         </list>
                     </field>
                     <p class="text-muted">

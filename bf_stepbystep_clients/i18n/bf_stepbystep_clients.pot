@@ -4,16 +4,24 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0-20260817\n"
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 00:11+0000\n"
-"PO-Revision-Date: 2026-11-26 00:11+0000\n"
+"POT-Creation-Date: 2026-12-05 02:25+0000\n"
+"PO-Revision-Date: 2026-12-05 02:25+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_document.py:0
+msgid ""
+"\"%(nom)s\" has already received documents from clients: it cannot become a "
+"link. Add a new link instead."
+msgstr ""
 
 #. module: bf_stepbystep_clients
 #. odoo-javascript
@@ -139,6 +147,11 @@ msgid "Access code"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_otp_recipient_id
+msgid "Access code recipient"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model:ir.model,name:bf_stepbystep_clients.model_bf_progression_otp
 msgid "Access code sent for a progression page"
 msgstr ""
@@ -167,6 +180,7 @@ msgstr ""
 
 #. module: bf_stepbystep_clients
 #. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
 #: code:addons/bf_stepbystep_clients/models/stepbystep_dashboard.py:0
 msgid "Activity"
 msgstr ""
@@ -174,6 +188,11 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.res_config_settings_view_form_progression
 msgid "Activity to do"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_document__url
+msgid "Address"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -197,6 +216,11 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.progression_portal_page
 msgid "All steps of this mandate are completed."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.res_config_settings_view_form_progression
+msgid "Also notify the mandate manager"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -232,6 +256,15 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
 msgid "Business ("
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,help:bf_stepbystep_clients.field_project_project__progression_otp_recipient_id
+msgid ""
+"By default the access code goes to the email address of the party named on "
+"the client page. Choose one of its contacts to send the code to that person "
+"instead. Changing the recipient forgets the recognised devices and the codes"
+" in progress."
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -287,6 +320,12 @@ msgid "Client instruction"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#. odoo-javascript
+#: code:addons/bf_stepbystep_clients/static/src/js/bf_stepbystep_dashboard.js:0
+msgid "Client link copied. Send it to the client only."
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_portal
 msgid "Client portal"
 msgstr ""
@@ -329,6 +368,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_device__company_id
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__company_id
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__company_id
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__company_id
 msgid "Company"
 msgstr ""
 
@@ -378,14 +418,31 @@ msgid "Confirm that it is you"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model:ir.model,name:bf_stepbystep_clients.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
 msgid "Contributor"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#. odoo-javascript
+#: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
+msgid "Copy client link"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_portal
 msgid "Copy the address"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-javascript
+#: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
+msgid "Copy the private address to send to the client."
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -400,6 +457,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_document__create_uid
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__create_uid
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__create_uid
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -409,6 +467,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_document__create_date
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__create_date
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__create_date
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__create_date
 msgid "Created on"
 msgstr ""
 
@@ -433,6 +492,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
 msgid "Date"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__declared_at
+msgid "Declared on"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -462,13 +526,21 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_document__display_name
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__display_name
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__display_name
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__display_name
 msgid "Display Name"
 msgstr ""
 
 #. module: bf_stepbystep_clients
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_deposit__document_name
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_document__name
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__document_name
 msgid "Document"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
+msgid "Document deposited"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -491,13 +563,13 @@ msgid "Document deposited: %(doc)s"
 msgstr ""
 
 #. module: bf_stepbystep_clients
-#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_deposit_ids
-msgid "Documents deposited"
+#: model:ir.model.fields.selection,name:bf_stepbystep_clients.selection__bf_progression_document__kind__deposit
+msgid "Document to deposit"
 msgstr ""
 
 #. module: bf_stepbystep_clients
-#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_task_type_form_inherit
-msgid "What the client finds on the portal: documents to deposit, links"
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_deposit_ids
+msgid "Documents deposited"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -558,6 +630,7 @@ msgstr ""
 
 #. module: bf_stepbystep_clients
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_deposit__document_id
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__document_id
 msgid "Expected document"
 msgstr ""
 
@@ -594,8 +667,20 @@ msgid "File name"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model:ir.model.fields,help:bf_stepbystep_clients.field_bf_progression_document__url
+msgid ""
+"For a link: the https:// address the client opens (appointment booking, "
+"public questionnaire, video, shared folder)."
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_portal
 msgid "Forget the devices and codes"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_dashboard_hidden
+msgid "Hidden from the progression dashboard"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -611,11 +696,17 @@ msgid "Hours used"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.progression_portal_page
+msgid "I have nothing to provide here"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_deposit__id
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_device__id
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_document__id
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__id
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__id
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__id
 msgid "ID"
 msgstr ""
 
@@ -623,6 +714,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_deposit__ip_address
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_device__ip_address
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__ip_address
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__ip_address
 msgid "IP address"
 msgstr ""
 
@@ -689,11 +781,33 @@ msgid "Internal ("
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#. odoo-javascript
+#: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
+msgid "Internal preview of the page the client sees. No access code is sent."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.progression_portal_page
+msgid ""
+"Internal preview: this is the page the client sees. Its forms are disabled, "
+"and no access code is sent."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,help:bf_stepbystep_clients.field_project_project__progression_dashboard_hidden
+msgid ""
+"Keeps this project off the progression dashboard, its cards and its "
+"counters. For a template to duplicate or a test project. A copy of the "
+"project starts unchecked."
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_deposit__write_uid
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_device__write_uid
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_document__write_uid
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__write_uid
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__write_uid
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -703,6 +817,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_document__write_date
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__write_date
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__write_date
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -719,6 +834,18 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_otp_failed_at
 msgid "Last wrong access code"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields.selection,name:bf_stepbystep_clients.selection__bf_progression_document__kind__link
+msgid "Link"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,help:bf_stepbystep_clients.field_bf_progression_document__kind
+msgid ""
+"Links are shown in their own block, after the documents of the stage; the "
+"order sets the order within each block."
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -771,6 +898,11 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #: model:ir.model.fields,help:bf_stepbystep_clients.field_bf_progression_deposit__document_name
 msgid "Name of the expected document when it was deposited."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,help:bf_stepbystep_clients.field_bf_progression_waiver__document_name
+msgid "Name of the expected document when the client set it aside."
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -839,6 +971,26 @@ msgid "Note"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.progression_portal_page
+msgid ""
+"Noted: nothing to provide for this document. You can still send a file at "
+"any time."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.progression_portal_page
+msgid "Nothing to provide"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
+msgid "Nothing to provide: %(doc)s"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model:ir.model,name:bf_stepbystep_clients.model_bf_progression_notice
 msgid "Notice of a client action on a progression page"
 msgstr ""
@@ -855,8 +1007,22 @@ msgid "OK (< 75%)"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
+msgid "Odoo notification"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.res_config_settings_view_form_progression
 msgid "Odoo notification (follows the user's preference)"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
+msgid ""
+"On the progress page of the mandate %(project)s, the client indicated that "
+"they have nothing to provide for: %(doc)s."
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -877,6 +1043,26 @@ msgstr ""
 msgid ""
 "Opens the progression page to whoever holds its address. Unchecked, the "
 "address answers \"not found\", even with the right token."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model,name:bf_stepbystep_clients.model_bf_progression_waiver
+msgid "Optional document the client has nothing to provide for"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.res_config_settings_view_form_progression
+msgid "Optional documents set aside"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_waiver_ids
+msgid "Optional documents set aside by the client"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_portal
+msgid "Optional documents the client has nothing to provide for"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -901,6 +1087,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
 msgid "Overview of client engagements"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_named_party_id
+msgid "Party named on the client page"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -953,9 +1144,20 @@ msgid "Progress page: activity for the mandate manager"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_res_company__progression_notify_nothing
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_res_config_settings__progression_notify_nothing
+msgid "Progress page: also notify when the client has nothing to provide"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_res_company__progression_notify_email
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_res_config_settings__progression_notify_email
 msgid "Progress page: e-mail to the mandate manager"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_portal
+msgid "Progression dashboard"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -986,7 +1188,14 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #: model:ir.model,name:bf_stepbystep_clients.model_project_project
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_deposit__project_id
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__project_id
 msgid "Project"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/stepbystep_dashboard.py:0
+msgid "Project not found."
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -1026,6 +1235,12 @@ msgid ""
 "Publishing the client portal makes the progression of this project readable "
 "without an account. This action requires the \"Project: Administrator\" "
 "group."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
+msgid "Questionnaire completed"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -1111,6 +1326,11 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__channels_label
 msgid "Sent by"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__channels
+msgid "Sent by (codes)"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -1238,6 +1458,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_stepbystep_clients/models/stepbystep_dashboard.py:0
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_deposit__task_id
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__task_id
 msgid "Task"
 msgstr ""
 
@@ -1265,10 +1486,46 @@ msgstr ""
 
 #. module: bf_stepbystep_clients
 #. odoo-python
+#: code:addons/bf_stepbystep_clients/models/project_project.py:0
+msgid ""
+"The access code recipient of \"%(project)s\" must be an active contact of "
+"%(party)s, with an email address. Choose one of its contacts, or leave the "
+"field empty to send the code to the address of the party named on the page."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_portal
+msgid "The address of the party named on the page"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
 #: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
 msgid ""
 "The client deposited %(doc)s on the progress page (deposit no. %(ref)s, "
 "%(size)s KB)."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_waiver.py:0
+msgid ""
+"The client indicated on the portal that they have nothing to provide for: "
+"%(doc)s."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
+msgid ""
+"The client indicated on the progress page that they have nothing to provide "
+"for %(doc)s."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/stepbystep_dashboard.py:0
+msgid "The client page of this project is not published."
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -1356,6 +1613,14 @@ msgstr ""
 
 #. module: bf_stepbystep_clients
 #. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_document.py:0
+msgid ""
+"The link \"%(nom)s\" needs an address that starts with https://, without "
+"spaces."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
 #: code:addons/bf_stepbystep_clients/models/stepbystep_dashboard.py:0
 msgid "The progression dashboard is reserved to project users."
 msgstr ""
@@ -1363,6 +1628,19 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.progression_portal_page
 msgid "The progression of this mandate is not available yet."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
+msgid ""
+"They can still deposit a document later: the page keeps the file field open."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.constraint,message:bf_stepbystep_clients.constraint_bf_progression_waiver_project_document_uniq
+msgid ""
+"This document is already marked as nothing to provide for this mandate."
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -1451,6 +1729,11 @@ msgid "Try again"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_document__kind
+msgid "Type"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #. odoo-python
 #: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
 msgid "Unknown event: %(event)s"
@@ -1480,6 +1763,18 @@ msgid "Values"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#. odoo-javascript
+#: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
+msgid "View client page"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-javascript
+#: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
+msgid "View client page (internal preview)"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_task_type__progression_client_visible
 msgid "Visible on client portal"
 msgstr ""
@@ -1498,8 +1793,21 @@ msgid ""
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_task_type_form_inherit
+msgid "What the client finds on the portal: documents to deposit, links"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_portal
 msgid "What the client reads"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.res_config_settings_view_form_progression
+msgid ""
+"When a client clicks \"I have nothing to provide here\" on an optional "
+"document, a note is always logged on the task of the stage. Check the box to"
+" notify the mandate manager too, through the channels chosen beside."
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -1515,6 +1823,12 @@ msgstr ""
 msgid ""
 "Where the program name appears. Above the title is discreet; inside the "
 "title is impossible to miss."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
+msgid "Wrong access codes"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -1548,6 +1862,12 @@ msgid ""
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
+msgid "email"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
 msgid "h"
@@ -1557,6 +1877,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
 msgid "h remaining"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_task_type_form_inherit
+msgid "https://…"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -1595,6 +1920,12 @@ msgid "tasks"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/project_project.py:0
+msgid "the party named on the page"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model:mail.template,subject:bf_stepbystep_clients.mail_template_progression_notice
 msgid "{{ ctx.get('bf_avis_sujet') or '' }}"
 msgstr ""
@@ -1603,153 +1934,4 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
 msgid "⏸️ Paused projects ("
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__channels
-msgid "Sent by (codes)"
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#. odoo-python
-#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
-msgid "Document deposited"
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#. odoo-python
-#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
-msgid "Questionnaire completed"
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#. odoo-python
-#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
-msgid "Wrong access codes"
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#. odoo-python
-#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
-msgid "Odoo notification"
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#. odoo-python
-#: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
-msgid "email"
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_document__kind
-msgid "Type"
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_document__url
-msgid "Address"
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#: model:ir.model.fields.selection,name:bf_stepbystep_clients.selection__bf_progression_document__kind__deposit
-msgid "Document to deposit"
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#: model:ir.model.fields.selection,name:bf_stepbystep_clients.selection__bf_progression_document__kind__link
-msgid "Link"
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#: model:ir.model.fields,help:bf_stepbystep_clients.field_bf_progression_document__url
-msgid "For a link: the https:// address the client opens (appointment booking, public questionnaire, video, shared folder)."
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#. odoo-python
-#: code:addons/bf_stepbystep_clients/models/progression_document.py:0
-msgid "The link \"%(nom)s\" needs an address that starts with https://, without spaces."
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#: model:ir.model.fields,help:bf_stepbystep_clients.field_bf_progression_document__kind
-msgid "Links are shown in their own block, after the documents of the stage; the order sets the order within each block."
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#. odoo-python
-#: code:addons/bf_stepbystep_clients/models/progression_document.py:0
-msgid "\"%(nom)s\" has already received documents from clients: it cannot become a link. Add a new link instead."
-msgstr ""
-
-
-#. module: bf_stepbystep_clients
-#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_dashboard_hidden
-msgid "Hidden from the progression dashboard"
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#: model:ir.model.fields,help:bf_stepbystep_clients.field_project_project__progression_dashboard_hidden
-msgid ""
-"Keeps this project off the progression dashboard, its cards and its "
-"counters. For a template to duplicate or a test project. A copy of the "
-"project starts unchecked."
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_portal
-msgid "Progression dashboard"
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#. odoo-python
-#: code:addons/bf_stepbystep_clients/models/stepbystep_dashboard.py:0
-msgid "Project not found."
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#. odoo-python
-#: code:addons/bf_stepbystep_clients/models/stepbystep_dashboard.py:0
-msgid "The client page of this project is not published."
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#. odoo-javascript
-#: code:addons/bf_stepbystep_clients/static/src/js/bf_stepbystep_dashboard.js:0
-msgid "Client link copied. Send it to the client only."
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#. odoo-javascript
-#: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
-msgid "View client page"
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#. odoo-javascript
-#: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
-msgid "Copy client link"
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#. odoo-javascript
-#: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
-msgid "Internal preview of the page the client sees. No access code is sent."
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#. odoo-javascript
-#: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
-msgid "Copy the private address to send to the client."
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#. odoo-javascript
-#: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
-msgid "View client page (internal preview)"
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.progression_portal_page
-msgid "Internal preview: this is the page the client sees. Its forms are disabled, and no access code is sent."
 msgstr ""

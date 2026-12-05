@@ -31,6 +31,34 @@
     </record>
 
 
+    <!-- Les pièces écartées (« Je n'ai rien à fournir ici », 18.0.2.12.0) se
+         lisent comme les dépôts, donc comme le projet qui les porte : mêmes
+         trois règles, mêmes domaines. -->
+
+    <record id="bf_progression_waiver_comp_rule" model="ir.rule">
+        <field name="name">Progression waiver: multi-company</field>
+        <field name="model_id" ref="model_bf_progression_waiver"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+
+    <record id="bf_progression_waiver_user_rule" model="ir.rule">
+        <field name="name">Progression waiver: waivers of the projects the user can read</field>
+        <field name="model_id" ref="model_bf_progression_waiver"/>
+        <field name="domain_force">['|',
+                                        ('project_id.privacy_visibility', '!=', 'followers'),
+                                        ('project_id.message_partner_ids', 'in', [user.partner_id.id])
+                                    ]</field>
+        <field name="groups" eval="[(4, ref('project.group_project_user'))]"/>
+    </record>
+
+    <record id="bf_progression_waiver_manager_rule" model="ir.rule">
+        <field name="name">Progression waiver: project administrator sees all</field>
+        <field name="model_id" ref="model_bf_progression_waiver"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('project.group_project_manager'))]"/>
+    </record>
+
+
     <!-- Les codes et les appareils d'un mandat se lisent comme le mandat. Sans
          ces règles, un administrateur de projets lisait les adresses et les IP
          des mandats de TOUTES les sociétés. Même motif que les dépôts. -->

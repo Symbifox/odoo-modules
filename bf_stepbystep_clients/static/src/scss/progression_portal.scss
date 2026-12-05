@@ -41,6 +41,14 @@
         white-space: pre-line;
     }
 
+    // « Rien à fournir » : une pastille GRISE, qui ne réclame rien. Couleurs
+    // fixes, et non `text-bg-secondary` : dans un thème de site, « secondary »
+    // est une couleur de marque. Blanc sur #6c757d : contraste de 4,7 pour 1.
+    .o_progression_portal_waived {
+        background-color: #6c757d;
+        color: #fff;
+    }
+
     .o_progression_portal_program {
         color: var(--bs-primary, #0d6efd);
         letter-spacing: .06em;

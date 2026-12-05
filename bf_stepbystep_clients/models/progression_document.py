@@ -234,9 +234,9 @@ class ProgressionDeposit(models.Model):
         # abonne l'auteur au fil. Le client devenait abonné de la tâche, et la
         # réponse suivante de l'équipe lui partait par courriel avec un lien qui
         # ouvre la tâche. Ici, ni abonnement ni notification.
-        # L'auteur : le client du mandat, sinon la société ; jamais l'usager
-        # public sous lequel tourne la route.
-        auteur = projet.partner_id or (projet.company_id or self.env.company).partner_id
+        # L'auteur : celui qui agit sur la page (`_progression_auteur_des_notes`),
+        # jamais l'usager public sous lequel tourne la route.
+        auteur = projet._progression_auteur_des_notes()
         cible._message_log(
             body=_("Document deposited by the client on the portal: "
                    "%(doc)s (%(file)s, %(size)s KB).",
@@ -313,6 +313,11 @@ class ProjectProject(models.Model):
             [("stage_id", "in", etape["stage_ids"]), ("kind", "=", "deposit")])
         depots = self.env["bf.progression.deposit"].sudo().search([
             ("project_id", "=", self.id), ("document_id", "in", documents.ids)])
+        # 18.0.2.12.0 : les pièces que CE mandat a écartées (« Je n'ai rien à
+        # fournir ici »). La pièce sert plusieurs mandats : l'état est par mandat.
+        ecartees = self.env["bf.progression.waiver"].sudo().search([
+            ("project_id", "=", self.id), ("document_id", "in", documents.ids),
+        ]).document_id
         resultat = []
         for document in documents:
             les_siens = depots.filtered(lambda d, doc=document: d.document_id == doc)
@@ -323,5 +328,10 @@ class ProjectProject(models.Model):
                 "required": document.required,
                 "count": len(les_siens),
                 "last_at": les_siens[:1].deposited_at,
+                # Écartée : facultative, sans fichier, et déclarée. Un fichier
+                # reçu l'emporte (« Reçue »), et une pièce devenue requise après
+                # coup redevient « À envoyer » : on ne s'en dispense pas.
+                "waived": (not document.required and not les_siens
+                           and document in ecartees),
             })
         return resultat

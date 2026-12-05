@@ -28,6 +28,18 @@
                                 </div>
                             </div>
                         </setting>
+                        <!-- Un geste de plus, à part : il n'avise que si on le coche
+                             (18.0.2.12.0), par les canaux cochés à côté. -->
+                        <setting id="bf_progression_notify_nothing_setting"
+                                 string="Optional documents set aside"
+                                 help="When a client clicks &quot;I have nothing to provide here&quot; on an optional document, a note is always logged on the task of the stage. Check the box to notify the mandate manager too, through the channels chosen beside.">
+                            <div class="content-group mt-2">
+                                <div>
+                                    <field name="progression_notify_nothing"/>
+                                    <label for="progression_notify_nothing" string="Also notify the mandate manager"/>
+                                </div>
+                            </div>
+                        </setting>
                     </block>
                 </app>
             </xpath>

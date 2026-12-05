@@ -82,7 +82,16 @@
     #   met l'adresse à jeton au presse-papiers. Réservés à qui peut publier.
     # 18.0.2.11.1: dans l'aperçu, les liens d'étape restent cliquables (Bootstrap
     #   les éteignait avec les formulaires du `fieldset` désactivé).
-    "version": "18.0.2.11.1",
+    # 18.0.2.12.0: deux ajouts à la page du client.
+    #   « Je n'ai rien à fournir ici » : sur une pièce FACULTATIVE, le client
+    #   dit qu'il n'a rien à déposer. La pièce s'affiche « Rien à fournir »
+    #   (grise), une note est consignée sur la tâche de l'étape, et le dépôt
+    #   reste ouvert : un fichier envoyé ensuite la remet à « Reçue ». L'avis
+    #   au responsable est un réglage de société, décoché par défaut.
+    #   « Destinataire du code d'accès » par mandat : un contact actif de la
+    #   partie que la page nomme, jamais du payeur, revérifié à chaque envoi.
+    #   Le changer oublie les codes et les appareils reconnus.
+    "version": "18.0.2.12.0",
     "category": "Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

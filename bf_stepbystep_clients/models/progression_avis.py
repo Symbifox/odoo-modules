@@ -5,7 +5,8 @@ Trois gestes du client avisent le responsable du projet (`user_id`) : une pièce
 déposée, le questionnaire rempli (pont `bf_stepbystep_survey`), et une suite
 d'erreurs de code d'accès. Trois canaux, réglés par société dans les
 paramètres du module, cumulables : une activité à faire, une notification
-Odoo, un courriel.
+Odoo, un courriel. Un quatrième geste n'avise que si la société le coche
+(18.0.2.12.0) : une pièce facultative écartée (« Je n'ai rien à fournir ici »).
 
 🔴 Le geste du client n'écrit qu'UNE ligne neuve : l'avis en file
 (`bf.progression.notice`). Une tâche planifiée, réveillée sur-le-champ, l'envoie
@@ -61,6 +62,13 @@ class ResCompany(models.Model):
         string="Progress page: Odoo notification", default=False)
     progression_notify_email = fields.Boolean(
         string="Progress page: e-mail to the mandate manager", default=True)
+    # 18.0.2.12.0 : « Je n'ai rien à fournir ici » n'avise PAS par défaut. Une
+    # étape peut porter quatre pièces facultatives : les écarter à la suite
+    # ferait quatre activités et quatre courriels. La note au fil de la tâche,
+    # elle, est toujours consignée. Les CANAUX restent les trois cases du haut.
+    progression_notify_nothing = fields.Boolean(
+        string="Progress page: also notify when the client has nothing to provide",
+        default=False)
 
 
 class ResConfigSettings(models.TransientModel):
@@ -72,6 +80,8 @@ class ResConfigSettings(models.TransientModel):
         related="company_id.progression_notify_inbox", readonly=False)
     progression_notify_email = fields.Boolean(
         related="company_id.progression_notify_email", readonly=False)
+    progression_notify_nothing = fields.Boolean(
+        related="company_id.progression_notify_nothing", readonly=False)
 
 
 class ProgressionNotice(models.Model):
@@ -107,6 +117,7 @@ class ProgressionNotice(models.Model):
         pas à suivre. Un code inconnu s'affiche tel quel."""
         return {
             "deposit": _("Document deposited"),
+            "nothing": _("Nothing to provide"),
             "survey": _("Questionnaire completed"),
             "otp_failures": _("Wrong access codes"),
         }
@@ -357,6 +368,26 @@ class ProjectProject(models.Model):
                       "mandate %(project)s: %(doc)s (%(size)s KB).",
                       project=projet.display_name, doc=piece, size=taille),
                     ou,
+                ],
+            }
+        if evenement == "nothing":
+            declaration = self.env["bf.progression.waiver"].sudo().with_context(
+                lang=self.env.context.get("lang")).browse(
+                valeurs.get("waiver_id")).exists()
+            # Le nom de la pièce est le NÔTRE (déclaré sur l'étape), pas un
+            # texte du client : il peut paraître, comme dans l'avis d'un dépôt.
+            piece = ((declaration.document_id.name or declaration.document_name)
+                     if declaration else _("a document"))
+            return {
+                "sujet": _("Nothing to provide: %(doc)s", doc=piece),
+                "ligne": _("The client indicated on the progress page that they "
+                           "have nothing to provide for %(doc)s.", doc=piece),
+                "lignes": [
+                    _("On the progress page of the mandate %(project)s, the "
+                      "client indicated that they have nothing to provide for: "
+                      "%(doc)s.", project=projet.display_name, doc=piece),
+                    _("They can still deposit a document later: the page keeps "
+                      "the file field open."),
                 ],
             }
         if evenement == "otp_failures":

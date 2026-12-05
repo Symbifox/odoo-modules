@@ -18,6 +18,7 @@ import secrets
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tools import consteq
+from odoo.tools.mail import email_normalize
 
 GROUPE_PUBLICATION = "project.group_project_manager"
 ETATS_FERMES = ("1_done", "1_canceled")
@@ -41,6 +42,24 @@ def jetons_egaux(attendu, jeton):
     if not attendu.isascii() or not jeton.isascii():
         return False
     return consteq(attendu, jeton)
+
+
+def adresse_livrable(adresse):
+    """L'adresse normalisée si un courriel peut y partir, sinon une chaîne vide.
+
+    UNE définition, pour l'envoi du code (`bf.progression.otp._envoyer`) et pour
+    le destinataire choisi (`_progression_otp_destinataire_choisi`). Tant
+    qu'elles étaient deux, un contact à « jean@@x.ca » était jugé valable à la
+    saisie, puis rien ne partait : ni chez lui, ni à l'adresse par défaut.
+
+    ⚠️ Le normalisateur d'Odoo accepte une partie locale VIDE : « @x.ca »
+    passe, et « jean@@x.ca » est réduit à « @x.ca ». Rien de livrable, et le
+    masque aurait rendu « ***@x.ca ». Mesuré, pas supposé.
+    """
+    normalisee = email_normalize(adresse or "") or ""
+    if normalisee.startswith("@"):
+        return ""
+    return normalisee
 
 
 class ProjectProject(models.Model):
@@ -120,6 +139,32 @@ class ProjectProject(models.Model):
              "page, for mandates where it is contractual. Leave empty to show "
              "nothing.",
     )
+    # 18.0.2.12.0 : le code partait à l'adresse de la SOCIÉTÉ nommée
+    # sur la page, jamais à un contact choisi. Pour l'envoyer à la personne qui
+    # tient le dossier, il fallait remplacer l'adresse de la société par la
+    # sienne. Le choix se fait ici, par mandat, parmi les contacts de la partie
+    # que la page nomme — jamais chez le payeur d'un mandat qu'un autre lit.
+    progression_otp_recipient_id = fields.Many2one(
+        "res.partner",
+        string="Access code recipient",
+        copy=False,
+        ondelete="set null",
+        # Partiel : presque aucun mandat n'en porte un, et `res.partner` y
+        # cherche à chaque fiche archivée, déplacée ou dont l'adresse change.
+        index="btree_not_null",
+        groups=GROUPE_PUBLICATION,
+        help="By default the access code goes to the email address of the "
+             "party named on the client page. Choose one of its contacts to "
+             "send the code to that person instead. Changing the recipient "
+             "forgets the recognised devices and the codes in progress.",
+    )
+    # Ce que la fiche lit pour borner le choix ci-dessus. Calculé, jamais
+    # stocké : un module pont change la partie nommée (le bénéficiaire).
+    progression_named_party_id = fields.Many2one(
+        "res.partner",
+        string="Party named on the client page",
+        compute="_compute_progression_named_party_id",
+    )
 
     # ------------------------------------------------------------------
     # 🔴 La garde de publication est SERVEUR
@@ -164,7 +209,19 @@ class ProjectProject(models.Model):
     def write(self, valeurs):
         if "progression_portal_published" in valeurs:
             self._progression_exiger_le_droit_de_publier()
-        return super().write(valeurs)
+        if "progression_otp_recipient_id" not in valeurs:
+            return super().write(valeurs)
+        # Changer de destinataire change de LECTEUR : les codes en vol et les
+        # appareils reconnus sont liés au mandat, pas à la personne. Sans cette
+        # purge, l'ancien destinataire restait reconnu 90 jours sur une page qui
+        # écrit maintenant à un autre, et le nouveau lisait « code envoyé à »
+        # l'ancienne adresse jusqu'à l'expiration du code en vol.
+        avant = {p.id: p.progression_otp_recipient_id.id for p in self.sudo()}
+        resultat = super().write(valeurs)
+        changes = self.sudo().filtered(
+            lambda p: p.progression_otp_recipient_id.id != avant[p.id])
+        changes._progression_otp_oublier()
+        return resultat
 
     @api.model_create_multi
     def create(self, liste_valeurs):
@@ -241,6 +298,140 @@ class ProjectProject(models.Model):
         self.ensure_one()
         return bool(self.sudo().progression_otp_required)
 
+    def _progression_auteur_des_notes(self):
+        """Le partenaire au nom duquel les gestes du portail sont consignés au
+        fil (pièce déposée, pièce écartée) : celui qui AGIT sur la page. Ici le
+        client du projet, sinon la société du mandat ; jamais l'usager public
+        sous lequel tourne la route. Un module pont le remplace quand la page
+        est lue par quelqu'un d'autre (le bénéficiaire d'un mandat payé par un
+        tiers)."""
+        self.ensure_one()
+        projet = self.sudo()
+        return projet.partner_id or (projet.company_id or self.env.company).partner_id
+
+    def _progression_partie_nommee(self):
+        """La partie que la page NOMME, résolue au partenaire commercial. Le
+        client du projet ici ; un module pont la remplace (le bénéficiaire).
+
+        Le contrôleur, lui, lit `portal_client` dans ses valeurs : au moment
+        d'envoyer un code, c'est contre CELLE-LÀ que le destinataire choisi se
+        revérifie (`_progression_otp_destinataire_choisi`). Cette méthode sert
+        à la saisie : borner le choix sur la fiche et le refuser par RPC.
+        """
+        self.ensure_one()
+        return self.sudo().partner_id.commercial_partner_id
+
+    @api.depends("partner_id.commercial_partner_id")
+    def _compute_progression_named_party_id(self):
+        for projet in self:
+            projet.progression_named_party_id = projet._progression_partie_nommee()
+
+    def _progression_otp_destinataire_choisi(self, nomme=None):
+        """Le contact choisi pour recevoir le code, S'IL VAUT ENCORE ; sinon un
+        ensemble vide, et le code part à l'adresse par défaut.
+
+        Il vaut s'il est actif, s'il a une adresse livrable (`adresse_livrable`,
+        la même définition que l'envoi), et s'il est de la partie `nomme` (celle
+        que la page nomme ; par défaut, celle du modèle).
+
+        🔴 Revérifié à CHAQUE envoi, et non à la seule saisie : archiver le
+        contact, vider son adresse ou le rattacher à une autre société se fait
+        sur SA fiche, sans passer par le mandat. Un choix périmé ne doit jamais
+        faire partir le code chez quelqu'un qui n'est plus de la partie nommée.
+        Ces mêmes gestes oublient aussi les appareils et les codes du mandat :
+        c'est `res.partner` qui s'en charge (`res_partner.py`).
+        """
+        self.ensure_one()
+        choisi = self.sudo().progression_otp_recipient_id
+        if nomme is None:
+            nomme = self._progression_partie_nommee()
+        if (choisi and nomme and choisi.active
+                and adresse_livrable(choisi.email)
+                and choisi.commercial_partner_id == nomme):
+            return choisi
+        return choisi.browse()
+
+    def _progression_otp_adresse_choisie(self):
+        """L'adresse du destinataire choisi S'IL VAUT ENCORE, sinon une chaîne
+        vide (le code part alors à l'adresse par défaut).
+
+        C'est ce que `res.partner` compare avant et après l'écriture d'une
+        fiche : plus valable, redevenu valable, ou autre adresse.
+        """
+        self.ensure_one()
+        return adresse_livrable(self._progression_otp_destinataire_choisi().email)
+
+    # Deux contrôles, parce qu'ils ne demandent pas la même chose. ÉCRIRE le
+    # destinataire exige qu'il vaille en entier. CHANGER LA PARTIE NOMMÉE exige
+    # seulement qu'il en soit : avec un seul contrôle, un contact choisi puis
+    # archivé sur sa fiche bloquait le passage du client à un autre contact de
+    # la MÊME société, pour une raison que la fiche du projet ne montre pas.
+
+    @api.constrains("progression_otp_recipient_id")
+    def _progression_controler_le_destinataire(self):
+        """Le destinataire se choisit parmi les contacts actifs, avec une
+        adresse, de la partie nommée.
+
+        🔴 Garde SERVEUR : le domaine de la fiche ne borne que la liste
+        déroulante, et le champ s'écrit par RPC.
+        """
+        for projet in self.sudo():
+            choisi = projet.progression_otp_recipient_id
+            if choisi and not projet._progression_otp_destinataire_choisi():
+                raise projet._progression_refus_du_destinataire()
+
+    @api.constrains("partner_id")
+    def _progression_controler_la_partie_du_destinataire(self):
+        """Quand la partie nommée change (ici le client du projet ; un module
+        pont l'appelle pour la sienne) : un destinataire qui n'en est PAS est
+        refusé plutôt que gardé en silence. La fiche, elle, le vide d'elle-même.
+
+        ⚠️ Rien de plus que la partie. Un choix périmé (contact archivé ou sans
+        adresse) mais resté de la partie nommée ne bloque pas le changement : il
+        est ignoré à l'envoi, et le code part à l'adresse par défaut.
+        """
+        for projet in self.sudo():
+            choisi = projet.progression_otp_recipient_id
+            if choisi and choisi.commercial_partner_id != projet._progression_partie_nommee():
+                raise projet._progression_refus_du_destinataire()
+
+    def _progression_refus_du_destinataire(self):
+        """L'erreur des deux contrôles ci-dessus : une seule phrase."""
+        self.ensure_one()
+        nommee = self._progression_partie_nommee()
+        return ValidationError(_(
+            "The access code recipient of \"%(project)s\" must be an active "
+            "contact of %(party)s, with an email address. Choose one of its "
+            "contacts, or leave the field empty to send the code to the "
+            "address of the party named on the page.",
+            project=self.display_name,
+            party=nommee.display_name or _("the party named on the page")))
+
+    @api.onchange("partner_id")
+    def _onchange_progression_partie_nommee(self):
+        """Sur la fiche : changer de client vide un destinataire qui n'en est
+        plus. Par RPC, c'est le contrôle de la partie, ci-dessus, qui refuse."""
+        for projet in self:
+            choisi = projet.sudo().progression_otp_recipient_id
+            if choisi and choisi.commercial_partner_id != projet._progression_partie_nommee():
+                projet.progression_otp_recipient_id = False
+
+    def _progression_otp_oublier(self):
+        """Oublie les appareils reconnus et les codes en cours de ces mandats,
+        et remet à zéro la suite d'erreurs.
+
+        ⚠️ Sans contrôle de droit : c'est à l'appelant de l'avoir fait (le
+        bouton), ou d'écrire un champ que seul un administrateur de projets
+        écrit (le destinataire du code). `res.partner` l'appelle aussi, en
+        sudo : qui archive la fiche du contact choisi n'a pas à lire le mandat.
+        """
+        if not self:
+            return
+        domaine = [("project_id", "in", self.ids)]
+        self.env["bf.progression.device"].sudo().search(domaine).unlink()
+        self.env["bf.progression.otp"].sudo().search(domaine).unlink()
+        self.sudo()._progression_otp_remettre_la_suite()
+
     def action_progression_otp_reset(self):
         """Oublie les appareils reconnus et les codes en cours de ce mandat.
 
@@ -250,12 +441,7 @@ class ProjectProject(models.Model):
         l'heure, laissant le vrai client dehors.
         """
         self._progression_exiger_le_droit_de_publier()
-        for projet in self.sudo():
-            self.env["bf.progression.device"].sudo().search(
-                [("project_id", "=", projet.id)]).unlink()
-            self.env["bf.progression.otp"].sudo().search(
-                [("project_id", "=", projet.id)]).unlink()
-        self.sudo()._progression_otp_remettre_la_suite()
+        self._progression_otp_oublier()
         return True
 
     # ------------------------------------------------------------------

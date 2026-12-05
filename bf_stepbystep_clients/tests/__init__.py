@@ -7,3 +7,5 @@ from . import test_otp
 from . import test_avis
 from . import test_liens
 from . import test_apercu
+from . import test_rien_a_fournir
+from . import test_destinataire

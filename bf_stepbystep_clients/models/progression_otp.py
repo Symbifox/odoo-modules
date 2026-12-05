@@ -31,7 +31,8 @@ from psycopg2 import IntegrityError, OperationalError
 
 from odoo import _, api, fields, models
 from odoo.tools import consteq
-from odoo.tools.mail import email_normalize
+
+from .project_project import adresse_livrable
 
 _logger = logging.getLogger(__name__)
 
@@ -192,12 +193,9 @@ class ProgressionOtp(models.Model):
         # cœur d'Odoo EFFAÇAIT le message pour `mail_email_invalid` — donc son
         # absence se lisait ensuite comme un succès. Trois défauts d'un seul
         # champ sale, sur une base réelle de fiches de contact.
-        destinataire = email_normalize(destinataire or "") or ""
-        # ⚠️ Le normalisateur d'Odoo accepte une partie locale VIDE : « @x.ca »
-        # passe, et « jean@@x.ca » est réduit à « @x.ca ». Rien de livrable, et
-        # le masque aurait rendu « ***@x.ca ». Mesuré, pas supposé.
-        if destinataire.startswith("@"):
-            destinataire = ""
+        # La définition de « livrable » (partie locale vide comprise) est dans
+        # `adresse_livrable`, la même que pour le destinataire choisi.
+        destinataire = adresse_livrable(destinataire)
         if not destinataire:
             return vide, "no_email"
         # Si la file ne tourne pas, rien ne partira : le dire tout de suite

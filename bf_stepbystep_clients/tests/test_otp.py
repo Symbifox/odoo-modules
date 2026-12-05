@@ -491,7 +491,10 @@ class TestCodeDuPortail(HttpCase, _Mandat):
             "/progression/%s/%s/deposit/%s" % (self.projet.id, self.jeton, document.id),
             data={"csrf_token": self.csrf}, allow_redirects=False)
         self.assertEqual(reponse.status_code, 404)
-        self.assertFalse(self.env["bf.progression.deposit"].sudo().search_count([]))
+        # Les dépôts de CE mandat : la base peut en porter d'autres (elle a pu
+        # servir à des captures), et l'essai tombait pour eux.
+        self.assertFalse(self.env["bf.progression.deposit"].sudo().search_count(
+            [("project_id", "=", self.projet.id)]))
 
     def test_la_page_du_code_parle_la_langue_du_client(self):
         """Le catalogue est SERVI, pas seulement écrit : un msgid absent du .pot
