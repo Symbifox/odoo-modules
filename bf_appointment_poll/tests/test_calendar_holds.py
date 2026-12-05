@@ -9,6 +9,7 @@ Ce que la demande exige, et que chaque essai tient :
 """
 
 import base64
+import pathlib
 import re
 from datetime import timedelta
 
@@ -104,6 +105,19 @@ class TestCalendarHolds(_Fixture, TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls._monter()
+
+    def test_every_accent_button_carries_its_own_background(self):
+        """`bf-btn-accent` du parent ne pose que la couleur du TEXTE, en blanc.
+
+        Un bouton qui la porte sans `bf-poll-submit`, qui pose le fond, est
+        blanc sur la page : le bouton des retenues et celui du code l'ont été.
+        """
+        gabarit = pathlib.Path(__file__).parent.parent / "templates" / "poll_public.xml"
+        classes = re.findall(r'<button[^>]*class="([^"]*bf-btn-accent[^"]*)"',
+                             gabarit.read_text())
+        self.assertGreaterEqual(len(classes), 5)
+        for c in classes:
+            self.assertIn("bf-poll-submit", c.split(), c)
 
     def test_nothing_leaves_without_the_button(self):
         self._vote(self.alice, ["yes", "ifneedbe", "no"])

@@ -169,10 +169,16 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-04, this version converts automatically to
+- **Change Date**: on 2030-12-05, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Changelog
+
+### 18.0.1.19.1
+
+- **The hold button was invisible on a light page.** It and the code's
+  "Unlock" button had white text and no background of their own; both now
+  carry the brand background, like the send button.
 
 ### 18.0.1.19.0
 

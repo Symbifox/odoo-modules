@@ -296,7 +296,7 @@
                                        inputmode="numeric" autocomplete="one-time-code"
                                        pattern="[0-9]{6}" maxlength="6"
                                        class="form-control bf-poll-code-champ"/>
-                                <button type="submit" class="btn bf-btn-accent">
+                                <button type="submit" class="btn bf-btn-accent bf-poll-submit">
                                     <t t-out="'Unlock' if _en else 'Déverrouiller'"/>
                                 </button>
                             </div>
@@ -308,7 +308,7 @@
                      qu'il y a une réponse enregistrée, tant que le sondage est
                      ouvert. Les retenues suivent ensuite les réponses toutes
                      seules ; la fixation de la date les retire. -->
-                <div class="bf-poll-retenues"
+                <div class="bf-poll-retenues mt-4"
                      t-if="poll.state == 'open' and not lecture_seule and participant.responded_at and (not participant.self_signup or deverrouille)">
                     <t t-if="participant.calendar_holds">
                         <p class="mb-2">
@@ -341,7 +341,7 @@
                             <input type="hidden" name="csrf_token"
                                    t-att-value="request.csrf_token()"/>
                             <input type="hidden" name="actif" value="1"/>
-                            <button type="submit" class="btn bf-btn-accent"
+                            <button type="submit" class="btn bf-btn-accent bf-poll-submit"
                                     t-att-disabled="None if retenues_possibles else 'disabled'">
                                 <t t-out="('Hold these slots in my calendar (%s)' % retenues_possibles) if _en
                                           else ('Bloquer ces plages dans mon agenda (%s)' % retenues_possibles)"/>

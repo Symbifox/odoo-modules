@@ -158,7 +158,7 @@
     #   compris. Repli sur la langue de l'environnement, sinon l'anglais.
     # 18.0.1.18.3: le cœur de réservation passe de `resource_booking` (OCA)
     #   à `bf_booking`, écrit pour la famille. Seuls les renvois changent.
-    "version": "18.0.1.19.0",
+    "version": "18.0.1.19.1",
     "category": "Appointments",
     "summary": "Proposer plusieurs créneaux, récolter les disponibilités, "
                "puis fixer la rencontre",
