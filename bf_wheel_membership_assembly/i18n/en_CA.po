@@ -157,7 +157,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_wheel_membership_assembly/models/bf_wheel.py:0
 msgid "quorum : %(voix)s voix sur %(requis)s"
-msgstr "quorum: %(voix)s votes of %(requis)s"
+msgstr "quorum: %(voix)s of %(requis)s votes"
 
 #. module: bf_wheel_membership_assembly
 #. odoo-python

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Roue de fortune : la présence à une assemblée",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "category": "Association",
     "summary": "Le code QR de la roue note aussi la présence d'un membre à l'assemblée",
     "author": "Les services de consultation Blue Fox, Inc.",
