@@ -86,6 +86,7 @@ tracking decisions as knowledge matrix lines.
 - **Replies to an agenda or a report reach the thread** (v18.0.3.77.1): Odoo only routes a reply by finding the original Message-Id in `mail.message`, and both templates carry `auto_delete`, which took the message away with the sent `mail.mail`. The two direct sends now keep the email, forced in code rather than in the template, which each tenant can edit. The contribution token no longer opens the chatter (`/mail/chatter_fetch`, `/mail/message/post`): it travels in every recipient's email, and recipients would otherwise read each other's replies. An inbound email no longer subscribes its author either. Emails sent before the upgrade still have nothing to attach a reply to.
 - **Mark as sent by hand, in bulk** (v18.0.3.77.4): the meeting report list carries a **Mark as sent by hand** button in its header, with a confirmation. Ticked reports in **Draft** or **Reviewed** move to **Sent**, flagged as sent by hand. **Nothing goes out**: no email, no notification, even when recipients are preloaded — only an internal note in each report's chatter. A report already sent, by Odoo or by hand, is left untouched: no new date, no second note. The form button disappears once a report is sent.
 - **Two version lines rejoin** (v18.0.3.77.5): the 18.0.3.73.0 → 77.4 line had started before 18.0.3.72.2 and lost three of its changes: the dashboard exclusion views at priority 99, the report email that points to the PDF instead of copying its topics, and the PDF's fallback to the record's own topics. 18.0.3.77.5 carries them again. The translation migration of 72.3 is replayed under the 77.5 number; it does nothing on a database where the topics block is already gone. Two fixes ride along. The 77.0 migration required the topic-points anchor in every translation of the report email, an anchor 72.2 had removed: on a database that went through 72.2, that translation was left without clickable addresses or the video link line, and the video link stayed in the location of every record. The anchor is now optional, and the 77.5 migration replays 77.0 wherever a translation still lacks its marker, and nowhere else. In the PDF topics fallback, a named link keeps its address: "See <a href=…>the document</a>" becomes "See the document (https://…)", clickable, since the email no longer carries the topics.
+- **The report exists as soon as the recording is picked up** (v18.0.3.78.0): between the end of a recording and the birth of its report, the app showed nothing, often for an hour or more. A meeting processor can now open the `meeting.record` when it queues the recording, move it through its stages (queued, transcribing, correcting, writing) and **fill it in place** at the end, keeping the same id throughout. The **Meeting reports** menu carries a badge with the number of reports in progress, red when one has failed, updated over the bus. A failure stays red until someone acknowledges it (**Acknowledge the failure** archives the record). Nothing but the processor can touch a record in progress: no write, no report action (send, review, refine, PDF), and no topic, decision, attendance, task, agenda or knowledge item can attach to it before it is filled, context defaults included. Only meeting managers see such records. A processor that does not use the new methods creates its reports as before. Fixed along the way: a service account that belongs to one company could not create a report for a project of another company (the company's machine-copy preference was read with the account's own rights).
 - **Dashboard** — an OWL view aggregating agendas and reports to follow up into KPI tiles and a 30-day completion rate, with per-user horizons (`bf_meeting_dashboard_lookahead_days` / `lookback_days`, capped at +90 / -180 days) and optional exclusion per contact (`bf_skip_dashboard`)
 
 ## Technical architecture
@@ -144,6 +145,7 @@ render with the company's palette, or with Odoo's default colours
 - **Participant door on `meeting.agenda`** (v18.0.3.73.0) — a read-only rule for `group_meeting_user` members invited to the agenda or to its linked event; rules of one model combine with OR, so it adds to the project rule and never narrows it. `perm_write`, `perm_create` and `perm_unlink` stay off: being invited does not entitle anyone to rewrite somebody else's agenda
 - **No `ir.rule` on `ir.attachment`** — the visibility window is enforced from Python (`ir_attachment._search` / `_check_access`) precisely because an `ir.rule` domain is frozen by `ormcache` and cannot depend on the current time (see above). The restriction targets only non-manager members of `group_meeting_user`, only on `meeting.record` / `meeting.agenda` attachments, and lifts entirely under `sudo()`
 - `ir.rule` rules on `meeting.dashboard.line` — one global multi-company rule, plus the user/manager pair modelled on `meeting.record`. ⚠️ The SQL view aggregates **every** meeting in the database: `get_dashboard_data()` reads in raw SQL, outside the ORM, so neither the ACLs nor these rules apply there and it **reimplements the same guardrails by hand**. Any change to one must be mirrored in the other
+- **Reports in progress** (v18.0.3.78.0) — a global rule hides a `meeting.record` whose `processing_state` is set from everyone but `group_meeting_manager`: such a record has no project yet, and the project-member rule would otherwise show its title to every Meetings user. Writes, report actions and child records are refused in Python while it is in progress (`models/meeting_record_processing_children.py` guards topics, decisions, attendances, tasks, agendas and knowledge items, defaults resolved before the check)
 - No ACL on `meeting.dashboard`: the model is abstract (no table), so `ir.model.access` is never consulted for it. Its RPC methods carry their own scoping, in SQL (see the previous bullet)
 - Standard ACLs declared in `security/ir.model.access.csv`
 
@@ -153,6 +155,7 @@ render with the company's palette, or with Odoo's default colours
 |---|---|---|---|
 | `ir_cron_remind_unsent_agenda` | `meeting.agenda` | daily | Creates a "To do" activity on the agenda for the organiser when the meeting is within 7 days and the agenda has not been sent |
 | `cron_meeting_dashboard_daily_digest` | `meeting.dashboard` | daily | Daily meeting digest (legacy, shipped **disabled**; the `_cron_send_daily_digest()` method is kept for ad hoc triggering). Its buckets come from `_get_digest_buckets()`, which `daily_todo_digest` also consumes: the "agendas to prepare" section **excludes agendas already sent** — an agenda that left but stayed in draft has nothing left to prepare, and its confirmation shows on the dashboard |
+| `ir_cron_processing_stale` | `meeting.record` | hourly | Declares a report in progress interrupted when it has shown no sign of life for 12 hours (48 hours while still queued): the record moves to **Failed**, so its badge can always be switched off by an acknowledgement |
 
 ### Safe HTML rendering
 
@@ -213,6 +216,24 @@ each existing translation rather than relying on the upgrade, and translates its
 heading for the English ones. The PDF report, an `ir.ui.view`, translates term by
 term and only needs its new heading translated.
 
+### Reports in progress (v18.0.3.78.0)
+
+A meeting processor drives the record over XML-RPC with six methods, all
+reserved to meeting managers (the processor's account must be one):
+
+| Method | Role |
+|---|---|
+| `bf_processing_open(vals)` | Opens a record in progress for a recording (`filename`, title, project) and returns its id. A recording already picked up gets its own record back; one that already has a real report gets 0 |
+| `bf_processing_stage(stage)` | Moves it to `queued`, `transcribing`, `correcting` or `writing` |
+| `bf_processing_fill(vals)` | Fills it in place with the finished report; the record becomes an ordinary report |
+| `bf_processing_fail(error)` | Marks it **Failed** with the reason; it stays red until acknowledged |
+| `bf_processing_discard()` | Removes it when the processor drops the recording |
+| `bf_processing_find(filename)` | Returns the id of the record opened for a file, or 0; used when the answer to the opening was lost. Opens nothing |
+
+Anything that reacts to the birth of a report (an automation, a webhook) should
+listen to `report_state` leaving empty rather than to the creation: a record in
+progress is created empty.
+
 ### Public contributions — security
 
 The public controller (`controllers/main.py`, routes `type="http",
@@ -266,7 +287,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-04, this version converts automatically to
+- **Change Date**: on 2030-12-05, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Acknowledgements

@@ -22,6 +22,18 @@
             <field name="users" eval="[(4, ref('base.user_admin'))]"/>
         </record>
 
+        <!-- Une fiche en traitement n'a pas encore de projet : la
+             règle « Membres du projet » la montrerait à TOUT usager des
+             Rencontres, titre de la rencontre compris. Règle globale, donc
+             ajoutée aux règles de groupe : seuls les gestionnaires la lisent,
+             et ni le portail ni un usager ordinaire ne la voient jamais.
+             Hors de noupdate exprès : c'est une garde, elle suit le module. -->
+        <record id="rule_meeting_record_processing" model="ir.rule">
+            <field name="name">Comptes rendus : fiche en traitement réservée aux gestionnaires</field>
+            <field name="model_id" ref="model_meeting_record"/>
+            <field name="domain_force">[(1, '=', 1)] if user.has_group('bf_meeting.group_meeting_manager') else [('processing_state', '=', False)]</field>
+        </record>
+
     </data>
 
     <data noupdate="1">

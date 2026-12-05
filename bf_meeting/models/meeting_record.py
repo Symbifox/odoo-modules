@@ -1074,7 +1074,12 @@ class MeetingRecord(models.Model):
                 continue
             company = self.env['res.company'].browse(vals['company_id']) \
                 if vals.get('company_id') else self.env.company
-            vals['exchange_include_json'] = bool(company.meeting_exchange_default)
+            # sudo, comme pour le projet et ses destinataires ci-dessus : la
+            # société vient du PROJET, et le meeting-processor n'est membre que
+            # de la sienne. Sans sudo, la lecture de cette préférence refusait
+            # la création de tout compte rendu d'un projet d'une autre société
+            # (vérifié sous le compte du processeur).
+            vals['exchange_include_json'] = bool(company.sudo().meeting_exchange_default)
         for vals in vals_list:
             self._bf_check_refine_fields(vals)
         records = super().create(vals_list)

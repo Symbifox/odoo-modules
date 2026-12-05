@@ -6,15 +6,27 @@
         <field name="name">meeting.record.list</field>
         <field name="model">meeting.record</field>
         <field name="arch" type="xml">
-            <list default_order="date desc">
+            <list default_order="date desc"
+                  decoration-muted="processing_state and processing_state != 'failed'"
+                  decoration-danger="processing_state == 'failed'">
                 <header>
                     <button name="action_mark_report_sent_manually" type="object"
                             string="Marquer envoyé à la main"
                             icon="fa-check-square-o"
                             confirm="Déclarer les comptes rendus cochés comme transmis hors Odoo ? Ceux en brouillon ou révisés passeront à « Envoyé » sans qu'aucun courriel ne parte. Ceux déjà envoyés restent tels quels."/>
+                    <button name="action_processing_acknowledge" type="object"
+                            string="Acquitter l'échec"
+                            icon="fa-check"
+                            groups="bf_meeting.group_meeting_manager"
+                            confirm="Acquitter les traitements en échec cochés ? Leur fiche sera archivée. L'enregistrement n'a produit aucun compte rendu : redéposez-le pour le traiter de nouveau."/>
                 </header>
                 <field name="date"/>
                 <field name="room_name"/>
+                <field name="processing_state" widget="badge" string="Traitement"
+                       width="130px"
+                       invisible="not processing_state"
+                       decoration-info="processing_state != 'failed'"
+                       decoration-danger="processing_state == 'failed'"/>
                 <field name="meeting_type_icon" string="" optional="show" width="40px"/>
                 <field name="meeting_type" column_invisible="1"/>
                 <field name="project_id"/>
@@ -22,6 +34,7 @@
                 <field name="series_name" optional="hide"/>
                 <field name="duration_minutes" optional="show"/>
                 <field name="report_state" widget="badge"
+                       invisible="processing_state"
                        decoration-success="report_state == 'sent'"
                        decoration-info="report_state == 'reviewed'"
                        decoration-warning="report_state == 'draft'"/>
@@ -44,6 +57,7 @@
                 <field name="project_id"/>
                 <field name="partner_id"/>
                 <field name="report_state"/>
+                <field name="processing_state"/>
                 <field name="task_count"/>
                 <field name="present_count"/>
                 <field name="attendance_count"/>
@@ -59,6 +73,11 @@
                                 <t t-if="record.duration_minutes.raw_value">
                                     — <field name="duration_minutes"/> min
                                 </t>
+                            </div>
+                            <div class="mt-1" t-if="record.processing_state.raw_value">
+                                <span t-attf-class="badge #{record.processing_state.raw_value == 'failed' ? 'text-bg-danger' : 'text-bg-info'}">
+                                    <i t-attf-class="fa #{record.processing_state.raw_value == 'failed' ? 'fa-exclamation-triangle' : 'fa-cog fa-spin'}"/> <field name="processing_state"/>
+                                </span>
                             </div>
                             <div t-if="record.project_id.value">
                                 <field name="project_id" widget="badge"/>
@@ -107,39 +126,63 @@
                             string="Raffiner avec Gen"
                             class="btn-primary"
                             groups="bf_meeting.group_meeting_manager"
-                            invisible="refine_state == 'queued'"/>
+                            invisible="refine_state == 'queued' or processing_state"/>
                     <button name="action_open_refine_wizard" type="object"
                             string="Relancer le raffinage"
                             groups="bf_meeting.group_meeting_manager"
-                            invisible="refine_state != 'queued' or refine_in_progress"
+                            invisible="refine_state != 'queued' or refine_in_progress or processing_state"
                             confirm="Le raffinage précédent est sans nouvelle depuis un moment — il a probablement été interrompu. Relancer une passe complète ?"/>
                     <button name="action_set_reviewed" type="object"
                             string="Marquer révisé"
                             class="btn-primary"
-                            invisible="report_state != 'draft'"/>
+                            invisible="report_state != 'draft' or processing_state"/>
                     <button name="action_send_report_direct" type="object"
                             string="Envoyer le résumé"
                             class="btn-primary"
                             confirm="Le compte rendu sera envoyé immédiatement, en pièce jointe PDF, aux personnes listées dans « Destinataires ». Vérifiez la liste avant de confirmer l'envoi."
-                            invisible="report_state == 'draft'"/>
+                            invisible="report_state == 'draft' or processing_state"/>
                     <button name="action_send_report" type="object"
                             string="Envoyer avec options..."
-                            invisible="report_state == 'draft'"/>
+                            invisible="report_state == 'draft' or processing_state"/>
                     <button name="action_send_report" type="object"
                             string="Envoyer le rapport"
-                            invisible="report_state != 'draft'"/>
+                            invisible="report_state != 'draft' or processing_state"/>
                     <button name="action_mark_report_sent_manually" type="object"
                             string="Marquer envoyé à la main"
                             icon="fa-check-square-o"
-                            invisible="report_state == 'sent'"
+                            invisible="report_state == 'sent' or processing_state"
                             confirm="Déclarer que ce compte rendu a été transmis hors Odoo ? Il passera à « Envoyé » sans qu'aucun courriel ne parte."/>
                     <button name="action_unmark_report_sent_manually" type="object"
                             string="Retirer l'envoi manuel"
                             invisible="not report_sent_manually"/>
+                    <button name="action_processing_acknowledge" type="object"
+                            string="Acquitter l'échec"
+                            class="btn-primary"
+                            groups="bf_meeting.group_meeting_manager"
+                            invisible="processing_state != 'failed'"
+                            confirm="Acquitter cet échec ? La fiche sera archivée. L'enregistrement n'a produit aucun compte rendu : redéposez-le pour le traiter de nouveau."/>
                     <field name="report_state" widget="statusbar"
-                           statusbar_visible="draft,reviewed,sent"/>
+                           statusbar_visible="draft,reviewed,sent"
+                           invisible="processing_state"/>
+                    <field name="processing_state" widget="statusbar"
+                           statusbar_visible="queued,transcribing,correcting,writing"
+                           invisible="not processing_state"/>
                 </header>
-                <div class="oe_edit_only" invisible="report_state == 'sent'">
+                <div class="alert alert-info mb-0" role="status"
+                     invisible="not processing_state or processing_state == 'failed'">
+                    <i class="fa fa-cog fa-spin me-2" title="En traitement"/>
+                    L'enregistrement est en traitement : le compte rendu se
+                    remplira ici quand il sera prêt. Pris en charge le
+                    <field name="processing_started" class="oe_inline" readonly="1"/>.
+                </div>
+                <div class="alert alert-danger mb-0" role="alert"
+                     invisible="processing_state != 'failed'">
+                    <i class="fa fa-exclamation-triangle me-2" title="En échec"/>
+                    Le traitement de l'enregistrement a échoué, il n'y a pas de
+                    compte rendu. Motif :
+                    <field name="processing_error" class="oe_inline" readonly="1"/>
+                </div>
+                <div class="oe_edit_only" invisible="report_state == 'sent' or processing_state">
                     <field name="exchange_include_json"
                            groups="bf_meeting.group_meeting_manager"/>
                     <label for="exchange_include_json"
@@ -453,6 +496,13 @@
                 <filter name="filter_sent" string="Envoyé"
                         domain="[('report_state', '=', 'sent')]"/>
                 <separator/>
+                <filter name="filter_processing" string="En traitement"
+                        domain="[('processing_state', 'in', ('queued', 'transcribing', 'correcting', 'writing'))]"/>
+                <filter name="filter_processing_failed" string="Traitement en échec"
+                        domain="[('processing_state', '=', 'failed')]"/>
+                <filter name="filter_processing_acknowledged" string="Échecs acquittés"
+                        domain="[('active', '=', False), ('processing_state', '=', 'failed')]"/>
+                <separator/>
                 <filter name="filter_type_in_person" string="Présentiel"
                         domain="[('meeting_type', '=', 'in_person')]"/>
                 <filter name="filter_type_video" string="Visio"
@@ -464,8 +514,12 @@
                 <filter name="filter_type_async" string="Asynchrone"
                         domain="[('meeting_type', '=', 'async')]"/>
                 <separator/>
+                <!-- Une fiche en traitement ou en échec passe toujours ce filtre,
+                     celui de l'ouverture : la pastille du menu la compte, la
+                     liste doit la montrer, même prise en charge le mois d'avant. -->
                 <filter name="filter_this_month" string="Ce mois"
-                        domain="[('date', '&gt;=', (context_today() - relativedelta(day=1)).strftime('%%Y-%%m-%%d')),
+                        domain="['|', ('processing_state', '!=', False),
+                                 '&amp;', ('date', '&gt;=', (context_today() - relativedelta(day=1)).strftime('%%Y-%%m-%%d')),
                                  ('date', '&lt;', (context_today() + relativedelta(months=1, day=1)).strftime('%%Y-%%m-%%d'))]"/>
                 <group expand="0" string="Regrouper par">
                     <filter name="group_project" string="Projet"

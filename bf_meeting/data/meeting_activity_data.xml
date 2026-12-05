@@ -27,5 +27,18 @@
             <field name="active" eval="True"/>
         </record>
 
+        <!-- Un traitement sans signe de vie depuis 12 heures est
+             tenu pour interrompu. La fiche passe « En échec », donc
+             acquittable : un voyant doit toujours pouvoir s'éteindre. -->
+        <record id="ir_cron_processing_stale" model="ir.cron">
+            <field name="name">Rencontres : traitements sans signe de vie</field>
+            <field name="model_id" ref="model_meeting_record"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_bf_processing_stale()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="active" eval="True"/>
+        </record>
+
     </data>
 </odoo>

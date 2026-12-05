@@ -1,0 +1,36 @@
+// Pastille « en traitement » sur le menu Comptes rendus.
+// Le chiffre vient de la variable posée sur <body> par processing_indicator.js.
+// Fonds choisis pour un texte blanc lisible (plus de 6:1), en cours comme en échec.
+$bf-meeting-processing-running: #0b6a94;
+$bf-meeting-processing-failed: #b02a37;
+
+body.o_bf_meeting_processing {
+    .o_main_navbar [data-menu-xmlid="bf_meeting.menu_meeting_records"],
+    .o_app_menu_sidebar [data-menu-xmlid="bf_meeting.menu_meeting_records"] {
+        &::after {
+            content: var(--bf-meeting-processing-count, "");
+            display: inline-block;
+            min-width: 1.6em;
+            margin-left: 0.45em;
+            padding: 0 0.45em;
+            border: 0;
+            border-radius: 1em;
+            background: $bf-meeting-processing-running;
+            color: #fff;
+            font-size: 0.75em;
+            font-weight: 700;
+            line-height: 1.6em;
+            text-align: center;
+            vertical-align: middle;
+        }
+    }
+
+    &.o_bf_meeting_processing_failed {
+        .o_main_navbar [data-menu-xmlid="bf_meeting.menu_meeting_records"],
+        .o_app_menu_sidebar [data-menu-xmlid="bf_meeting.menu_meeting_records"] {
+            &::after {
+                background: $bf-meeting-processing-failed;
+            }
+        }
+    }
+}

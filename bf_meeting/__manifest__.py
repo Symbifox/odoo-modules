@@ -1,6 +1,6 @@
 {
     'name': 'Rencontres',
-    'version': '18.0.3.77.5',
+    'version': '18.0.3.78.0',
     'category': 'Services/Meetings',
     'summary': 'Gestion des rencontres, ordres du jour et comptes rendus',
     'description': """
@@ -108,6 +108,8 @@ compte rendu.
             'bf_meeting/static/src/js/calendar_skip_popover.js',
             'bf_meeting/static/src/xml/calendar_skip_popover.xml',
             'bf_meeting/static/src/js/calendar_quick_create_agenda.js',
+            'bf_meeting/static/src/scss/processing_indicator.scss',
+            'bf_meeting/static/src/js/processing_indicator.js',
         ],
     },
 }

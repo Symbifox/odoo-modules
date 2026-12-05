@@ -163,6 +163,7 @@ class MeetingDashboard(models.AbstractModel):
                 COUNT(*) FILTER (WHERE report_state = 'sent') AS sent
             FROM meeting_record
             WHERE active = true
+              AND processing_state IS NULL
               AND date < NOW() AT TIME ZONE 'UTC'
               AND date >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '30 days'
         """)
@@ -896,6 +897,7 @@ class MeetingDashboardLine(models.Model):
                 FROM meeting_record mr
                 WHERE mr.calendar_event_id IS NULL
                   AND mr.active = true
+                  AND mr.processing_state IS NULL
                   AND (mr.report_state IS NULL OR mr.report_state != 'sent')
                   AND mr.date IS NOT NULL
                   AND mr.date >= (NOW() AT TIME ZONE 'UTC') - INTERVAL '180 days'

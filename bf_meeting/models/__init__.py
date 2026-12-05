@@ -2,6 +2,7 @@ from . import meeting_document_mixin
 from . import meeting_lang_mixin
 from . import meeting_link_mixin
 from . import meeting_record
+from . import meeting_record_processing
 from . import meeting_decision
 from . import meeting_topic
 from . import meeting_agenda
@@ -11,6 +12,7 @@ from . import meeting_dashboard
 from . import calendar_event
 from . import calendar_event_type
 from . import project_task
+from . import meeting_record_processing_children
 from . import project_project
 from . import res_partner
 from . import res_users
