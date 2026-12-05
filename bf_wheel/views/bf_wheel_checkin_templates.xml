@@ -87,7 +87,7 @@
                                 <input id="bf_wheel_first_name" name="first_name" type="text" required="required"
                                        maxlength="60" autocomplete="given-name" class="form-control form-control-lg mb-3"
                                        t-att-value="form.get('first_name')"/>
-                                <label class="form-label" for="bf_wheel_last_name">Nom</label>
+                                <label class="form-label" for="bf_wheel_last_name">Nom de famille</label>
                                 <input id="bf_wheel_last_name" name="last_name" type="text" required="required"
                                        maxlength="60" autocomplete="family-name" class="form-control form-control-lg mb-3"
                                        t-att-value="form.get('last_name')"/>

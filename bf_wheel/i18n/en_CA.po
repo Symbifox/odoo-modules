@@ -538,7 +538,6 @@ msgstr "Enter the draw"
 
 #. module: bf_wheel
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel__name
-#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
 msgid "Nom"
 msgstr "Name"
 
@@ -546,6 +545,11 @@ msgstr "Name"
 #: model:ir.model.fields,field_description:bf_wheel.field_bf_wheel_attendee__name
 msgid "Nom affiché"
 msgstr "Displayed name"
+
+#. module: bf_wheel
+#: model_terms:ir.ui.view,arch_db:bf_wheel.checkin_page
+msgid "Nom de famille"
+msgstr "Last name"
 
 #. module: bf_wheel
 #. odoo-javascript
