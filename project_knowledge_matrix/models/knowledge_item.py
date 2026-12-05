@@ -5,7 +5,7 @@ from datetime import timedelta
 
 from markupsafe import Markup
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, ValidationError, UserError
 
 _logger = logging.getLogger(__name__)
@@ -487,6 +487,62 @@ class KnowledgeItem(models.Model):
             'res_id': new_item.id,
             'target': 'current',
         }
+
+    # Actions de liste. Une décision ne change d'état que par son flux
+    # (Proposer, Accepter, Rejeter, Remplacer, Réinitialiser) : les actions
+    # de liste qui posent un état d'information l'écartent, et la remise à
+    # « En attente » suit les mêmes gardes que le bouton de la fiche.
+    _ETATS_REINITIALISABLES_DECISION = ('proposed', 'rejected', 'in_progress', 'done', 'na')
+
+    def _liste_poser_etat(self, eligible, vals, libelle, decision_permise=None):
+        """Écrire ``vals`` sur les éléments ``eligible``, sans les décisions.
+
+        Les décisions de la sélection que l'action aurait changées sont
+        laissées telles quelles, sauf celles que ``decision_permise`` admet.
+        Renvoie un avis qui les compte, ou ``False`` s'il n'y en a aucune.
+        """
+        cibles = self.filtered(eligible)
+        decisions = cibles.filtered(lambda r: r.item_type == 'decision')
+        permises = decisions.filtered(decision_permise) if decision_permise else decisions.browse()
+        ecartees = decisions - permises
+        (cibles - ecartees).write(vals)
+        if not ecartees:
+            return False
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'type': 'warning',
+                'title': _("Décisions écartées"),
+                'message': _(
+                    "%(nombre)s décision(s) laissée(s) telle(s) quelle(s) par « %(action)s ». "
+                    "Une décision change d'état par les boutons de sa fiche.",
+                    nombre=len(ecartees), action=libelle),
+                'sticky': False,
+                'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
+            },
+        }
+
+    def action_liste_demarrer(self):
+        return self._liste_poser_etat(
+            lambda r: r.state == 'pending', {'state': 'in_progress'}, _("Démarrer (En cours)"))
+
+    def action_liste_completer(self):
+        return self._liste_poser_etat(
+            lambda r: r.state in ('pending', 'in_progress'),
+            {'state': 'done', 'completion_date': fields.Date.today()}, _("Marquer complété"))
+
+    def action_liste_sans_objet(self):
+        return self._liste_poser_etat(
+            lambda r: r.state != 'na', {'state': 'na'}, _("Marquer S/O"))
+
+    def action_liste_reinitialiser(self):
+        return self._liste_poser_etat(
+            lambda r: True, {'state': 'pending', 'completion_date': False},
+            _("Réinitialiser (En attente)"),
+            # Une décision déjà en attente n'est pas « écartée » : la remise
+            # ne la change pas, elle ne doit pas gonfler l'avis.
+            decision_permise=lambda r: r.state in ('pending',) + self._ETATS_REINITIALISABLES_DECISION)
 
     def action_assign_to_me(self):
         """Assigner cet élément à l'utilisateur courant."""

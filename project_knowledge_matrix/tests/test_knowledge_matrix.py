@@ -259,3 +259,92 @@ class TestDecisionHorsFlux(MatrixCase):
         decision.action_reset()
         self.assertEqual(decision.state, 'pending')
         self.assertFalse(decision.completion_date)
+
+
+class TestActionsDeListe(MatrixCase):
+    """Les actions de liste n'emmènent pas une décision hors de son flux.
+
+    « Démarrer », « Marquer complété » et « Marquer S/O » posent un état
+    d'information : elles laissent les décisions telles quelles et le disent.
+    « Réinitialiser » suit les gardes du bouton de la fiche.
+    """
+
+    def _lancer(self, xmlid, elements):
+        action = self.env.ref(f'project_knowledge_matrix.{xmlid}')
+        return action.with_context(
+            active_model='project.knowledge.item',
+            active_ids=elements.ids, active_id=elements[:1].id,
+        ).run()
+
+    def _selection(self, etat_info, etat_decision):
+        info = self._element('L1', state=etat_info)
+        decision = self._element('L2', state=etat_decision, item_type='decision')
+        return info, decision
+
+    def _avis(self, retour, nombre):
+        self.assertEqual(retour.get('tag'), 'display_notification')
+        self.assertTrue(retour['params']['message'].startswith(f'{nombre} décision(s) '),
+                        retour['params']['message'])
+
+    def test_demarrer_laisse_la_decision(self):
+        info, decision = self._selection('pending', 'pending')
+        retour = self._lancer('action_item_mark_in_progress', info | decision)
+        self.assertEqual(info.state, 'in_progress')
+        self.assertEqual(decision.state, 'pending')
+        self._avis(retour, 1)
+
+    def test_completer_laisse_la_decision(self):
+        info, decision = self._selection('in_progress', 'pending')
+        retour = self._lancer('action_item_mark_done', info | decision)
+        self.assertEqual(info.state, 'done')
+        self.assertEqual(info.completion_date, fields.Date.today())
+        self.assertEqual(decision.state, 'pending')
+        self.assertFalse(decision.completion_date)
+        self._avis(retour, 1)
+
+    def test_sans_objet_laisse_la_decision(self):
+        info, decision = self._selection('pending', 'proposed')
+        retour = self._lancer('action_item_mark_na', info | decision)
+        self.assertEqual(info.state, 'na')
+        self.assertEqual(decision.state, 'proposed')
+        self._avis(retour, 1)
+
+    def test_sans_decision_pas_d_avis(self):
+        info = self._element('L3', state='pending')
+        self.assertFalse(self._lancer('action_item_mark_done', info))
+        self.assertEqual(info.state, 'done')
+
+    def test_une_decision_deja_dans_l_etat_vise_n_est_pas_comptee(self):
+        decision = self._element('L4', state='na', item_type='decision')
+        self.assertFalse(self._lancer('action_item_mark_na', decision))
+
+    def test_reinitialiser_suit_les_gardes_de_la_fiche(self):
+        acceptee = self._element('L5', state='accepted', item_type='decision',
+                                 decision_date='2026-11-14')
+        remplacee = self._element('L6', state='superseded', item_type='decision')
+        rejetee = self._element('L7', state='rejected', item_type='decision')
+        completee = self._element('L8', state='done', item_type='decision',
+                                  completion_date='2026-10-01')
+        info = self._element('L9', state='done', completion_date='2026-10-01')
+        en_attente = self._element('L10', state='pending', item_type='decision')
+        retour = self._lancer('action_item_reset',
+                              acceptee | remplacee | rejetee | completee | info | en_attente)
+        self.assertEqual(acceptee.state, 'accepted')
+        self.assertEqual(str(acceptee.decision_date), '2026-11-14')
+        self.assertEqual(en_attente.state, 'pending')
+        self.assertEqual(remplacee.state, 'superseded')
+        self.assertEqual((rejetee | completee | info).mapped('state'), ['pending'] * 3)
+        self.assertFalse(completee.completion_date)
+        self._avis(retour, 2)
+
+    def test_sans_objet_n_ecarte_pas_une_decision_tranchee(self):
+        """Le dégât d'origine : une décision acceptée passait en S/O en lot."""
+        acceptee = self._element('L11', state='accepted', item_type='decision',
+                                 decision_date='2026-11-14')
+        rejetee = self._element('L12', state='rejected', item_type='decision')
+        remplacee = self._element('L13', state='superseded', item_type='decision')
+        retour = self._lancer('action_item_mark_na', acceptee | rejetee | remplacee)
+        self.assertEqual((acceptee | rejetee | remplacee).mapped('state'),
+                         ['accepted', 'rejected', 'superseded'])
+        self.assertEqual(str(acceptee.decision_date), '2026-11-14')
+        self._avis(retour, 3)

@@ -553,6 +553,10 @@ This module follows Odoo 18 best practices:
 
 ## Changelog
 
+### 18.0.13.6.6
+
+- **Fix**: the list actions « Démarrer (En cours) », « Marquer complété » and « Marquer S/O » no longer take a decision out of its flow. They used to move a pending or in-progress decision to an information state without it ever being accepted and without a decision date. They now leave decisions as they are and show a notice that counts them; the other items of the selection change as before. « Réinitialiser (En attente) » follows the guards of the form button: an accepted or superseded decision is left as it is.
+
 ### 18.0.13.6.5
 
 - **Fix**: a decision left in an information state (« En cours », « Complété », « S/O ») had no way out in the form. Every decision button required « En attente » or « Proposée », and the status bar is not clickable under Odoo 18. Such a decision now shows **Proposer**, **Accepter** and **Réinitialiser**. They call the existing methods, so the decision date is set on acceptance when empty and the completion date is cleared on reset. The rest of the decision flow keeps its guards: an accepted, rejected or superseded decision is not offered a shortcut.

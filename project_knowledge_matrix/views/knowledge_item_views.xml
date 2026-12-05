@@ -449,7 +449,7 @@
         <field name="binding_model_id" ref="model_project_knowledge_item"/>
         <field name="binding_view_types">list</field>
         <field name="state">code</field>
-        <field name="code">records.filtered(lambda r: r.state == 'pending').write({'state': 'in_progress'})</field>
+        <field name="code">action = records.action_liste_demarrer()</field>
     </record>
 
     <record id="action_item_mark_done" model="ir.actions.server">
@@ -458,12 +458,7 @@
         <field name="binding_model_id" ref="model_project_knowledge_item"/>
         <field name="binding_view_types">list</field>
         <field name="state">code</field>
-        <field name="code">
-records.filtered(lambda r: r.state in ('pending', 'in_progress')).write({
-    'state': 'done',
-    'completion_date': datetime.date.today(),
-})
-        </field>
+        <field name="code">action = records.action_liste_completer()</field>
     </record>
 
     <record id="action_item_mark_na" model="ir.actions.server">
@@ -472,7 +467,7 @@ records.filtered(lambda r: r.state in ('pending', 'in_progress')).write({
         <field name="binding_model_id" ref="model_project_knowledge_item"/>
         <field name="binding_view_types">list</field>
         <field name="state">code</field>
-        <field name="code">records.filtered(lambda r: r.state != 'na').write({'state': 'na'})</field>
+        <field name="code">action = records.action_liste_sans_objet()</field>
     </record>
 
     <record id="action_item_reset" model="ir.actions.server">
@@ -481,7 +476,7 @@ records.filtered(lambda r: r.state in ('pending', 'in_progress')).write({
         <field name="binding_model_id" ref="model_project_knowledge_item"/>
         <field name="binding_view_types">list</field>
         <field name="state">code</field>
-        <field name="code">records.write({'state': 'pending', 'completion_date': False})</field>
+        <field name="code">action = records.action_liste_reinitialiser()</field>
     </record>
 
 </odoo>
