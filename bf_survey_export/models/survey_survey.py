@@ -4,8 +4,11 @@ import re
 import xlsxwriter
 from lxml import etree, html
 
-from odoo import fields, models
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 from odoo.tools import format_date
+
+from .pdf_lock import lock_available
 
 # What each kind of question shows the respondent. Odoo keeps the choices, the
 # rows and the comment box of a question whose type is changed afterwards, and
@@ -106,6 +109,32 @@ class SurveySurvey(models.Model):
         help="Colours, logo and font of this survey's PDF exports. "
         "Empty: the company's colours and logo.",
     )
+    bf_pdf_password = fields.Char(
+        string="PDF password",
+        copy=False,
+        groups="survey.group_survey_manager",
+        help="Needed to open every PDF of a response to this survey, whatever "
+        "the print button. Empty: response PDFs open freely. The blank "
+        "questionnaire is never protected.",
+    )
+
+    @api.constrains("bf_pdf_password")
+    def _check_bf_pdf_password(self):
+        for survey in self.sudo():
+            password = survey.bf_pdf_password
+            if not password:
+                continue
+            if password != password.strip():
+                raise ValidationError(
+                    self.env._("The PDF password cannot start or end with a space.")
+                )
+            if not lock_available():
+                raise ValidationError(
+                    self.env._(
+                        "This server cannot encrypt PDFs (the pyHanko library "
+                        "is missing): a PDF password cannot be set."
+                    )
+                )
 
     def action_bf_export_questions_pdf(self):
         """Print the blank questionnaire of this survey."""

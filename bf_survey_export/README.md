@@ -106,6 +106,44 @@ per question.
   per row; a section left empty takes one line.
 - No score and no answer key.
 
+## PDF password
+
+A survey can set a **PDF password**, under **Options > PDF exports** (survey
+administrators only: officers neither see nor read it). Every PDF of a response
+to that survey then opens only with it, encrypted with AES-256 (PDF 2.0):
+
+- **Whatever the print button.** The lock sits under Odoo's report engine, so
+  it covers any report on responses: this module's *Export answers (PDF)*, a
+  report added by another module or configured in the database, a certificate
+  attached to an email.
+- **The blank questionnaire is never locked**: it holds no one's answers.
+- **One password per survey**, the same for every respondent: hand it over by
+  a separate channel, never in the email that carries the PDF.
+- **Never in clear by accident.** If the server cannot encrypt, or the
+  encryption fails, the PDF is not produced and the person sees why. Printing
+  responses of two surveys with different passwords together is refused.
+  A report that keeps a copy of each print does not keep one while a password
+  is set.
+- **Only what is printed from then on.** A copy kept before the password was
+  set (a certificate saved on the response, say) and an email already sent
+  stay as they were.
+- **The respondent too needs the password**: on a certification survey, the
+  certificate emailed to the respondent and the one they download open only
+  with it. Hand it to them as well, or leave such a survey without one.
+- **A sheet filed by `bf_survey_answer_sheet`** is locked with that module's
+  own *answer sheet password*, not this one. For a single password, give both
+  fields the same value.
+- What it does not cover: Odoo's own web view of a response (*Print* in the
+  browser, or a report opened as HTML), its results page, any spreadsheet
+  export, and a PDF printed from the survey rather than from a response (a
+  weighted priorities summary, for instance, which for a survey with a single
+  respondent shows their answers).
+  Those show the answers to whoever may open them, as before.
+- **For developers.** Server code that encrypts a response PDF itself can ask
+  for it in clear with `rendering_open()` from
+  `odoo.addons.bf_survey_export.models.pdf_lock`. No context key opens the
+  lock: the report routes accept the context a browser sends.
+
 ## PDF themes
 
 **Surveys > Configuration > PDF themes** (survey administrators): a theme is a
@@ -136,9 +174,11 @@ Odoo's access error before anything is drawn.
 
 ## Configuration
 
-None for the workbook. For the PDFs, optionally a theme (above).
+None for the workbook. For the PDFs, optionally a theme and a password (above).
 
 ## Dependencies
 
 `survey`, and the `xlsxwriter` Python library that Odoo already requires. The
-PDFs use Odoo's own report engine (wkhtmltopdf): nothing more to install.
+PDFs use Odoo's own report engine (wkhtmltopdf): nothing more to install. The
+PDF password needs the `pyHanko` Python library (`pip install pyHanko`); without
+it the module installs and prints as before, and refuses to save a password.

@@ -621,3 +621,54 @@ msgstr ""
 #: code:addons/bf_survey_export/models/survey_survey.py:0
 msgid "“Please specify” box"
 msgstr ""
+
+#. module: bf_survey_export
+#: model:ir.model.fields,field_description:bf_survey_export.field_survey_survey__bf_pdf_password
+msgid "PDF password"
+msgstr ""
+
+#. module: bf_survey_export
+#: model:ir.model.fields,help:bf_survey_export.field_survey_survey__bf_pdf_password
+msgid ""
+"Needed to open every PDF of a response to this survey, whatever the print "
+"button. Empty: response PDFs open freely. The blank questionnaire is never "
+"protected."
+msgstr ""
+
+#. module: bf_survey_export
+#. odoo-python
+#: code:addons/bf_survey_export/models/survey_survey.py:0
+msgid "The PDF password cannot start or end with a space."
+msgstr ""
+
+#. module: bf_survey_export
+#. odoo-python
+#: code:addons/bf_survey_export/models/survey_survey.py:0
+msgid ""
+"This server cannot encrypt PDFs (the pyHanko library is missing): a PDF "
+"password cannot be set."
+msgstr ""
+
+#. module: bf_survey_export
+#. odoo-python
+#: code:addons/bf_survey_export/models/pdf_lock.py:0
+msgid ""
+"This PDF must be protected by a password, but the server cannot encrypt PDFs"
+" (the pyHanko library is missing). Ask your administrator."
+msgstr ""
+
+#. module: bf_survey_export
+#. odoo-python
+#: code:addons/bf_survey_export/models/pdf_lock.py:0
+msgid ""
+"This PDF must be protected by a password, but it could not be encrypted. It "
+"was not produced."
+msgstr ""
+
+#. module: bf_survey_export
+#. odoo-python
+#: code:addons/bf_survey_export/models/survey_user_input.py:0
+msgid ""
+"These responses belong to surveys with different PDF passwords: print them "
+"one survey at a time."
+msgstr ""

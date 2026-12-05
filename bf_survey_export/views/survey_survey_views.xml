@@ -18,6 +18,8 @@
             <xpath expr="//page[@name='options']/group[@name='options']" position="inside">
                 <group string="PDF exports" name="bf_pdf_exports">
                     <field name="bf_pdf_theme_id" options="{'no_quick_create': True}"/>
+                    <field name="bf_pdf_password" password="True"
+                           groups="survey.group_survey_manager"/>
                 </group>
             </xpath>
         </field>

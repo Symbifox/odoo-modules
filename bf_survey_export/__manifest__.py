@@ -4,7 +4,10 @@
     #   an Excel workbook from the survey form, to be reviewed outside Odoo.
     # 18.0.1.1.0: the blank questionnaire and one response as PDF, in the
     #   colours of a theme chosen on the survey.
-    "version": "18.0.1.1.0",
+    # 18.0.1.2.0: a PDF password per survey. Every PDF of a response to it,
+    #   whatever the print button, is encrypted (AES-256, pyHanko) under the
+    #   report engine, so no print path hands out the answers in clear.
+    "version": "18.0.1.2.0",
     "category": "Marketing/Surveys",
     "summary": "Export a survey's questions to Excel or PDF, and a response "
     "to PDF, in the colours of a theme chosen on the survey",
@@ -46,6 +49,9 @@ The same questionnaire, and its answers, as PDF:
   under Options. Without a theme, the PDFs take the colours and logo of
   the company the person prints from. A theme serves a programme run for a partner as well as the
   company itself.
+- **PDF password**, per survey: every PDF of a response to it, whatever the
+  print button, opens only with that password (AES-256). The blank
+  questionnaire stays open. Needs the pyHanko library, imported on use.
 - Read as the person who prints, never as a superuser: whoever cannot open a
   survey or a response in Odoo cannot print it either.
 """,

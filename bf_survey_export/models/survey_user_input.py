@@ -1,4 +1,5 @@
 from odoo import models
+from odoo.exceptions import UserError
 from odoo.tools import format_date, format_datetime, float_repr
 
 from .survey_survey import _UNSAFE_FILENAME
@@ -22,6 +23,22 @@ class SurveyUserInput(models.Model):
         return self.env.ref(
             "bf_survey_export.action_report_bf_survey_answers"
         ).report_action(self)
+
+    def _bf_pdf_password(self, ids):
+        """The password that locks a PDF of these responses ("" for none).
+
+        Read as superuser: the person who prints needs the PDF locked, not
+        the right to read the password."""
+        surveys = self.browse(ids).sudo().exists().survey_id
+        passwords = {survey.bf_pdf_password or "" for survey in surveys}
+        if len(passwords) > 1:
+            raise UserError(
+                self.env._(
+                    "These responses belong to surveys with different PDF "
+                    "passwords: print them one survey at a time."
+                )
+            )
+        return passwords.pop() if passwords else ""
 
     def _bf_respondent(self):
         self.ensure_one()

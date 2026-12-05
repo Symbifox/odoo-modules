@@ -472,6 +472,12 @@ class PdfCase(TransactionCase):
         )
 
     def test_actions(self):
+        # A new database has no document layout yet: Odoo would answer with
+        # its layout wizard instead of the print action.
+        if not self.env.company.external_report_layout_id:
+            self.env.company.external_report_layout_id = self.env.ref(
+                "web.external_layout_standard"
+            )
         action = self.survey.action_bf_export_questions_pdf()
         self.assertEqual(
             action["report_name"], "bf_survey_export.report_bf_survey_questions"

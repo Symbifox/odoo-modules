@@ -647,3 +647,66 @@ msgstr "« %(title)s »"
 #: code:addons/bf_survey_export/models/survey_survey.py:0
 msgid "“Please specify” box"
 msgstr "Champ « précisez »"
+
+#. module: bf_survey_export
+#: model:ir.model.fields,field_description:bf_survey_export.field_survey_survey__bf_pdf_password
+msgid "PDF password"
+msgstr "Mot de passe des PDF"
+
+#. module: bf_survey_export
+#: model:ir.model.fields,help:bf_survey_export.field_survey_survey__bf_pdf_password
+msgid ""
+"Needed to open every PDF of a response to this survey, whatever the print "
+"button. Empty: response PDFs open freely. The blank questionnaire is never "
+"protected."
+msgstr ""
+"Exigé pour ouvrir tout PDF d'une réponse à ce sondage, quel que soit le "
+"bouton d'impression. Vide : les PDF des réponses s'ouvrent librement. Le "
+"questionnaire vierge n'est jamais protégé."
+
+#. module: bf_survey_export
+#. odoo-python
+#: code:addons/bf_survey_export/models/survey_survey.py:0
+msgid "The PDF password cannot start or end with a space."
+msgstr "Le mot de passe des PDF ne peut ni commencer ni finir par une espace."
+
+#. module: bf_survey_export
+#. odoo-python
+#: code:addons/bf_survey_export/models/survey_survey.py:0
+msgid ""
+"This server cannot encrypt PDFs (the pyHanko library is missing): a PDF "
+"password cannot be set."
+msgstr ""
+"Ce serveur ne sait pas chiffrer les PDF (la bibliothèque pyHanko est "
+"absente) : impossible de poser un mot de passe des PDF."
+
+#. module: bf_survey_export
+#. odoo-python
+#: code:addons/bf_survey_export/models/pdf_lock.py:0
+msgid ""
+"This PDF must be protected by a password, but the server cannot encrypt PDFs"
+" (the pyHanko library is missing). Ask your administrator."
+msgstr ""
+"Ce PDF doit être protégé par un mot de passe, mais le serveur ne sait pas "
+"chiffrer les PDF (la bibliothèque pyHanko est absente). Adressez-vous à "
+"votre administrateur."
+
+#. module: bf_survey_export
+#. odoo-python
+#: code:addons/bf_survey_export/models/pdf_lock.py:0
+msgid ""
+"This PDF must be protected by a password, but it could not be encrypted. It "
+"was not produced."
+msgstr ""
+"Ce PDF doit être protégé par un mot de passe, mais il n'a pas pu être "
+"chiffré. Il n'a pas été produit."
+
+#. module: bf_survey_export
+#. odoo-python
+#: code:addons/bf_survey_export/models/survey_user_input.py:0
+msgid ""
+"These responses belong to surveys with different PDF passwords: print them "
+"one survey at a time."
+msgstr ""
+"Ces réponses viennent de sondages aux mots de passe de PDF différents : "
+"imprimez-les un sondage à la fois."
