@@ -1,4 +1,5 @@
 import base64
+import contextlib
 import io
 import json
 import logging
@@ -12,6 +13,14 @@ import pytz
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date
+
+try:
+    # bf_survey_export 18.0.1.2.0 locks every PDF of a response whose survey
+    # sets a PDF password; the sheet is encrypted here, with its own password,
+    # and needs the clear PDF. Absent or older: nothing is locked anyway.
+    from odoo.addons.bf_survey_export.models.pdf_lock import rendering_open
+except ImportError:
+    rendering_open = contextlib.nullcontext
 
 _logger = logging.getLogger(__name__)
 
@@ -199,8 +208,9 @@ class SurveyUserInput(models.Model):
         # runs in production.
         report = self.env["ir.actions.report"].sudo().with_context(
             lang=lang, force_report_rendering=True)
-        pdf, _content_type = report._render_qweb_pdf(
-            "bf_survey_answer_sheet.action_report_answer_sheet", res_ids=self.ids)
+        with rendering_open():
+            pdf, _content_type = report._render_qweb_pdf(
+                "bf_survey_answer_sheet.action_report_answer_sheet", res_ids=self.ids)
         return pdf
 
     def _bf_sheet_marker(self):

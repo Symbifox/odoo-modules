@@ -345,6 +345,27 @@ class TestAnswerSheet(TransactionCase):
         self.assertEqual(str(reader.trailer["/Info"]["/Keywords"]),
                          answered._bf_sheet_marker())
 
+    def test_the_sheet_files_when_response_pdfs_are_locked(self):
+        # bf_survey_export locks every PDF of a response whose survey sets a
+        # PDF password: the sheet must still come out in clear here, to be
+        # encrypted with the sheet's own password.
+        if "bf_pdf_password" not in self.survey._fields:
+            self.skipTest("bf_survey_export 18.0.1.2.0 is not installed")
+        from pyhanko.pdf_utils.reader import PdfFileReader
+
+        self.survey.sudo().bf_pdf_password = "Another-Password-Essai"
+        answered = self._answer()
+        clear = answered._bf_sheet_render()
+        self.assertNotIn(b"/Encrypt", clear)
+        password = self.survey._bf_sheet_get_password()
+        reader = PdfFileReader(io.BytesIO(answered._bf_sheet_encrypt(clear, password)))
+        self.assertNotEqual(reader.decrypt(password).status.name, "FAILED")
+        # Control: the same response printed by hand is locked.
+        printed, _kind = self.env["ir.actions.report"].with_context(
+            force_report_rendering=True)._render_qweb_pdf(
+            "bf_survey_answer_sheet.action_report_answer_sheet", res_ids=answered.ids)
+        self.assertIn(b"/AESV3", printed)
+
     def test_the_password_is_drawn_once_and_kept(self):
         first = self.survey._bf_sheet_get_password()
         self.assertEqual(first, self.survey._bf_sheet_get_password())

@@ -145,3 +145,10 @@ domain.
 
 `survey`, `bf_document_nextcloud_sync`, and the `pyhanko` Python package for
 the encryption — already present in every image that signs PDFs.
+
+## With bf_survey_export
+
+`bf_survey_export` (18.0.1.2.0 and later) can lock every PDF of a response with
+the survey's *PDF password*. The sheet is still rendered in clear for this
+module and then locked with the *answer sheet password*, as before: give both
+fields the same value for one password across the survey's PDFs.

@@ -30,7 +30,11 @@
     #   liste n'en montrait que le courriel. Affichage seulement : rien n'est
     #   rattaché par le courriel, que n'importe qui peut saisir. La colonne
     #   Contact passe en option masquée.
-    "version": "18.0.1.2.0",
+    # 18.0.1.2.1: bf_survey_export 18.0.1.2.0 verrouille tout PDF d'une réponse
+    #   dont le sondage porte un mot de passe des PDF : la feuille se rend en
+    #   clair par sa porte Python (rendering_open), puis se chiffre ici avec
+    #   son propre mot de passe, comme avant.
+    "version": "18.0.1.2.1",
     "category": "Marketing/Surveys",
     "summary": "Each completed response filed by itself: a branded PDF of the "
                "answers, password-protected, in the respondent's own folder",
