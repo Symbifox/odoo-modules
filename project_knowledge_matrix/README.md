@@ -553,6 +553,10 @@ This module follows Odoo 18 best practices:
 
 ## Changelog
 
+### 18.0.13.6.5
+
+- **Fix**: a decision left in an information state (« En cours », « Complété », « S/O ») had no way out in the form. Every decision button required « En attente » or « Proposée », and the status bar is not clickable under Odoo 18. Such a decision now shows **Proposer**, **Accepter** and **Réinitialiser**. They call the existing methods, so the decision date is set on acceptance when empty and the completion date is cleared on reset. The rest of the decision flow keeps its guards: an accepted, rejected or superseded decision is not offered a shortcut.
+
 ### 18.0.13.6.4
 
 - Each wizard is readable by its author only (see « Wizards are owner-scoped »).
@@ -803,7 +807,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-29, this version converts automatically to
+- **Change Date**: on 2030-12-04, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Credits

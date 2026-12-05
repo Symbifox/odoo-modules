@@ -23,16 +23,20 @@
                     <button name="action_toggle_na" string="Réactiver" type="object"
                             class="btn-warning" invisible="state != 'na' or item_type == 'decision'"/>
                     <!-- Flux décision -->
+                    <!-- Une décision peut se retrouver dans un état d'information (En cours,
+                         Complété, S/O) : créée ainsi par RPC, ou passée par les actions
+                         de liste. Sans ces issues, la fiche n'avait plus aucun bouton
+                         pour elle. -->
                     <button name="action_propose" string="Proposer" type="object"
-                            class="btn-primary" invisible="item_type != 'decision' or state != 'pending'"/>
+                            class="btn-primary" invisible="item_type != 'decision' or state not in ('pending', 'in_progress', 'done', 'na')"/>
                     <button name="action_accept" string="Accepter" type="object"
-                            class="btn-success" invisible="item_type != 'decision' or state != 'proposed'"/>
+                            class="btn-success" invisible="item_type != 'decision' or state not in ('proposed', 'in_progress', 'done', 'na')"/>
                     <button name="action_reject" string="Rejeter" type="object"
                             class="btn-danger" invisible="item_type != 'decision' or state != 'proposed'"/>
                     <button name="action_supersede" string="Remplacer" type="object"
                             class="btn-warning" invisible="item_type != 'decision' or state != 'accepted'"/>
                     <button name="action_reset" string="Réinitialiser" type="object"
-                            invisible="item_type != 'decision' or state not in ('proposed', 'rejected')"/>
+                            invisible="item_type != 'decision' or state not in ('proposed', 'rejected', 'in_progress', 'done', 'na')"/>
                     <field name="state" widget="statusbar" clickable="1"
                            statusbar_visible="pending,in_progress,done"
                            invisible="item_type == 'decision'"/>

@@ -4,6 +4,7 @@ C'est le sous-système que toute base en service emploie, donc celui dont une
 régression touche le plus sûrement un client.
 """
 
+from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.tests import TransactionCase
 
@@ -192,3 +193,69 @@ class TestItemStateMachine(MatrixCase):
 
         self.assertFalse(element.activity_ids)
         self.assertFalse(element.followup_activity_created)
+
+
+class TestDecisionHorsFlux(MatrixCase):
+    """Une décision restée dans un état d'information n'avait plus d'issue.
+
+    Les boutons du flux de décision exigeaient « En attente » ou « Proposée ».
+    Une décision « En cours », « Complété » ou « S/O » n'affichait donc aucun
+    bouton dans la fiche, et la barre d'état n'est pas cliquable sous Odoo 18.
+    """
+
+    ETATS_HORS_FLUX = ('in_progress', 'done', 'na')
+
+    def _boutons_visibles(self, state, item_type='decision'):
+        from lxml import etree
+        from odoo.tools.safe_eval import safe_eval
+        vue = self.env['project.knowledge.item'].get_views([(False, 'form')])
+        arch = etree.fromstring(vue['views']['form']['arch'])
+        visibles = set()
+        for bouton in arch.xpath('//header/button[@type="object"]'):
+            cache = bouton.get('invisible')
+            if not cache or not safe_eval(cache, {'state': state, 'item_type': item_type,
+                                                  'project_id': False}):
+                visibles.add(bouton.get('name'))
+        return visibles
+
+    def test_une_decision_hors_flux_a_ses_issues(self):
+        for etat in self.ETATS_HORS_FLUX:
+            with self.subTest(etat=etat):
+                self.assertLessEqual(
+                    {'action_propose', 'action_accept', 'action_reset'},
+                    self._boutons_visibles(etat))
+
+    def test_le_flux_garde_ses_interdits(self):
+        """Pas de raccourci : une décision remplacée, acceptée ou rejetée ne s'accepte pas."""
+        for etat in ('accepted', 'superseded', 'rejected'):
+            with self.subTest(etat=etat):
+                self.assertNotIn('action_accept', self._boutons_visibles(etat))
+        self.assertNotIn('action_propose', self._boutons_visibles('superseded'))
+        self.assertNotIn('action_reset', self._boutons_visibles('superseded'))
+        self.assertNotIn('action_reset', self._boutons_visibles('accepted'))
+
+    def test_un_element_d_information_ne_change_pas(self):
+        for etat in ('pending', 'in_progress', 'done', 'na'):
+            with self.subTest(etat=etat):
+                visibles = self._boutons_visibles(etat, item_type='info')
+                self.assertFalse(visibles & {'action_propose', 'action_accept',
+                                             'action_reject', 'action_supersede'})
+
+    def test_accepter_depuis_en_cours_pose_la_date_si_vide(self):
+        decision = self._element('K1', state='in_progress', item_type='decision')
+        decision.action_accept()
+        self.assertEqual(decision.state, 'accepted')
+        self.assertEqual(decision.decision_date, fields.Date.today())
+
+    def test_accepter_garde_la_date_de_decision_saisie(self):
+        decision = self._element('K2', state='in_progress', item_type='decision',
+                                 decision_date='2026-11-14')
+        decision.action_accept()
+        self.assertEqual(str(decision.decision_date), '2026-11-14')
+
+    def test_reinitialiser_une_decision_completee_vide_sa_date(self):
+        decision = self._element('K3', state='done', item_type='decision',
+                                 completion_date='2026-10-01')
+        decision.action_reset()
+        self.assertEqual(decision.state, 'pending')
+        self.assertFalse(decision.completion_date)
