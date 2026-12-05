@@ -19,6 +19,13 @@ Two values on the page:
 - **The language of the page** follows the beneficiary, falling back to the
   ordering customer when the beneficiary has none.
 
+One for the task's chatter:
+
+- **What the reader does is logged under the reader's name** (bridge 1.1.0). The
+  note of a deposited document, and the note of a document set aside with "I
+  have nothing to provide here", are written under the beneficiary's name, not
+  the ordering customer's. Nobody is subscribed by it.
+
 Two consequences for the access code, when the mandate requires one:
 
 - **The code goes to the beneficiary.** A beneficiary entered as a contact
@@ -33,6 +40,18 @@ Two consequences for the access code, when the mandate requires one:
   contacts of a company that has its own address forgets nothing. Re-attaching
   a contact to another company, on the partner form, does not go through the
   project: use the "forget devices" button then.
+
+And one for the **Access code recipient** that `bf_stepbystep_clients`
+18.0.2.12.0 lets a project administrator choose on the mandate (bridge 1.1.0):
+
+- **The recipient is one of the beneficiary's contacts, never the payer's.** The
+  bridge tells the carrier module which party the page names; the list on the
+  form and the server check both follow it. The chosen contact comes before the
+  fallback above (the beneficiary contact of a company without an address).
+  Naming, changing or removing the beneficiary is refused while the chosen
+  recipient does not belong to the newly named party; the form clears the field
+  by itself. While a chosen recipient is valid, changing the beneficiary contact
+  under it forgets nothing: the reader did not change.
 
 It inherits the controller instead of rewriting it: the routes, the guards and
 the headers stay with `bf_stepbystep_clients`, and a correction there holds

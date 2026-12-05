@@ -1,4 +1,4 @@
-from odoo import models
+from odoo import api, models
 
 # Les deux champs qui décident de qui la page nomme et de l'adresse où part le code.
 CHAMPS_DU_LECTEUR = {"bf_beneficiary_id", "partner_id"}
@@ -17,12 +17,62 @@ class ProjectProject(models.Model):
         """
         self.ensure_one()
         nommee = self.bf_beneficiary_effective_id
+        # 18.0.1.1.0 : un destinataire CHOISI sur le mandat est le
+        # lecteur, tant qu'il vaut encore. Changer le contact bénéficiaire sous
+        # lui ne déconnecte donc personne ; changer le choix lui-même, c'est le
+        # module porteur qui purge.
+        choisi = self._progression_otp_destinataire_choisi(nommee)
+        if choisi:
+            return nommee, choisi
         if nommee.email:
             return nommee, False
         beneficiaire = self.bf_beneficiary_id
         if beneficiaire.active and beneficiaire.email:
             return nommee, beneficiaire
         return nommee, self.partner_id
+
+    # ------------------------------------------------------------------
+    # Le destinataire choisi du code : la partie nommée est ICI le
+    # bénéficiaire. Le module porteur borne le choix à ses contacts, le
+    # revérifie à chaque envoi et purge quand il change ; le pont lui dit
+    # seulement QUI la page nomme, et quand le recontrôler.
+    # ------------------------------------------------------------------
+
+    def _progression_partie_nommee(self):
+        """Le bénéficiaire quand il est nommé, comme le contrôleur du pont le
+        pose dans `portal_client` ; sinon, la réponse du module porteur."""
+        self.ensure_one()
+        projet = self.sudo()
+        if projet.bf_beneficiary_id:
+            return projet.bf_beneficiary_effective_id
+        return super()._progression_partie_nommee()
+
+    @api.depends("bf_beneficiary_id", "bf_beneficiary_effective_id")
+    def _compute_progression_named_party_id(self):
+        return super()._compute_progression_named_party_id()
+
+    @api.constrains("bf_beneficiary_id")
+    def _bf_controler_le_destinataire_du_code(self):
+        """Nommer, changer ou retirer le bénéficiaire change la partie nommée :
+        un destinataire choisi qui n'en est plus est refusé, jamais gardé.
+
+        Le contrôle de la PARTIE du module porteur, pas celui du destinataire
+        écrit : un choix périmé (contact archivé, sans adresse) resté chez le
+        bénéficiaire ne bloque pas le passage à un autre de ses contacts."""
+        self._progression_controler_la_partie_du_destinataire()
+
+    @api.onchange("bf_beneficiary_id")
+    def _onchange_bf_beneficiaire_et_destinataire(self):
+        self._onchange_progression_partie_nommee()
+
+    def _progression_auteur_des_notes(self):
+        """Quand un bénéficiaire est nommé, c'est lui qui lit la page et qui y
+        agit : ses dépôts et ses « rien à fournir » sont consignés à SON nom.
+        Sous celui du donneur d'ordre, le fil disait d'un organisme qui n'a rien
+        cliqué qu'il n'avait rien à fournir. Le bénéficiaire TEL QUE SAISI (un
+        contact signe lui-même), comme le client du projet au module porteur."""
+        self.ensure_one()
+        return self.sudo().bf_beneficiary_id or super()._progression_auteur_des_notes()
 
     def write(self, vals):
         """Changer de lecteur oublie les codes et les appareils du mandat.
@@ -53,9 +103,6 @@ class ProjectProject(models.Model):
         avant = {p.id: p._bf_lecteur_du_code() for p in self.sudo()}
         resultat = super().write(vals)
         changes = self.sudo().filtered(lambda p: p._bf_lecteur_du_code() != avant[p.id])
-        if changes:
-            domaine = [("project_id", "in", changes.ids)]
-            self.env["bf.progression.device"].sudo().search(domaine).unlink()
-            self.env["bf.progression.otp"].sudo().search(domaine).unlink()
-            changes._progression_otp_remettre_la_suite()
+        # La purge du module porteur (18.0.2.12.0), la même que celle du bouton.
+        changes._progression_otp_oublier()
         return resultat

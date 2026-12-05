@@ -16,7 +16,10 @@
     # une ligne d'erreur. Une pose doit donc le nommer en `-i`, toujours ;
     # `auto_install` ne sert qu'au locataire qui installera plus tard l'un des
     # deux, et à ne RIEN poser là où un seul des deux existe.
-    "version": "18.0.1.0.1",
+    # 18.0.1.1.0 : le destinataire choisi du code d'accès. ⚠️ Exige
+    # bf_stepbystep_clients >= 18.0.2.12.0, qui porte le champ, sa garde et la
+    # purge (`_progression_otp_destinataire_choisi`, `_progression_otp_oublier`).
+    "version": "18.0.1.1.0",
     "category": "Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

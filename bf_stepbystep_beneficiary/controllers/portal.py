@@ -62,6 +62,11 @@ class ProgressionPortailBeneficiaire(ProgressionPortail):
             # Comme le porteur : la partie que la PAGE nomme, qu'un autre pont a
             # pu remplacer, et non le calcul du bénéficiaire lu directement.
             nomme = cls._progression_valeurs(projet).get("portal_client")
+        # 🔴 Un destinataire CHOISI sur le mandat passe devant le
+        # repli ci-dessous : le module porteur vient de rendre son adresse, et
+        # le contact bénéficiaire d'une société sans adresse l'aurait écrasée.
+        if projet._progression_otp_destinataire_choisi(nomme):
+            return destinataire
         societe = beneficiaire.commercial_partner_id
         if nomme != societe or societe.email:
             return destinataire

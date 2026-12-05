@@ -1,5 +1,25 @@
 # Changelog
 
+## 18.0.1.1.0 (2026-12-04)
+
+Follows the "Access code recipient" field that `bf_stepbystep_clients`
+18.0.2.12.0 adds to the project. When a beneficiary is named, the recipient is
+chosen among the beneficiary's contacts, never among the payer's: the bridge
+tells the carrier module which party the page names. The chosen contact comes
+before the bridge's own fallback (the beneficiary contact of a company without
+an address). Naming, changing or removing the beneficiary refuses a recipient
+that no longer belongs to the named party; the form clears it by itself. While a
+chosen recipient is valid, changing the beneficiary contact under it no longer
+forgets the codes and devices: the reader did not change.
+
+What the reader does on the page is now logged under the reader's name. On a
+mandate with a beneficiary, the note of a deposited document, and the note of a
+document set aside with "I have nothing to provide here", are written under the
+beneficiary's name instead of the ordering customer's, who clicked nothing.
+Nobody is subscribed by it. Without a beneficiary, nothing changes.
+
+Requires `bf_stepbystep_clients` 18.0.2.12.0 or later.
+
 ## 18.0.1.0.1 (2026-11-28)
 
 The bridge no longer rewrites the client the page names when no beneficiary is
