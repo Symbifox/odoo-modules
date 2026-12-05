@@ -130,6 +130,7 @@
                                     <field name="proposed_count" optional="hide"/>
                                     <field name="invitation_sent_on" optional="hide"/>
                                     <field name="responded_at"/>
+                                    <field name="calendar_holds" optional="show"/>
                                     <field name="reminder_count" optional="hide"/>
                                 </list>
                             </field>

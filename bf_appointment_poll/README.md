@@ -63,6 +63,21 @@ click.
 - **Everyone is told when it is set.** Each participant gets their own branded
   confirmation with the `.ics` attached, in their own time zone. The same mail
   is what the "Resend invitations" button sends.
+- **Respondents can hold their slots in their own calendar** (v18.0.1.19.0).
+  Once they have answered, an optional button sends one tentative invitation
+  per slot marked Yes or If need be, so nothing else lands on those hours while
+  the poll runs. One email per slot, because an iTIP message carries a single
+  UID, and only a REQUEST followed by a CANCEL under the same UID makes the
+  entry appear and then disappear by itself in Gmail, Outlook and Apple
+  Calendar. The holds follow the answers without a second click: a slot
+  turned to No, or ruled out by a required participant, is withdrawn; a slot
+  turned to Yes is sent. When the date is set, or the poll is cancelled or
+  sent back to draft, every hold is withdrawn, including the one on the
+  chosen slot: the real invitation comes from the booking, under its own UID.
+  Only people who clicked ever receive anything. Self-signed participants
+  must first unlock their answers with the emailed code, so the button cannot
+  be used to mail an address nobody has proven, and answer changes that would
+  send mail are rate-limited.
 - **The poll's participants land on the calendar event itself**, not only on
   the booking. Closing re-reads the database once the creation is over and
   adds whoever is missing, silently — the branded confirmation already carries
@@ -158,6 +173,17 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   **LGPL-3.0-or-later**.
 
 ## Changelog
+
+### 18.0.1.19.0
+
+- **Tentative holds in the respondent's calendar** (see Features). New model
+  `appointment.poll.calendar.hold`; holds and their `.ics` files go with the
+  participant when a poll is deleted or a booking is anonymized.
+
+### 18.0.1.18.3
+
+- Follows the booking core from `resource_booking` (OCA) to `bf_booking`.
+  Only the references change.
 
 ### 18.0.1.18.2
 

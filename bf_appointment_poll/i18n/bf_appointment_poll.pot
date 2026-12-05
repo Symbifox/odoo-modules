@@ -1362,3 +1362,117 @@ msgid ""
 "availability poll no. %(ids)s deleted with its %(count)s participant(s), "
 "their votes and its thread"
 msgstr ""
+
+#. module: bf_appointment_poll
+#: model:mail.template,body_html:bf_appointment_poll.mail_template_poll_calendar_hold_cancel
+msgid ""
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Hold withdrawn</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">Hello <t t-out=\"object.participant_id.name or ''\"/>,</p>\n"
+"     <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">This tentative hold for the poll “<strong><t t-out=\"object.poll_id.name or ''\"/></strong>” is withdrawn from your calendar:</p>\n"
+"     <p style=\"font-size:18px; line-height:28px; font-weight:600; color:#374151; margin:0 0 16px 0; text-align:center;\"><t t-out=\"object.display_when()\"/></p>\n"
+"<t t-set=\"reason\" t-value=\"ctx.get('bf_hold_reason') or 'answers'\"/>\n"
+"     <p style=\"font-size:14px; line-height:22px; color:#6B7280; margin:0;\"><t t-if=\"reason == 'scheduled'\">The date is set: the meeting invitation reaches you separately.</t><t t-elif=\"reason == 'optout'\">As you asked, your calendar no longer holds the slots of this poll.</t><t t-elif=\"reason == 'slot'\">This slot was removed from the poll.</t><t t-elif=\"reason == 'address'\">Your address for this poll has changed: the hold is withdrawn from this calendar.</t><t t-elif=\"reason == 'removed'\">You are no longer among the people consulted for this poll.</t><t t-elif=\"reason == 'closed'\">The poll is no longer open.</t><t t-else=\"\">Your answers no longer include this slot.</t></p>\n"
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:mail.template,body_html:bf_appointment_poll.mail_template_poll_calendar_hold
+msgid ""
+"<t t-set=\"company\" t-value=\"(object.poll_id.type_id.company_id) or user.company_id\"/>\n"
+"<t t-set=\"brand_primary\" t-value=\"(company and company.report_brand_primary) or '#714B67'\"/>\n"
+"<p style=\"margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;\">Tentative hold</p>\n"
+"<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">Hello <t t-out=\"object.participant_id.name or ''\"/>,</p>\n"
+"     <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">As you asked, this slot of the poll “<strong><t t-out=\"object.poll_id.name or ''\"/></strong>” is held in your calendar, as tentative, until the date is set.</p>\n"
+"     <p style=\"font-size:18px; line-height:28px; font-weight:600; color:#374151; margin:0 0 16px 0; text-align:center;\"><t t-out=\"object.display_when()\"/></p>\n"
+"     <p style=\"font-size:14px; line-height:22px; color:#6B7280; margin:0 0 8px 0;\">The attached file places the hold in your calendar. Once the date is set, a notice withdraws it on its own, and the meeting invitation follows separately.</p>\n"
+"     <p style=\"text-align:center; margin:24px 0 8px 0;\">\n"
+"      <a t-att-href=\"object.participant_id._vote_url()\" t-attf-style=\"background-color:{{ brand_primary }}; color:#ffffff; padding:12px 28px; text-decoration:none; border-radius:6px; font-weight:600; font-size:15px; display:inline-block;\">See my answers</a>\n"
+"     </p>\n"
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:mail.template,name:bf_appointment_poll.mail_template_poll_calendar_hold_cancel
+msgid "Availability poll: hold withdrawn"
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:mail.template,name:bf_appointment_poll.mail_template_poll_calendar_hold
+msgid "Availability poll: tentative hold"
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:ir.model.fields,field_description:bf_appointment_poll.field_appointment_poll_calendar_hold__ics_uid
+msgid "Calendar UID"
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:ir.model.fields,field_description:bf_appointment_poll.field_appointment_poll_participant__calendar_hold_ids
+msgid "Calendar holds"
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:ir.model.fields,field_description:bf_appointment_poll.field_appointment_poll_participant__calendar_holds
+msgid "Holds in their calendar"
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:ir.model.fields.selection,name:bf_appointment_poll.selection__appointment_poll_calendar_hold__state__active
+msgid "In the calendar"
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:ir.model.fields,field_description:bf_appointment_poll.field_appointment_poll_calendar_hold__ics_sequence
+msgid "Revision"
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:ir.model.fields,field_description:bf_appointment_poll.field_appointment_poll_calendar_hold__state
+msgid "Status"
+msgstr ""
+
+#. module: bf_appointment_poll
+#. odoo-python
+#: code:addons/bf_appointment_poll/models/appointment_poll_calendar_hold.py:0
+msgid ""
+"Tentative hold for a slot proposed in the poll \"%(poll)s\" by "
+"%(organizer)s. It is withdrawn automatically once the date is set."
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:ir.model,name:bf_appointment_poll.model_appointment_poll_calendar_hold
+msgid "Tentative hold in a participant's calendar"
+msgstr ""
+
+#. module: bf_appointment_poll
+#. odoo-python
+#: code:addons/bf_appointment_poll/models/appointment_poll_calendar_hold.py:0
+msgid "Tentative: %s"
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:mail.template,subject:bf_appointment_poll.mail_template_poll_calendar_hold
+msgid "Tentative: {{ object.poll_id.name }}"
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:ir.model.fields,help:bf_appointment_poll.field_appointment_poll_participant__calendar_holds
+msgid ""
+"The person asked, from their poll page, for a tentative invitation for each "
+"slot they answered Yes or If need be. The holds follow their answers and are"
+" withdrawn once the date is set."
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:ir.model.fields.selection,name:bf_appointment_poll.selection__appointment_poll_calendar_hold__state__cancelled
+msgid "Withdrawn"
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:mail.template,subject:bf_appointment_poll.mail_template_poll_calendar_hold_cancel
+msgid "Withdrawn: {{ object.poll_id.name }}"
+msgstr ""
+
+#. module: bf_appointment_poll
+#. odoo-python
+#: code:addons/bf_appointment_poll/models/appointment_poll_calendar_hold.py:0
+msgid "Your answers: %s"
+msgstr ""

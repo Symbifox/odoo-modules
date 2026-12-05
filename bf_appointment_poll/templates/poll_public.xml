@@ -31,6 +31,25 @@
                               else 'Merci, vos réponses sont enregistrées. Vous pouvez les modifier tant que le sondage est ouvert.'"/>
                 </div>
 
+                <div t-if="retenues_msg == '1'" class="alert alert-success">
+                    <t t-if="retenues_actives">
+                        <t t-out="'Done. One tentative invitation per slot is on its way to ' if _en
+                                  else 'C\'est fait. Une invitation provisoire par plage part vers '"/><strong t-out="participant.email"/>.
+                    </t>
+                    <t t-else="">
+                        <t t-out="'Done. Answer Yes or If need be to a slot and it will be held in your calendar.' if _en
+                                  else 'C\'est noté. Répondez Oui ou Si nécessaire à une plage et elle sera retenue dans votre agenda.'"/>
+                    </t>
+                </div>
+                <div t-if="retenues_msg == '0'" class="alert alert-success">
+                    <t t-out="'Your calendar no longer holds these slots. A withdrawal notice is on its way for each one.' if _en
+                              else 'Votre agenda ne retient plus ces plages. Un avis de retrait part pour chacune.'"/>
+                </div>
+                <div t-if="retenues_msg == 'trop'" class="alert alert-warning">
+                    <t t-out="'Too many changes in a short time. Try again in a few minutes.' if _en
+                              else 'Trop de changements en peu de temps. Réessayez dans quelques minutes.'"/>
+                </div>
+
                 <div t-if="poses and not (refuses_plafond or refuses_perimes)"
                      class="alert alert-success">
                     <t t-out="'Your slots are added. Others can now answer them.' if _en
@@ -284,6 +303,52 @@
                         </form>
                     </div>
                 </t>
+
+                <!-- Retenir mes plages dans MON agenda. Proposé dès
+                     qu'il y a une réponse enregistrée, tant que le sondage est
+                     ouvert. Les retenues suivent ensuite les réponses toutes
+                     seules ; la fixation de la date les retire. -->
+                <div class="bf-poll-retenues"
+                     t-if="poll.state == 'open' and not lecture_seule and participant.responded_at and (not participant.self_signup or deverrouille)">
+                    <t t-if="participant.calendar_holds">
+                        <p class="mb-2">
+                            <t t-out="'Your Yes and If need be slots are held in your calendar, as tentative' if _en
+                                      else 'Vos plages Oui et Si nécessaire sont retenues dans votre agenda, à titre provisoire'"/>
+                            (<t t-out="retenues_actives"/>).
+                            <t t-out="'They follow your answers and are withdrawn once the date is set.' if _en
+                                      else 'Elles suivent vos réponses et seront retirées quand la date sera fixée.'"/>
+                        </p>
+                        <form method="post"
+                              t-attf-action="/appointment/poll/#{participant.access_token}/holds">
+                            <input type="hidden" name="csrf_token"
+                                   t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="actif" value="0"/>
+                            <button type="submit" class="btn btn-outline-secondary">
+                                <t t-out="'Remove these holds from my calendar' if _en
+                                          else 'Retirer ces retenues de mon agenda'"/>
+                            </button>
+                        </form>
+                    </t>
+                    <t t-else="">
+                        <p class="mb-2">
+                            <t t-out="'Want to keep these slots free in your calendar meanwhile? You will receive at ' if _en
+                                      else 'Voulez-vous garder ces plages libres dans votre agenda en attendant ? Vous recevrez à '"/><strong t-out="participant.email"/>
+                            <t t-out="' one tentative invitation per slot answered Yes or If need be. They are withdrawn on their own once the date is set.' if _en
+                                      else ' une invitation provisoire par plage marquée Oui ou Si nécessaire. Elles seront retirées d\'elles-mêmes quand la date sera fixée.'"/>
+                        </p>
+                        <form method="post"
+                              t-attf-action="/appointment/poll/#{participant.access_token}/holds">
+                            <input type="hidden" name="csrf_token"
+                                   t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="actif" value="1"/>
+                            <button type="submit" class="btn bf-btn-accent"
+                                    t-att-disabled="None if retenues_possibles else 'disabled'">
+                                <t t-out="('Hold these slots in my calendar (%s)' % retenues_possibles) if _en
+                                          else ('Bloquer ces plages dans mon agenda (%s)' % retenues_possibles)"/>
+                            </button>
+                        </form>
+                    </t>
+                </div>
 
                 <div t-if="vient_de_deverrouiller" class="alert alert-success">
                     <t t-out="'Unlocked. You can change your answers on this page.' if _en

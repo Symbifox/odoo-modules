@@ -23,6 +23,16 @@ class ResourceBooking(models.Model):
         participants = polls.mapped("participant_ids")
         self._bf_privacy_drop_messages(
             "appointment.poll.participant", participants.ids)
+        # Les retenues d'agenda portent nom, adresse et lien de vote
+        # dans leurs courriels et leurs `.ics`. La cascade SQL emporterait les
+        # lignes et laisserait ces pièces orphelines : on retire les messages,
+        # puis les retenues par l'ORM, dont `unlink()` emporte les `.ics`
+        # rattachés (une purge explicite serait redondante).
+        holds = participants.calendar_hold_ids
+        if holds:
+            self._bf_privacy_drop_messages(
+                "appointment.poll.calendar.hold", holds.ids)
+            holds.unlink()
         for poll in polls:
             self._bf_privacy_drop_thread(poll)
         count = len(participants)

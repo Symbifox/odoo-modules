@@ -228,7 +228,38 @@ class AppointmentPollSlot(models.Model):
 
     def unlink(self):
         self._release_hold()
+        self.env["appointment.poll.calendar.hold"].sudo().search([
+            ("slot_id", "in", self.ids), ("state", "=", "active"),
+        ])._send_cancel("slot")
         return super().unlink()
+
+    def write(self, vals):
+        result = super().write(vals)
+        if {"start", "stop"} & set(vals):
+            # Une plage déplacée l'est aussi chez ceux qui la
+            # retiennent. Même UID, SEQUENCE plus grand : l'agenda remplace
+            # l'entrée au lieu d'en ajouter une.
+            holds = self.env["appointment.poll.calendar.hold"].sudo().search([
+                ("slot_id", "in", self.ids), ("state", "=", "active"),
+            ])
+            now = fields.Datetime.now()
+            # Déplacée dans le passé : retirée sans avis. Sondage clos : on ne
+            # renvoie rien.
+            passees = holds.filtered(lambda h: h.slot_id.start <= now)
+            for hold in passees:
+                # La nouvelle heure d'abord : c'est elle qui rend le retrait muet.
+                hold.write({"start": hold.slot_id.start, "stop": hold.slot_id.stop})
+            passees._send_cancel("slot")
+            vivantes = (holds - passees).filtered(
+                lambda h: h.poll_id.state == "open")
+            for hold in vivantes:
+                hold.write({
+                    "start": hold.slot_id.start,
+                    "stop": hold.slot_id.stop,
+                    "ics_sequence": hold.ics_sequence + 1,
+                })
+            vivantes._send_request()
+        return result
 
     # ------------------------------------------------------------------
     # Rendu pour la page publique

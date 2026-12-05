@@ -413,13 +413,26 @@ class AppointmentPoll(models.Model):
         for poll in self:
             poll.slot_ids._release_hold()
             poll.state = "cancelled"
+        self.participant_ids.calendar_hold_ids._send_cancel("closed")
+        # Rouvert plus tard, le sondage repart sans retenue : la personne
+        # reclique si elle le veut encore.
+        self.participant_ids.calendar_holds = False
         return True
 
     def action_back_to_draft(self):
         for poll in self:
             poll.slot_ids._release_hold()
             poll.state = "draft"
+        self.participant_ids.calendar_hold_ids._send_cancel("closed")
+        self.participant_ids.calendar_holds = False
         return True
+
+    def unlink(self):
+        # La cascade SQL emporterait participants et retenues sans un mot :
+        # les avis d'annulation partent avant.
+        self.participant_ids.calendar_hold_ids._send_cancel("closed")
+        self.participant_ids.calendar_hold_ids.unlink()
+        return super().unlink()
 
     def action_schedule_and_open(self):
         """Demande SUR QUEL créneau fixer, puis laisse l'assistant conclure.
@@ -511,6 +524,9 @@ class AppointmentPoll(models.Model):
         self.message_post(
             body=_("Meeting scheduled on the slot chosen from the poll.")
         )
+        # TOUTES les retenues des répondants partent, celle de la
+        # plage choisie comprise : la vraie invitation suit, sous un autre UID.
+        self.participant_ids.calendar_hold_ids._send_cancel("scheduled")
         # Dernier geste, et le seul qui sorte du système : la rencontre est
         # acquise, l'agenda est écrit, et c'est seulement là qu'on annonce.
         self.participant_ids._send_scheduled_notice()

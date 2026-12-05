@@ -60,6 +60,11 @@ _PROPOSE_WINDOW = 600
 _JOIN_MAX = 8
 _JOIN_WINDOW = 900
 
+# Le bouton des retenues fait partir un courriel PAR plage : six clics par
+# quart d'heure suffisent à changer d'avis, pas à faire un robinet.
+_HOLDS_MAX = 6
+_HOLDS_WINDOW = 900
+
 # Demander un code fait PARTIR un courriel. Plafond serré, par jeton.
 _OTP_ASK_MAX = 5
 _OTP_ASK_WINDOW = 900
@@ -329,6 +334,14 @@ class AppointmentPollController(Controller):
                 "restant": poll._picks_left(participant)[0],
                 "restant_total": poll._picks_left(participant)[1],
                 "votes": {v.slot_id.id: v.answer for v in participant.vote_ids},
+                # État du bouton des retenues d'agenda.
+                "retenues_msg": kwargs.get("retenues") or "",
+                "deverrouille": _deja_deverrouille(participant),
+                "retenues_actives": participant.sudo()._calendar_hold_count(),
+                "retenues_possibles": len(participant.vote_ids.filtered(
+                    lambda v: v.answer in ("yes", "ifneedbe")
+                    and v.slot_id.start
+                    and v.slot_id.start > fields.Datetime.now())),
                 # Réponses des AUTRES, seulement si le sondage les partage.
                 # Le calcul se fait ici plutôt que dans le gabarit : une page
                 # publique ne doit jamais avoir de quoi lire ce qu'elle ne
@@ -358,6 +371,13 @@ class AppointmentPollController(Controller):
         poll = participant.poll_id
         if poll.state != "open":
             return request.redirect(f"/appointment/poll/{token}")
+        # Quand des retenues d'agenda sont en jeu
+        # dans ce sondage, chaque envoi peut faire partir un courriel par plage
+        # changée. Le plafond du vote (40 par 10 min) en ferait un robinet ;
+        # on y ajoute celui du bouton.
+        if poll.participant_ids.filtered("calendar_holds") and not bf_rate_limit(
+                "poll_holds", _HOLDS_MAX, _HOLDS_WINDOW, key=token):
+            return request.redirect(f"/appointment/poll/{token}?retenues=trop")
         # ⚠️ Le masquage du formulaire n'autorise rien : la route repose la
         # question. Sans ça, un POST fabriqué à la main modifierait les
         # réponses de quelqu'un sans jamais voir le code.
@@ -384,6 +404,43 @@ class AppointmentPollController(Controller):
         participant.sudo()._record_response()
         participant.sudo()._remember_tz(_tz_du_navigateur())
         return request.redirect(f"/appointment/poll/{token}?merci=1")
+
+    @route(
+        "/appointment/poll/<string:token>/holds",
+        type="http",
+        auth="public",
+        website=True,
+        methods=["POST"],
+        sitemap=False,
+    )
+    def poll_calendar_holds(self, token, **kwargs):
+        """Le bouton « Bloquer ces plages dans mon agenda ».
+
+        Chaque clic peut faire partir un courriel par plage, et seulement vers
+        l'adresse du participant : le plafond est serré, par jeton, et la
+        route repose les mêmes questions que l'envoi des réponses.
+        """
+        participant = self._get_participant(token)
+        if not participant:
+            return request.redirect("/appointment")
+        page = f"/appointment/poll/{token}"
+        if not bf_rate_limit("poll_holds", _HOLDS_MAX, _HOLDS_WINDOW, key=token):
+            return request.redirect(f"{page}?retenues=trop")
+        if participant.poll_id.state != "open":
+            return request.redirect(page)
+        # 🔴 Sans ces deux gardes, un inscrit libre qui
+        # n'avait pas encore répondu (donc sans code à fournir) faisait partir
+        # un courriel par plage vers l'adresse qu'il avait SAISIE, avec le nom
+        # qu'il avait saisi : le relais que `poll_signup_submit` refuse.
+        # Il faut une réponse enregistrée, et un inscrit libre doit avoir prouvé
+        # qu'il tient l'adresse (code reçu) dans cette session.
+        if not participant.responded_at:
+            return request.redirect(page)
+        if participant.self_signup and not _deja_deverrouille(participant):
+            return request.redirect(f"{page}?code=1")
+        actif = kwargs.get("actif") == "1"
+        participant.sudo()._set_calendar_holds(actif)
+        return request.redirect(f"{page}?retenues={'1' if actif else '0'}")
 
     @route(
         "/appointment/poll/<string:token>/propose",

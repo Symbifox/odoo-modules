@@ -135,5 +135,51 @@
 ]]></field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
         </record>
+        <!-- Retenues provisoires dans l'agenda du répondant. Un
+             courriel PAR plage, parce qu'une invitation iTIP ne porte qu'un
+             UID. Le gabarit s'adresse à `appointment.poll.calendar.hold`, et
+             le `.ics` arrive en pièce jointe (REQUEST à l'aller, CANCEL au
+             retour). Ne partent QU'AUX personnes qui ont cliqué le bouton. -->
+        <record id="mail_template_poll_calendar_hold" model="mail.template">
+            <field name="name">Availability poll: tentative hold</field>
+            <field name="model_id" ref="model_appointment_poll_calendar_hold"/>
+            <field name="subject">Tentative: {{ object.poll_id.name }}</field>
+            <field name="email_from">{{ (object.poll_id.type_id.company_id.email_formatted or '') }}</field>
+            <field name="email_to">{{ object.participant_id.email }}</field>
+            <field name="lang">{{ object.participant_id.partner_id.lang or object.poll_id.user_id.lang }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="body_html"><![CDATA[
+<t t-set="company" t-value="(object.poll_id.type_id.company_id) or user.company_id"/>
+<t t-set="brand_primary" t-value="(company and company.report_brand_primary) or '#714B67'"/>
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Tentative hold</p>
+<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Hello <t t-out="object.participant_id.name or ''"/>,</p>
+     <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">As you asked, this slot of the poll &#8220;<strong><t t-out="object.poll_id.name or ''"/></strong>&#8221; is held in your calendar, as tentative, until the date is set.</p>
+     <p style="font-size:18px; line-height:28px; font-weight:600; color:#374151; margin:0 0 16px 0; text-align:center;"><t t-out="object.display_when()"/></p>
+     <p style="font-size:14px; line-height:22px; color:#6B7280; margin:0 0 8px 0;">The attached file places the hold in your calendar. Once the date is set, a notice withdraws it on its own, and the meeting invitation follows separately.</p>
+     <p style="text-align:center; margin:24px 0 8px 0;">
+      <a t-att-href="object.participant_id._vote_url()" t-attf-style="background-color:{{ brand_primary }}; color:#ffffff; padding:12px 28px; text-decoration:none; border-radius:6px; font-weight:600; font-size:15px; display:inline-block;">See my answers</a>
+     </p>
+]]></field>
+            <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
+        </record>
+
+        <record id="mail_template_poll_calendar_hold_cancel" model="mail.template">
+            <field name="name">Availability poll: hold withdrawn</field>
+            <field name="model_id" ref="model_appointment_poll_calendar_hold"/>
+            <field name="subject">Withdrawn: {{ object.poll_id.name }}</field>
+            <field name="email_from">{{ (object.poll_id.type_id.company_id.email_formatted or '') }}</field>
+            <field name="email_to">{{ object.participant_id.email }}</field>
+            <field name="lang">{{ object.participant_id.partner_id.lang or object.poll_id.user_id.lang }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="body_html"><![CDATA[
+<p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Hold withdrawn</p>
+<p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">Hello <t t-out="object.participant_id.name or ''"/>,</p>
+     <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;">This tentative hold for the poll &#8220;<strong><t t-out="object.poll_id.name or ''"/></strong>&#8221; is withdrawn from your calendar:</p>
+     <p style="font-size:18px; line-height:28px; font-weight:600; color:#374151; margin:0 0 16px 0; text-align:center;"><t t-out="object.display_when()"/></p>
+<t t-set="reason" t-value="ctx.get('bf_hold_reason') or 'answers'"/>
+     <p style="font-size:14px; line-height:22px; color:#6B7280; margin:0;"><t t-if="reason == 'scheduled'">The date is set: the meeting invitation reaches you separately.</t><t t-elif="reason == 'optout'">As you asked, your calendar no longer holds the slots of this poll.</t><t t-elif="reason == 'slot'">This slot was removed from the poll.</t><t t-elif="reason == 'address'">Your address for this poll has changed: the hold is withdrawn from this calendar.</t><t t-elif="reason == 'removed'">You are no longer among the people consulted for this poll.</t><t t-elif="reason == 'closed'">The poll is no longer open.</t><t t-else="">Your answers no longer include this slot.</t></p>
+]]></field>
+            <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
+        </record>
     </data>
 </odoo>

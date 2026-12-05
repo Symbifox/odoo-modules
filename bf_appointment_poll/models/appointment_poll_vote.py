@@ -49,12 +49,31 @@ class AppointmentPollVote(models.Model):
     def create(self, vals_list):
         votes = super().create(vals_list)
         votes._release_refused_holds()
+        votes._sync_poll_calendar_holds()
         return votes
 
     def write(self, vals):
         result = super().write(vals)
         self._release_refused_holds()
+        if "answer" in vals or "slot_id" in vals or "participant_id" in vals:
+            self._sync_poll_calendar_holds()
         return result
+
+    def unlink(self):
+        participants = self.mapped("participant_id.poll_id.participant_ids")
+        result = super().unlink()
+        participants.exists()._sync_calendar_holds()
+        return result
+
+    def _sync_poll_calendar_holds(self):
+        """La réponse d'un participant OBLIGATOIRE change ce que les
+        autres peuvent retenir (`is_viable`) ; on aligne donc tout le sondage.
+        Seuls ceux qui ont cliqué sont concernés, et seul l'écart part."""
+        participants = self.mapped("participant_id")
+        requis = self.filtered(lambda v: v.participant_id.required)
+        if requis:
+            participants |= requis.mapped("poll_id.participant_ids")
+        participants._sync_calendar_holds()
 
     def _release_refused_holds(self):
         """Un « Non » d'un participant obligatoire libère la plage tout de suite.

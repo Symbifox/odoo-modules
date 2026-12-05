@@ -11,6 +11,8 @@ import pytz
 
 from odoo import _, api, fields, models  # noqa: F401
 
+from .appointment_poll_calendar_hold import HOLD_ANSWERS
+
 _logger = logging.getLogger(__name__)
 
 # Rythme des relances, en jours après l'ouverture. Deux, puis on s'arrête.
@@ -124,6 +126,21 @@ class AppointmentPollParticipant(models.Model):
     responded_at = fields.Datetime(string="Answered on", readonly=True)
     reminder_count = fields.Integer(string="Reminders sent", default=0, readonly=True)
     last_reminder_date = fields.Datetime(string="Last reminder", readonly=True)
+
+    # Retenues provisoires dans l'agenda de la personne consultée.
+    calendar_holds = fields.Boolean(
+        string="Holds in their calendar",
+        readonly=True,
+        copy=False,
+        help="The person asked, from their poll page, for a tentative "
+             "invitation for each slot they answered Yes or If need be. "
+             "The holds follow their answers and are withdrawn once the "
+             "date is set.",
+    )
+    calendar_hold_ids = fields.One2many(
+        "appointment.poll.calendar.hold", "participant_id",
+        string="Calendar holds", readonly=True,
+    )
 
     _sql_constraints = [
         (
@@ -470,6 +487,100 @@ class AppointmentPollParticipant(models.Model):
                 "last_reminder_date": now,
             })
         return True
+
+    # -- Retenues dans l'agenda du répondant ------------------------------
+
+    def _wanted_hold_slots(self):
+        """Les plages qui doivent être retenues chez cette personne MAINTENANT.
+
+        « Oui » et « Si nécessaire », à venir, sondage ouvert, bouton cliqué.
+        """
+        self.ensure_one()
+        Slot = self.env["appointment.poll.slot"]
+        if not self.calendar_holds or self.poll_id.state != "open":
+            return Slot
+        now = fields.Datetime.now()
+        # Une plage écartée par un participant OBLIGATOIRE (`is_viable` faux)
+        # ne peut plus être retenue : on ne la garde pas dans l'agenda des
+        # autres, comme la retenue de l'organisateur est libérée au même moment.
+        return self.vote_ids.filtered(
+            lambda v: v.answer in HOLD_ANSWERS and v.slot_id.start
+            and v.slot_id.start > now and v.slot_id.is_viable
+        ).mapped("slot_id")
+
+    def _sync_calendar_holds(self):
+        """Aligne les retenues envoyées sur les réponses du moment.
+
+        N'écrit qu'aux personnes qui ont cliqué, et seulement ce qui CHANGE :
+        un vote réenregistré à l'identique n'envoie rien. Un sondage clos garde
+        ses retenues telles quelles : c'est la fixation (ou l'annulation) qui
+        les retire.
+        """
+        Hold = self.env["appointment.poll.calendar.hold"].sudo()
+        now = fields.Datetime.now()
+        for participant in self:
+            # Clos : on ne touche à rien. Sans cette garde, `wanted` vide ferait
+            # retirer toutes les retenues d'un sondage qui attend sa fixation.
+            if participant.poll_id.state != "open":
+                continue
+            wanted = participant._wanted_hold_slots()
+            actives = participant.calendar_hold_ids.filtered(
+                lambda h: h.state == "active")
+            # Une plage déjà commencée n'est plus touchée : ni retirée, ni
+            # envoyée. Elle n'a plus rien à protéger.
+            actives.filtered(
+                lambda h: h.start > now and h.slot_id not in wanted
+            )._send_cancel("answers")
+            nouvelles = wanted - actives.mapped("slot_id")
+            if nouvelles:
+                Hold.create([{
+                    "participant_id": participant.id,
+                    "slot_id": slot.id,
+                    "start": slot.start,
+                    "stop": slot.stop,
+                } for slot in nouvelles])._send_request()
+        return True
+
+    def _set_calendar_holds(self, active):
+        """Le bouton de la page : retenir mes plages, ou les retirer."""
+        self.write({"calendar_holds": bool(active)})
+        if active:
+            self._sync_calendar_holds()
+        else:
+            self.calendar_hold_ids._send_cancel("optout")
+        return True
+
+    def _calendar_hold_count(self):
+        self.ensure_one()
+        return len(self.calendar_hold_ids.filtered(lambda h: h.state == "active"))
+
+    def write(self, vals):
+        # 🔴 Une adresse corrigée laissait la retenue dans
+        # l'ANCIEN agenda pour toujours, l'avis partant vers la nouvelle. On
+        # retire d'abord, à l'ancienne adresse (le gabarit lit `email` au
+        # moment du rendu), puis on renvoie à la nouvelle.
+        #
+        # ⚠️ On ne renvoie RIEN à la nouvelle adresse. Une
+        # ligne réécrite pour une autre personne lui ferait recevoir des
+        # retenues qu'elle n'a jamais demandées ; le bouton revient donc à zéro
+        # et c'est elle qui reclique. Une simple différence de casse n'est pas
+        # un changement d'adresse.
+        if "email" in vals:
+            neuve = (vals["email"] or "").strip().lower()
+            deplaces = self.filtered(
+                lambda p: (p.email or "").strip().lower() != neuve)
+            deplaces.calendar_hold_ids._send_cancel("address")
+            deplaces.filtered("calendar_holds").write({"calendar_holds": False})
+        return super().write(vals)
+
+    def unlink(self):
+        # Retirée du sondage : ses retenues partent avec elle, avis compris.
+        # Après, la cascade SQL emporterait les lignes sans rien envoyer.
+        self.calendar_hold_ids._send_cancel("removed")
+        # Par l'ORM, pour emporter les `.ics` rattachés (la cascade SQL les
+        # laisserait orphelins, avec nom, adresse et lien de vote).
+        self.calendar_hold_ids.unlink()
+        return super().unlink()
 
     def _record_response(self):
         self.write({"responded_at": fields.Datetime.now()})
