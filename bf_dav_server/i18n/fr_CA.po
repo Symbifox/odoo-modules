@@ -14,11 +14,38 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/wizard/dav_card_import.py:0
+msgid ""
+"%(new)s added, %(already)s already in the book, %(twice)s repeated in the "
+"file, %(refused)s unreadable (no name, too large, or not a vCard)."
+msgstr ""
+"%(new)s ajoutées, %(already)s déjà dans le carnet, %(twice)s en double dans "
+"le fichier, %(refused)s illisibles (sans nom, trop grandes, ou pas une "
+"vCard)."
+
+#. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_kanban
+msgid "<i class=\"fa fa-envelope-o me-1\" title=\"Email addresses\"/>"
+msgstr "<i class=\"fa fa-envelope-o me-1\" title=\"Adresses courriel\"/>"
+
+#. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_kanban
+msgid "<i class=\"fa fa-phone me-1\" title=\"Phone numbers\"/>"
+msgstr "<i class=\"fa fa-phone me-1\" title=\"Numéros de téléphone\"/>"
+
+#. module: bf_dav_server
 #: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_password_wizard_form
 msgid ""
 "<strong>Write this password down now: it will not be shown again.</strong>"
 msgstr ""
 "<strong>Notez ce mot de passe maintenant : il ne sera plus affiché.</strong>"
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook_share.py:0
+msgid "A book is shared with internal users only."
+msgstr "Un carnet se partage avec des usagers internes seulement."
 
 #. module: bf_dav_server
 #: model:ir.model.constraint,message:bf_dav_server.constraint_bf_dav_card_book_uid_uniq
@@ -29,6 +56,37 @@ msgstr "L'UID d'une fiche est unique dans son carnet."
 #: model:ir.model.constraint,message:bf_dav_server.constraint_bf_dav_card_book_href_uniq
 msgid "A card address is unique in its book."
 msgstr "L'adresse d'une fiche est unique dans son carnet."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "A card is added to an active personal address book only."
+msgstr "Une fiche ne s'ajoute qu'à un carnet personnel actif."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "A card needs a name and a phone number."
+msgstr "Une fiche exige un nom et un numéro de téléphone."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid ""
+"A company contact carries the same email or number: nothing was copied."
+msgstr ""
+"Un contact de l'entreprise porte le même courriel ou le même numéro : rien "
+"n'a été copié."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid ""
+"A company contact carries the same name, and this card holds nothing else to"
+" tell them apart: nothing was copied."
+msgstr ""
+"Un contact de l'entreprise porte le même nom, et cette fiche n'a rien "
+"d'autre pour les distinguer : rien n'a été copié."
 
 #. module: bf_dav_server
 #. odoo-python
@@ -44,14 +102,96 @@ msgstr "Un usager n'a qu'un seul agenda par défaut."
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__active
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook_share__active
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_calendar__active
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_form_mine
 msgid "Active"
 msgstr "Actif"
+
+#. module: bf_dav_server
+#: model:ir.model,name:bf_dav_server.model_mail_activity
+msgid "Activity"
+msgstr "Activité"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__address
+msgid "Address"
+msgstr "Adresse"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook_share__book_id
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card_import__book_id
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_form_mine
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_form
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_list
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_search
+msgid "Address book"
+msgstr "Carnet d'adresses"
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "Address book #%s"
+msgstr "Carnet d'adresses n° %s"
+
+#. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_form
+msgid "Address book for apps"
+msgstr "Carnet d'adresses pour les applications"
+
+#. module: bf_dav_server
+#: model:ir.model,name:bf_dav_server.model_bf_dav_addressbook_share
+msgid "Address book shared with a colleague"
+msgstr "Carnet d'adresses partagé avec un collègue"
+
+#. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_search
+msgid "Address books"
+msgstr "Carnets d'adresses"
+
+#. module: bf_dav_server
+#: model:ir.actions.act_window,name:bf_dav_server.action_bf_dav_addressbook
+#: model:ir.ui.menu,name:bf_dav_server.menu_bf_dav_addressbook
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_list
+msgid "Address books for apps"
+msgstr "Carnets d'adresses pour les applications"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__dav_url
+msgid "Address for apps"
+msgstr "Adresse pour les applications"
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "Already in the company contacts"
+msgstr "Déjà dans les contacts de l'entreprise"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_res_users__bf_dav_key_count
 msgid "App passwords"
 msgstr "Mots de passe d'application"
+
+#. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_form_mine
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_search_mine
+msgid "Archived"
+msgstr "Archivé"
+
+#. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_form_mine
+msgid "Archives, Family, Suppliers..."
+msgstr "Archives, Famille, Fournisseurs..."
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__birth_token
+msgid "Birth Token"
+msgstr "Jeton de naissance"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__birthday
+msgid "Birthday"
+msgstr "Anniversaire"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__book_id
@@ -63,6 +203,11 @@ msgstr "Carnet"
 #: code:addons/bf_dav_server/models/dav_caldav.py:0
 msgid "Busy"
 msgstr "Occupé"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_password_wizard__caldav_url
+msgid "CalDAV address"
+msgstr "Adresse CalDAV"
 
 #. module: bf_dav_server
 #: model:ir.model,name:bf_dav_server.model_bf_dav_calendar
@@ -91,9 +236,10 @@ msgid "CalDAV/CardDAV: forget old sync changes"
 msgstr "CalDAV/CardDAV : oublier les anciens changements de synchronisation"
 
 #. module: bf_dav_server
-#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_password_wizard__caldav_url
-msgid "CalDAV address"
-msgstr "Adresse CalDAV"
+#: model:ir.actions.server,name:bf_dav_server.cron_close_sent_updates_ir_actions_server
+msgid "CalDAV: close the \"send the update\" to-dos once the guests are told"
+msgstr ""
+"CalDAV : fermer les « Envoyer la mise à jour » une fois les invités avisés"
 
 #. module: bf_dav_server
 #. odoo-python
@@ -138,8 +284,8 @@ msgid "Calendar this event lives in for CalDAV clients."
 msgstr "Agenda dans lequel les applications CalDAV voient cet événement."
 
 #. module: bf_dav_server
-#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_calendar_event_calendar_dav
 #: model:ir.model.fields,field_description:bf_dav_server.field_calendar_event__bf_dav_calendar_id
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_calendar_event_calendar_dav
 msgid "Calendars"
 msgstr "Agendas"
 
@@ -152,13 +298,25 @@ msgstr "Agendas pour les applications"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__card_ids
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_form
 msgid "Card"
 msgstr "Fiche"
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "Card #%s"
+msgstr "Fiche n° %s"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__card_count
 msgid "Card Count"
 msgstr "Nombre de fiches"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_password_wizard__carddav_url
+msgid "CardDAV address"
+msgstr "Adresse CardDAV"
 
 #. module: bf_dav_server
 #: model:ir.model,name:bf_dav_server.model_bf_dav_addressbook
@@ -177,9 +335,21 @@ msgid "CardDAV resource name"
 msgstr "Nom de la ressource CardDAV"
 
 #. module: bf_dav_server
-#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_password_wizard__carddav_url
-msgid "CardDAV address"
-msgstr "Adresse CardDAV"
+#: model:ir.ui.menu,name:bf_dav_server.menu_bf_dav_personal_cards
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_form
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_form_mine
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_list
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_list_mine
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_list
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_search
+msgid "Cards"
+msgstr "Fiches"
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/wizard/dav_card_import.py:0
+msgid "Choose a vCard file (.vcf) to import."
+msgstr "Choisissez un fichier vCard (.vcf) à importer."
 
 #. module: bf_dav_server
 #: model:ir.model.fields,help:bf_dav_server.field_bf_dav_calendar__dead_props
@@ -187,9 +357,15 @@ msgid "Client properties stored as is (PROPPATCH), JSON."
 msgstr "Propriétés du client gardées telles quelles (PROPPATCH), en JSON."
 
 #. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_import_form
 #: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_password_wizard_form
 msgid "Close"
 msgstr "Fermer"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook_share__grantee_id
+msgid "Colleague"
+msgstr "Collègue"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_change__collection_key
@@ -244,14 +420,44 @@ msgid "Contact"
 msgstr "Contact"
 
 #. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/wizard/dav_card_import.py:0
+msgid "Contacts are imported into one of your own address books only."
+msgstr "Les contacts s'importent seulement dans un de vos propres carnets."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "Copied from a personal address book."
+msgstr "Copié d'un carnet d'adresses personnel."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "Copied to the company contacts"
+msgstr "Copié dans les contacts de l'entreprise"
+
+#. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_form
+msgid "Copy to company contacts"
+msgstr "Copier dans les contacts de l'entreprise"
+
+#. module: bf_dav_server
 #: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_password_wizard_form
 msgid "Create"
 msgstr "Créer"
 
 #. module: bf_dav_server
+#: model_terms:ir.actions.act_window,help:bf_dav_server.action_bf_dav_addressbook_mine
+msgid "Create an address book"
+msgstr "Créez un carnet d'adresses"
+
+#. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__create_uid
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook_share__create_uid
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_calendar__create_uid
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__create_uid
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card_import__create_uid
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_password_wizard__create_uid
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_resource_extra__create_uid
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_user_data__create_uid
@@ -271,8 +477,10 @@ msgstr ""
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__create_date
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook_share__create_date
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_calendar__create_date
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__create_date
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card_import__create_date
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_password_wizard__create_date
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_resource_extra__create_date
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_user_data__create_date
@@ -321,8 +529,10 @@ msgstr "Appareil"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__display_name
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook_share__display_name
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_calendar__display_name
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__display_name
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card_import__display_name
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_change__display_name
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_password_wizard__display_name
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_resource_extra__display_name
@@ -341,6 +551,18 @@ msgid "Each address book address must be unique."
 msgstr "L'adresse de chaque carnet doit être unique."
 
 #. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_form_mine
+msgid ""
+"Each book is its own collection: in Thunderbird and DAVx5, tick the books each\n"
+"                        device syncs. Its contacts are yours only, kept outside the company contacts.\n"
+"                        Archiving a book takes it off every device and keeps its contacts."
+msgstr ""
+"Chaque carnet est une collection à part : dans Thunderbird et DAVx5, cochez "
+"les carnets que chaque appareil synchronise. Ses contacts ne sont qu'à vous,"
+" hors des contacts de la société. Archiver un carnet le retire de tous les "
+"appareils et garde ses contacts."
+
+#. module: bf_dav_server
 #: model:ir.model.constraint,message:bf_dav_server.constraint_bf_dav_calendar_owner_slug_uniq
 msgid "Each calendar address must be unique per user."
 msgstr "L'adresse de chaque agenda doit être unique pour un usager."
@@ -355,6 +577,21 @@ msgstr ""
 "Thunderbird, Calendrier d'Apple et DAVx5."
 
 #. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_search
+msgid "Email"
+msgstr "Courriel"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__emails_html
+msgid "Email addresses"
+msgstr "Adresses courriel"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__emails
+msgid "Emails"
+msgstr "Courriels"
+
+#. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__etag
 msgid "Etag"
 msgstr "Étiquette de version"
@@ -365,8 +602,8 @@ msgid "Event Recurrence Rule"
 msgstr "Règle de récurrence de l'événement"
 
 #. module: bf_dav_server
-#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_calendar_form
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_calendar__event_count
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_calendar_form
 msgid "Events"
 msgstr "Événements"
 
@@ -374,6 +611,29 @@ msgstr "Événements"
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__exclude_tag_ids
 msgid "Excluded tags"
 msgstr "Étiquettes exclues"
+
+#. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_import_form
+msgid ""
+"Export the address book as a vCard file (.vcf) from Nextcloud, Google, Apple or\n"
+"                    your phone. The contacts stay private: they are kept as exported, outside the\n"
+"                    company contacts. A contact already in the book (same UID) is skipped."
+msgstr ""
+"Exportez le carnet en fichier vCard (.vcf) depuis Nextcloud, Google, Apple "
+"ou votre téléphone. Les contacts restent privés : ils sont gardés tels "
+"qu'exportés, hors des contacts de la société. Un contact déjà dans le carnet"
+" (même UID) est sauté."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "Fax"
+msgstr "Télécopieur"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card_import__filename
+msgid "Filename"
+msgstr "Nom du fichier"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,help:bf_dav_server.field_bf_dav_password_wizard__name
@@ -386,6 +646,12 @@ msgid "Formatted name, for display in Odoo only."
 msgstr "Nom affiché, pour Odoo seulement."
 
 #. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "Home"
+msgstr "Domicile"
+
+#. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__href
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_change__href
 msgid "Href"
@@ -393,14 +659,39 @@ msgstr "Adresse"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__id
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook_share__id
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_calendar__id
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__id
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card_import__id
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_change__id
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_password_wizard__id
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_resource_extra__id
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_user_data__id
 msgid "ID"
 msgstr "ID"
+
+#. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_import_form
+msgid "Import"
+msgstr "Importer"
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+#: code:addons/bf_dav_server/wizard/dav_card_import.py:0
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_import_form
+msgid "Import contacts"
+msgstr "Importer des contacts"
+
+#. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_form_mine
+msgid "Import contacts (.vcf)"
+msgstr "Importer des contacts (.vcf)"
+
+#. module: bf_dav_server
+#: model:ir.model,name:bf_dav_server.model_bf_dav_card_import
+msgid "Import contacts into an address book"
+msgstr "Importer des contacts dans un carnet d'adresses"
 
 #. module: bf_dav_server
 #: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_password_wizard_form
@@ -427,6 +718,12 @@ msgid "Invalid calendar address: %s"
 msgstr "Adresse d'agenda invalide : %s"
 
 #. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__is_mine
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__is_mine
+msgid "Is Mine"
+msgstr "Est à moi"
+
+#. module: bf_dav_server
 #: model:ir.model.fields,help:bf_dav_server.field_bf_dav_user_data__moz
 msgid "JSON: Thunderbird reminder properties"
 msgstr "JSON : propriétés de rappel de Thunderbird"
@@ -442,6 +739,21 @@ msgid "JSON: component key -> raw property lines"
 msgstr "JSON : clé du composant -> lignes de propriété brutes"
 
 #. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__title
+msgid "Job title"
+msgstr "Titre"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,help:bf_dav_server.field_bf_dav_addressbook__birth_token
+msgid ""
+"Journal position when the book was created: an older sync token was given "
+"for another book that lived at the same address, and is refused."
+msgstr ""
+"Position du journal à la création du carnet : un jeton de synchronisation "
+"plus ancien a été donné pour un autre carnet qui vivait à la même adresse, "
+"et il est refusé."
+
+#. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_password_wizard__key
 msgid "Key"
 msgstr "Clé"
@@ -453,8 +765,10 @@ msgstr "Type"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__write_uid
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook_share__write_uid
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_calendar__write_uid
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__write_uid
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card_import__write_uid
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_password_wizard__write_uid
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_resource_extra__write_uid
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_user_data__write_uid
@@ -463,13 +777,21 @@ msgstr "Mis à jour par"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__write_date
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook_share__write_date
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_calendar__write_date
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__write_date
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card_import__write_date
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_password_wizard__write_date
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_resource_extra__write_date
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_user_data__write_date
 msgid "Last Updated on"
 msgstr "Mis à jour le"
+
+#. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_form
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_list
+msgid "Last change"
+msgstr "Dernière modification"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,help:bf_dav_server.field_bf_dav_calendar__slug
@@ -481,14 +803,44 @@ msgstr ""
 "agenda aux applications."
 
 #. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook_share__level
+msgid "Level"
+msgstr "Niveau"
+
+#. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_password_wizard__login
 msgid "Login"
 msgstr "Identifiant"
 
 #. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "Main"
+msgstr "Principal"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_mail_activity__bf_dav_event_id
+msgid "Meeting to announce"
+msgstr "Rencontre à annoncer"
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "Mobile"
+msgstr "Mobile"
+
+#. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_user_data__moz
 msgid "Moz"
 msgstr "Moz"
+
+#. module: bf_dav_server
+#: model:ir.actions.act_window,name:bf_dav_server.action_bf_dav_addressbook_mine
+#: model:ir.ui.menu,name:bf_dav_server.menu_bf_dav_personal_books
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_list_mine
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_users_form_simple_modif_dav
+msgid "My address books"
+msgstr "Mes carnets d'adresses"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__name
@@ -498,16 +850,21 @@ msgid "Name"
 msgstr "Nom"
 
 #. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_search
+msgid "Name, organization, email or number"
+msgstr "Nom, organisation, courriel ou numéro"
+
+#. module: bf_dav_server
 #: model:ir.model.fields.selection,name:bf_dav_server.selection__bf_dav_password_wizard__state__new
 msgid "New"
 msgstr "Nouveau"
 
 #. module: bf_dav_server
 #. odoo-python
-#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_password_wizard_form
-#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_users_form_simple_modif_dav
 #: code:addons/bf_dav_server/models/res_users.py:0
 #: code:addons/bf_dav_server/wizard/dav_password_wizard.py:0
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_password_wizard_form
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_users_form_simple_modif_dav
 msgid "New app password"
 msgstr "Nouveau mot de passe d'application"
 
@@ -517,9 +874,31 @@ msgid "New calendar and contacts app password"
 msgstr "Nouveau mot de passe d'application pour l'agenda et les contacts"
 
 #. module: bf_dav_server
+#: model_terms:ir.actions.act_window,help:bf_dav_server.action_bf_dav_addressbook
+msgid "No address book yet"
+msgstr "Aucun carnet d'adresses pour l'instant"
+
+#. module: bf_dav_server
 #: model_terms:ir.actions.act_window,help:bf_dav_server.action_bf_dav_calendar
 msgid "No calendar yet"
 msgstr "Aucun agenda pour l'instant"
+
+#. module: bf_dav_server
+#: model_terms:ir.actions.act_window,help:bf_dav_server.action_bf_dav_card_mine
+msgid "No card yet"
+msgstr "Aucune fiche pour l'instant"
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/wizard/dav_card_import.py:0
+msgid "No vCard found in this file."
+msgstr "Aucune vCard trouvée dans ce fichier."
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__note
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_form
+msgid "Note"
+msgstr "Note"
 
 #. module: bf_dav_server
 #: model:ir.model.constraint,message:bf_dav_server.constraint_bf_dav_resource_extra_resource_uniq
@@ -533,10 +912,46 @@ msgstr "Une ligne par usager et par objet."
 
 #. module: bf_dav_server
 #. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook_share.py:0
+msgid "Only a private address book is shared."
+msgstr "Seul un carnet d'adresses privé se partage."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid ""
+"Only an administrator changes the kind or the owner of an address book."
+msgstr ""
+"Seul un administrateur change le type ou le propriétaire d'un carnet "
+"d'adresses."
+
+#. module: bf_dav_server
+#. odoo-python
 #: code:addons/bf_dav_server/wizard/dav_password_wizard.py:0
 msgid "Only internal users can sync calendars and contacts."
 msgstr ""
 "Seuls les usagers internes peuvent synchroniser l'agenda et les contacts."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid ""
+"Only the owner of an address book copies its cards to the company contacts."
+msgstr ""
+"Seul le propriétaire d'un carnet d'adresses copie ses fiches dans les "
+"contacts de l'entreprise."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook_share.py:0
+msgid "Only the owner of an address book shares it."
+msgstr "Seul le propriétaire d'un carnet d'adresses le partage."
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__org
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_search
+msgid "Organization"
+msgstr "Organisation"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_calendar_event__bf_dav_recurrence_id
@@ -546,8 +961,16 @@ msgstr "Début d'origine de l'occurrence (CalDAV)"
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__owner_id
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_calendar__owner_id
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_form_mine
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_list_mine
 msgid "Owner"
 msgstr "Propriétaire"
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "Pager"
+msgstr "Téléavertisseur"
 
 #. module: bf_dav_server
 #: model:ir.model.fields.selection,name:bf_dav_server.selection__bf_dav_addressbook__kind__personal
@@ -555,10 +978,36 @@ msgid "Personal"
 msgstr "Personnel"
 
 #. module: bf_dav_server
+#: model:ir.actions.act_window,name:bf_dav_server.action_bf_dav_card_mine
+#: model:ir.ui.menu,name:bf_dav_server.menu_bf_dav_personal
+msgid "Personal address books"
+msgstr "Carnets personnels"
+
+#. module: bf_dav_server
 #. odoo-python
 #: code:addons/bf_dav_server/models/dav_addressbook.py:0
 msgid "Personal contacts"
 msgstr "Contacts personnels"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__phone_keys
+msgid "Phone Keys"
+msgstr "Clés de téléphone"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__phone_search
+msgid "Phone number"
+msgstr "Numéro de téléphone"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__phones_html
+msgid "Phone numbers"
+msgstr "Numéros de téléphone"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__phones
+msgid "Phones"
+msgstr "Téléphones"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_resource_extra__props
@@ -572,6 +1021,16 @@ msgid ""
 msgstr ""
 "RECURRENCE-ID : le début qu'avait cette occurrence dans sa série avant "
 "d'être déplacée."
+
+#. module: bf_dav_server
+#: model:ir.model.fields.selection,name:bf_dav_server.selection__bf_dav_addressbook_share__level__read
+msgid "Read"
+msgstr "Lecture"
+
+#. module: bf_dav_server
+#: model:ir.model.fields.selection,name:bf_dav_server.selection__bf_dav_addressbook_share__level__edit
+msgid "Read and write"
+msgstr "Lecture et écriture"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,help:bf_dav_server.field_bf_dav_calendar__is_default
@@ -590,6 +1049,17 @@ msgid "Resource Key"
 msgstr "Clé de la ressource"
 
 #. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card_import__result
+msgid "Result"
+msgstr "Résultat"
+
+#. module: bf_dav_server
+#: model:mail.activity.type,name:bf_dav_server.mail_activity_type_send_update
+#: model:mail.activity.type,summary:bf_dav_server.mail_activity_type_send_update
+msgid "Send the update to the guests"
+msgstr "Envoyer la mise à jour aux invités"
+
+#. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_calendar__sequence
 msgid "Sequence"
 msgstr "Séquence"
@@ -605,9 +1075,10 @@ msgid "Server address"
 msgstr "Adresse du serveur"
 
 #. module: bf_dav_server
-#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_calendar_form
-msgid "Shown to calendar apps"
-msgstr "Affichée dans les applications d'agenda"
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__share_ids
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_form_mine
+msgid "Shared with"
+msgstr "Partagé avec"
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_addressbook__slug
@@ -616,15 +1087,147 @@ msgid "Short address"
 msgstr "Adresse courte"
 
 #. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_calendar_form
+msgid "Shown to calendar apps"
+msgstr "Affichée dans les applications d'agenda"
+
+#. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_password_wizard__state
 msgid "State"
 msgstr "État"
+
+#. module: bf_dav_server
+#: model:ir.model.fields,help:bf_dav_server.field_bf_dav_addressbook__dav_url
+msgid "The address of this book alone, for an app that adds books one by one."
+msgstr ""
+"L'adresse de ce carnet seul, pour une application qui ajoute les carnets un "
+"par un."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook_share.py:0
+msgid "The book's owner already has it."
+msgstr "La personne propriétaire du carnet l'a déjà."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "The card stays in your address book."
+msgstr "La fiche reste dans votre carnet d'adresses."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid ""
+"The card stays in your address book. Its picture could not be read and was "
+"left out."
+msgstr ""
+"La fiche reste dans votre carnet d'adresses. Sa photo n'a pas pu être lue et"
+" n'a pas été copiée."
+
+#. module: bf_dav_server
+#: model_terms:ir.actions.act_window,help:bf_dav_server.action_bf_dav_addressbook
+msgid ""
+"The company book serves the Odoo contacts to Thunderbird, Apple Contacts and DAVx5;\n"
+"               each user also gets a private book."
+msgstr ""
+"Le carnet de la société sert les contacts d'Odoo à Thunderbird, à Contacts "
+"d'Apple et à DAVx5 ; chaque usager a aussi son carnet privé."
+
+#. module: bf_dav_server
+#: model_terms:ir.actions.act_window,help:bf_dav_server.action_bf_dav_card_mine
+msgid ""
+"The contacts of your own address books, and of those a colleague shares with you. They come\n"
+"               from your devices (Thunderbird, your phone) or from an import, and stay outside the company\n"
+"               contacts."
+msgstr ""
+"Les contacts de vos propres carnets d'adresses, et de ceux qu'un collègue "
+"partage avec vous. Ils viennent de vos appareils (Thunderbird, votre "
+"téléphone) ou d'un import, et restent hors des contacts de l'entreprise."
+
+#. module: bf_dav_server
+#: model:ir.model.fields,help:bf_dav_server.field_bf_dav_card__phone_keys
+msgid "The digits of each number, between spaces: what a search reads."
+msgstr ""
+"Les chiffres de chaque numéro, entre des espaces : ce que lit une recherche."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/wizard/dav_card_import.py:0
+msgid "The file is not UTF-8 text: export it again as vCard."
+msgstr ""
+"Le fichier n'est pas du texte UTF-8 : exportez-le de nouveau en vCard."
+
+#. module: bf_dav_server
+#: model:ir.model.fields,help:bf_dav_server.field_mail_activity__bf_dav_event_id
+msgid ""
+"The meeting whose change, made in a calendar app, the guests have not been "
+"told about."
+msgstr ""
+"La rencontre dont le changement, fait dans une application d'agenda, n'a pas"
+" encore été annoncé aux invités."
 
 #. module: bf_dav_server
 #. odoo-python
 #: code:addons/bf_dav_server/models/dav_addressbook.py:0
 msgid "There is only one company address book."
 msgstr "Il n'y a qu'un seul carnet de la société."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "This address book is not shared with you: its cards are not shown."
+msgstr ""
+"Ce carnet d'adresses ne vous est pas partagé : ses fiches ne sont pas "
+"affichées."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "This address is reserved: %s"
+msgstr "Cette adresse est réservée : %s"
+
+#. module: bf_dav_server
+#: model:ir.model.constraint,message:bf_dav_server.constraint_bf_dav_addressbook_share_book_grantee_uniq
+msgid "This book is already shared with this person."
+msgstr "Ce carnet est déjà partagé avec cette personne."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "This card cannot be read."
+msgstr "Cette fiche est illisible."
+
+#. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_form
+msgid ""
+"This card is read here and written on your devices (Thunderbird, your "
+"phone)."
+msgstr ""
+"Cette fiche se lit ici et s'écrit sur vos appareils (Thunderbird, votre "
+"téléphone)."
+
+#. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_form
+msgid ""
+"This creates a company contact that every colleague sees, with the name, the"
+" organization, the job title, the first email, up to two numbers, the "
+"address, the website and the picture of this card. Attached to a company you"
+" already have, the contact takes that company's address. The card stays in "
+"your address book; its notes and other details stay yours."
+msgstr ""
+"Ceci crée un contact de l'entreprise que tous les collègues voient, avec le "
+"nom, l'organisation, le titre, le premier courriel, jusqu'à deux numéros, "
+"l'adresse, le site Web et la photo de cette fiche. Rattaché à une compagnie "
+"que vous avez déjà, le contact prend l'adresse de cette compagnie. La fiche "
+"reste dans votre carnet d'adresses; ses notes et ses autres détails restent "
+"à vous."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "This number is already in this address book."
+msgstr "Ce numéro est déjà dans ce carnet d'adresses."
 
 #. module: bf_dav_server
 #: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_password_wizard_form
@@ -673,11 +1276,47 @@ msgid "Vcard"
 msgstr "vCard"
 
 #. module: bf_dav_server
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card__website
+msgid "Website"
+msgstr "Site Web"
+
+#. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_search
+msgid "With a number"
+msgstr "Avec un numéro"
+
+#. module: bf_dav_server
+#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_card_search
+msgid "With an email"
+msgstr "Avec un courriel"
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "Work"
+msgstr "Travail"
+
+#. module: bf_dav_server
 #. odoo-python
 #: code:addons/bf_dav_server/wizard/dav_password_wizard.py:0
 msgid "You can only create app passwords for yourself."
 msgstr ""
 "Vous ne pouvez créer des mots de passe d'application que pour vous-même."
+
+#. module: bf_dav_server
+#. odoo-python
+#: code:addons/bf_dav_server/models/dav_addressbook.py:0
+msgid "You cannot write in this address book."
+msgstr "Vous ne pouvez pas écrire dans ce carnet d'adresses."
+
+#. module: bf_dav_server
+#: model_terms:ir.actions.act_window,help:bf_dav_server.action_bf_dav_addressbook_mine
+msgid ""
+"Your private contacts, in as many books as you like. Thunderbird and DAVx5 sync\n"
+"               each one on its own."
+msgstr ""
+"Vos contacts privés, dans autant de carnets que vous voulez. Thunderbird et "
+"DAVx5 synchronisent chacun à part."
 
 #. module: bf_dav_server
 #: model:ir.model.fields,field_description:bf_dav_server.field_calendar_event__bf_dav_uid
@@ -692,66 +1331,20 @@ msgid "vCard UID"
 msgstr "UID vCard"
 
 #. module: bf_dav_server
-#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_list
-#: model:ir.actions.act_window,name:bf_dav_server.action_bf_dav_addressbook
-#: model:ir.ui.menu,name:bf_dav_server.menu_bf_dav_addressbook
-msgid "Address books for apps"
-msgstr "Carnets d'adresses pour les applications"
-
-#. module: bf_dav_server
-#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_form
-msgid "Address book for apps"
-msgstr "Carnet d'adresses pour les applications"
-
-#. module: bf_dav_server
-#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_list
-#: model_terms:ir.ui.view,arch_db:bf_dav_server.view_bf_dav_addressbook_form
-msgid "Cards"
-msgstr "Fiches"
-
-#. module: bf_dav_server
-#: model_terms:ir.actions.act_window,help:bf_dav_server.action_bf_dav_addressbook
-msgid "No address book yet"
-msgstr "Aucun carnet d'adresses pour l'instant"
-
-#. module: bf_dav_server
-#: model_terms:ir.actions.act_window,help:bf_dav_server.action_bf_dav_addressbook
-msgid ""
-"The company book serves the Odoo contacts to Thunderbird, Apple Contacts and DAVx5;\n"
-"               each user also gets a private book."
-msgstr ""
-"Le carnet de la société sert les contacts d'Odoo à Thunderbird, à Contacts "
-"d'Apple et à DAVx5 ; chaque usager a aussi son carnet privé."
-
-#. module: bf_dav_server
-#: model:ir.actions.server,name:bf_dav_server.cron_close_sent_updates_ir_actions_server
-msgid "CalDAV: close the \"send the update\" to-dos once the guests are told"
-msgstr "CalDAV : fermer les « Envoyer la mise à jour » une fois les invités avisés"
-
-#. module: bf_dav_server
-#: model:mail.activity.type,name:bf_dav_server.mail_activity_type_send_update
-#: model:mail.activity.type,summary:bf_dav_server.mail_activity_type_send_update
-msgid "Send the update to the guests"
-msgstr "Envoyer la mise à jour aux invités"
+#: model:ir.model.fields,field_description:bf_dav_server.field_bf_dav_card_import__file
+msgid "vCard file (.vcf)"
+msgstr "Fichier vCard (.vcf)"
 
 #. module: bf_dav_server
 #. odoo-python
 #: code:addons/bf_dav_server/models/dav_caldav.py:0
 msgid "Changed from an app; the guests have not been told yet."
-msgstr "Modifiée depuis une application ; les invités n'en ont pas encore été avisés."
+msgstr ""
+"Modifiée depuis une application ; les invités n'en ont pas encore été "
+"avisés."
 
 #. module: bf_dav_server
 #. odoo-python
 #: code:addons/bf_dav_server/models/dav_caldav.py:0
 msgid "Open the meeting"
 msgstr "Ouvrir la rencontre"
-
-#. module: bf_dav_server
-#: model:ir.model.fields,field_description:bf_dav_server.field_mail_activity__bf_dav_event_id
-msgid "Meeting to announce"
-msgstr "Rencontre à annoncer"
-
-#. module: bf_dav_server
-#: model:ir.model.fields,help:bf_dav_server.field_mail_activity__bf_dav_event_id
-msgid "The meeting whose change, made in a calendar app, the guests have not been told about."
-msgstr "La rencontre dont le changement, fait dans une application d'agenda, n'a pas encore été annoncé aux invités."

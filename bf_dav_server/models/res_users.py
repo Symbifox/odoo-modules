@@ -83,6 +83,13 @@ class ResUsers(models.Model):
             "context": {"default_user_id": self.id},
         }
 
+    def action_bf_dav_my_books(self):
+        """The user's own address books (opened from their preferences)."""
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id("bf_dav_server.action_bf_dav_addressbook_mine")
+        action["target"] = "current"
+        return action
+
     @property
     def SELF_READABLE_FIELDS(self):
         return super().SELF_READABLE_FIELDS + ["bf_dav_key_count", "bf_dav_calendar_ids"]

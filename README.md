@@ -193,7 +193,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_cx_subscription` | Expérience client : revenu récurrent à risque | 18.0.1.1.1 | BUSL-1.1 | Recurring revenue at risk on the Customer Experience dashboard tile |
 | `bf_cx_website` | Expérience client : témoignages sur le site web | 18.0.1.1.0 | BUSL-1.1 | Public /temoignages page rendered dynamically from published testimonials |
 | `bf_dark_mode` | Symbifox Dark Mode | 18.0.1.6.0 | LGPL-3 | Dark mode for Odoo using the Symbifox palette |
-| `bf_dav_server` | Calendar and contacts sync (CalDAV, CardDAV) | 18.0.1.2.2 | BUSL-1.1 | Thunderbird, Apple Calendar and Contacts, and Android (DAVx5) read and write the Odoo agenda and contacts directly, reminders and their state included |
+| `bf_dav_server` | Calendar and contacts sync (CalDAV, CardDAV) | 18.0.1.7.0 | BUSL-1.1 | Thunderbird, Apple Calendar and Contacts, and Android (DAVx5) read and write the Odoo agenda and contacts directly, reminders and their state included |
 | `bf_default_all_companies` | BF Default All Companies | 18.0.1.0.0 | LGPL-3 | Pre-selects every allowed company in the multi-company switcher on first login |
 | `bf_desktop_pairing` | Symbifox Desktop Pairing | 18.0.1.0.0 | LGPL-3 | Device pairing for Blue Fox OS desktop widgets |
 | `bf_devices` | Symbifox Appareils | 18.0.1.3.0 | BUSL-1.1 | Every device paired to a person, across modules, on one portal page, and the gesture that revokes them all |

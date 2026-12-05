@@ -26,7 +26,7 @@ ROOT = "/dav/"
 SERVER_VERSION = "1"
 SYNC_PREFIX = "https://symbifox.com/ns/sync/"
 DAV_HEADER = "1, 3, access-control, calendar-access, addressbook, calendar-auto-schedule, extended-mkcol"
-ALLOW = "OPTIONS, GET, HEAD, PUT, DELETE, PROPFIND, PROPPATCH, REPORT, MKCALENDAR, MOVE, POST"
+ALLOW = "OPTIONS, GET, HEAD, PUT, DELETE, PROPFIND, PROPPATCH, REPORT, MKCALENDAR, MKCOL, MOVE, POST"
 READ_LEVELS = ("titles", "details")
 WRITE_LEVELS = ("owner", "edit")
 
@@ -123,7 +123,16 @@ class BfDavService(models.AbstractModel):
         return "%s%s/" % (self._href_cal_home(viewer), slug)
 
     def _href_book(self, viewer, book):
+        if book.kind == "personal" and book.owner_id != viewer:
+            return "%ss-%d/" % (self._href_ab_home(viewer), book.id)
         return "%s%s/" % (self._href_ab_home(viewer), book.slug)
+
+    def _book_level(self, viewer, book):
+        if book.kind == "company":
+            return "edit"
+        if book.owner_id == viewer:
+            return "owner"
+        return dict((b.id, lvl) for b, lvl in self.env["bf.dav.addressbook"]._bf_dav_shared_for(viewer)).get(book.id)
 
     @api.model
     def _split(self, path):
@@ -177,8 +186,11 @@ class BfDavService(models.AbstractModel):
             return Node("ab-home", home, owner=viewer)
         book = self._book_by_slug(viewer, segs[2])
         if not book:
+            if len(segs) == 3:
+                # Room for a new book (MKCOL); anything else answers 404.
+                return Node("ab-missing", "%s%s/" % (home, segs[2]), owner=viewer, name=segs[2])
             raise DavError(404)
-        level = "owner" if book.kind == "personal" else "edit"
+        level = self._book_level(viewer, book)
         if len(segs) == 3:
             return Node("addressbook", self._href_book(viewer, book), owner=viewer, book=book, level=level)
         if len(segs) != 4:
@@ -217,7 +229,11 @@ class BfDavService(models.AbstractModel):
         return [(cal, "owner") for cal in own] + [(cal, self._shared_level(viewer, cal)) for cal in shared]
 
     def _book_by_slug(self, viewer, slug):
-        books = self.env["bf.dav.addressbook"]._bf_dav_books_for(viewer)
+        Book = self.env["bf.dav.addressbook"]
+        if slug.startswith("s-") and slug[2:].isdigit():
+            shared = [b for b, _lvl in Book._bf_dav_shared_for(viewer) if b.id == int(slug[2:])]
+            return shared[0] if shared else Book.sudo()
+        books = Book._bf_dav_books_for(viewer)
         return books.filtered(lambda b: b.slug == slug and b.active)[:1]
 
     # ------------------------------------------------------------------
@@ -391,8 +407,10 @@ class BfDavService(models.AbstractModel):
         elif node.kind == "addressbook":
             book = node.book
             rt.append(X.el(CR("addressbook")))
+            shown = book.name if book.kind == "company" or book.owner_id == viewer else \
+                "%s (%s)" % (book.name, book.owner_id.name)
             values.update({
-                D("displayname"): book.name,
+                D("displayname"): shown,
                 CS("getctag"): self._sync_token(node),
                 D("sync-token"): self._sync_token(node),
                 CR("supported-address-data"): [
@@ -447,9 +465,13 @@ class BfDavService(models.AbstractModel):
             kids += [Node(k, "%s%s/" % (node.href, k), owner=viewer) for k in ("inbox", "outbox")]
             return kids
         if node.kind == "ab-home":
-            return [Node("addressbook", self._href_book(viewer, b), owner=viewer, book=b,
+            Book = self.env["bf.dav.addressbook"]
+            kids = [Node("addressbook", self._href_book(viewer, b), owner=viewer, book=b,
                          level="owner" if b.kind == "personal" else "edit")
-                    for b in self.env["bf.dav.addressbook"]._bf_dav_books_for(viewer) if b.active]
+                    for b in Book._bf_dav_books_for(viewer) if b.active]
+            kids += [Node("addressbook", self._href_book(viewer, b), owner=viewer, book=b, level=lvl)
+                     for b, lvl in Book._bf_dav_shared_for(viewer)]
+            return kids
         return []
 
     # ------------------------------------------------------------------
@@ -457,7 +479,7 @@ class BfDavService(models.AbstractModel):
     # ------------------------------------------------------------------
 
     def _do_propfind(self, node, headers, body):
-        if node.kind == "cal-missing":
+        if node.kind in ("cal-missing", "ab-missing"):
             raise DavError(404)
         mode, tags, _prop = X.requested_props(X.parse(body))
         depth = (headers.get("depth") or "1").strip().lower()
@@ -509,6 +531,8 @@ class BfDavService(models.AbstractModel):
     # ------------------------------------------------------------------
 
     def _do_proppatch(self, node, headers, body):
+        if node.kind in ("cal-missing", "ab-missing"):
+            raise DavError(404)
         root = X.parse(body)
         if root is None or root.tag != D("propertyupdate"):
             raise DavError(400)
@@ -553,7 +577,8 @@ class BfDavService(models.AbstractModel):
         """Clients set cosmetic properties on homes and address books: accept, keep nothing."""
         answered = [p.tag for prop in root.iter(D("prop")) for p in prop if isinstance(p.tag, str)]
         ms = X.Multistatus()
-        if node.kind == "addressbook" and node.book.kind == "personal":
+        if node.kind == "addressbook" and node.book.kind == "personal" and node.level == "owner":
+            # Only the owner renames a book; a colleague's app is answered and ignored.
             for p in root.iter(D("displayname")):
                 if (p.text or "").strip():
                     node.book.sudo().write({"name": p.text.strip()[:200]})
@@ -586,13 +611,49 @@ class BfDavService(models.AbstractModel):
         return 201, self._base_headers(), b""
 
     def _do_mkcol(self, node, headers, body):
-        raise DavError(403)
+        """Extended MKCOL (RFC 5689) of an address book in one's own home
+        (RFC 6352 section 6.3.1). A plain collection is refused: the home
+        holds address books only."""
+        if node.kind != "ab-missing":
+            raise DavError(405)
+        root = X.parse(body)
+        if root is None or root.tag != D("mkcol"):
+            raise DavError(403, D("valid-resourcetype"))
+        types = [t.tag for rt in root.iter(D("resourcetype")) for t in rt if isinstance(t.tag, str)]
+        if CR("addressbook") not in types:
+            raise DavError(403, D("valid-resourcetype"))
+        slug = node.name
+        Book = self.env["bf.dav.addressbook"].sudo().with_context(active_test=False)
+        from .dav_calendar import SLUG_RE
+        if not SLUG_RE.match(slug) or slug.startswith("s-") or slug in Book._reserved_slugs():
+            raise DavError(403)
+        name = slug
+        for p in root.iter(D("displayname")):
+            if (p.text or "").strip():
+                name = p.text.strip()[:200]
+        viewer = self.env.user
+        old = Book.search([("owner_id", "=", viewer.id), ("slug", "=", slug)], limit=1)
+        if old:
+            # An archived book under this name keeps its cards and steps aside:
+            # the app asked for a new, empty book.
+            old.write({"slug": Book._free_slug(viewer, "%s-archived" % slug[:50])})
+            old.flush_recordset(["slug"])
+        import psycopg2
+        try:
+            with self.env.cr.savepoint():
+                Book.create({"name": name, "kind": "personal", "owner_id": viewer.id, "slug": slug})
+        except psycopg2.IntegrityError as err:
+            # Another request made it in the meantime.
+            raise DavError(405) from err
+        return 201, self._base_headers(), b""
 
     # ------------------------------------------------------------------
     # REPORT
     # ------------------------------------------------------------------
 
     def _do_report(self, node, headers, body):
+        if node.kind in ("cal-missing", "ab-missing"):
+            raise DavError(404)
         root = X.parse(body)
         if root is None:
             raise DavError(400)
@@ -669,6 +730,10 @@ class BfDavService(models.AbstractModel):
             raise DavError(403)
         token_el = root.find(D("sync-token"))
         token = self._parse_token(token_el.text if token_el is not None else "")
+        if token is not None and node.kind == "addressbook" and token < (node.book.birth_token or 0):
+            # Given for an earlier book at this address (deleted, then made
+            # again): its cards are not this book's. Resynchronize in full.
+            raise DavError(403, D("valid-sync-token"))
         tags = self._report_tags(root)
         ms = X.Multistatus()
         new_token = self._sync_token(node)
@@ -768,6 +833,13 @@ class BfDavService(models.AbstractModel):
         raise DavError(405)
 
     def _do_delete(self, node, headers, body):
+        if node.kind in ("cal-missing", "ab-missing"):
+            raise DavError(404)
+        if node.kind == "addressbook" and node.book.kind == "personal" and node.book.owner_id == self.env.user:
+            # Archived with its cards, never destroyed: it comes back from
+            # "My address books" in Odoo.
+            node.book.sudo().write({"active": False})
+            return 204, self._base_headers(), b""
         if node.kind == "cal-object":
             return self._delete_calendar_object(node, headers)
         if node.kind == "card":

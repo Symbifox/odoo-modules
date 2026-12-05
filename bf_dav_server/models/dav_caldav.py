@@ -55,7 +55,7 @@ def _like_exact(text):
     """La valeur d'un `=ilike` qui ne doit rien attraper d'autre qu'elle-même.
 
     🔴 `_` et `%` sont des jokers : sans échappement, « jean_paul@exemple.test »
-    rapprocherait aussi « jeanXpaul@exemple.test » (même échappement que
+    rapprocherait aussi « jeanXpaul@exemple.test » (même garde que
     bf_membership).
     """
     return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
@@ -240,6 +240,23 @@ class BfDavServiceCaldav(models.AbstractModel):
                 o.status = ""
         if "bf_ics_sequence" in ev._fields:
             o.sequence = ev.bf_ics_sequence or 0
+        # Le lien de l'ordre du jour, RFC 5545 §3.8.4.6. C'est
+        # par ici qu'il atteint l'agenda d'un collègue qui ne travaille pas
+        # dans Odoo : Thunderbird, l'agenda web de Nextcloud, un téléphone.
+        #
+        # ⚠️ Lien mou : `bf_meeting` n'est pas une dépendance de ce module.
+        # ⚠️ `_bf_agenda_link()` sans partenaire exige que TOUTE la rencontre
+        # soit interne. Le lecteur est connu ici, mais le fichier qu'il range
+        # dans son client peut repartir ailleurs, et la lecture de l'OdJ se
+        # fait avec SES droits : qui ne peut pas l'ouvrir n'en reçoit pas le
+        # lien.
+        if level != "titles" and hasattr(ev, "_bf_agenda_link"):
+            try:
+                agenda_url = ev._bf_agenda_link()
+            except Exception:  # noqa: BLE001 - optional module, never break a read
+                agenda_url = False
+            if agenda_url:
+                o.own.append("URL:%s" % agenda_url)
         org_email = ""
         if "x_imip_organizer" in ev._fields and ev.x_imip_organizer:
             org_email = ical._mailto(ev.x_imip_organizer)

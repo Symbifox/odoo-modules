@@ -34,6 +34,9 @@
                     <group invisible="kind != 'company'">
                         <field name="exclude_tag_ids" widget="many2many_tags"/>
                     </group>
+                    <group>
+                        <field name="dav_url" widget="CopyClipboardChar"/>
+                    </group>
                 </sheet>
             </form>
         </field>
@@ -48,6 +51,222 @@
                each user also gets a private book.</p>
         </field>
     </record>
+    <!-- Each user's own books, from their preferences. -->
+    <record id="view_bf_dav_addressbook_list_mine" model="ir.ui.view">
+        <field name="name">bf.dav.addressbook.list.mine</field>
+        <field name="model">bf.dav.addressbook</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="My address books">
+                <field name="name"/>
+                <field name="owner_id" string="Owner"/>
+                <field name="card_count" string="Cards"/>
+                <field name="dav_url" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_bf_dav_addressbook_form_mine" model="ir.ui.view">
+        <field name="name">bf.dav.addressbook.form.mine</field>
+        <field name="model">bf.dav.addressbook</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="Address book">
+                <header>
+                    <button name="action_bf_dav_import" string="Import contacts (.vcf)" type="object"
+                            class="btn-secondary" invisible="not id or not active or not is_mine"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_bf_dav_cards" type="object" class="oe_stat_button" icon="fa-address-card-o"
+                                invisible="not id">
+                            <field name="card_count" widget="statinfo" string="Cards"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <field name="name" placeholder="Archives, Family, Suppliers..."
+                               readonly="id and not is_mine"/>
+                        <field name="owner_id" string="Owner" readonly="1" invisible="is_mine or not id"/>
+                        <field name="dav_url" widget="CopyClipboardChar" invisible="not id"/>
+                        <field name="active" invisible="1"/>
+                        <field name="is_mine" invisible="1"/>
+                    </group>
+                    <group string="Shared with" invisible="not is_mine and id">
+                        <field name="share_ids" nolabel="1" colspan="2" readonly="id and not is_mine">
+                            <list editable="bottom">
+                                <field name="grantee_id" options="{'no_create': True}"/>
+                                <field name="level"/>
+                                <field name="active" widget="boolean_toggle" string="Active"/>
+                            </list>
+                        </field>
+                    </group>
+                    <p class="text-muted">
+                        Each book is its own collection: in Thunderbird and DAVx5, tick the books each
+                        device syncs. Its contacts are yours only, kept outside the company contacts.
+                        Archiving a book takes it off every device and keeps its contacts.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_bf_dav_addressbook_search_mine" model="ir.ui.view">
+        <field name="name">bf.dav.addressbook.search.mine</field>
+        <field name="model">bf.dav.addressbook</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_bf_dav_addressbook_mine" model="ir.actions.act_window">
+        <field name="name">My address books</field>
+        <field name="res_model">bf.dav.addressbook</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('kind', '=', 'personal'), '|', ('owner_id', '=', uid),
+            ('share_ids', 'any', [('grantee_id', '=', uid), ('active', '=', True)])]</field>
+        <field name="context">{'default_kind': 'personal'}</field>
+        <field name="search_view_id" ref="view_bf_dav_addressbook_search_mine"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_bf_dav_addressbook_list_mine')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_bf_dav_addressbook_form_mine')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create an address book</p>
+            <p>Your private contacts, in as many books as you like. Thunderbird and DAVx5 sync
+               each one on its own.</p>
+        </field>
+    </record>
+    <!-- Personal cards on screen: read and search, never written from here. -->
+    <record id="view_bf_dav_card_list" model="ir.ui.view">
+        <field name="name">bf.dav.card.list</field>
+        <field name="model">bf.dav.card</field>
+        <field name="arch" type="xml">
+            <list string="Cards" create="false" edit="false" delete="false" default_order="name">
+                <field name="name"/>
+                <field name="org"/>
+                <field name="phones"/>
+                <field name="emails"/>
+                <field name="book_id" string="Address book" optional="show"/>
+                <field name="write_date" string="Last change" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_bf_dav_card_kanban" model="ir.ui.view">
+        <field name="name">bf.dav.card.kanban</field>
+        <field name="model">bf.dav.card</field>
+        <field name="arch" type="xml">
+            <kanban create="false" edit="false" delete="false" default_order="name">
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold fs-5"/>
+                        <field name="org" class="text-muted"/>
+                        <div t-if="record.phones.raw_value">
+                            <i class="fa fa-phone me-1" title="Phone numbers"/><field name="phones"/>
+                        </div>
+                        <div t-if="record.emails.raw_value">
+                            <i class="fa fa-envelope-o me-1" title="Email addresses"/><field name="emails"/>
+                        </div>
+                        <footer class="pt-1">
+                            <field name="book_id" class="text-muted small"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_bf_dav_card_form" model="ir.ui.view">
+        <field name="name">bf.dav.card.form</field>
+        <field name="model">bf.dav.card</field>
+        <field name="arch" type="xml">
+            <form string="Card" create="false" edit="false" delete="false" duplicate="false">
+                <header>
+                    <button name="action_bf_dav_copy_to_company" string="Copy to company contacts" type="object"
+                            class="btn-secondary" invisible="not is_mine" groups="base.group_partner_manager"
+                            confirm="This creates a company contact that every colleague sees, with the name, the organization, the job title, the first email, up to two numbers, the address, the website and the picture of this card. Attached to a company you already have, the contact takes that company's address. The card stays in your address book; its notes and other details stay yours."/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                        <div class="text-muted" invisible="not org"><field name="org"/></div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="title" invisible="not title"/>
+                            <field name="phones_html" invisible="not phones_html"/>
+                            <field name="emails_html" invisible="not emails_html"/>
+                            <field name="website" widget="url" invisible="not website"/>
+                        </group>
+                        <group>
+                            <field name="address" invisible="not address"/>
+                            <field name="birthday" invisible="not birthday"/>
+                            <field name="book_id" string="Address book" options="{'no_open': True}"/>
+                            <field name="write_date" string="Last change"/>
+                            <field name="is_mine" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Note" invisible="not note">
+                        <field name="note" nolabel="1" colspan="2"/>
+                    </group>
+                    <p class="text-muted">
+                        This card is read here and written on your devices (Thunderbird, your phone).
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_bf_dav_card_search" model="ir.ui.view">
+        <field name="name">bf.dav.card.search</field>
+        <field name="model">bf.dav.card</field>
+        <field name="arch" type="xml">
+            <search string="Cards">
+                <field name="name" string="Name, organization, email or number"
+                       filter_domain="['|', '|', '|', ('name', 'ilike', self), ('org', 'ilike', self), ('emails', 'ilike', self), ('phone_search', 'ilike', self)]"/>
+                <field name="phone_search"/>
+                <field name="emails" string="Email"/>
+                <field name="org"/>
+                <field name="book_id" string="Address book"/>
+                <filter name="with_phone" string="With a number" domain="[('phones', '!=', False)]"/>
+                <filter name="with_email" string="With an email" domain="[('emails', '!=', False)]"/>
+                <group>
+                    <filter name="group_book" string="Address book" context="{'group_by': 'book_id'}"/>
+                    <filter name="group_org" string="Organization" context="{'group_by': 'org'}"/>
+                </group>
+                <searchpanel>
+                    <field name="book_id" string="Address books" icon="fa-address-book-o" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+    <!-- Mine and those shared with me. The rules say the same for everyone; this
+         domain holds it in superuser mode too, where no rule does. -->
+    <record id="action_bf_dav_card_mine" model="ir.actions.act_window">
+        <field name="name">Personal address books</field>
+        <field name="res_model">bf.dav.card</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('book_id.kind', '=', 'personal'), ('book_id.active', '=', True),
+            '|', ('book_id.owner_id', '=', uid),
+            '&amp;', '&amp;', ('book_id.owner_id.active', '=', True), ('book_id.owner_id.share', '=', False),
+            ('book_id.share_ids', 'any', [('grantee_id', '=', uid), ('active', '=', True)])]</field>
+        <field name="context">{'create': False}</field>
+        <field name="search_view_id" ref="view_bf_dav_card_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_bf_dav_card_list')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_bf_dav_card_kanban')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_bf_dav_card_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No card yet</p>
+            <p>The contacts of your own address books, and of those a colleague shares with you. They come
+               from your devices (Thunderbird, your phone) or from an import, and stay outside the company
+               contacts.</p>
+        </field>
+    </record>
     <menuitem id="menu_bf_dav_addressbook" name="Address books for apps" parent="calendar.calendar_menu_config"
               action="action_bf_dav_addressbook" sequence="41" groups="base.group_system"/>
+    <menuitem id="menu_bf_dav_personal" name="Personal address books" parent="contacts.menu_contacts"
+              sequence="5" groups="base.group_user"/>
+    <menuitem id="menu_bf_dav_personal_cards" name="Cards" parent="menu_bf_dav_personal"
+              action="action_bf_dav_card_mine" sequence="1"/>
+    <menuitem id="menu_bf_dav_personal_books" name="My address books" parent="menu_bf_dav_personal"
+              action="action_bf_dav_addressbook_mine" sequence="2"/>
 </odoo>

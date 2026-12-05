@@ -14,6 +14,8 @@ Odoo agenda and contacts directly, without Nextcloud or any other relay.
 | `/dav/calendars/<user id>/s-<id>/` | A colleague's calendar shared with `bf_calendar_share` |
 | `/dav/addressbooks/<user id>/company/` | The company's Odoo contacts (`res.partner`) |
 | `/dav/addressbooks/<user id>/personal/` | The user's private book, outside the CRM |
+| `/dav/addressbooks/<user id>/<book>/` | Any other private book of the user, one collection each |
+| `/dav/addressbooks/<user id>/s-<id>/` | A colleague's private book shared with the user |
 
 Odoo has one agenda per person; apps expect several named calendars. A
 calendar for apps is the *home* of the events created in it. The owner's
@@ -46,6 +48,23 @@ privacy (with Apple's `X-CALENDARSERVER-ACCESS`); busy/free; tags; reminders.
 Everything an app writes that Odoo does not model is kept and handed back
 unchanged: `X-MOZ-*`, `X-APPLE-*`, attachments, the reminders exactly as the
 app wrote them (their `UID`, `X-WR-ALARMUID`).
+
+### `URL`: the meeting's agenda
+
+When `bf_meeting` is installed and the meeting has an agenda, the VEVENT served
+carries a `URL` property pointing to that agenda (RFC 5545 §3.8.4.6). This is how
+a colleague who does not work in Odoo (Thunderbird, Nextcloud's web calendar, a
+phone) reaches the agenda of their meeting.
+
+Three guards:
+
+- **soft link** (`hasattr`): `bf_meeting` is not a dependency;
+- **an internal meeting only**: the rule of `_bf_agenda_link()` without a
+  partner. The reader is known here, but the file they keep in their app may
+  travel elsewhere;
+- **the reader's rights**: the agenda is read under their record rules, so who
+  cannot open it does not get the link. Nothing is served at the `titles`
+  level.
 
 ### Reminders and their state
 
@@ -123,6 +142,108 @@ country whose code starts with the same letters).
 
 The personal book stores cards exactly as the app wrote them.
 
+### Several address books
+
+Each user may keep as many private books as they like, each served as its own
+collection: Thunderbird adds them one by one, DAVx5 shows a checkbox per book,
+so every device syncs the books it needs. A book is created:
+
+* in Odoo: *Contacts* → *Personal address books* → **My address books** → New
+  (also reached from *My profile* → *Account Security*). The book's form gives
+  its own address, for an app that adds books one by one;
+* from an app that creates address books (DAVx5): extended `MKCOL` (RFC 5689)
+  with an `addressbook` resource type. A plain collection is refused, and so
+  are the names `company` and `s-<id>` (kept for the company book and for books
+  shared with you).
+
+Deleting a book from an app archives it with its cards; it comes back from
+*My address books* (filter *Archived*). A new book created afterwards under the
+same name starts empty: the archived one steps aside. The private book given
+at first is given once: a user who archived it does not get a new one.
+
+**Import contacts (.vcf)**, on a book's form, pours an export (Nextcloud,
+Google, Apple, a phone) into that book: each card is kept as exported. A card
+without a UID gets one drawn from its own text, so importing the same file
+again adds nothing; a card already in the book (same UID) is skipped, a card
+without a name is counted as unreadable. Private books and their cards are read
+by their owner only (administrators excepted); a user creates, renames and
+archives their own books, never someone else's, and never turns one into the
+company book.
+
+Apple Contacts syncs the books of an account together and does not let you
+choose among them.
+
+### Sharing a book with a colleague
+
+On a book's form, *Shared with* opens it to colleagues (internal users), in
+**Read** or **Read and write**. The colleague's apps list it in their own home
+as `/dav/addressbooks/<their id>/s-<book id>/`, named "Book (Owner)", and it
+appears in their *My address books* with its owner. In read, their app is
+refused any change (403); in read and write, a card they add, change or delete
+is the owner's and every device of the owner sees it. Only the owner shares,
+renames, imports into or archives the book; a colleague's app can neither
+delete nor rename it. Turning a share off (or archiving the book) takes the
+book off the colleague's devices at their next sync.
+
+### Personal cards on screen
+
+*Contacts* → *Personal address books* → **Cards** lists the cards of your own
+books and of the books shared with you, with a side panel to pick a book. The
+company contacts keep their own list: a private card never mixes with them.
+
+* One search box finds a card by name, organization, email or number. A number
+  is found however it is typed or stored (only digits are compared, without the
+  extension), with at least three digits. What is typed counts as a number up
+  to its first letter: `bureau 555` or an email address holding digits finds
+  no card by them.
+* A card opens read-only: every number (a call link each) and email, the
+  organization, job title, addresses, website, birthday and note. Cards are
+  written on the devices (Thunderbird, a phone) or by an import, not here.
+* **Copy to company contacts**, on a card of one of your own books, creates a
+  company contact from it: name, organization, job title, first email, a mobile
+  and another number, first address, website and picture. The card stays in
+  the book; its note, birthday, other numbers and your own groups stay private.
+  It needs Odoo's contact creation right. A contact attached to a company you
+  already have takes that company's address, as any Odoo contact does; a
+  picture Odoo cannot read and a site that is not a web address are left out.
+* A company contact that is the card already is opened instead of duplicated:
+  one with the same email or the same mobile number, or with another number of
+  the card and the same name (a switchboard is shared by several people, so
+  its number alone does not make two contacts one). Extensions are not
+  compared.
+* An administrator reads the cards of their own books and of the books shared
+  with them, like anyone: on screen and through the API. They still list every
+  book (name, owner, number of cards), archive it, delete it and hand it over
+  to another owner (who then reads it; the previous owner sees the change).
+  Only a book's owner shares it, an administrator included, and a book shared
+  for reading is not written by anyone else, an administrator included. Before
+  18.0.1.7.0 an administrator read every card. As with any Odoo data, this
+  does not hold against an administrator who goes to superuser mode or who
+  hosts the database.
+
+The list and the search read columns copied out of each vCard when it is
+written (organization, numbers, emails): a list never loads the cards' text,
+pictures included. The cards stored before 18.0.1.7.0 are given their columns
+by the upgrade, without changing their date or their book's sync token. Should
+that step fail, the upgrade goes on and says so in the log; the columns are
+then filled from an Odoo shell with
+`env['bf.dav.card']._bf_dav_backfill_columns(); env.cr.commit()`. The columns
+keep the first 50 numbers and the first 50 emails of a card.
+
+`bf.dav.addressbook._bf_dav_add_simple_card(name, phone)` adds a card born in
+Odoo (a name and a number) to a personal book, for a gesture made elsewhere in
+Odoo; it is refused to who could not write the same card from a phone, in
+superuser mode too: the user of the environment is who is judged.
+
+`bf.dav.card._bf_dav_cards_changed(book_ids, owner_ids, phone_keys)` is an
+extension point, empty here, for a module that shows elsewhere what a card
+says (the name of a text message thread). It is called after cards were
+created, rewritten, moved or deleted, and after a personal book was archived,
+restored, handed over or deleted, with the numbers the cards carried before
+and carry now (digits only). It runs behind a savepoint: a listener that
+raises loses its own work and never fails the write of a phone. Override it
+from a module that depends on this one.
+
 ## Conflicts and sync
 
 Strong ETags, `If-Match` / `If-None-Match` honored with 412: a write based on
@@ -142,8 +263,16 @@ request leaves nothing behind (savepoint).
   them. The master of a series is its most common shape.
 * Other people's private events are shown as busy blocks, as in Odoo.
 * Outlook does not speak CalDAV/CardDAV.
+* Personal cards on screen: a number is matched on its last ten digits, so a
+  number written with a leading 0 in its country is not found by its
+  international form; a card in vCard 2.1 shows its quoted-printable text as
+  is.
 * Deleting a meeting from an app does not notify its guests (as in Odoo);
   with `bf_calendar_trash`, the meeting goes to the trash.
+* Archiving a calendar takes it off the Calendar app's "Calendars" section,
+  but not its meetings off the screen: archiving a calendar does not touch its
+  events, and the section no longer carries a checkbox for them, so they stay
+  visible and can no longer be unchecked. Archive the events too to hide them.
 
 ## Technical notes
 
@@ -170,6 +299,27 @@ request leaves nothing behind (savepoint).
 
 ## Changelog
 
+* **18.0.1.7.0**: personal cards on screen. *Contacts* → *Personal address
+  books* lists and searches the cards of your books and of those shared with
+  you (name, organization, email, number), opens a card read-only, and copies
+  one card at a time to the company contacts. Searching the cards used to read
+  their file name, so no name was ever found; a card could not be opened.
+  An administrator no longer reads the cards of a book that is not shared with
+  them. New extension point for what a card names elsewhere in Odoo.
+* **18.0.1.6.0**: a private address book is shared with a colleague, in
+  read or read and write; the colleague's apps list it in their own home. Only
+  the owner shares, renames, imports into or archives it. A refused record is
+  never named after the contact in an access error.
+* **18.0.1.5.0**: several private address books per user, each its own
+  collection, created in Odoo or from an app (extended `MKCOL`); a `.vcf` file
+  is imported into a book; a book deleted from an app is archived with its
+  cards.
+* **18.0.1.4.0**: an archived calendar is no longer listed in the Calendar
+  app's "Calendars" section, even when a meeting of the period on screen still
+  points to it; its meetings stay visible (see *Limits*). The section asks the
+  server to sort out only the calendars it is already showing.
+* **18.0.1.3.0**: a meeting with an agenda carries its link (`URL`) to the
+  apps, under the reader's rights (`bf_meeting`, optional).
 * **18.0.1.2.0**: a reminder dismissed or snoozed in an app is closed in Odoo
   and on Symbifox Mobile too, and a dismissal ends a snooze set before it;
   Symbifox Mobile rings an attendee's own reminders; the phone's delivery stamp
@@ -198,4 +348,4 @@ request leaves nothing behind (savepoint).
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2030-11-01).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2030-12-05).

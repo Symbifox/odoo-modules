@@ -55,7 +55,7 @@ class DavController(http.Controller):
         if httpreq.content_length and httpreq.content_length > MAX_BODY:
             return _response(413, base, b"")
         body = httpreq.get_data(cache=False) if method in ("PUT", "PROPFIND", "PROPPATCH", "REPORT",
-                                                            "MKCALENDAR", "POST") else b""
+                                                            "MKCALENDAR", "MKCOL", "POST") else b""
         if len(body) > MAX_BODY:
             return _response(413, base, b"")
         user = request.env["res.users"].sudo().browse(uid)

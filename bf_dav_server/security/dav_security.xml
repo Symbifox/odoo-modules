@@ -13,16 +13,93 @@
         <field name="groups" eval="[(4, ref('base.group_system'))]"/>
     </record>
     <record id="rule_bf_dav_addressbook_own" model="ir.rule">
-        <field name="name">CardDAV address books: company and own</field>
+        <field name="name">CardDAV address books: read the company book, own, and shared with me</field>
         <field name="model_id" ref="model_bf_dav_addressbook"/>
-        <field name="domain_force">['|', ('kind', '=', 'company'), ('owner_id', '=', user.id)]</field>
+        <field name="domain_force">['|', '|', ('kind', '=', 'company'), ('owner_id', '=', user.id), '&amp;', '&amp;', '&amp;', ('active', '=', True), ('owner_id.active', '=', True), ('owner_id.share', '=', False), ('share_ids', 'any', [('grantee_id', '=', user.id), ('active', '=', True)])]</field>
         <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
     </record>
+    <record id="rule_bf_dav_addressbook_own_write" model="ir.rule">
+        <field name="name">CardDAV address books: create and change own personal books</field>
+        <field name="model_id" ref="model_bf_dav_addressbook"/>
+        <field name="domain_force">[('kind', '=', 'personal'), ('owner_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_bf_dav_card_own" model="ir.rule">
+        <field name="name">CardDAV cards: own books and books shared with me</field>
+        <field name="model_id" ref="model_bf_dav_card"/>
+        <field name="domain_force">['|', ('book_id.owner_id', '=', user.id), '&amp;', '&amp;', '&amp;', ('book_id.active', '=', True), ('book_id.owner_id.active', '=', True), ('book_id.owner_id.share', '=', False), ('book_id.share_ids', 'any', [('grantee_id', '=', user.id), ('active', '=', True)])]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <!-- Write, create, delete: an administrator's rights reach no further than a phone's,
+         their own books and the books shared with them for reading and writing. (A user
+         has no write access to cards at all: devices and imports write them.) -->
+    <record id="rule_bf_dav_card_own_write" model="ir.rule">
+        <field name="name">CardDAV cards: change own books and books shared with me in read and write</field>
+        <field name="model_id" ref="model_bf_dav_card"/>
+        <field name="domain_force">['|', ('book_id.owner_id', '=', user.id), '&amp;', '&amp;', '&amp;', ('book_id.active', '=', True), ('book_id.owner_id.active', '=', True), ('book_id.owner_id.share', '=', False), ('book_id.share_ids', 'any', [('grantee_id', '=', user.id), ('active', '=', True), ('level', '=', 'edit')])]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <!-- 18.0.1.7.0: an administrator reads the cards of their own books and of the books
+         shared with them, like anyone. They used to read every card (rule "all
+         (administrators)", taken away here): with the cards on screen, that was every
+         colleague's private numbers and notes one click away. The books themselves stay
+         theirs to list, archive and delete (rule below). The upgrade removes that rule:
+         its XML id is no longer declared. -->
     <record id="rule_bf_dav_addressbook_system" model="ir.rule">
         <field name="name">CardDAV address books: all (administrators)</field>
         <field name="model_id" ref="model_bf_dav_addressbook"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <record id="rule_bf_dav_addressbook_share_read" model="ir.rule">
+        <field name="name">Address book shares: the owner's and mine</field>
+        <field name="model_id" ref="model_bf_dav_addressbook_share"/>
+        <field name="domain_force">['|', ('book_id.owner_id', '=', user.id), ('grantee_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_bf_dav_addressbook_share_owner" model="ir.rule">
+        <field name="name">Address book shares: only the owner shares</field>
+        <field name="model_id" ref="model_bf_dav_addressbook_share"/>
+        <field name="domain_force">[('book_id.owner_id', '=', user.id), ('book_id.kind', '=', 'personal')]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_bf_dav_addressbook_share_system" model="ir.rule">
+        <field name="name">Address book shares: all (administrators)</field>
+        <field name="model_id" ref="model_bf_dav_addressbook_share"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <!-- A transient model gets no implicit rule in Odoo 18: without this one,
+         any internal user reads the .vcf another one uploaded. -->
+    <record id="rule_bf_dav_card_import_own" model="ir.rule">
+        <field name="name">Contacts import: own</field>
+        <field name="model_id" ref="model_bf_dav_card_import"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
     </record>
     <record id="rule_bf_dav_password_wizard_own" model="ir.rule">
         <field name="name">App password wizard: own</field>

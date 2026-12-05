@@ -1113,3 +1113,18 @@ class TestDavHttp(HttpCase):
                                           headers=dict(self.auth("admin", self.key), Depth="0"))
         self.assertEqual(wrong_login.status_code, 401)
         self.assertIn("Basic", wrong_login.headers.get("WWW-Authenticate", ""))
+
+    def test_mkcol_over_http_creates_a_book(self):
+        # The controller reads a body only for the methods it names: an
+        # extended MKCOL without its body is a plain collection, refused.
+        body = ('<?xml version="1.0" encoding="utf-8"?><d:mkcol xmlns:d="DAV:" '
+                'xmlns:card="urn:ietf:params:xml:ns:carddav"><d:set><d:prop><d:resourcetype><d:collection/>'
+                '<card:addressbook/></d:resourcetype><d:displayname>Famille</d:displayname></d:prop></d:set>'
+                '</d:mkcol>')
+        url = self.base_url() + "/dav/addressbooks/%d/famille/" % self.user.id
+        res = self.opener.request("MKCOL", url, data=body.encode(), headers=dict(
+            self.auth("http.dav@example.com", self.key), **{"Content-Type": "application/xml; charset=utf-8"}))
+        self.assertEqual(res.status_code, 201)
+        book = self.env["bf.dav.addressbook"].search([("owner_id", "=", self.user.id), ("slug", "=", "famille")])
+        self.assertEqual(book.name, "Famille")
+        self.assertIn("MKCOL", res.headers.get("Allow", ""))

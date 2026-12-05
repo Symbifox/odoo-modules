@@ -102,6 +102,42 @@ class BfDavCalendar(models.Model):
         self.env["calendar.event"].invalidate_model(["color"])
 
     @api.model
+    def bf_panel_calendars(self, candidates=None):
+        """What the "Calendars" section of the Calendar app has to show.
+
+        Returns the live calendars of the current user, in their own order,
+        and, among the ``candidates`` the panel already holds, the ids of the
+        archived ones it has to drop. Without that second list an archived
+        calendar stays listed as soon as an event of the period on screen
+        points to it, so archiving it does not take it off the screen.
+
+        The answer is bounded to the candidates given: the panel asks about
+        the values it is showing, never about the whole database. Of an
+        archived calendar nothing is returned but its id, never its name. The
+        search runs as superuser because the ``owner_id = user.id`` record rule
+        would otherwise hide someone else's archived calendar, which is exactly
+        the one that reaches the panel through an event. ``active`` is asked
+        for explicitly, so that a caller's ``active_test`` context cannot put
+        an archived calendar back into ``mine``.
+        """
+        mine = self.search(
+            [("owner_id", "=", self.env.uid), ("active", "=", True)], order="sequence, id")
+        # Only integers: a dynamic filter on an event with no calendar carries false.
+        wanted = [c for c in (candidates or [])
+                  if isinstance(c, int) and not isinstance(c, bool) and c > 0]
+        archived_ids = []
+        if wanted:
+            # order="id": the order of this set of ids is never read, and _order
+            # would join res_users then res_partner to sort it.
+            archived_ids = self.sudo().with_context(active_test=False).search(
+                [("id", "in", wanted), ("active", "=", False)], order="id").ids
+        return {
+            "mine": [{"id": cal.id, "display_name": cal.display_name,
+                      "odoo_color": cal.odoo_color} for cal in mine],
+            "archived_ids": archived_ids,
+        }
+
+    @api.model
     def _unique_slug(self, owner_id, base):
         slug, n = base, 1
         while self.with_context(active_test=False).search_count(
