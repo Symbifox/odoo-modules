@@ -5,6 +5,9 @@ Three `ir.config_parameter` rows hold the bridge config:
 - `bf_calendar_nc_talk.user`      — service account NC username
 - `bf_calendar_nc_talk.password`  — service account app password
 
+A fourth, `bf_calendar_nc_talk.moderators`, lists the Nextcloud accounts seated
+as moderators of each new room.
+
 Each Odoo tenant points at its own Nextcloud, so the same module installed
 on different DBs creates rooms on different NC instances.
 """
@@ -33,6 +36,15 @@ class ResConfigSettings(models.TransientModel):
         config_parameter="bf_calendar_nc_talk.password",
         help="Nextcloud app password for the service account "
              "(Settings → Security → Create new app password).",
+    )
+
+    bf_nc_talk_moderators = fields.Char(
+        string="Moderators",
+        config_parameter="bf_calendar_nc_talk.moderators",
+        help="Nextcloud accounts made moderators of every room this button "
+             "creates, separated by commas. Write odoo_login=nextcloud_account "
+             "to limit an account to the rooms that Odoo user organizes. "
+             "Empty: the service account is the room's only member.",
     )
 
     def action_test_nc_talk_connection(self):

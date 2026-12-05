@@ -22,6 +22,10 @@
                             <label for="bf_nc_talk_password" class="col-lg-3 o_light_label"/>
                             <field name="bf_nc_talk_password" password="True"/>
                         </div>
+                        <div class="row">
+                            <label for="bf_nc_talk_moderators" class="col-lg-3 o_light_label"/>
+                            <field name="bf_nc_talk_moderators" placeholder="host@example.com=jdoe"/>
+                        </div>
                         <div class="row mt8">
                             <button name="action_test_nc_talk_connection"
                                     type="object"

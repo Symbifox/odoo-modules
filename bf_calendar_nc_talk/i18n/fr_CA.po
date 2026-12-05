@@ -212,3 +212,18 @@ msgstr ""
 "Ajoute un bouton « + Nextcloud Talk » à côté de « + Réunion Odoo » sur les "
 "événements de l'agenda. Crée une conversation Talk publique par l'API OCS de"
 " Spreed et écrit l'adresse de la salle dans videocall_location."
+
+#. module: bf_calendar_nc_talk
+#: model:ir.model.fields,field_description:bf_calendar_nc_talk.field_res_config_settings__bf_nc_talk_moderators
+msgid "Moderators"
+msgstr "Modérateurs"
+
+#. module: bf_calendar_nc_talk
+#: model:ir.model.fields,help:bf_calendar_nc_talk.field_res_config_settings__bf_nc_talk_moderators
+msgid "Nextcloud accounts made moderators of every room this button creates, separated by commas. Write odoo_login=nextcloud_account to limit an account to the rooms that Odoo user organizes. Empty: the service account is the room's only member."
+msgstr "Comptes Nextcloud nommés modérateurs de chaque salle créée par ce bouton, séparés par des virgules. Écrire login_odoo=compte_nextcloud pour limiter un compte aux salles dont cet usager Odoo est l'organisateur. Vide : le compte de service est le seul membre de la salle."
+
+#. module: bf_calendar_nc_talk
+#: model_terms:ir.ui.view,arch_db:bf_calendar_nc_talk.res_config_settings_view_form_nc_talk
+msgid "host@example.com=jdoe"
+msgstr "hote@example.com=jdupont"

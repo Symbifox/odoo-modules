@@ -33,10 +33,13 @@ patch(CalendarFormController.prototype, {
 
     async beforeExecuteActionButton(clickParams) {
         if (clickParams.name === NC_TALK_ACTION) {
+            // Many2one values are [id, display_name] in Odoo 18 records. The
+            // organizer decides whose moderators the room gets.
+            const organizer = this.model.root.data.user_id;
             const roomUrl = await this.bfNcTalkOrm.call(
                 "calendar.event",
                 "create_nc_talk_room",
-                [this.model.root.data.name || ""]
+                [this.model.root.data.name || "", organizer ? organizer[0] : false]
             );
             if (roomUrl) {
                 this.model.root.update({
