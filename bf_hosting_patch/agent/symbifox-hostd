@@ -34,7 +34,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 CONF_PATH = os.environ.get("SYMBIFOX_CONF", "/etc/symbifox/hostd.conf")
 # Le consentement à être mis à jour à distance est LOCAL, posé à la main, et
 # retirable sans passer par Odoo. Le lot 1 ne l'utilise pas encore ; l'agent le
@@ -563,6 +563,15 @@ def collect():
 # autre monde — les paquets visés n'existent peut-être plus.
 MAX_ORDER_AGE_HOURS = 24
 
+# Ce qu'un nom de paquet reçu du serveur a le droit d'être. 🔴 Jamais un tiret
+# en tête : « -oDPkg::Pre-Invoke::=… » passé à apt-get en devient une OPTION,
+# qui fait exécuter une commande en root. Le serveur refuse la même chose ;
+# l'agent ne s'y fie pas, il refuse de son côté.
+# « paquet- » en fin de nom fait RETIRER le paquet par apt-get, même sous
+# --only-upgrade : pas de tiret final. [0-9] et non \d, qui accepte tous les
+# chiffres Unicode.
+PACKAGE_NAME = re.compile(r"^(?:KB[0-9]{4,8}|[A-Za-z0-9][A-Za-z0-9._+:@~-]{0,127}(?<!-))\Z")
+
 
 def apply_allowed():
     """Le consentement, lu sur le disque à CHAQUE fois.
@@ -716,9 +725,11 @@ def do_poll(conf):
     # L'ordre m'est-il bien destiné ?
     mine = machine_id()
     target = job.get("machine_id")
-    if target and mine and target != mine:
+    # Un ordre sans destinataire n'est pas un ordre pour moi.
+    if not target or not mine or target != mine:
         message = (f"refus : ordre destiné au système {target}, "
-                   f"or je suis {mine}.")
+                   f"or je suis {mine}." if target else
+                   "refus : ordre sans système destinataire.")
         print(message, file=sys.stderr)
         report_back("failed", code=78, output=message)
         return 1
@@ -733,6 +744,15 @@ def do_poll(conf):
         return 0
 
     scope = job.get("scope")
+
+    bad = [str(n) for n in (job.get("packages") or [])
+           if not isinstance(n, str) or not PACKAGE_NAME.match(n)]
+    if bad:
+        message = (f"refus : nom de paquet invalide ({', '.join(bad[:3])}). "
+                   "Rien n'a été appliqué.")
+        print(message, file=sys.stderr)
+        report_back("failed", code=76, output=message)
+        return 1
 
     # La portée « redémarrer seulement » ne consulte AUCUN gestionnaire de
     # paquets : elle n'a rien à installer. On rapporte l'issue AVANT de

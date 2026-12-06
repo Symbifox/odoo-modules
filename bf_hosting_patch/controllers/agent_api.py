@@ -76,7 +76,10 @@ PACKAGE_FIELDS = {
 
 # Les sélections sont validées ici plutôt que laissées à l'ORM : une valeur
 # inconnue venant du réseau doit retomber sur une valeur sûre, pas lever.
-PACKAGE_MANAGERS = ("apt", "dnf", "pacman", "zypper", "apk", "bootc", "other")
+# `winget` : l'agent Windows, qui relève winget ET Windows Update sous
+# ce seul nom. Absent de cette liste jusqu'ici, il tombait en silence.
+PACKAGE_MANAGERS = ("apt", "dnf", "pacman", "zypper", "apk", "bootc", "winget",
+                    "other")
 AUTO_UPDATE_MODES = ("unknown", "off", "download", "security", "all")
 SUPPORT_STATES = ("supported", "ending_soon", "ended", "rolling", "unknown")
 

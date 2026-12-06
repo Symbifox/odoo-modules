@@ -770,11 +770,13 @@ msgstr "Non suivi"
 #. module: bf_hosting_patch
 #: model_terms:ir.actions.act_window,help:bf_hosting_patch.bf_patch_job_action
 msgid ""
-"Nothing is sent to a machine where the file <code>/etc/symbifox/apply-"
-"allowed</code> is missing."
+"Nothing is sent to a machine where the consent file is missing: "
+"<code>/etc/symbifox/apply-allowed</code> on Linux, "
+"<code>C:\\ProgramData\\Symbifox\\apply-allowed</code> on Windows."
 msgstr ""
-"Rien ne part vers une machine dont le fichier\n"
-"                <code>/etc/symbifox/apply-allowed</code> est absent."
+"Rien ne part vers une machine dont le fichier de consentement est absent : "
+"<code>/etc/symbifox/apply-allowed</code> sous Linux, "
+"<code>C:\\ProgramData\\Symbifox\\apply-allowed</code> sous Windows."
 
 #. module: bf_hosting_patch
 #. modules: bf_hosting_patch, bf_linkpage
@@ -1126,8 +1128,14 @@ msgstr "Sécurité en attente"
 
 #. module: bf_hosting_patch
 #: model:ir.model.fields,help:bf_hosting_patch.field_bf_patch_job__package_names
-msgid "Separated by spaces or commas. \"Named packages\" scope only."
-msgstr "Séparés par des espaces ou des virgules. Portée « nommés » seulement."
+msgid ""
+"Separated by spaces or commas. \"Named packages\" scope only. On Windows: a "
+"KB number (KB5072033) for Windows Update, a winget identifier "
+"(Mozilla.Firefox) for an application."
+msgstr ""
+"Séparés par des espaces ou des virgules. Portée « nommés » seulement. Sous "
+"Windows : un numéro KB (KB5072033) pour Windows Update, un identifiant "
+"winget (Mozilla.Firefox) pour une application."
 
 #. module: bf_hosting_patch
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_hosting_maintenance_schedule__service_id
@@ -1251,23 +1259,27 @@ msgstr "Système visé"
 #. module: bf_hosting_patch
 #: model:ir.model.fields,help:bf_hosting_patch.field_bf_patch_report__apply_allowed
 msgid ""
-"The file /etc/symbifox/apply-allowed existed on the machine at report time. "
-"Kept in history here so we can tell WHEN consent was given or withdrawn."
+"The consent file existed on the machine at report time (/etc/symbifox/apply-"
+"allowed on Linux, C:\\ProgramData\\Symbifox\\apply-allowed on Windows). Kept"
+" in history here so we can tell WHEN consent was given or withdrawn."
 msgstr ""
-"Le fichier /etc/symbifox/apply-allowed existait sur la machine au moment du "
-"relevé. Historisé ici pour qu'on puisse dire QUAND le consentement a été "
-"donné ou retiré."
+"Le fichier de consentement existait sur la machine au moment du relevé "
+"(/etc/symbifox/apply-allowed sous Linux, C:\\ProgramData\\Symbifox\\apply-"
+"allowed sous Windows). Historisé ici pour qu'on puisse dire QUAND le "
+"consentement a été donné ou retiré."
 
 #. module: bf_hosting_patch
 #: model:ir.model.fields,help:bf_hosting_patch.field_bf_patch_system__apply_allowed
 msgid ""
-"The file /etc/symbifox/apply-allowed exists on the machine. The machine "
+"The consent file exists on the machine (/etc/symbifox/apply-allowed on "
+"Linux, C:\\ProgramData\\Symbifox\\apply-allowed on Windows). The machine "
 "itself declares it with each report: consent is LOCAL, set by hand, and "
 "withdrawn without going through Odoo."
 msgstr ""
-"Le fichier /etc/symbifox/apply-allowed existe sur la machine. C'est la "
-"machine qui le déclare à chaque relevé : le consentement est LOCAL, posé à "
-"la main, et se retire sans passer par Odoo."
+"Le fichier de consentement existe sur la machine (/etc/symbifox/apply-"
+"allowed sous Linux, C:\\ProgramData\\Symbifox\\apply-allowed sous Windows). "
+"C'est la machine qui le déclare à chaque relevé : le consentement est LOCAL,"
+" posé à la main, et se retire sans passer par Odoo."
 
 #. module: bf_hosting_patch
 #. odoo-python
@@ -1576,11 +1588,46 @@ msgstr "systèmes suivis"
 
 #. module: bf_hosting_patch
 #: model:ir.model.fields.selection,name:bf_hosting_patch.selection__bf_patch_system__package_manager__winget
-msgid "winget"
-msgstr "winget"
+msgid "winget + Windows Update"
+msgstr "winget + Windows Update"
 
 #. module: bf_hosting_patch
 #: model:ir.model.fields.selection,name:bf_hosting_patch.selection__bf_patch_report__package_manager__zypper
 #: model:ir.model.fields.selection,name:bf_hosting_patch.selection__bf_patch_system__package_manager__zypper
 msgid "zypper"
 msgstr "zypper"
+
+#. module: bf_hosting_patch
+#: model_terms:ir.ui.view,arch_db:bf_hosting_patch.bf_patch_system_view_form
+msgid ""
+"Remote apply is ALLOWED on this machine. Consent is the file "
+"<code>C:\\ProgramData\\Symbifox\\apply-allowed</code>: it is withdrawn on "
+"the machine, not here."
+msgstr ""
+"Application à distance AUTORISÉE sur cette machine. Le consentement est le "
+"fichier <code>C:\\ProgramData\\Symbifox\\apply-allowed</code> : il se retire"
+" sur la machine, pas ici."
+
+#. module: bf_hosting_patch
+#: model_terms:ir.ui.view,arch_db:bf_hosting_patch.bf_patch_system_view_form
+msgid ""
+"Windows: security updates come from Windows Update only. winget knows "
+"nothing about security, so a \"Security only\" job leaves applications "
+"untouched. The end of support is not published on the machine: it stays "
+"\"Unknown\"."
+msgstr ""
+"Windows : les correctifs de sécurité ne viennent que de Windows Update. "
+"winget ne sait rien de la sécurité : un ordre « Sécurité seulement » ne "
+"touche donc à aucune application. La fin de support n'est pas publiée sur la"
+" machine : son état reste « Inconnu »."
+
+#. module: bf_hosting_patch
+#. odoo-python
+#: code:addons/bf_hosting_patch/models/bf_patch_job.py:0
+msgid ""
+"Not a package name: %(names)s. A name starts with a letter or a digit, holds "
+"only letters, digits and . _ + : @ ~ -, and does not end with a dash."
+msgstr ""
+"Ce n'est pas un nom de paquet : %(names)s. Un nom commence par une lettre ou "
+"un chiffre, ne contient que des lettres, des chiffres et . _ + : @ ~ -, et ne "
+"finit pas par un tiret."

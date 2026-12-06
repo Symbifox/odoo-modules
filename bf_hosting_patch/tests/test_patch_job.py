@@ -278,3 +278,105 @@ class TestJobApi(HttpCase):
                             {"job_id": job.id, "state": "triomphal"},
                             token=self.token)
         self.assertEqual(answer.status_code, 400)
+
+
+@tagged("post_install", "-at_install")
+class TestPackageNames(JobCase):
+    """Un nom de paquet finit en argument d'apt-get, de dnf ou de winget. Un
+    nom qui commence par un tiret, ou qui porte une espace ou un guillemet, y
+    devient une OPTION : « -oDPkg::Pre-Invoke::=… » exécute une commande en
+    root, « a" "--override" "… » choisit les arguments d'un installateur lancé
+    sous SYSTEM. Le serveur les refuse dès la création de l'ordre."""
+
+    def test_les_noms_ordinaires_passent(self):
+        job = self._job(scope="named",
+                        package_names="KB890830, 7zip.7zip libc6:amd64 g++ "
+                                      "Mozilla.Firefox python3.12")
+        self.assertEqual(len(job.package_list()), 6)
+
+    def test_une_option_deguisee_en_nom_est_refusee(self):
+        for bad in ("-oDPkg::Pre-Invoke::=touch /tmp/x",
+                    'a" "--override" "/LOADINF=x',
+                    "--override",
+                    "paquet=1.2",
+                    "a;b",
+                    "$(id)",
+                    "openssh-server-",
+                    "ssh.-"):
+            with self.subTest(nom=bad), self.assertRaises(ValidationError):
+                self._job(scope="named", package_names=bad)
+
+    def test_un_nom_invalide_parmi_des_bons_suffit(self):
+        with self.assertRaises(ValidationError):
+            self._job(scope="named", package_names="curl -oAPT::x=y")
+
+
+@tagged("post_install", "-at_install")
+class TestLinuxAgentRefusesNames(TransactionCase):
+    """L'agent Linux refuse de son côté : un serveur compromis ne passe pas par
+    la contrainte du modèle. Éprouvé sur le vrai fichier de l'agent, sans réseau
+    ni gestionnaire de paquets : tout ce qui sortirait de la machine est
+    intercepté, et une commande lancée ferait échouer l'essai."""
+
+    def _agent(self, job):
+        import importlib.machinery
+        import importlib.util
+        import os
+        import sys
+
+        path = os.path.join(os.path.dirname(os.path.dirname(__file__)),
+                            "agent", "symbifox-hostd")
+        loader = importlib.machinery.SourceFileLoader("symbifox_hostd_essai", path)
+        spec = importlib.util.spec_from_loader(loader.name, loader)
+        agent = importlib.util.module_from_spec(spec)
+        # Pas de __pycache__ laissé dans le dossier de l'agent.
+        before, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+        try:
+            loader.exec_module(agent)
+        finally:
+            sys.dont_write_bytecode = before
+        sent = []
+
+        def post(url, route, body, token=None):
+            if route.endswith("/poll"):
+                return {"ok": True, "job": job}
+            sent.append(body)
+            return {"ok": True}
+
+        def forbidden(*args, **kwargs):
+            raise AssertionError(f"commande lancée : {args!r}")
+
+        agent.post = post
+        agent.apply_allowed = lambda: True
+        agent.machine_id = lambda: "machine-essai"
+        agent.subprocess = type("S", (), {"run": forbidden, "Popen": forbidden,
+                                          "check_output": forbidden})
+        # Le refus doit venir du contrôle des noms, pas d'un hôte sans
+        # gestionnaire de paquets (qui refuserait aussi, avec le même code).
+        agent.pending = forbidden
+        code = agent.do_poll({"url": "https://odoo.example.com", "token": "t"})
+        return code, sent
+
+    def _job(self, **values):
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        return {"id": 1, "scope": "named", "machine_id": "machine-essai",
+                "created": now, "packages": ["curl"], **values}
+
+    def test_un_nom_qui_est_une_option_est_refuse(self):
+        code, sent = self._agent(self._job(
+            packages=["curl", "-oDPkg::Pre-Invoke::=touch /tmp/x"]))
+        self.assertEqual(code, 1)
+        self.assertEqual(sent[-1].get("exit_code"), 76)
+        self.assertIn("nom de paquet invalide", sent[-1].get("output", ""))
+
+    def test_un_tiret_final_retirerait_le_paquet(self):
+        """« openssh-server- » : apt-get RETIRE le paquet, même sous --only-upgrade."""
+        code, sent = self._agent(self._job(packages=["openssh-server-"]))
+        self.assertEqual(code, 1)
+        self.assertIn("nom de paquet invalide", sent[-1].get("output", ""))
+
+    def test_un_ordre_sans_destinataire_est_refuse(self):
+        code, sent = self._agent(self._job(machine_id=""))
+        self.assertEqual(code, 1)
+        self.assertEqual(sent[-1].get("exit_code"), 78)

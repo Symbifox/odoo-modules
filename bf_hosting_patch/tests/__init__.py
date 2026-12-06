@@ -8,3 +8,5 @@ from . import test_validation_terrain
 from . import test_dashboard_card
 from . import test_lecteurs_maintenance
 from . import test_langue
+from . import test_windows
+from . import test_migration_traductions

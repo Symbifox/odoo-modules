@@ -92,8 +92,9 @@ order, it takes it on waking.
 1. An identified human creates the order in Odoo (`requested_by`).
 2. The server refuses to hand it over unless the machine's last report says
    `apply_allowed`.
-3. The agent refuses to run it unless `/etc/symbifox/apply-allowed` exists on the
-   machine, whatever the server answered.
+3. The agent refuses to run it unless the consent file exists on the machine
+   (`/etc/symbifox/apply-allowed` on Linux, `C:\ProgramData\Symbifox\apply-allowed`
+   on Windows), whatever the server answered.
 
 Only the third really matters: it is **local**, placed by hand, and revoked
 without going through Odoo. A compromised Odoo cannot brick a laptop. The first
@@ -111,6 +112,18 @@ is refused because the repositories carry no security channel: quietly applying
 "everything" instead would be doing something other than what was asked. A
 `named` scope is refused there too, since partial upgrades break dependencies.
 Doing nothing and saying so beats doing something else in silence.
+
+**Package names are checked on both sides (v18.0.4.7.1).** A name ends up as an
+argument to apt-get, dnf, pacman or winget. One that starts with a dash, or
+carries a space or a quote, would become an *option* of the package manager:
+`-oDPkg::Pre-Invoke::=…` makes apt-get run a command as root, and
+`a" "--override" "…` lets winget pick the installer's arguments, run as SYSTEM.
+A name must be a KB number or start with a letter or a digit followed only by
+letters, digits and `. _ + : @ ~ -`, and must not end with a dash (`package-`
+makes apt-get *remove* the package, even under `--only-upgrade`). The server refuses anything else when the
+order is created, and each agent refuses it again on its own side (exit code 76),
+since a compromised server never goes through the model's constraint. An order
+that names no target machine is refused too (exit code 78).
 
 ### Rebooting on its own
 
@@ -169,6 +182,56 @@ a token, and files a first report. Remote application stays closed until
 
 Requirements: `python3` and nothing else. The agent uses only the standard
 library, listens on no port, and does not run continuously.
+
+### On Windows (v18.0.4.7.0)
+
+Same steps 1 and 2, then, in a PowerShell window opened **as administrator**,
+from the `agent` folder copied to the machine:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Url https://odoo.example.com -Code THE-CODE
+```
+
+The agent is `symbifox-hostd.ps1` (PowerShell 5.1, shipped with Windows, no
+dependency). The installer puts it in `C:\ProgramData\Symbifox` and **locks that
+folder** to SYSTEM and Administrators: by default ProgramData lets an ordinary
+account create files there, which would let it replace an agent that runs as
+SYSTEM, or drop the consent file in the administrator's place. It registers two
+scheduled tasks running as SYSTEM: `\Symbifox\Relevé` (daily at noon and at
+startup) and `\Symbifox\Interrogation` (every 5 minutes, enabled only if consent
+already exists). The installer files the first report through the scheduled
+task, not through a bare command, so a report that only fails as SYSTEM shows up
+at install time.
+
+What differs from Linux:
+
+- **Two sources.** Windows Update for the system, winget for applications. The
+  security count comes **only** from Windows Update: winget knows nothing about
+  security. If either source does not answer, the count is unknown, never zero.
+- **End of support is always "Unknown".** Windows does not publish it on the
+  machine, and the module hard-codes no date.
+- **A "Security only" job touches no application.** To update applications, ask
+  for all updates. In the "Named packages" scope, a KB number targets Windows
+  Update and a winget identifier targets an application.
+- **Consent** is `C:\ProgramData\Symbifox\apply-allowed`, and it is refused if
+  the folder lets an ordinary account write to it, is not owned by SYSTEM or
+  Administrators, or is a link. Since v18.0.4.7.1 the installer creates the
+  folder with its permissions in a single call, so it is never open, even for an
+  instant. It refuses a folder that already exists and is a junction, is owned
+  by another account (which would stay in control of its files), or lets
+  ordinary accounts write to it: nothing in such a folder can be trusted, so it
+  asks for the folder to be deleted rather than repairing it. The scheduled
+  tasks call `cmd.exe` and PowerShell by their absolute paths, with no working
+  directory.
+- **Reboot** comes with two minutes' notice (`shutdown /r /t 120`): a
+  workstation has someone sitting in front of it.
+- **Applications seen as SYSTEM.** Running as SYSTEM, winget sees the
+  applications installed for the whole machine, not those a user installed for
+  themselves alone. The report says so in its auto-update detail rather than
+  passing off a zero as "up to date".
+
+On upgrade to 18.0.4.7.0, the French help texts that named only the Linux
+consent path are replaced, unless they were edited by hand.
 
 ## What the report does not do
 
@@ -243,13 +306,20 @@ odoo -d <db> -u bf_hosting_patch --test-enable --test-tags=/bf_hosting_patch \
      --stop-after-init --db-filter='^<db>$' --http-port=8169
 ```
 
-97 tests, weighted towards the unhappy paths: missing token, revoked token,
+117 tests, weighted towards the unhappy paths: missing token, revoked token,
 unreadable body, oversized body, invented selection value, duplicate machine-id,
 a hardware UUID already carried by another record (archived ones included), the
 flip to `stale` as time passes with nothing written, an order handed to the
 wrong machine, an order without local consent, a refusal that must withdraw the
-consent, counters left behind by an applied order, and a terminal state an agent
-tries to rewrite.
+consent, counters left behind by an applied order, a terminal state an agent
+tries to rewrite, a package name that would smuggle in an option or end with a
+dash, and the Linux agent refusing such a name, or an order with no target, without running anything. On the Windows side: a winget report accepted end to end, a
+silent source that leaves the machine blind, the two sides of a dual boot kept on
+one record, the same hardware refused on another record, and the translation
+migration that replaces shipped French but never a hand edit. The Windows agent has
+its own tests in `agent/essais/`: the winget parser, run against raw captured
+output, and the refusals (an option disguised as a package name, a quote handed
+to winget, an order with no target or meant for another machine).
 On the tile side: the template anchor replayed against `bf_home`'s own template,
 the user without access who must neither see the card nor read a failure,
 per-client isolation of the counters, and each number matching the list its

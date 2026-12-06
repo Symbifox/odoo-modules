@@ -1,0 +1,9 @@
+   -    \    |                                                                                                                            -    \                                                                                                                         Name                                                  Id                          Version      Available
+------------------------------------------------------------------------------------------------------------------
+Microsoft Teams                                       Microsoft.Teams             1.0.0.0      26304.1207.5384.858
+App Installer                                         Microsoft.AppInstaller      1.21.10120.0 1.29.380
+Outlook for Windows                                   Microsoft.Outlook           1.0.0.0      1.2026.1026.100
+Microsoft Visual C++ 2015 UWP Desktop Runtime Package Microsoft.VCLibs.Desktop.14 14.0.30704.0 14.0.33728.0
+Microsoft Visual C++ 2015 UWP Runtime Package         Microsoft.VCLibs.14         14.0.30704.0 14.0.33519.0
+Terminal Windows                                      Microsoft.WindowsTerminal   1.18.10301.0 1.25.3131.0
+6 upgrades available.

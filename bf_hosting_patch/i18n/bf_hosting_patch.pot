@@ -1,11 +1,13 @@
-# Translation template for Hébergement : Mises à jour du système.
-# The module's source strings are written in English.
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_hosting_patch
+#
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_hosting_patch 18.0.4.6.0\n"
+"Project-Id-Version: bf_hosting_patch 18.0.4.7.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-11 12:24+0000\n"
-"PO-Revision-Date: 2026-10-11 12:24+0000\n"
+"POT-Creation-Date: 2026-12-06 00:43+0000\n"
+"PO-Revision-Date: 2026-12-06 00:43+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -93,13 +95,11 @@ msgid "A target system requires the machine it runs on."
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__message_needaction
 msgid "Action Needed"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage, bf_otp
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__active
 msgid "Active"
 msgstr ""
@@ -142,7 +142,6 @@ msgid "Applied"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__message_attachment_count
 msgid "Attachment Count"
 msgstr ""
@@ -162,6 +161,11 @@ msgstr ""
 #. module: bf_hosting_patch
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_package__version_candidate
 msgid "Available version"
+msgstr ""
+
+#. module: bf_hosting_patch
+#: model:ir.model,name:bf_hosting_patch.model_bf_dashboard
+msgid "Blue Fox dashboard"
 msgstr ""
 
 #. module: bf_hosting_patch
@@ -197,13 +201,16 @@ msgid "Claimed on"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_otp
-#. odoo-javascript
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_job__partner_id
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_report__partner_id
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__partner_id
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_hosting_maintenance_schedule__partner_id
 msgid "Client"
+msgstr ""
+
+#. module: bf_hosting_patch
+#: model:ir.model,name:bf_hosting_patch.model_hosting_endpoint
+msgid "Client fleet endpoint / server"
 msgstr ""
 
 #. module: bf_hosting_patch
@@ -224,7 +231,6 @@ msgid "Completed on %s"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage, bf_otp
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_job__create_uid
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_package__create_uid
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_report__create_uid
@@ -233,8 +239,6 @@ msgid "Created by"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage, bf_otp
-#. odoo-javascript
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_job__create_date
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_package__create_date
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_report__create_date
@@ -279,7 +283,6 @@ msgid "Disk"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage, bf_otp
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_job__display_name
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_package__display_name
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_report__display_name
@@ -336,7 +339,6 @@ msgid "Exit code"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields.selection,name:bf_hosting_patch.selection__bf_patch_job__state__expired
 msgid "Expired"
 msgstr ""
@@ -353,7 +355,6 @@ msgid "Failed"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__failed_message_ids
 msgid "Failed Messages"
 msgstr ""
@@ -382,13 +383,11 @@ msgid "Fleet endpoint"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__message_follower_ids
 msgid "Followers"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__message_partner_ids
 msgid "Followers (Partners)"
 msgstr ""
@@ -405,7 +404,6 @@ msgid "Generate an enrollment code"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage, bf_otp
 #: model_terms:ir.ui.view,arch_db:bf_hosting_patch.bf_patch_job_view_search
 #: model_terms:ir.ui.view,arch_db:bf_hosting_patch.bf_patch_report_view_search
 #: model_terms:ir.ui.view,arch_db:bf_hosting_patch.bf_patch_system_view_search
@@ -419,7 +417,6 @@ msgid "Hardware UUID"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__has_message
 msgid "Has Message"
 msgstr ""
@@ -427,6 +424,11 @@ msgstr ""
 #. module: bf_hosting_patch
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_hosting_endpoint__hosted_service_count
 msgid "Hosted services"
+msgstr ""
+
+#. module: bf_hosting_patch
+#: model:ir.model,name:bf_hosting_patch.model_hosting_maintenance_schedule
+msgid "Hosting maintenance schedule"
 msgstr ""
 
 #. module: bf_hosting_patch
@@ -455,7 +457,6 @@ msgid "Hostname"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage, bf_otp
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_job__id
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_package__id
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_report__id
@@ -470,13 +471,11 @@ msgid "IT fleet"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,help:bf_hosting_patch.field_bf_patch_system__message_needaction
 msgid "If checked, new messages require your attention."
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,help:bf_hosting_patch.field_bf_patch_system__message_has_error
 #: model:ir.model.fields,help:bf_hosting_patch.field_bf_patch_system__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
@@ -516,7 +515,6 @@ msgid "Instructions:"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__message_is_follower
 msgid "Is Follower"
 msgstr ""
@@ -543,7 +541,6 @@ msgid "Last 7 days"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage, bf_otp
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_job__write_uid
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_package__write_uid
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_report__write_uid
@@ -552,7 +549,6 @@ msgid "Last Updated by"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage, bf_otp
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_job__write_date
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_package__write_date
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_report__write_date
@@ -625,37 +621,31 @@ msgid "Maintenance task completed on %s"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__message_content
 msgid "Message Content"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__message_has_error
 msgid "Message Delivery error"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__message_search
 msgid "Message Search"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,help:bf_hosting_patch.field_bf_patch_system__message_content
 msgid "Message content, to be used only in searches"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,help:bf_hosting_patch.field_bf_patch_system__message_search
 msgid "Message search, to be used only in searches"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__message_ids
 msgid "Messages"
 msgstr ""
@@ -740,18 +730,17 @@ msgstr ""
 #. module: bf_hosting_patch
 #: model_terms:ir.actions.act_window,help:bf_hosting_patch.bf_patch_job_action
 msgid ""
-"Nothing is sent to a machine where the file <code>/etc/symbifox/apply-"
-"allowed</code> is missing."
+"Nothing is sent to a machine where the consent file is missing: "
+"<code>/etc/symbifox/apply-allowed</code> on Linux, "
+"<code>C:\\ProgramData\\Symbifox\\apply-allowed</code> on Windows."
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__message_needaction_counter
 msgid "Number of Actions"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__message_has_error_counter
 msgid "Number of errors"
 msgstr ""
@@ -762,13 +751,11 @@ msgid "Number of hosting services that go down if the machine reboots."
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,help:bf_hosting_patch.field_bf_patch_system__message_needaction_counter
 msgid "Number of messages requiring action"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,help:bf_hosting_patch.field_bf_patch_system__message_has_error_counter
 msgid "Number of messages with delivery error"
 msgstr ""
@@ -900,7 +887,6 @@ msgid "Queued jobs"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__rating_ids
 msgid "Ratings"
 msgstr ""
@@ -984,6 +970,14 @@ msgid ""
 msgstr ""
 
 #. module: bf_hosting_patch
+#: model_terms:ir.ui.view,arch_db:bf_hosting_patch.bf_patch_system_view_form
+msgid ""
+"Remote apply is ALLOWED on this machine. Consent is the file "
+"<code>C:\\ProgramData\\Symbifox\\apply-allowed</code>: it is withdrawn on "
+"the machine, not here."
+msgstr ""
+
+#. module: bf_hosting_patch
 #: model_terms:ir.ui.view,arch_db:bf_hosting_patch.bf_patch_job_view_form
 msgid "Remove from queue"
 msgstr ""
@@ -1050,7 +1044,6 @@ msgid "Running kernel"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__message_has_sms_error
 msgid "SMS Delivery error"
 msgstr ""
@@ -1086,7 +1079,10 @@ msgstr ""
 
 #. module: bf_hosting_patch
 #: model:ir.model.fields,help:bf_hosting_patch.field_bf_patch_job__package_names
-msgid "Separated by spaces or commas. \"Named packages\" scope only."
+msgid ""
+"Separated by spaces or commas. \"Named packages\" scope only. On Windows: a "
+"KB number (KB5072033) for Windows Update, a winget identifier "
+"(Mozilla.Firefox) for an application."
 msgstr ""
 
 #. module: bf_hosting_patch
@@ -1118,7 +1114,6 @@ msgid "Silent systems"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_job__state
 #: model_terms:ir.ui.view,arch_db:bf_hosting_patch.bf_patch_job_view_search
 #: model_terms:ir.ui.view,arch_db:bf_hosting_patch.bf_patch_system_view_search
@@ -1209,14 +1204,16 @@ msgstr ""
 #. module: bf_hosting_patch
 #: model:ir.model.fields,help:bf_hosting_patch.field_bf_patch_report__apply_allowed
 msgid ""
-"The file /etc/symbifox/apply-allowed existed on the machine at report time. "
-"Kept in history here so we can tell WHEN consent was given or withdrawn."
+"The consent file existed on the machine at report time (/etc/symbifox/apply-"
+"allowed on Linux, C:\\ProgramData\\Symbifox\\apply-allowed on Windows). Kept"
+" in history here so we can tell WHEN consent was given or withdrawn."
 msgstr ""
 
 #. module: bf_hosting_patch
 #: model:ir.model.fields,help:bf_hosting_patch.field_bf_patch_system__apply_allowed
 msgid ""
-"The file /etc/symbifox/apply-allowed exists on the machine. The machine "
+"The consent file exists on the machine (/etc/symbifox/apply-allowed on "
+"Linux, C:\\ProgramData\\Symbifox\\apply-allowed on Windows). The machine "
 "itself declares it with each report: consent is LOCAL, set by hand, and "
 "withdrawn without going through Odoo."
 msgstr ""
@@ -1292,7 +1289,6 @@ msgid ""
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_otp
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__agent_token_hash
 msgid "Token hash"
 msgstr ""
@@ -1401,13 +1397,11 @@ msgid "Updates pending"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,field_description:bf_hosting_patch.field_bf_patch_system__website_message_ids
 msgid "Website Messages"
 msgstr ""
 
 #. module: bf_hosting_patch
-#. modules: bf_hosting_patch, bf_linkpage
 #: model:ir.model.fields,help:bf_hosting_patch.field_bf_patch_system__website_message_ids
 msgid "Website communication history"
 msgstr ""
@@ -1445,6 +1439,15 @@ msgstr ""
 #. module: bf_hosting_patch
 #: model:ir.model.fields.selection,name:bf_hosting_patch.selection__bf_patch_system__os_family__windows
 msgid "Windows"
+msgstr ""
+
+#. module: bf_hosting_patch
+#: model_terms:ir.ui.view,arch_db:bf_hosting_patch.bf_patch_system_view_form
+msgid ""
+"Windows: security updates come from Windows Update only. winget knows "
+"nothing about security, so a \"Security only\" job leaves applications "
+"untouched. The end of support is not published on the machine: it stays "
+"\"Unknown\"."
 msgstr ""
 
 #. module: bf_hosting_patch
@@ -1511,12 +1514,21 @@ msgid "tracked systems"
 msgstr ""
 
 #. module: bf_hosting_patch
+#: model:ir.model.fields.selection,name:bf_hosting_patch.selection__bf_patch_report__package_manager__winget
 #: model:ir.model.fields.selection,name:bf_hosting_patch.selection__bf_patch_system__package_manager__winget
-msgid "winget"
+msgid "winget + Windows Update"
 msgstr ""
 
 #. module: bf_hosting_patch
 #: model:ir.model.fields.selection,name:bf_hosting_patch.selection__bf_patch_report__package_manager__zypper
 #: model:ir.model.fields.selection,name:bf_hosting_patch.selection__bf_patch_system__package_manager__zypper
 msgid "zypper"
+msgstr ""
+
+#. module: bf_hosting_patch
+#. odoo-python
+#: code:addons/bf_hosting_patch/models/bf_patch_job.py:0
+msgid ""
+"Not a package name: %(names)s. A name starts with a letter or a digit, holds "
+"only letters, digits and . _ + : @ ~ -, and does not end with a dash."
 msgstr ""

@@ -79,8 +79,9 @@ class BfPatchReport(models.Model):
 
     apply_allowed = fields.Boolean(
         string="Remote apply allowed",
-        help="The file /etc/symbifox/apply-allowed existed on the machine "
-             "at report time. Kept in history here so we can tell WHEN "
+        help="The consent file existed on the machine at report time "
+             "(/etc/symbifox/apply-allowed on Linux, "
+             "C:\\ProgramData\\Symbifox\\apply-allowed on Windows). Kept in history here so we can tell WHEN "
              "consent was given or withdrawn.",
     )
     reboot_required = fields.Boolean(string="Reboot required")
@@ -95,6 +96,10 @@ class BfPatchReport(models.Model):
             ("zypper", "zypper"),
             ("apk", "apk"),
             ("bootc", "bootc / rpm-ostree"),
+            # 🔴 Sans cette ligne, le premier relevé Windows levait à
+            # l'écriture : la sélection du système connaissait winget, pas
+            # celle du relevé.
+            ("winget", "winget + Windows Update"),
             ("other", "Other"),
         ],
         string="Package manager",

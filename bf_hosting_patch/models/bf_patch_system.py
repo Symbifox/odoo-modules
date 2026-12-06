@@ -35,7 +35,7 @@ STATE_SEVERITY = (
 
 PACKAGE_MANAGERS = [
     ("apt", "apt"), ("dnf", "dnf"), ("pacman", "pacman"), ("zypper", "zypper"),
-    ("apk", "apk"), ("bootc", "bootc / rpm-ostree"), ("winget", "winget"),
+    ("apk", "apk"), ("bootc", "bootc / rpm-ostree"), ("winget", "winget + Windows Update"),
     ("other", "Other"),
 ]
 
@@ -158,7 +158,9 @@ class BfPatchSystem(models.Model):
 
     apply_allowed = fields.Boolean(
         string="Remote apply allowed", readonly=True,
-        help="The file /etc/symbifox/apply-allowed exists on the machine. "
+        help="The consent file exists on the machine "
+             "(/etc/symbifox/apply-allowed on Linux, "
+             "C:\\ProgramData\\Symbifox\\apply-allowed on Windows). "
              "The machine itself declares it with each report: consent is "
              "LOCAL, set by hand, and withdrawn without going through "
              "Odoo.",

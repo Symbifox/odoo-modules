@@ -30,11 +30,23 @@ pour qu'un Odoo compromis ne transforme pas un portable en machine briquée.
 """
 
 import logging
+import re
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
+
+# Ce qu'un nom de paquet a le droit d'être : un numéro KB, ou un nom de paquet
+# ou un identifiant winget. Jamais un tiret en tête, ni une espace, un guillemet
+# ou un « = » : le nom finit en argument d'apt-get, de dnf ou de winget, et
+# « -oDPkg::Pre-Invoke::=… » ou « a" "--override" "… » y deviennent des OPTIONS,
+# qui font exécuter une commande en root ou en SYSTEM. Les agents refusent la
+# même chose de leur côté : un serveur compromis ne passe pas par ici.
+# « paquet- » en fin de nom fait RETIRER le paquet par apt-get, même sous
+# --only-upgrade : pas de tiret final. [0-9] et non \d, qui accepte tous les
+# chiffres Unicode.
+PACKAGE_NAME = re.compile(r"^(?:KB[0-9]{4,8}|[A-Za-z0-9][A-Za-z0-9._+:@~-]{0,127}(?<!-))\Z")
 
 # Un ordre que personne n'a ramassé finit par mourir plutôt que d'attendre une
 # machine décommissionnée.
@@ -103,7 +115,9 @@ class BfPatchJob(models.Model):
     )
     package_names = fields.Char(
         string="Packages",
-        help="Separated by spaces or commas. \"Named packages\" scope only.",
+        help="Separated by spaces or commas. \"Named packages\" scope only. "
+             "On Windows: a KB number (KB5072033) for Windows Update, a "
+             "winget identifier (Mozilla.Firefox) for an application.",
     )
     reboot_after = fields.Selection(
         selection=[
@@ -149,6 +163,15 @@ class BfPatchJob(models.Model):
                 raise ValidationError(
                     _("A \"named packages\" scope without any package "
                       "would apply nothing.")
+                )
+            bad = [name for name in job.package_list()
+                   if not PACKAGE_NAME.match(name)]
+            if bad:
+                raise ValidationError(
+                    _("Not a package name: %(names)s. A name starts with a "
+                      "letter or a digit, holds only letters, digits and "
+                      ". _ + : @ ~ -, and does not end with a dash.",
+                      names=", ".join(bad[:5]))
                 )
 
     @api.constrains("scope", "reboot_after")

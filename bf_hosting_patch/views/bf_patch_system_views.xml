@@ -48,8 +48,16 @@
                         </button>
                     </div>
                     <div class="alert alert-info" role="status"
-                         invisible="not apply_allowed">
+                         invisible="not apply_allowed or os_family == 'windows'">
                         Remote apply is ALLOWED on this machine. Consent is the file <code>/etc/symbifox/apply-allowed</code>: it is withdrawn on the machine, not here.
+                    </div>
+                    <div class="alert alert-info" role="status"
+                         invisible="not apply_allowed or os_family != 'windows'">
+                        Remote apply is ALLOWED on this machine. Consent is the file <code>C:\ProgramData\Symbifox\apply-allowed</code>: it is withdrawn on the machine, not here.
+                    </div>
+                    <div class="alert alert-secondary" role="status"
+                         invisible="os_family != 'windows'">
+                        Windows: security updates come from Windows Update only. winget knows nothing about security, so a "Security only" job leaves applications untouched. The end of support is not published on the machine: it stays "Unknown".
                     </div>
                     <div class="alert alert-warning" role="status"
                          invisible="patch_state != 'stale'">
