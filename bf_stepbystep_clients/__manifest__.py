@@ -91,7 +91,17 @@
     #   « Destinataire du code d'accès » par mandat : un contact actif de la
     #   partie que la page nomme, jamais du payeur, revérifié à chaque envoi.
     #   Le changer oublie les codes et les appareils reconnus.
-    "version": "18.0.2.12.0",
+    # 18.0.2.12.1: deux correctifs du code d'accès. Les routes à page ne
+    #   prennent plus de préfixe de langue : sur une instance à deux langues,
+    #   un navigateur hors de la langue par défaut était renvoyé vers
+    #   `/<langue>/progression/…`, le témoin d'appareil ne suivait pas et la
+    #   page redemandait un code après un code juste. Une adresse déjà
+    #   préfixée (signet) est ramenée sans préfixe, et le témoin se pose aussi
+    #   sous chaque préfixe de langue active, pour les formulaires des modules
+    #   ponts (questionnaire). Et le code d'un mandat sans société part sous
+    #   l'adresse de la société que la page montre, plus sous l'adresse par
+    #   défaut de l'instance ; avec une société, le gabarit décide toujours.
+    "version": "18.0.2.12.1",
     "category": "Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

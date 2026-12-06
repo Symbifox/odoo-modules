@@ -9,3 +9,4 @@ from . import test_liens
 from . import test_apercu
 from . import test_rien_a_fournir
 from . import test_destinataire
+from . import test_expediteur_et_langue

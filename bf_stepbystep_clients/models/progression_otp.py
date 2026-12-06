@@ -301,14 +301,25 @@ class ProgressionOtp(models.Model):
         part sur le projet, et le gabarit les lit par `ctx`.
         """
         langue = self.env.context.get("lang") or projet.partner_id.lang
+        valeurs = {"email_to": destinataire, "auto_delete": True}
+        if not projet.company_id:
+            # 🔴 Mandat SANS société (18.0.2.12.1) : le gabarit lit
+            # `object.company_id`, vide ici, et le code partait sous l'adresse
+            # par défaut de l'instance, celle d'aucune société. L'enveloppe du
+            # courriel, elle, prenait déjà la société courante : l'adresse la
+            # rejoint. Avec une société, le gabarit garde la main : un « De »
+            # réglé à l'écran reste respecté.
+            societe = self.env.company
+            expediteur = societe.partner_id.email_formatted or societe.email
+            if expediteur:
+                valeurs["email_from"] = expediteur
         try:
             courriel_id = gabarit.sudo().with_context(
                 bf_progression_code=code,
                 bf_progression_minutes=self._minutes(),
                 bf_progression_lang=langue,
             ).send_mail(
-                projet.id, force_send=False,
-                email_values={"email_to": destinataire, "auto_delete": True})
+                projet.id, force_send=False, email_values=valeurs)
         except (IntegrityError, OperationalError):
             raise
         except Exception:

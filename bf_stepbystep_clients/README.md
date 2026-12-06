@@ -286,6 +286,23 @@ for the two cases that happen: someone leaves the client's team although their
 device stays recognised for 90 days, and someone holding the link burns the
 attempts and the hour's codes, leaving the real client locked out.
 
+### Two fixes to the access code (v18.0.2.12.1)
+
+- On an instance with two languages, a visitor whose browser was not in the
+  default language was sent to the page under a language prefix
+  (`/fr/progression/…`). The device cookie, bound to `/progression/<id>/`,
+  did not follow: after a correct code, the page asked for a new one and
+  sent another email. The page routes no longer take a language prefix; the
+  page already speaks the language of the mandate's client. An address that
+  already carries a prefix (a bookmark from before this fix) is redirected
+  to the same address without it. The device cookie is also set under each
+  active language prefix, so a form of a bridge module (the questionnaire)
+  that keeps its prefix still finds it.
+- The code of a mandate without a company left under the instance's default
+  sender address. It now leaves under the address of the company the page
+  shows. A mandate with a company keeps the sender of the email template, as
+  before.
+
 ## The mandate manager is notified (v18.0.2.8.0)
 
 When the client acts on the page, the project manager of the mandate (the

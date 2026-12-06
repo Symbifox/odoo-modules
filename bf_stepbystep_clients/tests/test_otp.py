@@ -357,11 +357,13 @@ class TestCodeDuPortail(HttpCase, _Mandat):
         reponse = self._poster_le_code(CODE, csrf=self._csrf(page))
         self.assertEqual(reponse.status_code, 303)
         temoin = "bf_progression_device_%s" % self.projet.id
-        self.assertIn(temoin, reponse.cookies)
+        # Un témoin par chemin (un par langue active) : on lit celui du chemin nu.
+        jeton_appareil = reponse.cookies.get(temoin, path="/progression/%s/" % self.projet.id)
+        self.assertTrue(jeton_appareil)
         appareil = self.Appareils.sudo().search([("project_id", "=", self.projet.id)])
         self.assertEqual(len(appareil), 1)
         # Le jeton de l'appareil n'est pas en base, seule son empreinte.
-        self.assertNotEqual(appareil.token_hash, reponse.cookies[temoin])
+        self.assertNotEqual(appareil.token_hash, jeton_appareil)
         # Et la page s'ouvre maintenant pour de vrai.
         page = self._ouvrir().text
         self.assertIn("Pièces du client", page)
@@ -446,7 +448,8 @@ class TestCodeDuPortail(HttpCase, _Mandat):
         autre.progression_otp_required = True
         self._demander()
         reponse = self._poster_le_code(CODE)
-        jeton_appareil = reponse.cookies["bf_progression_device_%s" % self.projet.id]
+        jeton_appareil = reponse.cookies.get(
+            "bf_progression_device_%s" % self.projet.id, path="/progression/%s/" % self.projet.id)
 
         adresse = "/progression/%s/%s" % (autre.id, autre.progression_portal_token)
         with self._avec_code_fixe():

@@ -12,6 +12,7 @@ se retrouverait collée quelque part de public.
 """
 import logging
 from email.utils import parseaddr
+from urllib.parse import unquote, urlsplit
 
 from psycopg2 import IntegrityError, OperationalError
 from werkzeug.utils import redirect
@@ -186,8 +187,28 @@ class ProgressionPortail(http.Controller):
         # website=True : là où le module `website` est installé (la démo), il étend
         # la mise en page publique et attend `website` dans le rendu ; sans lui, 500.
         # Sans `website`, le drapeau est ignoré.
-        type="http", auth="public", methods=["GET"], website=True, sitemap=False)
+        # 🔴 `multilang=False` (18.0.2.12.1) : sur une instance à deux langues,
+        # un navigateur hors de la langue par défaut était renvoyé vers
+        # `/<langue>/progression/…`, où le témoin d'appareil (chemin
+        # `/progression/<id>/`) ne suivait pas : après un code juste, la page en
+        # redemandait un, et un courriel de plus partait. La page parle déjà la
+        # langue du client du mandat : le préfixe n'apportait rien.
+        type="http", auth="public", methods=["GET"], website=True,
+        multilang=False, sitemap=False)
     def progression_page(self, project_id, token, **kw):
+        # 🔴 Une adresse DÉJÀ préfixée (`/en/progression/…` : un signet ou
+        # l'historique d'avant 18.0.2.12.1) échappe à `multilang=False`. Odoo
+        # n'y trouve pas la route, retire le préfixe et sert la page en 200
+        # sous l'adresse préfixée, où le témoin d'appareil ne suit pas : un
+        # code par visite. On la ramène sans préfixe. `REQUEST_URI` garde
+        # l'adresse demandée ; absente (gevent), rien ne change. On ne renvoie
+        # que si elle DIFFÈRE du chemin servi : jamais de boucle, même quand
+        # le site a renommé la route par une réécriture 308.
+        origine = unquote(urlsplit(
+            request.httprequest.environ.get("REQUEST_URI") or "").path)
+        if origine and origine != request.httprequest.path:
+            return request.redirect_query(
+                request.httprequest.path, request.httprequest.args, code=303)
         # `exiger_otp=False` : si le mandat demande un code, c'est cette page
         # qui le demande, elle ne peut pas se refuser elle-même.
         projet = self._progression_projet(project_id, token, exiger_otp=False)
@@ -225,6 +246,15 @@ class ProgressionPortail(http.Controller):
         reponse = request.render(
             "bf_stepbystep_clients.progression_portal_page", valeurs,
             headers=EN_TETES)
+        # 🔴 L'appareil est reconnu : son témoin se repose sous TOUS ses chemins
+        # (18.0.2.12.1). Un appareil reconnu avant cette version, ou avant
+        # l'activation d'une langue, n'avait que le chemin nu, et le formulaire
+        # préfixé d'un pont (questionnaire) répondait 404 jusqu'à son expiration.
+        # Même valeur, rien de neuf n'est délivré ; la validité reste celle de
+        # l'appareil en base.
+        jeton_appareil = request.httprequest.cookies.get(TEMOIN_APPAREIL % projet.id)
+        if jeton_appareil and projet._progression_otp_exige():
+            self._progression_poser_temoin(reponse, projet, jeton_appareil)
         return reponse
 
     @http.route(
@@ -232,7 +262,9 @@ class ProgressionPortail(http.Controller):
         # 🔴 `auth="user"` laisse entrer un usager PORTAIL : la garde de
         # publication (groupe « Projet : administrateur » et droit d'écrire CE
         # projet) fait le tri, et tout refus répond 404 comme la page du client.
-        type="http", auth="user", methods=["GET"], website=True, sitemap=False)
+        # `multilang=False` : comme la page du client, qu'il montre.
+        type="http", auth="user", methods=["GET"], website=True,
+        multilang=False, sitemap=False)
     def progression_preview(self, project_id, **kw):
         """La page du client, vue par le personnel : sans jeton ni code.
 
@@ -360,7 +392,9 @@ class ProgressionPortail(http.Controller):
 
     @http.route(
         ["/progression/<int:project_id>/<string:token>/code"],
-        type="http", auth="public", methods=["POST"], website=True, sitemap=False)
+        # `multilang=False` : le témoin posé ici vaut pour le chemin de la page.
+        type="http", auth="public", methods=["POST"], website=True,
+        multilang=False, sitemap=False)
     def progression_code(self, project_id, token, **kw):
         """Vérifie le code et retient l'appareil.
 
@@ -403,13 +437,42 @@ class ProgressionPortail(http.Controller):
                 "Code de progression illisible pour le projet %s", project_id)
             return request.not_found()
         reponse = redirect("/progression/%s/%s" % (projet.id, token), code=303)
-        jours = request.env["bf.progression.device"].sudo()._jours()
-        reponse.set_cookie(
-            TEMOIN_APPAREIL % projet.id, jeton_appareil,
-            max_age=jours * 24 * 3600, httponly=True,
-            secure=request.httprequest.is_secure, samesite="Lax",
-            path="/progression/%s/" % projet.id)
+        self._progression_poser_temoin(reponse, projet, jeton_appareil)
         return reponse
+
+    @classmethod
+    def _progression_poser_temoin(cls, reponse, projet, jeton_appareil):
+        """Pose le témoin de l'appareil sous chacun de ses chemins."""
+        jours = request.env["bf.progression.device"].sudo()._jours()
+        for chemin in cls._progression_chemins_du_temoin(projet):
+            reponse.set_cookie(
+                TEMOIN_APPAREIL % projet.id, jeton_appareil,
+                max_age=jours * 24 * 3600, httponly=True,
+                secure=request.httprequest.is_secure, samesite="Lax",
+                path=chemin)
+
+    @classmethod
+    def _progression_chemins_du_temoin(cls, projet):
+        """Les chemins sous lesquels le témoin de l'appareil voyage.
+
+        🔴 Pas seulement `/progression/<mandat>/` (18.0.2.12.1). Les routes du
+        module ne prennent plus de préfixe de langue, mais celles d'un module
+        pont, oui : le formulaire du questionnaire (`website=True`, multilang
+        par défaut) est préfixé `/<langue>/progression/<mandat>/…` dès que la
+        langue du client n'est pas celle par défaut. Posé sous le seul chemin
+        nu, le témoin n'accompagnait pas ce formulaire, et la garde du pont
+        répondait 404 à un client qui venait de donner le bon code.
+
+        Chaque chemin reste borné au mandat. Un appareil reconnu AVANT (sous
+        le seul chemin nu, ou avant l'activation d'une langue) n'a pas tous
+        ses chemins : la page, qui le reconnaît par le chemin nu, les repose à
+        chaque visite (voir `progression_page`).
+        """
+        chemins = ["/progression/%s/" % projet.id]
+        codes = request.env["res.lang"].sudo().search([]).mapped("url_code")
+        chemins += ["/%s/progression/%s/" % (code, projet.id)
+                    for code in sorted(set(codes)) if code]
+        return chemins
 
     @http.route(
         ["/progression/<int:project_id>/<string:token>/deposit/<int:document_id>"],
