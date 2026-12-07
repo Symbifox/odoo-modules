@@ -26,6 +26,8 @@ Les essais comptent ce qu'ils ont mesuré : une garde qui ne trouve plus de
 tableau à éprouver doit échouer, pas passer au vert.
 """
 
+import re
+
 from lxml import html as lxml_html
 
 from odoo.tests import TransactionCase, tagged
@@ -179,6 +181,28 @@ class SansColspanCase(TransactionCase):
                         tables, 0,
                         f"{xmlid} ne rend plus de tableau : la garde n'a rien "
                         "mesuré")
+
+    def test_card_shrinks_on_a_narrow_screen(self):
+        """L'enveloppe ne fixe pas ses 520 px dans le style.
+
+        `width: 520px; max-width: 100%` ne rétrécit PAS dans la cellule d'un
+        tableau (la mise en page du courriel) : le pourcentage compte pour
+        rien dans le calcul des largeurs, et le courriel faisait 610 px sur
+        un téléphone de 390 px. La forme qui rétrécit : `width: 100%;
+        max-width: 520px`. L'attribut `width="520"` reste (Word, et l'essai
+        ci-dessous).
+        """
+        racine = lxml_html.fragment_fromstring(
+            self._rendre("bf_signature_card"), create_parent="div")
+        enveloppe = next(racine.iter("table"))
+        style = re.sub(r"\s+", "", enveloppe.get("style") or "").lower()
+        declarations = dict(
+            d.split(":", 1) for d in style.split(";") if ":" in d)
+        self.assertEqual(declarations.get("width"), "100%", style)
+        self.assertEqual(declarations.get("max-width"), "520px", style)
+        # La coupure des mots vit sur la signature, pas sur la mise en page :
+        # sans elle, logo | barre | adresse courriel déborde encore à 390 px.
+        self.assertEqual(declarations.get("overflow-wrap"), "anywhere", style)
 
     def test_card_buttons_span_the_card_width(self):
         """La raison d'être de la carte en deux tableaux.

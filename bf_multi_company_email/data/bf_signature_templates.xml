@@ -57,11 +57,35 @@
       selon la police du système. D'où son absence.
 
       Pas de `white-space: nowrap` non plus, et ce que ça donne dépend du
-      moteur. Dans un navigateur, la table extérieure de la carte porte
-      `max-width: 100%` : un quatrième lien, ou un écran étroit, fait replier
-      le libellé DANS son bouton et la carte garde sa largeur. Sous Word,
-      `max-width` est ignoré : là, la rangée ÉLARGIT la carte. Le `nowrap` de
-      l'ancienne rangée, lui, débordait dans les deux moteurs.
+      moteur. Dans un navigateur, un quatrième lien ou un écran étroit fait
+      replier le libellé DANS son bouton. Sous Word, `max-width` est ignoré :
+      là, la rangée ÉLARGIT la carte. Le `nowrap` de l'ancienne rangée, lui,
+      débordait dans les deux moteurs.
+
+      LA LARGEUR DE LA CARTE (18.0.5.2.1)
+
+      Jusqu'à la 18.0.5.2.0, l'enveloppe portait `width: 520px; max-width:
+      100%`, en comptant que le `max-width` la fasse rétrécir sur un écran
+      étroit. MESURÉ FAUX dans Chrome : la signature vit dans
+      la cellule d'un tableau (la mise en page du courriel), dont la largeur
+      se calcule sur son contenu ; un pourcentage n'y a rien à quoi se
+      rapporter et compte pour rien, si bien que les 520 px fixes passaient
+      dans la largeur minimale de toute la carte du courriel. À 390 px de
+      fenêtre (un téléphone), le courriel faisait 610 px et défilait de côté.
+      L'enveloppe porte donc `width: 100%; max-width: 520px` : 520 px au plus,
+      moins sur un téléphone. L'attribut `width="520"` reste. Sous Word, qui
+      ignore `max-width`, l'ancienne forme donnait 520 px et la nouvelle
+      s'étire sur la largeur du corps du message (non mesuré sous Word) :
+      la colonne du texte s'élargit, le logo garde ses 120 px.
+
+      Et `overflow-wrap: anywhere` sur l'enveloppe : sans point de coupure,
+      la rangée logo | barre | adresse courriel tient encore ~330 px d'un
+      tenant (410 px de courriel à 390 px de fenêtre). La coupure vit ICI,
+      sur la signature seule, et pas sur la cellule du corps de la mise en
+      page : là, elle s'héritait dans tous les tableaux du contenu et coupait
+      des mots ordinaires au bureau. Elle ne
+      coupe un mot que quand la place manque : à 390 px, l'adresse et le
+      numéro se replient ; à 320 px, des libellés de boutons aussi.
 
       `bgcolor` et `mso-line-height-rule` restent — ils ne coûtent rien — mais
       ce ne sont PAS une ceinture, et il ne faut pas compter sur eux. Mesuré
@@ -113,7 +137,7 @@
       boutons coincés dans
       la colonne du logo (120 px), empilés.
 
-      D'où la forme : un tableau ENVELOPPE de 520 px (`max-width: 100%`), à
+      D'où la forme : un tableau ENVELOPPE de 520 px au plus (voir plus haut), à
       UNE colonne et deux rangées. La première porte, dans sa cellule, le
       tableau logo | barre | texte (une seule rangée de trois cellules) ; la
       seconde, le tableau du filet, des boutons, du slogan et de
@@ -150,7 +174,7 @@
                 <t t-set="sig" t-value="object.bf_signature_data()"/>
 <!-- Tableau enveloppe d'UNE colonne, deux rangées, aucune cellule étalée.
      Pourquoi : commentaire du record (18.0.5.2.0). -->
-<table cellpadding="0" cellspacing="0" t-attf-style="border-radius:0px;border-style:none;padding:0px;margin:0px;box-sizing:border-box;border-left-color:#808080;border-bottom-color:#808080;border-right-color:#808080;border-top-color:#808080;border-left-width:0px;border-bottom-width:0px;border-right-width:0px;border-top-width:0px;border-collapse:collapse;caption-side:bottom;font-family: {{ sig['font'] }}; width: 520px; max-width: 100%;" width="520" data-oe-version="1.2">
+<table cellpadding="0" cellspacing="0" t-attf-style="border-radius:0px;border-style:none;padding:0px;margin:0px;box-sizing:border-box;border-left-color:#808080;border-bottom-color:#808080;border-right-color:#808080;border-top-color:#808080;border-left-width:0px;border-bottom-width:0px;border-right-width:0px;border-top-width:0px;border-collapse:collapse;caption-side:bottom;font-family: {{ sig['font'] }}; width: 100%; max-width: 520px; overflow-wrap: anywhere;" width="520" data-oe-version="1.2">
 <tbody>
 <tr style="border-radius:0px;border-style:none;padding:0px;margin:0px;">
 <td style="padding:0px;margin:0px;border-style:none;">

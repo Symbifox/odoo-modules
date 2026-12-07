@@ -64,7 +64,7 @@ est sans danger. En shell Odoo (`odoo shell -d <base>`) :
     import importlib.util, odoo.addons.bf_multi_company_email as m, os
     chemin = os.path.join(os.path.dirname(m.__file__),
                           "migrations/18.0.5.2.0/end-migration.py")
-    spec = importlib.util.spec_from_file_location("m28088", chemin)
+    spec = importlib.util.spec_from_file_location("migration_sans_colspan", chemin)
     mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
     mod._passe(env.cr); env.cr.commit()
 

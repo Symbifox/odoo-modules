@@ -199,6 +199,20 @@ routes mail through `mail.alias.domain`, one per company, and reads these
 parameters only once, when `mail` is installed: to route a company's mail, set
 its alias domain in Odoo.
 
+## The card shrinks on a phone (18.0.5.2.1)
+
+The card's wrapper table used to carry `width: 520px; max-width: 100%`. Inside a
+table cell (the email layout), a percentage counts for nothing when widths are
+computed, so the fixed 520 px went into the minimum width of the whole email,
+which came out 610 px wide on a 390 px phone. It now carries `width: 100%;
+max-width: 520px; overflow-wrap: anywhere` (the `width="520"` attribute stays).
+The word break lives on the signature only: on the layout's content cell it
+would be inherited by every table of the message and break ordinary words on
+desktop. Outlook for Windows ignores `max-width`: there the card stretches to
+the message width instead of 520 px. The end-migration re-renders every stored
+signature that still carries the old declaration; send-as identities keep their
+own copy and are only named in the log.
+
 ## Where it lives in the interface
 
 Signatures are configuration, not a workspace: no application tile, no root

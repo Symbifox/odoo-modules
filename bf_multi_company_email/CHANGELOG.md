@@ -4,6 +4,18 @@ Notable changes to `bf_multi_company_email`.
 The format is inspired by [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow `18.0.MAJOR.MINOR.PATCH`.
 
+## [18.0.5.2.1] — the card shrinks on a phone
+
+### Fixed
+
+**The email scrolled sideways on a phone.** The signature card's wrapper carried
+`width: 520px; max-width: 100%`. Inside a table cell a percentage counts for
+nothing, so the 520 px became the minimum width of the whole email (610 px on a
+390 px screen). The wrapper now carries `width: 100%; max-width: 520px;
+overflow-wrap: anywhere`. The end-migration re-renders the stored signatures
+that still carry the old declaration, and resets the copies of the card's body
+in other languages to the source.
+
 ## [18.0.5.2.0] — no merged cells in the signature templates
 
 ### Fixed
