@@ -37,6 +37,18 @@ STYLES_ELEMENT = {
     "prise": _RECT % "#FFFFFF",
     "telephone": _ROND % "#FFFFFF",
     "camera": _ROND % "#FFFFFF",
+    # Le mobilier de commerce sort en rectangles nommés, et non en formes de la
+    # bibliothèque « Floorplan » : je n'ai pas pu vérifier les noms de ses formes de
+    # magasin contre la bibliothèque elle-même, et un nom de forme qui n'existe pas rend
+    # une forme VIDE dans diagrams.net — pire qu'un rectangle honnête. Chacun garde sa
+    # teinte, pour que le calque se lise sans la légende.
+    "gondole": _RECT % "#EAF7FD",
+    "bout_gondole": _RECT % "#DCEFF9",
+    "chambre_froide": _RECT % "#E0F5F8",
+    "congelateur": _RECT % "#D6EEF5",
+    "comptoir": _RECT % "#FFF1E0",
+    "presentoir_caisse": _RECT % "#FFF8E1",
+    "mur": _RECT % "#ECECEC",
     "autre": _RECT % "#F4F4F4",
 }
 COULEUR_LIEN = {"reseau": GRIS, "fibre": AMBRE, "electrique": ROUGE, "autre": INK}

@@ -4,7 +4,7 @@
         <field name="name">bf.floorplan.lien.list</field>
         <field name="model">bf.floorplan.lien</field>
         <field name="arch" type="xml">
-            <list string="Liens" editable="bottom">
+            <list string="Links" editable="bottom">
                 <field name="plan_id"/>
                 <field name="src_id"/>
                 <field name="dst_id"/>
@@ -18,7 +18,7 @@
         <field name="name">bf.floorplan.lien.form</field>
         <field name="model">bf.floorplan.lien</field>
         <field name="arch" type="xml">
-            <form string="Lien">
+            <form string="Link">
                 <sheet>
                     <group>
                         <field name="plan_id"/>
@@ -33,7 +33,7 @@
     </record>
 
     <record id="action_bf_floorplan_lien" model="ir.actions.act_window">
-        <field name="name">Liens</field>
+        <field name="name">Links</field>
         <field name="res_model">bf.floorplan.lien</field>
         <field name="view_mode">list,form</field>
     </record>

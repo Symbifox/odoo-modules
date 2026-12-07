@@ -13,7 +13,7 @@
     </record>
 
     <record id="action_report_plan" model="ir.actions.report">
-        <field name="name">Plan d'étage</field>
+        <field name="name">Floor plan</field>
         <field name="model">bf.floorplan</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">bf_floorplan.report_plan</field>
@@ -54,8 +54,8 @@
                         <div style="font-size: 10px; color: #73787A; margin-bottom: 6px;">
                             <t t-out="int(d['largeur'])"/> × <t t-out="int(d['hauteur'])"/> cm ·
                             <t t-out="len(d['zones'])"/> zones ·
-                            <t t-out="len(d['elements'])"/> éléments ·
-                            <t t-out="d['occupes']"/>/<t t-out="d['places']"/> places
+                            <t t-out="len(d['elements'])"/> items ·
+                            <t t-out="d['occupes']"/>/<t t-out="d['places']"/> seats
                             <t t-if="o.partner_id"> · <t t-out="o.partner_id.display_name"/></t>
                         </div>
                         <svg xmlns="http://www.w3.org/2000/svg"
@@ -120,18 +120,18 @@
                                 <span style="margin-right: 10px;"><t t-out="lz['nom']"/></span>
                             </t>
                             <t t-if="d['legende']['liens']">
-                                <span style="margin-left: 8px;">Liens :
+                                <span style="margin-left: 8px;">Links:
                                     <t t-foreach="d['legende']['liens']" t-as="ll"><t t-out="ll['nom']"/><t t-if="not ll_last">, </t></t>
                                 </span>
                             </t>
                         </div>
                         <t t-if="d['elements']">
-                            <h3 style="page-break-before: always; margin: 0 0 6px 0;">Inventaire par zone</h3>
+                            <h3 style="page-break-before: always; margin: 0 0 6px 0;">Inventory by zone</h3>
                             <table class="table table-sm" style="font-size: 11px;">
                                 <thead>
                                     <tr>
-                                        <th>Zone</th><th>Élément</th><th>Nature</th>
-                                        <th>Occupant</th><th>Détail</th><th>Liens</th>
+                                        <th>Zone</th><th>Item</th><th>Type</th>
+                                        <th>Occupant</th><th>Details</th><th>Links</th>
                                     </tr>
                                 </thead>
                                 <tbody>

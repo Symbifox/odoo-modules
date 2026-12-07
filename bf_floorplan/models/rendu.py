@@ -7,7 +7,7 @@ dessine. Trois rendus, une seule géométrie, celle des enregistrements.
 from odoo import _, models
 
 from .genres import (GENRES_ELEMENT, GENRES_LIEN, GENRES_ZONE, couleur_zone,
-                     libelle_element, libelle_zone)
+                     libelles)
 
 
 class BfFloorplanRendu(models.Model):
@@ -25,6 +25,11 @@ class BfFloorplanRendu(models.Model):
     def to_dict(self):
         """La géométrie et les faits, sans rien qui dépende de l'écran."""
         self.ensure_one()
+        # ⚠️ Les libellés lus par l'ORM, une fois : les tables de `genres.py` sont
+        # des chaînes brutes, et un francophone y lirait la source anglaise.
+        noms_z = libelles(self.env, "bf.floorplan.zone")
+        noms_e = libelles(self.env, "bf.floorplan.element")
+        noms_l = libelles(self.env, "bf.floorplan.lien")
         liens_par_element = {}
         for lien in self.lien_ids:
             for el in (lien.src_id, lien.dst_id):
@@ -32,7 +37,7 @@ class BfFloorplanRendu(models.Model):
 
         zones = [dict(
             id=z.id, nom=z.name, code=z.code or "", genre=z.genre,
-            genre_nom=libelle_zone(z.genre), x=z.x, y=z.y, w=z.w, h=z.h,
+            genre_nom=noms_z.get(z.genre, z.genre), x=z.x, y=z.y, w=z.w, h=z.h,
             couleur=couleur_zone(z.genre), capacite=z.capacite, occupes=z.occupes,
             elements=len(z.element_ids),
         ) for z in self.zone_ids]
@@ -42,7 +47,7 @@ class BfFloorplanRendu(models.Model):
             cible = el._cible()
             elements.append(dict(
                 id=el.id, nom=el.display_name, genre=el.genre,
-                genre_nom=libelle_element(el.genre),
+                genre_nom=noms_e.get(el.genre, el.genre),
                 x=el.x, y=el.y, w=el.w, h=el.h, rot=int(el.rotation or 0),
                 zone=el.zone_id.name if el.zone_id else "",
                 zone_id=el.zone_id.id if el.zone_id else False,
@@ -60,7 +65,7 @@ class BfFloorplanRendu(models.Model):
                 continue
             liens.append(dict(
                 id=lien.id, src=lien.src_id.id, dst=lien.dst_id.id,
-                genre=lien.genre, genre_nom=dict(GENRES_LIEN).get(lien.genre, ""),
+                genre=lien.genre, genre_nom=noms_l.get(lien.genre, ""),
                 etiquette=lien.name or "",
                 points=[[a["x"] + a["w"] / 2.0, a["y"] + a["h"] / 2.0],
                         [b["x"] + b["w"] / 2.0, b["y"] + b["h"] / 2.0]],
@@ -70,11 +75,11 @@ class BfFloorplanRendu(models.Model):
         genres_e = {e["genre"] for e in elements}
         genres_l = {li["genre"] for li in liens}
         legende = dict(
-            zones=[dict(code=c, nom=n, couleur=f) for c, n, f in GENRES_ZONE
+            zones=[dict(code=c, nom=noms_z.get(c, c), couleur=f) for c, _n, f in GENRES_ZONE
                    if c in genres_z],
-            elements=[dict(code=c, nom=n) for c, n, _w, _h in GENRES_ELEMENT
+            elements=[dict(code=c, nom=noms_e.get(c, c)) for c, _n, _w, _h in GENRES_ELEMENT
                       if c in genres_e],
-            liens=[dict(code=c, nom=n) for c, n in GENRES_LIEN if c in genres_l],
+            liens=[dict(code=c, nom=noms_l.get(c, c)) for c, _n in GENRES_LIEN if c in genres_l],
         )
         return dict(
             titre=self.display_name, plan_id=self.id,
@@ -95,6 +100,11 @@ class BfFloorplanRendu(models.Model):
     def rendu(self):
         """Surface RPC volontaire : c'est ce que le composant OWL appelle."""
         self.ensure_one()
+        # La palette plus bas est dans CETTE méthode : les libellés traduits y sont
+        # relus.
+        noms_z = libelles(self.env, "bf.floorplan.zone")
+        noms_e = libelles(self.env, "bf.floorplan.element")
+        noms_l = libelles(self.env, "bf.floorplan.lien")
         d = self.to_dict()
         d.update(
             # le composant lit le gel AVANT d'offrir une poignée
@@ -104,12 +114,14 @@ class BfFloorplanRendu(models.Model):
             surligne=self._entier_du_contexte("bf_floorplan_surligne"),
             surligne_zone=self._entier_du_contexte("bf_floorplan_surligne_zone"),
             palette=dict(
-                zones=[dict(code=c, nom=n) for c, n, _f in GENRES_ZONE],
-                elements=[dict(code=c, nom=n, w=w, h=h) for c, n, w, h in GENRES_ELEMENT],
-                liens=[dict(code=c, nom=n) for c, n in GENRES_LIEN],
+                zones=[dict(code=c, nom=noms_z.get(c, c)) for c, _n, _f in GENRES_ZONE],
+                elements=[dict(code=c, nom=noms_e.get(c, c), w=w, h=h)
+                          for c, _n, w, h in GENRES_ELEMENT],
+                liens=[dict(code=c, nom=noms_l.get(c, c)) for c, _n in GENRES_LIEN],
             ),
-            vide=_("Téléversez un fond de plan (PNG ou JPEG) dans l'onglet "
-                   "« Fond et dimensions », ou posez une première zone.")
+            vide=_("Upload a background image (PNG or JPEG) in the "
+                   "\"Background and dimensions\" tab, or place a first "
+                   "zone.")
             if not (self.zone_ids or self.element_ids or self.fond) else "",
         )
         return d

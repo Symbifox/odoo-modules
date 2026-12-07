@@ -20,18 +20,23 @@ class TestDemo(TransactionCase):
         self.assertEqual(len(self.plan.element_ids), 21)
         self.assertEqual(len(self.plan.lien_ids), 5)
 
+    def _zone(self, nom):
+        # Par identifiant : le nom d'une zone livrée dépend de la version qui l'a
+        # posée (française avant 18.0.1.2.1, anglaise depuis).
+        return self.env.ref("bf_floorplan.demo_zone_" + nom)
+
     def test_les_zones_se_deduisent(self):
         par_nom = {e.name: e for e in self.plan.element_ids}
-        self.assertEqual(par_nom["P-01"].zone_id.name, "Aire ouverte")
-        self.assertEqual(par_nom["SW-01"].zone_id.name, "Local technique")
-        self.assertEqual(par_nom["D-01"].zone_id.name, "Direction")
-        self.assertEqual(par_nom["Écran Fleuve"].zone_id.name, "Salle Fleuve")
-        self.assertEqual(par_nom["AP-02"].zone_id.name, "Entreposage")
+        self.assertEqual(par_nom["P-01"].zone_id, self._zone("ouvert"))
+        self.assertEqual(par_nom["SW-01"].zone_id, self._zone("technique"))
+        self.assertEqual(par_nom["D-01"].zone_id, self._zone("direction"))
+        self.assertEqual(par_nom["Écran Fleuve"].zone_id, self._zone("reunion"))
+        self.assertEqual(par_nom["AP-02"].zone_id, self._zone("entreposage"))
 
     def test_l_occupation(self):
-        zones = {z.name: z for z in self.plan.zone_ids}
-        self.assertEqual((zones["Aire ouverte"].occupes, zones["Aire ouverte"].capacite), (3, 8))
-        self.assertEqual((zones["Direction"].occupes, zones["Direction"].capacite), (1, 2))
+        ouvert, direction = self._zone("ouvert"), self._zone("direction")
+        self.assertEqual((ouvert.occupes, ouvert.capacite), (3, 8))
+        self.assertEqual((direction.occupes, direction.capacite), (1, 2))
         self.assertEqual(self.plan.occupes, 4)
 
     def test_le_rendu_et_l_export_passent(self):

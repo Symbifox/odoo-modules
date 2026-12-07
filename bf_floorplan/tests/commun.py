@@ -18,6 +18,10 @@ class CasPlan(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # Ces essais lisent la SOURCE, en anglais : la langue est posée pour qu'ils
+        # ne dépendent pas de celle de la base. Le français se prouve dans
+        # test_deux_langues.
+        cls.env = cls.env(context=dict(cls.env.context, lang="en_US"))
         Users = cls.env["res.users"].with_context(no_reset_password=True)
         cls.gestion = Users.create({
             "name": "Gestion des plans", "login": "plan_gestion",
@@ -44,7 +48,7 @@ class CasPlan(TransactionCase):
             "plan_id": cls.plan.id, "name": "Local technique", "genre": "technique",
             "x": 600.0, "y": 0.0, "w": 400.0, "h": 400.0,
         })
-        cls.employe = cls.env["hr.employee"].create({"name": "Personne du banc"})
+        cls.employe = cls.env["hr.employee"].create({"name": "Personne d’essai"})
         cls.poste = cls.Element.create({
             "plan_id": cls.plan.id, "name": "P-01", "genre": "poste",
             "x": 100.0, "y": 100.0, "employee_id": cls.employe.id,

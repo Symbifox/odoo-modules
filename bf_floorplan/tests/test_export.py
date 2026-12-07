@@ -17,7 +17,7 @@ class TestExport(CasPlan):
         racine = self._racine(self.plan.exporter_mxgraph())
         self.assertEqual(racine.tag, "mxfile")
         diagramme = racine.find("diagram")
-        self.assertEqual(diagramme.get("name"), "Banc (Atelier, étage 1)")
+        self.assertEqual(diagramme.get("name"), "Banc (Atelier, floor 1)")
         cellules = racine.findall(".//mxCell")
         par_id = {c.get("id"): c for c in cellules}
         for calque in ("1", "zones", "elements", "liens"):

@@ -1,9 +1,22 @@
 # -*- coding: utf-8 -*-
 {
-    "name": "Plans d'étage",
-    "summary": "Le plan du bureau dessiné depuis les enregistrements : salles, "
-               "postes, appareils et câbles, avec la fiche derrière chaque forme",
-    "version": "18.0.1.1.3",
+    "name": "Floor plans",
+    # ⚠️ C'est ce résumé que lisent la liste des applications, le deck et la
+    # fiche du site : il doit dire les DEUX usages, depuis que les sept meubles
+    # de commerce sont dans la table des natures (18.0.1.2.0).
+    "summary": "Le plan d'un bureau ou d'un magasin, dessiné depuis les "
+               "enregistrements : salles, postes, appareils, câbles et meubles "
+               "de vente, avec la fiche derrière chaque forme",
+    # 18.0.1.2.1: les libellés sont écrits en anglais dans la source, et
+    #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
+    #   la langue source : un usager réglé en anglais lisait le module
+    #   en français.
+    # 18.0.1.2.2: Les libelles de genres se lisent par la liste du champ, pas dans la table brute :
+    #   celle-la rend la source, et depuis la bascule en anglais un lecteur francais lisait
+    #   « Workstation » sur son plan, dans l'infobulle, la legende et la palette.
+    # 18.0.1.2.3: display_name declare avec depends_context=(lang,) : sans lui le cache d'un calcule
+    #   non stocke ignore la langue, et la premiere lecture gagne pour toutes les autres.
+    "version": "18.0.1.2.3",
     "category": "Services",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -33,6 +46,11 @@ Fonctionnalités
   commutateurs, bornes Wi-Fi, serveurs, baies, prises réseau, téléphones,
   caméras. Chaque élément sait dans quelle zone il se trouve, sans qu'on le
   lui dise, et qui l'occupe.
+* Et le mobilier d'un commerce, pour que le plan d'un magasin se pose ici
+  comme celui d'un bureau : gondole, bout de gondole, chambre froide,
+  congélateur, comptoir, présentoir de caisse, mur de rayonnage. Ce qui est
+  SUR ces meubles — les tablettes, les façades, la capacité — vit dans le
+  module « Planogrammes » ; ici, c'est l'implantation au sol.
 * Des liens entre éléments (câble réseau, fibre, électrique) : le début d'un
   schéma de câblage, tracé au même endroit que le plan.
 * Un éditeur intégré : le plan se lit et se travaille dans Odoo, tracé en SVG

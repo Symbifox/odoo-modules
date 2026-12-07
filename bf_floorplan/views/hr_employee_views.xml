@@ -9,7 +9,7 @@
                 <button name="action_voir_sur_le_plan" type="object"
                         class="oe_stat_button" icon="fa-map-marker"
                         invisible="floorplan_element_count == 0">
-                    <field name="floorplan_element_count" widget="statinfo" string="Sur le plan"/>
+                    <field name="floorplan_element_count" widget="statinfo" string="On the plan"/>
                 </button>
             </div>
         </field>
@@ -23,7 +23,7 @@
                 <button name="action_voir_sur_le_plan" type="object"
                         class="oe_stat_button" icon="fa-map-marker"
                         invisible="floorplan_element_count == 0">
-                    <field name="floorplan_element_count" widget="statinfo" string="Sur le plan"/>
+                    <field name="floorplan_element_count" widget="statinfo" string="On the plan"/>
                 </button>
             </div>
         </field>

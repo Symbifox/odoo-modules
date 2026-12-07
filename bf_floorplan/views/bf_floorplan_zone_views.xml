@@ -6,13 +6,13 @@
         <field name="arch" type="xml">
             <form string="Zone">
                 <header>
-                    <button name="action_ouvrir_plan" type="object" string="Sur le plan"
+                    <button name="action_ouvrir_plan" type="object" string="On the plan"
                             class="btn-primary" icon="fa-map-marker"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="Ex. : Salle Fleuve"/></h1>
+                        <h1><field name="name" placeholder="E.g.: River room"/></h1>
                     </div>
                     <group>
                         <group>
@@ -22,7 +22,7 @@
                             <field name="capacite"/>
                             <field name="occupes"/>
                         </group>
-                        <group string="Géométrie (cm)">
+                        <group string="Geometry (cm)">
                             <field name="x"/>
                             <field name="y"/>
                             <field name="w"/>
@@ -30,7 +30,7 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Éléments" name="elements">
+                        <page string="Items" name="elements">
                             <field name="element_ids" nolabel="1" readonly="1">
                                 <list>
                                     <field name="name"/>
@@ -73,9 +73,9 @@
                 <field name="name"/>
                 <field name="code"/>
                 <field name="plan_id"/>
-                <group expand="0" string="Regrouper par">
+                <group expand="0" string="Group by">
                     <filter name="par_plan" string="Plan" context="{'group_by': 'plan_id'}"/>
-                    <filter name="par_genre" string="Nature" context="{'group_by': 'genre'}"/>
+                    <filter name="par_genre" string="Type" context="{'group_by': 'genre'}"/>
                 </group>
             </search>
         </field>

@@ -4,19 +4,19 @@
         <field name="name">bf.floorplan.form</field>
         <field name="model">bf.floorplan</field>
         <field name="arch" type="xml">
-            <form string="Plan d'étage">
+            <form string="Floor plan">
                 <header>
-                    <button name="action_figer" type="object" string="Figer"
+                    <button name="action_figer" type="object" string="Lock"
                             invisible="verrouille" groups="bf_floorplan.group_bf_floorplan_manager"
-                            help="Un plan figé se consulte et s'imprime, mais ne se modifie plus."/>
-                    <button name="action_rouvrir" type="object" string="Rouvrir"
+                            help="A locked plan can be viewed and printed, but no longer changed."/>
+                    <button name="action_rouvrir" type="object" string="Reopen"
                             invisible="not verrouille" groups="bf_floorplan.group_bf_floorplan_manager"/>
-                    <button name="action_imprimer" type="object" string="Imprimer"
+                    <button name="action_imprimer" type="object" string="Print"
                             class="btn-secondary" icon="fa-print"/>
                     <button name="action_telecharger_mxgraph" type="object"
-                            string="Exporter (.drawio)" class="btn-secondary"
+                            string="Export (.drawio)" class="btn-secondary"
                             icon="fa-download"
-                            help="Pour finir le dessin dans diagrams.net : murs, portes, fenêtres."/>
+                            help="To finish the drawing in diagrams.net: walls, doors, windows."/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -26,16 +26,16 @@
                         </button>
                         <button name="action_voir_elements" type="object"
                                 class="oe_stat_button" icon="fa-desktop">
-                            <field name="element_count" widget="statinfo" string="Éléments"/>
+                            <field name="element_count" widget="statinfo" string="Items"/>
                         </button>
                     </div>
-                    <widget name="web_ribbon" title="Figé" bg_color="text-bg-secondary"
+                    <widget name="web_ribbon" title="Locked" bg_color="text-bg-secondary"
                             invisible="not verrouille"/>
-                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger"
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
                             invisible="active"/>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="Ex. : Siège social — 2e étage"/></h1>
+                        <h1><field name="name" placeholder="E.g.: Head office — 2nd floor"/></h1>
                     </div>
                     <group>
                         <group>
@@ -73,7 +73,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Éléments" name="elements">
+                        <page string="Items" name="elements">
                             <field name="element_ids" nolabel="1"
                                    context="{'default_plan_id': id}">
                                 <list>
@@ -90,7 +90,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Liens" name="liens">
+                        <page string="Links" name="liens">
                             <field name="lien_ids" nolabel="1"
                                    context="{'default_plan_id': id}">
                                 <list editable="bottom">
@@ -101,22 +101,22 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Fond et dimensions" name="fond">
+                        <page string="Background and dimensions" name="fond">
                             <group>
-                                <group string="Dimensions réelles">
+                                <group string="Actual dimensions">
                                     <field name="largeur"/>
                                     <field name="profondeur"/>
                                     <field name="pas"/>
                                 </group>
-                                <group string="Fond de plan">
+                                <group string="Background image">
                                     <field name="fond" widget="image" nolabel="1"
                                            options="{'size': [400, 300]}"/>
                                 </group>
                             </group>
                             <div class="text-muted">
-                                Le fond est étiré aux dimensions du plan. Donnez au plan la largeur
-                                et la profondeur réelles de ce que l'image montre, et la grille
-                                sera à l'échelle.
+                                The background is stretched to the dimensions of the plan. Give the plan the real
+                                width and depth of what the image shows, and the grid
+                                will be to scale.
                             </div>
                         </page>
                         <page string="Notes" name="notes">
@@ -133,7 +133,7 @@
         <field name="name">bf.floorplan.list</field>
         <field name="model">bf.floorplan</field>
         <field name="arch" type="xml">
-            <list string="Plans d'étage">
+            <list string="Floor plans">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="batiment"/>
@@ -165,14 +165,14 @@
                             <strong class="o_kanban_record_title"><field name="name"/></strong>
                             <div class="text-muted">
                                 <field name="batiment"/>
-                                <t t-if="record.etage.raw_value"> · étage <field name="etage"/></t>
+                                <t t-if="record.etage.raw_value"> · floor <field name="etage"/></t>
                             </div>
                             <div class="mt-1">
                                 <field name="zone_count"/> zones ·
-                                <field name="element_count"/> éléments ·
-                                <field name="occupes"/>/<field name="places"/> places
+                                <field name="element_count"/> items ·
+                                <field name="occupes"/>/<field name="places"/> seats
                                 <span t-if="record.verrouille.raw_value"
-                                      class="badge text-bg-secondary ms-1">figé</span>
+                                      class="badge text-bg-secondary ms-1">locked</span>
                             </div>
                         </div>
                     </t>
@@ -189,10 +189,10 @@
                 <field name="name"/>
                 <field name="batiment"/>
                 <field name="partner_id"/>
-                <filter name="figes" string="Figés" domain="[('verrouille', '=', True)]"/>
-                <filter name="archives" string="Archivés" domain="[('active', '=', False)]"/>
-                <group expand="0" string="Regrouper par">
-                    <filter name="par_batiment" string="Bâtiment" context="{'group_by': 'batiment'}"/>
+                <filter name="figes" string="Locked plans" domain="[('verrouille', '=', True)]"/>
+                <filter name="archives" string="Archived plans" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group by">
+                    <filter name="par_batiment" string="Building" context="{'group_by': 'batiment'}"/>
                     <filter name="par_site" string="Site" context="{'group_by': 'partner_id'}"/>
                 </group>
             </search>
@@ -200,14 +200,14 @@
     </record>
 
     <record id="action_bf_floorplan" model="ir.actions.act_window">
-        <field name="name">Plans d'étage</field>
+        <field name="name">Floor plans</field>
         <field name="res_model">bf.floorplan</field>
         <field name="view_mode">kanban,list,form</field>
         <field name="search_view_id" ref="bf_floorplan_view_search"/>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Dessinez le premier plan</p>
-            <p>Un plan par étage, aux dimensions réelles. Posez-y les salles, les postes
-               et les appareils : chacun devient une fiche, avec son fil et ses photos.</p>
+            <p class="o_view_nocontent_smiling_face">Draw your first floor plan</p>
+            <p>One plan per floor, at its real dimensions. Place the rooms, the workstations
+               and the devices on it: each one becomes a record, with its thread and its photos.</p>
         </field>
     </record>
 </odoo>

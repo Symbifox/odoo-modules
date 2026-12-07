@@ -44,30 +44,116 @@ class TestEdition(CasPlan):
         self.assertEqual(neuf.genre, "imprimante")
         # 60 × 60 centré sur (500, 400) → coin (470, 370), calé → (475, 375)
         self.assertEqual((neuf.x, neuf.y), (475.0, 375.0))
-        self.assertEqual(neuf.name, "Imprimante 1")
+        self.assertEqual(neuf.name, "Printer 1")
         self.assertEqual(neuf.zone_id, self.z_ouvert)
 
     def test_poser_une_zone(self):
         d = self.plan.poser("zone", "reunion", 800.0, 600.0)
         neuf = self.Zone.browse(d["neuf"]["id"])
         self.assertEqual(neuf.genre, "reunion")
-        self.assertEqual(neuf.name, "Salle de réunion 1")
+        self.assertEqual(neuf.name, "Meeting room 1")
         # 400 × 300 centré sur (800, 600) : coin (600, 450), qui déborde à
         # droite et se trouve ramené au bord
         self.assertEqual((neuf.x, neuf.y), (600.0, 450.0))
 
+    def test_poser_dit_pourquoi_il_a_rogne_la_taille_par_defaut(self):
+        """L'éditeur bornait la taille par défaut d'une nature plus grande que
+        le plan sans rien en dire : un mur de rayonnage de 300 cm devenait un
+        mur de 200 cm, et le plan n'en gardait aucune trace."""
+        etroit = self.Plan.create({"name": "Dépanneur", "largeur": 200.0,
+                                   "profondeur": 200.0, "pas": 25.0})
+        avant = len(etroit.message_ids)
+        d = etroit.poser("element", "mur", 100.0, 100.0)
+        neuf = self.Element.browse(d["neuf"]["id"])
+        self.assertEqual((neuf.w, neuf.h), (200.0, 45.0))
+        self.assertEqual(len(etroit.message_ids), avant + 1)
+        note = etroit.message_ids[0].body
+        # « 300 × 45 cm » et « ne tient pas » ne peuvent venir que de la note :
+        # ni l'étiquette (« Mur de rayonnage 1 ») ni la taille posée ne les portent.
+        self.assertIn("300 × 45 cm", note)
+        self.assertIn("does not fit in this plan", note)
+        # Une nature qui tient dans le plan ne consigne rien.
+        avant = len(etroit.message_ids)
+        etroit.poser("element", "imprimante", 100.0, 100.0)
+        self.assertEqual(len(etroit.message_ids), avant)
+
+    def test_poser_une_zone_dit_vrai_sur_la_taille_qu_il_a_rognee(self):
+        """Le journal de pose criait aussi sur les ZONES, et attribuait à la
+        nature posée un 400 × 300 qui n'est pas le sien — c'est celui de l'éditeur, le
+        même pour les dix natures de zone, alors que la table des éléments porte bien la
+        taille de chacun. Aucun essai ne couvrait cette branche : elle doit
+        dire vrai."""
+        etroit = self.Plan.create({"name": "Dépanneur", "largeur": 200.0,
+                                   "profondeur": 200.0, "pas": 25.0})
+        avant = len(etroit.message_ids)
+        d = etroit.poser("zone", "bureau", 100.0, 100.0)
+        neuve = self.Zone.browse(d["neuf"]["id"])
+        self.assertEqual((neuve.w, neuve.h), (200.0, 200.0),
+                         "la zone est bien rognée : il y a donc quelque chose à dire")
+        self.assertEqual(len(etroit.message_ids), avant + 1)
+        note = etroit.message_ids[0].body
+        self.assertIn("400 × 300 cm", note)
+        self.assertIn("does not fit in this plan", note)
+        # 🔴 La phrase ne doit pas faire de ce 400 × 300 la taille de « Bureau fermé ».
+        self.assertIn("the same one for all ten types", note)
+        self.assertNotIn("the default size of", note)
+        # Une zone qui tient dans le plan ne consigne rien (le message ne crie pas à faux).
+        avant = len(self.plan.message_ids)
+        self.plan.poser("zone", "reunion", 500.0, 400.0)
+        self.assertEqual(len(self.plan.message_ids), avant)
+
+    def test_poser_ne_crie_pas_rogne_sur_une_forme_qu_il_a_agrandie(self):
+        """`_borner` fait DEUX choses : il rogne ce qui dépasse du plan, et il
+        AGRANDIT au pas de la grille ce qui est plus petit qu'un carreau
+        (`min(max(w, pas), largeur)`). Le journal ne parle que du premier cas :
+        d'où le `<` STRICT de la condition, et non un `!=`. Quatre natures du
+        catalogue passent sous le pas par défaut de 25 cm — « Prise réseau »
+        (15 × 15), « Téléphone » et « Caméra » (20 × 20) par leurs deux côtés,
+        « Écran mural » (120 × 15) par sa seule hauteur : les poser sur un plan
+        ordinaire les AGRANDIT, et crier « ne tient pas dans ce plan » sur une
+        forme qu'on vient de grossir serait faux pour qui lit ce
+        journal. Témoin discriminant en 3 : sur le MÊME plan, une
+        forme vraiment rognée consigne bien, sinon un journal muet par accident
+        passerait pour un succès."""
+        etroit = self.Plan.create({"name": "Dépanneur", "largeur": 200.0,
+                                   "profondeur": 200.0, "pas": 25.0})
+        # 1. Les deux côtés agrandis : 15 × 15 → 25 × 25, et le plan se taît.
+        avant = len(etroit.message_ids)
+        d = etroit.poser("element", "prise", 100.0, 100.0)
+        prise = self.Element.browse(d["neuf"]["id"])
+        self.assertEqual((prise.w, prise.h), (25.0, 25.0),
+                         "la prise est bien AGRANDIE au pas de la grille")
+        self.assertEqual(len(etroit.message_ids), avant,
+                         "une forme agrandie n'est pas une forme rognée : rien à consigner")
+        # 2. Un seul côté agrandi, l'autre intact : 120 × 15 → 120 × 25.
+        avant = len(etroit.message_ids)
+        d = etroit.poser("element", "ecran", 100.0, 100.0)
+        ecran = self.Element.browse(d["neuf"]["id"])
+        self.assertEqual((ecran.w, ecran.h), (120.0, 25.0),
+                         "la hauteur est montée au pas, la largeur tient telle quelle")
+        self.assertEqual(len(etroit.message_ids), avant,
+                         "un seul côté agrandi ne fait pas une forme rognée")
+        # 3. Témoin discriminant : rognée pour de vrai, sur ce même plan.
+        avant = len(etroit.message_ids)
+        d = etroit.poser("element", "chambre_froide", 100.0, 100.0)
+        froide = self.Element.browse(d["neuf"]["id"])
+        self.assertEqual((froide.w, froide.h), (200.0, 150.0),
+                         "240 cm de large ne tiennent pas dans 200 : la voilà rognée")
+        self.assertEqual(len(etroit.message_ids), avant + 1)
+        self.assertIn("does not fit in this plan", etroit.message_ids[0].body)
+
     def test_poser_numerote(self):
         self.plan.poser("element", "poste", 500.0, 300.0)
         d = self.plan.poser("element", "poste", 500.0, 600.0)
-        self.assertEqual(self.Element.browse(d["neuf"]["id"]).name, "Poste de travail 3")
+        self.assertEqual(self.Element.browse(d["neuf"]["id"]).name, "Workstation 3")
 
     def test_poser_ne_fait_pas_renaitre_un_nom(self):
         a = self.Element.browse(self.plan.poser("element", "poste", 500.0, 300.0)["neuf"]["id"])
         b = self.Element.browse(self.plan.poser("element", "poste", 500.0, 600.0)["neuf"]["id"])
-        self.assertEqual((a.name, b.name), ("Poste de travail 2", "Poste de travail 3"))
+        self.assertEqual((a.name, b.name), ("Workstation 2", "Workstation 3"))
         a.unlink()
         c = self.Element.browse(self.plan.poser("element", "poste", 500.0, 300.0)["neuf"]["id"])
-        self.assertEqual(c.name, "Poste de travail 4")
+        self.assertEqual(c.name, "Workstation 4")
 
     def test_coordonnees_invalides_refusees_lisiblement(self):
         with self.assertRaises(UserError):

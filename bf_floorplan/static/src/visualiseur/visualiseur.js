@@ -90,7 +90,7 @@ export class VisualiseurPlan extends Component {
     async charger() {
         const id = this.resId;
         if (!id) {
-            this.state.erreur = _t("Enregistrez d'abord, le plan suivra.");
+            this.state.erreur = _t("Save first, and the plan will follow.");
             return;
         }
         try {
@@ -215,18 +215,18 @@ export class VisualiseurPlan extends Component {
 
     get outils() {
         return [
-            { code: "consulter", nom: _t("Consulter"),
-              aide: _t("Cliquer une forme ouvre ce qu'elle représente.") },
-            { code: "deplacer", nom: _t("Déplacer"),
-              aide: _t("Glisser une forme ; la poignée en bas à droite la redimensionne.") },
-            { code: "poser", nom: _t("Poser"),
-              aide: _t("Cliquer sur le plan pour y poser la forme choisie.") },
-            { code: "tourner", nom: _t("Tourner"),
-              aide: _t("Cliquer un élément le tourne d'un quart de tour.") },
-            { code: "lier", nom: _t("Lier"),
-              aide: _t("Cliquer le premier élément, puis le second.") },
-            { code: "retirer", nom: _t("Retirer"),
-              aide: _t("Cliquer une forme ou un lien pour l'enlever du plan.") },
+            { code: "consulter", nom: _t("View"),
+              aide: _t("Clicking a shape opens what it stands for.") },
+            { code: "deplacer", nom: _t("Move"),
+              aide: _t("Drag a shape; the handle at the bottom right resizes it.") },
+            { code: "poser", nom: _t("Place"),
+              aide: _t("Click the plan to place the chosen shape on it.") },
+            { code: "tourner", nom: _t("Rotate"),
+              aide: _t("Clicking an item turns it a quarter turn.") },
+            { code: "lier", nom: _t("Connect"),
+              aide: _t("Click the first item, then the second.") },
+            { code: "retirer", nom: _t("Remove"),
+              aide: _t("Click a shape or a link to take it off the plan.") },
         ];
     }
 
@@ -383,10 +383,10 @@ export class VisualiseurPlan extends Component {
             this.state.depuis = null;
         } else if (this.state.outil === "retirer") {
             this.dialog.add(ConfirmationDialog, {
-                title: _t("Retirer du plan"),
-                body: _t("« %s » sera retiré du plan, avec ses liens. L'opération est"
-                         + " inscrite au fil du plan.", f.nom),
-                confirmLabel: _t("Retirer"),
+                title: _t("Remove from the plan"),
+                body: _t('"%s" will be removed from the plan, along with its links. '
+                         + "The operation is logged in the plan's thread.", f.nom),
+                confirmLabel: _t("Remove"),
                 confirm: () => this._ecrire("retirer", [f.sorte, f.id]),
                 cancel: () => {},
             });
@@ -448,19 +448,19 @@ export class VisualiseurPlan extends Component {
         if (f.sorte === "zone") {
             const parts = [f.genre_nom];
             if (f.capacite) {
-                parts.push(_t("%s/%s places", f.occupes, f.capacite));
+                parts.push(_t("%s/%s seats", f.occupes, f.capacite));
             }
             if (f.elements) {
-                parts.push(_t("%s élément(s)", f.elements));
+                parts.push(_t("%s item(s)", f.elements));
             }
             return parts.join(" · ");
         }
         const parts = [f.info];
         if (f.cible) {
-            parts.push(_t("Ouvrir : %s", f.cible.nom));
+            parts.push(_t("Open: %s", f.cible.nom));
         }
         if (f.liens) {
-            parts.push(_t("%s lien(s)", f.liens));
+            parts.push(_t("%s link(s)", f.liens));
         }
         return parts.join(" · ");
     }

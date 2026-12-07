@@ -11,19 +11,19 @@
             <div class="o_bf_floorplan_barre">
                 <span class="o_bf_floorplan_titre" t-esc="state.donnees.titre"/>
                 <span t-if="state.donnees.fige" class="badge text-bg-secondary"
-                      title="Un plan figé ne se modifie plus. Rouvrez-le.">
-                    Figé · lecture seule
+                      title="A locked plan can no longer be changed. Reopen it.">
+                    Locked · read only
                 </span>
                 <span class="flex-grow-1"/>
                 <span class="o_bf_floorplan_recherche">
                     <input type="search" class="form-control form-control-sm"
-                           placeholder="Trouver : personne, poste, salle…"
-                           t-model="state.recherche" aria-label="Trouver sur le plan"/>
+                           placeholder="Find: a person, a workstation, a room…"
+                           t-model="state.recherche" aria-label="Find on the plan"/>
                     <span t-if="state.recherche" class="o_bf_floorplan_trouves"
                           t-esc="nbTrouves + (nbTrouves > 1 ? ' trouvés' : ' trouvé')"/>
                 </span>
                 <div t-if="state.donnees.modifiable" class="btn-group btn-group-sm"
-                     role="group" aria-label="Outils d'édition">
+                     role="group" aria-label="Editing tools">
                     <button t-foreach="outils" t-as="o" t-key="o.code"
                             type="button" class="btn"
                             t-att-class="state.outil === o.code ? 'btn-primary' : 'btn-light'"
@@ -35,7 +35,7 @@
                 <t t-if="state.donnees.modifiable and state.outil === 'poser'">
                     <select class="form-select form-select-sm o_bf_floorplan_sorte"
                             t-on-change="choisirSorte">
-                        <option value="element" t-att-selected="state.sorte === 'element'">Élément</option>
+                        <option value="element" t-att-selected="state.sorte === 'element'">Item</option>
                         <option value="zone" t-att-selected="state.sorte === 'zone'">Zone</option>
                     </select>
                     <select class="form-select form-select-sm o_bf_floorplan_genre"
@@ -51,15 +51,15 @@
                             t-att-value="g.code" t-esc="g.nom"/>
                 </select>
                 <button class="btn btn-sm btn-light" t-on-click="() => this.zoomer(-0.2)"
-                        title="Réduire">−</button>
+                        title="Zoom out">−</button>
                 <span class="o_bf_floorplan_zoom"
                       t-esc="Math.round(state.zoom * 100) + ' %'"/>
                 <button class="btn btn-sm btn-light" t-on-click="() => this.zoomer(0.2)"
-                        title="Agrandir (Ctrl + molette)">+</button>
+                        title="Zoom in (Ctrl + scroll wheel)">+</button>
                 <button class="btn btn-sm btn-light" t-on-click="() => this.ajuster()"
-                        title="Ajuster à la largeur">Ajuster</button>
+                        title="Fit to width">Fit</button>
                 <button class="btn btn-sm btn-light" t-on-click="() => this.telecharger()"
-                        title="Télécharger le plan en SVG">SVG</button>
+                        title="Download the plan as SVG">SVG</button>
                 <button class="btn btn-sm btn-primary" t-on-click="() => this.plein_ecran()"
                         t-att-title="state.plein ? 'Quitter le plein écran' : 'Plein écran'">
                     <t t-esc="state.plein ? 'Réduire' : 'Plein écran'"/>
@@ -197,7 +197,7 @@
                                   class="o_bf_floorplan_poignee" data-rid="poignee"
                                   t-on-mousedown="(ev) => this.debutRedimension(f, ev)"
                                   t-on-click="(ev) => ev.stopPropagation()">
-                                <title>Redimensionner</title>
+                                <title>Resize</title>
                             </rect>
                         </t>
                     </t>

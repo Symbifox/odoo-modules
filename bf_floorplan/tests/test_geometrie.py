@@ -75,6 +75,28 @@ class TestGeometrie(CasPlan):
             self.Zone.create({"plan_id": self.plan.id, "name": "Trop bas",
                               "x": 0.0, "y": 700.0, "w": 100.0, "h": 200.0})
 
+    def test_le_refus_nomme_la_nature_et_son_defaut(self):
+        """Trois natures de commerce sont plus grandes qu'un plan étroit (mur
+        de rayonnage 300, chambre froide 240, comptoir 200) : le refus doit
+        dire que la taille vient du défaut de la nature, sinon le gérant
+        cherche un 300 que personne n'a tapé. L'étiquette est « R-01 » pour
+        que « Mur de rayonnage » ne puisse venir QUE de la phrase neuve."""
+        etroit = self.Plan.create({"name": "Dépanneur", "largeur": 200.0,
+                                   "profondeur": 200.0, "pas": 25.0})
+        with self.assertRaises(ValidationError) as leve:
+            self.Element.create({"plan_id": etroit.id, "name": "R-01",
+                                 "genre": "mur", "x": 0.0, "y": 0.0})
+        message = str(leve.exception)
+        self.assertIn("Wall shelving", message)
+        self.assertIn("300 × 45 cm", message)
+        # Et la phrase ne s'invite pas quand c'est la POSITION qui fait sortir
+        # la forme : la taille, tapée à la main, n'y est pour rien.
+        with self.assertRaises(ValidationError) as leve:
+            self.Element.create({"plan_id": etroit.id, "name": "R-02",
+                                 "genre": "mur", "x": 100.0, "y": 0.0,
+                                 "w": 150.0, "h": 45.0})
+        self.assertNotIn("default", str(leve.exception))
+
     def test_refus_taille_nulle(self):
         with self.assertRaises(ValidationError):
             self.poste.write({"w": 0.0})
@@ -90,12 +112,12 @@ class TestGeometrie(CasPlan):
             self.plan.write({"profondeur": 200000.0})
 
     def test_nom_affiche(self):
-        self.assertEqual(self.plan.display_name, "Banc (Atelier, étage 1)")
+        self.assertEqual(self.plan.display_name, "Banc (Atelier, floor 1)")
         sans = self.Plan.create({"name": "Nu"})
         self.assertEqual(sans.display_name, "Nu")
         anonyme = self.Element.create({"plan_id": self.plan.id, "genre": "imprimante",
                                        "x": 0, "y": 0})
-        self.assertEqual(anonyme.display_name, "Imprimante")
+        self.assertEqual(anonyme.display_name, "Printer")
 
     def test_lien_count(self):
         self.assertEqual(self.commutateur.lien_count, 1)

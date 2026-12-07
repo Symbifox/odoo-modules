@@ -22,10 +22,10 @@ class TestRapport(CasPlan):
         self.assertIn('width="800"', html)
         self.assertIn('height="640"', html)
         for nom in ("Aire ouverte (1/4)", "Local technique", "P-01", "SW-01", "AP-01",
-                    "Personne du banc", "Inventaire par zone", "Commutateur réseau"):
+                    "Personne d’essai", "Inventory by zone", "Network switch"):
             self.assertIn(nom, html)
         self.assertNotIn("<image", html)
-        self.assertIn("Banc (Atelier, étage 1)", html)
+        self.assertIn("Banc (Atelier, floor 1)", html)
         self.assertIn(self.plan.company_id.name, html)
 
     def test_le_rapport_incorpore_le_fond(self):

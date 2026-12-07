@@ -10,7 +10,7 @@ class TestCopie(CasPlan):
     def test_dupliquer_refait_les_liens_sur_les_copies(self):
         self.plan.action_figer()
         copie = self.plan.copy()
-        self.assertEqual(copie.name, "Banc (copie)")
+        self.assertEqual(copie.name, "Banc (copy)")
         self.assertFalse(copie.verrouille)
         self.assertEqual(len(copie.zone_ids), 2)
         self.assertEqual(len(copie.element_ids), 3)

@@ -11,21 +11,21 @@ class BfFloorplan(models.Model):
     """Un étage : ses dimensions réelles, son fond, et ce qui vit dessus."""
 
     _name = "bf.floorplan"
-    _description = "Plan d'étage"
+    _description = "Floor plan"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "batiment, sequence, name"
 
     name = fields.Char(string="Plan", required=True, tracking=True)
-    batiment = fields.Char(string="Bâtiment", tracking=True,
-                           help="Ex. : « Siège social », « Entrepôt Nord ».")
-    etage = fields.Char(string="Étage", tracking=True,
-                        help="Ex. : « RDC », « 2 », « Sous-sol ».")
-    sequence = fields.Integer(string="Ordre", default=10)
+    batiment = fields.Char(string="Building", tracking=True,
+                           help="E.g.: \"Head office\", \"North warehouse\".")
+    etage = fields.Char(string="Floor", tracking=True,
+                        help="E.g.: \"Ground floor\", \"2\", \"Basement\".")
+    sequence = fields.Integer(string="Sequence", default=10)
     partner_id = fields.Many2one(
         "res.partner", string="Site", tracking=True,
-        help="L'organisation ou l'adresse du bâtiment.")
+        help="The organisation or the address of the building.")
     company_id = fields.Many2one(
-        "res.company", string="Société",
+        "res.company", string="Company",
         default=lambda self: self.env.company)
     active = fields.Boolean(default=True)
 
@@ -34,31 +34,33 @@ class BfFloorplan(models.Model):
     # image matricielle, et plafonne la résolution.
     # copy=True : un étage sert de gabarit au suivant, fond compris (un Binary
     # ne se copie pas par défaut)
-    fond = fields.Image(string="Fond de plan", attachment=True, copy=True,
-                        help="PNG ou JPEG. Il est étiré aux dimensions du plan : "
-                             "donnez au plan la largeur et la profondeur réelles "
-                             "de ce que l'image montre.")
-    fond_128 = fields.Image(string="Vignette", related="fond", max_width=256,
+    fond = fields.Image(string="Background image", attachment=True, copy=True,
+                        help="PNG or JPEG. It is stretched to the "
+                             "dimensions of the plan: give the plan the "
+                             "real width and depth of what the image "
+                             "shows.")
+    fond_128 = fields.Image(string="Thumbnail", related="fond", max_width=256,
                             max_height=256, store=True)
-    largeur = fields.Float(string="Largeur (cm)", default=2000.0, required=True)
-    profondeur = fields.Float(string="Profondeur (cm)", default=1500.0, required=True)
-    pas = fields.Float(string="Pas de la grille (cm)", default=25.0, required=True,
-                       help="Ce sur quoi les formes se calent quand on les glisse.")
-    verrouille = fields.Boolean(string="Plan figé", default=False, tracking=True,
-                                help="Un plan figé se consulte et s'imprime, "
-                                     "mais ne se modifie plus.")
+    largeur = fields.Float(string="Width (cm)", default=2000.0, required=True)
+    profondeur = fields.Float(string="Depth (cm)", default=1500.0, required=True)
+    pas = fields.Float(string="Grid step (cm)", default=25.0, required=True,
+                       help="What the shapes snap to when they are dragged.")
+    verrouille = fields.Boolean(string="Plan locked", default=False, tracking=True,
+                                help="A locked plan can be viewed and "
+                                     "printed, but no longer changed.")
     notes = fields.Html(string="Notes")
 
     zone_ids = fields.One2many("bf.floorplan.zone", "plan_id", string="Zones")
-    element_ids = fields.One2many("bf.floorplan.element", "plan_id", string="Éléments")
-    lien_ids = fields.One2many("bf.floorplan.lien", "plan_id", string="Liens")
+    element_ids = fields.One2many("bf.floorplan.element", "plan_id", string="Items")
+    lien_ids = fields.One2many("bf.floorplan.lien", "plan_id", string="Links")
     zone_count = fields.Integer(compute="_compute_counts", string="Zones")
-    element_count = fields.Integer(compute="_compute_counts", string="Éléments")
-    lien_count = fields.Integer(compute="_compute_counts", string="Liens")
-    places = fields.Integer(compute="_compute_occupation", string="Places",
-                            help="Somme des capacités des zones.")
-    occupes = fields.Integer(compute="_compute_occupation", string="Postes occupés",
-                             help="Postes de travail auxquels une personne est affectée.")
+    element_count = fields.Integer(compute="_compute_counts", string="Items")
+    lien_count = fields.Integer(compute="_compute_counts", string="Links")
+    places = fields.Integer(compute="_compute_occupation", string="Seats",
+                            help="The sum of the zone capacities.")
+    occupes = fields.Integer(compute="_compute_occupation", string="Occupied "
+                                                                   "workstations",
+                             help="Workstations a person is assigned to.")
 
     @api.depends("zone_ids", "element_ids", "lien_ids")
     def _compute_counts(self):
@@ -78,18 +80,19 @@ class BfFloorplan(models.Model):
     def _check_dimensions(self):
         for plan in self:
             if plan.largeur <= 0 or plan.profondeur <= 0:
-                raise ValidationError(_("Un plan a une largeur et une profondeur "
-                                        "positives, en centimètres."))
+                raise ValidationError(_("A plan has a positive width and "
+                                        "a positive depth, in centimetres."))
             if plan.largeur > COTE_MAX or plan.profondeur > COTE_MAX:
-                raise ValidationError(_("Un plan ne dépasse pas %s cm de côté.")
+                raise ValidationError(_("A plan is no more than %s cm on "
+                                        "a side.")
                                       % int(COTE_MAX))
             if plan.pas <= 0:
-                raise ValidationError(_("Le pas de la grille est positif."))
+                raise ValidationError(_("The grid step is positive."))
 
     @api.depends("name", "batiment", "etage")
     def _compute_display_name(self):
         for plan in self:
-            morceaux = [plan.batiment, plan.etage and _("étage %s") % plan.etage]
+            morceaux = [plan.batiment, plan.etage and _("floor %s") % plan.etage]
             suffixe = ", ".join(m for m in morceaux if m)
             plan.display_name = f"{plan.name} ({suffixe})" if suffixe else plan.name
 
@@ -109,10 +112,10 @@ class BfFloorplan(models.Model):
     def _exiger_modifiable(self):
         self.ensure_one()
         if self.verrouille:
-            raise UserError(_("« %s » est figé : rouvrez-le pour le modifier.")
+            raise UserError(_("\"%s\" is locked: reopen it to change it.")
                             % self.display_name)
         if not self.active:
-            raise UserError(_("« %s » est archivé.") % self.display_name)
+            raise UserError(_("\"%s\" is archived.") % self.display_name)
         self.env["bf.floorplan.element"].check_access("write")
 
     def action_figer(self):
@@ -120,12 +123,12 @@ class BfFloorplan(models.Model):
             plan.verrouille = True
             # _message_log : une note de journal, sans courriel, donc sans
             # exiger que la personne ait une adresse
-            plan._message_log(body=_("Plan figé."))
+            plan._message_log(body=_("Plan locked."))
 
     def action_rouvrir(self):
         for plan in self:
             plan.verrouille = False
-            plan._message_log(body=_("Plan rouvert."))
+            plan._message_log(body=_("Plan reopened."))
 
     # --- copie --------------------------------------------------------------
 
@@ -137,7 +140,7 @@ class BfFloorplan(models.Model):
         la correspondance tenue à la main, et les liens refaits dessus.
         """
         self.ensure_one()
-        default = dict(default or {}, name=_("%s (copie)") % self.name,
+        default = dict(default or {}, name=_("%s (copy)") % self.name,
                        zone_ids=False, element_ids=False, lien_ids=False,
                        verrouille=False)
         neuf = super().copy(default)
@@ -166,7 +169,7 @@ class BfFloorplan(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Éléments de %s") % self.display_name,
+            "name": _("Items on %s") % self.display_name,
             "res_model": "bf.floorplan.element",
             "view_mode": "list,form",
             "domain": [("plan_id", "=", self.id)],
@@ -177,7 +180,7 @@ class BfFloorplan(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Zones de %s") % self.display_name,
+            "name": _("Zones on %s") % self.display_name,
             "res_model": "bf.floorplan.zone",
             "view_mode": "list,form",
             "domain": [("plan_id", "=", self.id)],

@@ -1,0 +1,1427 @@
+# Translation template for Floor plans.
+# The module's source strings are written in English.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_floorplan 18.0.1.2.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-19 08:01+0000\n"
+"PO-Revision-Date: 2026-11-19 08:01+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/element.py:0
+msgid ""
+" This size is the default for a \"%(nature)s\" (%(w)s × %(h)s cm), larger "
+"than the plan: reduce it, or make the plan bigger."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/lien.py:0
+msgid "\"%(a)s\" and \"%(b)s\" are already linked."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/element.py:0
+msgid "\"%(el)s\" sticks out of the plan (%(l)s × %(p)s cm)."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/edition.py:0
+msgid ""
+"\"%(nom)s\" placed at %(w)s × %(h)s cm: the default size of \"%(nature)s\" "
+"(%(dw)s × %(dh)s cm) does not fit in this plan (%(l)s × %(p)s cm)."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/edition.py:0
+msgid ""
+"\"%(nom)s\" placed at %(w)s × %(h)s cm: the placement size of a zone (%(dw)s"
+" × %(dh)s cm, the same one for all ten types) does not fit in this plan "
+"(%(l)s × %(p)s cm)."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/element.py:0
+msgid "\"%s\" has a positive width and a positive depth."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/plan.py:0
+msgid "\"%s\" is archived."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/plan.py:0
+msgid "\"%s\" is locked: reopen it to change it."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/edition.py:0
+msgid "\"%s\" removed from the plan."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid ""
+"\"%s\" will be removed from the plan, along with its links. The operation is"
+" logged in the plan's thread."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/edition.py:0
+msgid "%(nature)s %(n)s"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/plan.py:0
+msgid "%s (copy)"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "%s item(s)"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "%s link(s)"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "%s/%s seats"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/lien.py:0
+msgid "A link joins two different items."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/lien.py:0
+msgid "A link joins two items on the same plan."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__verrouille
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+msgid "A locked plan can be viewed and printed, but no longer changed."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.xml:0
+msgid "A locked plan can no longer be changed. Reopen it."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/plan.py:0
+msgid "A plan has a positive width and a positive depth, in centimetres."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/plan.py:0
+msgid "A plan is no more than %s cm on a side."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__message_needaction
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__message_needaction
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__active
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__active
+msgid "Active"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__activity_ids
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__activity_exception_decoration
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__activity_state
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__activity_type_icon
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+msgid "Actual dimensions"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+msgid "Archived"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_search
+msgid "Archived plans"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__message_attachment_count
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__message_attachment_count
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+msgid "Background and dimensions"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__fond
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+msgid "Background image"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__batiment
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_search
+msgid "Building"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__camera
+msgid "Camera"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/zone.py:0
+msgid "Capacity is not negative."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__presentoir_caisse
+msgid "Checkout display"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_zone__genre__circulation
+msgid "Circulation"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "Click a shape or a link to take it off the plan."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "Click the first item, then the second."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "Click the plan to place the chosen shape on it."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "Clicking a shape opens what it stands for."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "Clicking an item turns it a quarter turn."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__code
+msgid "Code"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__couleur
+msgid "Colour"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__company_id
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__company_id
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_lien__company_id
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__company_id
+msgid "Company"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "Connect"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__comptoir
+msgid "Counter"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:res.groups,comment:bf_floorplan.group_bf_floorplan_manager
+msgid "Create the plans, place and move the shapes, export."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__create_uid
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__create_uid
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_lien__create_uid
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__create_date
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__create_date
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_lien__create_date
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__profondeur
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__h
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__h
+msgid "Depth (cm)"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.report_plan
+msgid "Details"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__display_name
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__display_name
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_lien__display_name
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.xml:0
+msgid "Download the plan as SVG"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "Drag a shape; the handle at the bottom right resizes it."
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.actions.act_window,help:bf_floorplan.action_bf_floorplan
+msgid "Draw your first floor plan"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_lien__name
+msgid "E.g.: \"A-12\", \"Cat6\", \"20 A\"."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_zone__code
+msgid "E.g.: \"B-204\", \"SR-1\"."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__etage
+msgid "E.g.: \"Ground floor\", \"2\", \"Basement\"."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__batiment
+msgid "E.g.: \"Head office\", \"North warehouse\"."
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+msgid "E.g.: Head office — 2nd floor"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_element_view_form
+msgid "E.g.: P-12"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_zone_view_form
+msgid "E.g.: River room"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.xml:0
+msgid "Editing tools"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_lien__genre__electrique
+msgid "Electrical"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__bout_gondole
+msgid "End cap"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+msgid "Export (.drawio)"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__failed_message_ids
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__failed_message_ids
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__failed_message_ids
+msgid "Failed Messages"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.xml:0
+msgid "Find on the plan"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.xml:0
+msgid "Find: a person, a workstation, a room…"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.xml:0
+msgid "Fit"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.xml:0
+msgid "Fit to width"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__etage
+msgid "Floor"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.actions.report,name:bf_floorplan.action_report_plan
+#: model:ir.model,name:bf_floorplan.model_bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+msgid "Floor plan"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.actions.act_window,name:bf_floorplan.action_bf_floorplan
+#: model:ir.module.category,name:bf_floorplan.module_category_bf_floorplan
+#: model:ir.ui.menu,name:bf_floorplan.menu_bf_floorplan_root
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_list
+msgid "Floor plans"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__message_follower_ids
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__message_follower_ids
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__message_partner_ids
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__message_partner_ids
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__activity_type_icon
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_element__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__congelateur
+msgid "Freezer"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_lien__src_id
+msgid "From"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_element_view_form
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_zone_view_form
+msgid "Geometry (cm)"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__gondole
+msgid "Gondola"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__pas
+msgid "Grid step (cm)"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_element_view_search
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_search
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_zone_view_search
+msgid "Group by"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__has_message
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__has_message
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_zone__capacite
+msgid "How many people the zone holds."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__id
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__id
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_lien__id
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__id
+msgid "ID"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__activity_exception_icon
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__activity_exception_icon
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_element__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__message_needaction
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_element__message_needaction
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_zone__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__message_has_error
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__message_has_sms_error
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_element__message_has_error
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_element__message_has_sms_error
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_zone__message_has_error
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_zone__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/edition.py:0
+msgid "Invalid coordinate: %s"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/edition.py:0
+msgid "Invalid shape identifier: %s"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.report_plan
+msgid "Inventory by zone"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__message_is_follower
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__message_is_follower
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.xml:0
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_element_view_form
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.report_plan
+msgid "Item"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model,name:bf_floorplan.model_bf_floorplan_element
+msgid "Item on a floor plan"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.actions.act_window,name:bf_floorplan.action_bf_floorplan_element
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__element_count
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__element_ids
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__element_count
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__element_ids
+#: model:ir.ui.menu,name:bf_floorplan.menu_bf_floorplan_elements
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_element_view_list
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_zone_view_form
+msgid "Items"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/plan.py:0
+msgid "Items on %s"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_zone__genre__repos
+msgid "Kitchen and break area"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__name
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_lien__name
+msgid "Label"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__write_uid
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__write_uid
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_lien__write_uid
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__write_date
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__write_date
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_lien__write_date
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_lien_view_form
+msgid "Link"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model,name:bf_floorplan.model_bf_floorplan_lien
+msgid "Link between two items on a plan"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.actions.act_window,name:bf_floorplan.action_bf_floorplan_lien
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__lien_count
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__lien_ids
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__lien_count
+#: model:ir.ui.menu,name:bf_floorplan.menu_bf_floorplan_liens
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_lien_view_list
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.report_plan
+msgid "Links"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.report_plan
+msgid "Links:"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+msgid "Lock"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+msgid "Locked"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_search
+msgid "Locked plans"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.xml:0
+msgid "Locked · read only"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:res.groups,name:bf_floorplan.group_bf_floorplan_manager
+msgid "Management"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_zone__genre__reunion
+msgid "Meeting room"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__message_content
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__message_content
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__message_content
+msgid "Message Content"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__message_has_error
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__message_has_error
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__message_search
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__message_search
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__message_search
+msgid "Message Search"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__message_content
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_element__message_content
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_zone__message_content
+msgid "Message content, to be used only in searches"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__message_search
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_element__message_search
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_zone__message_search
+msgid "Message search, to be used only in searches"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__message_ids
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__message_ids
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "Move"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__my_activity_date_deadline
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_lien__genre__reseau
+msgid "Network (copper)"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_element_view_search
+msgid "Network equipment"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__prise
+msgid "Network jack"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__baie
+msgid "Network rack"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__commutateur
+msgid "Network switch"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__activity_calendar_event_id
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__activity_date_deadline
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__activity_summary
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__activity_type_id
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__notes
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__notes
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__notes
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_element_view_form
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_zone_view_form
+msgid "Notes"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__message_needaction_counter
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_element__message_needaction_counter
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_zone__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__message_has_error_counter
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_element__message_has_error_counter
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_zone__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__employee_id
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.report_plan
+msgid "Occupant"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__occupes
+msgid "Occupied"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__occupes
+msgid "Occupied workstations"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_hr_employee__floorplan_element_count
+#: model:ir.model.fields,field_description:bf_floorplan.field_hr_employee_public__floorplan_element_count
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_element_view_form
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_zone_view_form
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.view_employee_form_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.view_employee_public_form_floorplan
+msgid "On the plan"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.actions.act_window,help:bf_floorplan.action_bf_floorplan
+msgid ""
+"One plan per floor, at its real dimensions. Place the rooms, the workstations\n"
+"               and the devices on it: each one becomes a record, with its thread and its photos."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_zone__genre__ouvert
+msgid "Open area"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "Open: %s"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_lien__genre__fibre
+msgid "Optical fibre"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__autre
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_lien__genre__autre
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_zone__genre__autre
+msgid "Other"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__fond
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__fond_128
+msgid ""
+"PNG or JPEG. It is stretched to the dimensions of the plan: give the plan "
+"the real width and depth of what the image shows."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__telephone
+msgid "Phone"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "Place"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__name
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__plan_id
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_lien__plan_id
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__plan_id
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_element_view_search
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_zone_view_search
+msgid "Plan"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__verrouille
+msgid "Plan locked"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/plan.py:0
+msgid "Plan locked."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/plan.py:0
+msgid "Plan reopened."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.ui.menu,name:bf_floorplan.menu_bf_floorplan_plans
+msgid "Plans"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+msgid "Print"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__imprimante
+msgid "Printer"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_zone__genre__bureau
+msgid "Private office"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__rating_ids
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__rating_ids
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_zone__genre__accueil
+msgid "Reception"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "Remove"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "Remove from the plan"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+msgid "Reopen"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.xml:0
+msgid "Resize"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__activity_user_id
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "Rotate"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_element_view_form
+msgid "Rotate a quarter turn"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__rotation
+msgid "Rotation"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.xml:0
+msgid "SVG"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "Save first, and the plan will follow."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__places
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__capacite
+msgid "Seats"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__sequence
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__serveur
+msgid "Server"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__partner_id
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_search
+msgid "Site"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__activity_state
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_element__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_zone__genre__entreposage
+msgid "Storage"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__table
+msgid "Table"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_zone__genre__technique
+msgid "Technical room"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+msgid ""
+"The background is stretched to the dimensions of the plan. Give the plan the real\n"
+"                                width and depth of what the image shows, and the grid\n"
+"                                will be to scale."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/plan.py:0
+msgid "The grid step is positive."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.module.category,description:bf_floorplan.module_category_bf_floorplan
+msgid "The office floor plan, drawn from the records."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__partner_id
+msgid "The organisation or the address of the building."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__places
+msgid "The sum of the zone capacities."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/edition.py:0
+msgid "This link is not on this plan."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/edition.py:0
+msgid "This shape is not on this plan."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__fond_128
+msgid "Thumbnail"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_lien__dst_id
+msgid "To"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+msgid "To finish the drawing in diagrams.net: walls, doors, windows."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__genre
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_lien__genre
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__genre
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_element_view_search
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_zone_view_search
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.report_plan
+msgid "Type"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__activity_exception_decoration
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_element__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/edition.py:0
+msgid "Unknown item type: %s"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/edition.py:0
+msgid "Unknown kind of shape: %s"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/edition.py:0
+msgid "Unknown link type: %s"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/edition.py:0
+msgid "Unknown zone type: %s"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/rendu.py:0
+msgid ""
+"Upload a background image (PNG or JPEG) in the \"Background and dimensions\""
+" tab, or place a first zone."
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_element_view_search
+msgid "Vacant workstations"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.js:0
+msgid "View"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__chambre_froide
+msgid "Walk-in cooler"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__ecran
+msgid "Wall display"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__mur
+msgid "Wall shelving"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_zone__genre__sanitaire
+msgid "Washrooms"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__website_message_ids
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__website_message_ids
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__website_message_ids
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_element__website_message_ids
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_zone__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_element__name
+msgid "What gets written on the plan: \"P-12\", \"HR printer\"…"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__pas
+msgid "What the shapes snap to when they are dragged."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_element__employee_id
+msgid "Who works there."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__borne
+msgid "Wi-Fi access point"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__largeur
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__w
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__w
+msgid "Width (cm)"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_element__zone_id
+msgid ""
+"Worked out from the position: the zone that contains the centre of the item,"
+" the smallest one if there are several."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields.selection,name:bf_floorplan.selection__bf_floorplan_element__genre__poste
+msgid "Workstation"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_element_view_search
+msgid "Workstations"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan__occupes
+msgid "Workstations a person is assigned to."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/hr_employee.py:0
+msgid "Workstations for %s"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,help:bf_floorplan.field_bf_floorplan_zone__occupes
+msgid "Workstations in the zone a person is assigned to."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_hr_employee__floorplan_element_ids
+msgid "Workstations on a plan"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__x
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__x
+msgid "X (cm)"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__y
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__y
+msgid "Y (cm)"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.xml:0
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_element__zone_id
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan_zone__name
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_element_view_search
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_zone_view_form
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.report_plan
+msgid "Zone"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/zone.py:0
+msgid "Zone \"%(zone)s\" sticks out of the plan (%(l)s × %(p)s cm)."
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/zone.py:0
+msgid "Zone \"%s\" has a positive width and a positive depth."
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.model,name:bf_floorplan.model_bf_floorplan_zone
+msgid "Zone on a floor plan"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.actions.act_window,name:bf_floorplan.action_bf_floorplan_zone
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__zone_count
+#: model:ir.model.fields,field_description:bf_floorplan.field_bf_floorplan__zone_ids
+#: model:ir.ui.menu,name:bf_floorplan.menu_bf_floorplan_zones
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_form
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_zone_view_list
+msgid "Zones"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/plan.py:0
+msgid "Zones on %s"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.xml:0
+msgid "Zoom in (Ctrl + scroll wheel)"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-javascript
+#: code:addons/bf_floorplan/static/src/visualiseur/visualiseur.xml:0
+msgid "Zoom out"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.report_plan
+msgid "cm ·"
+msgstr ""
+
+#. module: bf_floorplan
+#. odoo-python
+#: code:addons/bf_floorplan/models/plan.py:0
+msgid "floor %s"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_kanban
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.report_plan
+msgid "items ·"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_kanban
+msgid "locked"
+msgstr ""
+
+#. module: bf_floorplan
+#: model:ir.actions.report,print_report_name:bf_floorplan.action_report_plan
+msgid "object.display_name"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_kanban
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.report_plan
+msgid "seats"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_kanban
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.report_plan
+msgid "zones ·"
+msgstr ""
+
+#. module: bf_floorplan
+#: model_terms:ir.ui.view,arch_db:bf_floorplan.bf_floorplan_view_kanban
+msgid "· floor"
+msgstr ""

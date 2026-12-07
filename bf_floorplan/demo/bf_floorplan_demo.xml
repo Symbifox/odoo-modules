@@ -27,7 +27,7 @@
 
         <record id="demo_zone_accueil" model="bf.floorplan.zone">
             <field name="plan_id" ref="demo_plan_rdc"/>
-            <field name="name">Accueil</field>
+            <field name="name">Reception</field>
             <field name="code">A-1</field>
             <field name="genre">accueil</field>
             <field name="x">25</field><field name="y">25</field>
@@ -57,7 +57,7 @@
         </record>
         <record id="demo_zone_ouvert" model="bf.floorplan.zone">
             <field name="plan_id" ref="demo_plan_rdc"/>
-            <field name="name">Aire ouverte</field>
+            <field name="name">Open area</field>
             <field name="code">O-1</field>
             <field name="genre">ouvert</field>
             <field name="x">25</field><field name="y">350</field>
@@ -67,7 +67,7 @@
         </record>
         <record id="demo_zone_technique" model="bf.floorplan.zone">
             <field name="plan_id" ref="demo_plan_rdc"/>
-            <field name="name">Local technique</field>
+            <field name="name">Technical room</field>
             <field name="code">T-1</field>
             <field name="genre">technique</field>
             <field name="x">1200</field><field name="y">400</field>
@@ -85,7 +85,7 @@
         </record>
         <record id="demo_zone_entreposage" model="bf.floorplan.zone">
             <field name="plan_id" ref="demo_plan_rdc"/>
-            <field name="name">Entreposage</field>
+            <field name="name">Storage</field>
             <field name="code">E-1</field>
             <field name="genre">entreposage</field>
             <field name="x">1200</field><field name="y">725</field>
@@ -199,7 +199,7 @@
             <field name="w">20</field><field name="h">20</field>
         </record>
         <record id="demo_el_telephone" model="bf.floorplan.element">
-            <field name="plan_id" ref="demo_plan_rdc"/><field name="name">Accueil</field>
+            <field name="plan_id" ref="demo_plan_rdc"/><field name="name">Reception</field>
             <field name="genre">telephone</field><field name="x">200</field><field name="y">150</field>
             <field name="w">20</field><field name="h">20</field>
         </record>

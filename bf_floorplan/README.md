@@ -15,14 +15,25 @@ your own internal use, reverting to LGPL-3 four years after each release.
   JPEG background. The image is stretched to the plan's size: give the plan
   the real width and depth of what the picture shows, and the grid is to
   scale.
-* **Zones**: private office, meeting room, open space, technical room,
-  storage, reception, kitchen, restrooms, circulation. Each has a capacity,
+* **Zones**: private office, meeting room, open area, technical room,
+  storage, reception, kitchen, washrooms, circulation. Each has a capacity,
   and its occupancy is computed from the desks in it that have someone
   assigned.
-* **Elements**: desk, table, printer, wall screen, network switch, Wi-Fi
-  access point, server, rack, network outlet, phone, camera. An element knows
+* **Elements**: desk, table, printer, wall display, network switch, Wi-Fi
+  access point, server, rack, network jack, phone, camera. An element knows
   which zone it is in without being told (the zone containing its centre, the
   smallest one if several overlap) and who sits there (`hr.employee`).
+* **Retail furniture**: gondola, end cap, walk-in cooler, freezer, counter,
+  checkout display, wall shelving. A store's floor plan is drawn here
+  like an office's, with the same gestures. What sits **on** that furniture
+  (shelves, facings, capacity) is a different geometry, an elevation rather
+  than a top view, and lives in `bf_planogram`.
+* Each element kind has a default size, that of the real object; three retail
+  kinds are larger than a small plan (wall shelving 300 cm, walk-in cooler 240,
+  counter 200). On a narrower plan the editor brings the shape down to the
+  plan's dimensions and logs it on the plan; the form refuses and says the size
+  came from the kind's default. A zone is always placed at 400 × 300 cm, a
+  surface to be stretched afterwards.
 * **Links** between elements (copper, fibre, power, other): the beginning of
   a cabling diagram, drawn on the same page as the plan.
 * **A built-in editor**, in SVG, with no third-party library. Six tools:
@@ -75,6 +86,20 @@ hosting management module, placed on the plan.
 
 ## Changelog
 
+* **18.0.1.2.3** — the display name of an element depends on the language:
+  a report rendered in a language other than the session's no longer gets the
+  value already computed.
+* **18.0.1.2.2** — kind labels are read through the field's selection, so a
+  French reader no longer sees "Workstation" on the plan, in the tooltip, the
+  legend and the palette.
+* **18.0.1.2.1** — labels are written in English in the source; `i18n/fr_CA.po`
+  carries the French. The upgrade reloads the module's catalogue over the
+  existing translations of every installed language: a French label edited by
+  hand on one of the module's menus, views or fields is replaced. Records
+  marked `noupdate`, such as the demo data, are not rewritten: on an upgraded
+  database the demo zones keep their French names.
+* **18.0.1.2.0** — retail furniture kinds, and sizes brought down to the plan
+  with a note on the plan.
 * **18.0.1.1.3** — the hover, selected and highlighted outlines in the viewer
   follow the company's brand colour (`--brand-primary`) instead of a fixed
   blue, which stays as the fallback. **18.0.1.1.1** corrected that fixed blue.
@@ -90,9 +115,8 @@ hosting management module, placed on the plan.
 
 ## Language
 
-The user interface is in French (labels, kinds, messages). The module ships no
-`i18n/` directory yet: every string is translatable, and translations are
-welcome.
+Since 18.0.1.2.1 labels, kinds and messages are written in English in the
+source, and `i18n/fr_CA.po` carries the French.
 
 ## Demo data
 

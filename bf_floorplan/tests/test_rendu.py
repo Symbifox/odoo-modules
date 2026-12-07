@@ -27,21 +27,21 @@ class TestRendu(CasPlan):
         self.assertEqual((z["Aire ouverte"]["occupes"], z["Aire ouverte"]["capacite"]), (1, 4))
         self.assertEqual(z["Aire ouverte"]["elements"], 2)
         e = {e["nom"]: e for e in d["elements"]}
-        self.assertEqual(e["P-01"]["occupant"], "Personne du banc")
+        self.assertEqual(e["P-01"]["occupant"], "Personne d’essai")
         self.assertEqual(e["P-01"]["zone"], "Aire ouverte")
         self.assertEqual(e["P-01"]["rot"], 0)
         self.assertFalse(e["P-01"]["cible"])
         self.assertEqual(e["P-01"]["teinte"], "")
-        self.assertIn("Personne du banc", e["P-01"]["info"])
+        self.assertIn("Personne d’essai", e["P-01"]["info"])
         self.assertEqual(e["SW-01"]["liens"], 1)
-        self.assertEqual(e["SW-01"]["genre_nom"], "Commutateur réseau")
+        self.assertEqual(e["SW-01"]["genre_nom"], "Network switch")
 
     def test_liens_entre_les_centres(self):
         d = self.plan.rendu()
         li = d["liens"][0]
         self.assertEqual(li["points"], [[722.5, 112.5], [315.0, 515.0]])
         self.assertEqual(li["etiquette"], "port 3")
-        self.assertEqual(li["genre_nom"], "Réseau (cuivre)")
+        self.assertEqual(li["genre_nom"], "Network (copper)")
 
     def test_legende_ne_liste_que_le_present(self):
         d = self.plan.rendu()
@@ -53,7 +53,10 @@ class TestRendu(CasPlan):
     def test_palette_complete(self):
         d = self.plan.rendu()
         self.assertEqual(len(d["palette"]["zones"]), 10)
-        self.assertEqual(len(d["palette"]["elements"]), 12)
+        # 12 d'origine + les 7 natures de commerce de 18.0.1.2.0 (gondole, bout de
+        # gondole, chambre froide, congélateur, comptoir, présentoir de caisse, mur) :
+        # la palette offre TOUTE la table, jamais les seules natures déjà posées.
+        self.assertEqual(len(d["palette"]["elements"]), 19)
         self.assertEqual(len(d["palette"]["liens"]), 4)
         poste = next(e for e in d["palette"]["elements"] if e["code"] == "poste")
         self.assertEqual((poste["w"], poste["h"]), (160.0, 80.0))
@@ -82,7 +85,7 @@ class TestRendu(CasPlan):
 
     def test_message_du_plan_vide(self):
         nu = self.Plan.create({"name": "Nu"})
-        self.assertIn("fond de plan", nu.rendu()["vide"])
+        self.assertIn("background image", nu.rendu()["vide"])
         nu.fond = self.fond_b64()
         self.assertEqual(nu.rendu()["vide"], "")
 

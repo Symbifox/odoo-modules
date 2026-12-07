@@ -9,3 +9,4 @@ from . import test_rapport
 from . import test_acces
 from . import test_employe
 from . import test_demo
+from . import test_deux_langues

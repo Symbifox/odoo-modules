@@ -6,9 +6,9 @@ class HrEmployee(models.Model):
     _inherit = "hr.employee"
 
     floorplan_element_ids = fields.One2many(
-        "bf.floorplan.element", "employee_id", string="Postes sur un plan")
+        "bf.floorplan.element", "employee_id", string="Workstations on a plan")
     floorplan_element_count = fields.Integer(
-        compute="_compute_floorplan_element_count", string="Sur le plan")
+        compute="_compute_floorplan_element_count", string="On the plan")
 
     @api.depends("floorplan_element_ids")
     def _compute_floorplan_element_count(self):
@@ -26,7 +26,7 @@ class HrEmployee(models.Model):
             return elements.action_ouvrir_plan()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Postes de %s") % self.name,
+            "name": _("Workstations for %s") % self.name,
             "res_model": "bf.floorplan.element",
             "view_mode": "list,form",
             "domain": [("employee_id", "=", self.id)],
@@ -40,7 +40,7 @@ class HrEmployeePublic(models.Model):
     _inherit = "hr.employee.public"
 
     floorplan_element_count = fields.Integer(
-        compute="_compute_floorplan_element_count", string="Sur le plan")
+        compute="_compute_floorplan_element_count", string="On the plan")
 
     def _compute_floorplan_element_count(self):
         Element = self.env["bf.floorplan.element"]
@@ -55,7 +55,7 @@ class HrEmployeePublic(models.Model):
             return elements.action_ouvrir_plan()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Postes de %s") % self.name,
+            "name": _("Workstations for %s") % self.name,
             "res_model": "bf.floorplan.element",
             "view_mode": "list,form",
             "domain": [("employee_id", "=", self.id)],
