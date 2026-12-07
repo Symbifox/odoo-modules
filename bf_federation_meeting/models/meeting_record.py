@@ -42,6 +42,8 @@ from odoo.exceptions import UserError
 
 from odoo.addons.bf_federation.models import transport
 
+from .lieu import lieu_recu
+
 _logger = logging.getLogger(__name__)
 
 #: Ce qu'un miroir ne porte pas, quoi qu'il arrive.
@@ -50,7 +52,8 @@ JAMAIS = ("verbatim", "refine_state", "refine_message", "report_recipient_ids",
 
 #: Les champs d'un miroir que personne ne réécrit à la main.
 INTERDITS_MIROIR = {
-    "name", "date", "duration_minutes", "location", "series_name", "summary",
+    "name", "date", "duration_minutes", "location", "videocall_location", "series_name",
+    "summary",
     "structured_notes_json", "topic_ids", "decision_ids", "attendance_ids",
     "report_state", "report_sent_date", "report_sent_manually",
     "report_recipient_ids", "exchange_source_ref",
@@ -302,7 +305,6 @@ class MeetingRecord(models.Model):
             "name": reunion["name"] or reunion["room_name"] or _("Compte rendu reçu"),
             "room_name": reunion["room_name"],
             "duration_minutes": reunion["duration_minutes"],
-            "location": reunion["location"],
             "series_name": reunion["series_name"],
             "summary": reunion["summary"],
             "structured_notes_json": json.dumps(structure, ensure_ascii=False),
@@ -313,6 +315,7 @@ class MeetingRecord(models.Model):
             "exchange_received_html": Exchange._received_panel(
                 parsed, non_appariees, reunion["action_items"]),
         }
+        vals.update(lieu_recu(miroir, reunion["location"]))
         if reunion["date"]:
             vals["date"] = reunion["date"]
         miroir.write(vals)

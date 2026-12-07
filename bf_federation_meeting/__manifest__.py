@@ -1,6 +1,6 @@
 {
     "name": "Fédération : ordres du jour",
-    "version": "18.0.1.1.1",
+    "version": "18.0.1.2.1",
     "category": "Project",
     "summary": "L'ordre du jour d'une rencontre paraît chez le pair, qui peut y proposer un sujet",
     "description": """

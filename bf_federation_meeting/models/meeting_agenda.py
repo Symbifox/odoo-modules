@@ -28,6 +28,8 @@ from odoo.exceptions import UserError
 
 from odoo.addons.bf_federation.models import transport
 
+from .lieu import lieu_carte, lieu_recu
+
 _logger = logging.getLogger(__name__)
 
 MAX_TOPICS = 100
@@ -91,7 +93,8 @@ class MeetingAgenda(models.Model):
         # ⚠️ `send_state` est calculé : il n'apparaît JAMAIS dans le `vals` d'une écriture, et
         # `_federation_hook_before_write` sort quand aucun champ surveillé n'y est. Surveiller
         # ses trois ingrédients est donc la seule façon qu'un envoi parte chez le pair.
-        return ("name", "date", "objectives", "context_html", "location", "duration_planned",
+        return ("name", "date", "objectives", "context_html", "location", "videocall_location",
+                "duration_planned",
                 "state", "active", "federation_peer_id",
                 "sent_date", "email_sent_date", "sent_manually")
 
@@ -117,7 +120,8 @@ class MeetingAgenda(models.Model):
             "name": self.name or "",
             "day": transport.day_in_zone(self.date, tz) if self.date else "",
             "tz": tz,
-            "location": self.location or "",
+            # Le lien de visio y voyage replié : un pair en 3.76.1 ne lit que `location`.
+            "location": lieu_carte(self),
             "duration": self.duration_planned or 0,
             "state": self.state or "draft",
             "send_state": self.send_state or "not_sent",
@@ -155,10 +159,12 @@ class MeetingAgenda(models.Model):
             "objectives": card.get("objectives_text") if isinstance(card.get("objectives_text"), str) else "",
             "context_html": transport.text_to_html(
                 card.get("context_text") if isinstance(card.get("context_text"), str) else ""),
-            "location": transport.clean_text(card.get("location"), 200),
             "duration_planned": transport.as_int(card.get("duration")),
             "company_id": peer.company_id.id,
         }
+        # Écrits tous les deux, et sous le contexte inbound : la règle « une adresse
+        # ne remplace pas le lien posé » de bf_meeting ne vaut pas pour un miroir.
+        vals.update(lieu_recu(self, transport.clean_text(card.get("location"), 400)))
         # 🔴 Le statut voyageait déjà dans la carte depuis le premier jour, et c'est ICI qu'il
         # se faisait jeter : le miroir naissait en « Brouillon » et y restait, même quand
         # l'émetteur avait terminé ou ANNULÉ sa rencontre. `action_cancel` n'archive pas, donc

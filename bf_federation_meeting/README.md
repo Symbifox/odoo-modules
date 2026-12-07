@@ -71,6 +71,15 @@ a déjà repris ce compte rendu par l'échange de fichiers, le partage la relie 
 son original au lieu d'en créer une seconde, et elle redevient un brouillon en
 prenant les règles du miroir.
 
+## Le lieu et le lien de visio (18.0.1.2.0)
+
+Depuis `bf_meeting` 18.0.3.77.0, le lien de visio d'une rencontre est rangé à
+part du lieu. La carte échangée garde sa clé `location` unique, pour qu'un pair
+plus ancien la lise telle quelle : le lien y voyage replié
+(« Salle 3 — https://… », ou l'adresse seule), et un pair qui a le champ le
+déplie à la réception, sur l'ordre du jour comme sur le compte rendu. Un miroir
+reçoit les deux valeurs de l'émetteur, et personne ne les réécrit à la main.
+
 ## Ce qui ne traverse jamais
 
 Les notes en direct, le verbatim, l'état du raffinage, les destinataires du
