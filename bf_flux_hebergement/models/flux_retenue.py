@@ -6,10 +6,11 @@ from datetime import timedelta
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .exposition import (
-    NIVEAUX, NOM_LOGICIEL_MIN, RANG, bornes, motif_nom, noms_d_image, plat, verdict_version, version_tuple,
+    NIVEAUX, NOM_LOGICIEL_MIN, RANG, bornes, motif_nom, motif_voisin, noms_d_image, plat, retirer_voisins,
+    verdict_version, version_tuple,
 )
 
 ETATS_EN_SERVICE = ("active", "to_disconnect")
@@ -44,6 +45,47 @@ class HostingSoftware(models.Model):
         "Hors de la veille",
         help="Ne jamais croiser ce logiciel avec la veille (un nom trop courant, "
              "un outil interne).")
+    flux_voisins = fields.Text(
+        "Produits voisins",
+        help="Un par ligne : d'autres produits qu'un avis peut nommer à côté du "
+             "nôtre ou en portant notre nom (NGINX Unit pour nginx, ONLYOFFICE "
+             "Workspace pour OnlyOffice Docs, Zimbra pour son paquet OnlyOffice). "
+             "Leurs noms sont retirés du texte avant d'y chercher le nôtre : s'il "
+             "n'y figure plus, l'avis ne nous nomme pas ; s'il y figure encore, "
+             "ce logiciel est au plus « possible », jamais « touché ». Des noms "
+             "de produits seulement : le détail de l'exposition part au modèle "
+             "d'IA. Un nom court et courant plafonne tous les avis qui le "
+             "contiennent.")
+
+    @api.constrains("flux_voisins", "flux_alias", "name", "docker_image")
+    def _flux_verifier_voisins(self):
+        for log in self:
+            if not log.flux_voisins:
+                continue
+            siens = log._flux_noms() | log._flux_noms(alias=True)
+            for nom in log._flux_voisins_declares():
+                if len(nom) < NOM_LOGICIEL_MIN:
+                    raise ValidationError(_(
+                        "« %(nom)s » est trop court pour un produit voisin : il serait "
+                        "retiré de n'importe quel texte.", nom=nom))
+                # Égal à l'un de nos noms, ou une PARTIE de l'un d'eux (« Proxy » pour
+                # Nginx Proxy Manager) : il effacerait notre nom de chaque texte.
+                motif = motif_voisin(nom)
+                if motif and any(motif.search(n) for n in siens):
+                    raise ValidationError(_(
+                        "« %(nom)s » est un nom de ce logiciel, pas d'un produit voisin. "
+                        "Pour ne jamais croiser ce logiciel avec la veille, cochez "
+                        "« Hors de la veille ».", nom=nom))
+
+    def _flux_voisins_declares(self):
+        self.ensure_one()
+        return [l.strip() for l in (self.flux_voisins or "").splitlines() if l.strip()]
+
+    def _flux_motifs_voisins(self):
+        """[(nom, motif)] des produits voisins déclarés."""
+        self.ensure_one()
+        return [(n, m) for n in self._flux_voisins_declares()
+                if len(n) >= NOM_LOGICIEL_MIN and (m := motif_voisin(n))]
 
     def _flux_noms(self, alias=False):
         """Les noms cherchés dans un élément de veille, normalisés. `alias` : les
@@ -120,7 +162,8 @@ class FluxRetenue(models.Model):
 
     @api.model
     def _flux_inventaire(self):
-        """[(logiciel, motifs, services en service)] pour tous les logiciels suivis."""
+        """[(logiciel, motifs propres, [(alias, motif)], [(voisin, motif)], services
+        en service)] pour tous les logiciels suivis."""
         Service = self.env["hosting.service"].sudo()
         services = Service.search([("state", "in", ETATS_EN_SERVICE), ("software_id", "!=", False)])
         par_logiciel = defaultdict(lambda: Service.browse())
@@ -131,7 +174,8 @@ class FluxRetenue(models.Model):
             propres = [motif_nom(n) for n in logiciel._flux_noms() if n]
             alias = [(n, motif_nom(n)) for n in sorted(logiciel._flux_noms(alias=True) - logiciel._flux_noms()) if n]
             if propres or alias:
-                sortie.append((logiciel, propres, alias, par_logiciel.get(logiciel.id, Service.browse())))
+                sortie.append((logiciel, propres, alias, logiciel._flux_motifs_voisins(),
+                               par_logiciel.get(logiciel.id, Service.browse())))
         return sortie
 
     def _flux_evaluer_exposition(self, inventaire=None):
@@ -160,13 +204,16 @@ class FluxRetenue(models.Model):
             lues = [] if sources and all(
                 NOTES_DE_VERSION.search(s.url or "") for s in sources) else bornes(brut)
             nommes = []
-            for log, propres, alias, srvs in inventaire:
-                if any(m.search(texte) for m in propres):
-                    nommes.append((log, srvs, False))
+            for log, propres, alias, voisins, srvs in inventaire:
+                # Un produit voisin (NGINX Unit, ONLYOFFICE Workspace) retiré
+                # d'abord : on ne cherche notre nom que dans ce qui reste.
+                texte_log, voisins_nommes = retirer_voisins(texte, voisins)
+                if any(m.search(texte_log) for m in propres):
+                    nommes.append((log, srvs, False, voisins_nommes))
                     continue
-                par_alias = [n for n, m in alias if m.search(texte)]
+                par_alias = [n for n, m in alias if m.search(texte_log)]
                 if par_alias:
-                    nommes.append((log, srvs, par_alias))
+                    nommes.append((log, srvs, par_alias, voisins_nommes))
             vals = ret._flux_exposition_de(nommes, lues)
             decision = ret._flux_decision(decisions)
             exposes = set(vals["exposition_service_ids"][0][2]) if vals["exposition_service_ids"][0][0] == 6 else set()
@@ -242,7 +289,7 @@ class FluxRetenue(models.Model):
         # Les services exposés au PIRE niveau seulement : un Umami touché ne
         # met pas dans la tâche les Odoo où PostgreSQL n'est que possible.
         exposes = defaultdict(self.env["hosting.service"].sudo().browse)
-        for logiciel, services, par_alias in nommes:
+        for logiciel, services, par_alias, voisins in nommes:
             nom = logiciel.name
             if not services:
                 niveau = "retire"
@@ -268,7 +315,10 @@ class FluxRetenue(models.Model):
                                                   branche_exigee=bool(par_alias)) or "possible")
                             if cle else "possible" for cle in par_version}
                 touches = [v for v, d in verdicts.items() if d == "touche"]
-                if touches:
+                # Un produit voisin nommé dans le même avis : la version lue est
+                # peut-être la sienne (Zimbra, ONLYOFFICE Workspace 12.8 contre
+                # un Docs 10.0.0). Au plus « possible », jamais « touché ».
+                if touches and not voisins:
                     niveau = "touche"
                     for v in touches:
                         exposes["touche"] |= par_version[v]
@@ -276,21 +326,33 @@ class FluxRetenue(models.Model):
                     niveau = "corrige"
                 else:
                     niveau = "possible"
-                    exposes["possible"] |= services
+                    if touches:
+                        # Plafonné par un voisin : les seuls services que la version
+                        # touchait, comme au niveau « touché ». Tous les services
+                        # élargiraient la vue par client et feraient sauter un
+                        # « Corrigé chez nous » tranché sur ceux-là.
+                        for v in touches:
+                            exposes["possible"] |= par_version[v]
+                    else:
+                        exposes["possible"] |= services
                 installees = ", ".join(sorted(v for v in verdicts if v)) or (
                     _("%s, version inconnue", ", ".join(par_alias)) if par_alias else _("version inconnue"))
                 if par_alias:
                     installees = f"({installees})"
-                phrases.append(_("%(nom)s %(versions)s sur %(n)s service(s) : %(niveau)s",
-                                 nom=nom, versions=installees, n=len(services),
-                                 niveau=dict(self._fields["exposition"]._description_selection(self.env))[niveau].lower()))
+                phrase = _("%(nom)s %(versions)s sur %(n)s service(s) : %(niveau)s",
+                           nom=nom, versions=installees, n=len(services),
+                           niveau=dict(self._fields["exposition"]._description_selection(self.env))[niveau].lower())
+                if voisins:
+                    phrase = _("%(phrase)s (produit voisin nommé : %(voisins)s)",
+                               phrase=phrase, voisins=", ".join(voisins))
+                phrases.append(phrase)
             if RANG[niveau] < RANG[meilleur]:
                 meilleur = niveau
         exposes = exposes[meilleur]
         return {
             "exposition": meilleur,
             "exposition_detail": " ; ".join(phrases)[:250],
-            "exposition_logiciel_ids": [(6, 0, [l.id for l, _s, _a in nommes])],
+            "exposition_logiciel_ids": [(6, 0, [l.id for l, _s, _a, _v in nommes])],
             "exposition_service_ids": [(6, 0, exposes.ids)],
             "exposition_partner_ids": [(6, 0, exposes.partner_id.ids)],
         }

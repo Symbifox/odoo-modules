@@ -7,6 +7,12 @@ installed version with what the text says is affected.
 - **The software named.** Name, Docker image, and the extra names declared on
   the software's "Watch" tab (what it embeds: nginx for Nginx Proxy Manager,
   postgresql for Odoo). Software marked "out of the watch" is never matched.
+- **Neighbouring products.** Another product can carry our name in its own
+  (NGINX Unit for nginx, ONLYOFFICE Workspace for ONLYOFFICE Docs) or ship it
+  (Zimbra and its OnlyOffice package). Listed on the same tab, their names are
+  removed from the text before ours is looked for: if ours is gone, the item
+  is not about us; if it still appears elsewhere, the software is at most
+  "possible", never "affected", and the detail line names the neighbour.
 - **The version.** Bounds read in the text ("before 6.1.14", "through 2.6.0",
   "fixed in", "jusqu'à") against each running service's installed version,
   branch by branch.

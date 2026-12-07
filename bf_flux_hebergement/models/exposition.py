@@ -14,6 +14,12 @@ texte dit des versions touchées :
 * **retiré** : le logiciel est connu, mais plus aucun service ne le fait tourner ;
 * **hors pile** : aucun de nos logiciels n'est nommé.
 
+Un **produit voisin** porte notre nom dans le sien (« NGINX Unit » pour nginx,
+« ONLYOFFICE Workspace » pour OnlyOffice Docs). Ses noms sont retirés du texte
+avant qu'on y cherche le nôtre : si le nôtre n'y figure plus, l'avis ne nous
+nomme pas ; s'il y figure encore, le logiciel est au plus « possible », jamais
+« touché » (l'avis parle peut-être de l'autre produit).
+
 C'est une lecture déterministe, faite en Python : elle se relit et se
 corrige. Gen la reçoit avec l'élément et s'en sert pour sa note ; il ne la
 remplace pas.
@@ -113,6 +119,31 @@ def verdict_version(installee, lues, branche_exigee=False):
 def motif_nom(nom):
     """Le nom cherché comme un mot entier, sans égard aux accents ni à la casse."""
     return re.compile(r"(?<![\w-])" + re.escape(plat(nom)) + r"(?![\w-])")
+
+
+def motif_voisin(nom):
+    """Le nom d'un produit voisin, cherché comme une suite de mots entiers :
+    « NGINX Unit » trouve aussi « nginx-unit » et « nginx  unit »."""
+    mots = plat(nom).split()
+    if not mots:
+        return None
+    return re.compile(r"(?<![\w-])" + r"[\s_-]+".join(re.escape(m) for m in mots) + r"(?![\w-])")
+
+
+def retirer_voisins(texte, voisins):
+    """(texte sans les noms voisins, [noms voisins trouvés]).
+
+    Un produit voisin porte notre nom dans le sien (« NGINX Unit » pour nginx,
+    « ONLYOFFICE Workspace » pour OnlyOffice Docs). On le retire du texte avant
+    d'y chercher le nôtre : ce qui reste dit si l'avis nous nomme AILLEURS.
+    Le plus long d'abord : « ONLYOFFICE Workspace Server » avant « ONLYOFFICE
+    Workspace »."""
+    trouves = []
+    for nom, motif in sorted(voisins, key=lambda v: -len(v[0])):
+        texte, n = motif.subn(" ", texte)
+        if n:
+            trouves.append(nom)
+    return texte, trouves
 
 
 def noms_d_image(image):

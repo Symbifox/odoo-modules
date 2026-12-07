@@ -130,6 +130,8 @@
                         <field name="flux_ignorer"/>
                         <field name="flux_alias" invisible="flux_ignorer"
                                placeholder="nginx&#10;openresty&#10;openssl"/>
+                        <field name="flux_voisins" invisible="flux_ignorer"
+                               placeholder="NGINX Unit&#10;FreeUnit"/>
                     </group>
                 </page>
             </xpath>

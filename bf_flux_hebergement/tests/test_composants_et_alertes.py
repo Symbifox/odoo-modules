@@ -83,10 +83,16 @@ class TestAlerteTouche(PileCase):
         # Le plafond du locataire compte les vraies alertes d'une base copiée.
         self.env["ir.config_parameter"].sudo().set_param("bf_flux_ia.alertes_par_jour_max", "0")
         self.gestion_heb = self.env.ref("hosting_management.group_hosting_manager")
+        # Une base copiée d'une base réelle porte ses vraies alertes : on ne
+        # compte que celles de l'essai.
+        self._dernier_courriel = self.env["mail.mail"].sudo().search([], order="id desc", limit=1).id or 0
         # u_atelier gère l'Hébergement ; u_gestion, non.
         for liste in (self.liste_a, self.liste_b):
             liste.write({"ia_actif": True, "ia_seuil": 0, "flux_alerte_touche": True,
                          "alerte_user_ids": [(6, 0, (self.u_atelier | self.u_gestion).ids)]})
+
+    def _alertes(self):
+        return super()._alertes().filtered(lambda m: m.id > self._dernier_courriel)
 
     def _juger(self, retenues, note=70, urgence="aucune"):
         modele = FauxModele(lambda m: {"error": None, "text": json.dumps({"elements": [
@@ -150,6 +156,26 @@ class TestAlerteTouche(PileCase):
         self._juger(ret)
         self.assertEqual(ret.alerte_etat, "sans_destinataire")
         self.assertFalse(self._alertes())
+
+    def test_produit_voisin_n_alerte_pas(self):
+        """CVE-2026-142121 (ONLYOFFICE Workspace) alertait « touché » sur un
+        ONLYOFFICE Docs 10.0.0. Témoin d'abord : sans voisin déclaré, elle alerte."""
+        oo = self.env["hosting.software"].create({"name": "ONLYOFFICE", "code": "OOA"})
+        v = self.env["hosting.software.version"].create({"software_id": oo.id, "version": "10.0.0"})
+        self._service("Docs", oo, v)
+        titre = "CVE-2026-142121 - Privilege Escalation from the ONLYOFFICE Service Account to Container Root"
+        resume = ("ONLYOFFICE Workspace Docker deployments version 12.8 and earlier allow the "
+                  "onlyoffice service account to execute service-management commands.")
+        temoin = self._retenir(self.liste_a, titre, etat="a_juger")
+        temoin.element_id.resume = resume
+        self._juger(temoin, note=95)
+        self.assertEqual(temoin.alerte_etat, "envoyee", "témoin : le défaut d'origine")
+        oo.flux_voisins = "ONLYOFFICE Workspace"
+        ret = self._retenir(self.liste_b, titre.replace("142121", "142199"), etat="a_juger")
+        ret.element_id.resume = resume
+        self._juger(ret, note=95)
+        self.assertEqual(ret.exposition, "possible")
+        self.assertFalse(ret.alerte_etat)
 
     def test_possible_n_alerte_pas(self):
         ret = self._retenir(self.liste_a, "DSA-6677-1 nginx - security update", etat="a_juger")

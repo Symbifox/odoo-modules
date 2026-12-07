@@ -197,3 +197,147 @@ class TestThreatMatrix(PileCase):
         self.assertIn("Client Exposé", mail.body_html)
         self.assertIn("Nextcloud Essai: RCE", mail.body_html)
         self.assertNotIn("Laravel flaw", mail.body_html)
+
+
+@tagged("post_install", "-at_install")
+class TestProduitsVoisins(PileCase):
+    """Un produit voisin porte notre nom dans le sien.
+
+    Textes réels : trois CVE ONLYOFFICE Workspace (alertées « touché » sur
+    un ONLYOFFICE Docs 10.0.0), le paquet OnlyOffice de Zimbra et NGINX Unit."""
+
+    WS_118 = ("CVE-2026-142118 - Authentication Token Forgery Due to a Shared Default Signing Key",
+              "Description : ONLYOFFICE Workspace versions 12.8.0 and earlier use a shared default key "
+              "to sign authentication tokens. An unauthenticated remote attacker who knows this key can "
+              "forge authentication tokens and obtain administrator-level access to the Workspace portal.")
+    WS_119 = ("CVE-2026-142119 - Unauthenticated Remote Code Execution Through ASP.NET ViewState",
+              "Description : ONLYOFFICE Workspace versions 12.8 and earlier running on Mono do not "
+              "validate the integrity of ViewState data on the affected authentication page.")
+    WS_121 = ("CVE-2026-142121 - Privilege Escalation from the ONLYOFFICE Service Account to Container Root",
+              "Description : ONLYOFFICE Workspace Docker deployments version 12.8 and earlier allow the "
+              "onlyoffice service account to execute service-management commands with excessive "
+              "passwordless sudo privileges.")
+    ZIMBRA = ("CVE-2026-137853 - Zimbra Collaboration Suite OnlyOffice Package Local Privilege "
+              "Escalation via Service-Writable zmonlyofficeconfig Helper",
+              "A local privilege escalation vulnerability in the OnlyOffice packaging of Zimbra "
+              "Collaboration Suite (ZCS) allows the Unix zimbra account to execute arbitrary commands "
+              "as root. Affects Zimbra 10.1.x before 10.1.9.")
+    UNIT = ("CVE-2026-144468 - NGINX Unit 1.29.0 through 1.35.0 and FreeUnit before 1.37.2 Local "
+            "Privilege Escalation via setup-unit Spoofed unitd Process Title",
+            "NGINX Unit 1.29.0 through 1.35.0 and the FreeUnit fork before 1.37.2 contain an OS command "
+            "injection vulnerability in the tools/setup-unit helper.")
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.oo = cls.env["hosting.software"].create({
+            "name": "ONLYOFFICE", "code": "OOE", "docker_image": "onlyoffice/documentserver:latest"})
+        v = cls.env["hosting.software.version"].create({"software_id": cls.oo.id, "version": "10.0.0"})
+        cls.srv_oo = cls._service("Docs", cls.oo, v)
+
+    def _expo(self, titre, resume=""):
+        ret = self._retenir(self.liste_a, titre)
+        ret.element_id.resume = resume
+        return ret._flux_evaluer_exposition()
+
+    def _voisins(self, *noms):
+        self.oo.flux_voisins = "\n".join(noms)
+
+    def test_temoin_sans_voisin_declare(self):
+        """Sans voisin déclaré, le défaut d'origine : touché."""
+        self.assertEqual(self._expo(*self.WS_121).exposition, "touche")
+        self.assertEqual(self._expo(*self.WS_118).exposition, "touche")
+
+    def test_workspace_seul_hors_pile(self):
+        self._voisins("ONLYOFFICE Workspace", "Community Server", "Zimbra")
+        for titre, resume in (self.WS_118, self.WS_119):
+            ret = self._expo(titre, resume)
+            self.assertEqual(ret.exposition, "hors_pile", titre)
+            self.assertFalse(ret.exposition_service_ids)
+
+    def test_nom_seul_ailleurs_plafonne_a_possible(self):
+        """142121 nomme « the ONLYOFFICE Service Account » hors du nom voisin."""
+        self._voisins("ONLYOFFICE Workspace")
+        ret = self._expo(*self.WS_121)
+        self.assertEqual(ret.exposition, "possible")
+        self.assertEqual(ret.exposition_service_ids, self.srv_oo)
+        self.assertIn("ONLYOFFICE Workspace", ret.exposition_detail)
+        self.assertIn("10.0.0", ret.exposition_detail)
+
+    def test_zimbra_plafonne_a_possible(self):
+        self._voisins("Zimbra")
+        self.assertEqual(self._expo(*self.ZIMBRA).exposition, "possible")
+
+    def test_avis_mixte_plafonne_sans_perdre(self):
+        """Un bulletin qui nomme les deux produits : ni touché, ni perdu."""
+        texte = "ONLYOFFICE Docs before 10.0.1 and ONLYOFFICE Workspace through 12.8 are affected."
+        self.assertEqual(self._expo("Bulletin A", texte).exposition, "touche", "témoin")
+        self._voisins("ONLYOFFICE Workspace")
+        ret = self._expo("Bulletin B", texte)
+        self.assertEqual(ret.exposition, "possible")
+
+    def test_notre_produit_seul_reste_touche(self):
+        self._voisins("ONLYOFFICE Workspace", "Zimbra")
+        ret = self._expo("ONLYOFFICE Docs: XSS", "ONLYOFFICE Docs before 10.0.1 is affected.")
+        self.assertEqual(ret.exposition, "touche")
+        self.assertNotIn("voisin", ret.exposition_detail)
+
+    def test_corrige_reste_corrige(self):
+        self._voisins("ONLYOFFICE Workspace")
+        ret = self._expo("ONLYOFFICE bulletin", "ONLYOFFICE Workspace and ONLYOFFICE Docs, fixed in 9.2.0.")
+        self.assertEqual(ret.exposition, "corrige")
+
+    def test_graphies_du_nom_voisin(self):
+        self._voisins("ONLYOFFICE Workspace")
+        for texte in ("onlyoffice-workspace 12.8 and earlier", "OnlyOffice  Workspace 12.8 and earlier",
+                      "ONLYOFFICE_Workspace 12.8 and earlier"):
+            self.assertEqual(self._expo(texte).exposition, "hors_pile", texte)
+        self.assertEqual(self._expo("ONLYOFFICE Workspaces 12.8 and earlier").exposition, "touche",
+                         "mot entier : Workspaces n'est pas le voisin")
+
+    def test_alias_nginx_unit(self):
+        self.npm.flux_voisins = "NGINX Unit\nFreeUnit"
+        self.assertEqual(self._expo(*self.UNIT).exposition, "hors_pile")
+        mixte = self._expo("F5 quarterly", "NGINX Unit before 1.35.1 and nginx before 1.31.9 are affected.")
+        self.assertEqual(mixte.exposition, "possible")
+        self.assertIn("NGINX Unit", mixte.exposition_detail)
+
+    def test_alias_sans_voisin_temoin(self):
+        self.assertEqual(self._expo(*self.UNIT).exposition, "possible",
+                         "sans voisin, nginx est trouvé dans « NGINX Unit »")
+
+    def test_voisin_ne_peut_etre_notre_nom(self):
+        from odoo.exceptions import ValidationError
+        for nom in ("OnlyOffice", "  onlyoffice ", "documentserver", "ab"):
+            with self.assertRaises(ValidationError, msg=nom), self.cr.savepoint():
+                self.oo.flux_voisins = nom
+        # Une PARTIE de notre nom effacerait notre nom de chaque texte (relecture adverse).
+        for nom in ("nginx", "Proxy", "proxy  essai", "nginx-proxy manager"):
+            with self.assertRaises(ValidationError, msg=nom), self.cr.savepoint():
+                self.npm.flux_voisins = nom
+        self.npm.flux_voisins = "NGINX Unit\nFreeUnit\nMbed TLS"
+        self.oo.flux_voisins = "ONLYOFFICE Workspace\nCommunity Server\nZimbra"
+
+    def test_plafond_n_expose_que_les_services_touches(self):
+        """Relecture adverse : le plafond exposait aussi le service déjà corrigé,
+        ce qui faisait sauter un « Corrigé chez nous » tranché sur l'autre."""
+        v2 = self.env["hosting.software.version"].create({"software_id": self.oo.id, "version": "10.0.2"})
+        srv_b = self._service("Docs B", self.oo, v2)
+        texte = "ONLYOFFICE Docs before 10.0.1 and ONLYOFFICE Workspace through 12.8 are affected."
+        ret = self._expo("Bulletin C", texte)
+        self.assertEqual(ret.exposition, "touche")
+        self.assertEqual(ret.exposition_service_ids, self.srv_oo)
+        ret._flux_trancher("Rétroporté sur A.")
+        self.assertEqual(ret.exposition, "corrige")
+        self._voisins("ONLYOFFICE Workspace")
+        ret._flux_evaluer_exposition()
+        self.assertEqual(ret.exposition, "corrige", "la décision tient : B n'est pas exposé")
+        autre = self._expo("Bulletin D", texte)
+        self.assertEqual(autre.exposition, "possible")
+        self.assertEqual(autre.exposition_service_ids, self.srv_oo, "B (10.0.2) n'est pas exposé")
+        self.assertNotIn(srv_b, autre.exposition_service_ids)
+
+    def test_gen_lit_le_voisin(self):
+        self._voisins("ONLYOFFICE Workspace")
+        ret = self._expo(*self.WS_121)
+        self.assertIn("ONLYOFFICE Workspace", ret._flux_donnees_ia()["exposition_a_notre_pile"])
