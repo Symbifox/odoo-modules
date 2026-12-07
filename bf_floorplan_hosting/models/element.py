@@ -9,6 +9,9 @@ GENRE_PAR_TYPE = {
     "vm": "serveur", "mobile": "autre", "other": "autre",
 }
 
+# Du plus doux au plus grave : `_teinte` garde le pire.
+GRAVITE_TEINTE = {"": 0, "ok": 1, "attention": 2, "alerte": 3}
+
 
 class BfFloorplanElement(models.Model):
     _inherit = "bf.floorplan.element"
@@ -84,7 +87,13 @@ class BfFloorplanElement(models.Model):
         return super()._cible()
 
     def _teinte(self):
+        # Le pire des deux : un autre module (le planogramme) peut colorer la
+        # même forme, et un appareil en bon état ne doit pas éteindre son alerte.
         self.ensure_one()
+        return max(self._teinte_hebergement(), super()._teinte(),
+                   key=lambda t: GRAVITE_TEINTE.get(t, 0))
+
+    def _teinte_hebergement(self):
         ep = self.endpoint_id.sudo()
         if ep:
             if ep.lifecycle_state in ("in_repair", "retired") or ep.os_eol_tag:
@@ -98,7 +107,7 @@ class BfFloorplanElement(models.Model):
                 return "alerte"
             if srv.state == "maintenance":
                 return "attention"
-        return super()._teinte()
+        return ""
 
     def _infos(self):
         infos = super()._infos()

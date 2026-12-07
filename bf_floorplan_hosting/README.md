@@ -33,6 +33,7 @@ The tooltip names a device's operating system and lifecycle state, and a server'
 
 ## Changelog
 
+* **18.0.1.1.2**: when another module colours the same shape (an overflowing shelf, for example), the most severe colour wins: a device in good state no longer hides another module's alert.
 * **18.0.1.1.1**: the tooltip reads the operating system, the lifecycle state and the server state in the language of the user who reads the plan.
 * **18.0.1.1.0** — placement filters on endpoints and servers; the assigned
   person and the copied name require read access to the device.

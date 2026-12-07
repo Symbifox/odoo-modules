@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 from datetime import date, timedelta
+from unittest.mock import patch
 
 from psycopg2 import IntegrityError
 
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.bf_floorplan.models.element import BfFloorplanElement
 from odoo.addons.bf_floorplan.tests.commun import CasPlan
 
 
@@ -57,6 +59,19 @@ class TestPont(CasPlan):
         self.assertTrue(self.appareil.os_eol_tag)
         self.assertEqual(self.poste._teinte(), "alerte")
         self.assertIn("Système en fin de vie", " ".join(self.poste._infos()))
+
+    def test_le_pire_l_emporte_sur_un_autre_module(self):
+        """Un autre module (le planogramme) colore la même forme : un appareil en
+        bon état ou à surveiller ne doit pas éteindre son alerte."""
+        self.poste.endpoint_id = self.appareil
+        self.assertEqual(self.poste._teinte(), "")
+        with patch.object(BfFloorplanElement, "_teinte", lambda self: "alerte"):
+            self.assertEqual(self.poste._teinte(), "alerte")
+            self.appareil.warranty_end = date.today() - timedelta(days=1)
+            self.assertEqual(self.poste._teinte(), "alerte")
+        with patch.object(BfFloorplanElement, "_teinte", lambda self: "attention"):
+            self.appareil.lifecycle_state = "in_repair"
+            self.assertEqual(self.poste._teinte(), "alerte")
 
     def test_teintes_du_serveur(self):
         self.commutateur.server_id = self.serveur
