@@ -11,8 +11,8 @@ class ResUsers(models.Model):
     _inherit = "res.users"
 
     bf_followup_digest = fields.Boolean(
-        string="Voir les recevables en retard dans le digest quotidien",
-        help="Si coché, la section « Factures en retard » apparaît dans votre "
-             "digest quotidien, les jours où il y a des factures échues et "
-             "impayées. Aucun courriel séparé n'est envoyé.",
+        string="See overdue receivables in the daily digest",
+        help="When ticked, the overdue invoices section appears in your daily "
+             "digest, on days when invoices are overdue and unpaid. No separate "
+             "email is sent.",
     )

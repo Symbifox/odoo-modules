@@ -69,6 +69,12 @@ d'enveloppe : une section insérée **nue** en sortirait (*foster parenting*) et
 serait rendue au-dessus de la carte. Comme les autres ponts du digest, celui-ci
 enveloppe donc sa section dans son propre `<tr><td>`.
 
+## Langues (18.0.1.0.5)
+
+Les libellés sont écrits en anglais dans la source, et `i18n/fr_CA.po` porte le français.
+Le crochet de désinstallation reconnaît le libellé que le pont posait avant cette bascule,
+en anglais comme en français : il le retire dans toutes les langues installées.
+
 ## Dépendances
 
 `bf_invoice_followup`, `daily_todo_digest`.

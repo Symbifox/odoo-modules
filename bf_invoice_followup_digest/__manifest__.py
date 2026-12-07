@@ -1,6 +1,6 @@
 {
     "name": "Recevables en retard — section du digest quotidien",
-    "version": "18.0.1.0.4",
+    "version": "18.0.1.0.5",
     "category": "Accounting/Accounting",
     "summary": "Ajoute une section « Factures en retard » au digest quotidien "
                "et retire le courriel séparé de bf_invoice_followup",

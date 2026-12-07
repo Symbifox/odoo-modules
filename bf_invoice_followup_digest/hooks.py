@@ -15,11 +15,21 @@ STANDALONE_DIGEST_CRON = "bf_invoice_followup.cron_weekly_followup_digest"
 # itself, and only when the stored value is still exactly the bridge's own — if
 # bf_invoice_followup has since changed its wording, we leave it alone.
 RELABELLED_FIELD = ("res.users", "bf_followup_digest")
-BRIDGE_STRING = "Voir les recevables en retard dans le digest quotidien"
-BRIDGE_HELP = (
+BRIDGE_STRING = "See overdue receivables in the daily digest"
+# 🔴 La valeur FRANÇAISE que ce pont a posée avant sa bascule en source anglaise
+# vit encore sous la clé `en_US` de toute base déjà installée, et
+# sous `fr_CA` après le chargement du catalogue. Le crochet doit reconnaître les deux,
+# sinon il se tait pour toujours et le libellé du pont survit à sa désinstallation.
+BRIDGE_STRING_HERITE = "Voir les recevables en retard dans le digest quotidien"
+BRIDGE_HELP_HERITE = (
     "Si coché, la section « Factures en retard » apparaît dans votre digest "
     "quotidien, les jours où il y a des factures échues et impayées. Aucun "
     "courriel séparé n'est envoyé."
+)
+BRIDGE_HELP = (
+    "When ticked, the overdue invoices section appears in your daily "
+    "digest, on days when invoices are overdue and unpaid. No separate "
+    "email is sent."
 )
 ORIGINAL_STRING = "Recevoir le récap des recevables en retard"
 ORIGINAL_HELP = (
@@ -45,19 +55,26 @@ def _toggle_standalone_digest(env, active):
 
 def _restore_field_label(env):
     model, name = RELABELLED_FIELD
-    field = env["ir.model.fields"].sudo().search(
+    # ⚠️ `en_US` et non la langue de la session : `field_description` est traduit, et
+    # depuis la bascule en source anglaise sa clé `fr_CA` porte le français du catalogue. Une
+    # lecture en session française ne verrait jamais `BRIDGE_STRING`, et une écriture
+    # n'irait que dans `fr_CA` en laissant l'anglais du pont sous `en_US`.
+    field = env["ir.model.fields"].sudo().with_context(lang="en_US").search(
         [("model", "=", model), ("name", "=", name)], limit=1)
     if not field:
         return
-    if field.field_description != BRIDGE_STRING:
+    if field.field_description not in (BRIDGE_STRING, BRIDGE_STRING_HERITE):
         _logger.info(
             "bf_invoice_followup_digest: libellé de %s.%s modifié depuis, laissé tel quel",
             model, name)
         return
     vals = {"field_description": ORIGINAL_STRING}
-    if (field.help or "") == BRIDGE_HELP:
+    if (field.help or "") in (BRIDGE_HELP, BRIDGE_HELP_HERITE):
         vals["help"] = ORIGINAL_HELP
-    field.write(vals)
+    # ⚠️ Toutes les langues, pas la seule courante : un champ traduisible se
+    # fusionne clé par clé, et une clé laissée en place garderait le libellé du pont.
+    for code in sorted({"en_US"} | {c for c, _ in env["res.lang"].get_installed()}):
+        field.with_context(lang=code).write(vals)
     _logger.info(
         "bf_invoice_followup_digest: libellé de %s.%s rendu à son texte d'origine",
         model, name)

@@ -35,13 +35,13 @@ class DailyDigestConfig(models.Model):
     _inherit = "daily.digest.config"
 
     include_overdue_invoices = fields.Boolean(
-        string="Inclure les factures en retard", default=True,
+        string="Include overdue invoices", default=True,
     )
     overdue_invoice_min_days = fields.Integer(
-        string="Retard minimal (jours)",
+        string="Minimum days overdue",
         default=lambda self: _default_min_days(self.env),
-        help="N'afficher que les factures échues depuis au moins ce nombre de "
-             "jours. 0 = toutes les factures en retard.",
+        help="Only show invoices overdue by at least this many days. 0 = every "
+             "overdue invoice.",
     )
 
     # ------------------------------------------------------------------

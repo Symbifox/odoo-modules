@@ -1,0 +1,45 @@
+# Translation of bf_invoice_followup_digest - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_invoice_followup_digest 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_invoice_followup_digest
+#. odoo-python
+#: model:ir.model.fields,field_description:bf_invoice_followup_digest.field_daily_digest_config__include_overdue_invoices
+msgid "Include overdue invoices"
+msgstr "Inclure les factures en retard"
+
+#. module: bf_invoice_followup_digest
+#. odoo-python
+#: model:ir.model.fields,field_description:bf_invoice_followup_digest.field_daily_digest_config__overdue_invoice_min_days
+msgid "Minimum days overdue"
+msgstr "Retard minimal (jours)"
+
+#. module: bf_invoice_followup_digest
+#. odoo-python
+#: model:ir.model.fields,help:bf_invoice_followup_digest.field_daily_digest_config__overdue_invoice_min_days
+msgid "Only show invoices overdue by at least this many days. 0 = every overdue invoice."
+msgstr "N'afficher que les factures échues depuis au moins ce nombre de jours. 0 = toutes les factures en retard."
+
+#. module: bf_invoice_followup_digest
+#. odoo-python
+#: model:ir.model.fields,field_description:bf_invoice_followup_digest.field_res_users__bf_followup_digest
+msgid "See overdue receivables in the daily digest"
+msgstr "Voir les recevables en retard dans le digest quotidien"
+
+#. module: bf_invoice_followup_digest
+#. odoo-python
+#: model:ir.model.fields,help:bf_invoice_followup_digest.field_res_users__bf_followup_digest
+msgid "When ticked, the overdue invoices section appears in your daily digest, on days when invoices are overdue and unpaid. No separate email is sent."
+msgstr "Si coché, la section « Factures en retard » apparaît dans votre digest quotidien, les jours où il y a des factures échues et impayées. Aucun courriel séparé n'est envoyé."
+
