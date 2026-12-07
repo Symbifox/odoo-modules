@@ -176,6 +176,46 @@ keeps the browser's default behaviour instead of being swallowed.
 
 Labels and messages are written in English in the source; the French ships in `i18n/fr_CA.po`. Before this version they read in French for every user, including users set to English. Refusals (access, invalid key, number that cannot be dialled, PBX link down, search throttling) are in the language of the user who acts. The labels of a PBX-dialled call, the ringing extension and the name shown on the user's phone, follow the user even when the mobile request carries no language or another one, and the "call back" activity of a missed call is in the user's language. In the web client, every `_t(...)` is extracted, and each label receives this module's French rather than the translation of another module that shares the same short text ("Mute", "Recent").
 
+## End of call: who hung up, and why (18.0.2.12.0)
+
+Each call placed through the browser phone keeps, on its call log record:
+
+- **Ended by**: this phone, the other party, or the connection;
+- **End cause**: the one JsSIP gives. `Terminated` is a normal hang-up. With
+  *This phone*, `RTP Timeout` means JsSIP hung up **by itself** because the
+  browser's audio connection failed; seen from the PBX, that BYE looks exactly
+  like a click on *Hang up*. Before the call is answered JsSIP never gives
+  `RTP Timeout`: a media failure while ringing comes out as `Canceled` (or
+  `Rejected`), and only the `ice` events of the report tell them apart;
+- **Softphone diagnostic** (developer mode): a JSON report. Every 2 s, the
+  audio packets received, lost and sent, jitter, round-trip time and received
+  level, for the last 90 seconds; plus ICE states, the selected candidate pair,
+  tab hidden or visible, network lost or back, and the SIP WebSocket. A summary
+  covers the whole answered call: samples with no packet received, longest gap,
+  first gap, gap still open at the end.
+
+No IP address is kept, only the type of the ICE candidates. With G.711 and no
+silence suppression about 100 packets pass per sample in each direction: a
+received count of 0 means the path is cut, not that nobody is speaking.
+
+A call log that cannot be sent for lack of network waits in the browser (at
+most 10 calls, 7 days) and is sent again at the next start of the phone or the
+next logged call. The end time always comes from the device; the server accepts
+it only between 8 days before and 5 minutes after its own clock, and takes its
+own otherwise. The queue belongs to one database and one user: on a shared
+computer, one user's calls never reach another's log. The server writes a
+report only on a call of the user who sends it.
+
+## Incoming call answered on another device (18.0.2.12.1)
+
+When the mobile app (or another tab) answers while the browser is ringing, the PBX
+cancels the browser's ringing with "Call completed elsewhere" (`Reason: SIP;cause=200`,
+then `Q.850;cause=26`). Every `Reason` header is read, not only the first. The browser
+then logs **nothing**: this is not a missed call, and no *Call back* activity is created.
+A call from outside still reaches the call log through the provider's call records; an
+internal call (extension to extension) answered on another device does not, for lack of
+such a record.
+
 ## Configuration
 
 1. Settings → Phone: PBX host, and the TURN key (id + token).

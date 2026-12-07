@@ -10,7 +10,11 @@
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
     # 18.0.2.11.1: l'icône du module (liste des Applications, catalogue de symbifox.com).
-    "version": "18.0.2.11.1",
+    # 18.0.2.12.0: chaque appel garde qui a raccroché, la cause que donne JsSIP et un
+    #   relevé du média. Deux coupures n'avaient laissé aucune trace : le
+    #   central ne consigne pas les BYE, et JsSIP raccroche seul quand l'audio tombe.
+    #   Un journal d'appel perdu faute de réseau est renvoyé au retour de la connexion.
+    "version": "18.0.2.12.1",
     "category": "Tools",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -25,6 +29,7 @@
         "security/ir.model.access.csv",
         "views/res_users_views.xml",
         "views/res_config_settings_views.xml",
+        "views/call_archive_views.xml",
     ],
     "assets": {
         "web.assets_backend": [

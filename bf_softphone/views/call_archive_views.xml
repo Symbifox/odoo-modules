@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Fin d'appel du softphone : qui a raccroché et pourquoi, sur la
+         fiche de l'appel. Le rapport complet (JSON) reste en mode développeur. -->
+    <record id="call_archive_view_form_softphone" model="ir.ui.view">
+        <field name="name">call.archive.call.form.softphone</field>
+        <field name="model">call.archive.call</field>
+        <field name="inherit_id" ref="bf_sms_archive.call_archive_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='call_hash']/.." position="before">
+                <group string="End of call"
+                       invisible="not softphone_end_originator and not softphone_end_cause">
+                    <field name="softphone_end_originator" readonly="1"/>
+                    <field name="softphone_end_cause" readonly="1"/>
+                </group>
+            </xpath>
+            <xpath expr="//field[@name='call_hash']/.." position="after">
+                <group string="Softphone diagnostic" groups="base.group_no_one"
+                       invisible="not softphone_diagnostic">
+                    <field name="softphone_diagnostic" nolabel="1" colspan="2" readonly="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

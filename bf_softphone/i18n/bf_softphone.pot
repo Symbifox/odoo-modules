@@ -635,3 +635,61 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:bf_softphone.res_config_settings_view_form_softphone
 msgid "my-trunk"
 msgstr ""
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_call_archive_call__softphone_end_originator
+msgid "Ended by"
+msgstr ""
+
+#. module: bf_softphone
+#: model:ir.model.fields.selection,name:bf_softphone.selection__call_archive_call__softphone_end_originator__local
+msgid "This phone"
+msgstr ""
+
+#. module: bf_softphone
+#: model:ir.model.fields.selection,name:bf_softphone.selection__call_archive_call__softphone_end_originator__remote
+msgid "The other party"
+msgstr ""
+
+#. module: bf_softphone
+#: model:ir.model.fields.selection,name:bf_softphone.selection__call_archive_call__softphone_end_originator__system
+msgid "The connection"
+msgstr ""
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_call_archive_call__softphone_end_originator
+msgid ""
+"Which side ended the call, as reported by the softphone (JsSIP). « This "
+"phone » also covers an automatic hang-up when the audio connection failed: "
+"read the end cause."
+msgstr ""
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_call_archive_call__softphone_end_cause
+msgid "End cause"
+msgstr ""
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_call_archive_call__softphone_end_cause
+msgid ""
+"JsSIP's end cause, in English: Terminated (normal hang-up), RTP Timeout "
+"(audio connection lost), Connection Error, and so on."
+msgstr ""
+
+#. module: bf_softphone
+#: model:ir.model.fields,field_description:bf_softphone.field_call_archive_call__softphone_diagnostic
+#: model_terms:ir.ui.view,arch_db:bf_softphone.call_archive_view_form_softphone
+msgid "Softphone diagnostic"
+msgstr ""
+
+#. module: bf_softphone
+#: model:ir.model.fields,help:bf_softphone.field_call_archive_call__softphone_diagnostic
+msgid ""
+"JSON report sent by the browser at the end of the call: ICE states, packets "
+"received and sent every 2 seconds, tab and network events."
+msgstr ""
+
+#. module: bf_softphone
+#: model_terms:ir.ui.view,arch_db:bf_softphone.call_archive_view_form_softphone
+msgid "End of call"
+msgstr ""

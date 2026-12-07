@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import re
@@ -28,6 +29,15 @@ _SEARCH_WINDOW = 60.0
 _CALL_HITS = {}
 _CALL_MAX = 12
 _CALL_WINDOW = 300.0
+
+# Fin d'appel : le rapport du navigateur est borné. Au-delà, on retire
+# d'abord les relevés les plus anciens : la coupure se lit à la FIN de l'appel.
+_DIAG_ORIGINATORS = ("local", "remote", "system")
+_DIAG_MAX_CHARS = 16000
+# Heure de fin envoyée par le poste : acceptée dans cette fenêtre
+# seulement. Au-delà (horloge du poste fausse), l'heure du serveur, comme avant.
+_DATE_POSTE_RETARD_MAX = 8 * 24 * 3600 * 1000
+_DATE_POSTE_AVANCE_MAX = 5 * 60 * 1000
 
 # Seuls les numéros nord-américains sont composables : le plan de numérotation
 # type n'a pas de motif international, et un compte de trunk est le plus souvent
@@ -474,10 +484,15 @@ class ResUsers(models.Model):
     # Journalisation d'appel (fin d'appel) — réutilise call.archive.call
     # ------------------------------------------------------------------
     @api.model
-    def softphone_log_call(self, number, call_type, duration=0, date_ms=None):
+    def softphone_log_call(self, number, call_type, duration=0, date_ms=None,
+                           diagnostic=None):
         """Journalise un appel terminé via call.archive.call._ingest_one().
 
         call_type ∈ {incoming, outgoing, missed}. Renvoie l'id du call, ou False.
+
+        `diagnostic` : le rapport de fin d'appel du navigateur (origine,
+        cause, relevé du média). Facultatif et best-effort : un rapport illisible
+        ne fait jamais échouer la journalisation de l'appel.
         """
         if not self.env.user.has_group("bf_softphone.group_softphone_user"):
             raise AccessError(self.env._("Phone access not allowed."))
@@ -485,9 +500,18 @@ class ResUsers(models.Model):
             raise UserError(self.env._("Invalid call type."))
         if not (number or "").strip():
             return False
-        if date_ms is None:
-            # Pas de Date.now() côté serveur non plus : on prend l'heure Odoo.
-            date_ms = int(fields.Datetime.now().timestamp() * 1000)
+        maintenant_ms = int(fields.Datetime.now().timestamp() * 1000)
+        try:
+            date_ms = int(date_ms) if date_ms is not None else None
+        except (TypeError, ValueError):
+            date_ms = None
+        if date_ms is None or not (
+                maintenant_ms - _DATE_POSTE_RETARD_MAX
+                <= date_ms <= maintenant_ms + _DATE_POSTE_AVANCE_MAX):
+            # Pas d'heure, ou une heure de poste invraisemblable : l'heure Odoo.
+            # Une horloge fausse de plusieurs heures datait l'appel de travers
+            # (tri du journal, « Récents », échéance de conservation).
+            date_ms = maintenant_ms
         try:
             rec, _created = self.env["call.archive.call"]._ingest_one(
                 phone_raw=number,
@@ -501,9 +525,88 @@ class ResUsers(models.Model):
             _logger.exception("softphone_log_call: échec d'ingestion (non bloquant)")
             return False
 
-        if call_type == "missed" and self.env.user.sudo().sip_missed_call_activity:
+        if diagnostic:
+            self._softphone_store_diagnostic(rec, diagnostic)
+        # `_created` : un appel renvoyé par la file du navigateur (la réponse du
+        # premier envoi s'était perdue) retombe sur sa fiche ; il a déjà son
+        # activité « Rappeler ».
+        if (call_type == "missed" and _created
+                and self.env.user.sudo().sip_missed_call_activity):
             self._softphone_missed_activity(rec)
         return rec.id
+
+    @api.model
+    def _softphone_store_diagnostic(self, call_rec, diagnostic):
+        """Garde sur l'appel ce que le navigateur rapporte de sa fin.
+
+        Best-effort, comme l'activité « Rappeler » : rien ici ne doit faire
+        échouer la fin d'appel. Un appel qui porte déjà un rapport le garde (le
+        même appel renvoyé par la file d'attente du navigateur retombe sur la
+        même fiche par son empreinte).
+
+        🔴 Seulement sur un appel de l'usager qui l'envoie. L'empreinte est
+        globale (numéro, heure, durée, type, sans le propriétaire) et
+        `_ingest_one` la cherche dans TOUS les journaux : sans ce contrôle, un
+        membre qui devine l'empreinte d'un appel d'un collègue (un appel par le
+        PBX : durée 0, heure à la seconde) y écrivait une fausse fin d'appel.
+
+        Le savepoint et le vidage restent DANS le `try` : en Odoo 18, `write`
+        ne fait que remplir le cache, et une valeur que Postgres refuse (un
+        octet nul dans la cause) éclatait au vidage suivant, hors du `try`,
+        en emportant le journal de l'appel avec elle.
+        """
+        try:
+            if not isinstance(diagnostic, dict):
+                return
+            call_rec = call_rec.sudo()
+            if call_rec.owner_id.id != self.env.uid or call_rec.softphone_diagnostic:
+                return
+            originator = diagnostic.get("originator")
+            cause = str(diagnostic.get("cause") or "").strip()[:64]
+            with self.env.cr.savepoint():
+                call_rec.write({
+                    "softphone_end_originator":
+                        originator if originator in _DIAG_ORIGINATORS else False,
+                    "softphone_end_cause": cause or False,
+                    "softphone_diagnostic": self._softphone_diagnostic_text(diagnostic),
+                })
+                call_rec.flush_recordset()
+        except Exception:
+            call_rec.invalidate_recordset()
+            _logger.exception("softphone: rapport de fin d'appel non gardé (ignoré)")
+
+    @staticmethod
+    def _softphone_diagnostic_text(diagnostic):
+        """Le rapport en JSON lisible, borné à _DIAG_MAX_CHARS.
+
+        Jamais coupé au milieu : un JSON tronqué ne se relit plus. On retire
+        d'abord les relevés et les événements les plus anciens, puis, s'il le
+        faut, on ne garde que l'en-tête (origine, cause, résumé).
+        """
+        def dump(data):
+            # allow_nan=False : NaN et Infinity ne sont pas du JSON. Le navigateur
+            # n'en produit pas (JSON.stringify rend null) ; un client trafiqué, si,
+            # et son rapport est alors écarté plutôt que gardé illisible.
+            return json.dumps(data, ensure_ascii=False, sort_keys=True,
+                              indent=1, default=str, allow_nan=False)
+
+        texte = dump(diagnostic)
+        if len(texte) <= _DIAG_MAX_CHARS:
+            return texte
+        court = dict(diagnostic)
+        for cle, garde in (("samples", 15), ("events", 20)):
+            if isinstance(court.get(cle), list):
+                court[cle] = court[cle][-garde:]
+        court["truncated"] = True
+        texte = dump(court)
+        if len(texte) <= _DIAG_MAX_CHARS:
+            return texte
+        entete = {cle: court.get(cle) for cle in
+                  ("v", "originator", "cause", "sip", "reason", "summary")}
+        entete["truncated"] = True
+        texte = dump(entete)
+        return texte if len(texte) <= _DIAG_MAX_CHARS else dump(
+            {"truncated": True, "cause": str(diagnostic.get("cause"))[:64]})
 
     def _softphone_missed_activity(self, call_rec):
         """Crée une activité « Rappeler » sur le contact d'un appel manqué.
