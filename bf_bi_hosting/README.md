@@ -29,6 +29,14 @@ Every figure is computed for the person looking, under their own access rights, 
 
 Source labels are in English; the dashboard's texts are translated when it is read (`i18n/fr_CA.po` ships French).
 
+## Version history
+
+- **18.0.1.1.0**: "Services down" counts only what a probe actually measured as down
+  (`down`, `timeout`, `degraded`) among the active services a probe watches. A service no
+  probe reaches, or whose host agent went quiet, no longer counts as an outage. The measure
+  ships with `noupdate="1"`, so the data file does not reach an installed database: the
+  18.0.1.1.0 upgrade writes the new domain, unless the measure's domain was changed by hand.
+
 ## License
 
 Business Source License 1.1 (see `LICENSE`); each version becomes LGPL-3 on its Change Date.

@@ -1,6 +1,6 @@
 {
     "name": "BF BI - Hosting",
-    "version": "18.0.1.0.3",
+    "version": "18.0.1.1.0",
     "category": "Productivity/Dashboard",
     "summary": "Hosting dashboard: services, uptime, backups, storage, expiring domains",
     "author": "Les services de consultation Blue Fox, Inc.",
