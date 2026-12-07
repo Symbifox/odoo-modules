@@ -77,6 +77,14 @@
             et l'ARC exigent, à compter de la fin de la dernière année d'imposition visée.
             Le chiffre est une pièce de ce registre-là, pas de la correspondance.
 
+            Relu à la source le 2026-11-14, aux deux paliers : bulletin LMR. 34-1/R1 de Revenu
+            Québec, paragraphe 9, et la page de l'Agence du revenu du Canada mise à jour le
+            2026-08-03. 🔴 Et la lecture a déplacé le point de départ : le paragraphe 10 du même
+            bulletin compte la période depuis la dernière année d'imposition où le registre peut
+            encore être UTILE aux fins d'une loi fiscale, et non depuis l'année de l'opération.
+            Le champ des années vaut donc 6 et ne dit pas depuis quand ; les notes le disent.
+            C'est une raison plus forte de ne rien automatiser que celle d'abord écrite.
+
             🔴 RIEN N'APPLIQUE ENCORE CETTE RÈGLE, et la note le dit. Aucun cron ne détruit
             de journée de route, ni dans `bf_route` ni ici : détruire automatiquement une
             pièce fiscale demande sa propre décision et son propre lot. La règle déclare le
@@ -87,14 +95,16 @@
             <field name="code">ROU-002</field>
             <field name="document_type">tax</field>
             <field name="description">Distance par la route d'une journée de travail, mesurée entre les positions relevées aux arrêts et les points de dépôt de la route, conservée sur la journée comme un nombre de kilomètres à côté des relevés d'odomètre. C'est une distance, pas un lieu : elle ne permet pas de situer la personne. Elle survit à l'effacement des positions dont elle est dérivée (ROU-001) parce qu'elle est une pièce du registre des kilomètres de la société.</field>
-            <field name="legal_basis">Art. 12 al. 2 (1°) LPRPSP : usage secondaire compatible, la route parcourue ayant un lien direct et pertinent avec la preuve des visites qui a justifié le relevé. Art. 23 LPRPSP : le renseignement est détruit lorsque la fin est accomplie ; la fin est ici la tenue du registre des kilomètres, dont la durée est fixée par la loi fiscale. Loi sur l'administration fiscale (Québec) et Loi de l'impôt sur le revenu (Canada) : les livres et registres se conservent six ans après la fin de la dernière année d'imposition à laquelle ils se rapportent.</field>
+            <field name="legal_basis">Art. 12 al. 2 (1°) LPRPSP : usage secondaire compatible, la route parcourue ayant un lien direct et pertinent avec la preuve des visites qui a justifié le relevé. Art. 23 LPRPSP : le renseignement est détruit lorsque la fin est accomplie ; la fin est ici la tenue du registre des kilomètres, dont la durée est fixée par la loi fiscale. Loi sur l'administration fiscale (Québec), telle qu'interprétée par le bulletin LMR. 34-1/R1 du 2001-10-31, paragraphe 9 : les registres et les pièces à l'appui se conservent « pendant six ans après la dernière année d'imposition à laquelle ils se rapportent », l'année d'imposition étant l'exercice financier d'une personne morale. Loi de l'impôt sur le revenu (Canada), telle qu'énoncée par l'Agence du revenu : « six ans à compter de la fin de la dernière année d'imposition à laquelle ces documents se rapportent ».</field>
             <field name="active_retention_years">6</field>
             <field name="semi_active_retention_years">0</field>
             <field name="final_disposition">destroy</field>
             <field name="destruction_method">delete</field>
             <field name="requires_approval" eval="True"/>
             <field name="applies_to_model">bf.route.day</field>
-            <field name="notes">🔴 Aucune automatisation n'applique encore cette règle : ni `bf_route` ni ce pont ne détruisent de journée de route, et aucun cron ne balaie `bf.route.day`. La règle déclare le régime et rend le trou visible ; l'effacement au terme des six ans se fait à la main, ou dans un lot ultérieur. L'approbation est requise, à la différence de ROU-001, précisément parce que détruire une pièce du registre des kilomètres n'est pas un geste automatique et porte sur la journée entière, pas sur trois champs. ⚠️ Le nombre de kilomètres ne permet pas de situer la personne ; c'est pour ça qu'il n'est pas effacé avec les positions de ROU-001.</field>
+            <field name="notes">🔴 Aucune automatisation n'applique encore cette règle : ni `bf_route` ni ce pont ne détruisent de journée de route, et aucun cron ne balaie `bf.route.day`. La règle déclare le régime et rend le trou visible ; l'effacement au terme des six ans se fait à la main, ou dans un lot ultérieur. L'approbation est requise, à la différence de ROU-001, précisément parce que détruire une pièce du registre des kilomètres n'est pas un geste automatique et porte sur la journée entière, pas sur trois champs. ⚠️ Le nombre de kilomètres ne permet pas de situer la personne ; c'est pour ça qu'il n'est pas effacé avec les positions de ROU-001.
+
+🔴 Les six ans ne se comptent pas depuis la journée de route. Le bulletin LMR. 34-1/R1 l'écrit à son paragraphe 10 : la période « est établie compte tenu de la dernière année d'imposition où les registres peuvent être utiles aux fins d'une loi fiscale, et non de l'année où une certaine transaction a été effectuée et un registre a été créé ». Le champ des années vaut 6 et ne dit pas depuis quand : une automatisation qui soustrairait six ans de la date de la journée détruirait trop tôt. ⚠️ Deux règles allongent encore le délai sans qu'il paraisse : une opposition ou un appel oblige à conserver jusqu'au jugement, et détruire avant l'échéance demande une autorisation écrite, du ministre au Québec et de l'ARC au fédéral (formulaire T137). C'est la raison, plus forte que celle d'abord écrite, pour laquelle aucune tâche ne détruit de journée de route : le calendrier à respecter est celui de l'exercice, pas celui du dossier, et une règle qui l'ignore détruirait une pièce encore exigible.</field>
             <field name="company_id" eval="False"/>
         </record>
 

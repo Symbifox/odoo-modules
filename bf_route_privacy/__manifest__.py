@@ -2,7 +2,7 @@
     "name": "Work Routes: Privacy Bridge (Quebec Law 25)",
     "summary": "Declares the position read at a stop, its retention rule and the two uses "
                "made of it, and writes every erasure by bf_route's watcher to the register",
-    "version": "18.0.1.1.0",
+    "version": "18.0.1.2.0",
     "category": "Productivity",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

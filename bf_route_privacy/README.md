@@ -27,8 +27,13 @@ visits and measuring the road between them.
 
 **ROU-002, six years, for the kilometres.** The figure derived from the readings outlives
 them, because a distance locates nobody, and it is printed in the kilometre register. Six
-years is what the tax law asks of books and records. Nothing applies it yet, and the rule
-says so.
+years is what the tax law asks of books and records. Since 18.0.1.2.0 the rule names its
+basis, Revenu Québec's interpretation bulletin LMR. 34-1/R1 and the Canada Revenue Agency's
+page, and its starting point: the six years run from the last taxation year for which the
+record can still serve a tax law, not from the year of the trip. A task that subtracted six
+years from the date of a route day would destroy a record still required. An installed
+database gets the new wording from a migration, unless someone edited the rule's basis.
+Nothing applies the period yet, and the rule says so.
 
 **ROU-001, at most 90 days, for the reading.** Not one day, a setting seen in the field:
 the notice the person reads says the position serves to settle a disagreement about
