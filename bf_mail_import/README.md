@@ -146,6 +146,14 @@ docker compose exec odoo odoo -d <database> -u bf_mail_import --stop-after-init
 
 ## Changelog
 
+### 18.0.1.5.2
+
+- The uploaded `.eml` files are deleted once imported (a file that failed stays
+  for a retry), and on a reset. Only the user's own uploads to the wizard are
+  deleted, never an attachment of a record. A file left by an abandoned wizard
+  is deleted the next time its uploader opens the wizard, once it is a day old;
+  the upgrade deletes the older ones. Tests: `tests/test_eml_cleanup.py`.
+
 ### 18.0.1.5.1
 
 - Each wizard is readable by its author only (see « Wizards are owner-scoped »).

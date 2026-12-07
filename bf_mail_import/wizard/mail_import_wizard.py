@@ -3,6 +3,7 @@ import email
 import email.policy
 import logging
 import os
+from datetime import timedelta
 from email.utils import parseaddr
 
 from odoo import api, fields, models, _
@@ -12,6 +13,12 @@ from odoo.exceptions import UserError
 _logger = logging.getLogger(__name__)
 
 _EML_EXTENSIONS = {".eml"}
+
+# An .eml uploaded in the wizard is an ir.attachment with res_id 0 (the
+# wizard is not saved yet). Nothing ever deleted it: they piled up.
+# The import deletes its files; a file left by an abandoned wizard is deleted
+# the next time its uploader opens the wizard, once it is older than this.
+LEFTOVER_AGE = timedelta(days=1)
 
 
 class MailImportWizard(models.TransientModel):
@@ -71,6 +78,7 @@ class MailImportWizard(models.TransientModel):
         Sans contexte de chatter (entrée du menu Paramètres), on ne lève plus :
         le sélecteur demandera la fiche."""
         res = super().default_get(fields_list)
+        self._purge_my_leftover_files()
         ctx = self.env.context
         res_model = ctx.get("active_model")
         res_id = ctx.get("active_id")
@@ -90,6 +98,52 @@ class MailImportWizard(models.TransientModel):
             if res_id:
                 res["target_reference"] = f"{res_model},{res_id}"
         return res
+
+    @api.model
+    def _leftover_files_domain(self, before):
+        """Uploads of this wizard older than `before`.
+
+        Every attachment whose res_model is this wizard is an upload of it:
+        res_id 0 (never saved) or the id of a wizard row (uploaded after a
+        reset), which the transient vacuum drops without its files.
+        """
+        return [
+            ("res_model", "=", self._name),
+            ("create_date", "<", before),
+        ]
+
+    @api.model
+    def _purge_my_leftover_files(self):
+        """Delete the current user's OWN .eml left by an abandoned wizard.
+
+        sudo() only to see attachments without a record; the domain keeps it
+        to the caller's own uploads (create_uid), older than LEFTOVER_AGE, so a
+        file being uploaded in another tab is never touched.
+        """
+        before = fields.Datetime.now() - LEFTOVER_AGE
+        leftovers = self.env["ir.attachment"].sudo().search(
+            self._leftover_files_domain(before) + [("create_uid", "=", self.env.uid)])
+        if leftovers:
+            _logger.info("bf_mail_import: %d leftover .eml of uid %s deleted",
+                         len(leftovers), self.env.uid)
+            leftovers.unlink()
+        return len(leftovers)
+
+    def _drop_files(self, keep=None):
+        """Delete this wizard's uploaded .eml (already imported, or reset).
+
+        🔴 Only the caller's own uploads to this wizard: `eml_files` is a plain
+        Many2many, and writing it checks no access on the linked attachments,
+        so an RPC call could link any attachment (an invoice PDF, a task's
+        file) and have sudo() delete it here.
+        `keep`: the files that failed; they stay listed in the result and
+        the purge collects them after a day.
+        """
+        files = self.eml_files.sudo() - (keep or self.env["ir.attachment"]).sudo()
+        mine = files.filtered(
+            lambda a: a.res_model == self._name and a.create_uid.id == self.env.uid)
+        if mine:
+            mine.unlink()
 
     def _parse_eml(self, raw_bytes):
         """Parse raw .eml bytes via Odoo's message_parse."""
@@ -131,6 +185,7 @@ class MailImportWizard(models.TransientModel):
         # Phase 1: parse all files and validate extensions
         parsed = []  # [(attachment, msg_dict)]
         errors = []
+        failed = self.env["ir.attachment"]
         for att in self.eml_files:
             try:
                 self._validate_extension(att.name)
@@ -140,6 +195,7 @@ class MailImportWizard(models.TransientModel):
             except Exception as e:
                 _logger.exception("Error parsing %s", att.name)
                 errors.append(f"{att.name} : {e}")
+                failed |= att
 
         # Phase 2: sort by date ascending so that IDs match chronological
         # order (chatter displays messages by id DESC)
@@ -218,6 +274,7 @@ class MailImportWizard(models.TransientModel):
             except Exception as e:
                 _logger.exception("Error importing %s", att.name)
                 errors.append(f"{att.name} : {e}")
+                failed |= att
 
         _logger.info(
             "EML import on %s,%s: %d imported, %d skipped, %d errors",
@@ -241,10 +298,15 @@ class MailImportWizard(models.TransientModel):
 
         self.import_result = "\n".join(str(p) for p in parts)
         self.state = "done"
+        # The messages carry their own copies; the uploaded .eml would
+        # otherwise stay forever as an attachment with res_id 0. A file that
+        # failed is left alone (named in the result); the purge collects it.
+        self._drop_files(keep=failed)
         return self._reopen()
 
     def action_reset(self):
         self.ensure_one()
+        self._drop_files()
         self.write({
             "state": "draft",
             "import_result": False,
