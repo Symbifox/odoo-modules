@@ -25,7 +25,7 @@ late, out of process, hazardous, silent, orphaned or abnormal.
 Other modules add their own detectors through a bridge instead of writing their
 own scheduled job and their own notification.
     """,
-    "version": "18.0.1.0.1",
+    "version": "18.0.1.1.0",
     "category": "Productivity",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

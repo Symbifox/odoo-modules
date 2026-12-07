@@ -19,6 +19,30 @@ SEVERITIES = [
     ("critical", "Critical"),
 ]
 
+# Comptes internes que personne n'ouvre. Y réassigner un rappel le perd exactement
+# comme avant, et `mail.activity.write` abonne en plus le robot à l'enregistrement :
+# le constat quitte le digest par deux chemins (résolu, et `owner_id` = le robot)
+# alors que rien n'a été fait. Une tâche créée par une intégration a souvent ce
+# compte comme seul assigné.
+#
+# 🔴 La liste est NOMMÉE, et c'est le seul critère honnête : une petite entreprise
+# porte une poignée de comptes internes, dont peu d'humains, donc toute propriété
+# qui « sépare » est ajustée à un échantillon minuscule. Ce qui ne tient pas, mesuré :
+#   - `hr.employee` : une personne peut n'avoir aucune fiche employé ;
+#   - `notification_type` : un compte d'intégration vaut « email », comme les humains ;
+#   - `share`, type de partner : identiques sur tous les comptes internes ;
+#   - convention de courriel : humains et robots partagent le domaine de la société ;
+#   - les groupes séparent bien (p. ex. `bf_otp.group_otp_user`), mais une autorisation
+#     se coche et se décoche pour des raisons qui n'ont rien à voir avec « est-ce une
+#     personne » ;
+#   - « n'a jamais ouvert de session » (`res.device.log`, que le GC d'Odoo ne purge
+#     pas par âge) est le critère CAUSAL, mais il classerait robot tout compte créé
+#     aujourd'hui : une recrue avant sa première ouverture, et chaque compte que les
+#     essais fabriquent.
+# `bf_follower_cleanup.always_remove_partner_ids` tient une liste de la même forme
+# contre le même mal, pour garder les comptes d'intégration hors des abonnés.
+PARAM_COMPTES_DE_SERVICE = "bf_irregularity.service_account_logins"
+
 
 class BfIrregularityDetector(models.Model):
     """Un détecteur = une règle nommée, réglable, qui renvoie des constats.
@@ -51,6 +75,12 @@ class BfIrregularityDetector(models.Model):
     notify_activity = fields.Boolean(
         string="Schedule an activity",
         help="When a new irregularity appears, schedule a to-do for its owner on the affected record.",
+    )
+    auto_repair = fields.Boolean(
+        string="Repair automatically",
+        help="When the detector knows how to fix what it finds, fix it instead of only "
+             "reporting it. Each repair is filed as a resolved irregularity naming what "
+             "was done, so nothing happens silently.",
     )
     last_run = fields.Datetime(readonly=True)
     last_error = fields.Text(readonly=True)
@@ -112,8 +142,15 @@ class BfIrregularityDetector(models.Model):
                     detections, checked_keys = result
                 else:
                     detections, checked_keys = result, None
+                detections, repairs = self._auto_repair(detections)
                 self._sync(detections, checked_keys)
+                self._trace_repairs(repairs)
         except Exception as exc:  # un détecteur cassé ne doit pas bloquer les autres
+            # Rien à invalider ici : `env.cr.savepoint()` rend un `_FlushingSavepoint`,
+            # dont `rollback()` fait `cr.clear()` AVANT le ROLLBACK (sql_db.py). Et un
+            # `invalidate_all()` ici serait pire qu'inutile : il vide par défaut, donc
+            # il peut lever DANS le gestionnaire, et faire mourir `_cron_run_all` avec
+            # tous les détecteurs suivants.
             _logger.exception("Irregularity detector %s failed", self.code)
             self.sudo().write({"last_run": fields.Datetime.now(), "last_error": str(exc)})
             return
@@ -161,15 +198,175 @@ class BfIrregularityDetector(models.Model):
         if stale:
             Irregularity.browse([irr.id for irr in stale]).write({"state": "resolved", "resolved_date": now})
 
+    # ----------------------------------------------------------- réparation
+
+    def _auto_repair(self, detections):
+        """Sépare ce que le détecteur sait RÉPARER de ce qu'il ne sait que signaler.
+
+        Renvoie ``(à signaler, réparé)``. Un détecteur sans méthode ``_repair_<code>``,
+        ou dont la réparation est éteinte, ne répare rien et signale tout : c'est le
+        comportement d'avant, et il reste le défaut.
+        """
+        if not self.auto_repair:
+            return detections, []
+        repair = getattr(self, "_repair_%s" % self.code, None)
+        if repair is None:
+            return detections, []
+        muets, a_reparer = self._ecarter_les_muets(detections)
+        result = repair(a_reparer)
+        # Un futur `_repair_<code>` qui rendrait une simple liste ferait lever le
+        # déballage, et le détecteur mourrait dans le `except` sans dire pourquoi.
+        if not (isinstance(result, tuple) and len(result) == 2):
+            raise ValueError(
+                "_repair_%s must return (remaining, repaired), got %r"
+                % (self.code, type(result).__name__))
+        remaining, repaired = result
+        # Les muets repartent vers `_sync`, qui les respecte déjà : ils gardent leur
+        # état et leur date, et seul `last_seen` bouge.
+        return list(remaining) + muets, repaired
+
+    def _ecarter_les_muets(self, detections):
+        """Met de côté les constats que l'opérateur a mis en MUET.
+
+        🔴 La réparation ne lisait jamais l'état du constat existant, et
+        ``_trace_repairs`` écrit ``state: resolved`` AVEC ``mute_until: False`` : une
+        passe passait donc par-dessus un « muet 30 jours » posé à la main, réparait ce
+        que l'opérateur avait décidé de laisser, et effaçait la décision sans trace.
+        Une porte à sens unique dès que ``auto_repair`` est allumé. Garde
+        générique : elle couvre aussi les futurs
+        ``_repair_<code>``, qui n'ont donc pas à y penser.
+
+        ⚠️ Même lecture du muet que ``_sync`` : un ``mute_until`` passé n'est plus un
+        muet (le constat se rouvre), et un ``mute_until`` vide le rend définitif.
+        """
+        self.ensure_one()
+        today = fields.Date.context_today(self)
+        muets_par_cle = {
+            irr.key: irr
+            for irr in self.env["bf.irregularity"].sudo().with_context(active_test=False).search(
+                [("detector_id", "=", self.id), ("state", "=", "muted")])
+        }
+        if not muets_par_cle:
+            return [], detections
+        muets, autres = [], []
+        for det in detections:
+            record = det["record"]
+            key = det.get("key") or "%s,%s" % (record._name, record.id)
+            irr = muets_par_cle.get(key)
+            if irr is not None and not (irr.mute_until and irr.mute_until <= today):
+                muets.append(det)
+            else:
+                autres.append(det)
+        return muets, autres
+
+    def _trace_repairs(self, repairs):
+        """Classe chaque réparation en constat RÉSOLU, nommant ce qui a été fait.
+
+        Réparer sans trace serait pire que signaler : le digest ne montre que les
+        constats ouverts, donc une réparation muette ne se verrait nulle part. Le
+        constat résolu, lui, se relit dans la liste et porte la cible retenue.
+        """
+        if not repairs:
+            return
+        Irregularity = self.env["bf.irregularity"].sudo()
+        now = fields.Datetime.now()
+        for repair in repairs:
+            record = repair["record"]
+            key = repair.get("key") or "%s,%s" % (record._name, record.id)
+            owner = repair.get("owner") or self.default_owner_id
+            vals = {
+                "name": repair["message"],
+                "res_model": record._name,
+                "res_id": record.id,
+                "owner_id": owner.id if owner else False,
+                "severity": repair.get("severity") or self.severity,
+                "last_seen": now,
+                "state": "resolved",
+                "resolved_date": now,
+                "mute_until": False,
+            }
+            existing = Irregularity.with_context(active_test=False).search(
+                [("detector_id", "=", self.id), ("key", "=", key)], limit=1)
+            if existing:
+                existing.write(vals)
+            else:
+                Irregularity.create(dict(vals, detector_id=self.id, key=key, first_seen=now))
+
+    def _live_assignee(self, record):
+        """Premier responsable VIVANT de l'enregistrement, sinon le repli du détecteur.
+
+        ⚠️ Un many2one vers un compte archivé se lit sans erreur : c'est ``active``
+        qu'il faut juger, pas la présence de la valeur. L'ordre des champs est l'ordre
+        de priorité, et l'union de recordsets le préserve.
+
+        🔴 ``not user.share`` n'est pas une précaution de style. ``res.partner.user_ids``
+        rend les comptes PORTAIL du client, et la plupart des comptes portail ont un
+        partner sans vendeur : sans ce filtre, la sonde désignerait le client lui-même.
+        Or ``mail.activity.write`` abonne le nouvel assigné à l'enregistrement
+        (``message_subscribe``), et cet abonnement est HORS de la garde
+        ``mail_activity_quick_update`` : le client deviendrait abonné d'un dossier
+        interne, et les notes publiques suivantes lui partiraient par courriel. Le reste
+        de la maison filtre déjà ainsi (``bf_helpdesk``), mais cette sonde est la seule
+        qui ÉCRIT.
+        """
+        candidates = self.env["res.users"]
+        # `assigned_user_id` : le champ de responsable de `project.knowledge.item`,
+        # oublié par la première version de cette liste.
+        for name in ("owner_id", "user_id", "author_id", "responsible_id", "assigned_user_id"):
+            field = record._fields.get(name)
+            if field and field.type == "many2one" and field.comodel_name == "res.users":
+                candidates |= record[name]
+        field = record._fields.get("user_ids")
+        if field and field.type in ("many2many", "one2many") and field.comodel_name == "res.users":
+            candidates |= record["user_ids"]
+        logins_de_service = self._service_account_logins()
+        live = candidates.filtered(
+            lambda user: self._est_une_personne(user, logins_de_service))
+        if live:
+            return live[:1]
+        fallback = self.default_owner_id
+        # Le repli n'est pas deviné : l'exploitant l'a nommé sur le détecteur. On ne
+        # juge donc ici que ce qui ferait du tort (compte archivé, compte portail), et
+        # pas la liste des robots : refuser un repli choisi à la main laisserait le
+        # constat sans propriétaire, alors que le repli existe pour ne rien perdre.
+        return fallback if fallback.active and not fallback.share else None
+
     # ------------------------------------------------------------ helpers
 
     def _days_ago(self, days):
         return fields.Date.context_today(self) - timedelta(days=days)
 
     @api.model
+    def _service_account_logins(self):
+        """Les logins que l'exploitant a nommés robots, en minuscules.
+
+        Liste nommée, modifiable sans pose. Le commentaire de
+        ``PARAM_COMPTES_DE_SERVICE`` dit quels critères mesurés ne tiennent pas, et
+        pourquoi une liste reste le seul honnête.
+        """
+        brut = self.env["ir.config_parameter"].sudo().get_param(PARAM_COMPTES_DE_SERVICE, "")
+        return {part.strip().lower() for part in (brut or "").split(",") if part.strip()}
+
+    @api.model
+    def _est_une_personne(self, user, logins_de_service=None):
+        """Un compte qu'une PERSONNE ouvre : vivant, interne, et pas un robot nommé.
+
+        🔴 ``not user.share`` : ``res.partner.user_ids`` rend les comptes PORTAIL du
+        client. La liste des robots écarte les comptes d'intégration nommés.
+        """
+        if not user or not user.active or user.share:
+            return False
+        if logins_de_service is None:
+            logins_de_service = self._service_account_logins()
+        return (user.login or "").strip().lower() not in logins_de_service
+
+    @api.model
     def _user_of_partner(self, partner):
         users = partner.with_context(active_test=False).user_ids if partner else self.env["res.users"]
-        return users.filtered("active")[:1]
+        # `not user.share` : sans lui, l'auteur d'un message ou d'un courriel client
+        # devient PROPRIÉTAIRE du constat, et `_notify_new` lui planterait l'activité
+        # de suivi sur un dossier interne le jour où `notify_activity` est coché.
+        return users.filtered(lambda user: user.active and not user.share)[:1]
 
     @api.model
     def _source_record(self, model, res_id):
@@ -206,10 +403,55 @@ class BfIrregularityDetector(models.Model):
             record = self._source_record(act.res_model, act.res_id) or act
             detections.append({
                 "record": record,
+                # L'activité elle-même, pour la réparation : elle n'a pas à relire la clé.
+                "origin": act,
                 "key": "mail.activity,%s" % act.id,
                 "message": _("Activity “%(summary)s” is assigned to %(user)s, whose account is archived", summary=act.summary or act.activity_type_id.name, user=act.user_id.name),
             })
         return detections
+
+    def _repair_activity_inactive_user(self, detections):
+        """Réassigner au premier responsable vivant, plutôt que de le crier chaque matin.
+
+        Le constat ne dit rien que la réassignation ne fasse : personne ne « traite »
+        une activité posée sur un compte archivé. Et le cas de loin le plus fréquent
+        n'est pas un départ, c'est l'uid 1 (``__system__``), que Odoo garde archivé dans
+        toute base alors que TOUTES les tâches planifiées tournent sous lui : un
+        générateur qui replie son assigné sur ``self.env.user`` vise donc un compte que
+        personne n'ouvrira jamais.
+
+        Ce qu'aucun responsable vivant ne peut recevoir reste signalé, jamais écrit.
+        """
+        remaining, repairs = [], []
+        for det in detections:
+            activity = det.get("origin")
+            if not activity or not activity.exists():
+                remaining.append(det)
+                continue
+            record = det["record"]
+            # ⚠️ Quand le document visé n'existe plus, `_detect_` met l'activité
+            # elle-même en `record`. Réassigner là écrirait sur une activité dont
+            # `res_id` pointe dans le vide : abonnés orphelins sous le cron, et refus
+            # d'accès (donc toute la passe défaite) depuis l'écran. Ces orphelines se
+            # signalent, elles ne se réparent pas. `_notify_new` écartait déjà les
+            # trois mêmes cas.
+            if record._name == "mail.activity" or record._name not in self.env:
+                remaining.append(det)
+                continue
+            target = self._live_assignee(record)
+            if not target:
+                remaining.append(det)
+                continue
+            # ⚠️ `mail.activity.write` notifie le nouvel assigné dès que `user_id`
+            # change, sauf sous ce drapeau : une passe de réparation n'a pas à envoyer
+            # un avis par constat réparé, et le constat résolu porte déjà la trace.
+            activity.with_context(mail_activity_quick_update=True).write({"user_id": target.id})
+            repairs.append(dict(
+                det, owner=target,
+                message=_("%(finding)s. Repaired: reassigned to %(user)s",
+                          finding=det["message"], user=target.name),
+            ))
+        return remaining, repairs
 
     def _detect_scheduled_message_stuck(self):
         # Le cron natif poste chaque minute : une heure de retard, c'est un envoi coincé.

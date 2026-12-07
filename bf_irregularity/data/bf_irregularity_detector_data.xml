@@ -1,5 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
+
+    <!-- Comptes internes que personne n'ouvre : la réparation ne leur donne jamais
+         un rappel, et retombe sur le repli du détecteur. Liste NOMMÉE parce qu'aucune
+         propriété de la base ne sépare honnêtement un robot d'un humain — le pourquoi,
+         mesuré, est au commentaire de PARAM_COMPTES_DE_SERVICE dans
+         models/irregularity_detector.py. Un login par élément, séparés par
+         des virgules ; l'exploitant la modifie sans pose.
+         La valeur livrée est un EXEMPLE : remplacez-la par les logins de vos comptes
+         d'intégration (une API, un compte partagé, un assistant). Le fichier est en
+         noupdate : une base déjà installée garde sa propre liste.
+         ⚠️ L'uid 1 (__system__) et le gabarit d'usager n'y sont pas : ils sont archivés,
+         donc déjà écartés par `active`. -->
+    <record id="param_service_account_logins" model="ir.config_parameter">
+        <field name="key">bf_irregularity.service_account_logins</field>
+        <field name="value">integration-api@example.com</field>
+    </record>
+
     <record id="detector_activity_overdue" model="bf.irregularity.detector">
         <field name="name">Activity overdue for too long</field>
         <field name="code">activity_overdue</field>
@@ -16,6 +33,7 @@
         <field name="sequence">20</field>
         <field name="family">orphan</field>
         <field name="severity">warning</field>
+        <field name="auto_repair" eval="True"/>
         <field name="description">A planned activity assigned to someone whose account is archived: nobody will ever see it.</field>
     </record>
     <record id="detector_scheduled_message_stuck" model="bf.irregularity.detector">

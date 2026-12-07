@@ -512,3 +512,19 @@ msgstr ""
 #: code:addons/bf_irregularity/models/irregularity_detector.py:0
 msgid "unknown reason"
 msgstr ""
+
+#. module: bf_irregularity
+#: model:ir.model.fields,field_description:bf_irregularity.field_bf_irregularity_detector__auto_repair
+msgid "Repair automatically"
+msgstr ""
+
+#. module: bf_irregularity
+#: model:ir.model.fields,help:bf_irregularity.field_bf_irregularity_detector__auto_repair
+msgid "When the detector knows how to fix what it finds, fix it instead of only reporting it. Each repair is filed as a resolved irregularity naming what was done, so nothing happens silently."
+msgstr ""
+
+#. module: bf_irregularity
+#. odoo-python
+#: code:addons/bf_irregularity/models/irregularity_detector.py:0
+msgid "%(finding)s. Repaired: reassigned to %(user)s"
+msgstr ""

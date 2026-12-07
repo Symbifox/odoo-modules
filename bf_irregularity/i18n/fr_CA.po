@@ -525,3 +525,19 @@ msgstr "heures après l'heure prévue"
 #: code:addons/bf_irregularity/models/irregularity_detector.py:0
 msgid "unknown reason"
 msgstr "raison inconnue"
+
+#. module: bf_irregularity
+#: model:ir.model.fields,field_description:bf_irregularity.field_bf_irregularity_detector__auto_repair
+msgid "Repair automatically"
+msgstr "Réparer automatiquement"
+
+#. module: bf_irregularity
+#: model:ir.model.fields,help:bf_irregularity.field_bf_irregularity_detector__auto_repair
+msgid "When the detector knows how to fix what it finds, fix it instead of only reporting it. Each repair is filed as a resolved irregularity naming what was done, so nothing happens silently."
+msgstr "Quand le détecteur sait réparer ce qu'il trouve, réparer au lieu de seulement le signaler. Chaque réparation est classée en irrégularité résolue qui nomme ce qui a été fait : rien ne se passe en silence."
+
+#. module: bf_irregularity
+#. odoo-python
+#: code:addons/bf_irregularity/models/irregularity_detector.py:0
+msgid "%(finding)s. Repaired: reassigned to %(user)s"
+msgstr "%(finding)s. Réparé : réassignée à %(user)s"

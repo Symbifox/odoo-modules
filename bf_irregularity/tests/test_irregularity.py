@@ -51,6 +51,11 @@ class TestIrregularity(TransactionCase):
 
     def test_activity_inactive_user(self):
         detector = self._det("detector_activity_inactive_user")
+        # Cet essai juge la DÉTECTION. Le détecteur est LIVRÉ réparateur (fichier de
+        # données + migration 18.0.1.1.0) : on l'éteint ici, et la réparation a ses
+        # propres essais dans test_auto_repair.py.
+        self.assertTrue(detector.auto_repair, "le détecteur est livré réparateur")
+        detector.auto_repair = False
         act = self._activity(self.today + timedelta(days=3), self.user)
         self.user.active = False
         detector._run()

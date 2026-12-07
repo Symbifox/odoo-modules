@@ -48,6 +48,7 @@
                         <group>
                             <field name="default_owner_id"/>
                             <field name="notify_activity"/>
+                            <field name="auto_repair"/>
                             <field name="code" groups="base.group_no_one"/>
                             <field name="active" invisible="1"/>
                             <field name="last_run"/>

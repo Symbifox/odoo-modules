@@ -38,6 +38,28 @@ scheduled unless you tick **Schedule an activity** on a detector, which is off
 on all four shipped detectors. To stop the detection entirely, deactivate the
 scheduled action; your change survives upgrades (the job ships `noupdate`).
 
+## Repairing instead of reporting (18.0.1.1.0)
+
+A detector may carry **Repair automatically**. When it is on and the detector
+knows how to fix what it finds, it fixes it, and files the repair as a resolved
+irregularity that names what was done, so nothing happens silently. It ships on
+for one detector: an activity assigned to an archived user is reassigned to the
+first living person responsible for the record (its owner, salesperson,
+author…), and what no living person can receive stays reported.
+
+- A portal account is never chosen: assigning an activity subscribes the
+  assignee to the record, and the customer would then receive its internal
+  notes.
+- Integration accounts that nobody opens are named in the system parameter
+  `bf_irregularity.service_account_logins` (one login per item, comma
+  separated). The shipped value is an example; replace it with your own. No
+  property of the database tells a robot from a person reliably, which is why
+  the list is named.
+- A finding you muted stays muted: the repair skips it.
+
+The 18.0.1.1.0 upgrade switches the repair on for that detector on an existing
+database too.
+
 ## Who sees what
 
 - Internal users read and write their **own** findings, by a record rule on
