@@ -111,7 +111,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_babillard_survey` | Noticeboard: Odoo surveys | 18.0.1.1.1 | BUSL-1.1 | An editor announces an open Odoo survey on the feed, with its link — and an open live session, with its join code |
 | `bf_bi` | BF BI | 18.0.1.9.0 | BUSL-1.1 | Design and edit dashboards on screen, straight from Odoo's views, with external sources: Excel, Nextcloud, OneDrive, Google Sheets, web APIs, PostgreSQL |
 | `bf_bi_cx` | BF BI - Customer experience | 18.0.1.0.3 | BUSL-1.1 | Customer experience dashboard: NPS, responses, complaints and resolution time |
-| `bf_bi_hosting` | BF BI - Hosting | 18.0.1.0.3 | BUSL-1.1 | Hosting dashboard: services, uptime, backups, storage, expiring domains |
+| `bf_bi_hosting` | BF BI - Hosting | 18.0.1.1.0 | BUSL-1.1 | Hosting dashboard: services, uptime, backups, storage, expiring domains |
 | `bf_bi_hour_bank` | BF BI - Hour banks | 18.0.1.0.4 | BUSL-1.1 | Hour banks dashboard: balances computed by the hour bank module, adjustments |
 | `bf_bi_report` | BF BI Reports | 18.0.1.0.4 | BUSL-1.1 | Power BI style reports on named measures: slicers, cross-filtering, drill-through, rich visuals |
 | `bf_bi_timesheet` | BF BI - Professional services | 18.0.1.0.3 | BUSL-1.1 | Professional services dashboard: hours, revenue, labour cost and margin |
@@ -138,7 +138,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_calendar_invite` | BF Calendar — usable invitations | 18.0.7.0.9 | LGPL-3 | Branded calendar invitations written in the guests' language, carrying the .ics and a link to the attendee's invitation page, plus a prefilled SMS body. |
 | `bf_calendar_mobile` | Symbifox — Agenda mobile | 18.0.3.9.0 | LGPL-3 | Calendar, deadlines and activities for a mobile client, carrying what CalDAV cannot: the meeting agenda, the minutes, the RSVP and the two reminder gestures |
 | `bf_calendar_nc_talk` | BF Calendar — Nextcloud Talk button | 18.0.1.3.0 | LGPL-3 | Adds a '+ Nextcloud Talk' button next to '+ Odoo meeting' on calendar events. Creates a public Talk conversation via the Spreed OCS API and writes the room URL into videocall_location. |
-| `bf_calendar_share` | BF Calendar Sharing | 18.0.1.1.4 | LGPL-3 | Choose what each colleague sees of your calendar: availability only, titles and locations, all details, or the right to edit. |
+| `bf_calendar_share` | BF Calendar Sharing | 18.0.1.2.0 | LGPL-3 | Choose what each colleague sees of your calendar: availability only, titles and locations, all details, or the right to edit. |
 | `bf_calendar_share_nextcloud` | BF Calendar Sharing - Nextcloud calendars | 18.0.1.0.0 | LGPL-3 | Choose which Nextcloud calendars a calendar sharing link shows. |
 | `bf_calendar_subscribe` | BF Calendar Subscriptions | 18.0.1.0.2 | LGPL-3 | Show calendars published elsewhere (Outlook, Google, Apple) in the Odoo calendar, read only, and keep their busy times out of online booking. |
 | `bf_calendar_subscribe_absence` | BF Calendar Subscriptions - Out of office | 18.0.1.0.0 | LGPL-3 | Repeated events of a subscribed calendar (public holidays) do not turn on the out-of-office replies. |
@@ -153,7 +153,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_chatter_timesheet` | Symbifox — Feuille de temps depuis le chatter | 18.0.1.3.0 | LGPL-3 | Checkbox in the chatter composer to log a timesheet entry alongside an internal note. |
 | `bf_claude_chat` | Gen | 18.0.1.47.0 | BUSL-1.1 | Chat with Gen, the AI assistant, directly inside Odoo |
 | `bf_claude_chat_cockpit` | Gen — Cockpit | 18.0.1.1.0 | BUSL-1.1 | Admin view of Gen sessions: stream failures and token usage |
-| `bf_claude_chat_digest` | Gen — consommation Claude dans le digest quotidien | 18.0.1.3.0 | BUSL-1.1 | Daily digest sections: Claude usage per account (windows, reset, probe state) and the recipient's Gen conversations to follow |
+| `bf_claude_chat_digest` | Gen — consommation Claude dans le digest quotidien | 18.0.1.3.1 | BUSL-1.1 | Daily digest sections: Claude usage per account (windows, reset, probe state) and the recipient's Gen conversations to follow |
 | `bf_collabora_online` | Collabora Online, correctifs Blue Fox | 18.0.1.4.0 | BUSL-1.1 | Five fixes layered on the upstream Collabora connector, without forking it |
 | `bf_color` | BF Color | 18.0.1.1.2 | LGPL-3 | Free colors resolved per user, per company and by automatic rules, with saved swatches |
 | `bf_color_calendar` | BF Color for Calendar | 18.0.1.0.0 | LGPL-3 | A free color on meeting types, shown on the events' tags |
@@ -215,9 +215,9 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_email_management_cc_bcc` | Gestion des courriels : copie conforme et cachée | 18.0.1.0.0 | AGPL-3 | Cc, Bcc, quoted replies and « Reply all » for Email Management: the AGPL-3 bridge to two OCA mail modules |
 | `bf_email_privacy` | Gestion des courriels — pont Vie privée (Loi 25) | 18.0.3.5.0 | BUSL-1.1 | Rétention et destruction du contenu de bf.email, adossées au calendrier de conservation, avec inscription au registre |
 | `bf_email_systray` | Boîte de réception bf.email — barre Odoo | 18.0.2.3.0 | LGPL-3 | Systray button opening the bf.email inbox with a (read + unread) counter |
-| `bf_employee_experience` | Expérience employé | 18.0.1.1.2 | BUSL-1.1 | Benefits catalogue, rule-based eligibility, usage register and retention indicators |
+| `bf_employee_experience` | Expérience employé | 18.0.1.1.3 | BUSL-1.1 | Benefits catalogue, rule-based eligibility, usage register and retention indicators |
 | `bf_employee_experience_dashboard` | Expérience employé — tuile tableau de bord | 18.0.1.1.0 | BUSL-1.1 | Benefits take-up, and a count of paid benefits nobody claims |
-| `bf_employee_experience_digest` | Expérience employé — digest quotidien | 18.0.1.0.2 | BUSL-1.1 | "Benefits" digest section: pending claims, usages with no entitlement, benefits nobody takes |
+| `bf_employee_experience_digest` | Expérience employé — digest quotidien | 18.0.1.0.3 | BUSL-1.1 | "Benefits" digest section: pending claims, usages with no entitlement, benefits nobody takes |
 | `bf_employee_experience_expense` | Expérience employé — notes de frais | 18.0.1.1.0 | BUSL-1.1 | An approved expense becomes a benefit usage, at real cost |
 | `bf_employee_experience_health` | Expérience employé — allergies | 18.0.1.4.0 | BUSL-1.1 | Allergies and food allergies, readable only by the person and by whoever organises |
 | `bf_employee_experience_health_privacy` | Expérience employé — allergies, pont vie privée (Loi 25) | 18.0.1.0.1 | BUSL-1.1 | Express consent, retention tied to the employment relationship, destruction on departure |
@@ -234,14 +234,14 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_federation_discuss` | Fédération : canal de discussion | 18.0.1.1.2 | BUSL-1.1 | Un canal Discuss par objet fédéré, adossé au chatter qui fait foi |
 | `bf_federation_document` | Fédération : livrables remis | 18.0.1.2.3 | BUSL-1.1 | Remettre un document à un pair fédéré, daté et versionné, et savoir qu'il l'a lu |
 | `bf_federation_gantt` | Fédération : échéanciers | 18.0.1.0.2 | BUSL-1.1 | L'échéancier d'un chantier commun vit chez les deux firmes, et une date déplacée l'est des deux côtés |
-| `bf_federation_meeting` | Fédération : ordres du jour | 18.0.1.1.1 | BUSL-1.1 | L'ordre du jour d'une rencontre paraît chez le pair, qui peut y proposer un sujet |
+| `bf_federation_meeting` | Fédération : ordres du jour | 18.0.1.2.1 | BUSL-1.1 | L'ordre du jour d'une rencontre paraît chez le pair, qui peut y proposer un sujet |
 | `bf_federation_outreach` | Fédération : suivis de démarchage | 18.0.1.0.5 | BUSL-1.1 | L'agence qui démarche pour son client lui montre ses cibles et ses touches, et le client peut en écarter |
 | `bf_federation_privacy` | Fédération : avis de violation | 18.0.1.0.1 | BUSL-1.1 | A provider's breach notice lands in the incident register of its paired client, and the acknowledgement comes back with the fingerprint of the version read |
 | `bf_federation_privacy_discuss` | Fédération : pas de canal pour un avis de violation | 18.0.1.0.0 | BUSL-1.1 | A federated breach notice has no discussion channel: its thread and the email are the record |
 | `bf_federation_process` | Fédération : cartographies | 18.0.1.2.2 | BUSL-1.1 | La cartographie du client vit chez lui, et la version qui suit y arrive toute seule |
 | `bf_federation_timesheet` | Fédération : relevés des heures | 18.0.1.0.4 | BUSL-1.1 | Le relevé des heures d'une période, remis au partenaire comme un livrable, avec son accusé de réception |
 | `bf_floorplan` | Plans d'étage | 18.0.1.1.3 | BUSL-1.1 | Floor plans drawn from records: rooms, desks, devices and cables, each shape backed by a form, with a built-in SVG editor, PDF and diagrams.net export |
-| `bf_floorplan_hosting` | Plans d'étage : hébergement | 18.0.1.1.1 | LGPL-3 | Hosting endpoints and servers placed on the floor plan, with attention colours and a jump from the device form to its spot |
+| `bf_floorplan_hosting` | Plans d'étage : hébergement | 18.0.1.1.2 | LGPL-3 | Hosting endpoints and servers placed on the floor plan, with attention colours and a jump from the device form to its spot |
 | `bf_flux` | Flux RSS | 18.0.1.4.3 | BUSL-1.1 | RSS and Atom feeds polled at their own pace, de-duplicated by stable id, sorted by rules per list, delivered by department, project or person in Discuss and a twice-daily, daily or weekly digest assembled per delivery category, with a card reader where opened items leave the to-read list, and watched topics (your company, brands, clients) searched in the news with namesakes set aside |
 | `bf_flux_babillard` | Flux RSS : babillard | 18.0.1.0.1 | BUSL-1.1 | Turns a retained feed item into a draft noticeboard post addressed to the list's departments; editors only |
 | `bf_flux_branding` | Flux RSS : bandeau de la maison | 18.0.1.0.1 | BUSL-1.1 | Gives the RSS digest the house mail layout with its own banner title instead of the company name |
@@ -260,14 +260,14 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_gantt` | Échéancier | 18.0.1.7.2 | BUSL-1.1 | Gantt schedules for Odoo Community, on a project or standalone, shareable on the portal without a seat, exportable to branded PDF, PNG, SVG, XLSX and MS Project |
 | `bf_health` | Healthy Fox | 18.0.2.7.1 | LGPL-3 | Personal health, training and nutrition: medications, vitals, lab results, screenings, workouts (GPX import), food log (Open Food Facts barcodes), daily metrics and a private mood journal; every record private to its owner |
 | `bf_helpdesk` | Symbifox — Helpdesk | 18.0.4.15.6 | AGPL-3 | Branded helpdesk extension: per-team public form, hour-bank ribbon, waiting states, ntfy critical hook, persona panel, knowledge-matrix link, ticket→meeting, IA triage via Gen, CSAT on close, branded portal, dashboard tile, IMAP gateway hardening, SLA + macros + auto-tag + auto-ack, ticket timesheets (hour-bank deduction), branded client updates |
-| `bf_helpdesk_digest` | Helpdesk — Section du digest quotidien | 18.0.1.0.3 | LGPL-3 | Adds an « Assistance » section to the daily digest: the reader's open tickets and their daily helpdesk notifications |
+| `bf_helpdesk_digest` | Helpdesk — Section du digest quotidien | 18.0.1.0.5 | LGPL-3 | Adds an « Assistance » section to the daily digest: the reader's open tickets and their daily helpdesk notifications |
 | `bf_helpdesk_merge` | Helpdesk — Doublons, fusion et incidents | 18.0.1.3.4 | AGPL-3 | Complete ticket merge (timesheets, attachments, followers, internal notes), duplicate suggestions at creation, parent incidents with a grouped reply |
-| `bf_home` | Accueil Symbifox | 18.0.2.1.2 | BUSL-1.1 | Home screen replacing the app grid, ordered by who is blocked: your day, what waits on others, money, risk — every figure opens its filtered list |
+| `bf_home` | Accueil Symbifox | 18.0.2.2.0 | BUSL-1.1 | Home screen replacing the app grid, ordered by who is blocked: your day, what waits on others, money, risk — every figure opens its filtered list |
 | `bf_hosting_patch` | Hébergement — Mises à jour du système | 18.0.4.7.1 | LGPL-3 | Fleet update state per installed system — pending packages, kernel, reboots — and applies updates on command via a queue the machines poll |
 | `bf_hosting_patch_digest` | Hébergement — Mises à jour système : section du digest | 18.0.1.2.0 | LGPL-3 | Fleet update section for the daily digest: silent when all is well, always present when a machine stops reporting |
-| `bf_hosting_status` | Hosting Status Page | 18.0.1.4.1 | BUSL-1.1 | A status page per hosted client, opened by a private link: services, versions, health and recent updates. |
+| `bf_hosting_status` | Hosting Status Page | 18.0.1.5.0 | BUSL-1.1 | A status page per hosted client, opened by a private link: services, versions, health and recent updates. |
 | `bf_hour_bank` | Banque d'heures | 18.0.1.18.1 | BUSL-1.1 | Automated tracking of client hour banks with threshold-based proactive notifications (unbilled hours, % of allocated budget, balance floor) |
-| `bf_hour_bank_daily_digest` | Banque d'heures — section du digest quotidien | 18.0.1.0.5 | LGPL-3 | Ajoute une section « Paliers franchis » au digest quotidien |
+| `bf_hour_bank_daily_digest` | Banque d'heures — section du digest quotidien | 18.0.1.0.6 | LGPL-3 | Ajoute une section « Paliers franchis » au digest quotidien |
 | `bf_household_base` | Household Base | 18.0.1.0.0 | LGPL-3 | The household group of a Symbifox Personal instance: who belongs to the household, at most ten accounts, and never an administrator among them |
 | `bf_household_family` | Household Family | 18.0.1.2.0 | LGPL-3 | The family of a household instance: members and their roles, children, family papers and emergency cards |
 | `bf_household_family_celebrations` | Household Family: Celebrations | 18.0.1.0.1 | LGPL-3 | The birthdays of the household's children, in Celebrations and the calendar |
@@ -275,9 +275,9 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_impersonate` | Impersonate a User | 18.0.1.1.2 | LGPL-3 | See Symbifox as one of your users, read-only by default, with a reason, a time limit, a notice to the person and a journal no access right can rewrite |
 | `bf_impersonate_privacy` | Incarnation — pont Vie privée (Loi 25) | 18.0.1.0.0 | BUSL-1.1 | Finalité, calendrier de conservation et purge du journal des incarnations, avec inscription au registre de destruction |
 | `bf_invoice_followup` | Relances de factures | 18.0.1.3.1 | BUSL-1.1 | Suivi et relances des factures clients en retard (statut manuel, activités automatiques, digest hebdomadaire) |
-| `bf_invoice_followup_digest` | Recevables en retard — section du digest quotidien | 18.0.1.0.4 | BUSL-1.1 | Ajoute une section « Factures en retard » au digest quotidien et retire le courriel séparé de bf_invoice_followup |
+| `bf_invoice_followup_digest` | Recevables en retard — section du digest quotidien | 18.0.1.0.5 | BUSL-1.1 | Ajoute une section « Factures en retard » au digest quotidien et retire le courriel séparé de bf_invoice_followup |
 | `bf_invoice_ocr` | Symbifox — Invoice OCR Scanner | 18.0.1.5.0 | BUSL-1.1 | Extract vendor bill data from PDF attachments via the bf_llm gateway |
-| `bf_irregularity` | BF Irregularities | 18.0.1.0.1 | BUSL-1.1 | Shared registry of irregularities: late, off-process, hazardous, silent, orphaned or abnormal records |
+| `bf_irregularity` | BF Irregularities | 18.0.1.1.0 | BUSL-1.1 | Shared registry of irregularities: late, off-process, hazardous, silent, orphaned or abnormal records |
 | `bf_irregularity_digest` | BF Irregularities — Daily digest section | 18.0.1.0.1 | BUSL-1.1 | Adds the reader's open irregularities to the daily digest |
 | `bf_irregularity_project` | BF Irregularities — Projects and timesheets | 18.0.1.2.0 | BUSL-1.1 | Detectors for tasks stuck waiting, orphaned tasks and days without a timesheet |
 | `bf_job_search` | Job Search | 18.0.1.0.3 | LGPL-3 | Track your job applications with the good habits built in: follow-ups, interviews, thank-you notes, referees and a job search log |
@@ -298,7 +298,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_live_base` | Séance en direct : le socle | 18.0.1.1.0 | BUSL-1.1 | The projected palette, the contrast calculation and the brand ramp, shared by every live-session screen |
 | `bf_llm` | Symbifox — LLM Provider | 18.0.1.2.0 | LGPL-3 | Provider-agnostic LLM access (chat + document/vision extraction) for Symbifox modules |
 | `bf_mail_company_voice` | Company Voice for Automatic Notices | 18.0.1.1.0 | LGPL-3 | Automatic notices speak for the company, never as « Public user » or a bot. |
-| `bf_mail_import` | BF Import courriel (.eml) | 18.0.1.5.1 | LGPL-3 | Import .eml files into the Odoo chatter |
+| `bf_mail_import` | BF Import courriel (.eml) | 18.0.1.5.2 | LGPL-3 | Import .eml files into the Odoo chatter |
 | `bf_mail_subject_clean` | BF Nettoyage des sujets de courriel | 18.0.1.2.0 | LGPL-3 | Prevents "Re: Re: Re:" stacking on subjects sent through the chatter |
 | `bf_mail_vigie` | BF Vigie courriels (re-router) | 18.0.2.4.1 | BUSL-1.1 | "Re-route" button on `bf.email` to move a misrouted email to the correct chatter |
 | `bf_mailing_signup` | Inscription publique à une liste d'envoi | 18.0.1.3.2 | LGPL-3 | Plain-HTML newsletter sign-up form with double opt-in, no reCaptcha and no third-party asset; optional welcome email sequence with one-click unsubscribe |
@@ -315,7 +315,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_membership_portal` | Membres : portail, adhésion en ligne et répertoire | 18.0.1.2.2 | BUSL-1.1 | The member's portal: membership, renewal and online payment, membership card; a public application form and an opt-in member directory |
 | `bf_metronome` | Metronome - Time Management | 18.0.1.0.1 | LGPL-3 | Time management for each person: routines that protect their calendar every night (protected morning, no-meeting day, daily focus, weekly review), and a weekly reading of how the week really went, built from evidence rather than estimates, a Pomodoro timer with an intention per session, and shortened meetings. |
 | `bf_metronome_dnd` | Metronome - Do Not Disturb | 18.0.1.0.0 | LGPL-3 | Silences on-screen notices during a focus Pomodoro and, if the person wants it, during their Focus blocks (Metronome and Email Management together). |
-| `bf_multi_company_email` | Symbifox — Courriels multi-sociétés | 18.0.5.2.0 | LGPL-3 | Template-driven email signatures per company, quick footer links behind redirectable shortlinks, and a sender address per company |
+| `bf_multi_company_email` | Symbifox — Courriels multi-sociétés | 18.0.5.2.1 | LGPL-3 | Template-driven email signatures per company, quick footer links behind redirectable shortlinks, and a sender address per company |
 | `bf_music_licensing` | Licences musicales : conformité en établissement | 18.0.1.3.0 | BUSL-1.1 | Tracks the SOCAN and Re:Sound royalties an establishment owes, holding the proposed rate beside the certified one so a retroactive Copyright Board ruling is priced, not discovered |
 | `bf_nextcloud_browser` | Nextcloud File Browser | 18.0.4.4.10 | LGPL-3 | Embedded + standalone Nextcloud WebDAV file browser on companies, contacts, projects and tasks, each person on their own Nextcloud account (Login Flow v2, SSO-friendly): client folders linked or created from a template, chatter attachments filed to the client folder, folder tree, modal preview, drag-and-drop upload/move, configurable share presets, open-in-Nextcloud for office files, Knowledge Matrix linking, systray launcher |
 | `bf_nfc` | Gestes par pastille NFC | 18.0.2.6.7 | BUSL-1.1 | NFC tags that play a gesture in Odoo: three doors (app token, browser session, NTAG 424 signed tag), menus and questions, bounded offline taps, QR label twin, tag templates and a setup wizard. Signed chips are written from the app with the server driving, so the AES keys never leave Odoo |
@@ -408,9 +408,9 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_rental_rent` | Locatif : loyer et arrérages | 18.0.1.4.1 | BUSL-1.1 | Rent instalments, what remains due, and what the module refuses to conclude from it |
 | `bf_retail` | Retail prices | 18.0.1.0.0 | BUSL-1.1 | The cost of what a store buys, kept as a series, and the shelf price that follows it |
 | `bf_retail_supply` | Retail suppliers and orders | 18.0.1.0.0 | BUSL-1.1 | The days a supplier delivers, the order guide that fills itself, the price file of the wholesaler, and what keeps coming back |
-| `bf_route` | Symbifox Work Routes | 18.0.1.4.0 | BUSL-1.1 | Recurring routes for people on the road: stops in order, proof at each stop, mileage, alerts, and a phone screen for the worker |
+| `bf_route` | Symbifox Work Routes | 18.0.1.5.0 | BUSL-1.1 | Recurring routes for people on the road: stops in order, proof at each stop, mileage, alerts, and a phone screen for the worker |
 | `bf_route_expense` | Symbifox Work Routes: Mileage Expenses | 18.0.1.1.0 | BUSL-1.1 | The kilometres of a route day driven with the worker's own car become a draft expense at the per-km rate |
-| `bf_route_privacy` | Work Routes: Privacy Bridge (Quebec Law 25) | 18.0.1.1.0 | BUSL-1.1 | Declares the position read at a stop, its retention rule and the two uses made of it, and writes every erasure by bf_route's watcher to the register |
+| `bf_route_privacy` | Work Routes: Privacy Bridge (Quebec Law 25) | 18.0.1.2.0 | BUSL-1.1 | Declares the position read at a stop, its retention rule and the two uses made of it, and writes every erasure by bf_route's watcher to the register |
 | `bf_route_sale` | Symbifox Work Routes: Sales on the Road | 18.0.1.0.4 | BUSL-1.1 | Sell from the truck at each stop: truck stock, invoice at the customer's price, container deposits, payment recorded on the phone |
 | `bf_route_timesheet` | Symbifox Work Routes: Time Sheets | 18.0.1.0.0 | BUSL-1.1 | A finished route day logs the worker's time, from the start of the day to its end, on the route's project |
 | `bf_scan` | Numériser depuis le téléphone | 18.0.1.4.0 | BUSL-1.1 | An installable phone page with three tiles: a business card becomes a contact, an invoice becomes a draft vendor bill with its photo, and a document goes to the note pad with a reminder or straight into any record's thread |
@@ -457,7 +457,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_sign_sale` | Symbifox — Signature pour les ventes | 18.0.2.2.0 | BUSL-1.1 | Send a quotation / sales order for electronic signature (bf_sign). |
 | `bf_sms_archive` | SMS & Calls | 18.0.5.27.9 | BUSL-1.1 | Two-way live SMS/MMS messaging via VOIP.ms (chat workspace + systray) plus Android SMS/call-log archiving, search, PDF/CSV export and task linking |
 | `bf_sms_privacy` | SMS et appels — pont Vie privée (Loi 25) | 18.0.1.1.1 | BUSL-1.1 | Rétention et destruction des messages SMS/MMS et des journaux d'appels, adossées au calendrier de conservation, avec inscription au registre |
-| `bf_softphone` | Symbifox — Téléphone SIP | 18.0.2.11.1 | LGPL-3 | WebRTC softphone (JsSIP) in the web client, backed by an Asterisk PBX, with PBX-dialled calls for clients without a SIP stack and a push wake for a phone whose app is closed |
+| `bf_softphone` | Symbifox — Téléphone SIP | 18.0.2.12.1 | LGPL-3 | WebRTC softphone (JsSIP) in the web client, backed by an Asterisk PBX, with PBX-dialled calls for clients without a SIP stack and a push wake for a phone whose app is closed |
 | `bf_statement_import_desjardins` | Symbifox: Desjardins OFX import (new platform) | 18.0.1.1.1 | AGPL-3 | Recognise the OFX files of Desjardins' new credit card platform and import them right |
 | `bf_stepbystep_beneficiary` | Step-by-Step: beneficiary on the client page | 18.0.1.1.0 | BUSL-1.1 | The progress page names the beneficiary of the mandate, speaks its language and sends it the access code, when someone else orders and pays |
 | `bf_stepbystep_clients` | Step-by-Step — Suivi d'accompagnement client | 18.0.2.12.1 | BUSL-1.1 | Internal dashboard tracking each client mandate's linear step-by-step progression, plus a token-protected client portal where the client sees their steps, deposits the expected documents and opens the links set on each step. |
