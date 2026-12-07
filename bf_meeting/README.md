@@ -234,6 +234,13 @@ Anything that reacts to the birth of a report (an automation, a webhook) should
 listen to `report_state` leaving empty rather than to the creation: a record in
 progress is created empty.
 
+### Agenda "sent" state and internal notes (v18.0.3.78.1)
+
+An internal note with an @mention in an agenda's chatter has recipients, but it
+is not a send: it no longer sets *Sent on* (`email_sent_date`) and no longer
+resets the baseline of the changes since sending. Only a message that is not internal
+counts.
+
 ### Public contributions — security
 
 The public controller (`controllers/main.py`, routes `type="http",

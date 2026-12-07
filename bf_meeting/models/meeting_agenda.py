@@ -1419,8 +1419,15 @@ class MeetingAgenda(models.Model):
         """
         res = super()._message_post_after_hook(message, msg_values)
         recipients = (msg_values or {}).get('partner_ids') or message.partner_ids
+        # 🔴 Une note interne avec @mention est aussi un `comment` qui a des
+        # `partner_ids` : sans ce filtre, discuter d'un OdJ dans son chatter
+        # posait « Envoyé le » et refaisait le repère des changements, alors
+        # que rien n'était parti.
+        internal = message.is_internal or (
+            message.subtype_id and message.subtype_id.internal)
         is_real_send = bool(
-            recipients and message.message_type in ('comment', 'email'))
+            recipients and not internal
+            and message.message_type in ('comment', 'email'))
         if is_real_send:
             if not self.email_sent_date:
                 self.sudo().write({'email_sent_date': fields.Datetime.now()})

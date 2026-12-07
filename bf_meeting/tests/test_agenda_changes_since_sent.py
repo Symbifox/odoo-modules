@@ -95,9 +95,13 @@ class TestAgendaChangesSinceSent(TransactionCase):
 
     def test_le_composeur_qui_envoie_vraiment_pose_le_repere(self):
         agenda = self._agenda()
+        # Le composeur poste en `mail.mt_comment` (mail.compose.message,
+        # `_compute_subtype_id`) ; sans sous-type, `message_post` pose
+        # `mail.mt_note`, une note interne, qui ne compte plus (18.0.3.78.1).
         agenda.message_post(
             body='<p>Voici l\'ordre du jour.</p>',
             message_type='comment',
+            subtype_xmlid='mail.mt_comment',
             partner_ids=[self.alice.id],
         )
         self.assertTrue(agenda.email_sent_date)
@@ -108,6 +112,20 @@ class TestAgendaChangesSinceSent(TransactionCase):
         agenda.message_post(body='<p>Note pour moi.</p>',
                             message_type='comment',
                             subtype_xmlid='mail.mt_note')
+        self.assertFalse(agenda.sent_snapshot_json)
+
+    def test_une_note_interne_avec_mention_ne_part_pas(self):
+        """Une @mention donne des `partner_ids` à la note : ce n'est pas un envoi.
+
+        Le cas d'avant n'avait aucun destinataire, et ce trou laissait une
+        discussion interne poser « Envoyé le »."""
+        agenda = self._agenda()
+        agenda.message_post(body='<p>@Bruno, tu relis ?</p>',
+                            message_type='comment',
+                            subtype_xmlid='mail.mt_note',
+                            partner_ids=[self.bruno.id])
+        self.assertFalse(agenda.email_sent_date)
+        self.assertEqual(agenda.send_state, 'not_sent')
         self.assertFalse(agenda.sent_snapshot_json)
 
     def test_envoi_anterieur_au_suivi_se_declare_sans_repere(self):
@@ -327,6 +345,7 @@ class TestAgendaChangesSinceSent(TransactionCase):
         self.assertEqual(agenda.changes_since_sent_count, 1)
         premier_repere = agenda.sent_snapshot_date
         agenda.message_post(body='<p>Version à jour.</p>', message_type='comment',
+                            subtype_xmlid='mail.mt_comment',
                             partner_ids=[self.alice.id])
         self.env.invalidate_all()
         self.assertEqual(agenda.changes_since_sent_count, 0,
