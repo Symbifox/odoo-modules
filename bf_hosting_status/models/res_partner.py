@@ -238,7 +238,14 @@ class ResPartner(models.Model):
 
     @staticmethod
     def _hosting_status_surveille(service):
-        """Le même périmètre que la sonde (`_cron_health_check`)."""
+        """Le même périmètre que la sonde (`_cron_health_check`).
+
+        ⚠️ `health_exempt` comprise : un service déclaré hors de portée de
+        toute sonde se lit « Non surveillé », jamais « Injoignable » sur la
+        foi d'un relevé figé.
+        """
+        if "health_exempt" in service._fields and service.health_exempt:
+            return False
         return bool(service.server_url or service.health_kind != "http")
 
     def _hosting_status_etat(self, service, maintenant, seuil, en_fenetre=()):
@@ -261,6 +268,13 @@ class ResPartner(models.Model):
             releves = releves[:1]
         if any(r.status == "up" for r in releves):
             return "up"
+        # 🔴 « On ne sait pas » n'est pas « inaccessible ». Une sonde par
+        # dépôt écrit `unknown` quand l'agent de l'hôte se taît : le
+        # service peut aller parfaitement bien, c'est NOTRE mesure qui manque.
+        # Le faire tomber dans le `else` aurait annoncé une panne à un client
+        # pour un trou de notre surveillance.
+        if all(r.status == "unknown" for r in releves):
+            return "unknown"
         return "error" if releves[0].status == "degraded" else "unreachable"
 
     @staticmethod
@@ -329,9 +343,14 @@ class ResPartner(models.Model):
         # Les services qui ont au moins un relevé sur 30 jours, groupés par la base : charger
         # les relevés eux-mêmes coûtait des centaines de milliers d'enregistrements pour un
         # client à plusieurs services (une sonde par minute), soit des dizaines de secondes.
+        # ⚠️ `status != unknown` : `uptime_30d` ne compte pas les relevés
+        # « on ne sait pas », donc un service qui n'en a QUE ceux-là rend 0 %.
+        # Sans ce filtre, la page affichait « 0,00 % » à un client pour un
+        # service que personne n'a réussi à mesurer.
         avec_releves = {service.id for (service,) in self.env["hosting.health.check"].sudo()._read_group([
             ("service_id", "in", services.ids),
             ("check_date", ">=", maintenant - FENETRE_DISPONIBILITE),
+            ("status", "!=", "unknown"),
         ], ["service_id"])}
         fenetres = self._hosting_status_fenetres(services, maintenant)
         en_fenetre = {sid for f in fenetres if f["phase"] == "in_progress" for sid in f["service_ids"]}

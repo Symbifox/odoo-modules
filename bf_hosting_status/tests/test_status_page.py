@@ -12,7 +12,7 @@ GESTION = "hosting_management.group_hosting_manager"
 
 @tagged("post_install", "-at_install")
 class TestStatusPage(HttpCase):
-    """La page d'état d'un client hébergé ."""
+    """La page d'état d'un client hébergé."""
 
     @classmethod
     def setUpClass(cls):
@@ -160,6 +160,45 @@ class TestStatusPage(HttpCase):
         self._releve(self.svc_a_contact, "down", maintenant)
         self.svc_a_contact.invalidate_recordset()
         self.assertEqual(self._etat(self.svc_a_contact), "unreachable")
+
+    def test_un_releve_on_ne_sait_pas_nest_pas_une_panne_pour_le_client(self):
+        """🔴 Le mensonge inverse, et il est PUBLIC.
+
+        Une sonde par dépôt écrit `unknown` quand l'agent de
+        l'hôte se taît : le service peut aller parfaitement bien, c'est NOTRE
+        mesure qui manque. La chaîne d'origine finissait par « sinon
+        unreachable » : la page aurait annoncé « Inaccessible » à un client
+        pour un trou de notre surveillance.
+        """
+        maintenant = fields.Datetime.now()
+        self._releve(self.svc_a_contact, "unknown", maintenant - timedelta(seconds=30))
+        self._releve(self.svc_a_contact, "unknown", maintenant)
+        self.svc_a_contact.invalidate_recordset()
+        self.assertEqual(self._etat(self.svc_a_contact), "unknown")
+
+    def test_un_defaut_reel_reste_une_panne_meme_apres_un_silence(self):
+        """⚠️ L'autre moitié : la page doit encore voir une vraie panne.
+
+        Sans cet essai, le précédent passerait en ayant simplement éteint la
+        détection.
+        """
+        maintenant = fields.Datetime.now()
+        self._releve(self.svc_a_contact, "unknown", maintenant - timedelta(seconds=60))
+        self._releve(self.svc_a_contact, "down", maintenant - timedelta(seconds=30))
+        self._releve(self.svc_a_contact, "down", maintenant)
+        self.svc_a_contact.invalidate_recordset()
+        self.assertEqual(self._etat(self.svc_a_contact), "unreachable")
+
+    def test_une_disponibilite_faite_de_rien_ne_sort_pas_en_zero(self):
+        """`uptime_30d` ne compte pas les `unknown` : sans filtre, 0,00 % au client."""
+        sans_mesure = self.env["hosting.service"].create({
+            "name": "Agent Muet Alpha", "partner_id": self.client_a.id,
+            "software_id": self.svc_a.software_id.id, "state": "active",
+            "server_url": "https://muet.alpha-essai.example"})
+        self._releve(sans_mesure, "unknown", fields.Datetime.now())
+        lignes = {l["name"]: l for l in self.client_a._hosting_status_valeurs()["services"]}
+        self.assertIsNone(lignes["Agent Muet Alpha"]["uptime"])
+        self.assertEqual(lignes["Agent Muet Alpha"]["uptime_text"], "")
 
     def test_sonde_muette_service_non_surveille_maintenance(self):
         self.assertEqual(self._etat(self.svc_a_sans_sonde), "not_monitored")

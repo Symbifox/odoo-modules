@@ -114,9 +114,16 @@ page, so it only goes to people chosen for it.
 ## Licence
 
 Business Source License 1.1. Each version converts to LGPL-3.0-or-later on its
-Change Date; for this version, 2030-10-23. See [`LICENSE`](LICENSE).
+Change Date; for this version, 2030-12-07. See [`LICENSE`](LICENSE).
 
 ## Version history
+
+- **18.0.1.5.0**: a service declared out of reach of any probe reads "Not monitored", never
+  "Unreachable" on the strength of a frozen check. When the host agent goes quiet and the
+  last checks only say "unknown", the page says "Status unknown" rather than announcing an
+  outage, while a real failure after a silence still reads "Unreachable". The 30-day
+  availability leaves out the "unknown" checks, so a service nobody managed to measure no
+  longer shows "0.00 %".
 
 - **18.0.1.4.1**: the page of a client with several services opened in tens of seconds; the
   services that have checks over 30 days are now grouped by the database instead of loading
