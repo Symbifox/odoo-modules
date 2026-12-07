@@ -46,19 +46,19 @@ class DailyDigestConfig(models.Model):
     _inherit = "daily.digest.config"
 
     include_hour_bank_thresholds = fields.Boolean(
-        string="Inclure les paliers de banque d'heures", default=True,
+        string="Include hour bank thresholds", default=True,
     )
     hour_bank_threshold_days = fields.Integer(
-        string="Horizon paliers (jours)", default=7,
-        help="Fenêtre de rappel des paliers déjà franchis. Le courriel "
-             "d'alerte, lui, part au moment du déclenchement.",
+        string="Threshold horizon (days)", default=7,
+        help="Reminder window for thresholds already crossed. The alert email "
+             "itself goes out when the threshold trips.",
     )
     hour_bank_flag_unset = fields.Boolean(
-        string="Signaler les banques sans palier", default=True,
-        help="Rappelle chaque matin les banques actives qu'aucun palier actif "
-             "ne surveille — le mode est resté « Désactivé », ou aucun palier "
-             "n'y est posé. Sans palier, aucun avis ne partira, quoi que vous "
-             "ayez promis au client.",
+        string="Flag hour banks with no threshold", default=True,
+        help="Reminds you each morning of the active banks that no active "
+             "threshold is watching: the threshold mode is still off, or no "
+             "threshold is set on them. With no threshold, no notice goes out, "
+             "whatever you promised the client.",
     )
 
     # ------------------------------------------------------------------

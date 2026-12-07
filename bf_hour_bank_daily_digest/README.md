@@ -47,6 +47,11 @@ jour sans activité, sans tâche et sans rencontre. Sur une version antérieure,
 la décision ne regardait que les sections du cœur, et un palier seul ne
 réveillait personne.
 
+## Langues (18.0.1.0.6)
+
+Les libellés des réglages sont écrits en anglais dans la source, et `i18n/fr_CA.po` porte
+le français.
+
 ## Dépendances
 
 `bf_hour_bank`, `daily_todo_digest`.

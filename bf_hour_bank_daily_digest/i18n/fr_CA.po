@@ -1,0 +1,45 @@
+# Translation of bf_hour_bank_daily_digest - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_hour_bank_daily_digest 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_hour_bank_daily_digest
+#. odoo-python
+#: model:ir.model.fields,field_description:bf_hour_bank_daily_digest.field_daily_digest_config__include_hour_bank_thresholds
+msgid "Include hour bank thresholds"
+msgstr "Inclure les paliers de banque d'heures"
+
+#. module: bf_hour_bank_daily_digest
+#. odoo-python
+#: model:ir.model.fields,field_description:bf_hour_bank_daily_digest.field_daily_digest_config__hour_bank_threshold_days
+msgid "Threshold horizon (days)"
+msgstr "Horizon paliers (jours)"
+
+#. module: bf_hour_bank_daily_digest
+#. odoo-python
+#: model:ir.model.fields,help:bf_hour_bank_daily_digest.field_daily_digest_config__hour_bank_threshold_days
+msgid "Reminder window for thresholds already crossed. The alert email itself goes out when the threshold trips."
+msgstr "Fenêtre de rappel des paliers déjà franchis. Le courriel d'alerte, lui, part au moment du déclenchement."
+
+#. module: bf_hour_bank_daily_digest
+#. odoo-python
+#: model:ir.model.fields,field_description:bf_hour_bank_daily_digest.field_daily_digest_config__hour_bank_flag_unset
+msgid "Flag hour banks with no threshold"
+msgstr "Signaler les banques sans palier"
+
+#. module: bf_hour_bank_daily_digest
+#. odoo-python
+#: model:ir.model.fields,help:bf_hour_bank_daily_digest.field_daily_digest_config__hour_bank_flag_unset
+msgid "Reminds you each morning of the active banks that no active threshold is watching: the threshold mode is still off, or no threshold is set on them. With no threshold, no notice goes out, whatever you promised the client."
+msgstr "Rappelle chaque matin les banques actives qu'aucun palier actif ne surveille — le mode est resté « Désactivé », ou aucun palier n'y est posé. Sans palier, aucun avis ne partira, quoi que vous ayez promis au client."
+

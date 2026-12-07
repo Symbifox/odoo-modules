@@ -5,7 +5,9 @@
     #   permise que depuis 3.12 (PEP 701) : ailleurs, le fichier ne se
     #   compilait pas, et le module tombait à l'import chez un hôte en
     #   Ubuntu 22.04. Rien ne change pour un hôte en 3.12.
-    "version": "18.0.1.0.5",
+    # 18.0.1.0.6 : les libellés sont écrits en anglais dans la source, et
+    #   fr_CA.po porte le français.
+    "version": "18.0.1.0.6",
     "category": "Services/Project",
     "summary": "Ajoute une section « Paliers franchis » au digest quotidien",
     "description": """
