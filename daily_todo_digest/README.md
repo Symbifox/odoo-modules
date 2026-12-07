@@ -120,6 +120,7 @@ daily_todo_digest/
 │   └── inspirational_quote.py   # Quote model
 ├── data/
 │   ├── daily_digest_cron.xml    # Scheduled job (cron)
+│   ├── digest_actions.xml       # Actions opened by the links of the email
 │   └── inspirational_quotes.xml # 120 preloaded quotes
 ├── security/
 │   └── ir.model.access.csv      # Access rights

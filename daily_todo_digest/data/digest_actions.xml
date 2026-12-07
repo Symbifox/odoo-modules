@@ -26,7 +26,7 @@
 
     <!--
     ⚠️ Sans borne de date, à dessein. Le client évalue `context_today()` dans le
-    fuseau du NAVIGATEUR, pas dans celui du profil Odoo : mesuré au banc, un
+    fuseau du NAVIGATEUR, pas dans celui du profil Odoo : mesuré, un
     navigateur en UTC et un profil à Montréal décalaient la liste d'un jour —
     le défaut même que cette version corrige dans le courriel. Le compte exact
     reste dans la ligne repliée ; la liste, elle, est juste partout.

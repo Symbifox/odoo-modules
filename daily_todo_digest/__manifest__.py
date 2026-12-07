@@ -80,6 +80,7 @@ Uses Symbifox branding.
         "security/ir.model.access.csv",
         "data/inspirational_quotes.xml",
         "data/daily_digest_cron.xml",
+        "data/digest_actions.xml",
         "views/res_users_views.xml",
         "views/daily_digest_views.xml",
     ],
