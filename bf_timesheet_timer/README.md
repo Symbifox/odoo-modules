@@ -40,6 +40,11 @@ LGPL-3 — see [LICENSE](#license-text) below.
 - Track time on multiple tasks simultaneously
 - Badge counter shows the number of active timers
 - Optional confirmation dialog when starting a second timer (dismissable with "Don't ask again")
+- **Delete the closed ones** (1.15.0): when at least one of your running or paused
+  timers is on a completed or cancelled task, a button next to "Stop the red ones" deletes
+  those timers without a timesheet, after a confirmation (their time is not recorded).
+  Only your own timers; a timer waiting in its stop dialog is left alone. Those timers'
+  lines are struck through in the menu.
 
 ### Recent Tasks (Top 10)
 - Dropdown shows your 10 most recently used tasks based on timesheet history

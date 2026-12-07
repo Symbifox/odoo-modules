@@ -37,7 +37,14 @@
                     <t t-if="hasActiveTimers">
                         <div class="d-flex align-items-center justify-content-between mb-1">
                             <span class="fw-bold text-muted small">Active timers</span>
-                            <div t-if="hasMultipleTimers or hasRedTimers" class="d-flex gap-1">
+                            <div t-if="hasMultipleTimers or hasRedTimers or hasClosedTimers" class="d-flex gap-1">
+                                <button t-if="hasClosedTimers"
+                                        class="btn btn-sm btn-outline-secondary py-0 px-1"
+                                        style="font-size: 0.7em;"
+                                        t-on-click="onDeleteClosedTimers"
+                                        title="Delete, without a timesheet, the timers of completed or cancelled tasks">
+                                    <i class="fa fa-trash me-1"/>Delete the closed ones
+                                </button>
                                 <button t-if="hasRedTimers"
                                         class="btn btn-sm btn-outline-danger py-0 px-1"
                                         style="font-size: 0.7em;"
@@ -56,7 +63,7 @@
                         </div>
                         <t t-foreach="timers" t-as="timer" t-key="timer.id">
                             <div class="d-flex align-items-center justify-content-between py-1 border-bottom">
-                                <div class="flex-grow-1 overflow-hidden me-2 cursor-pointer"
+                                <div t-att-class="'flex-grow-1 overflow-hidden me-2 cursor-pointer' + (timer.is_closed ? ' bf-task-closed' : '')"
                                      t-on-click="() => this.onClickTaskName(timer.task_id)">
                                     <div class="text-truncate fw-semibold">
                                         <t t-esc="timer.task_name"/>

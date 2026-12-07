@@ -57,6 +57,12 @@ export const bfTimerService = {
             await refresh();
         }
 
+        async function discardClosedTimers() {
+            const count = await orm.call("bf.timer", "discard_closed_task_timers", []);
+            await refresh();
+            return count;
+        }
+
         async function pauseTimer(timerId) {
             await orm.call("bf.timer", "pause_timer", [timerId]);
             await refresh();
@@ -132,6 +138,7 @@ export const bfTimerService = {
             resumeTimer,
             confirmTimesheet,
             discardTimer,
+            discardClosedTimers,
             reactivateTimer,
             claimPendingDialog,
             releasePendingDialog,

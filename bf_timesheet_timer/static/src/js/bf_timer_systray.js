@@ -154,6 +154,14 @@ export class BfTimerSystray extends Component {
         return this.redTimers.length > 0;
     }
 
+    get closedTimers() {
+        return this.timers.filter((t) => t.is_closed);
+    }
+
+    get hasClosedTimers() {
+        return this.closedTimers.length > 0;
+    }
+
     get hasMultipleTimers() {
         return this.timers.length > 1;
     }
@@ -307,6 +315,24 @@ export class BfTimerSystray extends Component {
         for (const id of ids) {
             await this.onStopTimer(id);
         }
+    }
+
+    onDeleteClosedTimers() {
+        // Irreversible: the elapsed time of these timers is not recorded anywhere.
+        this.dialogService.add(ConfirmationDialog, {
+            title: _t("Delete the timers of closed tasks"),
+            body: _t(
+                "%s timer(s) still running on completed or cancelled tasks will be deleted without a timesheet. Their time will not be recorded.",
+                this.closedTimers.length
+            ),
+            confirmLabel: _t("Delete"),
+            confirmClass: "btn-danger",
+            confirm: async () => {
+                const count = await this.timerService.discardClosedTimers();
+                this.notification.add(_t("%s timer(s) deleted", count), { type: "success" });
+            },
+            cancel: () => {},
+        });
     }
 
     async onPauseTimer(timerId) {

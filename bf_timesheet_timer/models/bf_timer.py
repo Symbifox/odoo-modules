@@ -7,6 +7,10 @@ from odoo.exceptions import UserError, ValidationError
 # A stop dialog opened this recently is still being handled somewhere.
 CLAIM_MINUTES = 5
 
+# A task is closed when its STATE says so (completed or cancelled), whatever
+# column it sits in.
+CLOSED_TASK_STATES = ("1_done", "1_canceled")
+
 
 class BfTimer(models.Model):
     _name = "bf.timer"
@@ -70,6 +74,7 @@ class BfTimer(models.Model):
                 "description": t.description or t.task_id.name,
                 "is_paused": t.is_paused,
                 "accumulated_seconds": t.accumulated_seconds,
+                "is_closed": t.task_id.state in CLOSED_TASK_STATES,
             })
         return result
 
@@ -366,6 +371,25 @@ class BfTimer(models.Model):
             raise UserError(_("Timer not found."))
         timer.unlink()
         return True
+
+    @api.model
+    def discard_closed_task_timers(self):
+        """Delete, without a timesheet, the current user's timers on closed tasks.
+
+        Same gesture as Delete in the stop dialog, for every running or paused
+        timer of the current user whose task is completed or cancelled: nothing
+        is logged. Timers of other users are never touched, and neither is a
+        timer waiting in its stop dialog (is_active False): its owner decides.
+        Returns the number of timers deleted.
+        """
+        timers = self.search([
+            ("user_id", "=", self.env.uid),
+            ("is_active", "=", True),
+            ("task_id.state", "in", CLOSED_TASK_STATES),
+        ])
+        count = len(timers)
+        timers.unlink()
+        return count
 
     @api.model
     def get_today_total(self):

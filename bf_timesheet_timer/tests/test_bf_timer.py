@@ -2,7 +2,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 
 
-@tagged("bf_timesheet_timer", "bf_timer")
+@tagged("bf_timesheet_timer", "bf_timer", "post_install", "-at_install")
 class TestBfTimer(TransactionCase):
 
     @classmethod

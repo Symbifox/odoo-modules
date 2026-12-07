@@ -134,6 +134,7 @@ msgstr ""
 
 #. module: bf_timesheet_timer
 #. odoo-javascript
+#: code:addons/bf_timesheet_timer/static/src/js/bf_timer_systray.js:0
 #: code:addons/bf_timesheet_timer/static/src/xml/bf_timer_stop_dialog.xml:0
 #: model_terms:ir.ui.view,arch_db:bf_timesheet_timer.view_bf_timer_stop_wizard_form
 msgid "Delete"
@@ -772,4 +773,34 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_timesheet_timer/models/bf_timer.py:0
 msgid "yesterday"
+msgstr ""
+
+#. module: bf_timesheet_timer
+#. odoo-javascript
+#: code:addons/bf_timesheet_timer/static/src/xml/bf_timer_systray.xml:0
+msgid "Delete the closed ones"
+msgstr ""
+
+#. module: bf_timesheet_timer
+#. odoo-javascript
+#: code:addons/bf_timesheet_timer/static/src/xml/bf_timer_systray.xml:0
+msgid "Delete, without a timesheet, the timers of completed or cancelled tasks"
+msgstr ""
+
+#. module: bf_timesheet_timer
+#. odoo-javascript
+#: code:addons/bf_timesheet_timer/static/src/js/bf_timer_systray.js:0
+msgid "Delete the timers of closed tasks"
+msgstr ""
+
+#. module: bf_timesheet_timer
+#. odoo-javascript
+#: code:addons/bf_timesheet_timer/static/src/js/bf_timer_systray.js:0
+msgid "%s timer(s) still running on completed or cancelled tasks will be deleted without a timesheet. Their time will not be recorded."
+msgstr ""
+
+#. module: bf_timesheet_timer
+#. odoo-javascript
+#: code:addons/bf_timesheet_timer/static/src/js/bf_timer_systray.js:0
+msgid "%s timer(s) deleted"
 msgstr ""
