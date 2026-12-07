@@ -389,6 +389,16 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
 
 ## Changelog
 
+### 18.0.3.35.1
+
+The email card is fluid: `width:100%` capped at `max-width:600px` (it was a fixed
+600 px and overflowed a 390 px phone screen). The content cell does not carry
+`overflow-wrap:anywhere`: inherited by every table of the body, it broke ordinary
+words mid-word on desktop. A long URL in the body can therefore still widen the card
+on a phone; the fix belongs to the template that writes it. The `width="600"`
+attribute stays for the xpaths and shell detectors of other modules. Outlook for
+Windows ignores `max-width`: there the card takes the width of the reading pane.
+
 ### 18.0.3.35.0
 
 - `contract` and `helpdesk_mgmt` (OCA, AGPL-3) are no longer dependencies. Their five

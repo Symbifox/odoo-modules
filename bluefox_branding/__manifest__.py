@@ -107,7 +107,12 @@
     # 18.0.3.35.0: les gabarits de contract et de helpdesk_mgmt (OCA, AGPL-3)
     #   sortent dans les ponts bluefox_branding_contract et _helpdesk : ce
     #   module ne dépend plus d'aucun module sous AGPL.
-    "version": "18.0.3.35.0",
+    # 18.0.3.35.1 : la carte des courriels (bf_mail_layout, bf_mail_card) et son
+    #   double filet passent de 600 px fixes à `width:100%;max-width:600px` : à 390 px
+    #   (téléphone) elle débordait. Pas de coupure des mots longs sur la cellule du corps :
+    #   héritée par tous les tableaux du contenu, elle coupait des mots au bureau.
+    #   L'attribut width="600" reste (xpaths d'autres modules, détecteurs de coquille).
+    "version": "18.0.3.35.1",
     "category": "Tools",
     "summary": "White-label branding panel + branded email templates",
     "description": """

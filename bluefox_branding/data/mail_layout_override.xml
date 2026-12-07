@@ -37,8 +37,13 @@
                     <tr>
                         <td align="center" style="padding:32px 16px;">
 
-                            <!-- Card -->
-                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" t-attf-style="width:600px;max-width:600px;margin:0 auto;background-color:#ffffff;border-radius:{{ brand_frame['card'] }};box-shadow:{{ brand_frame['shadow'] }};">
+                            <!-- Card. Fluid since 18.0.3.35.1: width:100% capped at 600px. A fixed
+                                 600px overflowed a phone. The width="600" attribute stays: it is
+                                 what other modules' xpaths and the
+                                 « coquille » detectors (bf_cx, bf_hour_bank, bf_meeting) look for.
+                                 No overflow-wrap:anywhere on the content cell: inherited by every
+                                 table of the body, it broke words mid-word on desktop. -->
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" t-attf-style="width:100%;max-width:600px;margin:0 auto;background-color:#ffffff;border-radius:{{ brand_frame['card'] }};box-shadow:{{ brand_frame['shadow'] }};">
                                 <tbody>
 
                                     <!-- Header -->
@@ -185,7 +190,7 @@
                             </table>
 
                             <!-- Bottom double accent -->
-                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px;max-width:600px;margin:12px auto 0;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:100%;max-width:600px;margin:12px auto 0;">
                                 <tbody>
                                     <tr>
                                         <td t-attf-style="height:3px;line-height:3px;background-color:{{ brand_primary }};width:50%;border-radius:{{ brand_frame['rule'] }} 0 0 {{ brand_frame['rule'] }};">&#160;</td>
