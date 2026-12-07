@@ -124,6 +124,10 @@ The suite asserts the contract the client action relies on, not the figures, whi
 
 ## Changelog
 
+### 18.0.2.2.0
+
+- The hosting band counts as monitored only the services a probe actually measures: a service nothing probes, or whose host agent went quiet (`unknown`), no longer enters the availability figure, which used to drop with no outage behind it. On a database whose Hosting Management predates the coverage field, the band stays hidden instead of failing silently.
+
 ### 18.0.2.1.1
 
 - No more empty horizontal scrollbar under "The figures" where the figures container scrolls (demo tenants): it gets back its half gutter, so Bootstrap rows fit inside it instead of overflowing it.

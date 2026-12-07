@@ -704,10 +704,24 @@ class BfHome(models.AbstractModel):
                  "model": model, "stats": stats}]
 
     def _p_hosting(self):
-        if not self._readable("hosting.service", "last_health_status", "state"):
+        # ⚠️ `health_coverage` entre dans la garde : le domaine le lit
+        # maintenant, et bf_home s'installe aussi sur des bases dont
+        # hosting_management est resté à une version antérieure : le
+        # bandeau y lèverait `Invalid field` et `_safe` l'avalerait, le
+        # bandeau DISPARAÎTRAIT en silence.
+        if not self._readable("hosting.service", "last_health_status",
+                              "state", "health_coverage"):
             return []
         Svc = self.env["hosting.service"]
-        base = [("state", "=", "active"), ("last_health_status", "!=", False)]
+        # 🔴 « Surveillé » veut dire MESURÉ. Un service que rien ne sonde
+        # porte `no_data` au lieu de rien du tout : avec `!= False`,
+        # tous les angles morts seraient entrés dans le
+        # dénominateur et la disponibilité affichée aurait chuté sans qu'aucune
+        # panne existe. `unknown` (agent muet) sort pour la même raison.
+        base = [("state", "=", "active"),
+                ("health_coverage", "=", "probed"),
+                ("last_health_status", "in",
+                 ["up", "down", "timeout", "degraded"])]
         watched = Svc.search_count(base)
         if not watched:
             return []
