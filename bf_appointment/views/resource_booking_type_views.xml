@@ -26,6 +26,8 @@
                         <field name="slug" invisible="not is_public"/>
                         <field name="color_hex" invisible="not is_public"
                                widget="color"/>
+                        <field name="form_title" invisible="not is_public"
+                               placeholder="Vos coordonnées"/>
                         <field name="sequence"/>
                     </group>
                     <group>
@@ -45,7 +47,11 @@
                 <group string="Consentements (Loi 25 / LCAP)">
                     <group>
                         <field name="collect_company"/>
+                        <field name="company_required" invisible="not collect_company"/>
+                        <field name="company_before_name" invisible="not collect_company"/>
                         <field name="allow_guests"/>
+                        <field name="guests_label" invisible="not allow_guests"
+                               placeholder="Autres invités (facultatif)"/>
                         <field name="max_guests" invisible="not allow_guests"/>
                         <field name="guests_see_intake" invisible="not allow_guests"/>
                         <field name="requires_recording_consent"/>
@@ -75,6 +81,8 @@
                                 <field name="field_type"/>
                                 <field name="required"/>
                                 <field name="placeholder"/>
+                                <field name="is_meeting_link" optional="show"
+                                       invisible="field_type != 'text'"/>
                                 <field name="select_options" invisible="field_type != 'select'"/>
                             </list>
                         </field>

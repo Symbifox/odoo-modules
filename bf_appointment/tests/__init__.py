@@ -31,3 +31,7 @@ from . import test_mention_sans_case
 from . import test_k_parmi_n
 from . import test_ics_reservation
 from . import test_couleur_par_defaut
+from . import test_case_enregistrement
+from . import test_formulaire_par_type
+from . import test_lien_du_demandeur
+from . import test_finitions_et_consentements

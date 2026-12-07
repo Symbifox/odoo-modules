@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class AppointmentIntakeField(models.Model):
@@ -33,6 +34,32 @@ class AppointmentIntakeField(models.Model):
         help="Pour les listes déroulantes, saisir une option par ligne.",
     )
     sequence = fields.Integer(default=10)
+    # 18.0.3.2.0 : la réponse à ce champ devient le lien de visio de la
+    # rencontre. Faux par défaut : aucun champ existant ne change de rôle.
+    is_meeting_link = fields.Boolean(
+        string="Lien de visio du demandeur",
+        default=False,
+        help="La réponse à ce champ, une adresse https, devient le lien de "
+             "visioconférence de la rencontre, à la place de celui du fournisseur "
+             "du type. Champ laissé vide : le lien habituel.",
+    )
+
+    @api.constrains("is_meeting_link", "field_type", "type_id")
+    def _check_meeting_link_field(self):
+        for field in self.filtered("is_meeting_link"):
+            if field.field_type != "text":
+                raise ValidationError(_(
+                    "Le champ « %s » sert de lien de visio du demandeur : son "
+                    "type doit être « Texte ».", field.name))
+            autres = self.search_count([
+                ("type_id", "=", field.type_id.id),
+                ("is_meeting_link", "=", True),
+                ("id", "!=", field.id),
+            ])
+            if autres:
+                raise ValidationError(_(
+                    "Un seul champ par type de rendez-vous peut servir de lien "
+                    "de visio du demandeur."))
 
 
 class AppointmentIntakeAnswer(models.Model):

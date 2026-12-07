@@ -10,6 +10,7 @@ try:
 except ImportError:
     from backports.zoneinfo import ZoneInfo
 
+import psycopg2.errors
 from markupsafe import Markup
 
 from odoo import _, api, fields, models
@@ -32,6 +33,7 @@ except ImportError:  # pragma: no cover — depends on the tenant's addon set
     sms_api = None
 
 from . import _sms_text
+from ._meeting_link import clean_meeting_link, meeting_link_hosts
 
 _logger = logging.getLogger(__name__)
 
@@ -972,7 +974,15 @@ class ResourceBooking(models.Model):
                 excluded = full_partners - attendee_partners
                 if excluded:
                     booking.meeting_id.partner_ids -= excluded
-            if (
+            # 18.0.3.2.0 : le lien que le demandeur a fourni passe
+            # devant le fournisseur du type, qui n'est alors pas sollicité du
+            # tout (aucune salle Talk, aucun Meet demandé à Google). Lu ICI et
+            # pas dans `_generate_video_url` : un satellite qui la surcharge
+            # sans appeler `super()` pour son fournisseur sauterait la lecture.
+            lien_demandeur = booking._bf_client_meeting_link()
+            if lien_demandeur:
+                booking._bf_apply_client_meeting_link(lien_demandeur)
+            elif (
                 booking.type_id.video_provider
                 and booking.type_id.video_provider != "none"
             ):
@@ -1211,6 +1221,62 @@ class ResourceBooking(models.Model):
         # resynchronise (une réservation sans `start`, par exemple).
         kept._bf_mark_cancelled()
         return result
+
+    def _bf_client_meeting_link(self):
+        """Le lien de rencontre fourni par le demandeur, sinon False.
+
+        C'est la réponse au champ du formulaire marqué « Lien de visio du
+        demandeur » (`appointment.intake.field.is_meeting_link`), repassée
+        par le même contrôle qu'à la saisie : une réponse écrite ou corrigée
+        au back-office ne vaut pas plus qu'une réponse tapée sur la page.
+
+        Seul un champ du type DE CETTE réservation compte : une réponse
+        rattachée au champ marqué d'un autre type (réservation changée de type,
+        écriture directe) ne fait pas le lien de celle-ci.
+        """
+        self.ensure_one()
+        hotes_permis = meeting_link_hosts(self.env)
+        for answer in self.sudo().intake_answer_ids.sorted(
+                lambda a: (a.field_id.sequence, a.field_id.id)):
+            if not answer.field_id.is_meeting_link:
+                continue
+            if answer.field_id.type_id != self.type_id:
+                continue
+            lien = clean_meeting_link(answer.value, hotes_permis)
+            if lien:
+                return lien
+        return False
+
+    def _bf_apply_client_meeting_link(self, lien):
+        """Pose le lien du demandeur comme lien de visio de la réservation.
+
+        Le jeton de salle est posé comme le ferait `_generate_video_url` : la
+        page publique y lit la trace qu'une confirmation a eu lieu, et sans lui
+        le même créneau renvoyé (double clic, retour arrière) confirmerait une
+        seconde fois, courriels compris.
+        """
+        self.ensure_one()
+        if not self.video_room_token:
+            self.video_room_token = uuid.uuid4().hex[:12]
+        # Une réservation partie en salle de secours garde son drapeau jusqu'à
+        # ce que la réparation de la nuit (`_cron_repair_video_rooms`) lui donne
+        # une salle Talk, et cette réparation RÉÉCRIT le lien. Le lien du
+        # demandeur n'a rien à réparer : le drapeau tombe.
+        if self.video_fallback_active:
+            self.video_fallback_active = False
+        if (self.videocall_location or "").strip() == lien:
+            return
+        self.videocall_location = lien
+        hote = self.with_context(lang=self.user_id.lang or self.env.lang)
+        hote._bf_client_meeting_link_note(lien)
+
+    def _bf_client_meeting_link_note(self, lien):
+        """Note au fil de la réservation, dans la langue de `self` (l'hôte)."""
+        # L'adresse en fin de phrase, sans ponctuation derrière : copiée du
+        # fil, elle ne doit pas emporter un point.
+        self._message_log(body=_(
+            "Lien de la rencontre fourni par le demandeur, aucune salle n'a "
+            "été créée de notre côté : %s", lien))
 
     def _generate_video_url(self):
         """Generate video meeting URL based on the type's video provider."""
@@ -1646,6 +1712,38 @@ class ResourceBooking(models.Model):
         from babel.dates import format_date
         return format_date(day, "MMMM yyyy", locale=self._appt_locale())
 
+    def appt_format_day(self, day):
+        """Le jour d'un en-tête de créneaux : « 5 janvier », « January 5 ».
+
+        18.0.3.3.0. Le format court de la langue rendait « 2027-01-05 »
+        chez une langue réglée en ISO, à côté de « Mardi » : une clé de tri, pas
+        un jour. Le squelette `MMMMd` laisse babel placer le mois selon la langue.
+        L'année est déjà dans l'en-tête du mois, juste au-dessus.
+        """
+        from babel.dates import format_skeleton
+        return format_skeleton("MMMMd", day, locale=self._appt_locale())
+
+    def appt_format_long_date(self, day):
+        """La date complète d'un créneau, pour la fenêtre de réservation.
+
+        « Mardi 5 janvier 2027 », « Tuesday, January 5, 2027 ». Majuscule au
+        premier mot seulement : `text-capitalize` en mettait une à chaque mot.
+        """
+        from babel.dates import format_date
+        return self.bf_premiere_majuscule(
+            format_date(day, "full", locale=self._appt_locale()))
+
+    @api.model
+    def bf_premiere_majuscule(self, texte):
+        """« mardi 5 janvier 2027 » → « Mardi 5 janvier 2027 ».
+
+        Publique : la page de confirmation l'appelle sur la date longue de
+        `get_start_display`. La classe `text-capitalize` qu'elle remplace
+        capitalisait chaque mot, d'où « Mardi 5 Janvier 2027 ».
+        """
+        texte = texte or ""
+        return texte[:1].upper() + texte[1:]
+
     # ---- Titre ----
 
     @api.model
@@ -1834,6 +1932,9 @@ class ResourceBooking(models.Model):
         return [{
             "label": _("Déplacer ce rendez-vous"),
             "url": url,
+            # 18.0.3.3.0 : facultative, lue par la page du rendez-vous.
+            # Les courriels et l'.ics ne l'affichent pas.
+            "icon": "fa-calendar",
             "help": _("Choisissez un autre créneau. L'ancien se libère et "
                       "vous recevez une confirmation de la nouvelle heure."),
         }]
@@ -1952,6 +2053,7 @@ class ResourceBooking(models.Model):
             ) % aide
         )
 
+    @api.private
     def bf_extra_cta_html(self):
         """Les liens supplémentaires en boutons, pour un corps de courriel.
 
@@ -1974,11 +2076,22 @@ class ResourceBooking(models.Model):
         bouton « Voir mon rendez-vous » juste au-dessus, pour que les deux se
         lisent comme une même famille. Depuis la mise en page commune, c'est
         `report_brand_primary`, celle de l'en-tête.
+
+        18.0.3.3.0 : `@api.private`. Elle porte les liens à jeton des
+        consentements : appelable par RPC, elle les rendrait (et les prolongerait)
+        à tout usager qui lit le rendez-vous. `@api.private` ne joue qu'au RPC
+        (`odoo/service/model.py`) ; le QWeb des courriels l'appelle toujours.
         """
         self.ensure_one()
+        # 18.0.3.3.0 : les consentements de la rencontre suivent les
+        # liens. Ce crochet ne sert qu'aux courriels de la PERSONNE QUI RÉSERVE
+        # (confirmation et rappels, `email_to` = le demandeur) : ses
+        # consentements et leurs liens à jeton n'ont rien à faire dans
+        # `bf_extra_links`, que l'.ics porte à TOUS les participants.
+        consentements = self._bf_consents_html()
         links = self.bf_extra_links()
         if not links:
-            return Markup("")
+            return consentements
         company = self.type_id.company_id
         couleur = (company and company.report_brand_primary) or "#714B67"
         parts = []
@@ -2007,9 +2120,247 @@ class ResourceBooking(models.Model):
                     ) % aide
                 )
         if not parts:
-            return Markup("")
+            return consentements
         return Markup('<div style="margin:8px 0 16px 0;">') + Markup("").join(
-            parts) + Markup("</div>")
+            parts) + Markup("</div>") + consentements
+
+    # ------------------------------------------------------------------
+    # Consentements Loi 25 de la rencontre (18.0.3.3.0)
+    # ------------------------------------------------------------------
+
+    _BF_CONSENT_LIBELLES = {
+        "recording": ("Enregistrement et transcription de la rencontre",
+                      "Meeting recording and transcription"),
+        "marketing": ("Infolettre", "Newsletter"),
+    }
+    _BF_CONSENT_ETATS = {
+        "granted": ("Accordé", "Given"),
+        "withdrawn": ("Retiré", "Withdrawn"),
+        "refused": ("Refusé", "Refused"),
+        "expired": ("Expiré", "Expired"),
+        "pending": ("En attente de votre réponse", "Awaiting your answer"),
+    }
+    # Envoi du lien par la page, par consentement : au plus un toutes les 10
+    # minutes, et 3 par 24 heures (tout envoi du lien compte, équipe comprise).
+    _BF_CONSENT_ENVOI_MINUTES = 10
+    _BF_CONSENT_ENVOIS_PAR_JOUR = 3
+
+    def _bf_consent_purposes(self):
+        """(code, avis) des consentements qui touchent CETTE rencontre.
+
+        L'enregistrement quand le type l'exige ; l'infolettre quand le type
+        l'offre. Rien d'autre : un consentement donné ailleurs (projet, mandat)
+        n'a pas sa place sur la page d'un rendez-vous.
+        """
+        self.ensure_one()
+        typ = self.type_id
+        purposes = []
+        if typ.requires_recording_consent:
+            purposes.append(("recording", typ.recording_notice_id))
+        if getattr(typ, "offers_newsletter_signup", False):
+            purposes.append(("marketing", typ.newsletter_notice_id))
+        return purposes
+
+    def _bf_consent_booker(self):
+        """La personne qui a réservé, quand elle est SANS AMBIGUÏTÉ ; sinon rien.
+
+        `partner_ids[:1]` (`_bf_consent_subject`, `partner_id` du cœur) suit l'ordre
+        de `res.partner` (nom, puis id), pas l'ordre d'ajout : les invités confirmés
+        et les participants d'un sondage y entrent, et le premier par ordre
+        alphabétique deviendrait « le demandeur ». On retire donc les invités, et
+        il doit rester une seule personne, celle à qui le courriel part
+        (`partner_id`). Un rendez-vous à plusieurs (sondage, réservé par
+        l'équipe pour plusieurs personnes) n'affiche aucun consentement.
+        """
+        self.ensure_one()
+        personnes = self.partner_ids
+        if "guest_ids" in self._fields:
+            personnes -= self.guest_ids.mapped("partner_id")
+        if len(personnes) != 1 or personnes != self.partner_id:
+            return self.env["res.partner"]
+        return personnes
+
+    def _bf_consent_for(self, code, notice):
+        """Le consentement qui fait foi pour (le demandeur, cet objet), ou rien.
+
+        Le PLUS RÉCENT, quel que soit son état : un retrait ou un refus est une
+        réponse que la personne doit retrouver ici, pas seulement un accord.
+        Les brouillons ne comptent pas : jamais envoyés, ils portent pourtant un
+        jeton (`create` en pose toujours un), et leur lien mènerait à une
+        réponse refusée (`/respond` exige `pending`). Société du type, ou aucune.
+        """
+        self.ensure_one()
+        partner = self._bf_consent_booker()
+        if not partner:
+            return self.env["privacy.consent"]
+        domain = [
+            ("subject_partner_id", "=", partner.id),
+            ("purpose_id.code", "=", code),
+            ("active", "=", True),
+            ("status", "in", tuple(self._BF_CONSENT_ETATS)),
+            ("access_token", "!=", False),
+        ]
+        if notice:
+            domain.append(("notice_id", "=", notice.id))
+        company = self.type_id.company_id
+        if company:
+            domain.append(("company_id", "in", (company.id, False)))
+        return self.env["privacy.consent"].sudo().search(domain, order="id desc", limit=1)
+
+    @api.private
+    def bf_meeting_consents(self, avec_liens=False):
+        """Les consentements Loi 25 de la rencontre, prêts à afficher.
+
+        Liste de dicts : `id`, `code`, `label`, `status`, `status_label`, `date`,
+        `version`, `url`, `action_label`. Vide quand le type ne touche à aucun
+        consentement, ou que la personne n'en a aucun au dossier : la page et
+        le courriel n'affichent alors rien.
+
+        🔴 `avec_liens` : SEULEMENT pour le courriel de la personne qui réserve.
+        Le lien à jeton d'un consentement permet de le retirer, ou d'y répondre à
+        sa place. La page du rendez-vous, elle, s'ouvre par SON jeton, qui circule
+        chez des tiers : la description de chaque .ics (organisateur, invités,
+        participants d'un sondage), la page de rencontre d'un module compagnon,
+        le portail des abonnés. Sans `avec_liens`, `url` est vide, et rien n'est
+        écrit (une page vue n'a pas à prolonger quoi que ce soit) ; la page offre
+        d'envoyer le lien à l'adresse au dossier (`bf_send_consent_links`).
+
+        Avec `avec_liens`, chaque lien est prolongé (`_extend_access_token`, 90
+        jours, même jeton) : la règle de `privacy_consent` pour tout courriel
+        qui le porte.
+        """
+        self.ensure_one()
+        en = self._appt_locale().lower().startswith("en")
+        i = 1 if en else 0
+        lignes = []
+        for code, notice in self._bf_consent_purposes():
+            consent = self._bf_consent_for(code, notice)
+            if not consent:
+                continue
+            if avec_liens:
+                consent._extend_access_token()
+            moment = {
+                "granted": consent.granted_at,
+                "withdrawn": consent.withdrawn_at,
+                "refused": consent.refused_at,
+                "expired": consent.expires_at,
+            }.get(consent.status) or consent.requested_at or consent.create_date
+            date = ""
+            if moment:
+                from babel.dates import format_date
+                date = format_date(fields.Datetime.context_timestamp(self, moment).date(),
+                                   "long", locale=self._appt_locale())
+            libelle = self._BF_CONSENT_LIBELLES.get(code)
+            base = (self.get_base_url() or "").rstrip("/")
+            url = "%s%s/privacy/consent/%d/%s" % (
+                base, consent.with_context(lang=self._appt_locale())._privacy_url_lang(),
+                consent.id, consent.access_token) if base and avec_liens else ""
+            actif = consent.status == "granted"
+            en_attente = consent.status == "pending"
+            lignes.append({
+                "id": consent.id,
+                "code": code,
+                "label": libelle[i] if libelle else consent.purpose_id.with_context(
+                    lang=self._appt_locale()).name,
+                "status": consent.status,
+                "status_label": self._BF_CONSENT_ETATS.get(consent.status, ("", ""))[i],
+                "date": date,
+                # « avis v1.2 » : le nom complet de l'avis (« F-02 — Consentement à
+                # l'enregistrement ponctuel de rencontres v1.2 ») redit le libellé.
+                "version": ("%s v%s" % ("notice" if en else "avis", consent.notice_version_id.version)
+                            if consent.notice_version_id.version else ""),
+                "url": url,
+                "action_label": (
+                    ("View or withdraw", "Voir ou retirer") if actif
+                    else ("Answer", "Répondre") if en_attente
+                    else ("View", "Voir")
+                )[0 if en else 1],
+            })
+        return lignes
+
+    def _bf_consents_html(self):
+        """Les mêmes consentements en bloc de courriel. Markup vide sans rien."""
+        self.ensure_one()
+        lignes = self.bf_meeting_consents(avec_liens=True)
+        if not lignes:
+            return Markup("")
+        en = self._appt_locale().lower().startswith("en")
+        company = self.type_id.company_id
+        couleur = (company and company.report_brand_primary) or "#714B67"
+        police = "font-family:'Lexend','Segoe UI',Arial,sans-serif;"
+        titre = ("Your consents for this meeting" if en
+                 else "Vos consentements pour cette rencontre")
+        chapeau = ("Under Quebec's Law 25, you can review or withdraw them at any time."
+                   if en else
+                   "En vertu de la Loi 25, vous pouvez les consulter ou les retirer en tout temps.")
+        rangs = []
+        for ligne in lignes:
+            details = " · ".join(x for x in (ligne["status_label"], ligne["date"], ligne["version"]) if x)
+            lien = Markup("")
+            if ligne["url"]:
+                lien = Markup(
+                    '<a href="%s" style="color:%s; text-decoration:underline; font-weight:600;">%s</a>'
+                ) % (ligne["url"], couleur, ligne["action_label"])
+            rangs.append(Markup(
+                '<tr><td style="padding:10px 0; border-top:1px solid #e5e7eb; font-size:14px; '
+                'line-height:20px; color:#374151; %s"><strong>%s</strong><br/>'
+                '<span style="font-size:13px; color:#6B7280;">%s</span></td>'
+                '<td style="padding:10px 0 10px 12px; border-top:1px solid #e5e7eb; text-align:right; '
+                'white-space:nowrap; font-size:13px; vertical-align:top; %s">%s</td></tr>'
+            ) % (police, ligne["label"], details, police, lien))
+        return Markup(
+            '<div style="margin:16px 0 8px 0;">'
+            '<p style="margin:0 0 2px 0; font-size:14px; font-weight:600; color:#374151; %s">%s</p>'
+            '<p style="margin:0 0 6px 0; font-size:13px; line-height:20px; color:#6B7280; %s">%s</p>'
+            '<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%%" '
+            'style="border-collapse:collapse;"><tbody>'
+        ) % (police, titre, police, chapeau) + Markup("").join(rangs) + Markup("</tbody></table></div>")
+
+    @api.private
+    def bf_send_consent_links(self):
+        """Envoyer, depuis la page, le lien de chaque consentement de la rencontre.
+
+        Il part à l'adresse AU DOSSIER (`privacy_consent`, responsables d'un
+        mineur compris), jamais à qui clique : la page s'ouvre par un jeton que
+        des tiers détiennent (voir `bf_meeting_consents`). Au plus un envoi par
+        consentement toutes les `_BF_CONSENT_ENVOI_MINUTES` : la page est
+        publique, le bouton ne doit pas servir à inonder une boîte. Rend le
+        nombre de consentements dont le lien est parti.
+        """
+        self.ensure_one()
+        maintenant = fields.Datetime.now()
+        Message = self.env["mail.message"].sudo()
+        envoyes = 0
+        for code, notice in self._bf_consent_purposes():
+            consent = self._bf_consent_for(code, notice)
+            if not consent:
+                continue
+            # Deux POST simultanés compteraient tous deux zéro : la ligne du
+            # consentement est verrouillée jusqu'à la fin de la transaction ; le
+            # second, sans attendre, n'envoie rien.
+            try:
+                with self.env.cr.savepoint(flush=False):
+                    self.env.cr.execute(
+                        "SELECT id FROM privacy_consent WHERE id = %s FOR UPDATE NOWAIT",
+                        (consent.id,))
+            except psycopg2.errors.LockNotAvailable:
+                continue
+            # `_send_consent_mail` note chaque envoi au chatter du consentement
+            # (« Courriel du lien vers le consentement … »), réussi ou non.
+            domaine = [
+                ("model", "=", "privacy.consent"),
+                ("res_id", "=", consent.id),
+                ("body", "ilike", "du lien vers le consentement"),
+            ]
+            if Message.search_count(domaine + [("create_date", ">=", fields.Datetime.subtract(
+                    maintenant, minutes=self._BF_CONSENT_ENVOI_MINUTES))]):
+                continue
+            if Message.search_count(domaine + [("create_date", ">=", fields.Datetime.subtract(
+                    maintenant, days=1))]) >= self._BF_CONSENT_ENVOIS_PAR_JOUR:
+                continue
+            if consent._send_consent_link_email():
+                envoyes += 1
+        return envoyes
 
     def _bf_extra_links_text(self):
         """Les mêmes liens en lignes de texte, pour la description d'un .ics."""

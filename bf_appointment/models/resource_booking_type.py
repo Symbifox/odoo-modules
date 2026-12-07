@@ -77,6 +77,32 @@ class ResourceBookingType(models.Model):
              "Utile quand l'organisateur doit savoir quelle organisation la "
              "personne représente, et pas seulement son nom.",
     )
+    # 18.0.3.2.0 : quatre réglages du formulaire public, PAR TYPE. Chacun
+    # est inerte à son défaut : un type qui n'y touche pas sert la même page qu'avant.
+    company_required = fields.Boolean(
+        string="Organisation obligatoire",
+        default=False,
+        help="Rend le champ « Société » obligatoire sur le formulaire public. "
+             "Sans effet si le nom de l'organisation n'est pas demandé.",
+    )
+    company_before_name = fields.Boolean(
+        string="Organisation au-dessus du nom",
+        default=False,
+        help="Place le champ « Société » au-dessus du nom complet, plutôt qu'à "
+             "la suite des champs du formulaire.",
+    )
+    form_title = fields.Char(
+        string="Titre du formulaire",
+        translate=True,
+        help="Titre de l'en-tête du formulaire public. Vide : « Vos coordonnées ».",
+    )
+    guests_label = fields.Char(
+        string="Libellé du champ des invités",
+        translate=True,
+        help="Libellé du champ des invités sur le formulaire public. Vide : "
+             "« Autres invités (facultatif) ». Rempli, il remplace tout le "
+             "libellé, mention « (facultatif) » comprise.",
+    )
     reminder_hours = fields.Float(
         string="Rappel avant le rendez-vous (heures)",
         default=24.0,

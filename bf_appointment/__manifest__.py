@@ -563,7 +563,48 @@
     # 18.0.3.0.1: plus de couleur par défaut sur `color_hex` (« #714B67 », le mauve
     #   d'Odoo) : vide, la page publique prend la couleur principale de l'organisation.
     #   Chaque nouveau type sortait mauve. Les types existants gardent leur couleur.
-    "version": "18.0.3.0.1",
+    # 18.0.3.1.0: texte de la case d'enregistrement par société (Réglages > Rendez-vous >
+    #   « Case d'enregistrement », FR et EN). Le texte par défaut décrit une transcription
+    #   locale dont « la voix ne quitte pas l'infrastructure » : faux chez une organisation
+    #   qui enregistre par un service tiers. Vide, rien ne change.
+    # 18.0.3.2.0: quatre réglages du formulaire public, PAR TYPE de rendez-vous. Tous
+    #   inertes à leur défaut : un type qui n'y touche pas sert la même page qu'avant.
+    #   1. « Organisation obligatoire » et « Organisation au-dessus du nom » : le champ
+    #      « Société » restait facultatif et placé après les champs du formulaire. Le
+    #      serveur exige la valeur lui aussi, pas seulement le navigateur.
+    #   2. « Titre du formulaire » : l'en-tête « Vos coordonnées » se remplace (traduisible).
+    #      Et ce titre est blanc pour de bon, sur TOUS les types : `text-white` n'était que
+    #      sur l'en-tête, donc hérité, et le thème d'un site qui colore ses titres le
+    #      reprenait. Seul changement du lot qui touche un type sans réglage, et seulement
+    #      sur un site dont le thème colore ses titres.
+    #   3. « Lien de visio du demandeur », sur un champ du formulaire de type Texte : la réponse,
+    #      une adresse https, devient le lien de visio de la rencontre (page de
+    #      confirmation, courriels, `.ics`, événement d'agenda) et le fournisseur du type
+    #      n'est pas sollicité. Champ laissé vide : le lien habituel du fournisseur. Un
+    #      lien saisi mais inutilisable est refusé à l'écran avec son motif, jamais écarté
+    #      en silence. ⚠️ L'adresse vient d'un formulaire public et part dans des
+    #      courriels : `https` seulement, ASCII, un hôte nommé, aucun identifiant devant
+    #      l'hôte, aucun espace ni caractère de contrôle (la propriété URL du `.ics`
+    #      s'écrit sans échappement). Lue dans `action_confirm`, AVANT
+    #      `_generate_video_url` : un satellite qui surcharge cette dernière sans appeler
+    #      `super()` pour son fournisseur (Google Meet) sauterait la lecture. Un lien du
+    #      demandeur n'est jamais tenu pour la salle Talk de la réservation, même s'il
+    #      pointe sur le Nextcloud de l'organisation (`_bf_privacy_talk_token`), et il fait
+    #      tomber le drapeau de salle de secours : la réparation de la nuit réécrirait le lien.
+    #   4. « Libellé du champ des invités » : remplace « Autres invités (facultatif) » en
+    #      entier, mention comprise (traduisible).
+    #   Cinq colonnes neuves, toutes nulles ou fausses à la montée : aucune migration de
+    #   données. Essais : `tests/test_formulaire_par_type.py` et
+    #   `tests/test_lien_du_demandeur.py`.
+    # 18.0.3.3.0: page de confirmation et consentements Loi 25 de la rencontre. Un seul
+    #   bouton pour déplacer le rendez-vous, dates lisibles (« Mardi 5 janvier 2027 »).
+    #   La personne qui réserve retrouve les consentements liés à la rencontre
+    #   (enregistrement, infolettre) : états sur la page quand elle est prouvée (connectée,
+    #   ou navigateur qui a réservé), liens à jeton pour les consulter ou les retirer dans
+    #   ses seuls courriels. Les autres détenteurs du lien voient « Envoyer le lien », qui
+    #   part à l'adresse au dossier, au plus 3 fois par 24 heures. `bf_extra_cta_html`
+    #   devient `@api.private`. Essais : `tests/test_finitions_et_consentements.py`.
+    "version": "18.0.3.3.0",
     "category": "Appointments",
     "summary": "Public self-service booking pages extending the Symbifox booking core",
     'author': 'Les services de consultation Blue Fox, Inc.',

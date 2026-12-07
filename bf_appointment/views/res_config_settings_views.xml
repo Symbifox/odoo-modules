@@ -133,6 +133,21 @@
                                 </div>
                             </div>
                         </setting>
+                        <setting string="Case d&#8217;enregistrement"
+                                 help="Texte de la case de consentement &#224; l&#8217;enregistrement des pages de r&#233;servation. Vide : texte par d&#233;faut (transcription locale). Il doit d&#233;crire votre cha&#238;ne r&#233;elle.">
+                            <div class="content-group mt16">
+                                <div class="row">
+                                    <label for="appointment_recording_consent_fr" class="col-3 col-lg-4"/>
+                                    <field name="appointment_recording_consent_fr"
+                                           class="col-9 col-lg-8"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="appointment_recording_consent_en" class="col-3 col-lg-4"/>
+                                    <field name="appointment_recording_consent_en"
+                                           class="col-9 col-lg-8"/>
+                                </div>
+                            </div>
+                        </setting>
                     </block>
                 </app>
             </xpath>

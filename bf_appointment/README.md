@@ -594,6 +594,125 @@ organisation's primary colour (*Settings → General → Brand identity*). Befor
 type came out purple until someone changed it by hand. Existing types keep the colour they
 have.
 
+## Recording consent text per company (18.0.3.1.0)
+
+The recording checkbox of the booking pages used to describe one fixed set-up, a local
+transcription where "your voice never leaves our infrastructure". That is false for an
+organisation that records through a third-party service. The *Case d'enregistrement*
+setting (*Settings → Appointments*) now holds the text per company, in French and in English. Filled in,
+it replaces the original text word for word. Left empty, the original text stays; an empty English text
+falls back to the French one when that one is filled in.
+
+## Public form settings per appointment type (18.0.3.2.0)
+
+Five settings on an appointment type (*Appointments → Types*). Each one is inert at its
+default: a type that does not use them serves the same page as before.
+
+| Setting | Section | Effect | Default |
+|---|---|---|---|
+| Organisation required | Consents | The "Organization" field becomes mandatory, on screen and on the server | No |
+| Organisation above the name | Consents | The "Organization" field moves above the full name | No |
+| Form title | Public appointment page | Replaces "Your details" in the form header (translatable) | Empty |
+| Guests field label | Consents | Replaces "Other guests (optional)" entirely (translatable) | Empty |
+| Requester's meeting link | Form fields, on a Text field | The answer becomes the meeting's video link | No |
+
+The form header takes the type's accent colour (or the organisation's primary colour),
+with a white title. That white is now set on the title itself: inherited from the
+header, it gave way to a website theme that colours its headings. This is the only
+change of the release that touches a type without settings.
+
+### The meeting link given by the requester
+
+Only one field per type can carry the option, and it must be a Text field. The page then
+serves it as a URL field.
+
+- **Nothing entered**: the type's provider gives its room, as before.
+- **The `https` link of an allowed video-conferencing service** (see below): it becomes
+  the booking's video link (confirmation page, emails, `.ics`, calendar event). The
+  provider is not called: no Talk room, no Meet requested from Google. A note in the
+  booking's chatter tells the host. The link survives a reschedule, takes precedence
+  over the type's fixed link, and takes the booking out of the nightly room repair,
+  which would otherwise rewrite it.
+- **Anything else** (no `https://`, free text, a host outside the list): the request is
+  refused on screen, with the reason. Dropping the input silently would give the person
+  our link while they believe theirs was kept.
+- **The person already holds an active personal link for this type**: the public page
+  sends them to it, and that booking keeps its own answers. The notice says the meeting
+  link entered was not kept and should be sent to the host. It is never copied onto the
+  personal booking: the match rests only on the typed address, and a stranger could
+  plant a link there.
+
+🔴 The address comes from a public form and goes back out under the "Join the meeting"
+button of branded emails, to the typed address and then to the guests that person
+confirms. Any host would turn it into a phishing relay. Two checks, on input and again
+when the booking reads it:
+
+- **the shape**: anything other than `https`, a host without a domain or given as an IP
+  address, credentials before the host, spaces, control characters and any non-ASCII
+  character are refused;
+- **the host**: only the video-conferencing services of the built-in list
+  (`MEETING_LINK_HOSTS` in `models/_meeting_link.py`: Teams, Zoom, Webex, Google Meet,
+  GoTo, RingCentral, Whereby, public Jitsi), themselves and their subdomains, pass.
+  `teams.microsoft.com.example.com` does not.
+
+To allow one more provider, add its host to the system parameter
+`bf_appointment.meeting_link_hosts` (hosts separated by commas or spaces). An entry that
+is not a full host name is ignored. Never put a domain broader than a video service
+there (`google.com`, `microsoft.com`): their open redirects would reopen the relay.
+
+The creation rate limiter (5 requests per 10 minutes per IP address) does not bound
+this risk: it lives in memory per process and falls with a change of address. A
+requester's link is never taken for the booking's Talk room, even when it points to the
+organisation's own Nextcloud: nothing renames it.
+
+Known limits: if the answer is removed or the option unticked after confirmation, a
+reschedule gives back the provider's room; a link pasted by hand by the host on the
+booking is replaced by the requester's at the next reschedule. The field exists only on
+the public form: someone booking through a personal link sees only the slot page,
+without the field, and gets the provider's room.
+
+Tests: `tests/test_formulaire_par_type.py`, `tests/test_lien_du_demandeur.py`.
+
+## Meeting consents and the booking page (18.0.3.3.0)
+
+**Québec Law 25 consents of the meeting.** The person who booked finds the consents that
+concern this appointment: recording and transcription when the type requires them, the
+newsletter when the type offers it. For each one: its state (granted, withdrawn,
+refused, expired, pending), its date and the notice version.
+
+The booking page opens with its token, and that token reaches third parties: the
+description of every `.ics` (organiser, guests, poll participants), a public meeting page
+when a companion module serves one, the subscribers' portal. Hence three rules.
+
+| Who | What they see |
+|---|---|
+| The proven person: logged in to their account, or whose browser created the booking (the `/book` form, a session marker) | "Your consents for this meeting": states, dates, versions. Logged in: "Manage my consents" (`/my/privacy/consents`); otherwise "Email me the link" |
+| Anyone else holding the link | "Consents (Quebec's Law 25)", a sentence in the conditional and "Send the link". The same block whether or not anything is on file |
+| The booker's emails (confirmation, reminders, through `bf_extra_cta_html()`) | The states AND each consent's token link, to view or withdraw it. Every email extends that link by 90 days. No email template changed |
+
+* **Never a consent token link on the page**: it allows withdrawing a consent, or
+  answering it in the person's place. Neither in the `.ics` nor in `bf_extra_links`.
+* **"Send the link" / "Email me the link"** (POST, CSRF, route `/appointment/b/<id>/<token>/consents/send`)
+  sends the `privacy_consent` link to the address ON FILE (a minor's guardians
+  included), never to whoever clicks. Per consent: at most one sending every 10
+  minutes and 3 per 24 hours, every sending of the link included; the row is locked
+  while counting.
+* **An unambiguous booker**: `partner_ids` minus the guests must come down to a single
+  person, the one the emails go to (`partner_id`). Otherwise (polls, bookings for
+  several people), nothing is shown.
+* The most recent consent prevails, whatever its state: a withdrawal shows too. Drafts
+  do not count; the type's company, or none.
+* The page writes nothing. `bf_extra_cta_html`, `bf_meeting_consents` and
+  `bf_send_consent_links` are `@api.private` (closed to RPC).
+
+**The booking page.** One button to change the time: "Reschedule" is gone, "Move this
+appointment" leads to the same page and only shows when moving is possible. The long
+date capitalises its first word only ("Mardi 5 janvier 2027"). On the slot page, the day
+reads "5 janvier" / "January 5" and the booking window gives the full date, instead of
+the language's short format.
+
+Tests: `tests/test_finitions_et_consentements.py`.
+
 ## Notes on the confirmation links
 
 Booking, cancellation, guest-confirmation and attendance links travel by email and by
@@ -617,5 +736,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-04, this version converts automatically to
+- **Change Date**: on 2030-12-07, this version converts automatically to
   **LGPL-3.0-or-later**.

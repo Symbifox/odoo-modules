@@ -667,6 +667,12 @@ class ResourceBooking(models.Model):
             return False
         if url == (self.type_id.videocall_location or "").strip():
             return False
+        # 18.0.3.2.0 : ni le lien fourni par le demandeur. Il vient du
+        # formulaire public, et rien n'empêche d'y coller l'adresse d'une salle
+        # de NOTRE Nextcloud : la tenir pour la salle de la réservation la
+        # ferait renommer au déplacement et à l'anonymisation.
+        if url == self._bf_client_meeting_link():
+            return False
         base = (self.env["ir.config_parameter"].sudo()
                 .get_param("bf_appointment.nc_talk_base_url") or "").rstrip("/")
         if not base or not url.startswith(base + "/"):

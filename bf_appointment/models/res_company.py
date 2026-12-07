@@ -79,3 +79,18 @@ class ResCompany(models.Model):
         string="Slogan de marque (rendez-vous)",
         help="Court slogan affiché sous le nom de marque dans les pieds de courriel.",
     )
+    # 18.0.3.1.0 : la case d'enregistrement décrivait en dur une chaîne précise
+    # (« transcrite localement à Montréal, votre voix ne quitte pas notre
+    # infrastructure »), fausse chez une organisation qui enregistre autrement.
+    # Vide, le texte d'origine reste; rempli, il le remplace mot pour mot.
+    appointment_recording_consent_fr = fields.Text(
+        string="Case d'enregistrement (français)",
+        help="Texte de la case « J'accepte que la rencontre soit enregistrée » des pages "
+             "de réservation. Vide : texte par défaut (transcription locale). Le lien "
+             "« Détails » vers la politique de confidentialité est ajouté à la suite.",
+    )
+    appointment_recording_consent_en = fields.Text(
+        string="Case d'enregistrement (anglais)",
+        help="Même texte, pour les pages en anglais. Vide : le texte français ci-dessus "
+             "s'il est rempli, sinon le texte par défaut.",
+    )

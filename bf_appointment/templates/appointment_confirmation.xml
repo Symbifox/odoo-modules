@@ -77,8 +77,7 @@
                                     <div>
                                         <div class="small text-muted"
                                              t-out="'Date' if _en else 'Date'"/>
-                                        <strong class="text-capitalize"
-                                                t-out="start_display[0]"/>
+                                        <strong t-out="booking_sudo.bf_premiere_majuscule(start_display[0])"/>
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center">
@@ -156,7 +155,7 @@
                                         <a t-att-href="extra_link['url']"
                                            class="btn bf-btn-accent text-white btn-sm mb-1"
                                            t-attf-style="background-color: #{(booking_sudo.type_id.company_id and booking_sudo.type_id.company_id.appointment_brand_primary) or brand_primary};">
-                                            <i class="fa fa-list-ul me-1"/>
+                                            <i t-attf-class="fa #{extra_link.get('icon') or 'fa-list-ul'} me-1"/>
                                             <t t-out="extra_link['label']"/>
                                         </a>
                                         <t t-if="extra_link.get('help')">
@@ -181,14 +180,9 @@
                                     </a>
                                 </div>
                             </t>
-                            <div class="text-center mb-3">
-                                <a t-attf-href="/appointment/b/#{booking_sudo.id}/#{access_token}/schedule"
-                                   class="btn bf-btn-accent text-white btn-sm me-2"
-                                   t-attf-style="background-color: #{(booking_sudo.type_id.company_id and booking_sudo.type_id.company_id.appointment_brand_primary) or brand_primary};">
-                                    <i class="fa fa-calendar me-1"/>
-                                    <t t-out="'Reschedule' if _en else 'Replanifier'"/>
-                                </a>
-                            </div>
+                            <!-- 18.0.3.3.0 : plus de bouton « Replanifier » ici. Il menait à la
+                                 même page que « Déplacer ce rendez-vous » (bf_extra_links), et il
+                                 restait affiché quand le déplacement n'était plus possible. -->
                             <form t-attf-action="/appointment/b/#{booking_sudo.id}/#{access_token}/cancel"
                                   method="post"
                                   t-att-onsubmit="'return confirm(\'Are you sure you want to cancel this meeting?\');' if _en else 'return confirm(\'Êtes-vous certain de vouloir annuler ce rendez-vous ?\');'">
@@ -217,6 +211,8 @@
                     </t>
                 </div>
 
+                <t t-call="bf_appointment.appointment_consents_block"/>
+
                 <div class="text-center mt-4">
                     <a href="/appointment" class="text-muted text-decoration-none">
                         <i class="fa fa-arrow-left me-1"/>
@@ -225,5 +221,57 @@
                 </div>
             </div>
         </t>
+    </template>
+
+    <!-- 18.0.3.3.0 : les consentements Loi 25 de la rencontre, avec le lien
+         qui permet de les voir ou de les retirer. Gabarit à part : la page du
+         rendez-vous l'appelle, et un site peut l'habiller sans toucher à la page. -->
+    <template id="appointment_consents_block" name="Appointment: meeting consents">
+        <!-- 🔴 La page s'ouvre par le jeton du RENDEZ-VOUS,
+             que l'.ics, la page de rencontre et le portail donnent à des tiers.
+             * Jamais de lien à jeton de consentement ici (il permet de retirer, ou
+               de répondre à la place de la personne) : seulement dans SES courriels.
+             * États, dates et versions : à la personne PROUVÉE (connectée, ou ce
+               navigateur a créé le rendez-vous : `bf_consent_moi`). Tout autre
+               visiteur voit le même bloc neutre, qu'il y ait quelque chose au
+               dossier ou non (`bf_consent_bloc` ne dépend que du type). -->
+        <t t-set="_en" t-value="(env.context.get('lang') or 'fr_CA').lower().startswith('en')"/>
+        <t t-set="bf_consents" t-value="booking_sudo.bf_meeting_consents() if bf_consent_moi else []"/>
+        <section t-if="bf_consent_bloc and (bf_consents or not bf_consent_moi)" class="bf-consents mt-4" aria-labelledby="bf-consents-title">
+            <h4 id="bf-consents-title" class="h6 fw-semibold mb-1"
+                t-out="('Your consents for this meeting' if bf_consent_moi else 'Consents (Quebec\'s Law 25)') if _en else ('Vos consentements pour cette rencontre' if bf_consent_moi else 'Consentements (Loi 25)')"/>
+            <p class="small text-muted mb-2" t-if="bf_consent_moi"
+               t-out="'Under Quebec\'s Law 25, you can review or withdraw them at any time.' if _en else 'En vertu de la Loi 25, vous pouvez les consulter ou les retirer en tout temps.'"/>
+            <p class="small text-muted mb-2" t-else=""
+               t-out="'If the person who booked gave consents for this meeting, they can review or withdraw them at any time.' if _en else 'Si la personne qui a réservé a donné des consentements pour cette rencontre, elle peut les consulter ou les retirer en tout temps.'"/>
+            <ul t-if="bf_consents" class="list-unstyled bf-consents-list mb-0">
+                <t t-foreach="bf_consents" t-as="bf_consent">
+                    <li class="bf-consent py-2 border-top">
+                        <div class="fw-semibold" t-out="bf_consent['label']"/>
+                        <div class="small text-muted">
+                            <span t-out="bf_consent['status_label']"/>
+                            <t t-if="bf_consent['date']"> · <span t-out="bf_consent['date']"/></t>
+                            <t t-if="bf_consent['version']"> · <span t-out="bf_consent['version']"/></t>
+                        </div>
+                    </li>
+                </t>
+            </ul>
+            <div class="bf-consents-actions border-top pt-3">
+                <a t-if="bf_consent_connecte" href="/my/privacy/consents" class="btn btn-outline-secondary btn-sm"
+                   t-out="'Manage my consents' if _en else 'Gérer mes consentements'"/>
+                <t t-elif="request.params.get('consents_sent')">
+                    <p class="small mb-0" role="status"
+                       t-out="'If an address is on file, the link is on its way. It may take a few minutes.' if _en else 'S\'il y a une adresse au dossier, le lien est en route. Il peut mettre quelques minutes.'"/>
+                </t>
+                <form t-else="" method="post"
+                      t-att-action="'/appointment/b/%d/%s/consents/send' % (booking_sudo.id, access_token)">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <p class="small text-muted mb-2"
+                       t-out="('To review or withdraw them, get the link at your email address.' if bf_consent_moi else 'The link to review or withdraw them goes to the email address of the person who booked.') if _en else ('Pour les consulter ou les retirer, recevez le lien à votre adresse courriel.' if bf_consent_moi else 'Le lien pour les consulter ou les retirer part à l\'adresse courriel de la personne qui a réservé.')"/>
+                    <button type="submit" class="btn btn-outline-secondary btn-sm"
+                            t-out="('Email me the link' if bf_consent_moi else 'Send the link') if _en else ('M\'envoyer le lien' if bf_consent_moi else 'Envoyer le lien')"/>
+                </form>
+            </div>
+        </section>
     </template>
 </odoo>

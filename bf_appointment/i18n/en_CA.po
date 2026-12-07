@@ -272,3 +272,21 @@ msgstr ""
 "<p style=\"font-family:'Lexend','Segoe UI',Arial,sans-serif; font-size:12px; color:#6B7280; margin:24px 0 0 0;\">\n"
 "      Notice sent via <t t-out=\"company.name\"/>.\n"
 "     </p>\n"
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "Lien de la rencontre fourni par le demandeur, aucune salle n'a été créée de notre côté : %s"
+msgstr "Meeting link provided by the requester, no room was created on our side: %s"
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/appointment_intake.py:0
+msgid "Le champ « %s » sert de lien de visio du demandeur : son type doit être « Texte »."
+msgstr "The field \"%s\" is used as the meeting link: its type must be \"Text\"."
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/appointment_intake.py:0
+msgid "Un seul champ par type de rendez-vous peut servir de lien de visio du demandeur."
+msgstr "Only one field per appointment type can be used as the meeting link."

@@ -116,6 +116,12 @@ class ResConfigSettings(models.TransientModel):
     appointment_brand_tagline = fields.Char(
         related="company_id.appointment_brand_tagline", readonly=False,
     )
+    appointment_recording_consent_fr = fields.Text(
+        related="company_id.appointment_recording_consent_fr", readonly=False,
+    )
+    appointment_recording_consent_en = fields.Text(
+        related="company_id.appointment_recording_consent_en", readonly=False,
+    )
 
     @api.model
     def default_get(self, fields_list):

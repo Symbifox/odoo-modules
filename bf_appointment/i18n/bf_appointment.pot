@@ -193,3 +193,21 @@ msgid ""
 "      Avis transmis via <t t-out=\"company.name\"/>.\n"
 "     </p>\n"
 msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/resource_booking.py:0
+msgid "Lien de la rencontre fourni par le demandeur, aucune salle n'a été créée de notre côté : %s"
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/appointment_intake.py:0
+msgid "Le champ « %s » sert de lien de visio du demandeur : son type doit être « Texte »."
+msgstr ""
+
+#. module: bf_appointment
+#. odoo-python
+#: code:addons/bf_appointment/models/appointment_intake.py:0
+msgid "Un seul champ par type de rendez-vous peut servir de lien de visio du demandeur."
+msgstr ""

@@ -498,9 +498,14 @@ class TestTitrePublicFormulaire(HttpCase):
         # L'ancien cœur n'avait aucune traduction de
         # « Bookings ». Le site sert d'abord sa langue par défaut ; la page en français est demandée par le témoin
         # de langue du site, comme le sélecteur de langue le pose.
-        self.assertRegex(pages["confirmation"].text, r'<a href="[^"]*/my/bookings[^"]*">Bookings</a>'
-                         if re.search(r'<html lang="en', pages["confirmation"].text) else
-                         r'<a href="[^"]*/my/bookings[^"]*">Rendez-vous</a>')
+        # 18.0.3.3.0 : un site peut habiller ces pages de sa propre mise en
+        # page (un thème de site, par exemple), sans le fil du portail. Le fil ne s'éprouve
+        # que là où la page le porte ; « Bookings » non traduit, lui, jamais.
+        portail = "o_portal_submenu" in pages["confirmation"].text
+        if portail:
+            self.assertRegex(pages["confirmation"].text, r'<a href="[^"]*/my/bookings[^"]*">Bookings</a>'
+                             if re.search(r'<html lang="en', pages["confirmation"].text) else
+                             r'<a href="[^"]*/my/bookings[^"]*">Rendez-vous</a>')
         self.opener.cookies.set("frontend_lang", "fr_CA")
         for nom, url in (("créneau", base + "/schedule"), ("confirmation", base)):
             with self.subTest(fil_d_ariane=nom):
@@ -508,7 +513,8 @@ class TestTitrePublicFormulaire(HttpCase):
                 self.assertEqual(page.status_code, 200)
                 self.assertRegex(page.text, r'<html lang="fr')
                 self.assertNotIn(">Bookings<", page.text)
-                self.assertRegex(page.text, r'<a href="[^"]*/my/bookings[^"]*">Rendez-vous</a>')
+                if portail:
+                    self.assertRegex(page.text, r'<a href="[^"]*/my/bookings[^"]*">Rendez-vous</a>')
                 self.assertNotIn("au carnet", page.text)
 
     # -- le portail du cœur, ouvert par le même jeton -------------------------

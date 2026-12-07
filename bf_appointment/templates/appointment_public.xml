@@ -100,6 +100,28 @@
         </t>
     </template>
 
+    <!-- 18.0.3.2.0 : le champ « Société », écrit une fois et appelé à l'une de
+         ses deux places (au-dessus du nom complet, ou à la suite des champs du formulaire).
+         Facultatif par défaut ; obligatoire quand le type le demande. -->
+    <template id="appointment_company_field" name="Appointment: Organization Field">
+        <div class="mb-3">
+            <label for="company" class="form-label fw-medium">
+                <t t-out="'Organization' if _en else 'Société'"/>
+                <span t-if="booking_type.company_required" class="text-danger">*</span>
+            </label>
+            <t t-if="booking_type.company_required">
+                <input type="text" class="form-control"
+                       id="company" name="company" required=""
+                       t-att-placeholder="'Your organization' if _en else 'Votre organisation'"/>
+            </t>
+            <t t-else="">
+                <input type="text" class="form-control"
+                       id="company" name="company"
+                       t-att-placeholder="'Your organization (optional)' if _en else 'Votre organisation (facultatif)'"/>
+            </t>
+        </div>
+    </template>
+
     <!-- Type detail page with intake form -->
     <template id="appointment_type_page" name="Appointment Type Detail">
         <t t-call="portal.portal_layout">
@@ -172,7 +194,10 @@
                         <div class="card bf-form-card">
                             <div class="card-header bf-form-card-header text-white text-center"
                                  t-attf-style="background-color: #{booking_type.color_hex or (booking_type.company_id and booking_type.company_id.appointment_brand_primary) or brand_primary};">
-                                <h5 class="mb-0 fw-semibold" t-out="'Your details' if _en else 'Vos coordonnées'"/>
+                                <!-- 18.0.3.2.0 : `text-white` sur le titre LUI-MÊME. Posée sur
+                                     l'en-tête seulement, la couleur n'est qu'héritée, et un thème de site
+                                     qui colore ses titres la reprend : le titre sortait bleu sur vert. -->
+                                <h5 class="mb-0 fw-semibold text-white" t-out="booking_type.form_title or ('Your details' if _en else 'Vos coordonnées')"/>
                             </div>
                             <div class="card-body p-4">
                                 <t t-if="error">
@@ -211,6 +236,9 @@
                                                 </t>
                                             </select>
                                         </div>
+                                    </t>
+                                    <t t-if="booking_type.collect_company and booking_type.company_before_name">
+                                        <t t-call="bf_appointment.appointment_company_field"/>
                                     </t>
                                     <div class="mb-3">
                                         <label for="name" class="form-label fw-medium">
@@ -275,6 +303,16 @@
                                                     </t>
                                                 </select>
                                             </t>
+                                            <t t-elif="field.is_meeting_link">
+                                                <input class="form-control bf-meeting-link" type="url"
+                                                       inputmode="url" maxlength="2000"
+                                                       pattern="[Hh][Tt][Tt][Pp][Ss]://.+"
+                                                       t-att-title="'Full link starting with https://' if _en else 'Lien complet, qui commence par https://'"
+                                                       t-attf-id="intake_#{field.id}"
+                                                       t-attf-name="intake_#{field.id}"
+                                                       t-att-required="field.required or None"
+                                                       t-att-placeholder="field.placeholder or None"/>
+                                            </t>
                                             <t t-else="">
                                                 <input class="form-control"
                                                        t-att-type="field.field_type if field.field_type in ('email', 'phone', 'number') else 'text'"
@@ -287,15 +325,8 @@
                                     </t>
                                     <!-- Optional organization name: collected so the organizer
                                          knows which organization the invitee represents. -->
-                                    <t t-if="booking_type.collect_company">
-                                        <div class="mb-3">
-                                            <label for="company" class="form-label fw-medium">
-                                                <t t-out="'Organization' if _en else 'Société'"/>
-                                            </label>
-                                            <input type="text" class="form-control"
-                                                   id="company" name="company"
-                                                   t-att-placeholder="'Your organization (optional)' if _en else 'Votre organisation (facultatif)'"/>
-                                        </div>
+                                    <t t-if="booking_type.collect_company and not booking_type.company_before_name">
+                                        <t t-call="bf_appointment.appointment_company_field"/>
                                     </t>
                                     <t t-set="_brand_co" t-value="booking_type.company_id or env.company"/>
                                     <t t-set="_privacy_url" t-value="(_brand_co and _brand_co.appointment_brand_privacy_url) or env['ir.config_parameter'].sudo().get_param('bf_appointment.privacy_url', '/r/politique-de-confidentialite')"/>
@@ -307,10 +338,15 @@
                                     <t t-if="booking_type.allow_guests">
                                         <div class="mb-3 bf-guests-field">
                                             <label class="form-label" for="bf_guests">
-                                                <t t-out="'Other guests' if _en else 'Autres invités'"/>
-                                                <span class="text-muted small">
-                                                    <t t-out="'(optional)' if _en else '(facultatif)'"/>
-                                                </span>
+                                                <t t-if="booking_type.guests_label">
+                                                    <t t-out="booking_type.guests_label"/>
+                                                </t>
+                                                <t t-else="">
+                                                    <t t-out="'Other guests' if _en else 'Autres invités'"/>
+                                                    <span class="text-muted small">
+                                                        <t t-out="'(optional)' if _en else '(facultatif)'"/>
+                                                    </span>
+                                                </t>
                                             </label>
                                             <textarea class="form-control" rows="2"
                                                       id="bf_guests" name="bf_guests"
@@ -354,7 +390,13 @@
                                                    required="required"/>
                                             <label class="form-check-label small" for="bf_consent_recording">
                                                 <span class="text-danger">*</span>
-                                                <t t-if="_en">
+                                                <t t-set="_case_perso" t-value="_brand_co and ((_en and _brand_co.appointment_recording_consent_en) or _brand_co.appointment_recording_consent_fr)"/>
+                                                <t t-if="_case_perso">
+                                                    <t t-out="_case_perso"/>
+                                                    <a t-att-href="_privacy_url" target="_blank" rel="noopener"><t t-if="_en">Details</t><t t-else="">Détails</t></a>.
+                                                    <span class="text-muted d-block mt-1"><t t-if="_en">The meeting report is part of the service for this type of booking. If you'd rather meet without recording, email us at</t><t t-else="">Le compte rendu fait partie du service offert pour ce type de rencontre. Si vous préférez une rencontre sans enregistrement, écrivez-nous à</t> <a t-attf-href="mailto:#{_brand_support_email}"><t t-out="_brand_support_email"/></a>.</span>
+                                                </t>
+                                                <t t-elif="_en">
                                                     I agree the meeting may be <strong>recorded (audio and video)</strong> and <strong>transcribed locally</strong> on <t t-out="_company_name"/>'s servers in Montreal (your voice never leaves our infrastructure). The transcript is then analyzed by AI to produce the meeting report, with no use of your data for training. Retention: 24 months after the end of the engagement.
                                                     <a t-att-href="_privacy_url" target="_blank" rel="noopener">Details</a>.
                                                     <span class="text-muted d-block mt-1">The meeting report is part of the service for this type of booking. If you'd rather meet without recording, email us at <a t-attf-href="mailto:#{_brand_support_email}"><t t-out="_brand_support_email"/></a>.</span>
@@ -554,8 +596,11 @@
                         <div class="bf-slot-day-header">
                             <span class="bf-slot-day-name text-capitalize"
                                   t-out="booking.appt_format_weekday(day)"/>
+                            <!-- 18.0.3.3.0 : « 5 janvier » / « January 5 » plutôt que le
+                                 format court de la langue (2027-01-05 chez une langue ISO) : la
+                                 personne lit un jour, pas une clé de tri. -->
                             <span class="bf-slot-day-date"
-                                  t-out="day.strftime(bf_formats['date'])"/>
+                                  t-out="booking.appt_format_day(day)"/>
                         </div>
                         <div class="bf-slot-bubbles">
                             <!-- La bulle PORTE son créneau, au lieu d'avoir son
@@ -567,7 +612,7 @@
                                         data-bs-toggle="modal"
                                         data-bs-target="#bf-modal-confirm"
                                         t-att-data-bf-when="slot.isoformat()"
-                                        t-att-data-bf-date="slot.strftime(bf_formats['date'])"
+                                        t-att-data-bf-date="booking.appt_format_long_date(slot)"
                                         t-att-data-bf-time="slot.strftime(bf_formats['heure'])"
                                         t-out="slot.strftime(bf_formats['heure'])"/>
                             </t>
@@ -683,7 +728,13 @@
                                            value="1"/>
                                     <label class="form-check-label small"
                                            for="bf_consent_recording_slot">
-                                        <t t-if="_en">
+                                        <t t-set="_case_perso" t-value="_brand_co and ((_en and _brand_co.appointment_recording_consent_en) or _brand_co.appointment_recording_consent_fr)"/>
+                                        <t t-if="_case_perso">
+                                            <t t-out="_case_perso"/>
+                                            <a t-att-href="_privacy_url" target="_blank" rel="noopener"><t t-if="_en">Details</t><t t-else="">Détails</t></a>.
+                                            <span class="text-muted d-block mt-1"><t t-if="_en">Leaving this unticked does not cancel the meeting. It simply will not be recorded.</t><t t-else="">Laisser la case décochée n’annule pas la rencontre. Elle ne sera simplement pas enregistrée.</t></span>
+                                        </t>
+                                        <t t-elif="_en">
                                             I agree the meeting may be <strong>recorded (audio and video)</strong> and <strong>transcribed locally</strong> on <t t-out="_company_name"/>'s servers in Montreal (your voice never leaves our infrastructure). The transcript is then analyzed by AI to produce the meeting report, with no use of your data for training. Retention: 24 months after the end of the engagement.
                                             <a t-att-href="_privacy_url" target="_blank" rel="noopener">Details</a>.
                                             <span class="text-muted d-block mt-1">Leaving this unticked does not cancel the meeting. It simply will not be recorded.</span>

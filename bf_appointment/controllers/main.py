@@ -16,6 +16,9 @@ from odoo.http import Controller, request, route
 from odoo.tools import email_normalize
 from odoo.tools.mail import single_email_re
 
+from ..models._meeting_link import (
+    PROBLEME_HOTE, meeting_link_hosts, meeting_link_problem)
+
 _logger = logging.getLogger(__name__)
 
 
@@ -557,6 +560,45 @@ def _lookup_active_consent(env, partner, purpose_code, current_notice_id):
     return partner._bf_active_consent(purpose_code, current_notice_id)
 
 
+_BF_MIENS = "bf_appointment_mine"
+
+
+def _bf_marquer_mien(booking):
+    """Ce navigateur vient de CRÉER ce rendez-vous (formulaire `/book`).
+
+    Seule preuve, avec la connexion, que le visiteur de la page est la personne
+    qui réserve : le jeton du rendez-vous circule chez des tiers (.ics, page de
+    rencontre, portail). Posé à la création seulement, jamais au déplacement,
+    que l'.ics ouvre à tous. Les 20 derniers, dans la session.
+    """
+    miens = [i for i in (request.session.get(_BF_MIENS) or []) if i != booking.id]
+    request.session[_BF_MIENS] = (miens + [booking.id])[-20:]
+
+
+def _bf_consent_valeurs(booking_sudo):
+    """Ce que le bloc des consentements montre, et à qui.
+
+    * `bf_consent_bloc` : le type touche à un consentement et la personne qui
+      réserve est sans ambiguïté. Ne dit RIEN de ce qu'elle a au dossier : un
+      tiers voit le même bloc qu'il y ait un consentement ou non.
+    * `bf_consent_moi` : le visiteur est prouvé être cette personne (connecté à
+      son compte, ou ce navigateur a créé le rendez-vous). Lui seul voit les
+      états, dates et versions.
+    * `bf_consent_connecte` : prouvé PAR SA CONNEXION ; « Gérer mes
+      consentements » exige un compte.
+    """
+    booker = booking_sudo._bf_consent_booker()
+    bloc = bool(booker and booking_sudo._bf_consent_purposes())
+    connecte = bool(bloc and not request.env.user._is_public()
+                    and request.env.user.partner_id == booker)
+    session = bool(bloc and booking_sudo.id in (request.session.get(_BF_MIENS) or []))
+    return {
+        "bf_consent_bloc": bloc,
+        "bf_consent_moi": connecte or session,
+        "bf_consent_connecte": connecte,
+    }
+
+
 class AppointmentController(Controller):
 
     @route(
@@ -693,8 +735,16 @@ class AppointmentController(Controller):
             return request.redirect(
                 f"/appointment/{slug}?error={quote_plus(_msg('Veuillez remplir tous les champs obligatoires.', 'Please fill in every required field.'))}"
             )
-        # Pas de case de consentement à la réservation : organiser la rencontre demandée
-        # est la fin même de la collecte (finalité « Prise de rendez-vous »,
+        # 18.0.3.2.0: l'organisation est obligatoire quand le type le
+        # demande. Le navigateur l'exige déjà (`required`) ; le serveur ne s'en
+        # remet pas à lui.
+        if (booking_type.collect_company and booking_type.company_required
+                and not company):
+            return request.redirect(
+                f"/appointment/{slug}?error={quote_plus(_msg('Veuillez indiquer votre organisation.', 'Please give your organization.'))}"
+            )
+        # Pas de case de consentement à la réservation : organiser la rencontre
+        # demandée est la fin même de la collecte (finalité « Prise de rendez-vous »,
         # requires_consent=False) ; la page porte une mention d'information.
         # If in-person without fixed location, the booker must provide one
         if booking_type.is_in_person and not booking_type.location and not location_input:
@@ -721,6 +771,34 @@ class AppointmentController(Controller):
         # never truly UTC, so blank it and let the display calendar drive.
         if tz and (tz == "UTC" or tz not in pytz.all_timezones_set):
             tz = ""
+        # 18.0.3.2.0 : un lien de rencontre saisi mais inutilisable est
+        # refusé ICI, avec son motif. L'écarter en silence donnerait à la personne
+        # notre lien de visio alors qu'elle croit avoir imposé le sien.
+        # 🔴 Et un lien bien formé ne suffit pas : il repart sous notre bouton
+        # « Rejoindre la réunion », à l'adresse tapée et aux invités. Seuls les
+        # hôtes d'un service de visioconférence permis passent
+        # (`meeting_link_hosts`), sinon ce formulaire public relaierait
+        # n'importe quel lien sous la marque de la maison.
+        hotes_permis = meeting_link_hosts(request.env)
+        for field in booking_type.intake_field_ids.filtered("is_meeting_link"):
+            raw = (kwargs.get(f"intake_{field.id}") or "").strip()
+            probleme = meeting_link_problem(raw, hotes_permis) if raw else ""
+            if probleme:
+                if probleme == PROBLEME_HOTE:
+                    fr = (f"Le champ « {field.name} » accepte seulement le lien d'un "
+                          "service de visioconférence reconnu (Teams, Zoom, Webex, "
+                          "Google Meet). Laissez-le vide pour recevoir notre lien.")
+                    en = (f'The field "{field.name}" only accepts a link from a '
+                          "recognized video meeting service (Teams, Zoom, Webex, "
+                          "Google Meet). Leave it empty to receive our link.")
+                else:
+                    fr = (f"Le champ « {field.name} » attend un lien complet, qui "
+                          "commence par https://. Laissez-le vide si vous n'en avez pas.")
+                    en = (f'The field "{field.name}" expects a full link starting '
+                          "with https://. Leave it empty if you have none.")
+                return request.redirect(
+                    f"/appointment/{slug}?error={quote_plus(_msg(fr, en))}"
+                )
         # Validate required intake fields. We re-run _validate_intake_value so
         # a tampered select/email/phone (non-empty but invalid) is treated as
         # missing rather than silently dropped downstream.
@@ -908,10 +986,29 @@ class AppointmentController(Controller):
                     "Échec de l'envoi du lien personnel de la réservation %d : %s",
                     reprise.id, e,
                 )
+            avis_fr = ("Une invitation personnelle vous attend déjà pour ce type de "
+                       "rencontre : nous venons de vous renvoyer son lien par courriel. "
+                       "Ouvrez-le pour choisir votre créneau.")
+            avis_en = ("A personal invitation is already waiting for you for this "
+                       "meeting type: we have just e-mailed you its link again. Open "
+                       "it to pick your time.")
+            # 18.0.3.2.0 : la réservation reprise garde ses réponses, donc
+            # le lien de rencontre saisi ICI ne la suit pas. Le dire, sinon la
+            # personne croit avoir imposé sa salle et reçoit la nôtre.
+            # 🔴 Ne JAMAIS reporter cette réponse sur la réservation personnelle :
+            # la reprise ne tient qu'à l'adresse tapée, un inconnu y planterait
+            # son lien dans la rencontre d'un autre.
+            if any((kwargs.get(f"intake_{f.id}") or "").strip()
+                   for f in booking_type.intake_field_ids.filtered("is_meeting_link")):
+                avis_fr += (" Le lien de rencontre que vous venez de saisir n'a pas "
+                            "été retenu : écrivez-le à la personne qui vous reçoit.")
+                avis_en += (" The meeting link you just entered was not kept: "
+                            "please send it to your host.")
             return request.redirect(
-                f"/appointment/{slug}?notice={quote_plus(_msg('Une invitation personnelle vous attend déjà pour ce type de rencontre : nous venons de vous renvoyer son lien par courriel. Ouvrez-le pour choisir votre créneau.', 'A personal invitation is already waiting for you for this meeting type: we have just e-mailed you its link again. Open it to pick your time.'))}"
+                f"/appointment/{slug}?notice={quote_plus(_msg(avis_fr, avis_en))}"
             )
         booking = Booking.create(booking_vals)
+        _bf_marquer_mien(booking)
         # Save custom field answers
         self._save_intake_answers(booking, booking_type, kwargs)
         # Invités additionnels : enregistrés EN ATTENTE, rien ne leur est
@@ -1391,11 +1488,32 @@ class AppointmentController(Controller):
             "access_token": token,
             "tz_name": tz_name,
             "tz_city_name": request.env["bf.timezone"].sudo().tz_city(tz_name),
+            **_bf_consent_valeurs(booking_sudo),
         }
         response = request.render(
             "bf_appointment.appointment_confirmation_page", values
         )
         return _apply_security_headers(response)
+
+    @route(
+        "/appointment/b/<int:booking_id>/<string:token>/consents/send",
+        type="http",
+        auth="public",
+        website=True,
+        methods=["POST"],
+    )
+    def appointment_consents_send(self, booking_id, token, **kwargs):
+        """Faire partir le lien des consentements de la rencontre.
+
+        POST seulement, jeton CSRF exigé (`website=True`) : un GET d'antivirus
+        ou d'aperçu de lien n'envoie rien. Le lien part à l'adresse au dossier,
+        jamais à qui clique ; la limite d'envoi est dans le modèle.
+        """
+        booking_sudo = self._bf_reservation_par_jeton(booking_id, token)
+        if not booking_sudo:
+            return request.redirect("/appointment")
+        booking_sudo.bf_send_consent_links()
+        return request.redirect(f"/appointment/b/{booking_id}/{token}?consents_sent=1")
 
     @route(
         "/appointment/b/<int:booking_id>/<string:token>/cancel",
