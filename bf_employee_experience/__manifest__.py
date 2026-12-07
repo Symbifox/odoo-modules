@@ -2,7 +2,7 @@
     "name": "Expérience employé",
     "summary": "Catalogue des avantages, admissibilité par règle, registre d'usage "
                "et indicateurs de rétention",
-    "version": "18.0.1.1.2",
+    "version": "18.0.1.1.3",
     "category": "Human Resources",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

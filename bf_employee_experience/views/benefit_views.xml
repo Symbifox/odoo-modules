@@ -14,11 +14,14 @@
                 <!-- Les compteurs résument TOUT le registre : l'administration
                      des avantages seulement (`_ex_reads_whole_registry`). -->
                 <field name="entitled_count" string="Ont droit" groups="hr.group_hr_user"/>
-                <field name="user_count" string="S'en servent" groups="hr.group_hr_user"/>
+                <!-- ⚠️ Un entier reçoit une colonne étroite par défaut : « S'en servent »
+                     demandait 88 px de libellé et en recevait 70, tronqué même à 1920 px.
+                     La largeur se pose, elle ne se devine pas. -->
+                <field name="user_count" string="S'en servent" width="120" groups="hr.group_hr_user"/>
                 <!-- ⚠️ `uptake_rate` vaut déjà 0 à 100 : jamais `widget="percentage"`,
                      qui multiplie par cent (« 8 820 % »). -->
                 <field name="uptake_rate" string="Adhésion (%)" digits="[16,1]" optional="show"
-                       groups="hr.group_hr_user"/>
+                       width="130" groups="hr.group_hr_user"/>
                 <field name="annual_cost" widget="monetary" groups="hr.group_hr_user"/>
                 <field name="cost_per_entitled" widget="monetary" optional="hide"
                        groups="hr.group_hr_user"/>

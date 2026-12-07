@@ -193,6 +193,12 @@ odoo -d <database> -u bf_employee_experience --test-enable \
      --test-tags /bf_employee_experience --stop-after-init --http-port=8180
 ```
 
+## Version 18.0.1.1.3
+
+The *Used by* (« S'en servent ») and uptake columns of the benefits list get an
+explicit width: an integer column is narrow by default, and its label was cut
+off even on a wide screen.
+
 ## Licence
 
 Business Source License 1.1. Each published version converts to LGPL-3.0-or-later on its
