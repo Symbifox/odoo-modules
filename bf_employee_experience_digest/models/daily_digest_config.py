@@ -16,7 +16,7 @@ class DailyDigestConfig(models.Model):
     _inherit = "daily.digest.config"
 
     include_employee_experience = fields.Boolean(
-        string="Inclure les avantages", default=True,
+        string="Include benefits", default=True,
     )
 
     def _render_ex_section(self, user):

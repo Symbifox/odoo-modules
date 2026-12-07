@@ -19,6 +19,11 @@ odoo -d <database> -u bf_employee_experience_digest --test-enable \
      --test-tags /bf_employee_experience_digest --stop-after-init --http-port=8180
 ```
 
+## Languages (18.0.1.0.3)
+
+The setting is written in English in the source; the French ships in `i18n/fr_CA.po`.
+
 ## Licence
 
-LGPL-3.
+Business Source License 1.1. Each published version converts to LGPL-3.0-or-later on its
+Change Date, four years after its release. See `LICENSE`.
