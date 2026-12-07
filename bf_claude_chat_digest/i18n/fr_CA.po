@@ -1,0 +1,39 @@
+# Translation of bf_claude_chat_digest - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_claude_chat_digest 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_claude_chat_digest
+#. odoo-python
+#: model:ir.model.fields,field_description:bf_claude_chat_digest.field_claude_account__courriel
+msgid "Account email"
+msgstr "Courriel du compte"
+
+#. module: bf_claude_chat_digest
+#. odoo-python
+#: model:ir.model.fields,help:bf_claude_chat_digest.field_claude_account__courriel
+msgid "The Claude account signed in to this directory, as the probe last reported it."
+msgstr "Le compte Claude connecté dans ce répertoire, tel que la sonde l'a lu au dernier relevé."
+
+#. module: bf_claude_chat_digest
+#. odoo-python
+#: model:ir.model.fields,field_description:bf_claude_chat_digest.field_daily_digest_config__include_claude_usage
+msgid "Include Claude usage"
+msgstr "Inclure la consommation Claude"
+
+#. module: bf_claude_chat_digest
+#. odoo-python
+#: model:ir.model.fields,field_description:bf_claude_chat_digest.field_daily_digest_config__include_gen_followups
+msgid "Include Gen conversations to follow up"
+msgstr "Inclure les conversations Gen à suivre"
+

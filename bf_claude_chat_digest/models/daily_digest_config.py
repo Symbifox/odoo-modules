@@ -75,12 +75,12 @@ class DailyDigestConfig(models.Model):
     _inherit = "daily.digest.config"
 
     include_claude_usage = fields.Boolean(
-        string="Inclure la consommation Claude", default=True,
+        string="Include Claude usage", default=True,
     )
     # Ce qui attend quelque chose dans Gen (à fermer, t'attend,
     # relancé). Muette tant que le locataire n'a pas allumé la fermeture.
     include_gen_followups = fields.Boolean(
-        string="Inclure les conversations Gen à suivre", default=True,
+        string="Include Gen conversations to follow up", default=True,
     )
 
     # ------------------------------------------------------------- collecte

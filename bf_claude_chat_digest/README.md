@@ -82,6 +82,11 @@ odoo -d <db> -u bf_claude_chat_digest --test-enable \
      --test-tags=/bf_claude_chat_digest --stop-after-init
 ```
 
+## Languages (18.0.1.3.1)
+
+The settings and the account field are written in English in the source; the French ships
+in `i18n/fr_CA.po`.
+
 ## License
 
 Business Source License 1.1, see `LICENSE`. Each version reverts to

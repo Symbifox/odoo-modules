@@ -16,9 +16,9 @@ class ClaudeAccount(models.Model):
     _inherit = "claude.account"
 
     courriel = fields.Char(
-        string="Courriel du compte", readonly=True,
-        help="Le compte Claude connecté dans ce répertoire, tel que la sonde "
-             "l'a lu au dernier relevé.",
+        string="Account email", readonly=True,
+        help="The Claude account signed in to this directory, as the probe last "
+             "reported it.",
     )
 
     def _absorber(self, charge):

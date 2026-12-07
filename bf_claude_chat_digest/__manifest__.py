@@ -2,7 +2,7 @@
     "name": "Gen — consommation Claude dans le digest quotidien",
     "summary": "Sections « Consommation Claude » (fenêtres, bascule, état de la "
                "sonde) et « Conversations Gen à suivre »",
-    "version": "18.0.1.3.0",
+    "version": "18.0.1.3.1",
     "category": "Productivity",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
