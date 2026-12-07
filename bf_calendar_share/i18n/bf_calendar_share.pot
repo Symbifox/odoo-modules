@@ -736,3 +736,24 @@ msgstr ""
 #: model:ir.model.fields,help:bf_calendar_share.field_bf_calendar_share_link__full_history
 msgid "Every past meeting, with no limit, and the next ten years. The file gets large for a busy calendar, and anyone holding the address sees all of it."
 msgstr ""
+
+#. module: bf_calendar_share
+#: model:ir.model.fields,field_description:bf_calendar_share.field_calendar_event__bf_occupes_info
+msgid "Already busy"
+msgstr ""
+
+#. module: bf_calendar_share
+#: model:ir.model.fields,help:bf_calendar_share.field_calendar_event__bf_occupes_info
+msgid "Colleagues invited to this meeting who already have something else at this time. Their other meeting is never named here."
+msgstr ""
+
+#. module: bf_calendar_share
+#: model:ir.actions.act_window,name:bf_calendar_share.bf_calendar_share_action_equipe
+#: model:ir.ui.menu,name:bf_calendar_share.bf_calendar_share_menu_equipe
+msgid "Team availability"
+msgstr ""
+
+#. module: bf_calendar_share
+#: model_terms:ir.actions.act_window,help:bf_calendar_share.bf_calendar_share_action_equipe
+msgid "Nothing in your colleagues' calendars for this period."
+msgstr ""

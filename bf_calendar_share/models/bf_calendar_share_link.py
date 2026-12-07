@@ -1,5 +1,5 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-"""Liens de partage de l'agenda vers l'extérieur (lot 5).
+"""Liens de partage de l'agenda vers l'extérieur.
 
 Trois formes, toutes en lecture et toutes ouvertes (aucun protocole fermé) :
 abonnement iCalendar (RFC 5545, que lisent Outlook, Google, Apple et
@@ -85,17 +85,30 @@ class BfCalendarShareLink(models.Model):
         ("future_days_range", "CHECK (future_days BETWEEN 0 AND 731)", "Days ahead: 0 to 731."),
     ]
 
+    def _read_format(self, fnames, load="_classic_read"):
+        # Le jeton EST le secret de l'adresse : même règle que les adresses
+        # calculées ci-dessous — l'inventaire des administrateurs
+        # dit ce qui sort, il ne sert pas à l'ouvrir. Les chemins internes
+        # (contrôleur, _bf_lien_valide) lisent en sudo et passent.
+        res = super()._read_format(fnames, load=load)
+        if "token" in fnames and not self.env.su:
+            est_proprio = {r.id: r.owner_id == self.env.user for r in self}
+            for vals in res:
+                if not est_proprio.get(vals.get("id")):
+                    vals["token"] = False
+        return res
+
     @api.depends("token")
     @api.depends_context("uid")
     def _compute_urls(self):
-        # L'adresse publique des liens, si elle diffère de web.base.url : chez BF,
-        # « www. » répond par une redirection 308 que des clients d'agenda suivent mal
-        # (constaté à la pose du 2026-10-15).
+        # L'adresse publique des liens, si elle diffère de web.base.url : une adresse
+        # « www. » qui répond par une redirection 308 est mal suivie par des clients
+        # d'agenda.
         Param = self.env["ir.config_parameter"].sudo()
         base = (Param.get_param("bf_calendar_share.base_url") or Param.get_param("web.base.url", "")).rstrip("/")
         for link in self:
             # Les adresses ne se montrent qu'au propriétaire : l'inventaire des
-            # administrateurs dit ce qui sort, il ne sert pas à l'ouvrir (second tour, m-5).
+            # administrateurs dit ce qui sort, il ne sert pas à l'ouvrir.
             if link.owner_id != self.env.user and not self.env.su:
                 link.url_ics = link.url_webcal = link.url_freebusy = link.url_page = False
                 continue
@@ -115,13 +128,13 @@ class BfCalendarShareLink(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            # Le jeton se tire ici, jamais par l'appelant (relecture adverse, B2 :
+            # Le jeton se tire ici, jamais par l'appelant (un jeton choisi comme
             # « cccc… » était accepté).
             vals.pop("token", None)
         return super().create(vals_list)
 
     def write(self, vals):
-        # Relecture adverse, B2 : changer le propriétaire après coup publiait
+        # Changer le propriétaire après coup publiait
         # l'agenda d'autrui ; écrire le jeton donnait des jetons faibles. Les deux
         # ne changent que par les boutons (sudo, après vérification d'accès).
         change = ("token" in vals and any(l.token != vals["token"] for l in self)) or \
@@ -168,7 +181,7 @@ class BfCalendarShareLink(models.Model):
         if not link or not link.active:
             return self.browse()
         # Le jour du PROPRIÉTAIRE : appelé par l'usager public (UTC), le lien
-        # expirait quatre heures trop tôt le soir (relecture adverse).
+        # expirait quatre heures trop tôt le soir.
         if link.date_expiry and link.date_expiry < fields.Date.context_today(
                 link.with_context(tz=link.owner_id.tz or "UTC")):
             return self.browse()
@@ -203,7 +216,7 @@ class BfCalendarShareLink(models.Model):
         if "bf_event_status" in events._fields:
             events = events.filtered(lambda e: e.bf_event_status != "cancelled")
         moi = self.owner_id.partner_id
-        # Une invitation refusée n'occupe pas l'agenda (relecture adverse).
+        # Une invitation refusée n'occupe pas l'agenda.
         return events.filtered(lambda e: e.user_id == self.owner_id or not any(
             a.partner_id == moi and a.state == "declined" for a in e.attendee_ids))
 
@@ -243,7 +256,7 @@ class BfCalendarShareLink(models.Model):
         domaine = (self.env["ir.config_parameter"].sudo().get_param("web.base.url", "") or "symbifox")
         domaine = domaine.split("//")[-1].split("/")[0] or "symbifox"
         # Ni l'UID Nextcloud ni les ids : une empreinte propre au lien, stable
-        # d'une lecture à l'autre (relecture adverse).
+        # d'une lecture à l'autre.
         empreinte = hmac(self.env(su=True), "bf_calendar_share.uid", "%s:%s" % (self.id, event.id))
         return "%s@%s" % (empreinte[:32], domaine)
 

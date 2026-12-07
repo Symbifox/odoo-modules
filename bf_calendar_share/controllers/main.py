@@ -1,5 +1,5 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-"""Les trois adresses d'un lien de partage (lot 5).
+"""Les trois adresses d'un lien de partage.
 
 Publiques par nature : le jeton est la seule clé, et aucune adresse ne porte
 un identifiant d'événement. Un jeton inconnu, révoqué, expiré ou d'un compte

@@ -1,13 +1,13 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-"""Ce qu'un collègue voit de mes rencontres, selon le niveau de partage (lot 4).
+"""Ce qu'un collègue voit de mes rencontres, selon le niveau de partage.
 
 Le cœur d'Odoo 18 ne connaît que deux niveaux, réglés par l'auteur de chaque
 événement : tout (sauf le privé), ou « Occupé » (privé). Ce module ajoute,
 par agenda et par collègue, « disponibilités seulement » et « titres et
 lieux » au-dessous, et « modifier » au-dessus.
 
-⚠️ Un masquage d'AFFICHAGE, pas une frontière de sécurité (arbitrage
-du 2026-10-14, après la relecture adverse) : il reprend le mécanisme du cœur
+⚠️ Un masquage d'AFFICHAGE, pas une frontière de sécurité (choix
+délibéré) : il reprend le mécanisme du cœur
 pour le privé (`_fetch_query` remplace les valeurs en cache), et couvre la
 grille, la bulle, le formulaire, les noms affichés, les participants et le fil
 de discussion. Restent hors d'atteinte, comme pour le privé du cœur : la
@@ -18,15 +18,18 @@ Ne change rien à l'installation : le niveau par défaut est « tous les
 détails », le comportement du cœur.
 """
 
+import logging
 import threading
 from itertools import repeat
 
-from odoo import SUPERUSER_ID, _, api, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import AccessError
 from odoo.http import request
 from odoo.osv.expression import AND
 
 from .res_users import RANG
+
+_logger = logging.getLogger(__name__)
 
 GROUPE_TOUT_VOIR = "bf_calendar_share.group_calendar_see_all"
 
@@ -47,16 +50,16 @@ def _exempt(env):
     Un masquage d'AFFICHAGE (arbitrage du 2026-10-14) : il vaut pour ce qu'un usager
     voit à l'écran ou demande par RPC, pas pour les traitements du serveur. Des
     tâches planifiées tournent sous un vrai compte (rappels d'agenda sous
-    l'uid 2 chez BF) : masquées, elles cessaient sans bruit de rappeler les
-    rencontres d'un collègue restreint (relecture adverse, second tour, B-2).
+    l'administrateur, par exemple) : masquées, elles cessaient sans bruit de rappeler les
+    rencontres d'un collègue restreint.
     Les essais, eux, éprouvent le masque sans requête.
 
     Le superutilisateur et les comptes techniques voient tout.
 
-    Plus de clé de contexte (relecture adverse, B1 : le contexte d'un appel RPC
+    Plus de clé de contexte (le contexte d'un appel RPC
     appartient à l'appelant, qui défaisait tout le masquage). Une lecture en
     sudo pour le compte d'un usager reste masquée pour lui : `env.uid` reste le
-    sien (relecture adverse, M1 : noms affichés calculés en sudo).
+    sien (sans quoi les noms affichés se calculaient en sudo).
     """
     if not request and not getattr(threading.current_thread(), "testing", False):
         return True
@@ -92,6 +95,80 @@ def niveaux_sql(env, event_ids):
 class CalendarEvent(models.Model):
     _inherit = "calendar.event"
 
+    # ------------------------------------------------------------------
+    # Qui est déjà pris à cette heure
+    # ------------------------------------------------------------------
+
+    def _bf_collegues_occupes(self):
+        """Les partenaires internes invités qui ont AUTRE CHOSE à cette heure.
+
+        Ce que coûtait son absence : un aller-retour de
+        courriels (« es-tu libre jeudi ? ») pour une information que la base
+        connaissait déjà.
+
+        ⚠️ **Ça ne divulgue rien de neuf**, et c'est mesuré, pas supposé : le
+        niveau de partage le plus FERMÉ de ce module s'appelle « disponibilité
+        seulement » (`freebusy`), et il accorde précisément de savoir qu'un
+        créneau est pris. Il n'existe aucun niveau « rien ». Le nom de l'autre
+        rencontre, lui, n'est jamais lu ici.
+
+        🔴 La lecture passe par un `_read_group` sur `calendar.attendee`, pas
+        par les champs des rencontres trouvées : `_fetch_query` masque
+        `partner_ids` au niveau `freebusy`, donc lire les invités de la
+        rencontre concurrente rendrait `False` et l'on conclurait que personne
+        n'est pris. L'agrégat répond à la seule question posée, et il y répond
+        en une requête pour toute la liste.
+
+        Un invité qui a REFUSÉ l'autre rencontre n'est pas pris, et une
+        rencontre marquée « libre » n'occupe personne.
+        """
+        self.ensure_one()
+        Partner = self.env["res.partner"]
+        if not self.start or not self.stop:
+            return Partner
+        internes = self.partner_ids.filtered(
+            lambda p: any(not u.share
+                          for u in p.with_context(active_test=False).user_ids))
+        if not internes:
+            return Partner
+        groupes = self.env["calendar.attendee"]._read_group(
+            [("partner_id", "in", internes.ids),
+             ("state", "!=", "declined"),
+             ("event_id", "not in", self.ids),
+             ("event_id.start", "<", self.stop),
+             ("event_id.stop", ">", self.start),
+             ("event_id.show_as", "=", "busy"),
+             ("event_id.active", "=", True)],
+            groupby=["partner_id"])
+        occupes = {partenaire.id for (partenaire,) in groupes}
+        return internes.filtered(lambda p: p.id in occupes)
+
+    bf_occupes_info = fields.Char(
+        string="Already busy",
+        compute="_compute_bf_occupes_info",
+        help="Colleagues invited to this meeting who already have something "
+             "else at this time. Their other meeting is never named here.",
+    )
+
+    @api.depends("start", "stop", "partner_ids")
+    @api.depends_context("uid")
+    def _compute_bf_occupes_info(self):
+        """⚠️ Non stocké, et volontairement ABSENT de la vue calendrier.
+
+        Le client web lit tous les champs d'une vue : posé dans la grille, ce
+        calcul partirait en requête par rencontre affichée (un champ de vue
+        non gardé a déjà bloqué l'ouverture d'un calendrier). Il vit
+        donc sur le formulaire, où il ne concerne qu'une rencontre.
+        """
+        for event in self:
+            try:
+                occupes = event._bf_collegues_occupes()
+            except Exception:  # noqa: BLE001 - une info ne bloque pas un formulaire
+                _logger.warning(
+                    "Disponibilités illisibles pour la rencontre %s", event.id)
+                occupes = self.env["res.partner"]
+            event.bf_occupes_info = ", ".join(occupes.mapped("name")) or False
+
     def _bf_share_niveaux(self):
         if _exempt(self.env):
             return {}
@@ -124,7 +201,7 @@ class CalendarEvent(models.Model):
     def _compute_display_name(self):
         # « Occupé » d'abord, et le cœur seulement pour les autres : appelé sur
         # une rencontre masquée, il déposait le vrai titre dans le cache partagé
-        # (relecture adverse, second tour, m-1).
+        #.
         niveaux = self._bf_share_niveaux()
         masquees = self.filtered(lambda e: niveaux.get(e.id) == "freebusy")
         masquees.display_name = _("Busy")
@@ -153,7 +230,7 @@ class CalendarEvent(models.Model):
                     raise self.env["ir.rule"]._make_access_error("write", restreints[:1])
                 # Les bascules du tableau de bord (bf_meeting, « écarter ») passent
                 # en sudo, après la lecture vérifiée ; `check_access('write')`
-                # les refusait sinon (relecture adverse, second tour, M-1).
+                # les refusait sinon.
                 self.check_access("read")
                 return super(CalendarEvent, self.sudo()).write(vals)
         return super().write(vals)
@@ -169,7 +246,7 @@ class CalendarEvent(models.Model):
     def _get_mail_message_access(self, res_ids, operation, model_name=None):
         """Le fil d'une rencontre restreinte se lit comme si on devait pouvoir l'écrire.
 
-        Relecture adverse, B3 : le masquage porte sur les champs, et le fil de
+        Le masquage porte sur les champs, et le fil de
         discussion (courriels, notes, valeurs suivies) restait lisible en entier.
         Exiger le droit d'écrire le referme au-dessous de « tous les détails ».
         """
@@ -183,7 +260,7 @@ class CalendarEvent(models.Model):
     def _thread_to_store(self, store, /, *, fields=None, request_list=None):
         """Le fil d'une rencontre restreinte s'ouvre sans pièces jointes ni abonnés.
 
-        Relecture adverse, second tour, B-1 : les messages étaient fermés, mais le
+        Les messages étaient fermés, mais le
         panneau du fil servait encore les pièces jointes et les abonnés (nom et
         courriel des tiers).
         """
@@ -256,7 +333,7 @@ class CalendarAttendee(models.Model):
     def _fetch_query(self, query, fields):
         """Les participants d'une rencontre restreinte ne se lisent pas par la bande.
 
-        Relecture adverse, M1 : `calendar.attendee` est lisible par tous les
+        `calendar.attendee` est lisible par tous les
         internes (règle du cœur 1=1), et rendait nom et courriel des tiers d'une
         rencontre que le collègue ne voit qu'« Occupé ».
         """
@@ -291,7 +368,7 @@ class IrAttachment(models.Model):
     _inherit = "ir.attachment"
 
     def check(self, mode, values=None):
-        """Les pièces jointes d'une rencontre restreinte ne se lisent pas (second tour, B-1).
+        """Les pièces jointes d'une rencontre restreinte ne se lisent pas.
 
         Le cœur ne demande que la lecture de la rencontre, qui reste permise
         (masquée) au-dessous de « tous les détails ».
@@ -327,7 +404,7 @@ class MailFollowers(models.Model):
     _inherit = "mail.followers"
 
     def _fetch_query(self, query, fields):
-        """Les abonnés d'une rencontre restreinte ne se lisent pas par la bande (second tour, B-1)."""
+        """Les abonnés d'une rencontre restreinte ne se lisent pas par la bande."""
         abonnes = super()._fetch_query(query, fields)
         if self.env.su or _exempt(self.env):
             return abonnes

@@ -1,5 +1,5 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-"""Partager son agenda avec un collègue, à un niveau choisi (lot 4)."""
+"""Partager son agenda avec un collègue, à un niveau choisi."""
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
@@ -37,7 +37,7 @@ class BfCalendarShare(models.Model):
                 raise ValidationError(_("A calendar can only be shared with an internal user here."))
 
     def write(self, vals):
-        # Relecture adverse, B2 : la règle d'accès se vérifie AVANT l'écriture ;
+        # La règle d'accès se vérifie AVANT l'écriture ;
         # changer ensuite le propriétaire s'accordait un niveau sur l'agenda d'autrui.
         if "owner_id" in vals and any(s.owner_id.id != vals["owner_id"] for s in self) \
                 and not (self.env.su or self.env.user.has_group("base.group_system")):

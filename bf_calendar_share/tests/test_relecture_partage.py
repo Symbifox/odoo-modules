@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Partage : ce que la relecture adverse du lot 4-5 a demandé d'éprouver."""
+"""Partage : les cas limites, éprouvés un à un."""
 
 from datetime import timedelta
 
@@ -124,7 +124,7 @@ class TestRelecturePartage(TransactionCase):
         Link._cron_bf_rappels_et_menage()
         self.assertFalse(lien.activity_ids)
 
-    # -- second tour --------------------------------------------------------------
+    # -- cas limites, suite -------------------------------------------------------
 
     def test_b1bis_pieces_jointes_fermees(self):
         piece = self.env["ir.attachment"].create({

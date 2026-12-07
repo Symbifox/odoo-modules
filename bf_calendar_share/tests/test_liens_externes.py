@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Liens de partage vers l'extérieur (lot 5), servis en HTTP."""
+"""Liens de partage vers l'extérieur, servis en HTTP."""
 
 from datetime import datetime, timedelta
 

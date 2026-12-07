@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+      « Qui est déjà pris » sur le formulaire d'une
+      rencontre, et un écran pour regarder l'équipe au lieu d'écrire.
+
+      ⚠️ Sur le FORMULAIRE seulement. Le client web lit tous les champs d'une
+      vue, invisibles compris : posé dans la grille du calendrier, ce champ
+      partirait en requête par rencontre affichée.
+    -->
+    <record id="view_calendar_event_form_bf_occupes" model="ir.ui.view">
+        <field name="name">calendar.event.form.bf.occupes</field>
+        <field name="model">calendar.event</field>
+        <field name="inherit_id" ref="calendar.view_calendar_event_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_ids" position="after">
+                <field name="bf_occupes_info" invisible="not bf_occupes_info"
+                       readonly="1"
+                       groups="base.group_user"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="bf_calendar_share_action_equipe" model="ir.actions.act_window">
+        <field name="name">Team availability</field>
+        <field name="res_model">calendar.event</field>
+        <field name="view_mode">calendar,list</field>
+        <!--
+          Domaine pointé plutôt que calculé : « une rencontre qui a au moins un
+          invité interne ». Pas besoin de Python pour ça, et le masquage de ce
+          module fait le reste — ce qu'on n'a pas le droit de voir s'affiche
+          « Occupé », ce qui est exactement ce qu'on vient chercher ici.
+        -->
+        <field name="domain">[('partner_ids.user_ids.share', '=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Nothing in your colleagues' calendars for this period.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="bf_calendar_share_menu_equipe"
+              action="bf_calendar_share_action_equipe"
+              parent="calendar.mail_menu_calendar"
+              sequence="15"/>
+
+</odoo>

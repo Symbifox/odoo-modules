@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Partage interne de l'agenda par niveau (lot 4)."""
+"""Partage interne de l'agenda par niveau."""
 
 from datetime import datetime
 
