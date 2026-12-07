@@ -36,7 +36,7 @@ class DailyDigestConfig(models.Model):
     _inherit = "daily.digest.config"
 
     include_helpdesk = fields.Boolean(
-        string="Assistance (billets et notifications)", default=True)
+        string="Helpdesk (tickets and notifications)", default=True)
 
     def _helpdesk_daily_items(self, user):
         return self.env["helpdesk.agent.notify.item"].sudo().search([
@@ -146,7 +146,19 @@ class HelpdeskAgentNotifyItem(models.Model):
 
     @api.model
     def _daily_handled_by_digest(self, user):
-        return bool(self.env["daily.digest.config"].sudo().search_count([
+        # `recipient_user_ids` et non `user_ids` : depuis
+        # daily_todo_digest 18.0.3.0.0, un gabarit peut viser un GROUPE, et
+        # une recherche sur les destinataires nommés rate quelqu'un qui n'est
+        # couvert que par son groupe — ses billets seraient notifiés deux
+        # fois, par le briefing et par l'avis d'agent.
+        Config = self.env["daily.digest.config"].sudo()
+        # ⚠️ `recipient_user_ids` n'existe qu'à partir de daily_todo_digest
+        # 18.0.3.0.0. Sur un locataire resté en 2.3.0, le citer dans un domaine
+        # lève et tue le cron des avis d'agent : on retombe alors sur les
+        # destinataires nommés, qui est exactement l'ancien comportement.
+        champ = ("recipient_user_ids" if "recipient_user_ids" in Config._fields
+                 else "user_ids")
+        return bool(Config.search_count([
             ("active", "=", True), ("include_helpdesk", "=", True),
-            ("user_ids", "in", user.ids),
+            (champ, "in", user.ids),
         ]))

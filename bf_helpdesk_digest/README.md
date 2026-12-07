@@ -55,6 +55,8 @@ modules published under the Business Source License 1.1; see their READMEs.
 
 | Version | Change |
 |---|---|
+| 18.0.1.0.5 | The setting is written in English in the source; the French ships in `i18n/fr_CA.po`. |
+| 18.0.1.0.4 | "Is this person covered by a digest?" now reads the digest's recipients, named users AND members of the targeted groups (`daily_todo_digest` 18.0.3.0.0): someone covered only through a group no longer gets their tickets twice, once in the digest and once by the agent notice. With an older `daily_todo_digest`, it falls back to the named users. |
 | 18.0.1.0.3 | Daily notifications are marked as sent again when another installed module opens a savepoint while the digest email goes out: they no longer come back in the next digest, nor get sent a second time by the 26-hour safety net. |
 | 18.0.1.0.2 | Test only: the 26-hour safety-net test no longer depends on the time of day it runs. |
 | 18.0.1.0.1 | Notification items are marked as sent only once the digest actually goes out: a preview of the digest no longer consumes them. |
