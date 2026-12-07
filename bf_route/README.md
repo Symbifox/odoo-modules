@@ -114,6 +114,12 @@ your server (the map's background tiles excepted, see *Known limits*).
   that version asks every worker whose company reads positions to read it
   again. A company that replaced the standard text keeps its own: review it
   against those two points.
+  Since 18.0.1.5.0 the standard notice also has a paragraph on the button that
+  starts the navigation: on Android the destination goes to the phone's own
+  applications; on an iPhone and on a computer, Apple Maps, Google Maps or Waze
+  open, outside Canada, and receive the stop's coordinates or its address, never
+  the customer's name nor the worker's own position, and nothing before the tap.
+  That version asks everyone to read the notice again.
 - **Mileage**: odometer at the start and end of the day, logged to the
   vehicle (`fleet.vehicle.odometer`); planned distance and driving time from
   OSRM.

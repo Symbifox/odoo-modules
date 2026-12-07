@@ -1,6 +1,6 @@
 {
     "name": "Symbifox Work Routes",
-    "version": "18.0.1.4.0",
+    "version": "18.0.1.5.0",
     "category": "Services/Field Service",
     "summary": "Recurring routes for people on the road: stops in order, proof at each stop, "
                "mileage, alerts, and a phone screen for the worker",

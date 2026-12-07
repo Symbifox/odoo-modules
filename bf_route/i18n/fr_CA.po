@@ -131,6 +131,28 @@ msgstr "1 jour"
 #. odoo-python
 #: code:addons/bf_route/models/bf_route_notice.py:0
 msgid ""
+"<p><b>The button that starts the navigation.</b> When you tap it on a "
+"stop, the destination goes to the application you pick. On Android your "
+"phone's own applications are offered, and nothing goes to a web "
+"service. On an iPhone and on a computer, Apple Maps, Google Maps or "
+"Waze open, and those services are outside Canada; they then receive the "
+"stop's coordinates, or its address when it has none, never the "
+"customer's name and never your own position. Nothing leaves before your "
+"tap.</p>"
+msgstr ""
+"<p><b>Le bouton qui lance la navigation.</b> Quand vous le touchez sur "
+"un arrêt, la destination part vers l'application que vous choisissez. "
+"Sur Android, ce sont les applications de votre téléphone qui vous sont "
+"offertes, et rien ne part vers un service web. Sur iPhone et sur un "
+"ordinateur, Apple Plans, Google Maps ou Waze s'ouvrent, et ces services "
+"sont à l'extérieur du Canada ; ils reçoivent alors la coordonnée de "
+"l'arrêt, ou son adresse s'il n'en a pas, jamais le nom du client et "
+"jamais votre propre position. Rien ne part avant votre toucher.</p>"
+
+#. module: bf_route
+#. odoo-python
+#: code:addons/bf_route/models/bf_route_notice.py:0
+msgid ""
 "<p><b>The map of your day.</b> Its background comes from OpenStreetMap, "
 "outside Canada. That service receives your phone's address on the internet "
 "and the area the map is showing, which is the area you are in. Your "

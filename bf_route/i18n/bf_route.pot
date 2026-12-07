@@ -121,6 +121,20 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_route/models/bf_route_notice.py:0
 msgid ""
+"<p><b>The button that starts the navigation.</b> When you tap it on a "
+"stop, the destination goes to the application you pick. On Android your "
+"phone's own applications are offered, and nothing goes to a web "
+"service. On an iPhone and on a computer, Apple Maps, Google Maps or "
+"Waze open, and those services are outside Canada; they then receive the "
+"stop's coordinates, or its address when it has none, never the "
+"customer's name and never your own position. Nothing leaves before your "
+"tap.</p>"
+msgstr ""
+
+#. module: bf_route
+#. odoo-python
+#: code:addons/bf_route/models/bf_route_notice.py:0
+msgid ""
 "<p><b>The map of your day.</b> Its background comes from OpenStreetMap, "
 "outside Canada. That service receives your phone's address on the internet "
 "and the area the map is showing, which is the area you are in. Your "

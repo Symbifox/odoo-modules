@@ -93,18 +93,22 @@ class BfRouteNoticeAck(models.Model):
             "<p>Your phone asks for your permission the first time. If you refuse, the stops "
             "are marked without a position.</p>",
             how_long=self._retention_text(company.bf_route_position_days or 90),
-        )) + self._map_notice()
+        )) + self._map_notice() + self._nav_notice()
 
     @api.model
     def _map_notice(self):
         """The paragraph about the map background, because it leaves the country.
 
-        ⚠️ When no `bf_route.tile_url` is set, which is the default, the
-        background comes from the OpenStreetMap Foundation, in the United Kingdom. The
-        viewer's browser fetches it, which means that service receives the phone's address
-        on the internet and a tile centred on where the person is. The positions never go
-        there, but the area does, and s. 8.1 asks that the person be told what technology is
-        used. s. 17 covers the transfer itself, in the privacy impact assessment.
+        ⚠️ A company may point `bf_route.tile_url` at its own tile server, and its
+        people then read the second variant. Where it is empty, which is the default, the
+        background comes from the OpenStreetMap Foundation, and that Foundation's own policy
+        EXCLUDES tile requests from the sentence placing its data in the United Kingdom and
+        the Netherlands: it names no country for the cache network that serves them. Either
+        way the viewer's browser fetches the background, which means that service receives
+        the phone's address on the internet and a tile centred on where the person is. The
+        positions never go there, but the area does, and s. 8.1 asks that the person be told
+        what technology is used. s. 17 covers the transfer itself, in the privacy impact
+        assessment.
 
         Two variants rather than one hedged sentence: a company that set up its own tile
         server is told the truth about ITS service, and a company that did not is told the
@@ -126,10 +130,41 @@ class BfRouteNoticeAck(models.Model):
             "the area the map is showing, which is the area you are in. Your positions "
             "themselves are never sent to it.</p>"))
 
+    @api.model
+    def _nav_notice(self):
+        """The paragraph about the navigation links, because the destination leaves the country.
+
+        ⚠️ Read in ``navLinks()`` (static/src/ma_route/ma_route.js):
+        on Android the stop is handed to the phone's own applications through a ``geo:`` link,
+        so nothing reaches a web service; on an iPhone and on a desktop the links are ``https``
+        and open Apple Maps, Google Maps or Waze, which are outside Canada. What leaves is the
+        stop's coordinate, or its address when it has none, never the customer's name, and
+        never the worker's own position. No link is built at all without a coordinate or an
+        address, and nothing leaves before the tap.
+
+        One paragraph and not two variants, unlike the map background: the same person may
+        work from a phone and from a computer, and the notice is read once.
+
+        ⚠️ A block of its own, not a fragment spliced into the sentences above: each one is a
+        whole paragraph and translates as one.
+
+        The links stay and the notice names the flow, because what was missing was the
+        information and not the minimisation.
+        """
+        return Markup(_(
+            "<p><b>The button that starts the navigation.</b> When you tap it on a stop, "
+            "the destination goes to the application you pick. On Android your phone's own "
+            "applications are offered, and nothing goes to a web service. On an iPhone and "
+            "on a computer, Apple Maps, Google Maps or Waze open, and those services are "
+            "outside Canada; they then receive the stop's coordinates, or its address when "
+            "it has none, never the customer's name and never your own position. Nothing "
+            "leaves before your tap.</p>"))
+
     # ⚠️ Changing the text above is not enough to make anyone read it again: the version
     # only moves when a COMPANY field is written, and this default is Python. A migration
     # bumps the version of every company that has the positions on. See
-    # migrations/18.0.1.4.0/post-10-notice-version.py.
+    # migrations/18.0.1.4.0/post-10-notice-version.py and
+    # migrations/18.0.1.5.0/post-10-notice-version.py.
     @api.model
     def _retention_text(self, days):
         return _("1 day") if days == 1 else _("%s days", days)
