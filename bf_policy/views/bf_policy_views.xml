@@ -73,6 +73,8 @@
                          placeholder="https://nextcloud.example.com"/>
                   <field name="nextcloud_oidc_client_id"
                          placeholder="client_id du fournisseur Nextcloud dans Authentik"/>
+                  <field name="vault_url"
+                         placeholder="https://vault.example.com"/>
                 </group>
               </group>
             </page>
@@ -97,6 +99,7 @@
                 <field name="tpm_autounlock"/>
                 <field name="tpm_pcrs" invisible="not tpm_autounlock"/>
                 <field name="disk_escrow"/>
+                <field name="revoke_action"/>
               </group>
               <div class="text-muted" invisible="not disk_escrow">
                 Le séquestre exige une clé de chiffrement posée HORS de la base,
@@ -479,6 +482,28 @@
         <field name="sync_count"/>
         <field name="disk_escrowed" widget="boolean_toggle" readonly="1"
                optional="show"/>
+        <!-- groups= sur le noeud comme sur le champ : sans ça, la colonne
+             serait retiree de l'arche pour qui n'a pas le droit et la liste
+             demanderait quand meme un champ illisible. -->
+        <field name="wipe_state" optional="show" groups="bf_policy.group_machine_wipe"/>
+        <!-- Sans colonne ni filtre, la cle restait au sequestre
+             indefiniment et personne ne savait qu'un geste attendait. Pas de
+             groups= : savoir qu'un disque reste a constater n'est pas lire une
+             cle, et c'est l'exploitation courante qui doit le voir. -->
+        <field name="disk_escrow_to_drop" optional="show" readonly="1"
+               widget="boolean_toggle" string="A constater"/>
+        <!-- Un effacement incomplet qui ne se voit pas est un effacement qu'on
+             croit fait. Et il ne se voit PAS dans « A constater » : son
+             marqueur de sequestre n'est justement pas leve, puisque la cle
+             doit rester. Il lui faut donc sa propre colonne. -->
+        <field name="wipe_incomplete" optional="show" readonly="1"
+               widget="boolean_toggle" string="Effacement incomplet"
+               groups="bf_policy.group_machine_wipe"/>
+        <!-- Repond a « sur combien de postes du parc un ordre
+             s'executerait-il vraiment ? », qui etait indevinable. -->
+        <field name="agent_departure_capable" optional="hide" readonly="1"
+               widget="boolean_toggle"/>
+        <field name="last_seen_capabilities" optional="hide"/>
         <field name="os_version" optional="hide"/>
         <field name="last_seen_ip" optional="hide"/>
         <field name="enrolled_on" optional="hide"/>
@@ -497,6 +522,22 @@
           <button name="action_revoke" type="object" string="Révoquer"
                   class="btn-danger" invisible="not active"
                   confirm="Révoquer ce poste ? Il gardera sa dernière politique connue, mais ne pourra plus la re-tirer ni se re-enrôler."/>
+          <!-- `wipe_state == 'done'` tout court masquait ce bouton apres
+               un VERROUILLAGE confirme, alors que le Python autorise
+               explicitement un nouvel ordre — et depuis que
+               `write` refuse tout `wipe_*` de passage, l'echappatoire par un
+               `write` direct n'existe plus : le cul-de-sac avait simplement
+               change de place. On ne masque donc que pour un EFFACEMENT
+               confirme, le seul cas ou il n'y a plus rien a atteindre. -->
+          <button name="action_order_departure" type="object"
+                  string="Depart de la personne" class="btn-danger"
+                  groups="bf_policy.group_machine_wipe"
+                  invisible="not active or wipe_pending or (wipe_state == 'done' and wipe_mode == 'wipe')"/>
+          <button name="action_cancel_departure" type="object"
+                  string="Annuler l'ordre" class="btn-secondary"
+                  groups="bf_policy.group_machine_wipe"
+                  invisible="not wipe_pending"
+                  confirm="Retirer l'ordre du serveur ? Un poste qui l'a deja recu peut encore l'executer : cette annulation ne rattrape pas un poste en vol."/>
           <button name="action_reveal_passphrase" type="object"
                   string="Révéler la phrase de passe"
                   groups="bf_policy.group_disk_escrow_read"
@@ -507,10 +548,42 @@
                   groups="bf_policy.group_disk_escrow_read"
                   invisible="not disk_escrowed"
                   confirm="Retirer la phrase de passe du dépôt ? Elle est irrécupérable ensuite. À ne faire que si le disque a été détruit ou réinitialisé."/>
+          <!-- Le meme geste, par le droit de GARDIEN : un compte rendu
+               d'effacement ne detruit plus la cle, il la marque a retirer.
+               Detruire la derniere cle d'un disque est du cote de
+               l'effacement, pas de la recuperation. -->
+          <!-- ⚠️ Plus de `or not disk_escrowed` dans la condition : un poste
+               SANS phrase sequestree porte quand meme le marqueur apres un
+               « done », et son marqueur restait alors leve pour toujours.
+               Depuis cette garde, c'est ce marqueur qui dit si « deja efface » vaut
+               constate ou simple parole du poste : il faut pouvoir le
+               baisser. Le libelle dit le geste, pas seulement son effet. -->
+          <button name="action_drop_escrow" type="object"
+                  string="Constater le disque et retirer le sequestre"
+                  class="btn-danger"
+                  groups="bf_policy.group_machine_wipe"
+                  invisible="not disk_escrow_to_drop"
+                  confirm="Le poste a dit avoir detruit ses emplacements de cles. Avez-vous constate l'etat du disque ? La phrase de passe sequestree, s'il y en a une, est irrecuperable ensuite — et ce poste ne pourra plus recevoir de nouvel ordre d'effacement."/>
         </header>
         <sheet>
           <widget name="web_ribbon" title="Révoquée" bg_color="text-bg-danger"
                   invisible="active"/>
+          <!-- Un ruban par mode : « Efface » sur un poste simplement
+               verrouille, disque intact, disait le contraire de la verite.
+               Et « condamne » plutot qu'« efface » : aucun secteur n'a ete
+               reecrit, ce sont les emplacements de cles qui ont disparu. -->
+          <widget name="web_ribbon" title="Disque condamne" bg_color="text-bg-dark"
+                  groups="bf_policy.group_machine_wipe"
+                  invisible="wipe_state != 'done' or wipe_mode != 'wipe' or wipe_incomplete"/>
+          <!-- ⚠️ Un effacement INCOMPLET ne s'annonce pas « condamne » : le
+               poste a laisse intact au moins un volume chiffre qui lui
+               appartient, et ce volume s'ouvre encore. -->
+          <widget name="web_ribbon" title="Effacement incomplet" bg_color="text-bg-danger"
+                  groups="bf_policy.group_machine_wipe"
+                  invisible="wipe_state != 'done' or wipe_mode != 'wipe' or not wipe_incomplete"/>
+          <widget name="web_ribbon" title="Compte verrouille" bg_color="text-bg-warning"
+                  groups="bf_policy.group_machine_wipe"
+                  invisible="wipe_state != 'done' or wipe_mode != 'lock'"/>
           <div class="oe_title">
             <h1><field name="hostname" readonly="1"/></h1>
           </div>
@@ -523,15 +596,124 @@
               <field name="org_id" readonly="1"/>
               <field name="machine_uuid"/>
               <field name="os_version"/>
+              <field name="enrol_amr"/>
               <field name="active" invisible="1"/>
+              <field name="wipe_pending" invisible="1" groups="bf_policy.group_machine_wipe"/>
             </group>
             <group string="Synchronisation">
               <field name="enrolled_on"/>
               <field name="last_seen"/>
               <field name="last_seen_ip"/>
               <field name="sync_count"/>
+              <!-- « Ordre remis au poste » ne voulait pas dire
+                   « remis a un agent qui sait le lire ». Le poste l'annonce
+                   maintenant a chaque synchronisation. -->
+              <field name="agent_departure_capable"/>
+              <field name="last_seen_capabilities"
+                     invisible="not last_seen_capabilities"/>
+              <field name="capabilities_seen_on"
+                     invisible="not last_seen_capabilities"/>
             </group>
           </group>
+          <group string="Depart de la personne" groups="bf_policy.group_machine_wipe"
+                 invisible="wipe_state == 'none'">
+            <field name="wipe_state" readonly="1"/>
+            <field name="wipe_mode" readonly="1"/>
+            <field name="wipe_reason" readonly="1"/>
+            <field name="wipe_seat_only" readonly="1"
+                   invisible="wipe_mode != 'lock'"/>
+            <field name="wipe_target_login" readonly="1"
+                   invisible="wipe_mode != 'lock'"/>
+            <field name="wipe_ordered_on" readonly="1"/>
+            <field name="wipe_ordered_by" readonly="1"/>
+            <field name="wipe_delivered_on" readonly="1"/>
+            <field name="wipe_closed_on" readonly="1"
+                   invisible="wipe_state != 'done'"/>
+            <field name="wipe_failures" readonly="1"
+                   invisible="not wipe_failures"/>
+            <field name="wipe_refusals" readonly="1"
+                   invisible="not wipe_refusals"/>
+            <field name="wipe_incomplete" readonly="1"
+                   invisible="not wipe_incomplete"/>
+            <field name="wipe_detail" readonly="1" invisible="not wipe_detail"/>
+          </group>
+          <!-- ⚠️ UNE SEULE ALERTE PAR ETAT, ET LA CONDITION NE PORTE QUE SUR
+               L'ETAT. Avant, « aucune confirmation n'est revenue » et « LE
+               POSTE REFUSE » s'affichaient EN MEME TEMPS en se contredisant :
+               la premiere disait qu'on n'avait rien entendu du poste, la
+               seconde citait ce qu'il venait de repondre. Meme contradiction
+               avec un echec signale. Chaque alerte nomme donc son etat, et un
+               essai verifie qu'il n'en reste jamais deux visibles. -->
+          <div class="alert alert-warning mt-2" role="alert" groups="bf_policy.group_machine_wipe"
+               invisible="wipe_state != 'ordered'">
+            L'ordre est pose mais le poste ne s'est pas encore synchronise : il
+            ne sait rien encore. Tant que « Ordre remis le » est vide, rien n'a
+            quitte le serveur.
+          </div>
+          <div class="alert alert-danger mt-2" role="alert" groups="bf_policy.group_machine_wipe"
+               invisible="wipe_state != 'delivered'">
+            L'ordre est parti vers le poste et aucune confirmation n'est
+            revenue. Un poste eteint, remis a neuf ou jamais rebranche ne
+            confirmera jamais : cette ligne reste visible, elle ne se rangera
+            pas toute seule.
+          </div>
+          <div class="alert alert-warning mt-2" role="alert" groups="bf_policy.group_machine_wipe"
+               invisible="wipe_state != 'failed'">
+            LE POSTE A BUTE, et il a dit sur quoi dans « Dernier retour du
+            poste ». L'ordre reste pose : il le retentera a sa synchronisation
+            suivante. Un compteur qui grimpe demande un regard, pas une attente
+            de plus.
+          </div>
+          <div class="alert alert-danger mt-2" role="alert" groups="bf_policy.group_machine_wipe"
+               invisible="wipe_state != 'refused'">
+            LE POSTE REFUSE CET ORDRE, et il a dit pourquoi dans « Dernier
+            retour du poste ». Ce n'est pas un echec qui se retentera : sa garde
+            a refuse d'agir, et elle refusera de meme a chaque synchronisation
+            tant que la cause est la.
+            <br/>
+            La cause n'est PAS une reinstallation : celle-la tire un UUID neuf,
+            donc une fiche neuve. C'est un
+            <code>/etc/bluefox/machine.json</code> qui n'appartient pas a ce
+            poste — image restauree sur un autre materiel, poste clone, disque
+            deplace : il tient l'identite d'un autre, et sa garde a raison de
+            refuser. Le geste : comparer l'UUID affiche ci-dessus a celui du
+            poste. S'il differe, enroler le poste a neuf — il recoit sa propre
+            fiche — puis annuler cet ordre-ci. S'il concorde, annuler l'ordre :
+            cette fiche n'est plus celle de ce poste.
+          </div>
+          <!-- ⚠️ DISTINCT DE « Disque condamne », parce que ce n'en est pas un.
+               Sans ce bandeau, la fiche affichait « le poste a confirme avoir
+               detruit ses emplacements de cles » alors qu'un volume chiffre du
+               poste est resté intact — et un gardien retirait la phrase
+               sequestree d'un disque parfaitement lisible, celui qui porte
+               l'emplacement de cle de la personne qui part. -->
+          <div class="alert alert-danger mt-2" role="alert" groups="bf_policy.group_machine_wipe"
+               invisible="wipe_state != 'done' or wipe_mode != 'wipe' or not wipe_incomplete">
+            EFFACEMENT INCOMPLET. Le poste a confirme l'ordre, mais il a laisse
+            INTACT au moins un volume chiffre qui lui appartient — une entree de
+            son <code>/etc/crypttab</code> que la ceinture des amovibles a
+            ecartee. Voici ce qu'il a repondu :
+            <field name="wipe_detail" readonly="1" nolabel="1" class="fw-bold d-block mt-1"/>
+            La phrase de passe sequestree est donc CONSERVEE, et il n'y a rien a
+            constater : le volume non traite s'ouvre encore, et l'emplacement de
+            cle de la personne qui part est dedans — elle en connait la phrase.
+            Le geste qui reste est PHYSIQUE, sur ce disque-la. Un nouvel ordre
+            demeure possible sur ce poste : precisement, tout n'a pas ete
+            efface — il faut le reactiver d'abord, comme tout poste revoque.
+          </div>
+          <div class="alert alert-info mt-2" role="alert" groups="bf_policy.group_machine_wipe"
+               invisible="wipe_state != 'done' or wipe_mode != 'wipe' or wipe_incomplete">
+            Le poste a CONFIRME avoir detruit ses emplacements de cles. C'est sa
+            parole : rien ici ne prouve l'etat reel du disque. La verification
+            est un autre geste — regarder le poste, puis presser « Constater le
+            disque et retirer le sequestre », qui est le seul chemin qui efface
+            la phrase de passe.
+            <br/>
+            Tant que ce geste n'a pas ete fait, un NOUVEL ordre reste possible
+            sur ce poste : un « fait » annonce par le poste et jamais constate
+            ne doit pas le rendre inatteignable pour toujours — qui peut POSTer
+            un faux compte rendu pourrait sinon s'immuniser.
+          </div>
           <group string="Séquestre du disque">
             <field name="disk_escrowed" readonly="1"/>
             <field name="disk_escrowed_on" invisible="not disk_escrowed"/>
@@ -540,7 +722,18 @@
                    invisible="not disk_reveal_count"/>
             <field name="disk_last_revealed_by"
                    invisible="not disk_reveal_count"/>
+            <field name="disk_escrow_to_drop" readonly="1"
+                   invisible="not disk_escrow_to_drop"/>
           </group>
+          <div class="text-muted mt-3" groups="bf_policy.group_machine_wipe"
+               invisible="wipe_state != 'none'">
+            « Depart de la personne » demande au poste de fermer la fenetre hors
+            ligne de quelqu'un, ou de detruire ses cles de disque. L'ordre part
+            a la synchronisation suivante du poste ; revoquer d'abord couperait
+            le canal avant que l'ordre ne passe. Un EFFACEMENT confirme archive
+            la fiche ; un verrouillage ne l'archive pas, parce que le poste a un
+            disque intact et doit continuer a recevoir sa politique.
+          </div>
           <div class="text-muted mt-3">
             Le jeton de cette machine n'est rendu qu'une fois, à l'enrôlement :
             Odoo n'en conserve que l'empreinte. Un poste qui doit retrouver un
@@ -554,6 +747,22 @@
             s'ajoute pas après coup, il faudrait réinstaller.
           </div>
         </sheet>
+        <!-- Le fil garde les comptes rendus que le serveur a REFUSES : le
+             detail de la fiche ne porte que le dernier retour, et un disque
+             detruit pendant l'annulation de son ordre ne doit pas disparaitre
+             sans trace.
+
+             ⚠️ `groups=` ICI, ET CE N'EST PAS CE QUI FERME. Le fil
+             rendait en clair ce que les champs `wipe_*` cachent : un
+             `base.group_system` SANS le droit de gardien ne voit aucun champ
+             de l'ordre et lisait l'identifiant de l'ordre dans la note. Ce
+             `groups=` retire le fil de l'ECRAN — mais `mail.message` suit
+             l'ACL du DOCUMENT, et tout `base.group_system` lit les fiches de
+             poste : il peut donc chercher les messages par RPC. Ce qui ferme
+             vraiment, c'est que la note n'ecrit plus que l'AMORCE de
+             l'identifiant (voir `_tracer_compte_rendu_hors_ordre`). Les deux
+             sont la ; seule la seconde tient. -->
+        <chatter groups="bf_policy.group_machine_wipe"/>
       </form>
     </field>
   </record>
@@ -574,6 +783,49 @@
         <separator/>
         <filter name="filter_never_seen" string="Jamais synchronisée"
                 domain="[('last_seen','=',False)]"/>
+        <separator groups="bf_policy.group_machine_wipe"/>
+        <filter name="filter_departure_pending" string="Ordre de depart en attente"
+                groups="bf_policy.group_machine_wipe"
+                domain="[('wipe_state','in',['ordered','delivered','failed','refused'])]"/>
+        <filter name="filter_departure_undelivered" string="Ordre pas encore remis"
+                groups="bf_policy.group_machine_wipe"
+                domain="[('wipe_state','=','ordered')]"/>
+        <filter name="filter_departure_refused" string="Ordre refuse par le poste"
+                groups="bf_policy.group_machine_wipe"
+                domain="[('wipe_state','=','refused')]"/>
+        <!-- Deux filtres et non un : « Effaces » ramenait aussi les postes
+             simplement verrouilles, dont le disque est intact.
+
+             🔴 LA FEUILLE `active` EST CE QUI REND CE FILTRE UTILISABLE.
+             Sans elle, `active_test` ajoute `active = True` au domaine — et un
+             effacement confirme vient precisement d'ARCHIVER la fiche. Le
+             filtre « Disques condamnes » ne pouvait donc JAMAIS ramener une
+             ligne : la regle etait implementee et inoperable. Un leaf
+             `active` explicite desarme l'ajout automatique ; `in [True, False]`
+             plutot que `= False` pour que le filtre reste juste si quelqu'un
+             reactive une fiche a la main. -->
+        <filter name="filter_wiped" string="Disques condamnes"
+                groups="bf_policy.group_machine_wipe"
+                domain="[('wipe_state','=','done'),('wipe_mode','=','wipe'),('wipe_incomplete','=',False),('active','in',[True,False])]"/>
+        <filter name="filter_locked" string="Comptes verrouilles"
+                groups="bf_policy.group_machine_wipe"
+                domain="[('wipe_state','=','done'),('wipe_mode','=','lock'),('active','in',[True,False])]"/>
+        <!-- Un effacement incomplet qui ne se voit pas est un effacement qu'on
+             croit fait — et il n'apparait PAS dans « Sequestre a retirer »,
+             puisque son marqueur reste volontairement baisse pour que la cle
+             ne soit pas retiree. Feuille `active` ici aussi : la fiche est
+             archivee. -->
+        <filter name="filter_wipe_incomplete" string="Effacements incomplets"
+                groups="bf_policy.group_machine_wipe"
+                domain="[('wipe_state','=','done'),('wipe_mode','=','wipe'),('wipe_incomplete','=',True),('active','in',[True,False])]"/>
+        <!-- Le marqueur n'avait ni filtre ni colonne, donc la cle restait
+             en depot indefiniment sans que personne ne sache qu'un geste
+             attendait. Pas de groups= : savoir qu'un disque reste a constater
+             n'est pas lire une cle, et la fiche est archivee — d'ou la feuille
+             `active` ici aussi. -->
+        <separator/>
+        <filter name="filter_escrow_to_drop" string="Sequestre a retirer"
+                domain="[('disk_escrow_to_drop','=',True),('active','in',[True,False])]"/>
         <group expand="0" string="Regrouper par">
           <filter name="group_user" string="Usager" context="{'group_by':'user_id'}"/>
           <filter name="group_seat" string="Shared seat profile" context="{'group_by':'seat_profile_id'}"/>
@@ -595,6 +847,113 @@
         au moment où l'opérateur s'authentifie. Elle re-tire ensuite sa
         politique une fois par jour, sans que personne n'ait à intervenir.
       </p>
+    </field>
+  </record>
+
+  <!-- Ecran de confirmation d'un ordre de depart. Le nom d'hote se
+       retape : un `confirm=` se franchit d'un clic distrait, et pas sur la
+       bonne ligne d'une liste. -->
+  <record id="view_bf_policy_machine_departure_form" model="ir.ui.view">
+    <field name="name">bf.policy.machine.departure.form</field>
+    <field name="model">bf.policy.machine.departure</field>
+    <field name="arch" type="xml">
+      <form string="Depart de la personne">
+        <group>
+          <group string="Le poste vise">
+            <field name="hostname" readonly="1"/>
+            <!-- L'UUID et l'organisation sont la parce que le nom d'hote NE
+                 DISCRIMINE PAS : la seule contrainte d'unicite porte sur
+                 l'UUID, et un poste installe sans nom s'appelle
+                 « blue-fox-os ». Retaper un nom d'hote sur la mauvaise fiche
+                 d'un parc a homonymes etait satisfaisable. -->
+            <field name="machine_uuid" readonly="1"/>
+            <field name="org_id" readonly="1"/>
+            <field name="user_id" readonly="1"/>
+            <field name="last_seen" readonly="1"/>
+            <!-- Ce que le poste a ANNONCE savoir faire a sa
+                 derniere synchronisation. C'est la seule chose qui distingue
+                 « ordre remis » de « remis a un agent qui sait le lire ». -->
+            <field name="agent_departure_capable" readonly="1"/>
+            <field name="last_seen_capabilities" readonly="1"
+                   invisible="not last_seen_capabilities"/>
+          </group>
+          <group string="Ce qu'on demande">
+            <field name="mode"/>
+            <!-- Decoche par defaut : la purge COMPLETE est ce qui ferme la
+                 fenetre hors ligne, et le poste personnel est le cas
+                 courant. La purge ciblee n'invalide que le cache. -->
+            <field name="seat_only" invisible="mode != 'lock'"/>
+            <field name="target_login" invisible="mode != 'lock'"
+                   placeholder="identifiant de la personne qui part"/>
+            <field name="reason" placeholder="Depart du 2026-11-30, portable non rendu"/>
+            <field name="confirmation" placeholder="nom d'hote du poste"/>
+            <!-- La sortie explicite de l'annonce de capacites. Invisible quand le poste a
+                 annonce sa capacite : une case qui ne sert a rien se coche par
+                 habitude, et celle-ci doit rester un geste. -->
+            <field name="force_sans_capacite"
+                   invisible="agent_departure_capable"/>
+          </group>
+          <field name="disk_escrowed" invisible="1"/>
+          <field name="machine_id" invisible="1"/>
+        </group>
+        <!-- Le refus se dit AVANT le clic, pas seulement apres.
+             Le cas qu'il ferme : un poste du parc dont l'image ne porte pas
+             encore l'assistant recevait l'ordre, l'ignorait en sortant 0 avec
+             une unite verte, et la fiche affichait « Ordre remis au poste »
+             pour toujours — ni le serveur ni le poste ne pouvaient le savoir. -->
+        <div class="alert alert-warning mt-2" role="alert"
+             invisible="agent_departure_capable">
+          CE POSTE N'A PAS ANNONCE savoir executer un ordre de depart, et rien
+          ne permet de le deviner : son image est peut-etre anterieure a
+          l'assistant, ou il ne s'est pas synchronise depuis la montee.
+          <br/>
+          Posez-le maintenant et l'ordre partira sans rien verrouiller ni
+          effacer, en laissant la fiche a « Ordre remis au poste ». Montez
+          l'image du poste, attendez sa prochaine synchronisation — dans
+          l'heure s'il est en ligne — puis revenez. Ou cochez « Poser quand
+          meme, j'assume » si vous savez pourquoi vous le faites.
+        </div>
+        <div class="alert alert-danger mt-2" role="alert"
+             invisible="mode != 'wipe'">
+          Le poste detruira les emplacements de cles LUKS de ses volumes
+          chiffres, puis redemarrera. Une fois redemarre, le volume ne s'ouvre
+          plus avec aucune phrase de passe connue, la sequestree comprise.
+          Aucun secteur n'est reecrit : ce sont les cles qui disparaissent.
+        </div>
+        <div class="alert alert-warning mt-2" role="alert"
+             invisible="mode != 'wipe' or not disk_escrowed">
+          La phrase de passe sequestree de ce poste sera MARQUEE a retirer
+          quand le poste confirmera, et conservee jusqu'a ce que quelqu'un
+          constate l'etat du disque et presse « Retirer le sequestre ». Un
+          compte rendu arrive sur la seule parole du poste : detruire la cle
+          la-dessus ferait perdre la recuperation d'un disque peut-etre intact.
+          Si vous avez besoin du contenu, revelez-la AVANT.
+        </div>
+        <div class="alert alert-info mt-2" role="alert"
+             invisible="mode != 'lock'">
+          Le poste purgera le cache d'identifiants de la personne visee : sa
+          session hors ligne cesse tout de suite au lieu de durer encore le
+          nombre de jours autorises. Le disque n'est pas touche.
+          Laissez « Poste partage » DECOCHE pour un poste personnel, le cas
+          courant : la purge complete (invalidation, arret de sssd, retrait des
+          bases de cache) est ce qui ferme reellement la fenetre. Cochez-la
+          pour un POSTE PARTAGE, ou purger tout le cache fermerait la porte aux
+          autres emprunteurs — mais sachez qu'une purge ciblee se contente
+          d'invalider le cache, sans retirer le mot de passe hache : la session
+          hors ligne de la personne visee reste alors ouvrable.
+        </div>
+        <div class="text-muted mt-2">
+          L'ordre partira a la prochaine synchronisation du poste, dans l'heure
+          s'il est en ligne. Un poste eteint le recevra a son retour ; un poste
+          qui ne revient jamais ne le recevra jamais. C'est la limite de tout
+          ordre a distance, pas une particularite de celui-ci.
+        </div>
+        <footer>
+          <button name="action_confirm" type="object" string="Poser l'ordre"
+                  class="btn-danger"/>
+          <button string="Annuler" class="btn-secondary" special="cancel"/>
+        </footer>
+      </form>
     </field>
   </record>
 

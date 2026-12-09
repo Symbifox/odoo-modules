@@ -51,10 +51,12 @@ over an addition.
 |---|---|---|
 | `GET /api/v1/policy/me` | OIDC bearer (Authentik userinfo) | Merged policy for the person installing |
 | `POST /api/v1/policy/enroll` | Same bearer, during installation | Gives the machine an identity of its own and, if enabled, escrows the disk passphrase |
-| `GET /api/v1/policy/machine` | Per-machine secret | Lets an installed machine re-fetch its policy on a timer, with nobody present |
+| `GET /api/v1/policy/machine` | Per-machine secret | Lets an installed machine re-fetch its policy on a timer, with nobody present; while a departure order waits, returns that order instead |
+| `POST /api/v1/policy/departure-done` | Per-machine secret | The machine reports on a departure order: `done`, `failed` or `refused` |
 | `GET /bf_policy/extensions/update.xml` | Public | Chromium update manifest for the extensions this module serves |
 
-The payload schema is in `static/schema/policy.v2.json`. Several tenants can
+The payload schema is in `static/schema/policy.v2.json`; a departure order
+travels in a payload of its own, `static/schema/order.v1.json`. Several tenants can
 share one database: a request is routed to the company whose domain matches the
 host it arrives on, and an unknown host is refused rather than served another
 tenant's policy.
@@ -87,6 +89,70 @@ during enrolment, instead of a person typing one nobody records.
 
 The LDAP service-account password uses the same key and is write-only in the
 form.
+
+### Second factor at enrolment, and the tenant's services
+
+With *MFA required to enrol a machine* on, `/me` and `/enroll` refuse (403
+"second factor required") a token whose `amr` claim lacks `mfa`, before any
+machine record or escrow is written; the installer then installs a standalone,
+unmanaged machine. Re-syncs are not concerned: nobody is present. Each machine
+records the `amr` it was enrolled with.
+
+The policy also serves `services.{nextcloud, vaultwarden, authentik, odoo}.url`
+(https only, `""` otherwise) and `org.name`, so a machine reaches its own
+organisation's services rather than those baked into the image. The vault
+address lives on the org (`vault_url`). Auto-lock is bounded to 0–1440 minutes,
+0 meaning not enforced.
+
+### Departure of the person: lock or wipe
+
+Revoking a machine never touched its disk, and its cached password stayed valid
+offline for `offline_max_days`. A machine record can now carry an **order**:
+
+- **Lock**: purge the credential cache, which closes the offline window at once
+  and leaves the disk untouched. On a shared machine the order can target only
+  the person leaving (it then invalidates their cache instead of closing the
+  window for everyone).
+- **Wipe**: destroy the LUKS keyslots and reboot. Once rebooted, the volume no
+  longer opens with any known passphrase; no sector is rewritten.
+
+How it travels. While an order waits, `/api/v1/policy/machine` answers with a
+payload of its own (`bf-policy/order-v1`) carrying only the order, whether the
+person is still authorised or not; the regular `bf-policy/v2` policy never
+carries it, because it would land in a world-readable file on the machine. An
+agent that does not know that schema writes nothing and says so, instead of
+ignoring the order with a green unit. The machine answers on
+`/api/v1/policy/departure-done` with `done`, `failed` (it will retry) or
+`refused` (its own guard refused, most often because the order does not name
+this machine).
+
+What it takes to post one.
+
+- A dedicated group, *Blue Fox OS — Peut ordonner le depart d'un poste*, which
+  system administration does **not** imply. Outside the confirmation screen,
+  `write` refuses every order field.
+- The screen asks for the hostname to be retyped and shows the machine UUID and
+  the organisation next to it. Author, time and reason stay on the record; the
+  reason is never served to the machine.
+- The machine announces what its agent can do at every sync
+  (`X-BFOS-Capabilities`); the screen **refuses** to post an order on a machine
+  whose last sync did not announce `departure`, unless one deliberately ticks
+  *Poser quand meme, j'assume*.
+- The order travels before the revocation, never after: *Revoke* refuses a
+  machine carrying an undelivered order, and only a confirmed wipe archives the
+  record.
+
+What it does not promise. A machine that never comes back online is never
+wiped, nor is one whose agent cannot read an order. A confirmed wipe is the
+machine's word: the escrowed passphrase is only flagged for removal, and a
+person drops it (*Constater le disque et retirer le sequestre*) after looking
+at the disk. A `done` whose detail starts with
+`INCOMPLET` (an encrypted volume of the machine's own was left intact) is shown
+as such; the record is archived like any wiped machine, and a new order can
+be posted once it is reactivated. Deleting a `res.users` or a
+`bf.policy.org` row removes its machine records in cascade, order included:
+archive a person who leaves, do not delete them. At-rest encryption remains the
+real answer; the wipe is one belt more.
 
 ## Authorization model / Security
 
@@ -122,6 +188,12 @@ form.
   state BEFORE the write and never re-checks it after, so a write right here
   would have let an employee move their own row onto someone else; removing the
   right is what closes it.
+- **Departure orders need the guardian right.** The order fields are behind a
+  `groups=` like the escrowed passphrase, and `write` refuses them outside the
+  confirmation screen. A `groups=` hides reading and writing a column, not
+  `search` or `read_group`: a system administrator without the right can still
+  find which machines carry an order. The guardian right is granted on top of
+  system administration, never instead of it.
 - **LDAP bind password** is only served to orgs whose sign-in mode is sssd/LDAP,
   and then to every authorised installer and enrolled machine of that org (the
   machine needs it for `sssd.conf`): give that directory service account
@@ -129,7 +201,8 @@ form.
 
 ## Requirements
 
-- Odoo 18.0 (Community or Enterprise); depends only on `base` and `web`.
+- Odoo 18.0 (Community or Enterprise); depends on `base`, `web` and `mail`
+  (a refused departure report is kept as a note on the machine record).
 - Python `cryptography` for the escrow and the LDAP bind password (Odoo already
   ships it).
 - An OIDC identity provider exposing a userinfo endpoint and the device
@@ -165,14 +238,12 @@ Linux, which is why this catalogue targets Blue Fox OS machines.
 there must always go UP: Brave replaces an installed extension only when the
 catalogue announces a higher one, so republishing changed bytes under the same
 version reaches no machine at all. The catalogue currently serves *Symbifox
-Signets* 0.4.0 and *Symbifox Tokens* 1.3.0.
+Signets* 0.5.5 and *Symbifox Tokens* 1.3.0.
 
-⚠️ **The *Symbifox Signets* package in this catalogue does not report conformance
-yet.** Reporting ships in a later build of that extension, which also speaks to a
-newer `bf_bookmarks` than the one published here: shipping it against this one
-would break bookmark synchronisation on every machine that updates. The two go out
-together, in a release of their own. Until then, *Policy → Extension Conformance*
-exists and stays empty unless you build the extension yourself.
+*Symbifox Signets* 0.5.5 reports extension conformance, and it speaks to
+`bf_bookmarks` 18.0.1.7.0 or later (browser tree and confirmed changes): update
+`bf_bookmarks` before machines poll this catalogue, or their bookmark
+synchronisation stops.
 
 ## Extension conformance
 
@@ -208,6 +279,15 @@ reported.
 
 ## Changelog
 
+- **18.0.2.15.1** — Second factor at enrolment (`mfa` in the token's `amr`) and
+  the tenant's own services served to machines (`services`, `org.name`,
+  `vault_url`). Departure of the person: a lock or wipe order per machine, in a
+  payload of its own (`order.v1.json`), posted through a confirmation screen by a
+  dedicated guardian right, reported back on `/api/v1/policy/departure-done`,
+  and refused on a machine whose agent has not announced it can read one.
+  `bf.policy.machine` now inherits `mail.thread` (new dependency on `mail`). The
+  catalogue serves *Symbifox Signets* 0.5.5, which reports conformance and needs
+  `bf_bookmarks` 18.0.1.7.0 or later.
 - **18.0.2.14.0** — Extension conformance: a browser profile can report the
   state of the extensions the policy enforces, and only those. Reporting is
   opt-in and nothing is ever blocked. Two new models, read-only for their owner,
@@ -250,5 +330,5 @@ reported.
 ## Licence
 
 Business Source License 1.1 — see [LICENSE](LICENSE). Each version converts to
-LGPL-3.0-or-later on its Change Date (2030-09-26 for this version), or on the
+LGPL-3.0-or-later on its Change Date (2030-12-09 for this version), or on the
 fourth anniversary of its first public distribution, whichever comes first.

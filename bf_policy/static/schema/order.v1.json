@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://symbifox.com/schema/bf-policy.order.v1.json",
+  "title": "Blue Fox OS departure-order payload",
+  "description": "What GET /api/v1/policy/machine returns, with status 200, for a machine that carries a posted and unconfirmed departure order.\n\n⚠️ IT IS THE ONLY PATH AN ORDER TRAVELS. As soon as an order is waiting, this is what the machine gets — whether its user is still authorized or not. A `bf-policy/v2` policy never carries `departure.order` any more. It used to, as an additive key, and that was wrong twice over: the order landed in a world-readable policy-public.json (0644), where the person being locked out could read that a wipe was on its way and where it was rewritten at every pass for as long as the order failed; and an agent that does not know the block simply IGNORED it, exiting 0 with a green unit, while the record read \"order delivered to the machine\" for ever. The accepted consequence: a machine carrying an order gets no policy update while the order is in flight, which is consistent with what it is being asked to do.\n\n⚠️ THIS IS NOT A POLICY, AND IT CANNOT BE MISTAKEN FOR ONE. It has a schema of its own and carries no `install` block, so an agent that validates `schema == \"bf-policy/v2\" and install is a dict` rejects it as off-schema and KEEPS its own policy. That is the intended failure: the previous payload passed that very check — `install: {}` was what let it through — and the agent wrote this stump as its provisioning.json, losing its session configuration without ever running the order.\n\nAn agent that knows this schema takes the ORDER out of it and nothing else: it never goes through writing its policy or its public file.\n\n⚠️ WHAT THE MACHINE MUST SEND BACK, AT EVERY SYNC. The request carries the header `X-BFOS-Capabilities`: a comma-separated list of what this agent can do, lower-case, and `departure` means \"I know how to read a bf-policy/order-v1 payload and act on its order\". The header is optional and its absence is not an error — an agent from before this version sends none, and that is precisely the information the server was missing. It carries no secret, authenticates nothing and grants nothing: Odoo records the announcement on the machine record (`last_seen_capabilities`, `agent_departure_capable`, `capabilities_seen_on`) and the confirmation screen REFUSES to post an order on a machine whose last sync did not announce `departure`, rather than betting on it. There is one explicit way out, a checkbox, for the day the image is not yet everywhere. An announcement is replayed at every sync, not remembered for ever: a machine rolled back to an older image STOPS being announced as capable.",
+  "type": "object",
+  "required": [
+    "schema",
+    "order_only",
+    "departure"
+  ],
+  "properties": {
+    "schema": {
+      "const": "bf-policy/order-v1"
+    },
+    "order_only": {
+      "const": true,
+      "description": "Belt, not the mechanism: the schema is what makes this payload unmistakable. Kept so an agent can also refuse it by one explicit key."
+    },
+    "departure": {
+      "type": "object",
+      "required": [
+        "on_revoke",
+        "offline_max_days",
+        "order"
+      ],
+      "description": "Same block as in a bf-policy/v2 payload, except that `order` is always present here — this payload only exists because an order is waiting.\n\n⚠️ `on_revoke` and `offline_max_days` are SERVED AND NOT READ by the agent today. They are kept, and said to be kept, rather than removed: they describe the window the machine closes and what the organisation would do, and the agent logs them. Neither triggers anything, at either end.",
+      "properties": {
+        "on_revoke": {
+          "type": "string",
+          "enum": [
+            "lock",
+            "wipe"
+          ],
+          "description": "What the organisation would do when the person leaves. Shown by the agent; never acted upon on its own."
+        },
+        "offline_max_days": {
+          "type": "integer",
+          "description": "The offline window the machine closes when it purges its credential cache. 0 = cached password never expires."
+        },
+        "order": {
+          "type": "object",
+          "description": "A posted, unconfirmed order. The machine MUST check `machine_uuid` against its own /etc/bluefox/machine.json before acting: a provisioning.json copied from another machine must not wipe this one. The order carries its own target (`seat_only`, `target_login`): the machine derives nothing from `user.login`, which is empty on a shared machine and made it purge every borrower's cache.",
+          "required": [
+            "mode",
+            "machine_uuid",
+            "order_id",
+            "seat_only",
+            "target_login"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "lock",
+                "wipe"
+              ],
+              "description": "lock = purge the credential cache, the disk is untouched. wipe = destroy the LUKS keyslots, then reboot."
+            },
+            "machine_uuid": {
+              "type": "string",
+              "description": "The machine this order is for. Compared locally before anything is destroyed."
+            },
+            "order_id": {
+              "type": "string",
+              "description": "Opaque identifier of this order, NOT a secret. Returned with the report on POST /api/v1/policy/departure-done so a late report cannot close a fresh order."
+            },
+            "seat_only": {
+              "type": "boolean",
+              "description": "lock mode. false (the default, and the common case of a PERSONAL machine): purge the whole credential cache — invalidate it, stop sssd, remove the cache databases. That is what actually closes the offline window. true (a SHARED machine): keep to `target_login`'s cache so the other borrowers can still log in — but note that this only INVALIDATES the cache, it does not remove the hashed password, so an offline session stays openable."
+            },
+            "target_login": {
+              "type": "string",
+              "description": "The person this order is about, normalised to its short form by the agent (sssd names short). Defaults to the machine's enrolment user, but the person leaving a shared machine is often someone else."
+            },
+            "retries": {
+              "type": "integer",
+              "description": "Failures the machine has already reported for this order. ⚠️ SERVED AND NOT READ by the agent today — kept so a machine's own log can say how many times it has already tried, without opening Odoo. The counter that counts is `wipe_failures` on the record."
+            }
+          }
+        }
+      }
+    },
+    "generated_at": {
+      "type": "string",
+      "description": "When the server built this payload."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "departure_report": {
+      "title": "Blue Fox OS departure-order report",
+      "description": "The JSON body the machine POSTs to /api/v1/policy/departure-done, authenticated with its own machine token. `order_id` says WHICH order it is reporting on: a report whose id does not match the order in flight is answered 409 — and recorded on the record anyway, with a timestamped detail, an internal note and a WARNING line, because a disk destroyed while its order was being cancelled must not vanish without a trace.\n\n⚠️ ONE EXCEPTION, AND IT KEEPS A MACHINE FROM STAYING POWERED ON FOR EVER: an EXACT replay of the last CLOSED report — same `order_id`, same `result` — is answered 200, with nothing closed a second time and no duplicate trace. The case: the machine condemns its disk, reports, and a dropped Wi-Fi takes the acknowledgement with it. By contract the machine does not reboot before it has reported (a rebooted machine never speaks again), so it replays at the next sync. A 409 there left it powered on indefinitely — and for as long as it runs, the volume is open and the master key is in the kernel, so the window in which the wipe is still reversible stays open too. Only a `done` closes an order; `failed` and `refused` leave it posted, so the order in flight already covers them.",
+      "type": "object",
+      "required": [
+        "order_id",
+        "result"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "The `order_id` served in the order block, returned as received."
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "done",
+            "failed",
+            "refused"
+          ],
+          "description": "done = carried out. In wipe mode this archives the record and flags the escrowed passphrase for removal — UNLESS the detail starts with `INCOMPLET` (see `detail`), in which case the wipe was partial: the record is still archived, because the retained volumes (the root among them, always retained) did lose their keyslots and the machine will not come back, but the passphrase STAYS in escrow and the \"already wiped\" guard does not apply, so a new order can be posted once the record is reactivated. Flagging it there would make a guardian drop the passphrase of a perfectly readable volume — the one that was not treated, holding the keyslot of the person who is leaving, who knows its passphrase — but it is the MACHINE'S WORD, so the passphrase itself is only dropped by a human, and until that human has looked at the disk a NEW order can still be posted once the record is reactivated (otherwise whoever can POST a false `done` would make their machine unreachable for ever).\nfailed = it tried and could not. The order stays served and will be retried at the next sync; the failure counter goes up.\nrefused = the machine's own guard refused to act, because the order does not name THIS machine. ⚠️ The case is NOT a reinstallation: that draws a NEW machine_uuid, so /enroll creates a new record and the old one stays `delivered` for ever — a different defect, not this one. It is an /etc/bluefox/machine.json that does not belong to the machine: an image restored onto other hardware, a cloned endpoint, a moved disk. The machine holds someone else's identity and its guard is right to refuse — that guard is what stops a copied policy from wiping the wrong machine. The order stays posted, nothing is archived, the escrow is untouched, and it is NOT counted as a failed attempt: a refusal does not clear itself at the next sync. The gesture that exists: compare the record's UUID with the machine's. If they differ, enrol the machine afresh — it gets a record of its own — then cancel this order. If they match, cancel the order: this record is no longer that machine's. Anything else is a 400."
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 255,
+          "description": "Free text from the machine — how many volumes, which error, why it refused. Newlines are flattened before it is recorded or logged: a detail that comes from a client must not be able to forge a log line.\n\n⚠️ ONE RESERVED PREFIX, AND IT IS A CONTRACT BETWEEN THE TWO ENDS: a `done` whose detail STARTS WITH `INCOMPLET` (case-insensitive, leading whitespace ignored) means the wipe was PARTIAL — the machine left at least one of ITS OWN encrypted volumes intact, an /etc/crypttab entry that the removable-media belt excluded. The machine reports `done` and not `failed` on purpose: `failed` would fail every endpoint carrying an external encrypted backup disk declared in crypttab, which would be one more dead function. The prefix is at the FRONT so it survives the truncation to 255 characters — and a partial wipe is exactly the case with a lot to say. Odoo reads it, records `wipe_incomplete`, and above all does NOT flag the escrowed passphrase for removal."
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

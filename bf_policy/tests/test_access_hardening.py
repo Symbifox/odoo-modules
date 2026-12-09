@@ -122,14 +122,26 @@ class _HttpBase(HttpCase):
             # Etat de la production au 2026-09-27 : verification coupee. Les
             # essais d'audience l'allument eux-memes.
             "token_audience_check": False,
+            # Ces essais portent des jetons opaques, sans `amr` : la garde du
+            # second facteur a ses propres essais
+            # (test_mfa_enrolment.py).
+            "mfa_required": False,
             "authentik_userinfo_url": "https://idp.example.test/userinfo/"})
         cls.key = _a_key()
 
     def _with_key(self):
         return patch.dict(os.environ, {escrow.ENV_VAR: self.key})
 
-    def _call(self, path, claims=None, body=None, bearer="jeton-essai"):
+    def _call(self, path, claims=None, body=None, bearer="jeton-essai",
+              extra_headers=None):
+        """``extra_headers`` : de quoi eprouver un en-tete que le poste envoie.
+
+        Ajoute pour `X-BFOS-Capabilities` : un poste
+        annonce ce que son agent sait faire a chaque synchronisation, et
+        l'ecran de confirmation refuse de poser un ordre sans cette annonce.
+        """
         headers = {"Host": _HOST}
+        headers.update(extra_headers or {})
         if bearer:
             headers["Authorization"] = f"Bearer {bearer}"
         if body is not None:

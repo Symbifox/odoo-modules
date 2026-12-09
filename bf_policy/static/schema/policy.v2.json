@@ -27,6 +27,10 @@
         },
         "domain": {
           "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the organisation (tenant_name, else the company name). 18.0.2.15.1."
         }
       }
     },
@@ -164,11 +168,14 @@
           }
         },
         "mfa_required": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "When true, /me and /enroll were only served because the installer's token carried 'mfa' in its amr claim. Session logins (sssd/LDAP) stay password-only."
         },
         "auto_lock_minutes": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 1440,
+          "description": "Idle minutes before the session locks, 1 to 1440. 0 = not enforced: the machine keeps its local setting."
         }
       }
     },
@@ -279,6 +286,97 @@
         "install",
         "remove"
       ]
+    },
+    "services": {
+      "type": "object",
+      "description": "Tenant services (18.0.2.15.1). Every service below is always present and always carries a `url` string: an https URL without trailing slash, or \"\" when the organisation has none (or a non-https one). The machine overlays these on its image's defaults; \"\" means keep the image's value. Additive block: an older agent ignores it.",
+      "required": [
+        "nextcloud",
+        "vaultwarden",
+        "authentik",
+        "odoo"
+      ],
+      "properties": {
+        "nextcloud": {
+          "type": "object",
+          "required": [
+            "url",
+            "oidc_client_id"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "https URL without trailing slash, or \"\" when unset or not https (keep the image's own address)."
+            },
+            "oidc_client_id": {
+              "type": "string",
+              "description": "client_id of the Nextcloud provider in Authentik (RFC 8693 audience). Not a secret; \"\" when unset."
+            }
+          }
+        },
+        "vaultwarden": {
+          "type": "object",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "https URL without trailing slash, or \"\" when unset or not https (keep the image's own address)."
+            }
+          }
+        },
+        "authentik": {
+          "type": "object",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Origin (https://host[:port]) of the identity provider, taken from the device-flow URL; \"\" when unset or not https."
+            }
+          }
+        },
+        "odoo": {
+          "type": "object",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "https://<routing domain> of the organisation's Odoo; \"\" when the org has no routing domain."
+            }
+          }
+        }
+      }
+    },
+    "departure": {
+      "type": "object",
+      "description": "Departure of the person (18.0.2.15.1). Additive block, and PURELY INFORMATIVE: `on_revoke` says what the organisation would do, `offline_max_days` recalls the offline window the machine closes when it purges its credential cache. Neither triggers anything, and the agent does not read them today — they are served, that is said, and they cost two keys.\n\n⚠️ NO `order` KEY HERE, NOT EVER. It was here, additive, and that was wrong twice over: it landed in a world-readable policy-public.json (0644) where the person being locked out read that a wipe was on its way, and an agent that does not know the block ignored it while exiting 0 with a green unit, leaving the record at \"order delivered to the machine\" for ever. An order now travels in a payload of its own, schema `bf-policy/order-v1` (see order.v1.json), which /api/v1/policy/machine serves as soon as an order is waiting — authorized user or not. That payload is NOT a policy and must never be written as one.",
+      "required": [
+        "on_revoke",
+        "offline_max_days"
+      ],
+      "properties": {
+        "on_revoke": {
+          "type": "string",
+          "enum": [
+            "lock",
+            "wipe"
+          ],
+          "description": "What the organisation would do when the person leaves. Shown by the agent; never acted upon on its own."
+        },
+        "offline_max_days": {
+          "type": "integer",
+          "description": "The offline window the machine closes when it purges its credential cache. 0 = cached password never expires."
+        }
+      }
+    },
+    "order_only": {
+      "description": "Never present in a bf-policy/v2 payload. It only appears in the reduced order payload (schema bf-policy/order-v1), where it is always true. A payload carrying it is NOT a policy and must not be written to provisioning.json.",
+      "not": {}
     },
     "seat": {
       "type": "object",

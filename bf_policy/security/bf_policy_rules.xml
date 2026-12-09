@@ -17,6 +17,22 @@
     <field name="groups" eval="[(4, ref('bf_policy.group_disk_escrow_read'))]"/>
   </record>
 
+  <!--
+    Un ecran de depart n'est lisible et confirmable que par qui l'a ouvert.
+
+    Meme raison que pour les ecrans de revelation : l'identifiant d'un ecran
+    transitoire se devine, et confirmer l'ecran d'un collegue ferait partir un
+    ordre d'effacement sous le nom de quelqu'un d'autre. Les ecrans ne se
+    creent que par le bouton (superutilisateur plus contexte), et celui-ci
+    ajoute qu'on ne touche pas a l'ecran d'un autre.
+  -->
+  <record id="rule_bf_policy_machine_departure_own" model="ir.rule">
+    <field name="name">bf.policy.machine.departure : ecrans ouverts par soi</field>
+    <field name="model_id" ref="model_bf_policy_machine_departure"/>
+    <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    <field name="groups" eval="[(4, ref('bf_policy.group_machine_wipe'))]"/>
+  </record>
+
   <!-- Conformite des extensions. Deux regles par modele, OU-ees entre groupes :
        chacun ne voit QUE ses propres profils de navigateur, et un administrateur voit
        tout. 🔴 Un profil n'est jamais ecrit au nom de quelqu'un d'autre : la methode

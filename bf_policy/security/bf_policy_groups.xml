@@ -22,4 +22,39 @@
     <field name="comment">Autorise la lecture des phrases de passe de disque mises en dépôt à l'installation, ainsi que leur retrait. Chaque lecture est comptée et horodatée sur la fiche de la machine. Ce droit ne découle pas de l'administration d'Odoo : il s'attribue à la pièce.</field>
   </record>
 
+  <!--
+    Droit d'ordonner le depart d'un poste : verrouillage ou effacement.
+
+    ⚠️ MEME REGLE QUE LE SEQUESTRE : PAS IMPLIQUE PAR base.group_system.
+
+    Le sequestre donne le pouvoir d'OUVRIR n'importe quel disque du parc ; ce
+    droit-ci donne celui de les RENDRE ILLISIBLES. Les deux sont du meme ordre
+    de consequence et aucun des deux ne decoule de l'administration d'Odoo.
+    Personne ne le porte apres l'installation du module, pas meme qui vient de
+    l'installer : il s'attribue a la piece, et ce geste se voit dans le journal
+    d'audit.
+
+    Volontairement DISTINCT du droit de sequestre : ouvrir un disque et le
+    detruire ne sont pas le meme metier, et la personne qui recupere des
+    donnees n'a pas besoin de pouvoir les supprimer.
+
+    🔴 CE QUE CETTE SEPARATION NE FAIT PAS, A DIRE SANS LE MAQUILLER :
+    ce droit est un ROLE MORT sans `base.group_system`. `ir.model.access.csv`
+    ne donne `bf.policy.machine` qu'a l'administration d'Odoo, donc la
+    separation ne fonctionne que dans UN sens — un administrateur n'est pas
+    gardien, mais un gardien est forcement administrateur. On ne peut pas
+    confier le depart d'un poste a quelqu'un qui n'administre pas Odoo.
+
+    🔴 ET LES `groups=` DES CHAMPS NE CACHENT PAS TOUT : ils cachent la
+    lecture et l'ecriture d'une colonne, pas `search` ni `read_group`. Un
+    administrateur sans ce droit peut donc chercher quels postes portent un
+    ordre, les regrouper par etat, et reconstituer `wipe_order_id` par un
+    oracle de prefixe en `=like`. Il ne le lit pas ; il le devine. Fermer ça
+    demanderait une `ir.rule` ou un modele separe.
+  -->
+  <record id="group_machine_wipe" model="res.groups">
+    <field name="name">Blue Fox OS — Peut ordonner le depart d'un poste</field>
+    <field name="comment">Autorise la pose et l'annulation d'un ordre de verrouillage ou d'effacement sur un poste installe. L'ordre exige de retaper le nom d'hote, et reste inscrit sur la fiche du poste avec son auteur, son heure et son motif. Ce droit ne decoule pas de l'administration d'Odoo et ne decoule pas du droit de sequestre.</field>
+  </record>
+
 </odoo>

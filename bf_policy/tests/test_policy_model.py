@@ -3,6 +3,8 @@
 Covers authorization modes, the hostname pattern, and the merged
 get_policy_json payload shape (org defaults + per-user overrides)."""
 
+from types import SimpleNamespace
+
 from odoo.tests import TransactionCase, tagged
 
 
@@ -47,6 +49,29 @@ class TestPolicyModel(TransactionCase):
     def test_hostname_local_part(self):
         # {username} is the login local part (e-mail stripped at '@').
         self.assertEqual(self.org._hostname_for(self.user), "bf-riley")
+
+    def test_hostname_is_one_dns_label(self):
+        # `j.roe` donnait `bf-j.roe`, lu `bf-j` par systemd.
+        cas = {
+            "j.roe@example.test": "bf-j-roe",
+            "Élise.Côté": "bf-elise-cote",
+            "a__b..c": "bf-a-b-c",
+            "x" * 80: "bf-" + "x" * 60,
+        }
+        for login, attendu in cas.items():
+            nom = self.org._hostname_for(SimpleNamespace(login=login))
+            self.assertEqual(nom, attendu, login)
+            self.assertRegex(nom, r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$")
+
+    def test_hostname_pattern_is_sanitized_too(self):
+        self.user.login = "riley"
+        self.org.hostname_pattern = " Poste {username}.Bureau "
+        self.assertEqual(self.org._hostname_for(self.user), "poste-riley-bureau")
+        self.org.hostname_pattern = "...---"
+        self.assertEqual(self.org._hostname_for(self.user), "blue-fox-os")
+        # 62 caracteres puis un tiret : la coupe ne laisse pas de tiret final.
+        self.org.hostname_pattern = "a" * 62 + "-{username}"
+        self.assertEqual(self.org._hostname_for(self.user), "a" * 62)
 
     # --- merged payload ------------------------------------------------------
     def test_policy_json_shape_and_merge(self):
@@ -274,3 +299,243 @@ class TestPolicyModel(TransactionCase):
                b'</component></components>')
         entries = self.env["bf.policy.app"]._parse_appstream(gzip.compress(xml))
         self.assertEqual([e["flatpak_id"] for e in entries], ["app.organicmaps.desktop"])
+
+
+@tagged("post_install", "-at_install")
+class TestTenantServices(TransactionCase):
+    """Bloc `services` et `org.name` (18.0.2.15.1).
+
+    Contrat lu par l'agent du poste : quatre services toujours presents, une
+    cle `url` toujours chaine, https sans barre finale, "" si absente ou pas en
+    https (le poste garde alors l'adresse de son image). Une adresse servie ici
+    recoit un mot de passe d'application ou un jeton : jamais de http.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company = cls.env["res.company"].create({
+            "name": "Foxy Inc.", "website": "https://www.foxy.example"})
+        cls.org = cls.env["bf.policy.org"].create({
+            "company_id": cls.company.id, "domain": "foxy.example",
+            "tenant_name": "Foxy Services",
+            "nextcloud_url": "https://nuage.foxy.example/",
+            "nextcloud_oidc_client_id": " nc-client ",
+            "vault_url": "https://coffre.foxy.example",
+            "authentik_device_url": "https://auth.foxy.example/application/o/device/",
+        })
+        cls.user = cls.env["res.users"].create({
+            "name": "Riley", "login": "riley@foxy.example",
+            "company_id": cls.company.id, "company_ids": [(4, cls.company.id)],
+        })
+
+    def _services(self):
+        return self.org.get_policy_json(self.user)["services"]
+
+    def test_the_four_services_are_served(self):
+        self.assertEqual(self._services(), {
+            "nextcloud": {"url": "https://nuage.foxy.example",
+                          "oidc_client_id": "nc-client"},
+            "vaultwarden": {"url": "https://coffre.foxy.example"},
+            "authentik": {"url": "https://auth.foxy.example"},
+            "odoo": {"url": "https://foxy.example"},
+        })
+
+    def test_org_name_and_company(self):
+        org = self.org.get_policy_json(self.user)["org"]
+        self.assertEqual(org["name"], "Foxy Services")
+        self.assertEqual(org["company"], "Foxy Inc.")
+        self.org.tenant_name = False
+        self.assertEqual(self.org.get_policy_json(self.user)["org"]["name"], "Foxy Inc.")
+
+    def test_blank_values_are_empty_strings_never_missing(self):
+        self.org.write({"nextcloud_url": False, "nextcloud_oidc_client_id": False,
+                        "vault_url": False, "authentik_device_url": False,
+                        "domain": False})
+        self.company.website = False
+        services = self._services()
+        self.assertEqual(set(services), {"nextcloud", "vaultwarden", "authentik", "odoo"})
+        for name, block in services.items():
+            self.assertEqual(block["url"], "", name)
+        self.assertEqual(services["nextcloud"]["oidc_client_id"], "")
+
+    def test_non_https_addresses_are_served_empty(self):
+        bad = ("http://nuage.foxy.example", "nuage.foxy.example", "ftp://x.example",
+               "https://", "https:// nuage.foxy.example", "https://u:p@nuage.foxy.example",
+               "javascript:alert(1)", "HTTP://nuage.foxy.example",
+               "https://nuage.foxy.example/a b")
+        for url in bad:
+            self.org.write({"nextcloud_url": url, "vault_url": url,
+                            "authentik_device_url": url})
+            services = self._services()
+            self.assertEqual(services["nextcloud"]["url"], "", url)
+            self.assertEqual(services["vaultwarden"]["url"], "", url)
+            self.assertEqual(services["authentik"]["url"], "", url)
+
+    def test_https_is_case_insensitive_and_keeps_port_and_path(self):
+        self.org.write({"nextcloud_url": "HTTPS://nuage.foxy.example:8443/nc/",
+                        "authentik_device_url": "https://auth.foxy.example:9443/application/o/device/"})
+        services = self._services()
+        self.assertEqual(services["nextcloud"]["url"], "https://nuage.foxy.example:8443/nc")
+        self.assertEqual(services["authentik"]["url"], "https://auth.foxy.example:9443")
+
+    def test_control_characters_port_query_fragment_are_refused(self):
+        # Odoo servait ce que
+        # le poste refuse ensuite (`_url_https` de provisioning.py).
+        bad = ("https://nuage.foxy.example/a\x00b", "https://nuage.foxy.example/\x7f",
+               "https://nuage.foxy.example/\x1b[31m", "https://nuage.foxy.example:0",
+               "https://nuage.foxy.example:65536", "https://nuage.foxy.example:99999",
+               "https://nuage.foxy.example:/", "https://nuage.foxy.example/?a=1",
+               "https://nuage.foxy.example?", "https://nuage.foxy.example/#x",
+               "https://nuage.foxy.example#", "https://[::1]/",
+               "https://nuage.foxy.example\u2028/x")
+        for url in bad:
+            self.org.write({"nextcloud_url": url, "vault_url": url,
+                            "authentik_device_url": url})
+            services = self._services()
+            self.assertEqual(services["nextcloud"]["url"], "", repr(url))
+            self.assertEqual(services["vaultwarden"]["url"], "", repr(url))
+            self.assertEqual(services["authentik"]["url"], "", repr(url))
+
+    def test_port_bounds_are_kept(self):
+        for port in ("1", "443", "65535"):
+            self.org.write({"nextcloud_url": f"https://nuage.foxy.example:{port}/nc/"})
+            self.assertEqual(self._services()["nextcloud"]["url"],
+                             f"https://nuage.foxy.example:{port}/nc")
+
+    def test_served_urls_pass_the_machine_filter(self):
+        # Copie du contrat du poste (agent d'accueil du poste,
+        # `_url_https`) : toute adresse non vide servie ici doit y passer
+        # telle quelle, sinon le poste la jette en silence.
+        from urllib.parse import urlsplit
+
+        def poste(valeur):
+            if any(c.isspace() or ord(c) < 0x20 or ord(c) == 0x7F for c in valeur):
+                return ""
+            try:
+                parts = urlsplit(valeur)
+                parts.port  # noqa: B018
+            except ValueError:
+                return ""
+            if parts.scheme.lower() != "https" or not parts.hostname:
+                return ""
+            return valeur.rstrip("/")
+
+        corpus = ("https://nuage.foxy.example", "HTTPS://nuage.foxy.example:8443/nc/",
+                  " https://nuage.foxy.example/ ", "https://nuage.foxy.example/é",
+                  "https://nuage.foxy.example/%41", "https://nuage.foxy.example:1",
+                  "https://nuage.foxy.example:0", "https://nuage.foxy.example/a\tb",
+                  "https://nuage.foxy.example/\x00", "https://a.example?x",
+                  "https://u@a.example", "https://a.example:abc")
+        for url in corpus:
+            self.org.write({"nextcloud_url": url})
+            servie = self._services()["nextcloud"]["url"]
+            if servie:
+                self.assertEqual(poste(servie), servie, repr(url))
+
+    def test_odoo_url_port_is_bounded(self):
+        for domain in ("foxy.example:0", "foxy.example:70000"):
+            self.org.domain = domain
+            self.assertEqual(self._services()["odoo"]["url"], "", domain)
+        self.org.domain = "foxy.example:8443"
+        self.assertEqual(self._services()["odoo"]["url"], "https://foxy.example:8443")
+
+    def test_odoo_follows_the_routing_domain(self):
+        # Sans domaine explicite : le site de la societe, www. retire.
+        self.org.domain = False
+        self.assertEqual(self._services()["odoo"]["url"], "https://foxy.example")
+        self.org.domain = "autre.example/chemin"
+        self.assertEqual(self._services()["odoo"]["url"], "")
+
+    def test_services_validate_against_the_schema(self):
+        import json
+        import pathlib
+        schema = json.loads((pathlib.Path(__file__).resolve().parent.parent
+                             / "static/schema/policy.v2.json").read_text())
+        block = schema["properties"]["services"]
+        self.assertEqual(set(block["required"]),
+                         {"nextcloud", "vaultwarden", "authentik", "odoo"})
+        for name, sub in block["properties"].items():
+            self.assertIn("url", sub["required"], name)
+        self.assertIn("name", schema["properties"]["org"]["properties"])
+        try:
+            import jsonschema
+        except ImportError:
+            return
+        jsonschema.validate(self.org.get_policy_json(self.user), schema)
+
+
+@tagged("post_install", "-at_install")
+class TestAutoLockBounds(TransactionCase):
+    """Verrouillage automatique : 0 (non impose) a 1440 minutes."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company = cls.env["res.company"].create({"name": "Lock Inc."})
+        cls.org = cls.env["bf.policy.org"].create({"company_id": cls.company.id})
+
+    def test_default_is_fifteen(self):
+        self.assertEqual(self.org.auto_lock_minutes, 15)
+
+    def test_bounds_are_accepted(self):
+        for value in (0, 1, 1440):
+            self.org.auto_lock_minutes = value
+            self.org.flush_recordset()
+            self.assertEqual(self.org.auto_lock_minutes, value)
+
+    def test_out_of_bounds_is_refused(self):
+        from odoo.exceptions import ValidationError
+        for value in (-1, 1441, 100000):
+            with self.assertRaises(ValidationError, msg=value):
+                with self.env.cr.savepoint():
+                    self.org.auto_lock_minutes = value
+                    self.org.flush_recordset()
+
+    def test_the_field_says_zero_is_not_enforced(self):
+        self.assertIn("0 = not enforced",
+                      self.org._fields["auto_lock_minutes"].help)
+        self.assertIn("enrol", self.org._fields["mfa_required"].string)
+
+
+@tagged("post_install", "-at_install")
+class TestOciImageRef(TransactionCase):
+    """La reference d'image part telle quelle dans le shell root du %pre
+    : forme fermee."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.company = cls.env["res.company"].create({"name": "Image Inc."})
+        cls.org = cls.env["bf.policy.org"].create({"company_id": cls.company.id})
+
+    def test_valid_references_are_accepted(self):
+        digest = "@sha256:" + "0123456789abcdef" * 4
+        for ref in ("ghcr.io/acme/blue-fox-os-acme:latest",
+                    "ghcr.io/acme/blue-fox-os-acme",
+                    "ghcr.io/acme/blue-fox-os-acme" + digest,
+                    "ghcr.io/acme/blue-fox-os-acme:v1.1.0" + digest,
+                    "ghcr.io/acme/blue-fox-os-acme:latest",
+                    "quay.io/org/sub_dir/image:Tag_1.2-rc"):
+            self.org.oci_image_ref = ref
+            self.org.flush_recordset()
+            self.assertEqual(self.org.oci_image_ref, ref)
+        self.org.oci_image_ref = False
+        self.org.flush_recordset()
+
+    def test_shell_and_heredoc_breakers_are_refused(self):
+        from odoo.exceptions import ValidationError
+        base = "ghcr.io/acme/blue-fox-os-acme:latest"
+        for ref in (base + '"', base + "$(id)", base + "`id`", base + "\nBFOSIMAGEEOF",
+                    base + "\nreboot", base + " --no-signature-verification",
+                    base + ";id", base + "'", base + "\\", "GHCR.io/x/y:latest",
+                    "-ghcr.io/x/y", base + "@sha256:abc", base + ":", base + "\t",
+                    "ghcr.io/x/ÿ:latest", " " + base,
+                    # Dans le depot, pas seulement apres le tag (le tag seul
+                    # les refusait ; le depot doit les refuser aussi).
+                    'ghcr.io/x"$(id)"/y:latest', "ghcr.io/$(id)/y", "ghcr.io/x`id`/y",
+                    "ghcr.io/x;id/y", "ghcr.io/x y/z", "ghcr.io/x\ny/z", "ghcr.io/x'/y"):
+            with self.assertRaises(ValidationError, msg=repr(ref)):
+                with self.env.cr.savepoint():
+                    self.org.oci_image_ref = ref
+                    self.org.flush_recordset()
