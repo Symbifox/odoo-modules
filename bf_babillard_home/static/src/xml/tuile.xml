@@ -5,7 +5,7 @@
         <xpath expr="//t[@t-if='state.data.overdue_activities']" position="after">
             <!-- Babillard : ce qui reste à lire -->
             <t t-if="state.data.babillard">
-                <div class="col-lg col-md-6 mb-3">
+                <div class="col-lg col-md-6 mb-3" data-bfh-key="tile_babillard">
                     <div class="card h-100 border-warning">
                         <div class="card-body text-center">
                             <h2 class="mb-0 text-warning" t-esc="state.data.babillard.count"/>
