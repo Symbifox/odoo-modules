@@ -5,7 +5,7 @@
         <xpath expr="//t[@t-if='state.data.overdue_activities']" position="after">
             <!-- Expérience employé -->
             <t t-if="state.data.employee_experience">
-                <div class="col-lg col-md-6 mb-3">
+                <div class="col-lg col-md-6 mb-3" data-bfh-key="tile_employee_experience">
                     <div t-attf-class="card h-100 {{state.data.employee_experience.unused_count > 0 ? 'border-warning' : ''}}">
                         <div class="card-body text-center">
                             <h2 class="mb-0 text-muted" t-esc="state.data.employee_experience.uptake_display"/>

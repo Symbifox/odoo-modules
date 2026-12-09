@@ -33,6 +33,10 @@ odoo -d <database> -u bf_employee_experience_dashboard --test-enable \
 
 ## Changelog
 
+### 18.0.1.1.1
+
+- From `bf_home` 18.0.3.0.0 on, each reader can move or hide the tile from the home screen's **Customize**: its block carries the key `tile_employee_experience`.
+
 ### 18.0.1.1.0
 
 - The tile's texts are written in English in the source; the French ships in `i18n/fr_CA.po`. See the Languages section.
