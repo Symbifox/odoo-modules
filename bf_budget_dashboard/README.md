@@ -64,6 +64,10 @@ odoo -d <database> -u bf_budget_dashboard --test-enable \
 
 ## Changelog
 
+### 18.0.1.0.1
+
+- From `bf_home` 18.0.3.0.0 on, each reader can move or hide the tile from the home screen's **Customize**: its block carries the key `tile_budget`.
+
 ### 18.0.1.0.0
 
 - First version: the budget tile on the Symbifox home screen.

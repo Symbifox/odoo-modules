@@ -1,7 +1,7 @@
 {
     "name": "Budgets opérationnels — tuile tableau de bord",
     "summary": "Consommation du budget ouvert et lignes signalées, sur l'accueil",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "category": "Accounting/Accounting",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
