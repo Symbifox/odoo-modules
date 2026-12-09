@@ -18,7 +18,7 @@ PRESENCE_PURGE_MINUTES = 10
 
 class HelpdeskTicketPresence(models.Model):
     _name = "helpdesk.ticket.presence"
-    _description = "Présence d'un agent sur un billet"
+    _description = "Agent presence on a ticket"
     _log_access = False
 
     ticket_id = fields.Many2one(
@@ -31,7 +31,7 @@ class HelpdeskTicketPresence(models.Model):
 
     _sql_constraints = [
         ("ticket_user_uniq", "unique(ticket_id, user_id)",
-         "Une seule présence par agent et par billet."),
+         "Only one presence per agent and per ticket."),
     ]
 
 

@@ -4,6 +4,8 @@ from freezegun import freeze_time
 
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+from .amorce_fr import amorce_fr
+
 
 @tagged("bf_helpdesk", "bf_helpdesk_sla")
 class TestTicketSla(TransactionCase):
@@ -194,6 +196,9 @@ class TestTicketSla(TransactionCase):
             self.assertFalse(ticket.sla_response_breach)
 
     def test_cron_refreshes_state_and_schedules_activity(self):
+        amorce_fr(self.env)
+        self.agent.lang = "fr_CA"   # l'activité s'écrit dans la langue de l'agent assigné,
+        self.env.user.lang = "fr_CA"   # ou de l'usager courant quand le billet n'en a pas
         created = datetime(2026, 9, 21, 12, 0)
         ticket = self._ticket(self.team_civil, created)
         with freeze_time(created + timedelta(hours=1)):

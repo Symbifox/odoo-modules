@@ -39,61 +39,63 @@ def search_terms(text):
 
 class HelpdeskArticle(models.Model):
     _name = "helpdesk.article"
-    _description = "Article d'aide"
-    _inherit = ["mail.thread", "website.published.mixin"]
+    _description = "Help article"
+    # website.seo.metadata : sans lui, website.layout ne sort aucune carte de
+    # partage (og:*, twitter:*) sur /aide/<adresse>.
+    _inherit = ["mail.thread", "website.published.mixin", "website.seo.metadata"]
     _order = "sequence, id"
 
-    name = fields.Char(string="Titre", required=True, translate=True, tracking=True)
+    name = fields.Char(string="Title", required=True, translate=True, tracking=True)
     slug = fields.Char(
-        string="Adresse", required=True, copy=False, index=True,
-        help="Partie de l'adresse publique : /aide/<adresse>. Lettres "
-             "minuscules, chiffres et traits d'union.",
+        string="URL slug", required=True, copy=False, index=True,
+        help="Part of the public address: /aide/<address>. Lowercase "
+             "letters, digits and hyphens.",
     )
     summary = fields.Char(
-        string="Résumé", translate=True,
-        help="Une phrase, affichée dans les résultats et comme description "
-             "pour les moteurs de recherche.",
+        string="Summary", translate=True,
+        help="One sentence, shown in the results and as the description "
+             "for search engines.",
     )
     body = fields.Html(
-        string="Contenu", translate=True, sanitize=True, sanitize_style=True,
+        string="Content", translate=True, sanitize=True, sanitize_style=True,
     )
     keywords = fields.Char(
-        string="Mots-clés", translate=True,
-        help="Mots que les clients emploient pour ce problème, séparés par "
-             "des virgules (« imprimante, impression, bourrage »). Ils pèsent "
-             "dans les suggestions.",
+        string="Keywords", translate=True,
+        help="Words customers use for this problem, separated by commas "
+             "(“printer, printing, paper jam”). They weigh in the "
+             "suggestions.",
     )
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
     team_ids = fields.Many2many(
         "helpdesk.ticket.team", "helpdesk_article_team_rel", "article_id",
-        "team_id", string="Équipes",
-        help="Équipes dont le formulaire suggère cet article. Vide = toutes.",
+        "team_id", string="Teams",
+        help="Teams whose form suggests this article. Empty = all.",
     )
     company_id = fields.Many2one(
         "res.company", default=lambda self: self.env.company, index=True,
     )
     source_ticket_id = fields.Many2one(
-        "helpdesk.ticket", string="Billet d'origine", readonly=True,
+        "helpdesk.ticket", string="Source ticket", readonly=True,
         ondelete="set null",
     )
     ticket_ids = fields.Many2many(
         "helpdesk.ticket", "helpdesk_ticket_article_rel", "article_id",
-        "ticket_id", string="Billets liés",
+        "ticket_id", string="Linked tickets",
     )
     ticket_count = fields.Integer(compute="_compute_ticket_count")
     # default=0 : les compteurs montent en SQL brut (COALESCE en prime), et
     # NULL + 1 reste NULL. Sans valeur par défaut, ils ne bougeraient jamais.
-    view_count = fields.Integer(string="Lectures", readonly=True, copy=False, default=0)
-    helpful_yes = fields.Integer(string="Utile", readonly=True, copy=False, default=0)
-    helpful_no = fields.Integer(string="Pas utile", readonly=True, copy=False, default=0)
+    view_count = fields.Integer(string="Views", readonly=True, copy=False, default=0)
+    helpful_yes = fields.Integer(string="Helpful", readonly=True, copy=False, default=0)
+    helpful_no = fields.Integer(string="Not helpful", readonly=True, copy=False, default=0)
     helpful_ratio = fields.Float(
-        string="Taux d'utilité (%)", compute="_compute_helpful_ratio",
+        string="Helpfulness rate (%)", compute="_compute_helpful_ratio",
     )
 
     _sql_constraints = [
         ("slug_company_uniq", "unique(slug, company_id)",
-         "Cette adresse est déjà prise par un autre article."),
+         "This URL slug is already used by another article."),
     ]
 
     @api.depends("ticket_ids")
@@ -112,6 +114,14 @@ class HelpdeskArticle(models.Model):
         super()._compute_website_url()
         for article in self:
             article.website_url = f"/aide/{article.slug}" if article.slug else False
+
+    def _default_website_meta(self):
+        """Le résumé sert aussi de description aux cartes de partage."""
+        res = super()._default_website_meta()
+        if self.summary:
+            res["default_opengraph"]["og:description"] = self.summary
+            res["default_twitter"]["twitter:description"] = self.summary
+        return res
 
     @api.model
     def _slugify(self, value):
@@ -139,12 +149,13 @@ class HelpdeskArticle(models.Model):
             return
         companies = {vals["company_id"] for vals in vals_list if vals.get("company_id")}
         if companies - set(self.env.user.company_ids.ids):
-            raise AccessError(_("Un article reste dans une société dont vous faites partie."))
+            raise AccessError(_("An article stays in a company you belong to."))
         # Sans société, l'article paraît au centre d'aide de toutes les sociétés :
         # réservé au gestionnaire de l'assistance.
         if any("company_id" in vals and not vals["company_id"] for vals in vals_list) \
                 and not self.env.user.has_group("helpdesk_mgmt.group_helpdesk_manager"):
-            raise AccessError(_("Seul le gestionnaire de l'assistance retire la société d'un article."))
+            raise AccessError(_("Only the helpdesk manager can remove the "
+                                "company from an article."))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -210,7 +221,7 @@ class HelpdeskArticle(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Billets liés"),
+            "name": _("Linked tickets"),
             "res_model": "helpdesk.ticket",
             "view_mode": "list,form",
             "domain": [("id", "in", self.ticket_ids.ids)],

@@ -74,7 +74,10 @@ class TestWorkspace(TransactionCase):
             "ticket_id": ticket.id, "macro_id": macro.id,
         })
         self.assertIn("Bonjour Jane,", str(wizard.body_html))
-        self.assertIn("Attente — Client.e", wizard.actions_summary)
+        # Le même appel que l'assistant (`_description_selection` sur son environnement) :
+        # le libellé suit la langue de qui l'ouvre, pas une chaîne écrite en dur.
+        attente = dict(macro._fields["set_waiting_state"]._description_selection(wizard.env))["client"]
+        self.assertIn(attente, wizard.actions_summary)
         wizard.body_html = "<p>Texte retouché par l'agente.</p>"
         wizard.action_apply()
         last = ticket.message_ids.filtered(

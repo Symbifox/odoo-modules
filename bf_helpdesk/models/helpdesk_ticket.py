@@ -5,9 +5,10 @@ import urllib.error
 import urllib.request
 from datetime import timedelta
 
-from markupsafe import escape
+from markupsafe import Markup, escape
 
 from odoo import _, api, fields, models
+from odoo.tools.misc import get_lang
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import email_normalize, format_datetime, formataddr, hmac, html2plaintext
 
@@ -29,19 +30,20 @@ class HelpdeskTicket(models.Model):
 
     waiting_state = fields.Selection(
         selection=[
-            ("client", "Attente — Client.e"),
-            ("external", "Attente — Externe"),
+            ("client", "Waiting — Customer"),
+            ("external", "Waiting — External"),
         ],
-        string="État d'attente",
+        string="Waiting status",
         copy=False,
         tracking=True,
-        help="Marque ce ticket comme en attente d'une partie tierce. Indépendant du stage : "
-             "on peut être en stage 'En cours' ET en attente client.",
+        help="Marks this ticket as waiting on a third party. Independent "
+             "of the stage: a ticket can be in stage 'In Progress' AND "
+             "waiting on the customer.",
     )
 
     hour_bank_id = fields.Many2one(
         comodel_name="hour.bank.client",
-        string="Banque d'heures",
+        string="Hour bank",
         compute="_compute_hour_bank_id",
         store=True,
         readonly=True,
@@ -49,12 +51,12 @@ class HelpdeskTicket(models.Model):
     # Calculés en sudo : seuls les usagers de projet lisent les banques
     # d'heures, et un agent d'assistance doit pouvoir ouvrir le billet.
     hour_bank_balance = fields.Float(
-        string="Solde banque (h)",
+        string="Hour bank balance (h)",
         compute="_compute_hour_bank_balance",
         compute_sudo=True,
     )
     hour_bank_low = fields.Boolean(
-        string="Solde bas",
+        string="Low balance",
         compute="_compute_hour_bank_balance",
         compute_sudo=True,
     )
@@ -67,13 +69,13 @@ class HelpdeskTicket(models.Model):
     timesheet_ids = fields.One2many(
         comodel_name="account.analytic.line",
         inverse_name="ticket_id",
-        string="Feuilles de temps",
+        string="Timesheets",
     )
     total_hours = fields.Float(
-        string="Temps total (h)",
+        string="Total time (h)",
         compute="_compute_total_hours",
         store=True,
-        help="Somme des heures saisies sur ce ticket.",
+        help="Sum of the hours logged on this ticket.",
     )
 
     @api.depends("timesheet_ids.unit_amount")
@@ -104,7 +106,7 @@ class HelpdeskTicket(models.Model):
             limit=1,
         )
         if not employee:
-            raise UserError(_("Aucun employé n'est associé à votre compte utilisateur."))
+            raise UserError(_("No employee is linked to your user account."))
         return employee
 
     def action_bf_create_chatter_timesheet(self, duration_hours, body_html=""):
@@ -119,19 +121,19 @@ class HelpdeskTicket(models.Model):
         try:
             duration_hours = float(duration_hours or 0)
         except (TypeError, ValueError):
-            raise ValidationError(_("Durée invalide."))
+            raise ValidationError(_("Invalid duration."))
         if duration_hours <= 0:
-            raise ValidationError(_("La durée doit être supérieure à 0."))
+            raise ValidationError(_("The duration must be greater than 0."))
 
         project = self.project_id or self.team_id.hour_bank_id.project_ids[:1]
         if not project:
             raise UserError(_(
-                "Ce ticket n'a pas de projet. Associez un projet au ticket "
-                "(ou à l'équipe / la banque d'heures) avant de saisir du temps."
+                "This ticket has no project. Link a project to the ticket "
+                "(or to the team / the hour bank) before logging time."
             ))
         if not project.allow_timesheets:
             raise UserError(_(
-                "Les feuilles de temps ne sont pas activées sur le projet « %s ».",
+                "Timesheets are not enabled on project “%s”.",
                 project.display_name,
             ))
         employee = self._bf_resolve_timesheet_employee()
@@ -177,7 +179,7 @@ class HelpdeskTicket(models.Model):
             ctx["default_template_id"] = template.id
         return {
             "type": "ir.actions.act_window",
-            "name": _("Mise à jour au client"),
+            "name": _("Customer update"),
             "res_model": "mail.compose.message",
             "view_mode": "form",
             "views": [(False, "form")],
@@ -192,11 +194,11 @@ class HelpdeskTicket(models.Model):
     # No portal invite email is sent from here (outbound stays manual).
     # ------------------------------------------------------------------
     portal_ticket_url = fields.Char(
-        string="Lien portail client",
+        string="Customer portal link",
         compute="_compute_portal_ticket_url",
     )
     partner_has_portal_access = fields.Boolean(
-        string="Client a un accès portail",
+        string="Customer has portal access",
         compute="_compute_partner_has_portal_access",
     )
 
@@ -226,28 +228,29 @@ class HelpdeskTicket(models.Model):
     # Parcours client — ce que le portail et l'accusé de réception disent
     # ------------------------------------------------------------------
     portal_status = fields.Char(
-        string="Statut côté client",
+        string="Customer-facing status",
         compute="_compute_portal_status",
-        help="Le libellé client de l'étape, ou l'attente quand il y en a une.",
+        help="The stage's customer label, or the waiting status when "
+             "there is one.",
     )
     portal_status_hint = fields.Char(
-        string="Précision côté client",
+        string="Customer-facing detail",
         compute="_compute_portal_status",
     )
     client_lang = fields.Char(
-        string="Langue du client",
-        help="Langue des courriels au client : la sienne, sinon celle du "
-             "formulaire qu'il a rempli, sinon celle de la société.",
+        string="Customer language",
+        help="Language of emails to the customer: their own, otherwise "
+             "that of the form they filled in, otherwise the company's.",
     )
     ack_sent_date = fields.Datetime(
-        string="Accusé de réception envoyé",
+        string="Acknowledgement sent",
         readonly=True,
         copy=False,
     )
     ack_expected_text = fields.Char(
-        string="Délai annoncé",
+        string="Announced response time",
         compute="_compute_ack_expected_text",
-        help="La phrase de l'accusé qui annonce la première réponse.",
+        help="The acknowledgement sentence announcing the first response.",
     )
 
     # Plafond d'accusés par adresse et par heure. Un répondeur qui ne porte
@@ -264,17 +267,17 @@ class HelpdeskTicket(models.Model):
             if stage.closed:
                 status = stage.portal_label or stage.name
             elif ticket.waiting_state == "client":
-                status = _("Votre réponse est attendue")
-                hint = _("Nous attendons votre réponse pour poursuivre. "
-                         "Vous pouvez répondre ci-dessous ou par courriel.")
+                status = _("Your reply is needed")
+                hint = _("We need your reply to move forward. You can "
+                         "reply below or by email.")
             elif ticket.waiting_state == "external":
-                status = _("En attente d'un tiers")
-                hint = _("Nous attendons un retour d'un fournisseur ou d'une "
-                         "autre partie. Nous vous tiendrons au courant.")
+                status = _("Waiting on a third party")
+                hint = _("We are waiting to hear back from a supplier or "
+                         "another party. We will keep you posted.")
             else:
                 status = stage.portal_label or stage.name or ""
                 if not ticket.first_response_date and ticket.sla_response_deadline:
-                    hint = _("Première réponse prévue au plus tard le %s.",
+                    hint = _("First response expected by %s at the latest.",
                              ticket._bf_format_client_datetime(
                                  ticket.sla_response_deadline))
             ticket.portal_status = status
@@ -330,7 +333,7 @@ class HelpdeskTicket(models.Model):
             return "gabarit d'étape"
         email = email_normalize(self.partner_email or self.partner_id.email or "")
         if not email:
-            return "aucune adresse"
+            return "no address"
         own = {
             email_normalize(a) for a in (
                 team.alias_id.display_name, self.company_id.email,
@@ -369,7 +372,7 @@ class HelpdeskTicket(models.Model):
                 continue
             if ticket._bf_send_client_mail(
                 template, "auto-replied",
-                _("Accusé de réception envoyé à %s."),
+                _("Acknowledgement sent to %s."),
             ):
                 ticket.sudo().ack_sent_date = fields.Datetime.now()
 
@@ -417,35 +420,35 @@ class HelpdeskTicket(models.Model):
     # dernière réponse publique d'un agent, dernière relance. Une réponse du
     # client arrête tout (et rouvre un billet fermé par les relances).
     reminder_excluded = fields.Boolean(
-        string="Sans relance automatique",
+        string="No automatic reminder",
         tracking=True,
         copy=False,
-        help="Aucune relance ni fermeture automatique sur ce billet, "
-             "même si l'équipe les a activées.",
+        help="No reminder or automatic closing on this ticket, even if "
+             "the team has enabled them.",
     )
     reminder_count = fields.Integer(
-        string="Relances envoyées",
+        string="Reminders sent",
         readonly=True,
         copy=False,
     )
     reminder_last_date = fields.Datetime(
-        string="Dernière relance",
+        string="Last reminder",
         readonly=True,
         copy=False,
     )
     last_staff_reply_date = fields.Datetime(
-        string="Dernière réponse de l'équipe",
+        string="Last team reply",
         readonly=True,
         copy=False,
     )
     reminder_auto_closed = fields.Boolean(
-        string="Fermé faute de réponse",
+        string="Closed for lack of reply",
         readonly=True,
         copy=False,
-        help="Fermé par les relances. Une réponse du client le rouvre.",
+        help="Closed by the reminders. A reply from the customer reopens it.",
     )
     reminder_next_date = fields.Datetime(
-        string="Prochaine relance",
+        string="Next reminder",
         compute="_compute_reminder_next_date",
     )
 
@@ -502,13 +505,13 @@ class HelpdeskTicket(models.Model):
             )
             if not template or not self._bf_send_client_mail(
                 template, "auto-generated",
-                _("Relance %s envoyée à %%s.", self.reminder_count + 1),
+                _("Reminder %s sent to %%s.", self.reminder_count + 1),
             ):
                 # Pas d'adresse ou envoi en échec : on n'insiste pas à
                 # chaque passage de la tâche, l'agent reprend la main.
                 self.sudo().write({"reminder_count": self.REMINDER_STEPS + 1})
-                self._bf_reminder_hand_back(_("Relance impossible : aucune "
-                                              "adresse ou envoi en échec."))
+                self._bf_reminder_hand_back(_("Reminder not possible: no "
+                                              "address or sending failed."))
                 return
             self.sudo().write({
                 "reminder_count": self.reminder_count + 1,
@@ -519,9 +522,9 @@ class HelpdeskTicket(models.Model):
         if not stage:
             self.sudo().write({"reminder_count": self.REMINDER_STEPS + 1})
             self._bf_reminder_hand_back(_(
-                "Le client n'a pas répondu aux deux relances. L'équipe n'a "
-                "pas d'étape de fermeture automatique : à fermer ou relancer "
-                "à la main."))
+                "The customer did not reply to the two reminders. The "
+                "team has no automatic closing stage: close or follow up "
+                "manually."))
             return
         self._bf_skip_stage_template()
         self.sudo().with_context(bf_helpdesk_no_csat=True).write({
@@ -537,8 +540,8 @@ class HelpdeskTicket(models.Model):
         if template:
             self._bf_send_client_mail(
                 template, "auto-generated",
-                _("Fermé faute de réponse ; avis envoyé à %s. "
-                  "Une réponse du client rouvrira le billet."),
+                _("Closed for lack of reply; notice sent to %s. A reply "
+                  "from the customer will reopen the ticket."),
             )
 
     SKIP_STAGE_TEMPLATE_KEY = "bf_helpdesk.skip_stage_template"
@@ -565,7 +568,7 @@ class HelpdeskTicket(models.Model):
         self.ensure_one()
         self.sudo().activity_schedule(
             act_type_xmlid="mail.mail_activity_data_todo",
-            summary=_("Sans réponse du client"),
+            summary=_("No reply from the customer"),
             note=note,
             user_id=self.user_id.id or self.env.uid,
         )
@@ -573,6 +576,10 @@ class HelpdeskTicket(models.Model):
     @api.model
     def _cron_waiting_reminders(self):
         """Tâche horaire : relances et fermetures dues des billets en attente."""
+        # Sans langue au contexte (travail planifié, passerelle de courriel), le suivi au fil et
+        # les libellés stockés sortaient en anglais depuis la bascule de la source.
+        if not self.env.lang:
+            self = self.with_context(lang=get_lang(self.env).code)
         tickets = self.search([
             ("waiting_state", "=", "client"),
             ("stage_id.closed", "=", False),
@@ -592,12 +599,12 @@ class HelpdeskTicket(models.Model):
     # Courriels : gabarit maître, sujet stable, historique cité
     # ------------------------------------------------------------------
     email_thread_subject = fields.Char(
-        string="Sujet du fil de courriel",
+        string="Email thread subject",
         readonly=True,
         copy=False,
-        help="Le sujet d'origine, figé à la création. Les courriels le "
-             "reprennent même si le billet est renommé : un sujet qui change "
-             "casse le fil dans la messagerie du client.",
+        help="The original subject, frozen at creation. Emails reuse it "
+             "even if the ticket is renamed: a changing subject breaks "
+             "the thread in the customer's mailbox.",
     )
 
     MAIL_LAYOUT = "bf_helpdesk.mail_layout_helpdesk"
@@ -716,10 +723,10 @@ class HelpdeskTicket(models.Model):
     # ------------------------------------------------------------------
     client_muted_partner_ids = fields.Many2many(
         "res.partner", "helpdesk_ticket_muted_partner_rel", "ticket_id",
-        "partner_id", string="Courriels coupés pour",
-        help="Contacts qui ne reçoivent plus les réponses de ce billet par "
-             "courriel. Ils reçoivent quand même les demandes d'information "
-             "et la résolution, et voient tout au portail.",
+        "partner_id", string="Emails muted for",
+        help="Contacts who no longer receive replies to this ticket by "
+             "email. They still receive requests for information and the "
+             "resolution, and see everything on the portal.",
     )
 
     def _bf_notification_is_mandatory(self):
@@ -764,16 +771,16 @@ class HelpdeskTicket(models.Model):
         self.ensure_one()
         name = self.email_thread_subject or self.name
         if event == "new_ticket":
-            return _("Nouveau billet : %(name)s (%(team)s)", name=name, team=self.team_id.name or "")
+            return _("New ticket: %(name)s (%(team)s)", name=name, team=self.team_id.name or "")
         if event == "assigned":
-            return _("Billet assigné : %s", name)
+            return _("Ticket assigned: %s", name)
         if event == "client_reply":
             author = message.author_id.name if message else self.partner_id.name
-            return _("Réponse de %(author)s : %(name)s", author=author or "", name=name)
+            return _("Reply from %(author)s: %(name)s", author=author or "", name=name)
         if event == "sla_risk":
-            return _("SLA à risque : %s", name)
+            return _("SLA at risk: %s", name)
         if event == "sla_breach":
-            return _("SLA dépassé : %s", name)
+            return _("SLA breached: %s", name)
         return name
 
     def _message_auto_subscribe_notify(self, partner_ids, template):
@@ -848,9 +855,9 @@ class HelpdeskTicket(models.Model):
         self.ensure_one()
         self.sudo().write({"client_muted_partner_ids": [(4 if muted else 3, partner.id)]})
         self.sudo().message_post(
-            body=(_("%s ne reçoit plus les réponses de ce billet par courriel.")
+            body=(_("%s no longer receives replies to this ticket by email.")
                   if muted else
-                  _("%s reçoit de nouveau les réponses de ce billet par courriel."))
+                  _("%s receives replies to this ticket by email again."))
             % partner.display_name,
             message_type="notification",
             subtype_xmlid="mail.mt_note",
@@ -861,8 +868,8 @@ class HelpdeskTicket(models.Model):
     # ------------------------------------------------------------------
     article_ids = fields.Many2many(
         "helpdesk.article", "helpdesk_ticket_article_rel", "ticket_id",
-        "article_id", string="Articles d'aide",
-        help="Articles envoyés au client ou qui décrivent ce problème.",
+        "article_id", string="Help articles",
+        help="Articles sent to the customer or that describe this issue.",
     )
 
     def action_create_article(self):
@@ -878,9 +885,9 @@ class HelpdeskTicket(models.Model):
         ).sorted(lambda m: (m.date, m.id))[-1:]
         body = (
             "<h2>%s</h2>%s<h2>%s</h2>%s" % (
-                escape(_("Le problème")), self.description or "",
-                escape(_("La solution")),
-                reply.body or "<p>%s</p>" % escape(_("À rédiger.")),
+                escape(_("The problem")), self.description or "",
+                escape(_("The solution")),
+                reply.body or "<p>%s</p>" % escape(_("To be written.")),
             )
         )
         article = self.env["helpdesk.article"].create({
@@ -903,14 +910,14 @@ class HelpdeskTicket(models.Model):
         """Add the ticket's client as a follower (no portal invite email)."""
         self.ensure_one()
         if not self.partner_id:
-            raise UserError(_("Ce ticket n'a pas de client à abonner."))
+            raise UserError(_("This ticket has no customer to subscribe."))
         self.message_subscribe(partner_ids=self.partner_id.ids)
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": _("Client abonné"),
-                "message": _("%s suivra désormais ce ticket.")
+                "title": _("Customer subscribed"),
+                "message": _("%s will now follow this ticket.")
                 % self.partner_id.display_name,
                 "type": "success",
                 "sticky": False,
@@ -935,7 +942,8 @@ class HelpdeskTicket(models.Model):
         # l'appelant : sans ce contrôle, un client au portail ou un agent sans le
         # rôle persona comptait les clients par qualité de payeur ou par ton.
         if not self.env.su and not self.env.user.has_group("bf_persona.group_persona_user"):
-            raise AccessError(_("La recherche par persona est réservée au rôle persona."))
+            raise AccessError(_("Search by persona is reserved for the "
+                                "persona role."))
         # Avec les droits de l'appelant, pas en sudo : un champ réservé au
         # gestionnaire (la cote de payeur) ne doit pas servir à compter.
         Persona = self.env["contact.persona"]
@@ -944,32 +952,32 @@ class HelpdeskTicket(models.Model):
         return [("partner_id", "in", partners.ids)]
     persona_addressing_style = fields.Selection(
         related="persona_id.addressing_style",
-        string="Style d'adresse",
+        string="Form of address",
         readonly=True,
     )
     persona_preferred_salutation = fields.Char(
         related="persona_id.preferred_salutation",
-        string="Salutation préférée",
+        string="Preferred salutation",
         readonly=True,
     )
     persona_closing_formula = fields.Char(
         related="persona_id.closing_formula",
-        string="Formule de clôture",
+        string="Sign-off",
         readonly=True,
     )
     persona_tone_summary = fields.Selection(
         related="persona_id.tone_summary",
-        string="Ton du contact",
+        string="Contact's tone",
         readonly=True,
     )
     persona_our_tone_summary = fields.Selection(
         related="persona_id.our_tone_summary",
-        string="Notre ton",
+        string="Our tone",
         readonly=True,
     )
     persona_payer_quality = fields.Selection(
         related="persona_id.payer_quality",
-        string="Qualité de paiement",
+        string="Payer quality",
         readonly=True,
     )
 
@@ -984,64 +992,65 @@ class HelpdeskTicket(models.Model):
     # À risque : il reste moins de SLA_RISK_RATIO du temps alloué à l'horloge
     # qui court (réponse tant qu'il n'y en a pas, résolution ensuite).
     first_response_date = fields.Datetime(
-        string="Première réponse",
+        string="First response",
         readonly=True,
         copy=False,
-        help="Premier message public d'un membre de l'équipe. "
-             "Une note interne ne compte pas.",
+        help="First public message from a team member. An internal note "
+             "does not count.",
     )
     sla_paused_since = fields.Datetime(
-        string="SLA en pause depuis",
+        string="SLA paused since",
         readonly=True,
         copy=False,
     )
     sla_paused_hours = fields.Float(
-        string="Heures en pause (SLA)",
+        string="Paused hours (SLA)",
         readonly=True,
         copy=False,
-        help="Heures, ouvrées si l'équipe a un horaire, passées en attente "
-             "du client. Elles repoussent l'échéance de résolution.",
+        help="Hours, business hours if the team has a schedule, spent "
+             "waiting on the customer. They push back the resolution "
+             "deadline.",
     )
     sla_response_deadline = fields.Datetime(
-        string="Échéance première réponse",
+        string="First response deadline",
         compute="_compute_sla_deadlines",
         store=True,
     )
     sla_resolve_deadline = fields.Datetime(
-        string="Échéance résolution",
+        string="Resolution deadline",
         compute="_compute_sla_deadlines",
         store=True,
     )
     sla_state = fields.Selection(
         selection=[
-            ("none", "Sans SLA"),
-            ("ok", "Dans les délais"),
-            ("at_risk", "À risque"),
-            ("paused", "En pause"),
-            ("breached", "Dépassé"),
-            ("met", "Respecté"),
+            ("none", "No SLA"),
+            ("ok", "On track"),
+            ("at_risk", "At risk"),
+            ("paused", "Paused"),
+            ("breached", "Breached"),
+            ("met", "Met"),
         ],
-        string="État SLA",
+        string="SLA status",
         compute="_compute_sla_state",
         store=True,
         index=True,
-        help="Recalculé à chaque changement du billet et toutes les heures "
-             "par la tâche planifiée, puisque le temps qui passe ne déclenche "
-             "aucun recalcul.",
+        help="Recomputed on every change to the ticket and every hour by "
+             "the scheduled action, since the passing of time triggers no "
+             "recomputation.",
     )
     sla_response_breach = fields.Boolean(
-        string="SLA réponse dépassée",
+        string="Response SLA breached",
         compute="_compute_sla_breach",
     )
     sla_resolve_breach = fields.Boolean(
-        string="SLA résolution dépassée",
+        string="Resolution SLA breached",
         compute="_compute_sla_breach",
     )
 
     sla_notified_state = fields.Char(
         readonly=True, copy=False,
-        help="Dernier état SLA signalé aux agents : évite de signaler deux "
-             "fois « à risque » ou « dépassé ».",
+        help="Last SLA status reported to agents: avoids reporting “at "
+             "risk” or “breached” twice.",
     )
 
     SLA_RISK_RATIO = 0.25
@@ -1250,6 +1259,10 @@ class HelpdeskTicket(models.Model):
         Un billet fermé par les relances se rouvre, comme l'annonçait le
         courriel de fermeture. Un billet fermé à la main reste fermé.
         """
+        # Sans langue au contexte (travail planifié, passerelle de courriel), le suivi au fil et
+        # les libellés stockés sortaient en anglais depuis la bascule de la source.
+        if not self.env.lang:
+            self = self.with_context(lang=get_lang(self.env).code)
         for ticket in self.sudo():
             vals = {"reminder_count": 0, "reminder_last_date": False}
             if ticket.stage_id.closed:
@@ -1267,8 +1280,8 @@ class HelpdeskTicket(models.Model):
                 })
                 ticket.write(vals)
                 ticket.message_post(
-                    body=_("Rouvert : le client a répondu après la fermeture "
-                           "automatique."),
+                    body=_("Reopened: the customer replied after the "
+                           "automatic closing."),
                     message_type="notification",
                     subtype_xmlid="mail.mt_note",
                 )
@@ -1319,14 +1332,18 @@ class HelpdeskTicket(models.Model):
             if state == "breached":
                 # À l'entrée en dépassement seulement : une activité marquée
                 # faite ne revient plus toutes les heures.
+                # Écrite pour l'agent assigné : dans sa langue, pas dans
+                # celle de la tâche planifiée.
+                assignee = ticket.user_id or self.env.user
+                env_lang = ticket.with_context(lang=assignee.lang or self.env.lang).env
                 ticket.activity_schedule(
                     act_type_xmlid="mail.mail_activity_data_todo",
-                    summary="SLA dépassé",
-                    note=(
-                        "<p>Ce ticket a dépassé un SLA configuré sur l'équipe. "
-                        "Vérifier et réagir.</p>"
+                    summary=env_lang._("SLA breached"),
+                    note=Markup("<p>%s</p>") % env_lang._(
+                        "This ticket has breached an SLA set on the team. "
+                        "Check and respond."
                     ),
-                    user_id=ticket.user_id.id or self.env.uid,
+                    user_id=assignee.id,
                 )
             ticket.sudo().sla_notified_state = state
         each_isolated(open_tickets, _signal, "bf_helpdesk SLA")
@@ -1339,7 +1356,7 @@ class HelpdeskTicket(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": "Appliquer une macro",
+            "name": "Apply a macro",
             "res_model": "helpdesk.macro.apply.wizard",
             "view_mode": "form",
             "target": "new",
@@ -1370,13 +1387,13 @@ class HelpdeskTicket(models.Model):
     # ------------------------------------------------------------------
     csat_user_input_id = fields.Many2one(
         comodel_name="survey.user_input",
-        string="Réponse CSAT",
+        string="CSAT response",
         copy=False,
         readonly=True,
     )
     csat_state = fields.Selection(
         related="csat_user_input_id.state",
-        string="État CSAT",
+        string="CSAT status",
         readonly=True,
     )
 
@@ -1384,7 +1401,7 @@ class HelpdeskTicket(models.Model):
         "helpdesk.ticket.csat", "ticket_id", string="Satisfaction",
     )
     csat_rating = fields.Selection(
-        related="csat_ids.rating", string="Note de satisfaction",
+        related="csat_ids.rating", string="Satisfaction rating",
     )
 
     def _bf_csat_schedule(self):
@@ -1421,7 +1438,7 @@ class HelpdeskTicket(models.Model):
                     # second courriel par le gabarit d'étape.
                     ticket._bf_skip_stage_template()
                 elif csat.state == "scheduled":
-                    csat._cancel(_("garde-fou de sollicitation"))
+                    csat._cancel(_("solicitation safeguard"))
 
     def _send_csat_invite(self):
         """Point de passage unique de l'envoi du sondage de satisfaction.
@@ -1481,39 +1498,94 @@ class HelpdeskTicket(models.Model):
         if template:
             template.sudo().send_mail(
                 user_input.id, force_send=False,
-                email_layout_xmlid="mail.mail_notification_light",
+                email_layout_xmlid=self._bf_csat_survey_layout(survey),
             )
         return user_input
+
+    def _bf_csat_survey_layout(self, survey):
+        """La mise en page que l'assistant d'invitation du sondage prendrait ici.
+
+        Odoo met le gabarit light dans le contexte de son assistant
+        (`survey.survey.action_send_survey`). Jusqu'à bluefox_branding 18.0.3.33.1,
+        ce module de marque l'y retirait, parce qu'il donnait sa propre coquille au
+        gabarit d'invitation ; depuis la 18.0.3.34.0, le gabarit n'a plus de
+        coquille et l'assistant garde le light, que la marque habille. Suivre
+        l'assistant garde un seul cadre dans les deux cas, sans dépendre d'aucun
+        des deux modules.
+
+        Cet appel part de la fermeture du billet, d'où trois règles.
+
+        Il ne doit jamais faire échouer cette fermeture : TOUT ce qui touche au
+        code d'un autre module se lit sous la garde, y compris le contexte de
+        l'action, dont le `context` est nativement une CHAÎNE sur une
+        `ir.actions.act_window` (d'où le contrôle de type plutôt que la seule
+        garde).
+
+        Il ne doit rien laisser derrière lui : le point de reprise annule ce que
+        l'assistant d'un autre module aurait écrit avant de lever, et répare une
+        transaction qu'il aurait cassée — sans quoi l'envoi qui suit échouerait
+        à son tour. Le point de reprise par défaut est `_FlushingSavepoint` :
+        son retour en arrière vide déjà le cache de l'ORM.
+
+        Il ne doit jamais retomber sur le light, qui est justement ce qui fait la
+        carte dans la carte. Rendre `False` ne veut pas dire « aucune mise en
+        page » : `send_mail` lit alors celle DU GABARIT (`email_layout_xmlid or
+        self.email_layout_xmlid`). C'est donc « la mise en page que le gabarit
+        déclare lui-même » : `bluefox_branding.bf_mail_layout` depuis
+        bluefox_branding 18.0.3.34.0, aucune sans module de marque. Un assistant qui refuse de répondre (`check_validity` lève :
+        sondage sans question, sondage noté dont le score maximal est 0, sections
+        vides) ou qui lève autre chose prend ce chemin, avec un avertissement au
+        journal. Chez un locataire SANS module de marque, le gabarit part alors
+        nu au lieu du light : dégradation connue, qui ne touche que les équipes en
+        mode « survey », et jamais deux cartes. Aucun changement de
+        comportement en 18.0.4.16.5 : seul ce texte suit la marque.
+        """
+        try:
+            with self.env.cr.savepoint():
+                action = survey.action_send_survey()
+                contexte = action.get("context")
+                mise_en_page = (
+                    contexte.get("default_email_layout_xmlid")
+                    if isinstance(contexte, dict) else False
+                )
+        except Exception:  # noqa: BLE001 - voir le docstring : ne jamais bloquer la fermeture
+            _logger.warning(
+                "bf_helpdesk: l'assistant d'invitation du sondage %s n'a pas dit sa "
+                "mise en page ; invitation CSAT envoyée avec celle du gabarit",
+                survey.id, exc_info=True,
+            )
+            return False
+        return mise_en_page or False
 
     # ------------------------------------------------------------------
     # Knowledge matrix link — quick scope validation
     # ------------------------------------------------------------------
     knowledge_item_id = fields.Many2one(
         comodel_name="project.knowledge.item",
-        string="Élément matrice",
-        help="Lie ce ticket à un élément de la matrice de connaissances du projet "
-             "pour valider l'alignement avec le scope du mandat.",
+        string="Matrix item",
+        help="Links this ticket to an item in the project's knowledge "
+             "matrix to check alignment with the mandate's scope.",
     )
     knowledge_matrix_id = fields.Many2one(
         comodel_name="project.knowledge.matrix",
-        string="Matrice",
+        string="Matrix",
         related="knowledge_item_id.matrix_id",
         readonly=True,
         store=False,
     )
     knowledge_item_state = fields.Selection(
         related="knowledge_item_id.state",
-        string="État de l'élément",
+        string="Item status",
         readonly=True,
     )
     scope_aligned = fields.Selection(
         selection=[
-            ("aligned", "Dans le scope"),
-            ("pending", "Élément en attente"),
-            ("out_of_scope", "Hors scope"),
-            ("unset", "Non vérifié"),
+            ("aligned", "In scope"),
+            ("pending", "Item pending"),
+            ("out_of_scope", "Out of scope"),
+            ("unset", "Not checked"),
         ],
-        string="Portée de validation",
+        string="Scope alignment",
         compute="_compute_scope_aligned",
         compute_sudo=True,
         store=False,
@@ -1525,10 +1597,10 @@ class HelpdeskTicket(models.Model):
     meeting_record_ids = fields.One2many(
         comodel_name="meeting.record",
         inverse_name="helpdesk_ticket_id",
-        string="Rencontres liées",
+        string="Linked meetings",
     )
     meeting_record_count = fields.Integer(
-        string="Nb. rencontres",
+        string="Meeting count",
         compute="_compute_meeting_record_count",
     )
 
@@ -1569,22 +1641,22 @@ class HelpdeskTicket(models.Model):
     # ------------------------------------------------------------------
     triage_state = fields.Selection(
         selection=[
-            ("none", "Pas de triage"),
-            ("pending", "En cours"),
-            ("done", "Triage prêt"),
-            ("error", "Erreur"),
+            ("none", "No triage"),
+            ("pending", "In progress"),
+            ("done", "Triage ready"),
+            ("error", "Error"),
         ],
         default="none",
         copy=False,
     )
     triage_suggestion_html = fields.Html(
-        string="Suggestion IA",
+        string="AI suggestion",
         readonly=True,
         copy=False,
         sanitize=True,
     )
     triage_last_run = fields.Datetime(
-        string="Dernier triage",
+        string="Last triage",
         readonly=True,
         copy=False,
     )
@@ -1620,10 +1692,10 @@ class HelpdeskTicket(models.Model):
         plus personne ne sait pourquoi la page est de travers.
         """
         sections = (
-            ("categorisation", _("Catégorisation"), None),
-            ("stage", _("Stage suggéré"), "stage_motif"),
-            ("assignation", _("Assignation suggérée"), "assignation_motif"),
-            ("reponse", _("Brouillon de première réponse"), None),
+            ("categorisation", _("Categorization"), None),
+            ("stage", _("Suggested stage"), "stage_motif"),
+            ("assignation", _("Suggested assignment"), "assignation_motif"),
+            ("reponse", _("First reply draft"), None),
         )
         morceaux = []
         for cle, libelle, cle_motif in sections:
@@ -1640,9 +1712,9 @@ class HelpdeskTicket(models.Model):
         confiance = donnees.get("confiance")
         if isinstance(confiance, int) and confiance:
             morceaux.append("<p><em>%s</em></p>" % escape(
-                _("Confiance : %s %%", confiance)))
+                _("Confidence: %s%%", confiance)))
         if not morceaux:
-            return "<p>%s</p>" % escape(_("Le triage n'a rien proposé."))
+            return "<p>%s</p>" % escape(_("Triage suggested nothing."))
         return "".join(morceaux)
 
     def _triage_echec(self, message):
@@ -1655,7 +1727,7 @@ class HelpdeskTicket(models.Model):
         self.write({
             "triage_state": "error",
             "triage_suggestion_html": "<p><strong>%s</strong> %s</p>" % (
-                escape(_("Erreur :")), escape(message)),
+                escape(_("Error:")), escape(message)),
             "triage_last_run": fields.Datetime.now(),
         })
         return True
@@ -1702,7 +1774,7 @@ class HelpdeskTicket(models.Model):
     def action_open_persona(self):
         self.ensure_one()
         if not self.env.su and not self.env.user.has_group("bf_persona.group_persona_user"):
-            raise AccessError(_("Le persona est réservé au rôle persona."))
+            raise AccessError(_("The persona is reserved for the persona role."))
         if self.persona_id:
             return {
                 "type": "ir.actions.act_window",
@@ -1780,7 +1852,8 @@ class HelpdeskTicket(models.Model):
         if any(vals.get("csat_user_input_id") for vals in vals_list) or (
                 self and any("csat_user_input_id" in vals for vals in vals_list)
                 and self.filtered("csat_user_input_id")):
-            raise AccessError(_("La réponse de sondage d'un billet n'est pas modifiable."))
+            raise AccessError(_("A ticket's survey response cannot be "
+                                "modified."))
         items = [vals["knowledge_item_id"] for vals in vals_list if vals.get("knowledge_item_id")]
         if items:
             self.env["project.knowledge.item"].browse(items).check_access("read")

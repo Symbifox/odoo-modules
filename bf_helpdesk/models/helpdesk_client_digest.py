@@ -21,23 +21,23 @@ class ResPartner(models.Model):
 
     helpdesk_notify_mode = fields.Selection(
         [
-            ("each", "À chaque réponse"),
-            ("daily", "Résumé quotidien"),
+            ("each", "With each reply"),
+            ("daily", "Daily summary"),
         ],
-        string="Mises à jour d'assistance",
+        string="Helpdesk updates",
         default="each",
-        help="Comment ce contact reçoit les réponses de l'équipe d'assistance. "
-             "Les demandes d'information et la résolution d'un billet partent "
-             "toujours tout de suite.",
+        help="How this contact receives the helpdesk team's replies. "
+             "Requests for information and the resolution of a ticket are "
+             "always sent right away.",
     )
     helpdesk_digest_last = fields.Date(
-        string="Dernier résumé d'assistance", readonly=True, copy=False,
+        string="Last helpdesk summary", readonly=True, copy=False,
     )
 
 
 class HelpdeskClientDigestItem(models.Model):
     _name = "helpdesk.client.digest.item"
-    _description = "Réponse d'assistance en attente de résumé"
+    _description = "Helpdesk reply pending digest"
     _order = "id"
 
     partner_id = fields.Many2one("res.partner", required=True, index=True,

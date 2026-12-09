@@ -34,10 +34,10 @@ class HelpdeskMacroApplyWizard(models.TransientModel):
         store=True,
         readonly=False,
         sanitize=True,
-        help="Variables déjà remplacées. Modifiable avant l'envoi.",
+        help="Variables already replaced. Editable before sending.",
     )
     post_as_note = fields.Boolean(
-        string="Note interne",
+        string="Internal note",
         compute="_compute_body_html",
         compute_sudo=False,
         store=True,
@@ -109,15 +109,15 @@ class HelpdeskMacroApplyWizard(models.TransientModel):
             macro = wizard.macro_id
             parts = []
             if macro.set_stage_id:
-                parts.append(f"étape « {macro.set_stage_id.name} »")
+                parts.append(self.env._("stage “%s”", macro.set_stage_id.name))
             if macro.add_tag_ids:
-                parts.append("étiquettes " + ", ".join(macro.add_tag_ids.mapped("name")))
+                parts.append(self.env._(
+                    "tags %s", ", ".join(macro.add_tag_ids.mapped("name"))))
             if macro.assign_to_me:
-                parts.append("assigné à moi")
+                parts.append(self.env._("assigned to me"))
             if macro.set_waiting_state and macro.set_waiting_state != "keep":
-                label = dict(macro._fields["set_waiting_state"].selection)[
-                    macro.set_waiting_state
-                ]
+                label = dict(macro._fields["set_waiting_state"]._description_selection(
+                    self.env))[macro.set_waiting_state]
                 parts.append(label)
             wizard.actions_summary = " · ".join(parts) or False
 
@@ -129,21 +129,25 @@ class HelpdeskMacroApplyWizard(models.TransientModel):
         new = self._bf_new_messages()
         if new and not self.collision_acknowledged:
             lines = [
-                f"• {m.author_id.name or m.email_from} : "
-                f"{shorten(html2plaintext(m.body or '').strip(), width=160, placeholder=' …')}"
+                self.env._(
+                    "• %(author)s: %(excerpt)s",
+                    author=m.author_id.name or m.email_from,
+                    excerpt=shorten(html2plaintext(m.body or "").strip(),
+                                    width=160, placeholder=" …"),
+                )
                 for m in new[-3:]
             ]
             self.write({
-                "collision_warning": (
-                    f"{len(new)} nouveau(x) message(s) sur ce billet depuis "
-                    "l'ouverture de la macro :\n" + "\n".join(lines)
-                    + "\nRelisez, puis cliquez de nouveau sur Appliquer."
+                "collision_warning": self.env._(
+                    "%(count)s new message(s) on this ticket since the macro was "
+                    "opened:\n%(messages)s\nReview, then click Apply again.",
+                    count=len(new), messages="\n".join(lines),
                 ),
                 "collision_acknowledged": True,
             })
             return {
                 "type": "ir.actions.act_window",
-                "name": "Appliquer une macro",
+                "name": "Apply a macro",
                 "res_model": self._name,
                 "res_id": self.id,
                 "view_mode": "form",

@@ -29,7 +29,7 @@ GUARD_WORDS_DEFAULT = (
     "fuite de données, piratage, piraté, cyberattaque, virus, "
     "outage, breach, hacked"
 )
-PRIORITY_LABELS = {"0": "Basse", "1": "Normale", "2": "Haute", "3": "Très haute"}
+PRIORITY_LABELS = {"0": "Low", "1": "Normal", "2": "High", "3": "Very High"}
 THEME_MIN_SAMPLE = 10
 
 
@@ -37,46 +37,49 @@ class HelpdeskTicketTeam(models.Model):
     _inherit = "helpdesk.ticket.team"
 
     triage_auto = fields.Boolean(
-        string="Triage IA automatique",
-        help="Chaque nouveau billet reçoit une suggestion de triage (catégorie, "
-             "priorité, assigné, étape, sentiment, langue, brouillon de réponse). "
-             "Suggestion seulement : l'agent l'applique ou la rejette.",
+        string="Automatic AI triage",
+        help="Each new ticket gets a triage suggestion (category, "
+             "priority, assignee, stage, sentiment, language, reply "
+             "draft). Suggestion only: the agent applies or rejects it.",
     )
     guard_words_enabled = fields.Boolean(
-        string="Mots de garde",
-        help="Un billet qui contient un mot de garde (panne générale, "
-             "rançongiciel, hameçonnage, fuite de données…) passe en priorité "
-             "très élevée et déclenche ntfy, sans passer par l'IA.",
+        string="Guard words",
+        help="A ticket that contains a guard word (general outage, "
+             "ransomware, phishing, data leak…) is raised to very high "
+             "priority and triggers ntfy, without going through the AI.",
     )
-    spike_enabled = fields.Boolean(string="Alerte de pic")
+    spike_enabled = fields.Boolean(string="Spike alert")
     spike_scope = fields.Selection(
-        [("org", "Même organisation"), ("category", "Même catégorie")],
-        string="Pic mesuré par", default="org")
-    spike_threshold = fields.Integer(string="Seuil (billets)", default=3)
-    spike_window_hours = fields.Integer(string="Fenêtre (heures)", default=1)
+        [("org", "Same organization"), ("category", "Same category")],
+        string="Spike measured by", default="org")
+    spike_threshold = fields.Integer(string="Threshold (tickets)", default=3)
+    spike_window_hours = fields.Integer(string="Window (hours)", default=1)
 
 
 class HelpdeskTriageLog(models.Model):
     _name = "helpdesk.triage.log"
     _inherit = ["bf.helpdesk.onchange.guard"]
-    _description = "Issue d'une suggestion de triage"
+    _description = "Triage suggestion outcome"
     _order = "id desc"
 
     ticket_id = fields.Many2one("helpdesk.ticket", required=True, ondelete="cascade", index=True)
     team_id = fields.Many2one(related="ticket_id.team_id", store=True, related_sudo=False)
     user_id = fields.Many2one("res.users", string="Agent", default=lambda s: s.env.user)
     outcome = fields.Selection(
-        [("accepted", "Acceptée"), ("modified", "Modifiée"), ("rejected", "Rejetée")],
-        required=True, string="Issue")
-    confidence = fields.Integer(string="Confiance")
+        [("accepted", "Accepted"), ("modified", "Modified"), ("rejected", "Rejected")],
+        required=True, string="Outcome")
+    confidence = fields.Integer(string="Confidence")
     confidence_band = fields.Selection(
-        [("low", "Faible (< 50)"), ("mid", "Moyenne (50-79)"), ("high", "Élevée (≥ 80)")],
-        compute="_compute_confidence_band", store=True, string="Tranche de confiance")
-    fields_suggested = fields.Integer(string="Champs suggérés")
-    fields_applied = fields.Integer(string="Champs appliqués")
+        [("low", "Low (< 50)"), ("mid", "Medium (50-79)"), ("high", "High "
+                                                                        "(≥ "
+                                                                        "80)")],
+        compute="_compute_confidence_band", store=True, string="Confidence "
+                                                               "band")
+    fields_suggested = fields.Integer(string="Suggested fields")
+    fields_applied = fields.Integer(string="Applied fields")
     accepted_value = fields.Integer(
         compute="_compute_confidence_band", store=True, aggregator="avg",
-        string="Taux d'acceptation (%)")
+        string="Acceptance rate (%)")
 
     @api.depends("confidence", "outcome")
     def _compute_confidence_band(self):
@@ -88,21 +91,30 @@ class HelpdeskTriageLog(models.Model):
 
 class HelpdeskTheme(models.Model):
     _name = "helpdesk.theme"
-    _description = "Thème d'assistance"
+    _description = "Helpdesk theme"
     _order = "name"
 
     name = fields.Char(required=True)
     active = fields.Boolean(default=True)
     company_id = fields.Many2one("res.company", default=lambda s: s.env.company)
-    ticket_ids = fields.One2many("helpdesk.ticket", "theme_id", string="Billets",
+    ticket_ids = fields.One2many("helpdesk.ticket", "theme_id", string="Tickets",
                                  context={"active_test": False})
-    count_total = fields.Integer(compute="_compute_counts", string="Billets (total)")
-    count_week = fields.Integer(compute="_compute_counts", string="7 derniers jours")
-    count_prev_avg = fields.Float(compute="_compute_counts", string="Moyenne des 4 semaines d'avant",
+    count_total = fields.Integer(compute="_compute_counts", string="Tickets "
+                                                                   "(total)")
+    count_week = fields.Integer(compute="_compute_counts", string="Last 7 days")
+    count_prev_avg = fields.Float(compute="_compute_counts", string="Average "
+                                                                    "of "
+                                                                    "the "
+                                                                    "previous "
+                                                                    "4 "
+                                                                    "weeks",
                                   digits=(16, 1))
-    trend = fields.Char(compute="_compute_counts", string="Tendance")
+    trend = fields.Char(compute="_compute_counts", string="Trend")
 
-    _sql_constraints = [("name_company_uniq", "unique(name, company_id)", "Ce thème existe déjà.")]
+    _sql_constraints = [("name_company_uniq", "unique(name, company_id)", "This "
+                                                                          "theme "
+                                                                          "already "
+                                                                          "exists.")]
 
     def _compute_counts(self):
         now = fields.Datetime.now()
@@ -120,50 +132,54 @@ class HelpdeskTheme(models.Model):
             # reste affiché dans tous les cas.
             n = theme.count_week + prev
             if n < THEME_MIN_SAMPLE:
-                theme.trend = _("Échantillon insuffisant (n = %s)", n)
+                theme.trend = _("Sample too small (n = %s)", n)
             elif theme.count_week > 1.5 * max(theme.count_prev_avg, 1):
-                theme.trend = _("En hausse (n = %s)", n)
+                theme.trend = _("Trending up (n = %s)", n)
             elif theme.count_week < 0.5 * theme.count_prev_avg:
-                theme.trend = _("En baisse (n = %s)", n)
+                theme.trend = _("Trending down (n = %s)", n)
             else:
                 theme.trend = _("Stable (n = %s)", n)
 
 
 class HelpdeskSpikeAlert(models.Model):
     _name = "helpdesk.spike.alert"
-    _description = "Alerte de pic de billets"
+    _description = "Ticket spike alert"
     _order = "id desc"
 
     team_id = fields.Many2one("helpdesk.ticket.team", required=True, ondelete="cascade")
     scope_key = fields.Char(required=True, index=True)
-    scope_label = fields.Char(string="Pour")
-    count = fields.Integer(string="Billets")
-    ticket_ids = fields.Many2many("helpdesk.ticket", string="Billets en cause")
+    scope_label = fields.Char(string="For")
+    count = fields.Integer(string="Tickets")
+    ticket_ids = fields.Many2many("helpdesk.ticket", string="Tickets involved")
 
 
 class HelpdeskTicket(models.Model):
     _inherit = "helpdesk.ticket"
 
     triage_state = fields.Selection(
-        selection_add=[("queued", "En file"), ("applied", "Appliqué"), ("rejected", "Rejeté")],
+        selection_add=[("queued", "Queued"), ("applied", "Applied"), ("rejected", "Rejected")],
         ondelete={"queued": "set default", "applied": "set default", "rejected": "set default"},
     )
-    triage_category_id = fields.Many2one("helpdesk.ticket.category", string="Catégorie suggérée", copy=False)
+    triage_category_id = fields.Many2one("helpdesk.ticket.category", string="Suggested "
+                                                                            "category", copy=False)
     triage_priority = fields.Selection(
-        [("0", "Basse"), ("1", "Normale"), ("2", "Haute"), ("3", "Très haute")],
-        string="Priorité suggérée", copy=False)
-    triage_user_id = fields.Many2one("res.users", string="Assigné suggéré", copy=False)
-    triage_stage_id = fields.Many2one("helpdesk.ticket.stage", string="Étape suggérée", copy=False)
+        [("0", "Low"), ("1", "Normal"), ("2", "High"), ("3", "Very High")],
+        string="Suggested priority", copy=False)
+    triage_user_id = fields.Many2one("res.users", string="Suggested assignee", copy=False)
+    triage_stage_id = fields.Many2one("helpdesk.ticket.stage", string="Suggested "
+                                                                      "stage", copy=False)
     triage_sentiment = fields.Selection(
-        [("positif", "Positif"), ("neutre", "Neutre"), ("negatif", "Négatif"), ("frustre", "Frustré")],
+        [("positif", "Positive"), ("neutre", "Neutre"), ("negatif", "Negative"), ("frustre", "Frustrated")],
         string="Sentiment", copy=False)
     triage_language = fields.Selection(
-        [("fr", "Français"), ("en", "Anglais"), ("autre", "Autre")], string="Langue détectée", copy=False)
-    triage_confidence = fields.Integer(string="Confiance du triage", copy=False)
-    triage_reply = fields.Text(string="Brouillon de réponse", copy=False)
-    triage_log_ids = fields.One2many("helpdesk.triage.log", "ticket_id", string="Issues du triage")
-    guard_words_hit = fields.Char(string="Mots de garde relevés", readonly=True, copy=False)
-    theme_id = fields.Many2one("helpdesk.theme", string="Thème", index=True, copy=False)
+        [("fr", "French"), ("en", "English"), ("autre", "Other")], string="Detected "
+                                                                            "language", copy=False)
+    triage_confidence = fields.Integer(string="Triage confidence", copy=False)
+    triage_reply = fields.Text(string="Reply draft", copy=False)
+    triage_log_ids = fields.One2many("helpdesk.triage.log", "ticket_id", string="Triage "
+                                                                                "outcomes")
+    guard_words_hit = fields.Char(string="Guard words found", readonly=True, copy=False)
+    theme_id = fields.Many2one("helpdesk.theme", string="Theme", index=True, copy=False)
 
     # ------------------------------------------------------------------
     # Triage
@@ -188,11 +204,15 @@ class HelpdeskTicket(models.Model):
             self._triage_echec(str(e))
             return False
         if reponse.get("error") or not reponse.get("data"):
-            self._triage_echec(str(reponse.get("error") or _("Le service de triage n'a rien rendu.")))
+            self._triage_echec(str(reponse.get("error") or _("The triage "
+                                                             "service "
+                                                             "returned "
+                                                             "nothing.")))
             return False
         data = reponse["data"]
         if not isinstance(data, dict):
-            self._triage_echec(_("Le service de triage a rendu une forme inattendue."))
+            self._triage_echec(_("The triage service returned an "
+                                 "unexpected format."))
             return False
         # Le modèle peut rendre un nombre ou une liste là où on attend du
         # texte : tout ce qui s'affiche passe en chaîne, borné.
@@ -231,7 +251,8 @@ class HelpdeskTicket(models.Model):
         ne déclenche rien)."""
         self.ensure_one()
         self.check_access("write")
-        self.env["bf.ai.bridge"].check_available(_("Le triage d'un billet passe par ce service."))
+        self.env["bf.ai.bridge"].check_available(_("Ticket triage goes "
+                                                   "through this service."))
         self._bf_triage_run()
         return True
 
@@ -269,7 +290,7 @@ class HelpdeskTicket(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Appliquer la suggestion"),
+            "name": _("Apply suggestion"),
             "res_model": "helpdesk.triage.apply",
             "view_mode": "form",
             "target": "new",
@@ -338,7 +359,8 @@ class HelpdeskTicket(models.Model):
             ticket.sudo().with_context(bf_hd_no_escalation_ntfy=True).write(vals)
             ticket.sudo().message_post(
                 body=Markup("<p>%s</p>") % _(
-                    "Mots de garde relevés : %s. Priorité passée à très élevée, sans IA.",
+                    "Guard words found: %s. Priority raised to very high, "
+                    "without AI.",
                     ", ".join(hits)),
                 message_type="notification", subtype_xmlid="mail.mt_note")
             ticket._maybe_notify_ntfy_critical(reason="guard_word")
@@ -373,7 +395,7 @@ class HelpdeskTicket(models.Model):
                 continue
             alert = Alert.create({"team_id": team.id, "scope_key": key, "scope_label": label,
                                   "count": len(recent), "ticket_ids": [(6, 0, recent.ids)]})
-            text = _("Pic : %(n)s billets pour %(who)s en %(h)s h (%(nums)s).",
+            text = _("Spike: %(n)s tickets for %(who)s in %(h)s h (%(nums)s).",
                      n=len(recent), who=label, h=team.spike_window_hours,
                      nums=", ".join(recent.mapped("number")))
             if team.user_ids:
@@ -385,7 +407,7 @@ class HelpdeskTicket(models.Model):
                     for t in recent)
                 team.with_context(mail_notify_author=True).message_notify(
                     partner_ids=team.user_ids.partner_id.ids,
-                    subject=_("Pic de billets : %s", label),
+                    subject=_("Ticket spike: %s", label),
                     body=Markup("<p>%s</p><ul>%s</ul>") % (text, rows),
                     email_layout_xmlid=self.MAIL_LAYOUT,
                     email_add_signature=False,
@@ -483,13 +505,13 @@ class HelpdeskTicket(models.Model):
 class HelpdeskTriageApply(models.TransientModel):
     _name = "helpdesk.triage.apply"
     _inherit = ["bf.helpdesk.onchange.guard"]
-    _description = "Appliquer une suggestion de triage"
+    _description = "Apply a triage suggestion"
 
     ticket_id = fields.Many2one("helpdesk.ticket", required=True)
-    apply_category = fields.Boolean(string="Catégorie")
-    apply_priority = fields.Boolean(string="Priorité")
-    apply_user = fields.Boolean(string="Assigné")
-    apply_stage = fields.Boolean(string="Étape")
+    apply_category = fields.Boolean(string="Category")
+    apply_priority = fields.Boolean(string="Priority")
+    apply_user = fields.Boolean(string="Assignee")
+    apply_stage = fields.Boolean(string="Stage")
     # Champs liés lus avec les droits de l'usager : par défaut Odoo les calcule
     # en sudo, et un assistant créé sur le billet d'une autre équipe en aurait
     # montré la suggestion.

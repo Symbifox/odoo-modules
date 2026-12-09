@@ -17,18 +17,18 @@
               <field name="applicable_team_ids" widget="many2many_tags"/>
             </group>
           </group>
-          <group string="Contenu">
+          <group string="Content">
             <field name="body_html" nolabel="1" colspan="2"/>
           </group>
           <group>
-            <group string="Actions à l'application">
+            <group string="Actions on apply">
               <field name="post_as_note"/>
               <field name="set_stage_id"/>
               <field name="add_tag_ids" widget="many2many_tags"/>
               <field name="assign_to_me"/>
               <field name="set_waiting_state"/>
             </group>
-            <group string="Variables disponibles">
+            <group string="Available variables">
               <field name="variables_help" nolabel="1" colspan="2" readonly="1"/>
             </group>
           </group>
@@ -67,7 +67,7 @@
     <field name="name">helpdesk.macro.apply.wizard.form</field>
     <field name="model">helpdesk.macro.apply.wizard</field>
     <field name="arch" type="xml">
-      <form string="Appliquer une macro">
+      <form string="Apply a macro">
         <group>
           <field name="ticket_id" invisible="1"/>
           <field name="ticket_team_id" invisible="1"/>
@@ -85,8 +85,8 @@
                options="{'collaborative': false}"/>
         <footer>
           <button name="action_apply" type="object"
-                  string="Appliquer" class="btn-primary"/>
-          <button special="cancel" string="Annuler" class="btn-secondary"/>
+                  string="Apply" class="btn-primary"/>
+          <button special="cancel" string="Cancel" class="btn-secondary"/>
         </footer>
       </form>
     </field>

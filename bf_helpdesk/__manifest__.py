@@ -1,7 +1,15 @@
 {
     "name": "Symbifox — Helpdesk",
     "summary": "Fork OCA helpdesk_mgmt with BF integrations: hour bank, ticket timesheets, waiting states, branded public form, ntfy critical hook",
-    "version": "18.0.4.15.6",
+    # 18.0.4.16.4: les libellés sont écrits en anglais dans la source, et
+    #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
+    #   la langue source : un usager réglé en anglais lisait le module
+    #   en français.
+    # 18.0.4.16.5: aucun changement de comportement. bluefox_branding
+    #   18.0.3.34.0 a retiré la coquille du gabarit d'invitation au sondage et cessé
+    #   d'ôter le gabarit light du contexte de l'assistant : deux essais du CSAT
+    #   « survey » et la docstring de `_bf_csat_survey_layout` codaient l'ancien état.
+    "version": "18.0.4.16.5",
     "category": "After-Sales",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

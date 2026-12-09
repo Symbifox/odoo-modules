@@ -1,0 +1,4588 @@
+# Translation of Blue Fox : Helpdesk - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_helpdesk 18.0.4.16.4\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-22 00:53+0000\n"
+"PO-Revision-Date: 2026-11-22 00:53+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/wizards/macro_apply_wizard.py:0
+msgid ""
+"%(count)s new message(s) on this ticket since the macro was opened:\n"
+"%(messages)s\n"
+"Review, then click Apply again."
+msgstr ""
+"%(count)s nouveau(x) message(s) sur ce billet depuis l'ouverture de la macro :\n"
+"%(messages)s\n"
+"Relisez, puis cliquez de nouveau sur Appliquer."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_team.py:0
+msgid "%(day)s, %(start)s to %(end)s"
+msgstr "le %(day)s, de %(start)s à %(end)s"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_team.py:0
+msgid "%(first)s to %(last)s, %(start)s to %(end)s"
+msgstr "du %(first)s au %(last)s, de %(start)s à %(end)s"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_client360.py:0
+msgid "%(rating)s/5 answered on %(date)s (%(ticket)s)"
+msgstr "%(rating)s/5 répondu le %(date)s (%(ticket)s)"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_client360.py:0
+msgid "%(score)s %% answered on %(date)s (%(ticket)s)"
+msgstr "%(score)s %% répondu le %(date)s (%(ticket)s)"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_notify.py:0
+msgid "%s helpdesk update(s)"
+msgstr "%s nouveauté(s) d'assistance"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "%s no longer receives replies to this ticket by email."
+msgstr "%s ne reçoit plus les réponses de ce billet par courriel."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "%s receives replies to this ticket by email again."
+msgstr "%s reçoit de nouveau les réponses de ce billet par courriel."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "%s will now follow this ticket."
+msgstr "%s suivra désormais ce ticket."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_page
+msgid "(facultatif)"
+msgstr "(facultatif)"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_page
+msgid "(optional)"
+msgstr "(optional)"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_thanks
+msgid ". A member of the team"
+msgstr ". Un membre de l'équipe"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.mail_body_helpdesk
+msgid ""
+". Pour ajouter une précision, répondez à ce courriel\n"
+"            sans changer le sujet."
+msgstr ""
+". Pour ajouter une précision, répondez à ce courriel\n"
+"            sans changer le sujet."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.mail_body_helpdesk
+msgid ""
+". To add details, reply to this email\n"
+"            without changing the subject."
+msgstr ""
+". To add details, reply to this email\n"
+"            without changing the subject."
+
+#. module: bf_helpdesk
+#: model:mail.template,body_html:bf_helpdesk.mail_template_ticket_ack
+msgid ""
+"<div style=\"margin:0;padding:0;\">\n"
+"          <t t-if=\"(object.client_lang or '').startswith('en')\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_name or (object.partner_id.name or 'there')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">\n"
+"              We have received your request <strong><t t-out=\"object.number\"/></strong>.\n"
+"              <t t-if=\"object.ack_expected_text\"><t t-out=\"object.ack_expected_text\"/></t>\n"
+"              <t t-else=\"\">A member of the <t t-out=\"object.team_id.name\"/> team will get back to you as soon as possible.</t>\n"
+"            </p>\n"
+"            <p t-if=\"object.team_id.business_hours_summary\" style=\"margin:0 0 16px 0;\">\n"
+"              Our team's hours: <t t-out=\"object.team_id.business_hours_summary\"/>.\n"
+"            </p>\n"
+"            <div t-if=\"object.team_id.ack_notice_active\" style=\"margin:0 0 16px 0;\">\n"
+"              <t t-out=\"object.team_id.ack_notice_html\"/>\n"
+"            </div>\n"
+"            <p t-if=\"object.partner_has_portal_access\" style=\"margin:0 0 16px 0;\">\n"
+"              You can follow your request at any time: <a t-att-href=\"object.portal_ticket_url\">view request <t t-out=\"object.number\"/></a>.\n"
+"            </p>\n"
+"            <p style=\"margin:0 0 16px 0;\">To add details, simply reply to this email.</p>\n"
+"            <p style=\"margin:0;\">Thank you for your trust.</p>\n"
+"          </t>\n"
+"          <t t-else=\"\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Bonjour <t t-out=\"object.partner_name or (object.partner_id.name or 'à vous')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">\n"
+"              Nous avons bien reçu votre demande <strong><t t-out=\"object.number\"/></strong>.\n"
+"              <t t-if=\"object.ack_expected_text\"><t t-out=\"object.ack_expected_text\"/></t>\n"
+"              <t t-else=\"\">Un membre de l'équipe <t t-out=\"object.team_id.name\"/> vous répondra dans les meilleurs délais.</t>\n"
+"            </p>\n"
+"            <p t-if=\"object.team_id.business_hours_summary\" style=\"margin:0 0 16px 0;\">\n"
+"              Notre équipe répond <t t-out=\"object.team_id.business_hours_summary\"/>.\n"
+"            </p>\n"
+"            <div t-if=\"object.team_id.ack_notice_active\" style=\"margin:0 0 16px 0;\">\n"
+"              <t t-out=\"object.team_id.ack_notice_html\"/>\n"
+"            </div>\n"
+"            <p t-if=\"object.partner_has_portal_access\" style=\"margin:0 0 16px 0;\">\n"
+"              Vous pouvez suivre votre demande en tout temps : <a t-att-href=\"object.portal_ticket_url\">voir la demande <t t-out=\"object.number\"/></a>.\n"
+"            </p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Pour ajouter une précision, répondez simplement à ce courriel.</p>\n"
+"            <p style=\"margin:0;\">Merci pour votre confiance.</p>\n"
+"          </t>\n"
+"        </div>"
+msgstr ""
+"<div style=\"margin:0;padding:0;\">\n"
+"          <t t-if=\"(object.client_lang or '').startswith('en')\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_name or (object.partner_id.name or 'there')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">\n"
+"              We have received your request <strong><t t-out=\"object.number\"/></strong>.\n"
+"              <t t-if=\"object.ack_expected_text\"><t t-out=\"object.ack_expected_text\"/></t>\n"
+"              <t t-else=\"\">A member of the <t t-out=\"object.team_id.name\"/> team will get back to you as soon as possible.</t>\n"
+"            </p>\n"
+"            <p t-if=\"object.team_id.business_hours_summary\" style=\"margin:0 0 16px 0;\">\n"
+"              Our team's hours: <t t-out=\"object.team_id.business_hours_summary\"/>.\n"
+"            </p>\n"
+"            <div t-if=\"object.team_id.ack_notice_active\" style=\"margin:0 0 16px 0;\">\n"
+"              <t t-out=\"object.team_id.ack_notice_html\"/>\n"
+"            </div>\n"
+"            <p t-if=\"object.partner_has_portal_access\" style=\"margin:0 0 16px 0;\">\n"
+"              You can follow your request at any time: <a t-att-href=\"object.portal_ticket_url\">view request <t t-out=\"object.number\"/></a>.\n"
+"            </p>\n"
+"            <p style=\"margin:0 0 16px 0;\">To add details, simply reply to this email.</p>\n"
+"            <p style=\"margin:0;\">Thank you for your trust.</p>\n"
+"          </t>\n"
+"          <t t-else=\"\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Bonjour <t t-out=\"object.partner_name or (object.partner_id.name or 'à vous')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">\n"
+"              Nous avons bien reçu votre demande <strong><t t-out=\"object.number\"/></strong>.\n"
+"              <t t-if=\"object.ack_expected_text\"><t t-out=\"object.ack_expected_text\"/></t>\n"
+"              <t t-else=\"\">Un membre de l'équipe <t t-out=\"object.team_id.name\"/> vous répondra dans les meilleurs délais.</t>\n"
+"            </p>\n"
+"            <p t-if=\"object.team_id.business_hours_summary\" style=\"margin:0 0 16px 0;\">\n"
+"              Notre équipe répond <t t-out=\"object.team_id.business_hours_summary\"/>.\n"
+"            </p>\n"
+"            <div t-if=\"object.team_id.ack_notice_active\" style=\"margin:0 0 16px 0;\">\n"
+"              <t t-out=\"object.team_id.ack_notice_html\"/>\n"
+"            </div>\n"
+"            <p t-if=\"object.partner_has_portal_access\" style=\"margin:0 0 16px 0;\">\n"
+"              Vous pouvez suivre votre demande en tout temps : <a t-att-href=\"object.portal_ticket_url\">voir la demande <t t-out=\"object.number\"/></a>.\n"
+"            </p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Pour ajouter une précision, répondez simplement à ce courriel.</p>\n"
+"            <p style=\"margin:0;\">Merci pour votre confiance.</p>\n"
+"          </t>\n"
+"        </div>"
+
+#. module: bf_helpdesk
+#: model:mail.template,body_html:bf_helpdesk.mail_template_waiting_autoclose
+msgid ""
+"<div style=\"margin:0;padding:0;\">\n"
+"          <t t-if=\"(object.client_lang or '').startswith('en')\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_name or (object.partner_id.name or 'there')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">As we have not heard back from you, we have closed your request <strong><t t-out=\"object.number\"/></strong>.</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">If you still need help, simply reply to this email: the request will be reopened\n"
+"              and the <t t-out=\"object.team_id.name\"/> team will pick up where it left off.</p>\n"
+"            <p style=\"margin:0;\">Thank you for your trust.</p>\n"
+"          </t>\n"
+"          <t t-else=\"\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Bonjour <t t-out=\"object.partner_name or (object.partner_id.name or 'à vous')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Faute de réponse, nous avons fermé votre demande <strong><t t-out=\"object.number\"/></strong>.</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Si vous avez encore besoin d'aide, répondez simplement à ce courriel : la demande sera rouverte\n"
+"              et l'équipe <t t-out=\"object.team_id.name\"/> reprendra là où elle s'était arrêtée.</p>\n"
+"            <p style=\"margin:0;\">Merci pour votre confiance.</p>\n"
+"          </t>\n"
+"        </div>\n"
+"      "
+msgstr ""
+"<div style=\"margin:0;padding:0;\">\n"
+"          <t t-if=\"(object.client_lang or '').startswith('en')\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_name or (object.partner_id.name or 'there')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">As we have not heard back from you, we have closed your request <strong><t t-out=\"object.number\"/></strong>.</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">If you still need help, simply reply to this email: the request will be reopened\n"
+"              and the <t t-out=\"object.team_id.name\"/> team will pick up where it left off.</p>\n"
+"            <p style=\"margin:0;\">Thank you for your trust.</p>\n"
+"          </t>\n"
+"          <t t-else=\"\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Bonjour <t t-out=\"object.partner_name or (object.partner_id.name or 'à vous')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Faute de réponse, nous avons fermé votre demande <strong><t t-out=\"object.number\"/></strong>.</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Si vous avez encore besoin d'aide, répondez simplement à ce courriel : la demande sera rouverte\n"
+"              et l'équipe <t t-out=\"object.team_id.name\"/> reprendra là où elle s'était arrêtée.</p>\n"
+"            <p style=\"margin:0;\">Merci pour votre confiance.</p>\n"
+"          </t>\n"
+"        </div>\n"
+"      "
+
+#. module: bf_helpdesk
+#: model:mail.template,body_html:bf_helpdesk.mail_template_client_update
+msgid ""
+"<div style=\"margin:0;padding:0;\">\n"
+"          <t t-if=\"(object.client_lang or '').startswith('en')\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_name or (object.partner_id.name or 'there')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Here is an update on your request <strong><t t-out=\"object.number\"/></strong>.</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">[Describe the progress, the next step or your question to the client.]</p>\n"
+"            <p style=\"margin:0;\">Best regards,</p>\n"
+"          </t>\n"
+"          <t t-else=\"\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Bonjour <t t-out=\"object.partner_name or (object.partner_id.name or 'à vous')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Voici une mise à jour concernant votre demande <strong><t t-out=\"object.number\"/></strong>.</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">[Décrivez ici l'avancement, la prochaine étape ou la question au client.]</p>\n"
+"            <p style=\"margin:0;\">Au plaisir,</p>\n"
+"          </t>\n"
+"        </div>\n"
+"      "
+msgstr ""
+"<div style=\"margin:0;padding:0;\">\n"
+"          <t t-if=\"(object.client_lang or '').startswith('en')\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_name or (object.partner_id.name or 'there')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Here is an update on your request <strong><t t-out=\"object.number\"/></strong>.</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">[Describe the progress, the next step or your question to the client.]</p>\n"
+"            <p style=\"margin:0;\">Best regards,</p>\n"
+"          </t>\n"
+"          <t t-else=\"\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Bonjour <t t-out=\"object.partner_name or (object.partner_id.name or 'à vous')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Voici une mise à jour concernant votre demande <strong><t t-out=\"object.number\"/></strong>.</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">[Décrivez ici l'avancement, la prochaine étape ou la question au client.]</p>\n"
+"            <p style=\"margin:0;\">Au plaisir,</p>\n"
+"          </t>\n"
+"        </div>\n"
+"      "
+
+#. module: bf_helpdesk
+#: model:mail.template,body_html:bf_helpdesk.mail_template_waiting_reminder
+msgid ""
+"<div style=\"margin:0;padding:0;\">\n"
+"          <t t-if=\"(object.client_lang or '').startswith('en')\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_name or (object.partner_id.name or 'there')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">We are waiting for your reply to move forward with your request <strong><t t-out=\"object.number\"/></strong>.</p>\n"
+"            <p t-if=\"object.reminder_count &gt;= 1 and object.team_id.reminder_close_stage_id\" style=\"margin:0 0 16px 0;\">\n"
+"              If we don't hear from you within <t t-out=\"object.team_id.reminder_close_days\"/> business days,\n"
+"              we will close the request. A reply from you will reopen it at any time.\n"
+"            </p>\n"
+"            <p t-if=\"object.partner_has_portal_access\" style=\"margin:0 0 16px 0;\">\n"
+"              <a t-att-href=\"object.portal_ticket_url\">View the request and our last message</a>.\n"
+"            </p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Just reply to this email. If the issue is solved on your side, simply let us know.</p>\n"
+"            <p style=\"margin:0;\">Thank you!</p>\n"
+"          </t>\n"
+"          <t t-else=\"\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Bonjour <t t-out=\"object.partner_name or (object.partner_id.name or 'à vous')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Nous attendons votre réponse pour poursuivre le traitement de votre demande <strong><t t-out=\"object.number\"/></strong>.</p>\n"
+"            <p t-if=\"object.reminder_count &gt;= 1 and object.team_id.reminder_close_stage_id\" style=\"margin:0 0 16px 0;\">\n"
+"              Sans nouvelles de votre part d'ici <t t-out=\"object.team_id.reminder_close_days\"/> jours ouvrables,\n"
+"              nous fermerons la demande. Une réponse de votre part la rouvrira en tout temps.\n"
+"            </p>\n"
+"            <p t-if=\"object.partner_has_portal_access\" style=\"margin:0 0 16px 0;\">\n"
+"              <a t-att-href=\"object.portal_ticket_url\">Voir la demande et notre dernier message</a>.\n"
+"            </p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Il suffit de répondre à ce courriel. Si la demande est réglée de votre côté, dites-le-nous simplement.</p>\n"
+"            <p style=\"margin:0;\">Merci !</p>\n"
+"          </t>\n"
+"        </div>\n"
+"      "
+msgstr ""
+"<div style=\"margin:0;padding:0;\">\n"
+"          <t t-if=\"(object.client_lang or '').startswith('en')\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_name or (object.partner_id.name or 'there')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">We are waiting for your reply to move forward with your request <strong><t t-out=\"object.number\"/></strong>.</p>\n"
+"            <p t-if=\"object.reminder_count &gt;= 1 and object.team_id.reminder_close_stage_id\" style=\"margin:0 0 16px 0;\">\n"
+"              If we don't hear from you within <t t-out=\"object.team_id.reminder_close_days\"/> business days,\n"
+"              we will close the request. A reply from you will reopen it at any time.\n"
+"            </p>\n"
+"            <p t-if=\"object.partner_has_portal_access\" style=\"margin:0 0 16px 0;\">\n"
+"              <a t-att-href=\"object.portal_ticket_url\">View the request and our last message</a>.\n"
+"            </p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Just reply to this email. If the issue is solved on your side, simply let us know.</p>\n"
+"            <p style=\"margin:0;\">Thank you!</p>\n"
+"          </t>\n"
+"          <t t-else=\"\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Bonjour <t t-out=\"object.partner_name or (object.partner_id.name or 'à vous')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Nous attendons votre réponse pour poursuivre le traitement de votre demande <strong><t t-out=\"object.number\"/></strong>.</p>\n"
+"            <p t-if=\"object.reminder_count &gt;= 1 and object.team_id.reminder_close_stage_id\" style=\"margin:0 0 16px 0;\">\n"
+"              Sans nouvelles de votre part d'ici <t t-out=\"object.team_id.reminder_close_days\"/> jours ouvrables,\n"
+"              nous fermerons la demande. Une réponse de votre part la rouvrira en tout temps.\n"
+"            </p>\n"
+"            <p t-if=\"object.partner_has_portal_access\" style=\"margin:0 0 16px 0;\">\n"
+"              <a t-att-href=\"object.portal_ticket_url\">Voir la demande et notre dernier message</a>.\n"
+"            </p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Il suffit de répondre à ce courriel. Si la demande est réglée de votre côté, dites-le-nous simplement.</p>\n"
+"            <p style=\"margin:0;\">Merci !</p>\n"
+"          </t>\n"
+"        </div>\n"
+"      "
+
+#. module: bf_helpdesk
+#: model:mail.template,body_html:bf_helpdesk.mail_template_ticket_closed
+msgid ""
+"<div style=\"margin:0;padding:0;\">\n"
+"          <t t-if=\"(object.client_lang or '').startswith('en')\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_name or (object.partner_id.name or 'there')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Your request <strong><t t-out=\"object.number\"/></strong> is now closed (<t t-out=\"object.stage_id.with_context(lang='en_US').name\"/>).</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">If something is still not right, simply reply to this email: the request will be reopened\n"
+"              and the <t t-out=\"object.team_id.name\"/> team will pick up where it left off.</p>\n"
+"            <p style=\"margin:0;\">Thank you for your trust.</p>\n"
+"          </t>\n"
+"          <t t-else=\"\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Bonjour <t t-out=\"object.partner_name or (object.partner_id.name or 'à vous')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Votre demande <strong><t t-out=\"object.number\"/></strong> est maintenant fermée (<t t-out=\"object.stage_id.name\"/>).</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Si quelque chose ne va toujours pas, répondez simplement à ce courriel : la demande sera rouverte\n"
+"              et l'équipe <t t-out=\"object.team_id.name\"/> reprendra là où elle s'était arrêtée.</p>\n"
+"            <p style=\"margin:0;\">Merci pour votre confiance.</p>\n"
+"          </t>\n"
+"        </div>\n"
+"      "
+msgstr ""
+"<div style=\"margin:0;padding:0;\">\n"
+"          <t t-if=\"(object.client_lang or '').startswith('en')\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Hello <t t-out=\"object.partner_name or (object.partner_id.name or 'there')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Your request <strong><t t-out=\"object.number\"/></strong> is now closed (<t t-out=\"object.stage_id.with_context(lang='en_US').name\"/>).</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">If something is still not right, simply reply to this email: the request will be reopened\n"
+"              and the <t t-out=\"object.team_id.name\"/> team will pick up where it left off.</p>\n"
+"            <p style=\"margin:0;\">Thank you for your trust.</p>\n"
+"          </t>\n"
+"          <t t-else=\"\">\n"
+"            <p style=\"margin:0 0 16px 0;\">Bonjour <t t-out=\"object.partner_name or (object.partner_id.name or 'à vous')\"/>,</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Votre demande <strong><t t-out=\"object.number\"/></strong> est maintenant fermée (<t t-out=\"object.stage_id.name\"/>).</p>\n"
+"            <p style=\"margin:0 0 16px 0;\">Si quelque chose ne va toujours pas, répondez simplement à ce courriel : la demande sera rouverte\n"
+"              et l'équipe <t t-out=\"object.team_id.name\"/> reprendra là où elle s'était arrêtée.</p>\n"
+"            <p style=\"margin:0;\">Merci pour votre confiance.</p>\n"
+"          </t>\n"
+"        </div>\n"
+"      "
+
+#. module: bf_helpdesk
+#: model:mail.template,body_html:bf_helpdesk.mail_template_csat_v2
+msgid ""
+"<div style=\"margin:0;padding:0;\">\n"
+"          <t t-set=\"en\" t-value=\"(object.ticket_id.client_lang or '').startswith('en')\"/>\n"
+"          <t t-set=\"scale\" t-value=\"[('1', 'Very dissatisfied'), ('2', 'Dissatisfied'), ('3', 'Neutral'), ('4', 'Satisfied'), ('5', 'Very satisfied')] if en else [('1', 'Très insatisfait'), ('2', 'Insatisfait'), ('3', 'Neutre'), ('4', 'Satisfait'), ('5', 'Très satisfait')]\"/>\n"
+"          <p style=\"margin:0 0 16px 0;\">\n"
+"            <t t-if=\"en\">Hello <t t-out=\"object.ticket_id.partner_name or (object.ticket_id.partner_id.name or 'there')\"/>,</t>\n"
+"            <t t-else=\"\">Bonjour <t t-out=\"object.ticket_id.partner_name or (object.ticket_id.partner_id.name or 'à vous')\"/>,</t>\n"
+"          </p>\n"
+"          <p style=\"margin:0 0 16px 0;\">\n"
+"            <t t-if=\"en\">Your request <strong><t t-out=\"object.ticket_id.number\"/></strong> has been resolved.</t>\n"
+"            <t t-else=\"\">Votre demande <strong><t t-out=\"object.ticket_id.number\"/></strong> a été réglée.</t>\n"
+"          </p>\n"
+"          <p style=\"margin:0 0 12px 0;font-weight:bold;\">\n"
+"            <t t-if=\"en\">How satisfied are you with the way we handled it?</t>\n"
+"            <t t-else=\"\">Êtes-vous satisfait de la façon dont nous l'avons traitée ?</t>\n"
+"          </p>\n"
+"          <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 16px 0;\">\n"
+"            <tr>\n"
+"              <td t-foreach=\"scale\" t-as=\"r\" style=\"padding:0 6px 6px 0;\">\n"
+"                <a t-attf-href=\"{{ object.access_url_base }}/{{ r[0] }}\" style=\"display:inline-block;min-width:44px;padding:10px 12px;border:1px solid #1F2328;border-radius:6px;text-decoration:none;color:#1F2328;font-size:15px;text-align:center;\">\n"
+"                  <strong t-out=\"r[0]\"/><br/><span style=\"font-size:12px;\" t-out=\"r[1]\"/>\n"
+"                </a>\n"
+"              </td>\n"
+"            </tr>\n"
+"          </table>\n"
+"          <p style=\"margin:0 0 16px 0;font-size:13px;color:#4B5563;\">\n"
+"            <t t-if=\"en\">A click opens a page where you confirm your rating and can add a comment. The link stays active for <t t-out=\"object.ticket_id.team_id.csat_expiry_days\"/> days.</t>\n"
+"            <t t-else=\"\">Un clic ouvre une page où vous confirmez votre note et pouvez ajouter un commentaire. Le lien reste actif <t t-out=\"object.ticket_id.team_id.csat_expiry_days\"/> jours.</t>\n"
+"          </p>\n"
+"          <p style=\"margin:0;\"><t t-if=\"en\">Thank you!</t><t t-else=\"\">Merci !</t></p>\n"
+"        </div>\n"
+"      "
+msgstr ""
+"<div style=\"margin:0;padding:0;\">\n"
+"          <t t-set=\"en\" t-value=\"(object.ticket_id.client_lang or '').startswith('en')\"/>\n"
+"          <t t-set=\"scale\" t-value=\"[('1', 'Very dissatisfied'), ('2', 'Dissatisfied'), ('3', 'Neutral'), ('4', 'Satisfied'), ('5', 'Very satisfied')] if en else [('1', 'Très insatisfait'), ('2', 'Insatisfait'), ('3', 'Neutre'), ('4', 'Satisfait'), ('5', 'Très satisfait')]\"/>\n"
+"          <p style=\"margin:0 0 16px 0;\">\n"
+"            <t t-if=\"en\">Hello <t t-out=\"object.ticket_id.partner_name or (object.ticket_id.partner_id.name or 'there')\"/>,</t>\n"
+"            <t t-else=\"\">Bonjour <t t-out=\"object.ticket_id.partner_name or (object.ticket_id.partner_id.name or 'à vous')\"/>,</t>\n"
+"          </p>\n"
+"          <p style=\"margin:0 0 16px 0;\">\n"
+"            <t t-if=\"en\">Your request <strong><t t-out=\"object.ticket_id.number\"/></strong> has been resolved.</t>\n"
+"            <t t-else=\"\">Votre demande <strong><t t-out=\"object.ticket_id.number\"/></strong> a été réglée.</t>\n"
+"          </p>\n"
+"          <p style=\"margin:0 0 12px 0;font-weight:bold;\">\n"
+"            <t t-if=\"en\">How satisfied are you with the way we handled it?</t>\n"
+"            <t t-else=\"\">Êtes-vous satisfait de la façon dont nous l'avons traitée ?</t>\n"
+"          </p>\n"
+"          <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin:0 0 16px 0;\">\n"
+"            <tr>\n"
+"              <td t-foreach=\"scale\" t-as=\"r\" style=\"padding:0 6px 6px 0;\">\n"
+"                <a t-attf-href=\"{{ object.access_url_base }}/{{ r[0] }}\" style=\"display:inline-block;min-width:44px;padding:10px 12px;border:1px solid #1F2328;border-radius:6px;text-decoration:none;color:#1F2328;font-size:15px;text-align:center;\">\n"
+"                  <strong t-out=\"r[0]\"/><br/><span style=\"font-size:12px;\" t-out=\"r[1]\"/>\n"
+"                </a>\n"
+"              </td>\n"
+"            </tr>\n"
+"          </table>\n"
+"          <p style=\"margin:0 0 16px 0;font-size:13px;color:#4B5563;\">\n"
+"            <t t-if=\"en\">A click opens a page where you confirm your rating and can add a comment. The link stays active for <t t-out=\"object.ticket_id.team_id.csat_expiry_days\"/> days.</t>\n"
+"            <t t-else=\"\">Un clic ouvre une page où vous confirmez votre note et pouvez ajouter un commentaire. Le lien reste actif <t t-out=\"object.ticket_id.team_id.csat_expiry_days\"/> jours.</t>\n"
+"          </p>\n"
+"          <p style=\"margin:0;\"><t t-if=\"en\">Thank you!</t><t t-else=\"\">Merci !</t></p>\n"
+"        </div>\n"
+"      "
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid ""
+"<i class=\"fa fa-info-circle\"/>\n"
+"            Link a project to this ticket (or to its team / its hour bank)\n"
+"            to log time that is deducted from the hour bank."
+msgstr ""
+"<i class=\"fa fa-info-circle\"/>\n"
+"            Associez un projet à ce ticket (ou à son équipe / sa banque d'heures)\n"
+"            pour saisir du temps qui déduit de la banque d'heures."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_page
+msgid "<option value=\"\">— Choose —</option>"
+msgstr "<option value=\"\">— Choisir —</option>"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_page
+msgid ""
+"<small class=\"text-muted\">Screenshot, log, document — max ~25 MB per "
+"file.</small>"
+msgstr ""
+"<small class=\"text-muted\">Capture d'écran, log, document — max ~25 Mo par "
+"fichier.</small>"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_page
+msgid "<span aria-hidden=\"true\">* </span>Required field"
+msgstr "<span aria-hidden=\"true\">* </span>Champ obligatoire"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid ""
+"<strong>SLA at risk.</strong>\n"
+"          Less than a quarter of the allotted time remains."
+msgstr ""
+"<strong>SLA à risque.</strong>\n"
+"          Il reste moins du quart du temps alloué."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid ""
+"<strong>⚠ First response SLA breached.</strong>\n"
+"          No reply from the team before the deadline."
+msgstr ""
+"<strong>⚠ SLA première réponse dépassé.</strong>\n"
+"          Aucune réponse de l'équipe avant l'échéance."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid ""
+"<strong>⚠ Low hour bank balance for this customer.</strong>\n"
+"          Check before continuing with uncovered hours."
+msgstr ""
+"<strong>⚠ Solde banque d'heures bas pour ce client.</strong>\n"
+"          Vérifier avant de poursuivre des heures non couvertes."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid ""
+"<strong>⚠ Resolution SLA breached.</strong>\n"
+"          The ticket should have been closed."
+msgstr ""
+"<strong>⚠ SLA résolution dépassé.</strong>\n"
+"          Le ticket aurait dû être fermé."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_thanks
+msgid "A member of team"
+msgstr "Un membre de l'équipe"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_notify.py:0
+msgid "A notification preference stays with its agent."
+msgstr "Une préférence de notification reste à son agent."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__guard_words_enabled
+msgid ""
+"A ticket that contains a guard word (general outage, ransomware, phishing, "
+"data leak…) is raised to very high priority and triggers ntfy, without going"
+" through the AI."
+msgstr ""
+"Un billet qui contient un mot de garde (panne générale, rançongiciel, "
+"hameçonnage, fuite de données…) passe en priorité très élevée et déclenche "
+"ntfy, sans passer par l'IA."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "A ticket's survey response cannot be modified."
+msgstr "La réponse de sondage d'un billet n'est pas modifiable."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "AI & alerts"
+msgstr "IA et alertes"
+
+#. module: bf_helpdesk
+#: model:ir.ui.menu,name:bf_helpdesk.menu_helpdesk_triage_log
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "AI Triage"
+msgstr "Triage IA"
+
+#. module: bf_helpdesk
+#: model:ir.actions.act_window,name:bf_helpdesk.action_helpdesk_triage_log
+msgid "AI Triage: accuracy"
+msgstr "Triage IA : précision"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__triage_suggestion_html
+msgid "AI suggestion"
+msgstr "Suggestion IA"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_log__accepted_value
+msgid "Acceptance rate (%)"
+msgstr "Taux d'acceptation (%)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_triage_log__outcome__accepted
+msgid "Accepted"
+msgstr "Acceptée"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__access_url_base
+msgid "Access Url Base"
+msgstr "Access Url Base"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_client360
+msgid "Account"
+msgstr "Compte"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Acknowledgement"
+msgstr "Accusé de réception"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__ack_channel_ids
+msgid "Acknowledgement for"
+msgstr "Accusé de réception pour"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__ack_sent_date
+msgid "Acknowledgement sent"
+msgstr "Accusé de réception envoyé"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Acknowledgement sent to %s."
+msgstr "Accusé de réception envoyé à %s."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__message_needaction
+msgid "Action Needed"
+msgstr "Action Needed"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro_apply_wizard__actions_summary
+msgid "Actions"
+msgstr "Actions"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_macro_form
+msgid "Actions on apply"
+msgstr "Actions à l'application"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__active
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_auto_tag_rule__active
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__active
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_theme__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__add_tag_ids
+msgid "Add tags"
+msgstr "Ajouter les étiquettes"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__ack_notice_html
+msgid ""
+"Added to the acknowledgement, for example to announce longer response times "
+"during holidays."
+msgstr ""
+"Ajouté à l'accusé de réception, par exemple pour annoncer des délais "
+"allongés pendant les congés."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__csat_ces_enabled
+msgid ""
+"Adds “The team made it easy for me” to the response page, optional for the "
+"customer."
+msgstr ""
+"Ajoute « L'équipe m'a rendu la tâche facile » à la page de réponse, "
+"facultative pour le client."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_notify_pref__user_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__user_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_log__user_id
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_csat_search
+msgid "Agent"
+msgstr "Agent"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_helpdesk_ticket_presence
+msgid "Agent presence on a ticket"
+msgstr "Présence d'un agent sur un billet"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_client360
+msgid "All of the customer's tickets"
+msgstr "Tous les billets du client"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_article_form
+msgid "All teams"
+msgstr "Toutes les équipes"
+
+#. module: bf_helpdesk
+#: model_terms:ir.actions.act_window,help:bf_helpdesk.action_helpdesk_article
+msgid ""
+"An article answers a recurring question once and for all.\n"
+"        The “Create a help article” button on a closed ticket drafts one.\n"
+"        Once published, it appears under /aide and in the form's suggestions."
+msgstr ""
+"Un article répond une fois pour toutes à une question qui revient.\n"
+"        Le bouton « Créer un article d'aide » d'un billet fermé en prépare un.\n"
+"        Publié, il paraît sous /aide et dans les suggestions du formulaire."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_article.py:0
+msgid "An article stays in a company you belong to."
+msgstr "Un article reste dans une société dont vous faites partie."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__business_hours_summary
+msgid "Announced hours"
+msgstr "Horaire annoncé"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__ack_expected_text
+msgid "Announced response time"
+msgstr "Délai annoncé"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Announced to the customer"
+msgstr "Annoncé au client"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__state__answered
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_csat_search
+msgid "Answered"
+msgstr "Répondu"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__answered_date
+msgid "Answered on"
+msgstr "Répondu le"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_index
+msgid "Answers to the questions we hear most often."
+msgstr "Les réponses aux questions qui reviennent souvent."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_page
+msgid "Any comment?"
+msgstr "Any comment?"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__applicable_team_ids
+msgid "Applicable teams"
+msgstr "Équipes applicables"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_state__applied
+msgid "Applied"
+msgstr "Appliqué"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_log__fields_applied
+msgid "Applied fields"
+msgstr "Champs appliqués"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_macro_apply_wizard
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_triage_apply_form
+msgid "Apply"
+msgstr "Appliquer"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_macro_apply_wizard
+msgid "Apply a macro"
+msgstr "Appliquer une macro"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_helpdesk_macro_apply_wizard
+msgid "Apply a macro to a helpdesk ticket"
+msgstr "Apply a macro to a helpdesk ticket"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_helpdesk_triage_apply
+msgid "Apply a triage suggestion"
+msgstr "Appliquer une suggestion de triage"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Apply macro"
+msgstr "Appliquer macro"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_triage.py:0
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Apply suggestion"
+msgstr "Appliquer la suggestion"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_article_form
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_article_search
+msgid "Archived"
+msgstr "Archivé"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.ticket_emails_page
+msgid "Arrêter les courriels de cette demande"
+msgstr "Arrêter les courriels de cette demande"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__article_ids
+msgid "Articles sent to the customer or that describe this issue."
+msgstr "Articles envoyés au client ou qui décrivent ce problème."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid ""
+"Ask the AI model to suggest the stage, the assignment and a reply draft?"
+msgstr ""
+"Demander au modèle d'IA de suggérer l'étape, l'assignation et un brouillon "
+"de réponse ?"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__assign_to_me
+msgid "Assign the ticket to me"
+msgstr "M'assigner le billet"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__apply_user
+msgid "Assignee"
+msgstr "Assigné"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__sla_state__at_risk
+msgid "At risk"
+msgstr "À risque"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__message_attachment_count
+msgid "Attachment Count"
+msgstr "Attachment Count"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_page
+msgid "Attachment(s) <span class=\"text-muted\">(optional)</span>"
+msgstr "Pièce(s) jointe(s) <span class=\"text-muted\">(optionnel)</span>"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__auto_tag_rule_ids
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Auto-tag rules"
+msgstr "Règles auto-tag"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__triage_auto
+msgid "Automatic AI triage"
+msgstr "Triage IA automatique"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__variables_help
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_macro_form
+msgid "Available variables"
+msgstr "Variables disponibles"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_theme__count_prev_avg
+msgid "Average of the previous 4 weeks"
+msgstr "Moyenne des 4 semaines d'avant"
+
+#. module: bf_helpdesk
+#: model:ir.actions.server,name:bf_helpdesk.ir_cron_triage_queue_ir_actions_server
+msgid "BF Helpdesk: AI triage of queued tickets"
+msgstr "BF Helpdesk: triage IA des billets en file"
+
+#. module: bf_helpdesk
+#: model:ir.actions.server,name:bf_helpdesk.ir_cron_sla_breach_ir_actions_server
+msgid "BF Helpdesk: SLA breach activity"
+msgstr "BF Helpdesk: SLA breach activity"
+
+#. module: bf_helpdesk
+#: model:ir.actions.server,name:bf_helpdesk.ir_cron_agent_digest_ir_actions_server
+msgid "BF Helpdesk: agent notification digests"
+msgstr "BF Helpdesk: condensés de notifications des agents"
+
+#. module: bf_helpdesk
+#: model:ir.actions.server,name:bf_helpdesk.ir_cron_client_digest_ir_actions_server
+msgid "BF Helpdesk: daily summaries to customers"
+msgstr "BF Helpdesk: résumés quotidiens aux clients"
+
+#. module: bf_helpdesk
+#: model:ir.actions.server,name:bf_helpdesk.ir_cron_waiting_reminders_ir_actions_server
+msgid "BF Helpdesk: reminders for tickets waiting on the customer"
+msgstr "BF Helpdesk: relances des billets en attente du client"
+
+#. module: bf_helpdesk
+#: model:ir.actions.server,name:bf_helpdesk.ir_cron_csat_ir_actions_server
+msgid "BF Helpdesk: satisfaction surveys"
+msgstr "BF Helpdesk: sondages de satisfaction"
+
+#. module: bf_helpdesk
+#: model:ir.actions.server,name:bf_helpdesk.ir_cron_weekly_themes_ir_actions_server
+msgid "BF Helpdesk: weekly grouping by theme"
+msgstr "BF Helpdesk: regroupement hebdomadaire par thème"
+
+#. module: bf_helpdesk
+#: model:onboarding.onboarding,name:bf_helpdesk.bf_onboarding_panel
+msgid "Blue Fox Helpdesk"
+msgstr "Blue Fox Helpdesk"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__sla_state__breached
+msgid "Breached"
+msgstr "Dépassé"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_article
+msgid "Breadcrumb"
+msgstr "Fil d'Ariane"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__reminder_first_days
+msgid "Business days if the team has business hours."
+msgstr "Jours ouvrés si l'équipe a un horaire d'affaires."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__sla_calendar_id
+msgid "Business hours (SLA)"
+msgstr "Horaire d'affaires (SLA)"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_csat_list
+msgid "CES"
+msgstr "CES"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__ces_value
+msgid "CES (1 to 5)"
+msgstr "CES (1 à 5)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__csat_user_input_id
+msgid "CSAT response"
+msgstr "Réponse CSAT"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__csat_state
+msgid "CSAT status"
+msgstr "État CSAT"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__csat_survey_id
+msgid "CSAT survey"
+msgstr "Sondage CSAT"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__can_publish
+msgid "Can Publish"
+msgstr "Can Publish"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_macro_apply_wizard
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_triage_apply_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__cancel_reason
+msgid "Cancellation reason"
+msgstr "Motif d'annulation"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__state__cancelled
+msgid "Cancelled"
+msgstr "Annulé"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Categorization"
+msgstr "Catégorisation"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__apply_category
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_page
+msgid "Category"
+msgstr "Catégorie"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_closed
+msgid "Ce lien n'est plus actif."
+msgstr "Ce lien n'est plus actif."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_agent_notify_item__channel
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_notify_pref__channel
+msgid "Channel"
+msgstr "Channel"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__ack_channel_ids
+msgid ""
+"Channels whose new tickets receive an acknowledgement, once per ticket. "
+"Empty = no acknowledgement. Empty by default, even for a new team: nothing "
+"is sent without configuration."
+msgstr ""
+"Canaux dont les nouveaux billets reçoivent un accusé de réception, une seule"
+" fois par billet. Vide = aucun accusé. Vide par défaut, même pour une équipe"
+" neuve : aucun envoi sans réglage."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_searchbar_names
+msgid "Choose where to search"
+msgstr "Choisir où chercher"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_macro__set_waiting_state__clear
+msgid "Clear waiting state"
+msgstr "Retirer l'attente"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__reminder_close_days
+msgid "Close after (days)"
+msgstr "Fermeture après (jours)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__reminder_auto_closed
+msgid "Closed by the reminders. A reply from the customer reopens it."
+msgstr "Fermé par les relances. Une réponse du client le rouvre."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__reminder_auto_closed
+msgid "Closed for lack of reply"
+msgstr "Fermé faute de réponse"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid ""
+"Closed for lack of reply; notice sent to %s. A reply from the customer will "
+"reopen the ticket."
+msgstr ""
+"Fermé faute de réponse ; avis envoyé à %s. Une réponse du client rouvrira le"
+" billet."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__reminder_close_stage_id
+msgid "Closing stage"
+msgstr "Étape de fermeture"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro_apply_wizard__collision_acknowledged
+msgid "Collision Acknowledged"
+msgstr "Collision Acknowledged"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro_apply_wizard__collision_warning
+msgid "Collision Warning"
+msgstr "Collision Warning"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__comment
+msgid "Comment"
+msgstr "Commentaire"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_csat.py:0
+msgid "Comment: “%s”"
+msgstr "Commentaire : « %s »"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Communication"
+msgstr "Communication"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__company_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_theme__company_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__company_id
+msgid "Company"
+msgstr "Company"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_log__confidence
+msgid "Confidence"
+msgstr "Confiance"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_log__confidence_band
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_triage_log_search
+msgid "Confidence band"
+msgstr "Tranche de confiance"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Confidence: %s%%"
+msgstr "Confiance : %s %%"
+
+#. module: bf_helpdesk
+#: model:onboarding.onboarding.step,title:bf_helpdesk.bf_onb_step_settings
+msgid "Configure Helpdesk"
+msgstr "Configurer Helpdesk"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Confirmation message"
+msgstr "Message de confirmation"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_res_partner
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__partner_id
+msgid "Contact"
+msgstr "Contact"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__persona_tone_summary
+msgid "Contact's tone"
+msgstr "Ton du contact"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__client_muted_partner_ids
+msgid ""
+"Contacts who no longer receive replies to this ticket by email. They still "
+"receive requests for information and the resolution, and see everything on "
+"the portal."
+msgstr ""
+"Contacts qui ne reçoivent plus les réponses de ce billet par courriel. Ils "
+"reçoivent quand même les demandes d'information et la résolution, et voient "
+"tout au portail."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__body
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__body_html
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_macro_form
+msgid "Content"
+msgstr "Contenu"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Convert to meeting"
+msgstr "Convertir en rencontre"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_agent_notify_item__channel__email
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_notify_pref__channel__email
+msgid "Courriel"
+msgstr "Courriel"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.ticket_emails_page
+msgid "Courriels de la demande"
+msgstr "Courriels de la demande"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Create a help article"
+msgstr "Créer un article d'aide"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Create now"
+msgstr "Créer maintenant"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_agent_notify_item__create_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__create_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_auto_tag_rule__create_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_client_digest_item__create_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__create_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro_apply_wizard__create_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_notify_pref__create_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_spike_alert__create_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_theme__create_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__create_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__create_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_log__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_agent_notify_item__create_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__create_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_auto_tag_rule__create_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_client_digest_item__create_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__create_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro_apply_wizard__create_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_notify_pref__create_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_spike_alert__create_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_theme__create_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__create_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__create_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_log__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__bf_company_currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_client360
+msgid "Customer 360"
+msgstr "Client 360"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_macro.py:0
+msgid "Customer first name (first word of the name)"
+msgstr "Prénom du client (premier mot du nom)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__partner_has_portal_access
+msgid "Customer has portal access"
+msgstr "Client a un accès portail"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__client_lang
+msgid "Customer language"
+msgstr "Langue du client"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_macro.py:0
+msgid "Customer name"
+msgstr "Nom du client"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__portal_ticket_url
+msgid "Customer portal link"
+msgstr "Lien portail client"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_agent_notify_item__event__client_reply
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_notify_pref__event__client_reply
+msgid "Customer reply"
+msgstr "Réponse d'un client"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Customer reply pending"
+msgstr "Client en attente"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Customer subscribed"
+msgstr "Client abonné"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Customer update"
+msgstr "Mise à jour au client"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_client360
+msgid "Customer's latest tickets"
+msgstr "Derniers billets du client"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__bf_client_open_ticket_count
+msgid "Customer's open tickets"
+msgstr "Billets ouverts du client"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_client360.py:0
+msgid "Customer's tickets"
+msgstr "Billets du client"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__portal_status_hint
+msgid "Customer-facing detail"
+msgstr "Précision côté client"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_stage__portal_label
+msgid "Customer-facing label"
+msgstr "Libellé côté client"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__portal_status
+msgid "Customer-facing status"
+msgstr "Statut côté client"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_agent_notify_item__mode__daily
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_notify_pref__mode__daily
+msgid "Daily digest"
+msgstr "Condensé quotidien"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__res_partner__helpdesk_notify_mode__daily
+msgid "Daily summary"
+msgstr "Résumé quotidien"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__sla_calendar_id
+msgid ""
+"Deadlines are counted in business hours of this schedule, taking holidays "
+"into account. Empty = calendar hours, 24 hours a day."
+msgstr ""
+"Les délais se comptent en heures ouvrées de cet horaire, congés compris. "
+"Vide = heures civiles, 24 h sur 24."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__csat_delay_hours
+msgid ""
+"Delay between closing and sending. A ticket reopened in the meantime is not "
+"surveyed. 0 = at closing."
+msgstr ""
+"Délai entre la fermeture et l'envoi. Un billet rouvert entre-temps n'est pas"
+" sondé. 0 = à la fermeture."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.mail_body_helpdesk
+msgid "Demande"
+msgstr "Demande"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_thanks
+msgid "Demande reçue"
+msgstr "Demande reçue"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_team.py:0
+msgid "Department"
+msgstr "Département"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_page
+msgid "Describe what you need — we will get back to you as soon as possible."
+msgstr ""
+"Décrivez ce dont vous avez besoin — on vous répond dans les meilleurs "
+"délais."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_index
+msgid "Describe your problem in a few words"
+msgstr "Décrivez votre problème en quelques mots"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_page
+msgid "Description <span class=\"bf-required\" aria-hidden=\"true\">*</span>"
+msgstr "Description <span class=\"bf-required\" aria-hidden=\"true\">*</span>"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__triage_language
+msgid "Detected language"
+msgstr "Langue détectée"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_agent_notify_item__display_name
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__display_name
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_auto_tag_rule__display_name
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_client_digest_item__display_name
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__display_name
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro_apply_wizard__display_name
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_notify_pref__display_name
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_spike_alert__display_name
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_theme__display_name
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__display_name
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_presence__display_name
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__display_name
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_log__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_macro__set_waiting_state__keep
+msgid "Do not change"
+msgstr "Ne pas changer"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__followup_state__done
+msgid "Done"
+msgstr "Fait"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_article_form
+msgid "E.g. My printer no longer prints"
+msgstr "Ex. Mon imprimante n'imprime plus"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_page
+msgid "E.g. Printer down at desk 3"
+msgstr "Ex. Imprimante en panne au poste 3"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__persona_preferred_salutation
+msgid "E.g.: 'Hello Jean', 'Dear Maître Tremblay'."
+msgstr "E.g.: 'Hello Jean', 'Dear Maître Tremblay'."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__persona_closing_formula
+msgid "E.g.: 'Regards', 'Yours sincerely'."
+msgstr "E.g.: 'Regards', 'Yours sincerely'."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__triage_auto
+msgid ""
+"Each new ticket gets a triage suggestion (category, priority, assignee, "
+"stage, sentiment, language, reply draft). Suggestion only: the agent applies"
+" or rejects it."
+msgstr ""
+"Chaque nouveau billet reçoit une suggestion de triage (catégorie, priorité, "
+"assigné, étape, sentiment, langue, brouillon de réponse). Suggestion "
+"seulement : l'agent l'applique ou la rejette."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__ces
+msgid "Ease (CES)"
+msgstr "Facilité (CES)"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_csat.py:0
+msgid "Ease: %s/5."
+msgstr "Facilité : %s/5."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__csat_ces_enabled
+msgid "Effort question (CES)"
+msgstr "Question d'effort (CES)"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_page
+msgid "Email <span class=\"bf-required\" aria-hidden=\"true\">*</span>"
+msgstr "Courriel <span class=\"bf-required\" aria-hidden=\"true\">*</span>"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__email_thread_subject
+msgid "Email thread subject"
+msgstr "Sujet du fil de courriel"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.ticket_emails_page
+msgid "Emails for request"
+msgstr "Emails for request"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__client_muted_partner_ids
+msgid "Emails muted for"
+msgstr "Courriels coupés pour"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Empty = summary of the business hours"
+msgstr "Vide = résumé de l'horaire d'affaires"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_macro__applicable_team_ids
+msgid "Empty = the macro applies to all teams."
+msgstr "Vide = la macro s'applique à toutes les équipes."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_stage_form_bf
+msgid "Empty = the stage name"
+msgstr "Vide = le nom de l'étape"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "End waiting"
+msgstr "Fin de l'attente"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_language__en
+msgid "English"
+msgstr "Anglais"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_my_tickets_notify_mode
+msgid "Enregistrer"
+msgstr "Enregistrer"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_page
+msgid "Envoyer mon avis"
+msgstr "Envoyer mon avis"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_state__error
+msgid "Error"
+msgstr "Erreur"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Error:"
+msgstr "Erreur :"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_agent_notify_item__event
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_notify_pref__event
+msgid "Event"
+msgstr "Événement"
+
+#. module: bf_helpdesk
+#: model_terms:ir.actions.act_window,help:bf_helpdesk.action_helpdesk_triage_log
+msgid ""
+"Every suggestion applied, modified or rejected is recorded here. The\n"
+"        acceptance rate per month and per confidence band shows whether triage deserves\n"
+"        the trust placed in it."
+msgstr ""
+"Chaque suggestion appliquée, modifiée ou rejetée s'inscrit ici. Le taux\n"
+"        d'acceptation par mois et par tranche de confiance dit si le triage mérite\n"
+"        la confiance qu'on lui accorde."
+
+#. module: bf_helpdesk
+#: model_terms:ir.actions.act_window,help:bf_helpdesk.action_helpdesk_theme
+msgid ""
+"Every week, closed tickets from teams with automatic triage are\n"
+"        grouped by theme. A trend is shown only from 10 tickets;\n"
+"        below that, the count stays visible, with no conclusion."
+msgstr ""
+"Chaque semaine, les billets fermés des équipes en triage automatique sont\n"
+"        rangés par thème. Une tendance ne s'affiche qu'à partir de 10 billets ;\n"
+"        en dessous, le nombre reste visible, sans conclusion."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__state__expired
+msgid "Expired"
+msgstr "Expiré"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__failed_message_ids
+msgid "Failed Messages"
+msgstr "Failed Messages"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/controllers/public_form.py:0
+msgid "File too large (max %s MB): %s"
+msgstr "Fichier trop volumineux (max %s Mo) : %s"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/controllers/public_form.py:0
+msgid "File type not allowed: %s"
+msgstr "Type de fichier non autorisé : %s"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__first_response_date
+msgid ""
+"First public message from a team member. An internal note does not count."
+msgstr ""
+"Premier message public d'un membre de l'équipe. Une note interne ne compte "
+"pas."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__reminder_first_days
+msgid "First reminder after (days)"
+msgstr "Première relance après (jours)"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "First reply draft"
+msgstr "Brouillon de première réponse"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__first_response_date
+msgid "First response"
+msgstr "Première réponse"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__sla_response_deadline
+msgid "First response deadline"
+msgstr "Échéance première réponse"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "First response expected by %s at the latest."
+msgstr "Première réponse prévue au plus tard le %s."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__followup_state
+msgid "Follow-up"
+msgstr "Suivi"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__followup_activity_id
+msgid "Follow-up activity"
+msgstr "Activité de suivi"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_csat_search
+msgid "Follow-up to do"
+msgstr "Suivi à faire"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_csat.py:0
+msgid "Follow-up: negative satisfaction"
+msgstr "Suivi : satisfaction négative"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__message_follower_ids
+msgid "Followers"
+msgstr "Followers"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Followers (Partners)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_spike_alert__scope_label
+msgid "For"
+msgstr "Pour"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__business_hours_text
+msgid ""
+"For example “Monday to Friday, 8:30 a.m. to 5 p.m.”. Empty = summary taken "
+"from the team's business hours."
+msgstr ""
+"Par exemple « du lundi au vendredi, de 8 h 30 à 17 h ». Vide = résumé tiré "
+"de l'horaire d'affaires de l'équipe."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid ""
+"For example: our offices are closed from December 24 to January 2. Response "
+"times are longer."
+msgstr ""
+"Par exemple : nos bureaux sont fermés du 24 décembre au 2 janvier. Les "
+"délais de réponse sont allongés."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Form content"
+msgstr "Contenu du formulaire"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__persona_addressing_style
+msgid "Form of address"
+msgstr "Style d'adresse"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_language__fr
+msgid "French"
+msgstr "Français"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_sentiment__frustre
+msgid "Frustrated"
+msgstr "Frustré"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_search_bf
+msgid "Group By"
+msgstr "Group By"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__guard_words_enabled
+msgid "Guard words"
+msgstr "Mots de garde"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__guard_words_hit
+msgid "Guard words found"
+msgstr "Mots de garde relevés"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_triage.py:0
+msgid "Guard words found: %s. Priority raised to very high, without AI."
+msgstr "Mots de garde relevés : %s. Priorité passée à très élevée, sans IA."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_macro__body_html
+msgid ""
+"HTML posted in the ticket chatter. Variables: {{ client }}, {{ prenom }}, {{"
+" salutation }}, {{ numero }}, {{ sujet }}, {{ agent }}, {{ equipe }}, {{ "
+"portail }}, {{ echeance }}."
+msgstr ""
+"HTML posté dans le chatter du ticket. Variables : {{ client }}, {{ prenom "
+"}}, {{ salutation }}, {{ numero }}, {{ sujet }}, {{ agent }}, {{ equipe }}, "
+"{{ portail }}, {{ echeance }}."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__has_category
+msgid "Has Category"
+msgstr "Has Category"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__has_message
+msgid "Has Message"
+msgstr "Has Message"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__has_priority
+msgid "Has Priority"
+msgstr "Has Priority"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__has_stage
+msgid "Has Stage"
+msgstr "Has Stage"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__has_user
+msgid "Has User"
+msgstr "Has User"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_article
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_index
+msgid "Help Center"
+msgstr "Centre d'aide"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_helpdesk_article
+msgid "Help article"
+msgstr "Article d'aide"
+
+#. module: bf_helpdesk
+#: model:ir.actions.act_window,name:bf_helpdesk.action_helpdesk_article
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__article_ids
+#: model:ir.ui.menu,name:bf_helpdesk.menu_helpdesk_article
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Help articles"
+msgstr "Articles d'aide"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_res_company__helpdesk_brand_color
+msgid "Helpdesk Brand Color"
+msgstr "Helpdesk Brand Color"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_res_company__helpdesk_brand_link_color
+msgid "Helpdesk Brand Link Color"
+msgstr "Helpdesk Brand Link Color"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_res_company__helpdesk_brand_text_color
+msgid "Helpdesk Brand Text Color"
+msgstr "Helpdesk Brand Text Color"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_res_users__helpdesk_notify_daily_last
+msgid "Helpdesk Notify Daily Last"
+msgstr "Helpdesk Notify Daily Last"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
+msgstr "Helpdesk Ticket"
+
+#. module: bf_helpdesk
+#: model:onboarding.onboarding.step,done_text:bf_helpdesk.bf_onb_step_settings
+msgid "Helpdesk configured"
+msgstr "Helpdesk configuré"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_helpdesk_agent_notify_item
+msgid "Helpdesk notification awaiting digest"
+msgstr "Notification d'assistance en attente de condensé"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_helpdesk_notify_pref
+msgid "Helpdesk notification preference"
+msgstr "Préférence de notification d'assistance"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_res_users__helpdesk_notify_pref_ids
+msgid "Helpdesk notifications"
+msgstr "Notifications d'assistance"
+
+#. module: bf_helpdesk
+#: model_terms:ir.actions.act_window,help:bf_helpdesk.action_helpdesk_notify_pref
+msgid "Helpdesk notifications as usual"
+msgstr "Notifications d'assistance comme d'habitude"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_bf_helpdesk_onchange_guard
+msgid "Helpdesk onchange access guard"
+msgstr "Garde d'accès des onchange de l'assistance"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_helpdesk_client_digest_item
+msgid "Helpdesk reply pending digest"
+msgstr "Réponse d'assistance en attente de résumé"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_helpdesk_theme
+msgid "Helpdesk theme"
+msgstr "Thème d'assistance"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_meeting_record__helpdesk_ticket_id
+msgid "Helpdesk ticket that led to this meeting."
+msgstr "Ticket helpdesk qui a déclenché cette rencontre."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_account_analytic_line__ticket_id
+msgid "Helpdesk ticket this time entry is linked to."
+msgstr "Ticket helpdesk auquel cette ligne de temps est rattachée."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_res_partner__helpdesk_notify_mode
+#: model:ir.model.fields,field_description:bf_helpdesk.field_res_users__helpdesk_notify_mode
+msgid "Helpdesk updates"
+msgstr "Mises à jour d'assistance"
+
+#. module: bf_helpdesk
+#: model:mail.template,name:bf_helpdesk.mail_template_ticket_ack
+msgid "Helpdesk: Acknowledgement"
+msgstr "Helpdesk : Accusé de réception"
+
+#. module: bf_helpdesk
+#: model:mail.template,name:bf_helpdesk.mail_template_waiting_autoclose
+msgid "Helpdesk: Closed for lack of reply"
+msgstr "Helpdesk : Fermeture faute de réponse"
+
+#. module: bf_helpdesk
+#: model:mail.template,name:bf_helpdesk.mail_template_client_update
+msgid "Helpdesk: Customer update"
+msgstr "Helpdesk : Mise à jour au client"
+
+#. module: bf_helpdesk
+#: model:mail.template,name:bf_helpdesk.mail_template_waiting_reminder
+msgid "Helpdesk: Reminder, reply expected"
+msgstr "Helpdesk : Relance, réponse attendue"
+
+#. module: bf_helpdesk
+#: model:mail.template,name:bf_helpdesk.mail_template_ticket_closed
+msgid "Helpdesk: Request closed"
+msgstr "Helpdesk : Demande fermée"
+
+#. module: bf_helpdesk
+#: model:mail.template,name:bf_helpdesk.mail_template_csat_v2
+msgid "Helpdesk: Satisfaction (one question)"
+msgstr "Helpdesk : Satisfaction (une question)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__helpful_yes
+msgid "Helpful"
+msgstr "Utile"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__helpful_ratio
+msgid "Helpfulness rate (%)"
+msgstr "Taux d'utilité (%)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_priority__2
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_team__ntfy_priority_threshold__2
+msgid "High"
+msgstr "High"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_triage_log__confidence_band__high
+msgid "High (≥ 80)"
+msgstr "Élevée (≥ 80)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__bf_client_hosting_count
+msgid "Hosted services"
+msgstr "Services hébergés"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__hour_bank_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__hour_bank_id
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Hour bank"
+msgstr "Banque d'heures"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Hour bank & alerts"
+msgstr "Banque d'heures et alertes"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__hour_bank_balance
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Hour bank balance (h)"
+msgstr "Solde banque (h)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_agent_notify_item__mode__hourly
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_notify_pref__mode__hourly
+msgid "Hourly digest"
+msgstr "Condensé toutes les heures"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__business_hours_text
+msgid "Hours announced to the customer"
+msgstr "Horaire annoncé au client"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__sla_paused_hours
+msgid ""
+"Hours, business hours if the team has a schedule, spent waiting on the "
+"customer. They push back the resolution deadline."
+msgstr ""
+"Heures, ouvrées si l'équipe a un horaire, passées en attente du client. "
+"Elles repoussent l'échéance de résolution."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_page
+msgid "How satisfied are you with the way we handled your request?"
+msgstr "How satisfied are you with the way we handled your request?"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_res_partner__helpdesk_notify_mode
+#: model:ir.model.fields,help:bf_helpdesk.field_res_users__helpdesk_notify_mode
+msgid ""
+"How this contact receives the helpdesk team's replies. Requests for "
+"information and the resolution of a ticket are always sent right away."
+msgstr ""
+"Comment ce contact reçoit les réponses de l'équipe d'assistance. Les "
+"demandes d'information et la résolution d'un billet partent toujours tout de"
+" suite."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__reason__effort
+msgid "I had to do too much myself"
+msgstr "J'ai dû en faire trop moi-même"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_agent_notify_item__id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_auto_tag_rule__id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_client_digest_item__id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro_apply_wizard__id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_notify_pref__id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_spike_alert__id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_theme__id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_presence__id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_log__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_article__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "If checked, new messages require your attention."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_article__message_has_error
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_article__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "If checked, some messages have a delivery error."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_page
+msgid "If you are dissatisfied, what went wrong?"
+msgstr "If you are dissatisfied, what went wrong?"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_thanks
+msgid ""
+"Il nous aide à améliorer notre service. Vous pouvez revenir à ce lien\n"
+"              pour corriger votre réponse."
+msgstr ""
+"Il nous aide à améliorer notre service. Vous pouvez revenir à ce lien\n"
+"              pour corriger votre réponse."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_state__pending
+msgid "In progress"
+msgstr "En cours"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__scope_aligned__aligned
+msgid "In scope"
+msgstr "Dans le scope"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__rating__2
+msgid "Insatisfait"
+msgstr "Insatisfait"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__post_as_note
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro_apply_wizard__post_as_note
+msgid "Internal note"
+msgstr "Note interne"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Invalid duration."
+msgstr "Durée invalide."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/controllers/public_form.py:0
+msgid "Invalid email format."
+msgstr "Format de courriel invalide."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_auto_tag_rule.py:0
+msgid "Invalid regex for rule “%(rule)s”: %(error)s"
+msgstr "Regex invalide pour la règle « %(rule)s » : %(error)s"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__message_is_follower
+msgid "Is Follower"
+msgstr "Is Follower"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__is_published
+msgid "Is Published"
+msgstr "Is Published"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_thanks
+msgid ""
+"It helps us improve our service. You can come back to this link to change "
+"your answer."
+msgstr ""
+"It helps us improve our service. You can come back to this link to change "
+"your answer."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__reason__slow
+msgid "It took too long"
+msgstr "Le délai a été trop long"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__scope_aligned__pending
+msgid "Item pending"
+msgstr "Élément en attente"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__knowledge_item_state
+msgid "Item status"
+msgstr "État de l'élément"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_helpdesk_auto_tag_rule
+msgid "Keyword auto-tag rule"
+msgstr "Règle d'auto-tag par mot-clé"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__keywords
+msgid "Keywords"
+msgstr "Mots-clés"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_page
+msgid "L'équipe m'a rendu la tâche facile pour régler ma demande."
+msgstr "L'équipe m'a rendu la tâche facile pour régler ma demande."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__public_form_tag_label
+msgid "Label shown above the tag selector on the public form."
+msgstr ""
+"Libellé affiché au-dessus du sélecteur de tags sur le formulaire public."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__client_lang
+msgid ""
+"Language of emails to the customer: their own, otherwise that of the form "
+"they filled in, otherwise the company's."
+msgstr ""
+"Langue des courriels au client : la sienne, sinon celle du formulaire qu'il "
+"a rempli, sinon celle de la société."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_theme__count_week
+msgid "Last 7 days"
+msgstr "7 derniers jours"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_csat_search
+msgid "Last 90 days"
+msgstr "90 derniers jours"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__sla_notified_state
+msgid ""
+"Last SLA status reported to agents: avoids reporting “at risk” or “breached”"
+" twice."
+msgstr ""
+"Dernier état SLA signalé aux agents : évite de signaler deux fois « à risque"
+" » ou « dépassé »."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_presence__last_seen
+msgid "Last Seen"
+msgstr "Last Seen"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_agent_notify_item__write_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__write_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_auto_tag_rule__write_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_client_digest_item__write_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__write_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro_apply_wizard__write_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_notify_pref__write_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_spike_alert__write_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_theme__write_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__write_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__write_uid
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_log__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_agent_notify_item__write_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__write_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_auto_tag_rule__write_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_client_digest_item__write_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__write_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro_apply_wizard__write_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_notify_pref__write_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_spike_alert__write_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_theme__write_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__write_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__write_date
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_log__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__ack_notice_until
+msgid "Last day the temporary notice is added. Empty = no end."
+msgstr "Dernier jour où l'avis temporaire est ajouté. Vide = sans fin."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_res_partner__helpdesk_digest_last
+#: model:ir.model.fields,field_description:bf_helpdesk.field_res_users__helpdesk_digest_last
+msgid "Last helpdesk summary"
+msgstr "Dernier résumé d'assistance"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__reminder_last_date
+msgid "Last reminder"
+msgstr "Dernière relance"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__bf_client_last_csat
+msgid "Last survey"
+msgstr "Dernier sondage"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__last_staff_reply_date
+msgid "Last team reply"
+msgstr "Dernière réponse de l'équipe"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__triage_last_run
+msgid "Last triage"
+msgstr "Dernier triage"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_closed
+msgid ""
+"Le délai pour répondre à ce sondage est passé, ou le lien n'est pas valide.\n"
+"            Pour nous faire part d'un commentaire, répondez simplement au courriel\n"
+"            de votre demande."
+msgstr ""
+"Le délai pour répondre à ce sondage est passé, ou le lien n'est pas valide.\n"
+"            Pour nous faire part d'un commentaire, répondez simplement au courriel\n"
+"            de votre demande."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_my_tickets_notify_mode
+msgid ""
+"Les demandes d'information et la résolution d'une demande vous parviennent "
+"toujours tout de suite."
+msgstr ""
+"Les demandes d'information et la résolution d'une demande vous parviennent "
+"toujours tout de suite."
+
+#. module: bf_helpdesk
+#: model:onboarding.onboarding.step,title:bf_helpdesk.bf_onb_step_team
+msgid "Link a team to an hour bank"
+msgstr "Lier une équipe à une banque d'heures"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__meeting_record_ids
+msgid "Linked meetings"
+msgstr "Rencontres liées"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_article.py:0
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__ticket_ids
+msgid "Linked tickets"
+msgstr "Billets liés"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__knowledge_item_id
+msgid ""
+"Links this ticket to an item in the project's knowledge matrix to check "
+"alignment with the mandate's scope."
+msgstr ""
+"Lie ce ticket à un élément de la matrice de connaissances du projet pour "
+"valider l'alignement avec le scope du mandat."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_priority__0
+msgid "Low"
+msgstr "Basse"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_triage_log__confidence_band__low
+msgid "Low (< 50)"
+msgstr "Faible (< 50)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__hour_bank_low
+msgid "Low balance"
+msgstr "Solde bas"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__hour_bank_alert_threshold_hours
+msgid "Low balance threshold (h)"
+msgstr "Seuil de solde bas (h)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro_apply_wizard__macro_id
+msgid "Macro"
+msgstr "Macro"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_helpdesk_macro
+msgid "Macro / canned response for helpdesk"
+msgstr "Macro / réponse pré-faite pour helpdesk"
+
+#. module: bf_helpdesk
+#: model:ir.actions.act_window,name:bf_helpdesk.action_helpdesk_macro
+#: model:ir.ui.menu,name:bf_helpdesk.menu_helpdesk_macro
+msgid "Macros"
+msgstr "Macros"
+
+#. module: bf_helpdesk
+#: model:onboarding.onboarding.step,done_text:bf_helpdesk.bf_onb_step_macros
+msgid "Macros ready"
+msgstr "Macros prêtes"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__waiting_state
+msgid ""
+"Marks this ticket as waiting on a third party. Independent of the stage: a "
+"ticket can be in stage 'In Progress' AND waiting on the customer."
+msgstr ""
+"Marque ce ticket comme en attente d'une partie tierce. Indépendant du stage "
+": on peut être en stage 'En cours' ET en attente client."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__knowledge_matrix_id
+msgid "Matrix"
+msgstr "Matrice"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__knowledge_item_id
+msgid "Matrix item"
+msgstr "Élément matrice"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__sla_response_hours
+msgid "Maximum time before the first response. 0 = no SLA."
+msgstr "Délai max avant la première réponse. 0 = pas de SLA."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__sla_resolve_hours
+msgid "Maximum time before the ticket is closed. 0 = no SLA."
+msgstr "Délai max avant la fermeture du ticket. 0 = pas de SLA."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_triage_log__confidence_band__mid
+msgid "Medium (50-79)"
+msgstr "Moyenne (50-79)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__meeting_record_count
+msgid "Meeting count"
+msgstr "Nb. rencontres"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Meetings"
+msgstr "Rencontres"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_thanks
+msgid "Merci pour votre avis."
+msgstr "Merci pour votre avis."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_client_digest_item__message_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro_apply_wizard__body_html
+msgid "Message"
+msgstr "Message"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__message_content
+msgid "Message Content"
+msgstr "Message Content"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__message_has_error
+msgid "Message Delivery error"
+msgstr "Message Delivery error"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__message_search
+msgid "Message Search"
+msgstr "Message Search"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_article__message_content
+msgid "Message content, to be used only in searches"
+msgstr "Message content, to be used only in searches"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_article__message_search
+msgid "Message search, to be used only in searches"
+msgstr "Message search, to be used only in searches"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.mail_body_helpdesk
+msgid "Messages précédents"
+msgstr "Messages précédents"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__sla_state__met
+msgid "Met"
+msgstr "Respecté"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__ntfy_priority_threshold
+msgid "Minimum priority for ntfy"
+msgstr "Priorité minimale pour ntfy"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_agent_notify_item__mode
+msgid "Mode"
+msgstr "Mode"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_triage_log__outcome__modified
+msgid "Modified"
+msgstr "Modifiée"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_csat_search
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_triage_log_search
+msgid "Month"
+msgstr "Mois"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__set_stage_id
+msgid "Move to stage"
+msgstr "Passer à l'étape"
+
+#. module: bf_helpdesk
+#: model:ir.actions.act_window,name:bf_helpdesk.action_helpdesk_notify_pref
+msgid "My Helpdesk Notifications"
+msgstr "Mes notifications d'assistance"
+
+#. module: bf_helpdesk
+#: model:ir.ui.menu,name:bf_helpdesk.menu_helpdesk_notify_pref
+msgid "My Notifications"
+msgstr "Mes notifications"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__reason__unresolved
+msgid "My problem was not solved"
+msgstr "Mon problème n'est pas réglé"
+
+#. module: bf_helpdesk
+#: model:ir.actions.act_window,name:bf_helpdesk.action_helpdesk_ticket_queue
+#: model:ir.ui.menu,name:bf_helpdesk.menu_helpdesk_ticket_queue
+msgid "My teams' queue"
+msgstr "File de mes équipes"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_auto_tag_rule__name
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__name
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_theme__name
+msgid "Name"
+msgstr "Name"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_page
+msgid "Name <span class=\"text-muted\">(optional)</span>"
+msgstr "Nom <span class=\"text-muted\">(optionnel)</span>"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_macro.py:0
+msgid "Name of the agent applying the macro"
+msgstr "Nom de l'agent qui applique la macro"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.mail_body_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_ticket_page_emails
+msgid "Ne plus recevoir les courriels de cette demande"
+msgstr "Ne plus recevoir les courriels de cette demande"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_sentiment__negatif
+msgid "Negative"
+msgstr "Négatif"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__negative
+msgid "Negative rating"
+msgstr "Note négative"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__csat_followup_user_id
+msgid "Negative rating follow-up"
+msgstr "Suivi des notes négatives"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_csat_search
+msgid "Negative ratings"
+msgstr "Notes négatives"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__ces__3
+msgid "Neither agree nor disagree"
+msgstr "Ni d'accord ni en désaccord"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_sentiment__neutre
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__rating__3
+msgid "Neutre"
+msgstr "Neutre"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_agent_notify_item__event__new_ticket
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_notify_pref__event__new_ticket
+msgid "New ticket in my teams"
+msgstr "Nouveau billet dans mes équipes"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "New ticket: %(name)s (%(team)s)"
+msgstr "Nouveau billet : %(name)s (%(team)s)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__reminder_next_date
+msgid "Next reminder"
+msgstr "Prochaine relance"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_article
+msgid "No"
+msgstr "Non"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__sla_state__none
+msgid "No SLA"
+msgstr "Sans SLA"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_index
+msgid "No article matches “"
+msgstr "Aucun article ne correspond à «"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_index
+msgid "No articles yet."
+msgstr "Aucun article pour l'instant."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__reminder_excluded
+msgid "No automatic reminder"
+msgstr "Sans relance automatique"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "No employee is linked to your user account."
+msgstr "Aucun employé n'est associé à votre compte utilisateur."
+
+#. module: bf_helpdesk
+#: model_terms:ir.actions.act_window,help:bf_helpdesk.action_helpdesk_article
+msgid "No help articles"
+msgstr "Aucun article d'aide"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_agent_notify_item__channel__none
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_notify_pref__channel__none
+msgid "No notification"
+msgstr "Aucune notification"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "No persona for this contact."
+msgstr "Aucun persona pour ce contact."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__reminder_excluded
+msgid ""
+"No reminder or automatic closing on this ticket, even if the team has "
+"enabled them."
+msgstr ""
+"Aucune relance ni fermeture automatique sur ce billet, même si l'équipe les "
+"a activées."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "No reply from the customer"
+msgstr "Sans réponse du client"
+
+#. module: bf_helpdesk
+#: model_terms:ir.actions.act_window,help:bf_helpdesk.action_helpdesk_triage_log
+msgid "No settled suggestions yet"
+msgstr "Aucune suggestion tranchée pour l'instant"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_team__csat_mode__none
+msgid "No survey"
+msgstr "Aucun sondage"
+
+#. module: bf_helpdesk
+#: model_terms:ir.actions.act_window,help:bf_helpdesk.action_helpdesk_theme
+msgid "No themes yet"
+msgstr "Aucun thème pour l'instant"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_state__none
+msgid "No triage"
+msgstr "Pas de triage"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_priority__1
+msgid "Normal"
+msgstr "Normale"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__followup_state__none
+msgid "Not applicable"
+msgstr "Sans objet"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__scope_aligned__unset
+msgid "Not checked"
+msgstr "Non vérifié"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__helpful_no
+msgid "Not helpful"
+msgstr "Pas utile"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__ack_notice_until
+msgid "Notice shown until"
+msgstr "Avis affiché jusqu'au"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Number of Actions"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__message_has_error_counter
+msgid "Number of errors"
+msgstr "Number of errors"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_article__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Number of messages requiring action"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_article__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Number of messages with delivery error"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_agent_notify_item__channel__odoo
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_notify_pref__channel__odoo
+msgid "Odoo (inbox)"
+msgstr "Odoo (boîte de réception)"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_spike_alert_list
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_triage_log_list
+msgid "On"
+msgstr "Le"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__sla_state__ok
+msgid "On track"
+msgstr "Dans les délais"
+
+#. module: bf_helpdesk
+#: model:onboarding.onboarding.step,step_image_alt:bf_helpdesk.bf_onb_step_macros
+#: model:onboarding.onboarding.step,step_image_alt:bf_helpdesk.bf_onb_step_settings
+#: model:onboarding.onboarding.step,step_image_alt:bf_helpdesk.bf_onb_step_team
+msgid "Onboarding Step Image"
+msgstr "Onboarding Step Image"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_article__summary
+msgid ""
+"One sentence, shown in the results and as the description for search "
+"engines."
+msgstr ""
+"Une phrase, affichée dans les résultats et comme description pour les "
+"moteurs de recherche."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_team__csat_mode__native
+msgid "One-question survey"
+msgstr "Sondage d'une question"
+
+#. module: bf_helpdesk
+#: model:ir.model.constraint,message:bf_helpdesk.constraint_helpdesk_notify_pref_user_event_uniq
+msgid "Only one preference per event and per agent."
+msgstr "Une seule préférence par événement et par agent."
+
+#. module: bf_helpdesk
+#: model:ir.model.constraint,message:bf_helpdesk.constraint_helpdesk_ticket_presence_ticket_user_uniq
+msgid "Only one presence per agent and per ticket."
+msgstr "Une seule présence par agent et par billet."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_article.py:0
+msgid "Only the helpdesk manager can remove the company from an article."
+msgstr "Seul le gestionnaire de l'assistance retire la société d'un article."
+
+#. module: bf_helpdesk
+#: model:onboarding.onboarding.step,button_text:bf_helpdesk.bf_onb_step_settings
+msgid "Open Settings"
+msgstr "Ouvrir Paramètres"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_article
+msgid "Open a request"
+msgstr "Ouvrez une demande"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_search_workspace
+msgid "Open in my teams"
+msgstr "Ouverts de mes équipes"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Open persona record"
+msgstr "Ouvrir la fiche persona"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__public_form_enabled
+msgid ""
+"Opens the /support/<short address> form: a visitor without an account can "
+"submit a request there."
+msgstr ""
+"Ouvre le formulaire /support/<adresse courte> : un visiteur sans compte peut"
+" y déposer une demande."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Optional introduction text, shown above the form…"
+msgstr "Texte d'introduction facultatif, affiché au-dessus du formulaire…"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__public_form_intro_html
+msgid "Optional introduction text, shown above the public form."
+msgstr ""
+"Texte d'introduction facultatif, affiché au-dessus du formulaire public."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Optional message shown after a request is submitted…"
+msgstr "Message facultatif affiché après l'envoi d'une demande…"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_meeting_record__helpdesk_ticket_id
+msgid "Originating ticket"
+msgstr "Ticket d'origine"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_language__autre
+msgid "Other"
+msgstr "Autre"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__reason__other
+msgid "Other reason"
+msgstr "Autre raison"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__bf_client_ticket_ids
+msgid "Other tickets from the customer"
+msgstr "Autres billets du client"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__persona_our_tone_summary
+msgid "Our tone"
+msgstr "Notre ton"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__persona_our_tone_summary
+msgid "Our tone towards the contact, observed in the outgoing emails."
+msgstr "Our tone towards the contact, observed in the outgoing emails."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__scope_aligned__out_of_scope
+msgid "Out of scope"
+msgstr "Hors scope"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_log__outcome
+msgid "Outcome"
+msgstr "Issue"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__bf_client_overdue_amount
+msgid "Overdue amount"
+msgstr "Montant en souffrance"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__bf_client_overdue_count
+msgid "Overdue invoices"
+msgstr "Factures en souffrance"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_article__slug
+msgid ""
+"Part of the public address: /aide/<address>. Lowercase letters, digits and "
+"hyphens."
+msgstr ""
+"Partie de l'adresse publique : /aide/<adresse>. Lettres minuscules, chiffres"
+" et traits d'union."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_client_digest_item__partner_id
+msgid "Partner"
+msgstr "Partner"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__sla_state__paused
+msgid "Paused"
+msgstr "En pause"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__sla_paused_hours
+msgid "Paused hours (SLA)"
+msgstr "Heures en pause (SLA)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__persona_payer_quality
+msgid "Payer quality"
+msgstr "Qualité de paiement"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__persona_id
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Persona"
+msgstr "Persona"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_macro.py:0
+msgid "Persona's preferred greeting, otherwise “Hello <first name>,”"
+msgstr "Salutation préférée du persona, sinon « Bonjour <prénom>, »"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/controllers/public_form.py:0
+msgid "Please select a category."
+msgstr "Veuillez sélectionner une catégorie."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Portal access"
+msgstr "Accès portail"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_sentiment__positif
+msgid "Positive"
+msgstr "Positif"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_macro__post_as_note
+msgid ""
+"Posts the content as an internal note rather than as a reply to the "
+"customer."
+msgstr "Poste le contenu en note interne plutôt qu'en réponse au client."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__persona_preferred_salutation
+msgid "Preferred salutation"
+msgstr "Salutation préférée"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.mail_body_helpdesk
+msgid "Previous messages"
+msgstr "Previous messages"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__apply_priority
+msgid "Priority"
+msgstr "Priorité"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Public form"
+msgstr "Formulaire public"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__public_form_url
+msgid "Public form URL"
+msgstr "Adresse du formulaire public"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__public_form_success_html
+msgid "Public form confirmation message"
+msgstr "Message de confirmation du formulaire public"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__public_form_enabled
+msgid "Public form enabled"
+msgstr "Formulaire public actif"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__public_form_intro_html
+msgid "Public form introduction"
+msgstr "Introduction du formulaire public"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__public_form_tag_ids
+msgid "Public form tags"
+msgstr "Étiquettes du formulaire public"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_article_form
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_article_list
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_article_search
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Published"
+msgstr "Publié"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_state__queued
+msgid "Queued"
+msgstr "En file"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_csat_list
+msgid "Rating"
+msgstr "Note"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__rating_value
+msgid "Rating (1 to 5)"
+msgstr "Note (1 à 5)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__rating_ids
+msgid "Ratings"
+msgstr "Ratings"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_article_form
+msgid "Readership"
+msgstr "Lecture"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__reason
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_csat_search
+msgid "Reason"
+msgstr "Raison"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_csat.py:0
+msgid "Reason: %s."
+msgstr "Raison : %s."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.ticket_emails_page
+msgid "Receive emails again"
+msgstr "Receive emails again"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_ticket_page_emails
+msgid "Receive emails for this request again"
+msgstr "Receive emails for this request again"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_my_tickets_notify_mode
+msgid "Receive the team's replies:"
+msgstr "Receive the team's replies:"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__csat_followup_user_id
+msgid ""
+"Receives the follow-up activity for a rating of 1 or 2. Empty = the ticket's"
+" agent."
+msgstr ""
+"Reçoit l'activité de suivi d'une note de 1 ou 2. Vide = l'agent du billet."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_search_workspace
+msgid "Recently resolved"
+msgstr "Résolus récemment"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.ticket_emails_page
+msgid "Recevoir de nouveau les courriels"
+msgstr "Recevoir de nouveau les courriels"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_ticket_page_emails
+msgid "Recevoir de nouveau les courriels de cette demande"
+msgstr "Recevoir de nouveau les courriels de cette demande"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_my_tickets_notify_mode
+msgid "Recevoir les réponses de l'équipe :"
+msgstr "Recevoir les réponses de l'équipe :"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__sla_state
+msgid ""
+"Recomputed on every change to the ticket and every hour by the scheduled "
+"action, since the passing of time triggers no recomputation."
+msgstr ""
+"Recalculé à chaque changement du billet et toutes les heures par la tâche "
+"planifiée, puisque le temps qui passe ne déclenche aucun recalcul."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.mail_body_helpdesk
+msgid "Reference:"
+msgstr "Reference:"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_auto_tag_rule__keyword_regex
+msgid "Regex (i)"
+msgstr "Regex (i)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_auto_tag_rule__keyword_regex
+msgid ""
+"Regular expression (case-insensitive) tested against subject + description."
+msgstr ""
+"Expression régulière (insensible à la casse) testée contre sujet + "
+"description."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Reject"
+msgstr "Rejeter"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_state__rejected
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_triage_log__outcome__rejected
+msgid "Rejected"
+msgstr "Rejeté"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_client360
+msgid "Relationship"
+msgstr "Relation"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__reminder_enabled
+msgid "Remind the waiting customer"
+msgstr "Relancer le client en attente"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Reminder %s sent to %%s."
+msgstr "Relance %s envoyée à %%s."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Reminder not possible: no address or sending failed."
+msgstr "Relance impossible : aucune adresse ou envoi en échec."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Reminders"
+msgstr "Relances"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__reminder_count
+msgid "Reminders sent"
+msgstr "Relances envoyées"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Reopened: the customer replied after the automatic closing."
+msgstr "Rouvert : le client a répondu après la fermeture automatique."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__triage_reply
+msgid "Reply draft"
+msgstr "Brouillon de réponse"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Reply from %(author)s: %(name)s"
+msgstr "Réponse de %(author)s : %(name)s"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_article
+msgid "Reply to the email about your request, or write to us."
+msgstr "Répondez au courriel de votre demande, ou écrivez-nous."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.mail_body_helpdesk
+msgid "Request"
+msgstr "Request"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_ticket_list_status
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_ticket_page_status
+msgid "Request status"
+msgstr "Statut de la demande"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_my_tickets_notify_mode
+msgid ""
+"Requests for information and the resolution of a request always reach you "
+"right away."
+msgstr ""
+"Requests for information and the resolution of a request always reach you "
+"right away."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__sla_resolve_breach
+msgid "Resolution SLA breached"
+msgstr "SLA résolution dépassée"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__sla_resolve_deadline
+msgid "Resolution deadline"
+msgstr "Échéance résolution"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_macro.py:0
+msgid "Resolution deadline (date)"
+msgstr "Échéance de résolution (date)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__sla_response_breach
+msgid "Response SLA breached"
+msgstr "SLA réponse dépassée"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__csat_expiry_days
+msgid "Response accepted for (days)"
+msgstr "Réponse acceptée pendant (jours)"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_csat.py:0
+msgid "Response corrected by the customer."
+msgstr "Réponse corrigée par le client."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_csat__access_url_base
+msgid "Response link, token included: the template appends /1 to /5."
+msgstr "Lien de réponse, jeton compris : le gabarit y ajoute /1 à /5."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_agent_notify_item__mode__immediate
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_notify_pref__mode__immediate
+msgid "Right away"
+msgstr "Tout de suite"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.mail_body_helpdesk
+msgid "Référence :"
+msgstr "Référence :"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__is_seo_optimized
+msgid "SEO optimized"
+msgstr "SEO optimized"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "SLA"
+msgstr "SLA"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "SLA and automatic tags"
+msgstr "SLA et étiquettes automatiques"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_agent_notify_item__event__sla_risk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_notify_pref__event__sla_risk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_search_bf
+msgid "SLA at risk"
+msgstr "SLA à risque"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_search_workspace
+msgid "SLA at risk or breached"
+msgstr "SLA à risque ou dépassé"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "SLA at risk: %s"
+msgstr "SLA à risque : %s"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_agent_notify_item__event__sla_breach
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_notify_pref__event__sla_breach
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_search_bf
+msgid "SLA breached"
+msgstr "SLA dépassé"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "SLA breached: %s"
+msgstr "SLA dépassé : %s"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_search_bf
+msgid "SLA paused"
+msgstr "SLA en pause"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__sla_paused_since
+msgid "SLA paused since"
+msgstr "SLA en pause depuis"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__sla_state
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_search_bf
+msgid "SLA status"
+msgstr "État SLA"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__sla_response_hours
+msgid "SLA — First response (h)"
+msgstr "SLA — Première réponse (h)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__sla_resolve_hours
+msgid "SLA — Resolution (h)"
+msgstr "SLA — Résolution (h)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "SMS Delivery error"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_team__spike_scope__category
+msgid "Same category"
+msgstr "Même catégorie"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_team__spike_scope__org
+msgid "Same organization"
+msgstr "Même organisation"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_triage.py:0
+msgid "Sample too small (n = %s)"
+msgstr "Échantillon insuffisant (n = %s)"
+
+#. module: bf_helpdesk
+#: model:ir.actions.act_window,name:bf_helpdesk.action_helpdesk_ticket_csat
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__csat_ids
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__rating
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__csat_mode
+#: model:ir.ui.menu,name:bf_helpdesk.menu_helpdesk_ticket_csat
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Satisfaction"
+msgstr "Satisfaction"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__csat_rating
+msgid "Satisfaction rating"
+msgstr "Note de satisfaction"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_helpdesk_ticket_csat
+msgid "Satisfaction survey"
+msgstr "sondage de satisfaction"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_csat.py:0
+msgid "Satisfaction survey sent to %s."
+msgstr "Sondage de satisfaction envoyé à %s."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_csat.py:0
+msgid "Satisfaction: %(n)s/5 (%(l)s)."
+msgstr "Satisfaction : %(n)s/5 (%(l)s)."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__rating__4
+msgid "Satisfait"
+msgstr "Satisfait"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_my_tickets_notify_mode
+msgid "Save"
+msgstr "Save"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__state__scheduled
+msgid "Scheduled"
+msgstr "Prévu"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__scheduled_date
+msgid "Scheduled send"
+msgstr "Envoi prévu"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_spike_alert__scope_key
+msgid "Scope Key"
+msgstr "Scope Key"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__scope_aligned
+msgid "Scope alignment"
+msgstr "Portée de validation"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_index
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_searchbar_names
+msgid "Search"
+msgstr "Rechercher"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Search by persona is reserved for the persona role."
+msgstr "La recherche par persona est réservée au rôle persona."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_index
+msgid "Search the help center"
+msgstr "Rechercher dans le centre d'aide"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__reminder_second_days
+msgid "Second reminder after (days)"
+msgstr "Deuxième relance après (jours)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro_apply_wizard__seen_message_id
+msgid "Seen Message"
+msgstr "Seen Message"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__csat_delay_hours
+msgid "Send after (h)"
+msgstr "Envoi après (h)"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Send an update"
+msgstr "Envoyer une mise à jour"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_page
+msgid "Send my feedback"
+msgstr "Send my feedback"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__ntfy_critical_enabled
+msgid ""
+"Sends a priority ntfy alert when a team ticket is created or moves to Very "
+"High priority."
+msgstr ""
+"Envoie une alerte ntfy prioritaire quand un billet de l'équipe est créé ou "
+"passe en priorité très élevée."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_agent_notify_item__sent
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_client_digest_item__sent
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__state__sent
+msgid "Sent"
+msgstr "Sent"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_agent_notify_item__sent_date
+msgid "Sent Date"
+msgstr "Sent Date"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__sent_date
+msgid "Sent on"
+msgstr "Envoyé le"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__triage_sentiment
+msgid "Sentiment"
+msgstr "Sentiment"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__seo_name
+msgid "Seo name"
+msgstr "Seo name"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__sequence
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_auto_tag_rule__sequence
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: bf_helpdesk
+#: model:onboarding.onboarding.step,title:bf_helpdesk.bf_onb_step_macros
+msgid "Set up macros"
+msgstr "Préparer les macros"
+
+#. module: bf_helpdesk
+#: model:onboarding.onboarding.step,description:bf_helpdesk.bf_onb_step_settings
+msgid "Set up teams, accepted domains, notifications and automatic tagging."
+msgstr ""
+"Définissez les équipes, les domaines acceptés, les notifications et le "
+"tagging automatique."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__slug
+msgid "Short URL (slug)"
+msgstr "Adresse courte (slug)"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_page
+msgid "Si vous êtes insatisfait, qu'est-ce qui n'a pas fonctionné ?"
+msgstr "Si vous êtes insatisfait, qu'est-ce qui n'a pas fonctionné ?"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__persona_closing_formula
+msgid "Sign-off"
+msgstr "Formule de clôture"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__sla_notified_state
+msgid "Sla Notified State"
+msgstr "Sla Notified State"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__ces__4
+msgid "Somewhat agree"
+msgstr "Plutôt d'accord"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__ces__2
+msgid "Somewhat disagree"
+msgstr "Plutôt en désaccord"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__source_ticket_id
+msgid "Source ticket"
+msgstr "Billet d'origine"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__spike_enabled
+msgid "Spike alert"
+msgstr "Alerte de pic"
+
+#. module: bf_helpdesk
+#: model:ir.actions.act_window,name:bf_helpdesk.action_helpdesk_spike_alert
+#: model:ir.ui.menu,name:bf_helpdesk.menu_helpdesk_spike_alert
+msgid "Spike alerts"
+msgstr "Alertes de pic"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__spike_scope
+msgid "Spike measured by"
+msgstr "Pic mesuré par"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_triage.py:0
+msgid "Spike: %(n)s tickets for %(who)s in %(h)s h (%(nums)s)."
+msgstr "Pic : %(n)s billets pour %(who)s en %(h)s h (%(nums)s)."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_triage.py:0
+msgid "Stable (n = %s)"
+msgstr "Stable (n = %s)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__apply_stage
+msgid "Stage"
+msgstr "Étape"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__reminder_close_stage_id
+msgid ""
+"Stage the ticket moves to when there is no reply after both reminders. Empty"
+" = the agent gets an activity instead."
+msgstr ""
+"Étape où le billet passe sans réponse après les deux relances. Vide = "
+"l'agent reçoit une activité à la place."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__state
+msgid "State"
+msgstr "State"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_article
+msgid "Still need help?"
+msgstr "Toujours besoin d'aide ?"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_ticket_page_emails
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.ticket_emails_page
+msgid "Stop emails for this request"
+msgstr "Stop emails for this request"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.mail_body_helpdesk
+msgid "Stop receiving emails for this request"
+msgstr "Stop receiving emails for this request"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__ces__5
+msgid "Strongly agree"
+msgstr "Tout à fait d'accord"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__ces__1
+msgid "Strongly disagree"
+msgstr "Pas du tout d'accord"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_page
+msgid "Subject <span class=\"bf-required\" aria-hidden=\"true\">*</span>"
+msgstr "Sujet <span class=\"bf-required\" aria-hidden=\"true\">*</span>"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/controllers/public_form.py:0
+msgid "Subject, description and email are required."
+msgstr "Sujet, description et courriel sont requis."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_page
+msgid "Submit request"
+msgstr "Envoyer la demande"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Subscribe the customer"
+msgstr "Abonner le client"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__triage_user_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__user_id
+msgid "Suggested assignee"
+msgstr "Assigné suggéré"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Suggested assignment"
+msgstr "Assignation suggérée"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__triage_category_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__category_id
+msgid "Suggested category"
+msgstr "Catégorie suggérée"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_log__fields_suggested
+msgid "Suggested fields"
+msgstr "Champs suggérés"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__triage_priority
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__priority
+msgid "Suggested priority"
+msgstr "Priorité suggérée"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__triage_stage_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__stage_id
+msgid "Suggested stage"
+msgstr "Étape suggérée"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid ""
+"Suggestion only: the agent applies, modifies or rejects it. The outcomes\n"
+"                  feed the accuracy report (Reporting › AI Triage). Also enables\n"
+"                  the weekly grouping of closed tickets by theme."
+msgstr ""
+"Suggestion seulement : l'agent applique, modifie ou rejette. Les issues\n"
+"                  alimentent le rapport de précision (Rapports › Triage IA). Active aussi\n"
+"                  le regroupement hebdomadaire par thème des billets fermés."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__total_hours
+msgid "Sum of the hours logged on this ticket."
+msgstr "Somme des heures saisies sur ce ticket."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_agent_notify_item__summary
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__summary
+msgid "Summary"
+msgstr "Summary"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_team__csat_mode__survey
+msgid "Survey (Surveys app)"
+msgstr "Sondage (module Sondages)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__csat_survey_id
+msgid "Survey sent automatically when a request of this team is closed."
+msgstr ""
+"Sondage envoyé automatiquement à la fermeture d'une demande de cette équipe."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Tag choice (e.g. Department)"
+msgstr "Choix d'étiquette (p. ex. Département)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__public_form_tag_label
+msgid "Tag choice label"
+msgstr "Libellé du choix d'étiquette"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__public_form_tag_required
+msgid "Tag choice required"
+msgstr "Choix d'étiquette obligatoire"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_auto_tag_rule__tag_id
+msgid "Tag to apply"
+msgstr "Tag à appliquer"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__public_form_tag_ids
+msgid ""
+"Tags offered as a selector on the public form. The visitor picks one, which "
+"is applied to the ticket. Often used for a 'Department' selector (e.g. "
+"Management, Operations, Finance, HR, Admin, Other)."
+msgstr ""
+"Tags exposés comme sélecteur sur le formulaire public. Le visiteur en "
+"choisit un, qui est appliqué au ticket. Souvent utilisé pour un sélecteur "
+"'Département' (ex.: Direction, Opérations, Finance, RH, Admin, Autre)."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_auto_tag_rule__team_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro_apply_wizard__ticket_team_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_spike_alert__team_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__team_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_log__team_id
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_csat_search
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_triage_log_search
+msgid "Team"
+msgstr "Équipe"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__team_ids
+msgid "Teams"
+msgstr "Équipes"
+
+#. module: bf_helpdesk
+#: model:onboarding.onboarding.step,done_text:bf_helpdesk.bf_onb_step_team
+msgid "Teams connected"
+msgstr "Équipes connectées"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_article__team_ids
+msgid "Teams whose form suggests this article. Empty = all."
+msgstr "Équipes dont le formulaire suggère cet article. Vide = toutes."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__ack_notice_html
+msgid "Temporary notice"
+msgstr "Avis temporaire"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__ack_notice_active
+msgid "Temporary notice active"
+msgstr "Avis temporaire en cours"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Temporary notice in the acknowledgement (holidays, high volume)"
+msgstr "Avis temporaire dans l'accusé (congés, fort volume)"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_thanks
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_article
+msgid "Thank you for your feedback."
+msgstr "Thank you for your feedback."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_thanks
+msgid "Thanks, we got it."
+msgstr "Merci, c'est reçu."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__ack_expected_text
+msgid "The acknowledgement sentence announcing the first response."
+msgstr "La phrase de l'accusé qui annonce la première réponse."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_csat__user_id
+msgid "The agent assigned at closing time."
+msgstr "L'agent assigné au moment de la fermeture."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__persona_tone_summary
+msgid ""
+"The contact's tone towards us, observed in the emails received from them."
+msgstr ""
+"The contact's tone towards us, observed in the emails received from them."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid ""
+"The customer did not reply to the two reminders. The team has no automatic "
+"closing stage: close or follow up manually."
+msgstr ""
+"Le client n'a pas répondu aux deux relances. L'équipe n'a pas d'étape de "
+"fermeture automatique : à fermer ou relancer à la main."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_csat.py:0
+msgid ""
+"The customer gave %s/5. Contact them to understand and fix the issue, then "
+"mark the activity as done."
+msgstr ""
+"Le client a donné %s/5. Communiquer avec lui pour comprendre et corriger, "
+"puis marquer l'activité comme faite."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__hour_bank_id
+msgid ""
+"The customer's hour bank. The team's tickets show its balance and deduct "
+"logged hours from it, through the project linked to this bank."
+msgstr ""
+"Banque d'heures du client. Les billets de l'équipe en affichent le solde et "
+"en déduisent les heures saisies, par le projet lié à cette banque."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "The duration must be greater than 0."
+msgstr "La durée doit être supérieure à 0."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__reason__communication
+msgid "The explanations were not clear"
+msgstr "Les explications n'étaient pas claires"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_article__website_url
+msgid "The full URL to access the document through the website."
+msgstr "The full URL to access the document through the website."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/mail_compose_message.py:0
+msgid ""
+"The message still contains the template's placeholder text (“[Describe the "
+"progress…” / “[Décrivez ici…”). Write the update before sending."
+msgstr ""
+"Le message contient encore le texte à remplacer du gabarit (« [Décrivez ici…"
+" »). Écrivez la mise à jour avant d'envoyer."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__email_thread_subject
+msgid ""
+"The original subject, frozen at creation. Emails reuse it even if the ticket"
+" is renamed: a changing subject breaks the thread in the customer's mailbox."
+msgstr ""
+"Le sujet d'origine, figé à la création. Les courriels le reprennent même si "
+"le billet est renommé : un sujet qui change casse le fil dans la messagerie "
+"du client."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "The persona is reserved for the persona role."
+msgstr "Le persona est réservé au rôle persona."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "The problem"
+msgstr "Le problème"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_article_form
+msgid "The problem, then the solution, step by step."
+msgstr "Le problème, puis la solution, étape par étape."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "The public form will be at /support/<slug>."
+msgstr "Le formulaire public sera à /support/<adresse courte>."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "The solution"
+msgstr "La solution"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket__portal_status
+msgid "The stage's customer label, or the waiting status when there is one."
+msgstr "Le libellé client de l'étape, ou l'attente quand il y en a une."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_page
+msgid "The team made it easy to resolve my request."
+msgstr "The team made it easy to resolve my request."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "The ticket's agent"
+msgstr "L'agent du billet"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_closed
+msgid ""
+"The time to answer this survey has passed, or the link is not valid.\n"
+"            To share a comment, simply reply to the email of your request."
+msgstr ""
+"The time to answer this survey has passed, or the link is not valid.\n"
+"            To share a comment, simply reply to the email of your request."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_triage.py:0
+msgid "The triage service returned an unexpected format."
+msgstr "Le service de triage a rendu une forme inattendue."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_triage.py:0
+msgid "The triage service returned nothing."
+msgstr "Le service de triage n'a rien rendu."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__theme_id
+msgid "Theme"
+msgstr "Thème"
+
+#. module: bf_helpdesk
+#: model:ir.actions.act_window,name:bf_helpdesk.action_helpdesk_theme
+#: model:ir.ui.menu,name:bf_helpdesk.menu_helpdesk_theme
+msgid "Themes"
+msgstr "Thèmes"
+
+#. module: bf_helpdesk
+#. odoo-javascript
+#: code:addons/bf_helpdesk/static/src/help/suggestions.esm.js:0
+msgid "These articles might help you:"
+msgstr "Ces articles pourraient vous aider :"
+
+#. module: bf_helpdesk
+#: model:ir.model.constraint,message:bf_helpdesk.constraint_helpdesk_article_slug_company_uniq
+msgid "This URL slug is already used by another article."
+msgstr "Cette adresse est déjà prise par un autre article."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/onchange_guard.py:0
+msgid "This form is reserved for agents."
+msgstr "Ce formulaire est réservé aux agents."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_closed
+msgid "This link is no longer active."
+msgstr "This link is no longer active."
+
+#. module: bf_helpdesk
+#: model:ir.model.constraint,message:bf_helpdesk.constraint_helpdesk_theme_name_company_uniq
+msgid "This theme already exists."
+msgstr "Ce thème existe déjà."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "This ticket has breached an SLA set on the team. Check and respond."
+msgstr ""
+"Ce ticket a dépassé un SLA configuré sur l'équipe. Vérifier et réagir."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "This ticket has no customer to subscribe."
+msgstr "Ce ticket n'a pas de client à abonner."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid ""
+"This ticket has no project. Link a project to the ticket (or to the team / "
+"the hour bank) before logging time."
+msgstr ""
+"Ce ticket n'a pas de projet. Associez un projet au ticket (ou à l'équipe / "
+"la banque d'heures) avant de saisir du temps."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__spike_threshold
+msgid "Threshold (tickets)"
+msgstr "Seuil (billets)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_account_analytic_line__ticket_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_agent_notify_item__ticket_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_client_digest_item__ticket_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro_apply_wizard__ticket_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__ticket_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_presence__ticket_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_apply__ticket_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_triage_log__ticket_id
+msgid "Ticket"
+msgstr "Ticket"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__ticket_count
+msgid "Ticket Count"
+msgstr "Ticket Count"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_agent_notify_item__event__assigned
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_notify_pref__event__assigned
+msgid "Ticket assigned to me"
+msgstr "Billet qui m'est assigné"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Ticket assigned: %s"
+msgstr "Billet assigné : %s"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_account_analytic_line__ticket_partner_id
+msgid "Ticket customer"
+msgstr "Client du ticket"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_macro.py:0
+msgid "Ticket link in the customer portal"
+msgstr "Lien du billet dans le portail client"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_macro.py:0
+msgid "Ticket number"
+msgstr "Numéro du billet"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_helpdesk_spike_alert
+msgid "Ticket spike alert"
+msgstr "Alerte de pic de billets"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_triage.py:0
+msgid "Ticket spike: %s"
+msgstr "Pic de billets : %s"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_macro.py:0
+msgid "Ticket team"
+msgstr "Équipe du billet"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_macro.py:0
+msgid "Ticket title"
+msgstr "Titre du billet"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_triage.py:0
+msgid "Ticket triage goes through this service."
+msgstr "Le triage d'un billet passe par ce service."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_spike_alert__count
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_theme__ticket_ids
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_article_form
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_article_list
+msgid "Tickets"
+msgstr "Billets"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_theme__count_total
+msgid "Tickets (total)"
+msgstr "Billets (total)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_spike_alert__ticket_ids
+msgid "Tickets involved"
+msgstr "Billets en cause"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Time logged (h)"
+msgstr "Temps saisi (h)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__timesheet_ids
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Timesheets"
+msgstr "Feuilles de temps"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Timesheets are not enabled on project “%s”."
+msgstr "Les feuilles de temps ne sont pas activées sur le projet « %s »."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__name
+msgid "Title"
+msgstr "Titre"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "To be written."
+msgstr "À rédiger."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__followup_state__todo
+msgid "To do"
+msgstr "À faire"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_csat__token
+msgid "Token"
+msgstr "Token"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Tone & payment"
+msgstr "Posture & paiement"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Total"
+msgstr "Total"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/controllers/public_form.py:0
+msgid "Total attachments too large (max %s MB)."
+msgstr "Pièces jointes totales trop volumineuses (max %s Mo)."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__total_hours
+msgid "Total time (h)"
+msgstr "Temps total (h)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_theme__trend
+msgid "Trend"
+msgstr "Tendance"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_triage.py:0
+msgid "Trending down (n = %s)"
+msgstr "En baisse (n = %s)"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_triage.py:0
+msgid "Trending up (n = %s)"
+msgstr "En hausse (n = %s)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__triage_state
+msgid "Triage State"
+msgstr "Triage State"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Triage by Gen"
+msgstr "Triage par Gen"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__triage_confidence
+msgid "Triage confidence"
+msgstr "Confiance du triage"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__triage_log_ids
+msgid "Triage outcomes"
+msgstr "Issues du triage"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_state__done
+msgid "Triage ready"
+msgstr "Triage prêt"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Triage suggested nothing."
+msgstr "Le triage n'a rien proposé."
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_helpdesk_triage_log
+msgid "Triage suggestion outcome"
+msgstr "Issue d'une suggestion de triage"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__rating__1
+msgid "Très insatisfait"
+msgstr "Très insatisfait"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_csat__rating__5
+msgid "Très satisfait"
+msgstr "Très satisfait"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__reminder_enabled
+msgid ""
+"Two automatic reminders for a ticket waiting on the customer, then its "
+"announced closing. A reply from the customer stops everything."
+msgstr ""
+"Deux relances automatiques d'un billet en attente du client, puis sa "
+"fermeture annoncée. Une réponse du client arrête tout."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid ""
+"Two reminders, then the closing announced to the customer. A reply\n"
+"                  from the customer lifts the wait, resets the cycle and reopens a ticket\n"
+"                  closed by the reminders. An “out of office” is not a reply.\n"
+"                  A public reply from an agent restarts the cycle."
+msgstr ""
+"Deux relances, puis la fermeture annoncée au client. Une réponse\n"
+"                  du client lève l'attente, remet le cycle à zéro et rouvre un billet\n"
+"                  fermé par les relances. Un « absent du bureau » n'est pas une réponse.\n"
+"                  Une réponse publique d'un agent fait repartir le cycle."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__slug
+msgid "URL slug"
+msgstr "Adresse"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_team__slug
+msgid "URL slug of the public support form: /support/<slug>."
+msgstr ""
+"Identifiant d'adresse du formulaire public de soutien : /support/<adresse "
+"courte>."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_page
+msgid "Un commentaire ?"
+msgstr "Un commentaire ?"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_triage_apply_form
+msgid ""
+"Uncheck what you do not keep. The outcome (accepted,\n"
+"          modified or rejected) is recorded to measure triage accuracy."
+msgstr ""
+"Décochez ce que vous ne retenez pas. L'issue (acceptée,\n"
+"          modifiée ou rejetée) est notée pour mesurer la justesse du triage."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_article_search
+msgid "Unpublished"
+msgstr "Non publiés"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Use the draft reply"
+msgstr "Utiliser le brouillon de réponse"
+
+#. module: bf_helpdesk
+#: model:ir.model,name:bf_helpdesk.model_res_users
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_agent_notify_item__user_id
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_presence__user_id
+msgid "User"
+msgstr "User"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_macro_apply_wizard__body_html
+msgid "Variables already replaced. Editable before sending."
+msgstr "Variables déjà remplacées. Modifiable avant l'envoi."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__triage_priority__3
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket_team__ntfy_priority_threshold__3
+msgid "Very High"
+msgstr "Very High"
+
+#. module: bf_helpdesk
+#: model:onboarding.onboarding.step,button_text:bf_helpdesk.bf_onb_step_macros
+msgid "View macros"
+msgstr "Voir les macros"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.mail_body_helpdesk
+msgid "View request"
+msgstr "View request"
+
+#. module: bf_helpdesk
+#: model:onboarding.onboarding.step,button_text:bf_helpdesk.bf_onb_step_team
+msgid "View teams"
+msgstr "Voir les équipes"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__view_count
+msgid "Views"
+msgstr "Lectures"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__website_published
+msgid "Visible on current website"
+msgstr "Visible on current website"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_client360
+msgid "Voir"
+msgstr "Voir"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.mail_body_helpdesk
+msgid "Voir la demande"
+msgstr "Voir la demande"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_page
+msgid "Votre avis sur la demande"
+msgstr "Votre avis sur la demande"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.ticket_emails_page
+msgid "Votre choix est enregistré."
+msgstr "Votre choix est enregistré."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.ticket_emails_page
+msgid ""
+"Vous ne recevez plus nos réponses à cette demande par courriel. Vous "
+"recevrez quand même un courriel si nous avons besoin d'une information de "
+"votre part, et à la résolution."
+msgstr ""
+"Vous ne recevez plus nos réponses à cette demande par courriel. Vous "
+"recevrez quand même un courriel si nous avons besoin d'une information de "
+"votre part, et à la résolution."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.ticket_emails_page
+msgid ""
+"Vous recevez nos réponses à cette demande par courriel. Vous pouvez les "
+"arrêter : vous recevrez quand même un courriel si nous avons besoin d'une "
+"information de votre part, et à la résolution."
+msgstr ""
+"Vous recevez nos réponses à cette demande par courriel. Vous pouvez les "
+"arrêter : vous recevrez quand même un courriel si nous avons besoin d'une "
+"information de votre part, et à la résolution."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_search_workspace
+msgid "Waiting"
+msgstr "En attente"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Waiting on a third party"
+msgstr "En attente d'un tiers"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_form_bf
+msgid "Waiting on customer"
+msgstr "Attente client"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_macro__set_waiting_state
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket__waiting_state
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_search_bf
+msgid "Waiting status"
+msgstr "État d'attente"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_macro__set_waiting_state__client
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__waiting_state__client
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_search_bf
+msgid "Waiting — Customer"
+msgstr "Attente — Client.e"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_macro__set_waiting_state__external
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_ticket__waiting_state__external
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_search_bf
+msgid "Waiting — External"
+msgstr "Attente — Externe"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_article
+msgid "Was this article helpful?"
+msgstr "Cet article vous a-t-il aidé ?"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_thanks
+msgid ""
+"We are sorry the experience fell short. Someone from the team will contact "
+"you."
+msgstr ""
+"We are sorry the experience fell short. Someone from the team will contact "
+"you."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid ""
+"We are waiting to hear back from a supplier or another party. We will keep "
+"you posted."
+msgstr ""
+"Nous attendons un retour d'un fournisseur ou d'une autre partie. Nous vous "
+"tiendrons au courant."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "We need your reply to move forward. You can reply below or by email."
+msgstr ""
+"Nous attendons votre réponse pour poursuivre. Vous pouvez répondre ci-"
+"dessous ou par courriel."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_page
+msgid "Website (leave empty)"
+msgstr "Site web (laisser vide)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__website_message_ids
+msgid "Website Messages"
+msgstr "Website Messages"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__website_url
+msgid "Website URL"
+msgstr "Website URL"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_article__website_message_ids
+msgid "Website communication history"
+msgstr "Website communication history"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__website_meta_description
+msgid "Website meta description"
+msgstr "Website meta description"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__website_meta_keywords
+msgid "Website meta keywords"
+msgstr "Website meta keywords"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__website_meta_title
+msgid "Website meta title"
+msgstr "Website meta title"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_article__website_meta_og_img
+msgid "Website opengraph image"
+msgstr "Website opengraph image"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_page
+msgid "What is happening? When did it start? Is there an error message?"
+msgstr ""
+"Que se passe-t-il ? Quand est-ce arrivé ? Y a-t-il un message d'erreur ?"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_stage__portal_label
+msgid ""
+"What the customer sees on the portal for this stage. Empty = the stage name."
+msgstr ""
+"Ce que le client voit au portail pour cette étape. Vide = le nom de l'étape."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_notify_pref__mode
+msgid "When"
+msgstr "Quand"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__spike_window_hours
+msgid "Window (hours)"
+msgstr "Fenêtre (heures)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__res_partner__helpdesk_notify_mode__each
+msgid "With each reply"
+msgstr "À chaque réponse"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "Without AI"
+msgstr "Sans IA"
+
+#. module: bf_helpdesk
+#: model_terms:ir.actions.act_window,help:bf_helpdesk.action_helpdesk_notify_pref
+msgid ""
+"Without any setting, Odoo notifies you as it does for everything else (inbox\n"
+"        or email, depending on your preferences). Add a line to choose, per\n"
+"        event, the channel (Odoo, email, ntfy or none) and the timing: right\n"
+"        away, in an hourly digest or once a day. A very high priority ticket\n"
+"        always notifies you right away."
+msgstr ""
+"Sans réglage, Odoo vous avise comme pour le reste (boîte de réception\n"
+"        ou courriel, selon vos préférences). Ajoutez une ligne pour choisir, par\n"
+"        événement, le canal (Odoo, courriel, ntfy ou aucun) et le moment : tout\n"
+"        de suite, en condensé toutes les heures ou une fois par jour. Un billet\n"
+"        de priorité très élevée vous avise toujours tout de suite."
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_article__keywords
+msgid ""
+"Words customers use for this problem, separated by commas (“printer, "
+"printing, paper jam”). They weigh in the suggestions."
+msgstr ""
+"Mots que les clients emploient pour ce problème, séparés par des virgules («"
+" imprimante, impression, bourrage »). Ils pèsent dans les suggestions."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_article
+msgid "Write to the team"
+msgstr "Écrivez à l'équipe"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_article
+msgid "Yes"
+msgstr "Oui"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.ticket_emails_page
+msgid ""
+"You no longer receive our replies to this request by email. You will still "
+"be emailed if we need information from you, and when the request is "
+"resolved."
+msgstr ""
+"You no longer receive our replies to this request by email. You will still "
+"be emailed if we need information from you, and when the request is "
+"resolved."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.ticket_emails_page
+msgid ""
+"You receive our replies to this request by email. You can stop them: you "
+"will still be emailed if we need information from you, and when the request "
+"is resolved."
+msgstr ""
+"You receive our replies to this request by email. You can stop them: you "
+"will still be emailed if we need information from you, and when the request "
+"is resolved."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.ticket_emails_page
+msgid "Your choice has been saved."
+msgstr "Your choice has been saved."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_page
+msgid "Your feedback on request"
+msgstr "Your feedback on request"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+msgid "Your reply is needed"
+msgstr "Votre réponse est attendue"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_thanks
+msgid "Your request has been logged under number"
+msgstr "Votre demande a été enregistrée sous le numéro"
+
+#. module: bf_helpdesk
+#: model:onboarding.onboarding.step,description:bf_helpdesk.bf_onb_step_macros
+msgid ""
+"[action:bf_helpdesk.action_helpdesk_macro] Set up canned responses to speed "
+"up ticket handling."
+msgstr ""
+"[action:bf_helpdesk.action_helpdesk_macro] Configurez les réponses pré-"
+"rédigées pour accélérer le traitement des tickets."
+
+#. module: bf_helpdesk
+#: model:onboarding.onboarding.step,description:bf_helpdesk.bf_onb_step_team
+msgid ""
+"[action:helpdesk_mgmt.helpdesk_ticket_team_action] Link each team to a "
+"customer, an hour bank and a satisfaction survey."
+msgstr ""
+"[action:helpdesk_mgmt.helpdesk_ticket_team_action] Associez chaque équipe à "
+"un client, une banque d'heures et un sondage de satisfaction."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_client360.py:0
+msgid "answered on %(date)s (%(ticket)s)"
+msgstr "répondu le %(date)s (%(ticket)s)"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/wizards/macro_apply_wizard.py:0
+msgid "assigned to me"
+msgstr "assigné à moi"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_csat.py:0
+msgid "closed for lack of reply"
+msgstr "fermé faute de réponse"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_my_tickets_notify_mode
+msgid "dans un résumé quotidien"
+msgstr "dans un résumé quotidien"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_my_tickets_notify_mode
+msgid "in a daily summary"
+msgstr "in a daily summary"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "it-support"
+msgstr "soutien-informatique"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_csat.py:0
+msgid "no address"
+msgstr "aucune adresse"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_agent_notify_item__channel__ntfy
+#: model:ir.model.fields.selection,name:bf_helpdesk.selection__helpdesk_notify_pref__channel__ntfy
+msgid "ntfy (phone)"
+msgstr "ntfy (téléphone)"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,field_description:bf_helpdesk.field_helpdesk_ticket_team__ntfy_critical_enabled
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_ticket_team_form_bf
+msgid "ntfy alert for critical tickets"
+msgstr "Alerte ntfy des billets critiques"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.view_helpdesk_article_form
+msgid "printer, printing, paper jam"
+msgstr "imprimante, impression, bourrage"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket.py:0
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_csat.py:0
+msgid "solicitation safeguard"
+msgstr "garde-fou de sollicitation"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/wizards/macro_apply_wizard.py:0
+msgid "stage “%s”"
+msgstr "étape « %s »"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/wizards/macro_apply_wizard.py:0
+msgid "tags %s"
+msgstr "étiquettes %s"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_csat.py:0
+msgid "template missing"
+msgstr "gabarit absent"
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/models/helpdesk_ticket_csat.py:0
+msgid "ticket reopened before sending"
+msgstr "billet rouvert avant l'envoi"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.public_form_thanks
+msgid "will contact you soon."
+msgstr "prendra contact avec vous bientôt."
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_my_tickets_notify_mode
+msgid "with each reply"
+msgstr "with each reply"
+
+#. module: bf_helpdesk
+#: model:mail.template,subject:bf_helpdesk.mail_template_waiting_reminder
+msgid ""
+"{{ ('Reminder: your request is waiting for your reply' if "
+"(object.client_lang or '').startswith('en') else 'Rappel : votre demande "
+"attend votre réponse') }} [{{ object.number }}] {{ "
+"object.email_thread_subject or object.name }}"
+msgstr ""
+"{{ ('Reminder: your request is waiting for your reply' if "
+"(object.client_lang or '').startswith('en') else 'Rappel : votre demande "
+"attend votre réponse') }} [{{ object.number }}] {{ "
+"object.email_thread_subject or object.name }}"
+
+#. module: bf_helpdesk
+#: model:mail.template,subject:bf_helpdesk.mail_template_ticket_closed
+#: model:mail.template,subject:bf_helpdesk.mail_template_waiting_autoclose
+msgid ""
+"{{ ('Request closed' if (object.client_lang or '').startswith('en') else "
+"'Demande fermée') }} : [{{ object.number }}] {{ object.email_thread_subject "
+"or object.name }}"
+msgstr ""
+"{{ ('Request closed' if (object.client_lang or '').startswith('en') else "
+"'Demande fermée') }} : [{{ object.number }}] {{ object.email_thread_subject "
+"or object.name }}"
+
+#. module: bf_helpdesk
+#: model:mail.template,subject:bf_helpdesk.mail_template_ticket_ack
+msgid ""
+"{{ ('Request received' if (object.client_lang or '').startswith('en') else "
+"'Demande reçue') }} : [{{ object.number }}] {{ object.email_thread_subject "
+"or object.name }}"
+msgstr ""
+"{{ ('Request received' if (object.client_lang or '').startswith('en') else "
+"'Demande reçue') }} : [{{ object.number }}] {{ object.email_thread_subject "
+"or object.name }}"
+
+#. module: bf_helpdesk
+#: model:mail.template,subject:bf_helpdesk.mail_template_client_update
+msgid ""
+"{{ ('Update' if (object.client_lang or '').startswith('en') else 'Mise à "
+"jour') }} : [{{ object.number }}] {{ object.email_thread_subject or "
+"object.name }}"
+msgstr ""
+"{{ ('Update' if (object.client_lang or '').startswith('en') else 'Mise à "
+"jour') }} : [{{ object.number }}] {{ object.email_thread_subject or "
+"object.name }}"
+
+#. module: bf_helpdesk
+#: model:mail.template,subject:bf_helpdesk.mail_template_csat_v2
+msgid ""
+"{{ ('Your feedback on request' if (object.ticket_id.client_lang or "
+"'').startswith('en') else 'Votre avis sur la demande') }} [{{ "
+"object.ticket_id.number }}] {{ object.ticket_id.email_thread_subject or "
+"object.ticket_id.name }}"
+msgstr ""
+"{{ ('Your feedback on request' if (object.ticket_id.client_lang or "
+"'').startswith('en') else 'Votre avis sur la demande') }} [{{ "
+"object.ticket_id.number }}] {{ object.ticket_id.email_thread_subject or "
+"object.ticket_id.name }}"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.csat_page
+msgid "Êtes-vous satisfait de la façon dont nous avons traité votre demande ?"
+msgstr ""
+"Êtes-vous satisfait de la façon dont nous avons traité votre demande ?"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.portal_my_tickets_notify_mode
+msgid "à chaque réponse"
+msgstr "à chaque réponse"
+
+#. module: bf_helpdesk
+#: model:ir.model.fields,help:bf_helpdesk.field_helpdesk_ticket_csat__ces
+msgid "“The team made it easy to resolve my request.”"
+msgstr "« L'équipe m'a rendu la tâche facile pour régler ma demande. »"
+
+#. module: bf_helpdesk
+#: model_terms:ir.ui.view,arch_db:bf_helpdesk.help_center_index
+msgid ""
+"”. Try other words,\n"
+"            or write to us: we answer every request."
+msgstr ""
+"». Essayez d'autres mots,\n"
+"            ou écrivez-nous : nous répondons à chaque demande."
+
+#. module: bf_helpdesk
+#. odoo-python
+#: code:addons/bf_helpdesk/wizards/macro_apply_wizard.py:0
+msgid "• %(author)s: %(excerpt)s"
+msgstr "• %(author)s : %(excerpt)s"

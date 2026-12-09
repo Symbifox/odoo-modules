@@ -7,8 +7,8 @@ class HelpdeskTicketStage(models.Model):
     # Le nom de l'étape sert au classement interne (« Triage », « Dev ») et
     # n'a pas à sortir chez le client. Vide = le nom de l'étape, comme avant.
     portal_label = fields.Char(
-        string="Libellé côté client",
+        string="Customer-facing label",
         translate=True,
-        help="Ce que le client voit au portail pour cette étape. "
-             "Vide = le nom de l'étape.",
+        help="What the customer sees on the portal for this stage. Empty "
+             "= the stage name.",
     )

@@ -16,7 +16,7 @@
                 invisible="meeting_record_count == 0"
                 groups="bf_meeting.group_meeting_user">
           <field name="meeting_record_count" widget="statinfo"
-                 string="Rencontres"/>
+                 string="Meetings"/>
         </button>
       </xpath>
       <xpath expr="//header/button[@name='assign_to_me']" position="attributes">
@@ -25,46 +25,46 @@
       <xpath expr="//header" position="inside">
         <field name="closed" invisible="1"/>
         <button name="action_bf_toggle_waiting_client" type="object"
-                string="Attente client"
+                string="Waiting on customer"
                 class="btn-secondary"
                 data-hotkey="w"
                 groups="helpdesk_mgmt.group_helpdesk_user_team"
                 invisible="waiting_state == 'client' or closed"/>
         <button name="action_bf_toggle_waiting_client" type="object"
-                string="Fin de l'attente"
+                string="End waiting"
                 class="btn-secondary"
                 data-hotkey="w"
                 groups="helpdesk_mgmt.group_helpdesk_user_team"
                 invisible="waiting_state != 'client' or closed"/>
         <button name="action_create_article" type="object"
-                string="Créer un article d'aide"
+                string="Create a help article"
                 class="btn-secondary"
                 groups="helpdesk_mgmt.group_helpdesk_user_team"
                 invisible="not closed"/>
         <button name="action_apply_macro" type="object"
                 data-hotkey="e"
-                string="Appliquer macro"
+                string="Apply macro"
                 class="btn-secondary"
                 groups="helpdesk_mgmt.group_helpdesk_user_team"/>
         <button name="action_create_meeting_record" type="object"
-                string="Convertir en rencontre"
+                string="Convert to meeting"
                 class="btn-secondary"
                 groups="bf_meeting.group_meeting_user"/>
         <button name="action_triage_with_claude" type="object"
                 data-hotkey="y"
-                string="Triage IA"
+                string="AI Triage"
                 class="btn-secondary"
                 groups="helpdesk_mgmt.group_helpdesk_user_team"
                 invisible="triage_state == 'pending'"
-                confirm="Demander au modèle d'IA de suggérer l'étape, l'assignation et un brouillon de réponse ?"/>
+                confirm="Ask the AI model to suggest the stage, the assignment and a reply draft?"/>
         <button name="action_send_client_update" type="object"
                 data-hotkey="d"
-                string="Envoyer une mise à jour"
+                string="Send an update"
                 class="btn-secondary"
                 groups="helpdesk_mgmt.group_helpdesk_user_team"
                 invisible="not partner_id"/>
         <button name="action_subscribe_partner_follower" type="object"
-                string="Abonner le client"
+                string="Subscribe the customer"
                 class="btn-secondary"
                 groups="helpdesk_mgmt.group_helpdesk_user_team"
                 invisible="not partner_id"/>
@@ -72,15 +72,15 @@
 
       <!-- Triage suggestion panel -->
       <xpath expr="//notebook" position="inside">
-        <page string="Triage IA" name="bf_triage_panel"
+        <page string="AI Triage" name="bf_triage_panel"
               invisible="triage_state == 'none'">
           <div class="mb-2" invisible="triage_state != 'done'">
-            <button name="action_triage_apply" type="object" string="Appliquer la suggestion"
+            <button name="action_triage_apply" type="object" string="Apply suggestion"
                     class="btn-primary me-2" groups="helpdesk_mgmt.group_helpdesk_user_team"/>
-            <button name="action_triage_use_reply" type="object" string="Utiliser le brouillon de réponse"
+            <button name="action_triage_use_reply" type="object" string="Use the draft reply"
                     class="btn-secondary me-2" invisible="not triage_reply"
                     groups="helpdesk_mgmt.group_helpdesk_user_team"/>
-            <button name="action_triage_reject" type="object" string="Rejeter"
+            <button name="action_triage_reject" type="object" string="Reject"
                     class="btn-link" groups="helpdesk_mgmt.group_helpdesk_user_team"/>
           </div>
           <group>
@@ -106,7 +106,7 @@
                en « Billets personnels » ne pouvait plus ouvrir la fiche. -->
           <field name="triage_log_ids" readonly="1" invisible="not triage_log_ids" groups="helpdesk_mgmt.group_helpdesk_user_team">
             <list>
-              <field name="create_date" string="Le"/>
+              <field name="create_date" string="On"/>
               <field name="user_id"/>
               <field name="outcome"/>
               <field name="fields_applied"/>
@@ -131,14 +131,14 @@
         <field name="hour_bank_id" readonly="1"
                invisible="not hour_bank_id"/>
         <field name="hour_bank_balance" readonly="1"
-               string="Solde banque (h)"
+               string="Hour bank balance (h)"
                invisible="not hour_bank_id"
                decoration-danger="hour_bank_low"/>
         <field name="hour_bank_low" invisible="1"/>
-        <field name="total_hours" readonly="1" string="Temps saisi (h)"
+        <field name="total_hours" readonly="1" string="Time logged (h)"
                invisible="total_hours == 0.0"/>
         <field name="partner_has_portal_access" widget="boolean_toggle"
-               readonly="1" string="Accès portail"
+               readonly="1" string="Portal access"
                invisible="not partner_id"/>
         <field name="portal_ticket_url" widget="url" readonly="1"
                invisible="not partner_id"/>
@@ -148,8 +148,8 @@
         <div class="alert alert-warning text-center mb-0"
              role="alert"
              invisible="not hour_bank_low">
-          <strong>⚠ Solde banque d'heures bas pour ce client.</strong>
-          Vérifier avant de poursuivre des heures non couvertes.
+          <strong>⚠ Low hour bank balance for this customer.</strong>
+          Check before continuing with uncovered hours.
         </div>
       </xpath>
 
@@ -173,20 +173,20 @@
         <div class="alert alert-danger text-center mb-0"
              role="alert"
              invisible="not sla_response_breach">
-          <strong>⚠ SLA première réponse dépassé.</strong>
-          Aucune réponse de l'équipe avant l'échéance.
+          <strong>⚠ First response SLA breached.</strong>
+          No reply from the team before the deadline.
         </div>
         <div class="alert alert-danger text-center mb-0"
              role="alert"
              invisible="not sla_resolve_breach">
-          <strong>⚠ SLA résolution dépassé.</strong>
-          Le ticket aurait dû être fermé.
+          <strong>⚠ Resolution SLA breached.</strong>
+          The ticket should have been closed.
         </div>
         <div class="alert alert-warning text-center mb-0"
              role="alert"
              invisible="sla_state != 'at_risk'">
-          <strong>SLA à risque.</strong>
-          Il reste moins du quart du temps alloué.
+          <strong>SLA at risk.</strong>
+          Less than a quarter of the allotted time remains.
         </div>
       </xpath>
       <xpath expr="//field[@name='closed_date']" position="after">
@@ -233,12 +233,12 @@
 
       <!-- Persona panel — quick composer hints when answering the ticket -->
       <xpath expr="//notebook" position="inside">
-        <page string="Articles d'aide" name="bf_articles">
+        <page string="Help articles" name="bf_articles">
           <field name="article_ids" options="{'no_create': True}">
             <list>
               <field name="name"/>
               <field name="summary"/>
-              <field name="is_published" string="Publié"/>
+              <field name="is_published" string="Published"/>
               <field name="website_url" widget="url"/>
             </list>
           </field>
@@ -257,7 +257,7 @@
               <field name="persona_closing_formula" readonly="1"
                      invisible="not persona_id"/>
             </group>
-            <group string="Posture &amp; paiement">
+            <group string="Tone &amp; payment">
               <field name="persona_tone_summary" readonly="1"
                      widget="badge"
                      decoration-success="persona_tone_summary == 'warm'"
@@ -282,14 +282,14 @@
           </group>
           <div class="text-center mt-3">
             <button name="action_open_persona" type="object"
-                    string="Ouvrir la fiche persona"
+                    string="Open persona record"
                     class="btn btn-primary"
                     invisible="not persona_id"/>
             <div class="alert alert-info" role="alert"
                  invisible="persona_id">
-              Aucun persona pour ce contact.
+              No persona for this contact.
               <button name="action_open_persona" type="object"
-                      string="Créer maintenant" class="btn btn-link p-0"/>
+                      string="Create now" class="btn btn-link p-0"/>
             </div>
           </div>
         </page>
@@ -299,7 +299,7 @@
       <xpath expr="//notebook" position="inside">
         <!-- Réservé à qui lit les feuilles de temps (account.analytic.line) :
              un agent sans ce groupe ne pouvait plus ouvrir la fiche. -->
-        <page string="Feuilles de temps" name="bf_timesheets"
+        <page string="Timesheets" name="bf_timesheets"
               groups="hr_timesheet.group_hr_timesheet_user">
           <group>
             <field name="project_id"
@@ -321,8 +321,8 @@
           </field>
           <div class="text-muted mt-2" invisible="project_id">
             <i class="fa fa-info-circle"/>
-            Associez un projet à ce ticket (ou à son équipe / sa banque d'heures)
-            pour saisir du temps qui déduit de la banque d'heures.
+            Link a project to this ticket (or to its team / its hour bank)
+            to log time that is deducted from the hour bank.
           </div>
         </page>
       </xpath>
@@ -356,21 +356,21 @@
     <field name="arch" type="xml">
       <xpath expr="//search" position="inside">
         <separator/>
-        <filter string="Attente — Client.e" name="filter_waiting_client"
+        <filter string="Waiting — Customer" name="filter_waiting_client"
                 domain="[('waiting_state', '=', 'client')]"/>
-        <filter string="Attente — Externe" name="filter_waiting_external"
+        <filter string="Waiting — External" name="filter_waiting_external"
                 domain="[('waiting_state', '=', 'external')]"/>
         <separator/>
-        <filter string="SLA à risque" name="filter_sla_at_risk"
+        <filter string="SLA at risk" name="filter_sla_at_risk"
                 domain="[('sla_state', '=', 'at_risk')]"/>
-        <filter string="SLA dépassé" name="filter_sla_breached"
+        <filter string="SLA breached" name="filter_sla_breached"
                 domain="[('sla_state', '=', 'breached'), ('stage_id.closed', '=', False)]"/>
-        <filter string="SLA en pause" name="filter_sla_paused"
+        <filter string="SLA paused" name="filter_sla_paused"
                 domain="[('sla_state', '=', 'paused')]"/>
         <group expand="0" string="Group By">
-          <filter string="État d'attente" name="group_waiting_state"
+          <filter string="Waiting status" name="group_waiting_state"
                   context="{'group_by': 'waiting_state'}"/>
-          <filter string="État SLA" name="group_sla_state"
+          <filter string="SLA status" name="group_sla_state"
                   context="{'group_by': 'sla_state'}"/>
         </group>
       </xpath>

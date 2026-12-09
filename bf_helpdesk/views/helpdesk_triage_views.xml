@@ -6,8 +6,8 @@
     <field name="model">helpdesk.triage.apply</field>
     <field name="arch" type="xml">
       <form>
-        <p class="text-muted">Décochez ce que vous ne retenez pas. L'issue (acceptée,
-          modifiée ou rejetée) est notée pour mesurer la justesse du triage.</p>
+        <p class="text-muted">Uncheck what you do not keep. The outcome (accepted,
+          modified or rejected) is recorded to measure triage accuracy.</p>
         <field name="ticket_id" invisible="1"/>
         <group>
           <field name="apply_category" invisible="not has_category"/>
@@ -24,8 +24,8 @@
           <field name="has_stage" invisible="1"/>
         </group>
         <footer>
-          <button name="action_apply" type="object" string="Appliquer" class="btn-primary"/>
-          <button special="cancel" string="Annuler"/>
+          <button name="action_apply" type="object" string="Apply" class="btn-primary"/>
+          <button special="cancel" string="Cancel"/>
         </footer>
       </form>
     </field>
@@ -49,7 +49,7 @@
     <field name="model">helpdesk.triage.log</field>
     <field name="arch" type="xml">
       <list create="0">
-        <field name="create_date" string="Le"/>
+        <field name="create_date" string="On"/>
         <field name="ticket_id"/>
         <field name="team_id"/>
         <field name="user_id"/>
@@ -67,24 +67,24 @@
     <field name="arch" type="xml">
       <search>
         <field name="team_id"/>
-        <filter name="by_month" string="Mois" context="{'group_by': 'create_date:month'}"/>
-        <filter name="by_band" string="Tranche de confiance" context="{'group_by': 'confidence_band'}"/>
-        <filter name="by_team" string="Équipe" context="{'group_by': 'team_id'}"/>
+        <filter name="by_month" string="Month" context="{'group_by': 'create_date:month'}"/>
+        <filter name="by_band" string="Confidence band" context="{'group_by': 'confidence_band'}"/>
+        <filter name="by_team" string="Team" context="{'group_by': 'team_id'}"/>
       </search>
     </field>
   </record>
   <record id="action_helpdesk_triage_log" model="ir.actions.act_window">
-    <field name="name">Triage IA : précision</field>
+    <field name="name">AI Triage: accuracy</field>
     <field name="res_model">helpdesk.triage.log</field>
     <field name="view_mode">pivot,list</field>
     <field name="help" type="html">
-      <p class="o_view_nocontent_smiling_face">Aucune suggestion tranchée pour l'instant</p>
-      <p>Chaque suggestion appliquée, modifiée ou rejetée s'inscrit ici. Le taux
-        d'acceptation par mois et par tranche de confiance dit si le triage mérite
-        la confiance qu'on lui accorde.</p>
+      <p class="o_view_nocontent_smiling_face">No settled suggestions yet</p>
+      <p>Every suggestion applied, modified or rejected is recorded here. The
+        acceptance rate per month and per confidence band shows whether triage deserves
+        the trust placed in it.</p>
     </field>
   </record>
-  <menuitem id="menu_helpdesk_triage_log" name="Triage IA"
+  <menuitem id="menu_helpdesk_triage_log" name="AI Triage"
             parent="helpdesk_mgmt.helpdesk_ticket_reporting_menu"
             action="action_helpdesk_triage_log" sequence="30"/>
 
@@ -134,17 +134,17 @@
     </field>
   </record>
   <record id="action_helpdesk_theme" model="ir.actions.act_window">
-    <field name="name">Thèmes</field>
+    <field name="name">Themes</field>
     <field name="res_model">helpdesk.theme</field>
     <field name="view_mode">list,form</field>
     <field name="help" type="html">
-      <p class="o_view_nocontent_smiling_face">Aucun thème pour l'instant</p>
-      <p>Chaque semaine, les billets fermés des équipes en triage automatique sont
-        rangés par thème. Une tendance ne s'affiche qu'à partir de 10 billets ;
-        en dessous, le nombre reste visible, sans conclusion.</p>
+      <p class="o_view_nocontent_smiling_face">No themes yet</p>
+      <p>Every week, closed tickets from teams with automatic triage are
+        grouped by theme. A trend is shown only from 10 tickets;
+        below that, the count stays visible, with no conclusion.</p>
     </field>
   </record>
-  <menuitem id="menu_helpdesk_theme" name="Thèmes"
+  <menuitem id="menu_helpdesk_theme" name="Themes"
             parent="helpdesk_mgmt.helpdesk_ticket_reporting_menu"
             action="action_helpdesk_theme" sequence="35"/>
 
@@ -154,7 +154,7 @@
     <field name="model">helpdesk.spike.alert</field>
     <field name="arch" type="xml">
       <list create="0">
-        <field name="create_date" string="Le"/>
+        <field name="create_date" string="On"/>
         <field name="team_id"/>
         <field name="scope_label"/>
         <field name="count"/>
@@ -163,11 +163,11 @@
     </field>
   </record>
   <record id="action_helpdesk_spike_alert" model="ir.actions.act_window">
-    <field name="name">Alertes de pic</field>
+    <field name="name">Spike alerts</field>
     <field name="res_model">helpdesk.spike.alert</field>
     <field name="view_mode">list</field>
   </record>
-  <menuitem id="menu_helpdesk_spike_alert" name="Alertes de pic"
+  <menuitem id="menu_helpdesk_spike_alert" name="Spike alerts"
             parent="helpdesk_mgmt.helpdesk_ticket_reporting_menu"
             action="action_helpdesk_spike_alert" sequence="40"/>
 

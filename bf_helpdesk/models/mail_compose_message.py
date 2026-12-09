@@ -16,6 +16,7 @@ class MailComposeMessage(models.TransientModel):
         for wizard in self:
             if wizard.model == "helpdesk.ticket" and PLACEHOLDER.search(str(wizard.body or "")):
                 raise UserError(_(
-                    "Le message contient encore le texte à remplacer du gabarit "
-                    "(« [Décrivez ici… »). Écrivez la mise à jour avant d'envoyer."))
+                    "The message still contains the template's "
+                    "placeholder text (“[Describe the progress…” / "
+                    "“[Décrivez ici…”). Write the update before sending."))
         return super()._action_send_mail(auto_commit=auto_commit)

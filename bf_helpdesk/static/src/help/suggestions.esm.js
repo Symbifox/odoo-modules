@@ -1,6 +1,7 @@
 /* Suggestions d'articles d'aide pendant la saisie du sujet d'une demande.
  * Le DOM se monte avec textContent : un titre d'article n'est jamais
  * interprété comme du HTML. */
+import {_t} from "@web/core/l10n/translation";
 import publicWidget from "@web/legacy/js/public/public_widget";
 
 const MIN_CHARS = 4;
@@ -63,7 +64,7 @@ publicWidget.registry.BfHelpSuggestions = publicWidget.Widget.extend({
         card.className = "border rounded p-3 bg-light";
         const title = document.createElement("p");
         title.className = "fw-bold mb-2";
-        title.textContent = "Ces articles pourraient vous aider :";
+        title.textContent = _t("These articles might help you:");
         const list = document.createElement("ul");
         list.className = "mb-0 ps-3";
         for (const item of items) {

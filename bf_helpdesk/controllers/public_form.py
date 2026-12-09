@@ -178,11 +178,11 @@ class BFHelpdeskPublicForm(http.Controller):
         # Validation
         error = None
         if not subject or not description or not email:
-            error = _("Sujet, description et courriel sont requis.")
+            error = _("Subject, description and email are required.")
         elif not EMAIL_RE.match(email):
-            error = _("Format de courriel invalide.")
+            error = _("Invalid email format.")
         elif team.public_form_tag_required and not selected_tag_id:
-            error = _("Veuillez sélectionner une catégorie.")
+            error = _("Please select a category.")
 
         if error:
             return request.render("bf_helpdesk.public_form_page", {
@@ -216,7 +216,7 @@ class BFHelpdeskPublicForm(http.Controller):
                     "prefill": {"name": name, "email": email,
                                 "subject": subject, "description": description,
                                 "tag_id": tag_id_raw},
-                    "error": _("Type de fichier non autorisé : %s") % c_file.filename,
+                    "error": _("File type not allowed: %s") % c_file.filename,
                     "max_upload_size": per_file_max,
                 })
             data = c_file.read()
@@ -229,7 +229,7 @@ class BFHelpdeskPublicForm(http.Controller):
                     "prefill": {"name": name, "email": email,
                                 "subject": subject, "description": description,
                                 "tag_id": tag_id_raw},
-                    "error": _("Fichier trop volumineux (max %s Mo) : %s") % (
+                    "error": _("File too large (max %s MB): %s") % (
                         per_file_max // (1024 * 1024), c_file.filename,
                     ),
                     "max_upload_size": per_file_max,
@@ -242,7 +242,7 @@ class BFHelpdeskPublicForm(http.Controller):
                     "prefill": {"name": name, "email": email,
                                 "subject": subject, "description": description,
                                 "tag_id": tag_id_raw},
-                    "error": _("Pièces jointes totales trop volumineuses (max %s Mo).") % (
+                    "error": _("Total attachments too large (max %s MB).") % (
                         total_max // (1024 * 1024),
                     ),
                     "max_upload_size": per_file_max,

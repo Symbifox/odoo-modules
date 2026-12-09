@@ -16,7 +16,7 @@ class BfHelpdeskOnchangeGuard(models.AbstractModel):
     """
 
     _name = "bf.helpdesk.onchange.guard"
-    _description = "Garde d'accès des onchange de l'assistance"
+    _description = "Helpdesk onchange access guard"
 
     # Modèles dont un many2one passé en valeur doit être lisible : la fiche en
     # lit ensuite des champs liés, ou le nom, en sudo.
@@ -37,7 +37,7 @@ class BfHelpdeskOnchangeGuard(models.AbstractModel):
         if self.env.su:
             return
         if self.env.user.share:
-            raise AccessError(_("Ce formulaire est réservé aux agents."))
+            raise AccessError(_("This form is reserved for agents."))
         self.check_field_access_rights(
             "read", [name for name in fields_spec if name in self._fields])
         self._bf_check_refs(self._bf_refs_in(self, values))

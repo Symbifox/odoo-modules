@@ -6,8 +6,8 @@ class MeetingRecord(models.Model):
 
     helpdesk_ticket_id = fields.Many2one(
         comodel_name="helpdesk.ticket",
-        string="Ticket d'origine",
+        string="Originating ticket",
         index=True,
         ondelete="set null",
-        help="Ticket helpdesk qui a déclenché cette rencontre.",
+        help="Helpdesk ticket that led to this meeting.",
     )

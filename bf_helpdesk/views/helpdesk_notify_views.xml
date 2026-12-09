@@ -15,23 +15,23 @@
   </record>
 
   <record id="action_helpdesk_notify_pref" model="ir.actions.act_window">
-    <field name="name">Mes notifications d'assistance</field>
+    <field name="name">My Helpdesk Notifications</field>
     <field name="res_model">helpdesk.notify.pref</field>
     <field name="view_mode">list</field>
     <field name="domain">[('user_id', '=', uid)]</field>
     <field name="context">{'default_user_id': uid}</field>
     <field name="help" type="html">
-      <p class="o_view_nocontent_smiling_face">Notifications d'assistance comme d'habitude</p>
-      <p>Sans réglage, Odoo vous avise comme pour le reste (boîte de réception
-        ou courriel, selon vos préférences). Ajoutez une ligne pour choisir, par
-        événement, le canal (Odoo, courriel, ntfy ou aucun) et le moment : tout
-        de suite, en condensé toutes les heures ou une fois par jour. Un billet
-        de priorité très élevée vous avise toujours tout de suite.</p>
+      <p class="o_view_nocontent_smiling_face">Helpdesk notifications as usual</p>
+      <p>Without any setting, Odoo notifies you as it does for everything else (inbox
+        or email, depending on your preferences). Add a line to choose, per
+        event, the channel (Odoo, email, ntfy or none) and the timing: right
+        away, in an hourly digest or once a day. A very high priority ticket
+        always notifies you right away.</p>
     </field>
   </record>
 
   <menuitem id="menu_helpdesk_notify_pref"
-            name="Mes notifications"
+            name="My Notifications"
             parent="helpdesk_mgmt.helpdesk_ticket_main_menu"
             action="action_helpdesk_notify_pref"
             sequence="90"

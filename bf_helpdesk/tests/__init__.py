@@ -26,3 +26,6 @@ from . import test_client_notify
 from . import test_agent_notify
 from . import test_triage
 from . import test_review_fixes
+from . import test_csat_survey_layout
+from . import test_deux_langues
+from . import test_langue_sans_contexte

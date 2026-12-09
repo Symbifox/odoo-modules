@@ -9,6 +9,7 @@ import secrets
 from datetime import timedelta
 
 from odoo import _, api, fields, models
+from odoo.tools.misc import get_lang
 
 from .isolation import each_isolated
 
@@ -22,19 +23,19 @@ RATINGS = [
     ("5", "Très satisfait"),
 ]
 CES_SCALE = [
-    ("1", "Pas du tout d'accord"),
-    ("2", "Plutôt en désaccord"),
-    ("3", "Ni d'accord ni en désaccord"),
-    ("4", "Plutôt d'accord"),
-    ("5", "Tout à fait d'accord"),
+    ("1", "Strongly disagree"),
+    ("2", "Somewhat disagree"),
+    ("3", "Neither agree nor disagree"),
+    ("4", "Somewhat agree"),
+    ("5", "Strongly agree"),
 ]
 # Raisons d'une note négative : courtes, et qui ne se chevauchent pas.
 REASONS = [
-    ("slow", "Le délai a été trop long"),
-    ("unresolved", "Mon problème n'est pas réglé"),
-    ("communication", "Les explications n'étaient pas claires"),
-    ("effort", "J'ai dû en faire trop moi-même"),
-    ("other", "Autre raison"),
+    ("slow", "It took too long"),
+    ("unresolved", "My problem was not solved"),
+    ("communication", "The explanations were not clear"),
+    ("effort", "I had to do too much myself"),
+    ("other", "Other reason"),
 ]
 
 
@@ -56,12 +57,12 @@ def localized(choices, english, en):
 class HelpdeskTicketCsat(models.Model):
     _name = "helpdesk.ticket.csat"
     _inherit = ["bf.helpdesk.onchange.guard"]
-    _description = "sondage de satisfaction"
+    _description = "Satisfaction survey"
     _order = "id desc"
     _rec_name = "ticket_id"
 
     ticket_id = fields.Many2one(
-        "helpdesk.ticket", string="Billet", required=True,
+        "helpdesk.ticket", string="Ticket", required=True,
         ondelete="cascade", index=True,
     )
     # Lus avec les droits de l'usager : en sudo (le défaut d'Odoo), un onchange
@@ -70,7 +71,7 @@ class HelpdeskTicketCsat(models.Model):
     partner_id = fields.Many2one(related="ticket_id.partner_id", store=True, related_sudo=False)
     user_id = fields.Many2one(
         "res.users", string="Agent",
-        help="L'agent assigné au moment de la fermeture.",
+        help="The agent assigned at closing time.",
     )
     company_id = fields.Many2one(related="ticket_id.company_id", store=True, related_sudo=False)
     token = fields.Char(
@@ -80,44 +81,44 @@ class HelpdeskTicketCsat(models.Model):
     )
     state = fields.Selection(
         [
-            ("scheduled", "Prévu"),
-            ("sent", "Envoyé"),
-            ("answered", "Répondu"),
-            ("expired", "Expiré"),
-            ("cancelled", "Annulé"),
+            ("scheduled", "Scheduled"),
+            ("sent", "Sent"),
+            ("answered", "Answered"),
+            ("expired", "Expired"),
+            ("cancelled", "Cancelled"),
         ],
         default="scheduled", required=True, index=True, readonly=True,
     )
-    cancel_reason = fields.Char(string="Motif d'annulation", readonly=True)
-    scheduled_date = fields.Datetime(string="Envoi prévu", readonly=True)
-    sent_date = fields.Datetime(string="Envoyé le", readonly=True)
-    answered_date = fields.Datetime(string="Répondu le", readonly=True)
+    cancel_reason = fields.Char(string="Cancellation reason", readonly=True)
+    scheduled_date = fields.Datetime(string="Scheduled send", readonly=True)
+    sent_date = fields.Datetime(string="Sent on", readonly=True)
+    answered_date = fields.Datetime(string="Answered on", readonly=True)
     rating = fields.Selection(RATINGS, string="Satisfaction", readonly=True)
     rating_value = fields.Integer(
-        string="Note (1 à 5)", compute="_compute_rating_value", store=True,
+        string="Rating (1 to 5)", compute="_compute_rating_value", store=True,
         aggregator="avg",
     )
     negative = fields.Boolean(
         compute="_compute_rating_value", store=True, index=True,
-        string="Note négative",
+        string="Negative rating",
     )
-    reason = fields.Selection(REASONS, string="Raison", readonly=True)
+    reason = fields.Selection(REASONS, string="Reason", readonly=True)
     ces = fields.Selection(
-        CES_SCALE, string="Facilité (CES)", readonly=True,
-        help="« L'équipe m'a rendu la tâche facile pour régler ma demande. »",
+        CES_SCALE, string="Ease (CES)", readonly=True,
+        help="“The team made it easy to resolve my request.”",
     )
     ces_value = fields.Integer(
-        string="CES (1 à 5)", compute="_compute_rating_value", store=True,
+        string="CES (1 to 5)", compute="_compute_rating_value", store=True,
         aggregator="avg",
     )
-    comment = fields.Text(string="Commentaire", readonly=True)
+    comment = fields.Text(string="Comment", readonly=True)
     followup_activity_id = fields.Many2one(
-        "mail.activity", string="Activité de suivi", readonly=True,
+        "mail.activity", string="Follow-up activity", readonly=True,
         ondelete="set null",
     )
     followup_state = fields.Selection(
-        [("none", "Sans objet"), ("todo", "À faire"), ("done", "Fait")],
-        string="Suivi", compute="_compute_followup_state",
+        [("none", "Not applicable"), ("todo", "To do"), ("done", "Done")],
+        string="Follow-up", compute="_compute_followup_state",
     )
 
     @api.depends("rating", "ces")
@@ -140,7 +141,7 @@ class HelpdeskTicketCsat(models.Model):
     access_url_base = fields.Char(
         compute="_compute_access_url_base",
         groups="helpdesk_mgmt.group_helpdesk_manager",
-        help="Lien de réponse, jeton compris : le gabarit y ajoute /1 à /5.",
+        help="Response link, token included: the template appends /1 to /5.",
     )
 
     def _compute_access_url_base(self):
@@ -169,7 +170,8 @@ class HelpdeskTicketCsat(models.Model):
         ticket = self.ticket_id
         email = ticket.partner_email or ticket.partner_id.email
         if not template or not email:
-            self._cancel(_("aucune adresse") if not email else _("gabarit absent"))
+            self._cancel(_("no address") if not email else _("template "
+                                                                 "missing"))
             return False
         template.sudo().send_mail(
             self.id,
@@ -188,7 +190,7 @@ class HelpdeskTicketCsat(models.Model):
         )
         self.write({"state": "sent", "sent_date": fields.Datetime.now()})
         ticket.sudo().message_post(
-            body=_("Sondage de satisfaction envoyé à %s.", email),
+            body=_("Satisfaction survey sent to %s.", email),
             message_type="notification",
             subtype_xmlid="mail.mt_note",
         )
@@ -225,16 +227,19 @@ class HelpdeskTicketCsat(models.Model):
 
     def _post_answer_note(self, first_answer):
         self.ensure_one()
-        label = dict(RATINGS)[self.rating]
-        parts = [_("Satisfaction : %(n)s/5 (%(l)s).", n=self.rating, l=label)]
+        # Écrite pour l'équipe, depuis la page publique du client : dans la langue de la société,
+        # et les libellés par le catalogue (les tables de code sont anglaises depuis la bascule).
+        self = self.with_context(lang=get_lang(self.env, self.ticket_id.company_id.partner_id.lang).code)
+        label = dict(self._fields["rating"]._description_selection(self.env))[self.rating]
+        parts = [_("Satisfaction: %(n)s/5 (%(l)s).", n=self.rating, l=label)]
         if self.reason:
-            parts.append(_("Raison : %s.", dict(REASONS)[self.reason]))
+            parts.append(_("Reason: %s.", dict(self._fields["reason"]._description_selection(self.env))[self.reason]))
         if self.ces:
-            parts.append(_("Facilité : %s/5.", self.ces))
+            parts.append(_("Ease: %s/5.", self.ces))
         if self.comment:
-            parts.append(_("Commentaire : « %s »", self.comment))
+            parts.append(_("Comment: “%s”", self.comment))
         if not first_answer:
-            parts.insert(0, _("Réponse corrigée par le client."))
+            parts.insert(0, _("Response corrected by the customer."))
         self.ticket_id.sudo().message_post(
             body=" ".join(parts),
             message_type="notification",
@@ -252,12 +257,14 @@ class HelpdeskTicketCsat(models.Model):
             or team.user_ids[:1]
             or self.env.ref("base.user_admin")
         )
+        # Créée depuis la page publique du client : dans la langue de l'agent qui la reçoit, pas
+        # dans celle de la session web du client.
+        self = self.with_context(lang=get_lang(self.env, user.lang).code)
         activity = ticket.activity_schedule(
             act_type_xmlid="mail.mail_activity_data_todo",
-            summary=_("Suivi : satisfaction négative"),
-            note=_("Le client a donné %s/5. Communiquer avec lui pour "
-                   "comprendre et corriger, puis marquer l'activité comme "
-                   "faite.", self.rating),
+            summary=_("Follow-up: negative satisfaction"),
+            note=_("The customer gave %s/5. Contact them to understand "
+                   "and fix the issue, then mark the activity as done.", self.rating),
             user_id=user.id,
         )
         self.followup_activity_id = activity
@@ -273,15 +280,15 @@ class HelpdeskTicketCsat(models.Model):
         def _one(csat):
             ticket = csat.ticket_id
             if not ticket.stage_id.closed:
-                csat._cancel(_("billet rouvert avant l'envoi"))
+                csat._cancel(_("ticket reopened before sending"))
                 return
             if ticket.reminder_auto_closed:
-                csat._cancel(_("fermé faute de réponse"))
+                csat._cancel(_("closed for lack of reply"))
                 return
             # Le point de passage unique : bf_cx_helpdesk y branche ses
             # garde-fous de sollicitation (cooldown, ne pas contacter).
             if not ticket._send_csat_invite() and csat.state == "scheduled":
-                csat._cancel(_("garde-fou de sollicitation"))
+                csat._cancel(_("solicitation safeguard"))
         each_isolated(due, _one, "bf_helpdesk sondages")
         for team in self.env["helpdesk.ticket.team"].search([]):
             limit = now - timedelta(days=team.csat_expiry_days or 28)

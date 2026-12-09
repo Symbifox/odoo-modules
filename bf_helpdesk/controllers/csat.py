@@ -1,5 +1,6 @@
 from odoo import http
 from odoo.http import request
+from odoo.tools.misc import get_lang
 
 from odoo.addons.bf_helpdesk.models.helpdesk_ticket_csat import (
     CES_EN,
@@ -11,6 +12,19 @@ from odoo.addons.bf_helpdesk.models.helpdesk_ticket_csat import (
     REASONS_EN,
     localized,
 )
+
+
+def _libelles(csat, champ, choix, anglais, en):
+    """Les choix d'une liste, dans la langue du client. Anglais : les tables anglaises. Sinon :
+    la sélection du champ lue par le catalogue (les tables de code sont anglaises depuis la
+    bascule de la source, et la page les montrait telles quelles à un client francophone)."""
+    if en:
+        return localized(choix, anglais, True)
+    Csat = request.env["helpdesk.ticket.csat"]
+    lang = (csat.ticket_id.client_lang if csat else None) or request.env.lang
+    env = Csat.with_context(lang=get_lang(request.env, lang).code).env
+    traduits = dict(Csat._fields[champ]._description_selection(env))
+    return [(k, traduits.get(k, v)) for k, v in choix]
 
 
 def _is_en(csat):
@@ -37,9 +51,9 @@ class HelpdeskCsatController(http.Controller):
             "csat": csat,
             "ticket": csat.ticket_id,
             "team": csat.ticket_id.team_id,
-            "ratings": localized(RATINGS, RATINGS_EN, en),
-            "reasons": localized(REASONS, REASONS_EN, en),
-            "ces_scale": localized(CES_SCALE, CES_EN, en),
+            "ratings": _libelles(csat, "rating", RATINGS, RATINGS_EN, en),
+            "reasons": _libelles(csat, "reason", REASONS, REASONS_EN, en),
+            "ces_scale": _libelles(csat, "ces", CES_SCALE, CES_EN, en),
             "negative_max": NEGATIVE_MAX,
             "en": en,
         })

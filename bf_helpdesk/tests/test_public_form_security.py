@@ -2,6 +2,8 @@ import io
 
 from odoo.tests import HttpCase, tagged
 
+from .amorce_fr import amorce_fr
+
 
 @tagged("bf_helpdesk", "bf_helpdesk_security", "-at_install", "post_install")
 class TestPublicFormSecurity(HttpCase):
@@ -12,6 +14,7 @@ class TestPublicFormSecurity(HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        amorce_fr(cls.env)
         cls.Team = cls.env["helpdesk.ticket.team"]
         cls.Ticket = cls.env["helpdesk.ticket"]
         cls.IConfig = cls.env["ir.config_parameter"].sudo()
@@ -31,6 +34,10 @@ class TestPublicFormSecurity(HttpCase):
 
     def setUp(self):
         super().setUp()
+        # Langue du visiteur ÉPINGLÉE : sans langue déclarée, Odoo retombe
+        # sous essai sur l'anglais installé (`en_CA`) et le formulaire sort en anglais.
+        # Le cookie passe avant le contexte (Odoo 18 lit le cookie `frontend_lang` d'abord).
+        self.opener.cookies.set("frontend_lang", "fr_CA")
         # Le plafond par IP vit en mémoire, et tous les essais viennent de
         # 127.0.0.1 : sans remise à zéro, les essais qui suivent reçoivent la
         # page de remerciement du plafond au lieu de l'erreur qu'ils vérifient.

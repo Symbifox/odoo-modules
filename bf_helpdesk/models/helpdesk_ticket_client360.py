@@ -15,32 +15,32 @@ class HelpdeskTicket(models.Model):
 
     bf_client_ticket_ids = fields.Many2many(
         comodel_name="helpdesk.ticket",
-        string="Autres billets du client",
+        string="Other tickets from the customer",
         compute="_compute_bf_client360",
     )
     bf_client_open_ticket_count = fields.Integer(
-        string="Billets ouverts du client",
+        string="Customer's open tickets",
         compute="_compute_bf_client360",
     )
     bf_client_hosting_count = fields.Integer(
-        string="Services hébergés",
+        string="Hosted services",
         compute="_compute_bf_client360",
     )
     bf_client_overdue_count = fields.Integer(
-        string="Factures en souffrance",
+        string="Overdue invoices",
         compute="_compute_bf_client360",
     )
     bf_client_overdue_amount = fields.Monetary(
-        string="Montant en souffrance",
+        string="Overdue amount",
         compute="_compute_bf_client360",
         currency_field="bf_company_currency_id",
     )
     bf_company_currency_id = fields.Many2one(
         related="company_id.currency_id",
-        string="Devise",
+        string="Currency",
     )
     bf_client_last_csat = fields.Char(
-        string="Dernier sondage",
+        string="Last survey",
         compute="_compute_bf_client360",
     )
 
@@ -111,22 +111,31 @@ class HelpdeskTicket(models.Model):
             user_input = answered.csat_user_input_id
             if user_input:
                 moment = user_input.end_datetime or user_input.write_date
+                when = {"date": fields.Date.to_string(moment.date()),
+                        "ticket": answered.number}
                 # Un sondage sans notation a un score de 0 : ne pas l'afficher.
-                score = (
-                    f"{round(user_input.scoring_percentage)} % "
-                    if user_input.survey_id.scoring_type != "no_scoring" else ""
-                )
-                candidats.append((moment, f"{score}répondu le "
-                                  f"{fields.Date.to_string(moment.date())} ({answered.number})"))
+                if user_input.survey_id.scoring_type != "no_scoring":
+                    text = self.env._(
+                        "%(score)s %% answered on %(date)s (%(ticket)s)",
+                        score=round(user_input.scoring_percentage), **when)
+                else:
+                    text = self.env._("answered on %(date)s (%(ticket)s)", **when)
+                candidats.append((moment, text))
             natif = self.env["helpdesk.ticket.csat"].sudo().search(
                 [("ticket_id", "in", visibles), ("state", "=", "answered")],
                 order="answered_date desc, id desc", limit=1,
             )
             if natif:
                 moment = natif.answered_date or natif.write_date
-                note = f"{natif.rating}/5 " if natif.rating else ""
-                candidats.append((moment, f"{note}répondu le "
-                                  f"{fields.Date.to_string(moment.date())} ({natif.ticket_id.number})"))
+                when = {"date": fields.Date.to_string(moment.date()),
+                        "ticket": natif.ticket_id.number}
+                if natif.rating:
+                    text = self.env._(
+                        "%(rating)s/5 answered on %(date)s (%(ticket)s)",
+                        rating=natif.rating, **when)
+                else:
+                    text = self.env._("answered on %(date)s (%(ticket)s)", **when)
+                candidats.append((moment, text))
             ticket.bf_client_last_csat = max(candidats)[1] if candidats else False
 
     def _bf_can_see_invoices(self):
@@ -145,7 +154,7 @@ class HelpdeskTicket(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": "Billets du client",
+            "name": self.env._("Customer's tickets"),
             "res_model": "helpdesk.ticket",
             "view_mode": "list,form",
             "domain": self._bf_client_domain() or [("id", "=", 0)],
@@ -157,7 +166,7 @@ class HelpdeskTicket(models.Model):
         commercial = self.commercial_partner_id or self.partner_id.commercial_partner_id
         return {
             "type": "ir.actions.act_window",
-            "name": "Services hébergés",
+            "name": "Hosted services",
             "res_model": "hosting.service",
             "view_mode": "list,form",
             "domain": [("partner_id", "child_of", commercial.id)],

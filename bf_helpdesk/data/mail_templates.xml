@@ -16,7 +16,7 @@
   <data noupdate="1">
 
     <record id="mail_template_ticket_ack" model="mail.template">
-      <field name="name">Helpdesk : Accusé de réception</field>
+      <field name="name">Helpdesk: Acknowledgement</field>
       <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket"/>
       <field name="subject">{{ ('Request received' if (object.client_lang or '').startswith('en') else 'Demande reçue') }} : [{{ object.number }}] {{ object.email_thread_subject or object.name }}</field>
       <field name="email_from">{{ object._bf_email_from() }}</field>
@@ -70,7 +70,7 @@
     <!-- object.reminder_count vaut 0 à la première relance, 1 à la seconde :
          il n'est incrémenté qu'une fois le courriel en file. -->
     <record id="mail_template_waiting_reminder" model="mail.template">
-      <field name="name">Helpdesk : Relance, réponse attendue</field>
+      <field name="name">Helpdesk: Reminder, reply expected</field>
       <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket"/>
       <field name="subject">{{ ('Reminder: your request is waiting for your reply' if (object.client_lang or '').startswith('en') else 'Rappel : votre demande attend votre réponse') }} [{{ object.number }}] {{ object.email_thread_subject or object.name }}</field>
       <field name="email_from">{{ object._bf_email_from() }}</field>
@@ -110,7 +110,7 @@
     </record>
 
     <record id="mail_template_waiting_autoclose" model="mail.template">
-      <field name="name">Helpdesk : Fermeture faute de réponse</field>
+      <field name="name">Helpdesk: Closed for lack of reply</field>
       <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket"/>
       <field name="subject">{{ ('Request closed' if (object.client_lang or '').startswith('en') else 'Demande fermée') }} : [{{ object.number }}] {{ object.email_thread_subject or object.name }}</field>
       <field name="email_from">{{ object._bf_email_from() }}</field>
@@ -141,7 +141,7 @@
          « Ticket fermé » de l'OCA (vocabulaire, expéditeur nu). Se tait quand le
          sondage part à la fermeture : il annonce déjà la fin de la demande. -->
     <record id="mail_template_ticket_closed" model="mail.template">
-      <field name="name">Helpdesk : Demande fermée</field>
+      <field name="name">Helpdesk: Request closed</field>
       <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket"/>
       <field name="subject">{{ ('Request closed' if (object.client_lang or '').startswith('en') else 'Demande fermée') }} : [{{ object.number }}] {{ object.email_thread_subject or object.name }}</field>
       <field name="email_from">{{ object._bf_email_from() }}</field>
@@ -171,7 +171,7 @@
     <!-- Le clic ouvre la page de réponse avec la note présélectionnée ;
          rien n'est enregistré avant l'envoi du formulaire. -->
     <record id="mail_template_csat_v2" model="mail.template">
-      <field name="name">Helpdesk : Satisfaction (une question)</field>
+      <field name="name">Helpdesk: Satisfaction (one question)</field>
       <field name="model_id" ref="bf_helpdesk.model_helpdesk_ticket_csat"/>
       <field name="subject">{{ ('Your feedback on request' if (object.ticket_id.client_lang or '').startswith('en') else 'Votre avis sur la demande') }} [{{ object.ticket_id.number }}] {{ object.ticket_id.email_thread_subject or object.ticket_id.name }}</field>
       <field name="email_from">{{ object.ticket_id._bf_email_from() }}</field>
@@ -216,7 +216,7 @@
     <!-- Mise à jour manuelle : ouverte dans le rédacteur par le bouton
          « Envoyer une mise à jour », modifiable, jamais envoyée seule. -->
     <record id="mail_template_client_update" model="mail.template">
-      <field name="name">Helpdesk : Mise à jour au client</field>
+      <field name="name">Helpdesk: Customer update</field>
       <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket"/>
       <field name="subject">{{ ('Update' if (object.client_lang or '').startswith('en') else 'Mise à jour') }} : [{{ object.number }}] {{ object.email_thread_subject or object.name }}</field>
       <field name="email_from">{{ object._bf_email_from() or user.email_formatted }}</field>

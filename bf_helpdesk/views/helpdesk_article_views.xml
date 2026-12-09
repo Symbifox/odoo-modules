@@ -10,10 +10,10 @@
         <field name="name"/>
         <field name="summary" optional="show"/>
         <field name="team_ids" widget="many2many_tags" optional="show"/>
-        <field name="is_published" string="Publié"/>
+        <field name="is_published" string="Published"/>
         <field name="view_count" optional="show"/>
         <field name="helpful_ratio" optional="show"/>
-        <field name="ticket_count" string="Billets" optional="show"/>
+        <field name="ticket_count" string="Tickets" optional="show"/>
       </list>
     </field>
   </record>
@@ -28,36 +28,36 @@
             <field name="is_published" widget="website_redirect_button"/>
             <button name="action_view_tickets" type="object" class="oe_stat_button"
                     icon="fa-life-ring" invisible="not ticket_count">
-              <field name="ticket_count" widget="statinfo" string="Billets"/>
+              <field name="ticket_count" widget="statinfo" string="Tickets"/>
             </button>
           </div>
-          <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+          <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
           <div class="oe_title">
-            <h1><field name="name" placeholder="Ex. Mon imprimante n'imprime plus"/></h1>
+            <h1><field name="name" placeholder="E.g. My printer no longer prints"/></h1>
           </div>
           <group>
             <group>
               <field name="summary"/>
-              <field name="keywords" placeholder="imprimante, impression, bourrage"/>
+              <field name="keywords" placeholder="printer, printing, paper jam"/>
               <field name="slug"/>
             </group>
             <group>
-              <field name="is_published" string="Publié"/>
+              <field name="is_published" string="Published"/>
               <field name="website_url" widget="url" invisible="not is_published"/>
               <field name="team_ids" widget="many2many_tags" options="{'no_create': True}"
-                     placeholder="Toutes les équipes"/>
+                     placeholder="All teams"/>
               <field name="source_ticket_id" invisible="not source_ticket_id"/>
               <field name="active" invisible="1"/>
               <field name="company_id" groups="base.group_multi_company"/>
             </group>
           </group>
-          <group string="Lecture" invisible="not view_count">
+          <group string="Readership" invisible="not view_count">
             <field name="view_count"/>
             <field name="helpful_yes"/>
             <field name="helpful_no"/>
             <field name="helpful_ratio"/>
           </group>
-          <field name="body" placeholder="Le problème, puis la solution, étape par étape."/>
+          <field name="body" placeholder="The problem, then the solution, step by step."/>
         </sheet>
         <chatter/>
       </form>
@@ -72,27 +72,27 @@
         <field name="name"/>
         <field name="keywords"/>
         <field name="team_ids"/>
-        <filter name="published" string="Publiés" domain="[('is_published', '=', True)]"/>
-        <filter name="draft" string="Non publiés" domain="[('is_published', '=', False)]"/>
-        <filter name="archived" string="Archivés" domain="[('active', '=', False)]"/>
+        <filter name="published" string="Published" domain="[('is_published', '=', True)]"/>
+        <filter name="draft" string="Unpublished" domain="[('is_published', '=', False)]"/>
+        <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
       </search>
     </field>
   </record>
 
   <record id="action_helpdesk_article" model="ir.actions.act_window">
-    <field name="name">Articles d'aide</field>
+    <field name="name">Help articles</field>
     <field name="res_model">helpdesk.article</field>
     <field name="view_mode">list,form</field>
     <field name="help" type="html">
-      <p class="o_view_nocontent_smiling_face">Aucun article d'aide</p>
-      <p>Un article répond une fois pour toutes à une question qui revient.
-        Le bouton « Créer un article d'aide » d'un billet fermé en prépare un.
-        Publié, il paraît sous /aide et dans les suggestions du formulaire.</p>
+      <p class="o_view_nocontent_smiling_face">No help articles</p>
+      <p>An article answers a recurring question once and for all.
+        The “Create a help article” button on a closed ticket drafts one.
+        Once published, it appears under /aide and in the form's suggestions.</p>
     </field>
   </record>
 
   <menuitem id="menu_helpdesk_article"
-            name="Articles d'aide"
+            name="Help articles"
             parent="helpdesk_mgmt.helpdesk_ticket_main_menu"
             action="action_helpdesk_article"
             sequence="30"

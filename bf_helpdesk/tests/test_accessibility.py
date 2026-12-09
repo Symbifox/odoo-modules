@@ -7,6 +7,8 @@ import re
 
 from odoo.tests import HttpCase, new_test_user, tagged
 
+from .amorce_fr import amorce_fr
+
 
 @tagged("post_install", "-at_install", "bf_helpdesk", "bf_helpdesk_a11y")
 class TestAccessibility(HttpCase):
@@ -46,7 +48,10 @@ class TestAccessibility(HttpCase):
         self.assertIn('aria-hidden="true">*', html)
 
     def test_portal_labels_and_button_names(self):
-        new_test_user(self.env, login="a11y-client", groups="base.group_portal")
+        # Les libellés attendus sont français : la base doit servir le français.
+        amorce_fr(self.env)
+        client = new_test_user(self.env, login="a11y-client", groups="base.group_portal")
+        client.lang = "fr_CA"
         self.authenticate("a11y-client", "a11y-client")
         html = self.url_open("/new/ticket").text
         self.assertRegex(html, r'<input[^>]*name="subject"[^>]*id="subject"|<input[^>]*id="subject"[^>]*name="subject"')

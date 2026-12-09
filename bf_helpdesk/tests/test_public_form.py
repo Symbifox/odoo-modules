@@ -1,13 +1,23 @@
 from odoo.tests import HttpCase, tagged
 
+from .amorce_fr import amorce_fr
+
 
 @tagged("bf_helpdesk", "bf_helpdesk_public_form", "-at_install", "post_install")
 class TestPublicForm(HttpCase):
     """End-to-end HTTP tests for /support/<slug>."""
 
+    def setUp(self):
+        super().setUp()
+        # Langue du visiteur ÉPINGLÉE : sans langue déclarée, Odoo retombe
+        # sous essai sur l'anglais installé (`en_CA`) et le formulaire sort en anglais.
+        # Le cookie passe avant le contexte (Odoo 18 lit le cookie `frontend_lang` d'abord).
+        self.opener.cookies.set("frontend_lang", "fr_CA")
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        amorce_fr(cls.env)
         cls.Team = cls.env["helpdesk.ticket.team"]
         cls.Ticket = cls.env["helpdesk.ticket"]
         cls.alias_on = cls.env["mail.alias"].create({

@@ -8,6 +8,8 @@ from odoo import fields
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+from .amorce_fr import amorce_fr
+
 
 @tagged("bf_helpdesk", "bf_helpdesk_review")
 class TestReviewFixes(TransactionCase):
@@ -144,6 +146,8 @@ class TestReviewFixes(TransactionCase):
 
     # l'activité « SLA dépassé » ne revient pas toutes les heures
     def test_sla_breach_activity_once(self):
+        amorce_fr(self.env)
+        self.agent.lang = "fr_CA"   # l'activité s'écrit dans la langue de l'agent assigné
         self.team.write({"sla_response_hours": 1.0, "sla_calendar_id": False})
         ticket = self._ticket(user_id=self.agent.id)
         with freeze_time(ticket.create_date + timedelta(hours=3)):

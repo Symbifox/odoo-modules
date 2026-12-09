@@ -42,7 +42,7 @@
 
     <!-- Relances des billets en attente du client : toutes les heures -->
     <record id="ir_cron_waiting_reminders" model="ir.cron">
-      <field name="name">BF Helpdesk: relances des billets en attente du client</field>
+      <field name="name">BF Helpdesk: reminders for tickets waiting on the customer</field>
       <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket"/>
       <field name="state">code</field>
       <field name="code">model._cron_waiting_reminders()</field>
@@ -53,7 +53,7 @@
 
     <!-- Satisfaction v2 : envois dus et expirations, toutes les heures -->
     <record id="ir_cron_csat" model="ir.cron">
-      <field name="name">BF Helpdesk: sondages de satisfaction</field>
+      <field name="name">BF Helpdesk: satisfaction surveys</field>
       <field name="model_id" ref="bf_helpdesk.model_helpdesk_ticket_csat"/>
       <field name="state">code</field>
       <field name="code">model._cron_csat()</field>
@@ -65,7 +65,7 @@
     <!-- Résumés quotidiens aux clients qui les ont choisis : la tâche passe
          toutes les heures et n'envoie qu'après 8 h, heure du client. -->
     <record id="ir_cron_client_digest" model="ir.cron">
-      <field name="name">BF Helpdesk: résumés quotidiens aux clients</field>
+      <field name="name">BF Helpdesk: daily summaries to customers</field>
       <field name="model_id" ref="bf_helpdesk.model_helpdesk_client_digest_item"/>
       <field name="state">code</field>
       <field name="code">model._cron_send_client_digests()</field>
@@ -76,7 +76,7 @@
 
     <!-- Condensés des agents (horaires et quotidiens) -->
     <record id="ir_cron_agent_digest" model="ir.cron">
-      <field name="name">BF Helpdesk: condensés de notifications des agents</field>
+      <field name="name">BF Helpdesk: agent notification digests</field>
       <field name="model_id" ref="bf_helpdesk.model_helpdesk_agent_notify_item"/>
       <field name="state">code</field>
       <field name="code">model._cron_send_agent_digests()</field>
@@ -88,7 +88,7 @@
     <!-- Triage automatique : file traitée toutes les 10 minutes, et tout de
          suite à la création d'un billet (_trigger). -->
     <record id="ir_cron_triage_queue" model="ir.cron">
-      <field name="name">BF Helpdesk: triage IA des billets en file</field>
+      <field name="name">BF Helpdesk: AI triage of queued tickets</field>
       <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket"/>
       <field name="state">code</field>
       <field name="code">model._cron_triage_queue()</field>
@@ -99,7 +99,7 @@
 
     <!-- Regroupement par thème des billets fermés, chaque semaine -->
     <record id="ir_cron_weekly_themes" model="ir.cron">
-      <field name="name">BF Helpdesk: regroupement hebdomadaire par thème</field>
+      <field name="name">BF Helpdesk: weekly grouping by theme</field>
       <field name="model_id" ref="helpdesk_mgmt.model_helpdesk_ticket"/>
       <field name="state">code</field>
       <field name="code">model._cron_weekly_themes()</field>

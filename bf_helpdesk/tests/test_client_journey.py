@@ -4,6 +4,8 @@ from freezegun import freeze_time
 
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
+from .amorce_fr import amorce_fr
+
 
 @tagged("bf_helpdesk", "bf_helpdesk_client_journey")
 class TestClientJourney(TransactionCase):
@@ -249,6 +251,10 @@ class TestClientJourneyPortal(HttpCase):
         stage = team._get_applicable_stages().filtered(lambda s: not s.closed)[:1]
         stage.write({"name": "Triage interne essai", "portal_label": "Reçue"})
         user = new_test_user(self.env, login="client-portail-essai", groups="base.group_portal")
+        # La page suit la langue de l'utilisateur portail, que le site doit servir :
+        # sur une base anglaise seule, le français n'y est pas.
+        amorce_fr(self.env)
+        user.lang = "fr_CA"
         ticket = self.env["helpdesk.ticket"].create({
             "name": "Billet du portail",
             "description": "<p>x</p>",

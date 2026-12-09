@@ -6,7 +6,7 @@ from odoo.exceptions import ValidationError
 
 class HelpdeskAutoTagRule(models.Model):
     _name = "helpdesk.auto.tag.rule"
-    _description = "Règle d'auto-tag par mot-clé"
+    _description = "Keyword auto-tag rule"
     _order = "sequence, id"
 
     name = fields.Char(required=True)
@@ -19,11 +19,12 @@ class HelpdeskAutoTagRule(models.Model):
     keyword_regex = fields.Char(
         string="Regex (i)",
         required=True,
-        help="Expression régulière (insensible à la casse) testée contre sujet + description.",
+        help="Regular expression (case-insensitive) tested against "
+             "subject + description.",
     )
     tag_id = fields.Many2one(
         comodel_name="helpdesk.ticket.tag",
-        string="Tag à appliquer",
+        string="Tag to apply",
         required=True,
         ondelete="cascade",
     )
@@ -36,7 +37,10 @@ class HelpdeskAutoTagRule(models.Model):
                 try:
                     re.compile(rule.keyword_regex, re.IGNORECASE)
                 except re.error as e:
-                    raise ValidationError(f"Regex invalide pour la règle « {rule.name} » : {e}")
+                    raise ValidationError(self.env._(
+                        "Invalid regex for rule “%(rule)s”: %(error)s",
+                        rule=rule.name, error=e,
+                    )) from e
 
     def _matches(self, text):
         self.ensure_one()

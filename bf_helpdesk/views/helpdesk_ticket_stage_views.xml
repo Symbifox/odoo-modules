@@ -7,7 +7,7 @@
     <field name="inherit_id" ref="helpdesk_mgmt.view_helpdesk_ticket_stage_form"/>
     <field name="arch" type="xml">
       <xpath expr="//field[@name='mail_template_id']" position="before">
-        <field name="portal_label" placeholder="Vide = le nom de l'étape"/>
+        <field name="portal_label" placeholder="Empty = the stage name"/>
       </xpath>
     </field>
   </record>

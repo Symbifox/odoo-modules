@@ -18,7 +18,7 @@ class AccountAnalyticLine(models.Model):
         string="Ticket",
         index=True,
         domain=[("project_id", "!=", False)],
-        help="Ticket helpdesk auquel cette ligne de temps est rattachée.",
+        help="Helpdesk ticket this time entry is linked to.",
     )
     @api.model_create_multi
     def create(self, vals_list):
@@ -40,7 +40,7 @@ class AccountAnalyticLine(models.Model):
     ticket_partner_id = fields.Many2one(
         comodel_name="res.partner",
         compute="_compute_ticket_partner_id",
-        string="Client du ticket",
+        string="Ticket customer",
         store=True,
         compute_sudo=True,
     )

@@ -3,36 +3,39 @@ import re
 from markupsafe import Markup, escape
 
 from odoo import api, fields, models
+from odoo.tools.translate import LazyTranslate
+
+_lt = LazyTranslate(__name__)
 
 # Variables reconnues dans le contenu d'une macro, sous la forme {{ nom }}.
 # Une variable inconnue reste telle quelle : l'agent la voit dans l'aperçu
 # modifiable avant l'envoi.
 MACRO_VARIABLES = {
-    "client": "Nom du client",
-    "prenom": "Prénom du client (premier mot du nom)",
-    "salutation": "Salutation préférée du persona, sinon « Bonjour <prénom>, »",
-    "numero": "Numéro du billet",
-    "sujet": "Titre du billet",
-    "agent": "Nom de l'agent qui applique la macro",
-    "equipe": "Équipe du billet",
-    "portail": "Lien du billet dans le portail client",
-    "echeance": "Échéance de résolution (date)",
+    "client": _lt("Customer name"),
+    "prenom": _lt("Customer first name (first word of the name)"),
+    "salutation": _lt("Persona's preferred greeting, otherwise “Hello <first name>,”"),
+    "numero": _lt("Ticket number"),
+    "sujet": _lt("Ticket title"),
+    "agent": _lt("Name of the agent applying the macro"),
+    "equipe": _lt("Ticket team"),
+    "portail": _lt("Ticket link in the customer portal"),
+    "echeance": _lt("Resolution deadline (date)"),
 }
 _VARIABLE_RE = re.compile(r"\{\{\s*([a-z_]+)\s*\}\}")
 
 
 class HelpdeskMacro(models.Model):
     _name = "helpdesk.macro"
-    _description = "Macro / réponse pré-faite pour helpdesk"
+    _description = "Macro / canned response for helpdesk"
     _order = "sequence, name"
 
     name = fields.Char(required=True)
     sequence = fields.Integer(default=10)
     body_html = fields.Html(
-        string="Contenu",
+        string="Content",
         sanitize=True,
         required=True,
-        help="HTML posté dans le chatter du ticket. Variables : "
+        help="HTML posted in the ticket chatter. Variables: "
              + ", ".join("{{ %s }}" % k for k in MACRO_VARIABLES) + ".",
     )
     applicable_team_ids = fields.Many2many(
@@ -40,49 +43,50 @@ class HelpdeskMacro(models.Model):
         relation="helpdesk_macro_team_rel",
         column1="macro_id",
         column2="team_id",
-        string="Équipes applicables",
-        help="Vide = la macro s'applique à toutes les équipes.",
+        string="Applicable teams",
+        help="Empty = the macro applies to all teams.",
     )
     active = fields.Boolean(default=True)
 
     # --- Actions appliquées avec la réponse ---
     post_as_note = fields.Boolean(
-        string="Note interne",
-        help="Poste le contenu en note interne plutôt qu'en réponse au client.",
+        string="Internal note",
+        help="Posts the content as an internal note rather than as a "
+             "reply to the customer.",
     )
     set_stage_id = fields.Many2one(
         comodel_name="helpdesk.ticket.stage",
-        string="Passer à l'étape",
+        string="Move to stage",
     )
     add_tag_ids = fields.Many2many(
         comodel_name="helpdesk.ticket.tag",
         relation="helpdesk_macro_tag_rel",
         column1="macro_id",
         column2="tag_id",
-        string="Ajouter les étiquettes",
+        string="Add tags",
     )
     assign_to_me = fields.Boolean(
-        string="M'assigner le billet",
+        string="Assign the ticket to me",
     )
     set_waiting_state = fields.Selection(
         selection=[
-            ("keep", "Ne pas changer"),
-            ("client", "Attente — Client.e"),
-            ("external", "Attente — Externe"),
-            ("clear", "Retirer l'attente"),
+            ("keep", "Do not change"),
+            ("client", "Waiting — Customer"),
+            ("external", "Waiting — External"),
+            ("clear", "Clear waiting state"),
         ],
-        string="État d'attente",
+        string="Waiting status",
         default="keep",
         required=True,
     )
     variables_help = fields.Html(
-        string="Variables disponibles",
+        string="Available variables",
         compute="_compute_variables_help",
     )
 
     def _compute_variables_help(self):
         items = Markup("").join(
-            Markup("<li><code>{{ %s }}</code> : %s</li>") % (key, label)
+            Markup("<li><code>{{ %s }}</code> : %s</li>") % (key, str(label))
             for key, label in MACRO_VARIABLES.items()
         )
         for macro in self:

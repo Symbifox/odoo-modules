@@ -26,29 +26,29 @@ from .dispatch_mark import DISPATCH_MARK
 _logger = logging.getLogger(__name__)
 
 EVENTS = [
-    ("new_ticket", "Nouveau billet dans mes équipes"),
-    ("assigned", "Billet qui m'est assigné"),
-    ("client_reply", "Réponse d'un client"),
-    ("sla_risk", "SLA à risque"),
-    ("sla_breach", "SLA dépassé"),
+    ("new_ticket", "New ticket in my teams"),
+    ("assigned", "Ticket assigned to me"),
+    ("client_reply", "Customer reply"),
+    ("sla_risk", "SLA at risk"),
+    ("sla_breach", "SLA breached"),
 ]
 CHANNELS = [
-    ("odoo", "Odoo (boîte de réception)"),
+    ("odoo", "Odoo (inbox)"),
     ("email", "Courriel"),
-    ("ntfy", "ntfy (téléphone)"),
-    ("none", "Aucune notification"),
+    ("ntfy", "ntfy (phone)"),
+    ("none", "No notification"),
 ]
 MODES = [
-    ("immediate", "Tout de suite"),
-    ("hourly", "Condensé toutes les heures"),
-    ("daily", "Condensé quotidien"),
+    ("immediate", "Right away"),
+    ("hourly", "Hourly digest"),
+    ("daily", "Daily digest"),
 ]
 DAILY_HOUR = 8
 
 
 class HelpdeskNotifyPref(models.Model):
     _name = "helpdesk.notify.pref"
-    _description = "Préférence de notification d'assistance"
+    _description = "Helpdesk notification preference"
     _order = "user_id, event"
 
     user_id = fields.Many2one(
@@ -56,13 +56,13 @@ class HelpdeskNotifyPref(models.Model):
         default=lambda self: self.env.user, ondelete="cascade",
         domain="[('share', '=', False)]",
     )
-    event = fields.Selection(EVENTS, string="Événement", required=True)
-    channel = fields.Selection(CHANNELS, string="Canal", required=True, default="odoo")
-    mode = fields.Selection(MODES, string="Quand", required=True, default="immediate")
+    event = fields.Selection(EVENTS, string="Event", required=True)
+    channel = fields.Selection(CHANNELS, string="Channel", required=True, default="odoo")
+    mode = fields.Selection(MODES, string="When", required=True, default="immediate")
 
     _sql_constraints = [
         ("user_event_uniq", "unique(user_id, event)",
-         "Une seule préférence par événement et par agent."),
+         "Only one preference per event and per agent."),
     ]
 
     def write(self, vals):
@@ -70,7 +70,8 @@ class HelpdeskNotifyPref(models.Model):
         # un agent donnait sa préférence « aucun » à un autre et le rendait sourd.
         if "user_id" in vals and not self.env.su and vals["user_id"] != self.env.uid \
                 and not self.env.user.has_group("helpdesk_mgmt.group_helpdesk_manager"):
-            raise AccessError(_("Une préférence de notification reste à son agent."))
+            raise AccessError(_("A notification preference stays with its "
+                                "agent."))
         return super().write(vals)
 
     @api.model
@@ -84,13 +85,13 @@ class ResUsers(models.Model):
     _inherit = "res.users"
 
     helpdesk_notify_pref_ids = fields.One2many(
-        "helpdesk.notify.pref", "user_id", string="Notifications d'assistance")
+        "helpdesk.notify.pref", "user_id", string="Helpdesk notifications")
     helpdesk_notify_daily_last = fields.Date(readonly=True, copy=False)
 
 
 class HelpdeskAgentNotifyItem(models.Model):
     _name = "helpdesk.agent.notify.item"
-    _description = "Notification d'assistance en attente de condensé"
+    _description = "Helpdesk notification awaiting digest"
     _order = "id"
 
     user_id = fields.Many2one("res.users", required=True, index=True, ondelete="cascade")
@@ -233,7 +234,7 @@ class HelpdeskAgentNotifyItem(models.Model):
 
     def _send_condensed(self, user, channel):
         count = len(self)
-        title = _("%s nouveauté(s) d'assistance", count)
+        title = _("%s helpdesk update(s)", count)
         if channel == "ntfy" and self._ntfy(user, title, count=count):
             return
         rows = Markup("").join(

@@ -31,44 +31,47 @@ class HelpdeskTicketTeam(models.Model):
     _inherit = "helpdesk.ticket.team"
 
     slug = fields.Char(
-        string="Adresse courte (slug)",
+        string="Short URL (slug)",
         copy=False,
         index=True,
-        help="Identifiant d'adresse du formulaire public de soutien : /support/<adresse courte>.",
+        help="URL slug of the public support form: /support/<slug>.",
     )
 
     public_form_enabled = fields.Boolean(
-        string="Formulaire public actif",
+        string="Public form enabled",
         default=False,
-        help="Ouvre le formulaire /support/<adresse courte> : un visiteur sans compte peut y déposer une demande.",
+        help="Opens the /support/<short address> form: a visitor without "
+             "an account can submit a request there.",
     )
     public_form_intro_html = fields.Html(
-        string="Introduction du formulaire public",
+        string="Public form introduction",
         sanitize=True,
-        help="Texte d'introduction facultatif, affiché au-dessus du formulaire public.",
+        help="Optional introduction text, shown above the public form.",
     )
     public_form_success_html = fields.Html(
-        string="Message de confirmation du formulaire public",
+        string="Public form confirmation message",
         sanitize=True,
     )
 
     hour_bank_id = fields.Many2one(
         comodel_name="hour.bank.client",
-        string="Banque d'heures",
-        help="Banque d'heures du client. Les billets de l'équipe en affichent le solde et "
-             "en déduisent les heures saisies, par le projet lié à cette banque.",
+        string="Hour bank",
+        help="The customer's hour bank. The team's tickets show its "
+             "balance and deduct logged hours from it, through the "
+             "project linked to this bank.",
         groups="base.group_user",
     )
     hour_bank_alert_threshold_hours = fields.Float(
-        string="Seuil de solde bas (h)",
+        string="Low balance threshold (h)",
         default=5.0,
         groups="base.group_user",
     )
 
     ntfy_critical_enabled = fields.Boolean(
-        string="Alerte ntfy des billets critiques",
+        string="ntfy alert for critical tickets",
         default=False,
-        help="Envoie une alerte ntfy prioritaire quand un billet de l'équipe est créé ou passe en priorité très élevée.",
+        help="Sends a priority ntfy alert when a team ticket is created "
+             "or moves to Very High priority.",
         groups="base.group_user",
     )
     ntfy_priority_threshold = fields.Selection(
@@ -76,22 +79,22 @@ class HelpdeskTicketTeam(models.Model):
             ("2", "High"),
             ("3", "Very High"),
         ],
-        string="Priorité minimale pour ntfy",
+        string="Minimum priority for ntfy",
         default="3",
         groups="base.group_user",
     )
 
     public_form_url = fields.Char(
-        string="Adresse du formulaire public",
+        string="Public form URL",
         compute="_compute_public_form_url",
     )
 
     # --- CSAT survey ---
     csat_survey_id = fields.Many2one(
         comodel_name="survey.survey",
-        string="Sondage CSAT",
+        string="CSAT survey",
         domain="[('active', '=', True)]",
-        help="Sondage envoyé automatiquement à la fermeture d'une demande de cette équipe.",
+        help="Survey sent automatically when a request of this team is closed.",
     )
 
     # --- Satisfaction v2 (18.0.4.7.0) ---
@@ -99,53 +102,54 @@ class HelpdeskTicketTeam(models.Model):
     # fermeture ; « native » est le sondage d'une question de bf_helpdesk.
     csat_mode = fields.Selection(
         [
-            ("none", "Aucun sondage"),
-            ("native", "Sondage d'une question"),
-            ("survey", "Sondage (module Sondages)"),
+            ("none", "No survey"),
+            ("native", "One-question survey"),
+            ("survey", "Survey (Surveys app)"),
         ],
         string="Satisfaction",
         default="none",
         required=True,
     )
     csat_delay_hours = fields.Integer(
-        string="Envoi après (h)",
+        string="Send after (h)",
         default=24,
-        help="Délai entre la fermeture et l'envoi. Un billet rouvert "
-             "entre-temps n'est pas sondé. 0 = à la fermeture.",
+        help="Delay between closing and sending. A ticket reopened in the "
+             "meantime is not surveyed. 0 = at closing.",
     )
     csat_expiry_days = fields.Integer(
-        string="Réponse acceptée pendant (jours)", default=28,
+        string="Response accepted for (days)", default=28,
     )
     csat_ces_enabled = fields.Boolean(
-        string="Question d'effort (CES)",
-        help="Ajoute « L'équipe m'a rendu la tâche facile » à la page de "
-             "réponse, facultative pour le client.",
+        string="Effort question (CES)",
+        help="Adds “The team made it easy for me” to the response page, "
+             "optional for the customer.",
     )
     csat_followup_user_id = fields.Many2one(
-        "res.users", string="Suivi des notes négatives",
+        "res.users", string="Negative rating follow-up",
         domain="[('share', '=', False)]",
-        help="Reçoit l'activité de suivi d'une note de 1 ou 2. "
-             "Vide = l'agent du billet.",
+        help="Receives the follow-up activity for a rating of 1 or 2. "
+             "Empty = the ticket's agent.",
         groups="base.group_user",
     )
 
     # --- SLA ---
     sla_response_hours = fields.Float(
-        string="SLA — Première réponse (h)",
+        string="SLA — First response (h)",
         default=0.0,
-        help="Délai max avant la première réponse. 0 = pas de SLA.",
+        help="Maximum time before the first response. 0 = no SLA.",
     )
     sla_resolve_hours = fields.Float(
-        string="SLA — Résolution (h)",
+        string="SLA — Resolution (h)",
         default=0.0,
-        help="Délai max avant la fermeture du ticket. 0 = pas de SLA.",
+        help="Maximum time before the ticket is closed. 0 = no SLA.",
     )
     sla_calendar_id = fields.Many2one(
         comodel_name="resource.calendar",
-        string="Horaire d'affaires (SLA)",
+        string="Business hours (SLA)",
         default=lambda self: self.env.company.resource_calendar_id,
-        help="Les délais se comptent en heures ouvrées de cet horaire, "
-             "congés compris. Vide = heures civiles, 24 h sur 24.",
+        help="Deadlines are counted in business hours of this schedule, "
+             "taking holidays into account. Empty = calendar hours, 24 "
+             "hours a day.",
     )
 
     # --- Accusé de réception, tous canaux (18.0.4.7.0) ---
@@ -157,62 +161,62 @@ class HelpdeskTicketTeam(models.Model):
         relation="helpdesk_team_ack_channel_rel",
         column1="team_id",
         column2="channel_id",
-        string="Accusé de réception pour",
-        help="Canaux dont les nouveaux billets reçoivent un accusé de "
-             "réception, une seule fois par billet. Vide = aucun accusé. "
-             "Vide par défaut, même pour une équipe neuve : aucun envoi sans "
-             "réglage.",
+        string="Acknowledgement for",
+        help="Channels whose new tickets receive an acknowledgement, once "
+             "per ticket. Empty = no acknowledgement. Empty by default, "
+             "even for a new team: nothing is sent without configuration.",
     )
     ack_notice_html = fields.Html(
-        string="Avis temporaire",
+        string="Temporary notice",
         sanitize=True,
         translate=True,
-        help="Ajouté à l'accusé de réception, par exemple pour annoncer des "
-             "délais allongés pendant les congés.",
+        help="Added to the acknowledgement, for example to announce "
+             "longer response times during holidays.",
     )
     ack_notice_until = fields.Date(
-        string="Avis affiché jusqu'au",
-        help="Dernier jour où l'avis temporaire est ajouté. Vide = sans fin.",
+        string="Notice shown until",
+        help="Last day the temporary notice is added. Empty = no end.",
     )
     business_hours_text = fields.Char(
-        string="Horaire annoncé au client",
+        string="Hours announced to the customer",
         translate=True,
-        help="Par exemple « du lundi au vendredi, de 8 h 30 à 17 h ». "
-             "Vide = résumé tiré de l'horaire d'affaires de l'équipe.",
+        help="For example “Monday to Friday, 8:30 a.m. to 5 p.m.”. Empty "
+             "= summary taken from the team's business hours.",
     )
 
     # --- Relances d'un billet en attente du client ---
     # Désactivées par défaut : les activer met des courriels en route.
     reminder_enabled = fields.Boolean(
-        string="Relancer le client en attente",
+        string="Remind the waiting customer",
         default=False,
-        help="Deux relances automatiques d'un billet en attente du client, "
-             "puis sa fermeture annoncée. Une réponse du client arrête tout.",
+        help="Two automatic reminders for a ticket waiting on the "
+             "customer, then its announced closing. A reply from the "
+             "customer stops everything.",
     )
     reminder_first_days = fields.Integer(
-        string="Première relance après (jours)", default=3,
-        help="Jours ouvrés si l'équipe a un horaire d'affaires.",
+        string="First reminder after (days)", default=3,
+        help="Business days if the team has business hours.",
     )
     reminder_second_days = fields.Integer(
-        string="Deuxième relance après (jours)", default=4,
+        string="Second reminder after (days)", default=4,
     )
     reminder_close_days = fields.Integer(
-        string="Fermeture après (jours)", default=3,
+        string="Close after (days)", default=3,
     )
     reminder_close_stage_id = fields.Many2one(
         comodel_name="helpdesk.ticket.stage",
-        string="Étape de fermeture",
+        string="Closing stage",
         domain="[('closed', '=', True)]",
-        help="Étape où le billet passe sans réponse après les deux "
-             "relances. Vide = l'agent reçoit une activité à la place.",
+        help="Stage the ticket moves to when there is no reply after both "
+             "reminders. Empty = the agent gets an activity instead.",
     )
 
     business_hours_summary = fields.Char(
-        string="Horaire annoncé",
+        string="Announced hours",
         compute="_compute_business_hours_summary",
     )
     ack_notice_active = fields.Boolean(
-        string="Avis temporaire en cours",
+        string="Temporary notice active",
         compute="_compute_ack_notice_active",
     )
 
@@ -279,22 +283,23 @@ class HelpdeskTicketTeam(models.Model):
                 groups.append([day, day, spans[day]])
         parts = []
         for first, last, (start, end) in groups:
-            if en:
-                hours = f"{_format_hour(start, True)} to {_format_hour(end, True)}"
-                span = days[first] if first == last else f"{days[first]} to {days[last]}"
-                parts.append(f"{span}, {hours}")
+            # Phrases entières : les noms de jours et le format de l'heure
+            # suivent la langue, la tournure passe par le catalogue.
+            hours = {"start": _format_hour(start, en), "end": _format_hour(end, en)}
+            if first == last:
+                parts.append(self.env._(
+                    "%(day)s, %(start)s to %(end)s", day=days[first], **hours))
             else:
-                hours = f"de {_format_hour(start)} à {_format_hour(end)}"
-                span = (f"le {days[first]}" if first == last
-                        else f"du {days[first]} au {days[last]}")
-                parts.append(f"{span}, {hours}")
+                parts.append(self.env._(
+                    "%(first)s to %(last)s, %(start)s to %(end)s",
+                    first=days[first], last=days[last], **hours))
         return ("; " if en else " ; ").join(parts)
 
     # --- Auto-tag rules ---
     auto_tag_rule_ids = fields.One2many(
         comodel_name="helpdesk.auto.tag.rule",
         inverse_name="team_id",
-        string="Règles auto-tag",
+        string="Auto-tag rules",
         groups="base.group_user",
     )
 
@@ -303,19 +308,19 @@ class HelpdeskTicketTeam(models.Model):
         relation="helpdesk_team_public_form_tag_rel",
         column1="team_id",
         column2="tag_id",
-        string="Étiquettes du formulaire public",
-        help="Tags exposés comme sélecteur sur le formulaire public. "
-             "Le visiteur en choisit un, qui est appliqué au ticket. "
-             "Souvent utilisé pour un sélecteur 'Département' (ex.: Direction, Opérations, "
-             "Finance, RH, Admin, Autre).",
+        string="Public form tags",
+        help="Tags offered as a selector on the public form. The visitor "
+             "picks one, which is applied to the ticket. Often used for a "
+             "'Department' selector (e.g. Management, Operations, "
+             "Finance, HR, Admin, Other).",
     )
     public_form_tag_label = fields.Char(
-        string="Libellé du choix d'étiquette",
-        default="Département",
-        help="Libellé affiché au-dessus du sélecteur de tags sur le formulaire public.",
+        string="Tag choice label",
+        default=lambda self: self.env._("Department"),
+        help="Label shown above the tag selector on the public form.",
     )
     public_form_tag_required = fields.Boolean(
-        string="Choix d'étiquette obligatoire",
+        string="Tag choice required",
         default=False,
     )
 

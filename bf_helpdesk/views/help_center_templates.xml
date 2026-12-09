@@ -3,27 +3,27 @@
 
   <template id="help_center_index" name="BF Helpdesk — Centre d'aide">
     <t t-call="website.layout">
-      <t t-set="additional_title">Centre d'aide</t>
+      <t t-set="additional_title">Help Center</t>
       <div class="bf-support-page">
         <div class="container py-5" style="max-width: 760px;">
-          <h1 class="bf-support-title">Centre d'aide</h1>
-          <p class="bf-support-tagline">Les réponses aux questions qui reviennent souvent.</p>
+          <h1 class="bf-support-title">Help Center</h1>
+          <p class="bf-support-tagline">Answers to the questions we hear most often.</p>
 
           <form action="/aide" method="get" role="search" class="mb-4">
-            <label class="visually-hidden" for="bf_help_q">Rechercher dans le centre d'aide</label>
+            <label class="visually-hidden" for="bf_help_q">Search the help center</label>
             <div class="input-group">
               <input type="search" id="bf_help_q" name="q" class="form-control"
-                     t-att-value="q" placeholder="Décrivez votre problème en quelques mots"/>
-              <button type="submit" class="btn bf-support-submit">Rechercher</button>
+                     t-att-value="q" placeholder="Describe your problem in a few words"/>
+              <button type="submit" class="btn bf-support-submit">Search</button>
             </div>
           </form>
 
           <p t-if="q and not articles" class="text-muted">
-            Aucun article ne correspond à « <t t-esc="q"/> ». Essayez d'autres mots,
-            ou écrivez-nous : nous répondons à chaque demande.
+            No article matches “ <t t-esc="q"/> ”. Try other words,
+            or write to us: we answer every request.
           </p>
           <p t-if="not q and not articles" class="text-muted">
-            Aucun article pour l'instant.
+            No articles yet.
           </p>
 
           <ul class="list-unstyled bf-help-list" t-if="articles">
@@ -43,8 +43,8 @@
       <t t-set="meta_description" t-value="article.summary"/>
       <div class="bf-support-page">
         <div class="container py-5" style="max-width: 760px;">
-          <nav aria-label="Fil d'Ariane" class="mb-3">
-            <a href="/aide">Centre d'aide</a>
+          <nav aria-label="Breadcrumb" class="mb-3">
+            <a href="/aide">Help Center</a>
           </nav>
           <article>
             <h1 class="bf-support-title" t-esc="article.name"/>
@@ -54,22 +54,22 @@
 
           <section id="bf-help-vote" class="mt-5 pt-4 border-top" aria-labelledby="bf_help_vote_title">
             <t t-if="voted or request.params.get('merci')">
-              <p class="mb-0">Merci pour votre retour.</p>
+              <p class="mb-0">Thank you for your feedback.</p>
             </t>
             <t t-else="">
-              <h2 id="bf_help_vote_title" class="fs-6 fw-bold">Cet article vous a-t-il aidé ?</h2>
+              <h2 id="bf_help_vote_title" class="fs-6 fw-bold">Was this article helpful?</h2>
               <form t-attf-action="/aide/#{article.slug}/vote" method="post" class="d-flex gap-2">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                <button type="submit" name="vote" value="yes" class="btn btn-outline-secondary">Oui</button>
-                <button type="submit" name="vote" value="no" class="btn btn-outline-secondary">Non</button>
+                <button type="submit" name="vote" value="yes" class="btn btn-outline-secondary">Yes</button>
+                <button type="submit" name="vote" value="no" class="btn btn-outline-secondary">No</button>
               </form>
             </t>
             <t t-set="help_team" t-value="article.team_ids.filtered(lambda t: t.public_form_enabled and t.slug)[:1]"/>
             <p class="mt-3 mb-0">
-              Toujours besoin d'aide ?
-              <a t-if="help_team" t-attf-href="/support/#{help_team.slug}">Écrivez à l'équipe <t t-esc="help_team.name"/></a>
-              <a t-elif="not request.env.user._is_public()" href="/new/ticket">Ouvrez une demande</a>
-              <t t-else="">Répondez au courriel de votre demande, ou écrivez-nous.</t>
+              Still need help?
+              <a t-if="help_team" t-attf-href="/support/#{help_team.slug}">Write to the team <t t-esc="help_team.name"/></a>
+              <a t-elif="not request.env.user._is_public()" href="/new/ticket">Open a request</a>
+              <t t-else="">Reply to the email about your request, or write to us.</t>
             </p>
           </section>
         </div>

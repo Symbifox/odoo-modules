@@ -11,7 +11,7 @@
         <field name="partner_id"/>
         <field name="team_id"/>
         <field name="user_id" widget="many2one_avatar_user"/>
-        <field name="rating_value" string="Note"/>
+        <field name="rating_value" string="Rating"/>
         <field name="rating"/>
         <field name="reason"/>
         <field name="ces_value" string="CES" optional="show"/>
@@ -73,18 +73,18 @@
         <field name="ticket_id"/>
         <field name="partner_id"/>
         <field name="user_id"/>
-        <filter name="answered" string="Répondus" domain="[('state', '=', 'answered')]"/>
-        <filter name="negative" string="Notes négatives" domain="[('negative', '=', True)]"/>
-        <filter name="followup_todo" string="Suivi à faire"
+        <filter name="answered" string="Answered" domain="[('state', '=', 'answered')]"/>
+        <filter name="negative" string="Negative ratings" domain="[('negative', '=', True)]"/>
+        <filter name="followup_todo" string="Follow-up to do"
                 domain="[('negative', '=', True), ('followup_activity_id', '!=', False)]"/>
         <separator/>
-        <filter name="last_90" string="90 derniers jours"
+        <filter name="last_90" string="Last 90 days"
                 domain="[('answered_date', '&gt;=', (context_today() - relativedelta(days=90)).strftime('%Y-%m-%d'))]"/>
         <group>
-          <filter name="by_team" string="Équipe" context="{'group_by': 'team_id'}"/>
+          <filter name="by_team" string="Team" context="{'group_by': 'team_id'}"/>
           <filter name="by_agent" string="Agent" context="{'group_by': 'user_id'}"/>
-          <filter name="by_reason" string="Raison" context="{'group_by': 'reason'}"/>
-          <filter name="by_month" string="Mois" context="{'group_by': 'answered_date:month'}"/>
+          <filter name="by_reason" string="Reason" context="{'group_by': 'reason'}"/>
+          <filter name="by_month" string="Month" context="{'group_by': 'answered_date:month'}"/>
         </group>
       </search>
     </field>

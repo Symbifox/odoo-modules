@@ -10,13 +10,13 @@
     <field name="inherit_id" ref="helpdesk_mgmt.helpdesk_ticket_view_search"/>
     <field name="arch" type="xml">
       <xpath expr="//filter[@name='open']" position="after">
-        <filter string="Ouverts de mes équipes" name="my_teams_open"
+        <filter string="Open in my teams" name="my_teams_open"
                 domain="[('closed', '=', False), ('team_id.user_ids', 'in', [uid])]"/>
-        <filter string="En attente" name="waiting_any"
+        <filter string="Waiting" name="waiting_any"
                 domain="[('closed', '=', False), ('waiting_state', '!=', False)]"/>
-        <filter string="SLA à risque ou dépassé" name="sla_attention"
+        <filter string="SLA at risk or breached" name="sla_attention"
                 domain="[('closed', '=', False), ('sla_state', 'in', ('at_risk', 'breached'))]"/>
-        <filter string="Résolus récemment" name="recently_closed"
+        <filter string="Recently resolved" name="recently_closed"
                 domain="[('closed', '=', True), ('closed_date', '&gt;=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
       </xpath>
     </field>
@@ -36,7 +36,7 @@
   </record>
 
   <record id="action_helpdesk_ticket_queue" model="ir.actions.act_window">
-    <field name="name">File de mes équipes</field>
+    <field name="name">My teams' queue</field>
     <field name="res_model">helpdesk.ticket</field>
     <field name="view_mode">list,kanban,form</field>
     <field name="view_ids" eval="[(5, 0, 0),
@@ -45,7 +45,7 @@
   </record>
 
   <menuitem id="menu_helpdesk_ticket_queue"
-            name="File de mes équipes"
+            name="My teams' queue"
             parent="helpdesk_mgmt.helpdesk_ticket_menu"
             action="action_helpdesk_ticket_queue"
             sequence="5"/>
@@ -57,14 +57,14 @@
     <field name="inherit_id" ref="helpdesk_mgmt.ticket_view_form"/>
     <field name="arch" type="xml">
       <xpath expr="//page[@name='description']" position="after">
-        <page string="Client 360" name="bf_client360" invisible="not partner_id">
+        <page string="Customer 360" name="bf_client360" invisible="not partner_id">
           <group>
-            <group string="Relation">
+            <group string="Relationship">
               <field name="bf_client_open_ticket_count"/>
               <field name="hour_bank_balance" invisible="not hour_bank_id"/>
               <field name="bf_client_last_csat" invisible="not bf_client_last_csat"/>
             </group>
-            <group string="Compte">
+            <group string="Account">
               <field name="bf_company_currency_id" invisible="1"/>
               <field name="bf_client_overdue_count"/>
               <field name="bf_client_overdue_amount"
@@ -78,7 +78,7 @@
               </div>
             </group>
           </group>
-          <group string="Derniers billets du client">
+          <group string="Customer's latest tickets">
             <field name="bf_client_ticket_ids" nolabel="1" colspan="2" readonly="1">
               <list>
                 <field name="number"/>
@@ -94,7 +94,7 @@
             </field>
           </group>
           <button name="action_bf_open_client_tickets" type="object"
-                  string="Tous les billets du client" class="btn-secondary"/>
+                  string="All of the customer's tickets" class="btn-secondary"/>
         </page>
       </xpath>
     </field>

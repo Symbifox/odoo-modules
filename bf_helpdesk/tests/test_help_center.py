@@ -146,6 +146,12 @@ class TestHelpCenterPages(HelpCommon, HttpCase):
         self.printer.invalidate_recordset(["view_count"])
         self.assertEqual(self.printer.view_count, 1)
 
+    def test_article_sharing_cards(self):
+        html = self.url_open(f"/aide/{self.printer.slug}").text
+        self.assertIn('<meta property="og:title" content="Mon imprimante n&#39;imprime plus', html)
+        self.assertIn('<meta property="og:description" content="Vérifier la file d&#39;impression', html)
+        self.assertIn('<meta name="twitter:title" content="Mon imprimante n&#39;imprime plus', html)
+
     def test_draft_is_not_found(self):
         resp = self.url_open(f"/aide/{self.draft.slug}")
         self.assertEqual(resp.status_code, 404)
