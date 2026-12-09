@@ -7,3 +7,5 @@ from . import test_calendar_change_notice
 from . import test_mise_en_page
 from . import test_confirm_reminder
 from . import test_wizard_owner
+from . import test_calendar_status_imip
+from . import test_identite_imposee

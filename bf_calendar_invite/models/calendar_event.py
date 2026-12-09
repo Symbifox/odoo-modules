@@ -82,6 +82,27 @@ class CalendarEvent(models.Model):
             )
         )
 
+    def _bf_est_une_invitation_recue(self):
+        """La rencontre est-elle notre copie d'une invitation reçue ?
+
+        `x_imip_uid` est posé par `bf_email_management` quand il
+        ingère un `.ics` arrivé par courriel : l'organisateur est quelqu'un
+        d'autre, et les invités sont LES SIENS. Rien ne doit leur partir de
+        chez nous — un avis signé de notre nom sur une rencontre que nous
+        n'organisons pas, à des gens qui ne nous ont rien demandé.
+
+        Lien mou : le champ appartient à l'autre module, qui ne dépend pas de
+        celui-ci ni l'inverse. Son absence rend `False`, donc tout se comporte
+        comme avant là où il n'est pas installé.
+
+        Un seul endroit où ce test s'écrit, parce que les deux gardes qui le
+        lisent doivent répondre la MÊME chose : deux copies de « est-ce une
+        invitation reçue ? » dérivent, et le jour où elles dérivent, l'une des
+        deux laisse partir un courriel.
+        """
+        self.ensure_one()
+        return bool("x_imip_uid" in self._fields and self.x_imip_uid)
+
     def _bf_guest_attendee_url(self, base_url=None):
         """URL of the invitation page, or False when it cannot be shared.
 
@@ -467,6 +488,15 @@ class CalendarEvent(models.Model):
     # ------------------------------------------------------------
     # Cancelling a meeting, without erasing it
     # ------------------------------------------------------------
+
+    bf_change_note = fields.Text(
+        string="Note for the change notice",
+        copy=False,
+        help="A few words for the guests, sent once with the next change "
+             "notice and then cleared. Empty means the notice carries no note. "
+             "Accepting a time a guest proposed says why, or thanks "
+             "them, in the same message that moves the meeting.",
+    )
 
     bf_cancellation_reason = fields.Text(
         string="Cancellation reason",
@@ -1133,6 +1163,10 @@ class CalendarEvent(models.Model):
                         "bf_ics_sequence_notified": event.bf_ics_sequence or 0,
                         "bf_change_baseline": False,
                         "bf_change_since": False,
+                        # Une note vaut pour UN avis : laissée en place, elle
+                        # repartirait avec le déplacement suivant, qui n'a
+                        # rien à voir.
+                        "bf_change_note": False,
                     })
             except Exception:
                 _logger.exception(
@@ -1161,7 +1195,13 @@ class CalendarEvent(models.Model):
             # sans qu'aucun test Python ne puisse le voir.
             "views": [(False, "form")],
             "target": "new",
-            "context": {"default_event_ids": [(6, 0, self.ids)]},
+            "context": {
+                "default_event_ids": [(6, 0, self.ids)],
+                # Une note préremplie par qui ouvre la boîte (la
+                # réponse à une proposition d'heure). Lue seulement ici, pour
+                # qu'aucun autre `default_note` ne fuie dans l'assistant.
+                "default_note": self.env.context.get("bf_change_note_prefill") or False,
+            },
         }
 
     def _bf_notice_recipients(self):
@@ -1185,6 +1225,14 @@ class CalendarEvent(models.Model):
         # porte de vrais identifiants et la soustraction marche. C'est le banc
         # navigateur qui l'a sorti, en lisant la boîte telle qu'elle s'affiche.
         organiser = (self.user_id.partner_id | self.env.user.partner_id)._origin
+        # Personne, sur une invitation REÇUE. Ses participants sont
+        # les invités de QUELQU'UN D'AUTRE, appariés pour être lisibles ; un
+        # avis parti d'ici leur écrirait en notre nom. Garde jumelle de
+        # `calendar.attendee._send_mail_to_attendees` dans bf_email_management.
+        # ⚠️ Posée ici plutôt que dans ce module-là : l'ordre du MRO entre deux
+        # modules sans dépendance l'un envers l'autre ne se parie pas.
+        if self._bf_est_une_invitation_recue():
+            return self.env["res.partner"].browse()
         return (self.partner_ids._origin - organiser).filtered("email")
 
     # ------------------------------------------------------------
@@ -1303,6 +1351,49 @@ class CalendarEvent(models.Model):
             return self._bf_ics_uid_get(), None, False
         return base._bf_ics_uid_get(), anchor, False
 
+    def _bf_ics_identite_imposee_lue(self):
+        """(UID, SEQUENCE plancher) qu'un autre module impose au `.ics` joint
+        aux courriels de cet événement, ou None.
+
+        Une réservation (`bf_appointment`) envoie elle-même ses `.ics` sous
+        son propre UID, `bf-appointment-<id>@<hôte>`, depuis bien avant que
+        l'événement ne reçoive le sien. Quand l'avis de changement de ce
+        module partait sous l'UID de l'événement, l'agenda de la personne
+        gardait l'ancienne entrée à l'ancienne heure et en ajoutait une
+        deuxième. Ici, l'événement demande donc à qui
+        le connaît sous quel nom ses invités le tiennent déjà.
+
+        ⚠️ Lien MOU, et à sens unique : ce module ne définit PAS
+        `_bf_ics_identite_imposee`, il la lit seulement si elle existe. Les
+        deux modules ne dépendent pas l'un de l'autre, leur ordre de
+        chargement n'est donc pas fixé : une définition de base ici pourrait
+        passer devant celle de `bf_appointment` dans l'héritage et la
+        masquer. Ce module tourne aussi chez des locataires sans réservation.
+
+        ⚠️ Pour les `.ics` des courriels seulement. La poussée CalDAV lit
+        `x_nc_uid` directement et ne passe pas par ici : l'identifiant d'un
+        événement chez Nextcloud ne change pas.
+        """
+        self.ensure_one()
+        if not hasattr(self, "_bf_ics_identite_imposee"):
+            return None
+        return self._bf_ics_identite_imposee() or None
+
+    def _bf_ics_uid_et_sequence(self, uid):
+        """(UID, SEQUENCE) à écrire dans le `.ics` de cet événement.
+
+        `uid` est celui que `_bf_ics_identity` a choisi. Une identité imposée
+        (`_bf_ics_identite_imposee_lue`) le remplace, et son plancher relève le
+        SEQUENCE : la révision ne recule jamais d'un `.ics` au suivant.
+        """
+        self.ensure_one()
+        sequence = self.bf_ics_sequence or 0
+        imposee = self._bf_ics_identite_imposee_lue()
+        if imposee:
+            uid, plancher = imposee
+            sequence = max(sequence, plancher or 0)
+        return uid, sequence
+
     _BF_ICS_DATETIME_FIELDS = ("start", "stop")
     _BF_ICS_DATE_FIELDS = ("start_date", "stop_date")
 
@@ -1403,6 +1494,48 @@ class CalendarEvent(models.Model):
         # sur une rencontre qui redevient vraie doit lui rendre son créneau,
         # sinon elle reste invisible aux réservations pour toujours.
         if any(event.bf_event_status == "cancelled" for event in self):
+            vals["show_as"] = "busy"
+            return
+        self._bf_couple_show_as_imip(vals, cible)
+
+    def _bf_couple_show_as_imip(self, vals, cible):
+        """Une invitation REÇUE ne retient son créneau qu'une fois confirmée.
+
+        Le « [Tentatif] » du titre est remplacé par le statut, et un
+        statut qui ne fait que changer un mot ne vaut rien : depuis
+        `bf_appointment` 18.0.2.32.0, `show_as == "busy"` est le SEUL critère
+        qui retire un créneau de la prise de rendez-vous. Sans ce couplage, les
+        événements nés d'une invitation restaient tous « libres », même confirmés
+        à la main — leur créneau restait en vente.
+
+        🔴 Borné aux événements qui portent `x_imip_uid`, et ce n'est pas de la
+        prudence de style : depuis la 7.0.0, une rencontre dont l'étiquette arme
+        le rappel de confirmation NAÎT provisoire. Rendre « libre » toute
+        provisoire lui prendrait son créneau alors que l'organisateur compte
+        bien la tenir, et l'effacerait des réservations.
+
+        🔴 Un statut VIDE compte comme « provisoire » au départ, et ce n'est
+        pas de la largeur gratuite : la reprise laisse EXPRÈS sans statut les
+        événements dont personne n'a jamais tranché. Avec `== "tentative"`
+        seul, confirmer l'un d'eux écrivait le mot et laissait le créneau
+        « libre », donc en vente — exactement le défaut que ce couplage existe
+        pour fermer.
+
+        Lien mou vers `bf_email_management`, qui porte le champ : son absence ne
+        coûte rien, comme pour `bf_ics_sequence` ailleurs dans ce module.
+        """
+        if "x_imip_uid" not in self._fields:
+            return
+        # TOUS les enregistrements, parce que `vals` est écrit pour le lot
+        # entier : un lot mêlé n'a pas de réponse commune, et la mauvaise
+        # réponse y rendrait libre une rencontre qui n'est pas une invitation.
+        if not self or not all(event.x_imip_uid for event in self):
+            return
+        if cible == "tentative":
+            vals["show_as"] = "free"
+        elif cible == "confirmed" and all(
+                event.bf_event_status in ("tentative", False)
+                for event in self):
             vals["show_as"] = "busy"
 
     def _bf_ics_organizer(self):
@@ -1521,13 +1654,14 @@ class CalendarEvent(models.Model):
                 vevent = cal.vevent
 
                 uid, recurrence_id, keep_rrule = event._bf_ics_identity()
+                uid, sequence = event._bf_ics_uid_et_sequence(uid)
                 if hasattr(vevent, "uid"):
                     del vevent.contents["uid"]
                 vevent.add("uid").value = uid
 
                 if hasattr(vevent, "sequence"):
                     del vevent.contents["sequence"]
-                vevent.add("sequence").value = str(event.bf_ics_sequence or 0)
+                vevent.add("sequence").value = str(sequence)
 
                 # RFC 5545 §3.8.1.11. Written here rather than only on the
                 # CalDAV push, because a cancellation notice whose attachment
@@ -1579,6 +1713,24 @@ class CalendarEvent(models.Model):
                     del vevent.contents["description"]
                 if description:
                     vevent.add("description").value = description
+
+                # Le lien de l'ordre du jour, RFC 5545 §3.8.4.6.
+                #
+                # `_bf_agenda_link()` sans partenaire exige que tous les invités
+                # soient internes : un `.ics` est un seul fichier pour toute la
+                # liste, il ne peut pas être « interne seulement » destinataire
+                # par destinataire.
+                #
+                # ⚠️ Ajouté seulement s'il n'y a rien : on ne remplace pas une
+                # URL qu'un autre module aurait posée. Et ajouter cette ligne ne
+                # touche PAS `SEQUENCE` : un lien n'est pas un déplacement, et
+                # faire monter la révision pour lui apprendrait aux clients
+                # d'agenda à redemander une réponse aux invités pour rien.
+                if not hasattr(vevent, "url"):
+                    agenda_url = (event._bf_agenda_link()
+                                  if hasattr(event, "_bf_agenda_link") else False)
+                    if agenda_url:
+                        vevent.add("url").value = agenda_url
 
                 result[event.id] = cal.serialize().encode("utf-8")
             except Exception:  # pragma: no cover - never lose the invitation
@@ -1993,6 +2145,27 @@ class CalendarEvent(models.Model):
             return self.env["mail.mail"]
         partis = self.env["mail.mail"].sudo().browse()
         for event in self:
+            # 🔴 Troisième garde de la famille. Celle-ci manquait :
+            # `_bf_outside_guests()` ne passe NI par
+            # `calendar.attendee._send_mail_to_attendees` (ce gabarit s'envoie
+            # par `template.send_mail` avec ses propres destinataires) NI par
+            # `_bf_notice_recipients`. Un invité externe ajouté à la main sur
+            # une invitation reçue, plus une étiquette qui arme le rappel, et
+            # la veille de la rencontre un courriel signé de notre nom partait
+            # aux invités de quelqu'un d'autre.
+            #
+            # Rien n'est marqué « relancée » : une marque posée sans rappel
+            # serait un mensonge dans le filtre de contrôle. Le cron peut donc
+            # repasser sur cette rencontre pendant la fenêtre de rattrapage et
+            # écrire cette ligne de journal plusieurs fois — c'est le prix de
+            # ne pas mentir, et la fenêtre se ferme d'elle-même.
+            if event._bf_est_une_invitation_recue():
+                _logger.info(
+                    "bf_calendar_invite: la rencontre %s est notre copie "
+                    "d'une invitation reçue; aucun rappel de confirmation ne "
+                    "part vers les invités de son organisateur.", event.id,
+                )
+                continue
             event._bf_avertir_fuseau_utc()
             # `.filtered("email")` : sans lui, un invité sans adresse laissait
             # un `mail.mail` en exception ET la marque posée, donc une rencontre

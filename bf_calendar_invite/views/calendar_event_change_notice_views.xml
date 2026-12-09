@@ -35,6 +35,8 @@
                          invisible="not recipient_warning">
                         <field name="recipient_warning" nolabel="1" readonly="1"/>
                     </div>
+                    <field name="note" invisible="not recipient_ids"
+                           placeholder="Optional: a few words for the guests"/>
                 </group>
                 <footer>
                     <button name="action_apply" type="object" string="Send the notice"

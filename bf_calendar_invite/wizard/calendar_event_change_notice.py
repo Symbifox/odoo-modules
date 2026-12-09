@@ -40,6 +40,10 @@ class BfCalendarEventChangeNotice(models.TransientModel):
              "not listed, because they would not be written to.",
     )
     recipient_warning = fields.Char(compute="_compute_recipient_ids")
+    note = fields.Text(
+        string="Note to the guests",
+        help="Optional. Shown in the notice, under what changed. Sent once.",
+    )
     blocker = fields.Char(compute="_compute_blocker")
 
     @api.depends("event_ids")
@@ -99,5 +103,19 @@ class BfCalendarEventChangeNotice(models.TransientModel):
         self.ensure_one()
         if self.blocker:
             raise UserError(self.blocker)
-        self.event_ids._bf_send_change_notice()
+        # La note est écrite sur la rencontre juste avant l'envoi, parce que
+        # c'est la rencontre que le gabarit lit, puis effacée juste après, que
+        # l'envoi soit parti ou non (rencontre sans destinataire, envoi en
+        # échec rattrapé). Une note restée en place partirait avec le prochain
+        # avis automatique, sans geste de personne.
+        # Contexte muet : une note n'est pas un changement de la rencontre, elle
+        # ne part ni vers Nextcloud ni au fil.
+        muet = self.event_ids.sudo().with_context(
+            skip_nc_sync=True, skip_google_sync=True, tracking_disable=True,
+        )
+        muet.write({"bf_change_note": (self.note or "").strip() or False})
+        try:
+            self.event_ids._bf_send_change_notice()
+        finally:
+            muet.exists().filtered("bf_change_note").write({"bf_change_note": False})
         return {"type": "ir.actions.act_window_close"}

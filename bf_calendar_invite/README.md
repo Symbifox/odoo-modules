@@ -298,6 +298,70 @@ the English source, while `format_datetime` resolves its locale among the
 *installed* languages and drops back to the first one. The message then reads
 "Here are the details" above "jeudi 10 septembre".
 
+## The agenda link (7.1) and what to prepare (7.2)
+
+Without it, a colleague whose calendar is Nextcloud, Thunderbird or a phone had
+no path to the agenda of their own meeting: no template named it, and no `.ics`
+carried a `URL` property. Three emails now carry the link, and the `.ics` too:
+
+| Where | When |
+|---|---|
+| Invitation (EMAIL button), change notice, day-before reminder | the meeting has a live agenda **and** every guest is internal |
+| `URL:` in the `.ics` (RFC 5545 §3.8.4.6) | same rule |
+
+- **Why "all internal" and not "only to the internal ones".** These messages are
+  written once for the whole list, and the `.ics` is one file attached for
+  everyone: there is no per-recipient copy to remove the line from.
+- **The link is the record's internal link**, never the contribution page's:
+  that page's token is a shared secret and has no place in an email an outsider
+  can receive or forward.
+- **Adding `URL:` does not raise `SEQUENCE`.** A link is not a move, and the
+  property is set only when no other module wrote one.
+
+Since 7.2 a colleague's invitation and the day-before reminder also say what to
+**prepare**: the agenda's objectives, context and preparation, only what is
+filled in. The block never goes to an outside guest (same gate as the link).
+The change notice does not carry it: it says what changed, not what to prepare.
+Soft link: `bf_meeting` is not a dependency (`_bf_agenda_link`,
+`_bf_agenda_brief_html`).
+
+## Received invitations (7.3, 7.4)
+
+An event created from an invitation received by email carries `x_imip_uid`
+(set by `bf_email_management`, soft link). Its organiser is someone else, and
+its attendees are THEIR guests:
+
+- **The slot is held only once confirmed.** "Tentative" (or no status at all)
+  shows the event as free; confirming it shows it busy, and only `show_as ==
+  "busy"` removes a slot from online booking (`bf_appointment`). The coupling is
+  limited to received invitations: a meeting whose tag arms the reminder is born
+  tentative too, and making it free would give away a slot its organiser means
+  to keep.
+- **Nobody is written to in its place.** No change notice, no cancellation and
+  no day-before reminder leaves for a received invitation, even if an outside
+  guest was added by hand. Both guards of this module read one test,
+  `_bf_est_une_invitation_recue`; `bf_email_management` guards the invitation
+  core sends to attendees.
+
+## A booked meeting keeps its booking's identity (7.5)
+
+`bf_appointment` sends its confirmation and reminders under the booking's UID
+(`bf-appointment-<id>@<host>`). A change notice sent under the calendar event's
+own UID left the old entry at the old time in the guest's calendar and added a
+second one. `_get_ics_file` now asks, through a soft link
+(`_bf_ics_identite_imposee`, defined by `bf_appointment` only), under which UID
+the guests already hold the meeting, and takes its `SEQUENCE` floor, so the
+revision never goes back. Without a booking nothing changes; the CalDAV push
+keeps its own UID.
+
+## A note in the change notice (7.6)
+
+The change notice dialog has an optional "Note to the guests" box
+(`bf_change_note`), sent once with the notice and then cleared. It first serves
+to answer a time a guest proposed (`bf_calendar_hold` 18.0.1.1.0): the dialog
+opens prefilled (`bf_change_note_prefill`), and the same message moves the
+meeting and says why.
+
 ## Notes
 
 - The `.ics` carries no `METHOD:REQUEST`, matching what core sends. Mail clients

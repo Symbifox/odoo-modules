@@ -30,6 +30,8 @@
         <t t-set="brand" t-value="object._bf_mail_brand()"/>
         <t t-set="mail_tz" t-value="object._bf_mail_tz()"/>
         <t t-set="guest_name" t-value="object._bf_guest_name()"/>
+        <t t-set="agenda_url" t-value="object._bf_agenda_link() if hasattr(object, '_bf_agenda_link') else False"/>
+        <t t-set="agenda_brief" t-value="object._bf_agenda_brief_html() if hasattr(object, '_bf_agenda_brief_html') else False"/>
         <div>
                                             <p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Invitation</p>
                                             <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
@@ -84,6 +86,24 @@
                                                     </td>
                                                 </tr>
                                             </table>
+
+                                            <!--
+                                              Le lien vers l'ordre du jour. Il ne
+                                              paraît que sur une rencontre dont TOUS les invités sont
+                                              internes : ce message est rédigé une seule fois pour
+                                              toute la liste, il ne peut pas être « interne seulement »
+                                              destinataire par destinataire.
+
+                                              ⚠️ `hasattr` : `bf_meeting` n'est pas une dépendance de
+                                              ce module. Lien mou, comme pour `x_nc_uid`.
+                                            -->
+                                            <p t-if="agenda_url" style="margin:0 0 16px 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
+                                                Here is the agenda of the meeting:
+                                                <a t-att-href="agenda_url" target="_blank" t-attf-style="color:{{ brand['primary'] }};text-decoration:none;">Open the agenda</a>
+                                            </p>
+                                            <t t-if="agenda_brief">
+                                                <t t-out="agenda_brief"/>
+                                            </t>
 
                                             <div t-if="object.bf_invitation_url" style="text-align:center;padding:8px 0 4px 0;">
                                                 <a t-att-href="object.bf_invitation_url" target="_blank" t-attf-style="display:inline-block;padding:10px 22px;margin:4px;color:#FFFFFF;text-decoration:none;background-color:{{ brand['primary'] }};border-radius:6px;font-weight:600;font-size:14px;border:1px solid {{ brand['primary'] }};">View the invitation</a>
@@ -269,6 +289,7 @@
     -->
     <template id="mail_body_calendar_change" name="Calendar change email body">
         <t t-set="brand" t-value="object._bf_mail_brand()"/>
+        <t t-set="agenda_url" t-value="object._bf_agenda_link() if hasattr(object, '_bf_agenda_link') else False"/>
         <t t-set="change_signature" t-value="object.bf_mail_signature()"/>
         <t t-set="change_signer_name" t-value="object.bf_mail_signer_name()"/>
         <t t-set="mail_tz" t-value="object._bf_mail_tz()"/>
@@ -325,6 +346,17 @@
                                                 </tbody>
                                             </table>
 
+                                            <!-- La note de qui envoie l'avis, quand
+                                                 il en a écrit une. Même encadré que la raison
+                                                 d'une annulation. -->
+                                            <table t-if="object.bf_change_note" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td t-attf-style="background-color:#F5F7FA;border-left-width:3px; border-left-style:solid; border-left-color:{{ brand['primary'] }};padding:12px 16px;font-size:14px;line-height:22px;color:#374151;white-space:pre-line;"><t t-out="object.bf_change_note or ''">Tuesday works better for me, thanks.</t></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+
                                             <div t-if="join_url" style="text-align:center;padding:4px 0 12px 0;">
                                                 <a t-att-href="join_url" target="_blank" t-attf-style="display:inline-block;padding:10px 22px;color:#FFFFFF;text-decoration:none;background-color:{{ brand['primary'] }};border-radius:6px;font-weight:600;font-size:14px;border:1px solid {{ brand['primary'] }};">Join the meeting</a>
                                             </div>
@@ -333,6 +365,21 @@
                                                 The attached file moves the meeting in your calendar. If your
                                                 calendar still shows the old time after opening the file, change
                                                 the entry by hand.
+                                            </p>
+
+                                            <!--
+                                              Le lien vers l'ordre du jour. Il ne
+                                              paraît que sur une rencontre dont TOUS les invités sont
+                                              internes : ce message est rédigé une seule fois pour
+                                              toute la liste, il ne peut pas être « interne seulement »
+                                              destinataire par destinataire.
+
+                                              ⚠️ `hasattr` : `bf_meeting` n'est pas une dépendance de
+                                              ce module. Lien mou, comme pour `x_nc_uid`.
+                                            -->
+                                            <p t-if="agenda_url" style="margin:0 0 16px 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
+                                                Here is the agenda of the meeting:
+                                                <a t-att-href="agenda_url" target="_blank" t-attf-style="color:{{ brand['primary'] }};text-decoration:none;">Open the agenda</a>
                                             </p>
 
                                             <p style="margin:20px 0 0 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
@@ -366,6 +413,8 @@
     -->
     <template id="mail_body_calendar_confirm" name="Calendar confirmation reminder email body">
         <t t-set="brand" t-value="object._bf_mail_brand()"/>
+        <t t-set="agenda_url" t-value="object._bf_agenda_link() if hasattr(object, '_bf_agenda_link') else False"/>
+        <t t-set="agenda_brief" t-value="object._bf_agenda_brief_html() if hasattr(object, '_bf_agenda_brief_html') else False"/>
         <t t-set="mail_tz" t-value="object._bf_mail_tz()"/>
         <t t-set="guest_name" t-value="object._bf_guest_name()"/>
         <t t-set="join_url" t-value="object._bf_poke_join_url()"/>
@@ -397,6 +446,19 @@
             <p t-if="note" style="margin:0 0 16px 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
                 <t t-out="note">Please remember to have your internet access ready.</t>
             </p>
+
+            <!--
+              Le lien vers l'ordre du jour, aux rencontres dont
+              tous les invités sont internes. ⚠️ `hasattr` : `bf_meeting` n'est
+              pas une dépendance de ce module.
+            -->
+            <p t-if="agenda_url" style="margin:0 0 16px 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
+                Here is the agenda of the meeting:
+                <a t-att-href="agenda_url" target="_blank" t-attf-style="color:{{ brand['primary'] }};text-decoration:none;">Open the agenda</a>
+            </p>
+            <t t-if="agenda_brief">
+                <t t-out="agenda_brief"/>
+            </t>
 
             <div t-if="confirm_url" style="text-align:center;padding:4px 0 8px 0;">
                 <a t-att-href="confirm_url" target="_blank" t-attf-style="display:inline-block;padding:10px 22px;color:#FFFFFF;text-decoration:none;background-color:{{ brand['primary'] }};border-radius:6px;font-weight:600;font-size:14px;border:1px solid {{ brand['primary'] }};">Confirm or cancel</a>

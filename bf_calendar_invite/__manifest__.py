@@ -121,7 +121,53 @@
     #   screen that carries the arming finally has a menu entry — core keeps
     #   "Meeting Types" for developer mode, so the person meant to arm a tag
     #   could not open it.
-    "version": "18.0.7.0.9",
+    # 18.0.7.0.9: each wizard is readable by its author only.
+    # 18.0.7.1.0: the agenda link (internal record link) in the invitation,
+    #   the change notice and the day-before reminder, and `URL:` in the
+    #   `.ics`, only when every guest is internal; adding it does not raise
+    #   SEQUENCE (`_bf_agenda_link` of bf_meeting, soft link).
+    # 18.0.7.2.0: a colleague's invitation, and the day-before reminder, say what
+    #   to PREPARE: objectives, context and preparation of the agenda, and only
+    #   what is filled in. 🔴 The block carries project context: it never goes
+    #   to an outside guest, through the same gate as the agenda link
+    #   (`_bf_agenda_brief_html` of bf_meeting, soft link). The change notice does
+    #   NOT carry it: it says what changed, not what to prepare.
+    # 18.0.7.3.0: a RECEIVED invitation holds its slot only once confirmed, and
+    #   nobody is notified in its place. `_bf_couple_show_as` learns "tentative
+    #   => free" and "tentative -> confirmed => busy", 🔴 limited to events that
+    #   carry `x_imip_uid` (soft link to bf_email_management): a meeting whose
+    #   tag arms the reminder is BORN tentative, and making it free would give
+    #   away a slot someone means to keep. Since bf_appointment 18.0.2.32.0,
+    #   `show_as == "busy"` is the only thing that removes a booking slot.
+    #   🔴 `_bf_notice_recipients` returns nobody on a received invitation: its
+    #   attendees are the guests of ITS organizer, and a notice sent from here
+    #   would write to them in someone else's name.
+    # 18.0.7.4.0: 🔴 confirming an EMPTY status takes the slot back too (only
+    #   "tentative" was accepted, and invitations nobody has decided on keep no
+    #   status on purpose). 🔴 A third guard: `_bf_send_confirm_reminder` no
+    #   longer fires on a received invitation. The test "is this a received
+    #   invitation?" now lives in ONE place (`_bf_est_une_invitation_recue`),
+    #   read by both guards of this module: two copies drift, and when they drift one of
+    #   them lets an email out.
+    # 18.0.7.5.0: 🔴 the change notice of a BOOKED meeting left under the UID of
+    #   the calendar event, while bf_appointment's confirmation and reminders
+    #   carry the booking's (`bf-appointment-<id>@<host>`): the guest moved the
+    #   meeting, the old entry stayed at the old time in their calendar and a
+    #   second one was added. `_get_ics_file` now asks, through a soft link,
+    #   under which UID the guests already hold the meeting
+    #   (`_bf_ics_identite_imposee`, defined by bf_appointment only), and takes
+    #   its SEQUENCE floor too, so the revision never goes back from one `.ics`
+    #   to the next. Without a booking nothing changes; the CalDAV push keeps
+    #   its UID.
+    # 18.0.7.6.0: an optional NOTE in the change notice (field
+    #   `bf_change_note`, "Note to the guests" box of the notice dialog), sent once
+    #   then cleared. It first serves to answer a time proposed by a guest
+    #   (bf_calendar_hold 18.0.1.1.0): the dialog opens prefilled
+    #   (`bf_change_note_prefill`), and the same message moves the meeting and
+    #   says why.
+    # 18.0.7.6.1: the note of the notice no longer starts with a blank line (the
+    #   template's line break was rendered by white-space:pre-line).
+    "version": "18.0.7.6.1",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

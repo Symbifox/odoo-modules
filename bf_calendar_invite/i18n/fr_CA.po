@@ -1140,6 +1140,20 @@ msgid "Confirm or cancel"
 msgstr "Confirmer ou annuler"
 
 #. module: bf_calendar_invite
+#: model_terms:ir.ui.view,arch_db:bf_calendar_invite.mail_body_calendar_change
+#: model_terms:ir.ui.view,arch_db:bf_calendar_invite.mail_body_calendar_confirm
+#: model_terms:ir.ui.view,arch_db:bf_calendar_invite.mail_body_calendar_invite
+msgid "Here is the agenda of the meeting:"
+msgstr "Voici l'ordre du jour de la rencontre :"
+
+#. module: bf_calendar_invite
+#: model_terms:ir.ui.view,arch_db:bf_calendar_invite.mail_body_calendar_change
+#: model_terms:ir.ui.view,arch_db:bf_calendar_invite.mail_body_calendar_confirm
+#: model_terms:ir.ui.view,arch_db:bf_calendar_invite.mail_body_calendar_invite
+msgid "Open the agenda"
+msgstr "Ouvrir l'ordre du jour"
+
+#. module: bf_calendar_invite
 #: model_terms:ir.ui.view,arch_db:bf_calendar_invite.mail_body_calendar_confirm
 msgid "Here is the link to join:"
 msgstr "Voici le lien pour vous joindre :"
@@ -1219,3 +1233,41 @@ msgstr "Rappel envoyé par"
 #: model:ir.model.fields,help:bf_calendar_invite.field_calendar_event_type__bf_confirm_reminder_from_id
 msgid "Whose address the reminder leaves from. Needed whenever the meetings come from a calendar sync, which leaves OdooBot as the organiser: without it the reminder has nobody to sign for and is not sent at all. Left empty, the organiser is used, then any internal attendee."
 msgstr "De quelle adresse le rappel part. Nécessaire dès que les rencontres viennent d'une synchronisation d'agenda, qui laisse OdooBot comme organisateur : sans lui, le rappel n'a personne pour le signer et ne part pas du tout. Laissé vide, l'organisateur sert, puis n'importe quel participant interne."
+
+#. module: bf_calendar_invite
+#: model:ir.model.fields,field_description:bf_calendar_invite.field_calendar_event__bf_change_note
+msgid "Note for the change notice"
+msgstr "Note de l'avis de changement"
+
+#. module: bf_calendar_invite
+#: model:ir.model.fields,help:bf_calendar_invite.field_calendar_event__bf_change_note
+msgid ""
+"A few words for the guests, sent once with the next change notice and then "
+"cleared. Empty means the notice carries no note. Accepting a time "
+"a guest proposed says why, or thanks them, in the same message that moves "
+"the meeting."
+msgstr ""
+"Quelques mots pour les invités, envoyés une seule fois avec le prochain avis "
+"de changement, puis effacés. Vide : l'avis ne porte aucune note. "
+"accepter l'heure proposée par un invité permet de dire pourquoi, ou de le "
+"remercier, dans le message même qui déplace la rencontre."
+
+#. module: bf_calendar_invite
+#: model:ir.model.fields,field_description:bf_calendar_invite.field_bf_calendar_event_change_notice__note
+msgid "Note to the guests"
+msgstr "Note aux invités"
+
+#. module: bf_calendar_invite
+#: model:ir.model.fields,help:bf_calendar_invite.field_bf_calendar_event_change_notice__note
+msgid "Optional. Shown in the notice, under what changed. Sent once."
+msgstr "Facultative. Affichée dans l'avis, sous ce qui a changé. Envoyée une seule fois."
+
+#. module: bf_calendar_invite
+#: model_terms:ir.ui.view,arch_db:bf_calendar_invite.bf_calendar_event_change_notice_view_form
+msgid "Optional: a few words for the guests"
+msgstr "Facultatif : quelques mots pour les invités"
+
+#. module: bf_calendar_invite
+#: model_terms:ir.ui.view,arch_db:bf_calendar_invite.mail_body_calendar_change
+msgid "Tuesday works better for me, thanks."
+msgstr ""
