@@ -141,6 +141,14 @@ TPM_MARKER = "/tmp/bfos-tpm-enrol"
 # compte local hors annuaire.
 COMPTE_INCLUDE = "/tmp/bfos-compte.ks"
 COMPTE_SECOURS = "bfos-secours"
+# uid FIXE, au-dessus de UID_MAX (60000 dans /etc/login.defs) : l'ecran de
+# connexion de Fedora 44 (plasma-login-manager) ne liste que les comptes entre
+# UID_MIN et UID_MAX, et n'a pas de HideUsers comme SDDM. Avec l'uid 1000, il
+# proposait bfos-secours en tete et l'usager de l'annuaire devait passer par
+# « Autre… ». 60999 est dans la plage que systemd laisse
+# libre (60706-61183, UIDS-GIDS.md) : un compte ordinaire, joignable en console
+# et par « Autre… », hors des plages homed, conteneurs et usagers dynamiques.
+UID_SECOURS = 60999
 # Un nom que l'annuaire ne sert pas : un homonyme LDAP serait masque par le
 # compte local, puisque nsswitch lit `files` avant `sss`.
 _COMPTE_SUR = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -719,6 +727,19 @@ _PAUSE_REPRISE_RESEAU = 5
 def poll_token(token_url, client_id, device_code, interval, expires_in,
                post=_post_form, sleep=time.sleep, now=time.monotonic, out=None):
     """Poll the token endpoint until the operator authorizes, or time out."""
+    return poll_token_response(
+        token_url, client_id, device_code, interval, expires_in,
+        post=post, sleep=sleep, now=now, out=out)["access_token"]
+
+
+def poll_token_response(token_url, client_id, device_code, interval, expires_in,
+                        post=_post_form, sleep=time.sleep, now=time.monotonic,
+                        out=None):
+    """Comme poll_token, mais rend la reponse ENTIERE du point de jeton.
+
+    La cle USB live a besoin de l'id_token (qui est la personne) et
+    du refresh_token (session Nextcloud), pas seulement du jeton d'acces.
+    """
     deadline = now() + min(int(expires_in), _MAX_WAIT)
     wait = max(int(interval), 1)
     grant = "urn:ietf:params:oauth:grant-type:device_code"
@@ -757,7 +778,7 @@ def poll_token(token_url, client_id, device_code, interval, expires_in,
         except ValueError as exc:
             raise ProvisionError(f"token response bad JSON: {exc}") from exc
         if d.get("access_token"):
-            return d["access_token"]
+            return d
         err = d.get("error")
         if err == "authorization_pending":
             continue
@@ -785,6 +806,22 @@ def _valid_policy(d) -> bool:
             and isinstance(d.get("user"), dict))
 
 
+# Affiche sur la console de l'installateur quand Odoo refuse la politique
+# faute de second facteur. ASCII, comme le reste de la console.
+MESSAGE_MFA_REQUISE = (
+    "\n" + "=" * 70 + "\n"
+    "  Double authentification requise : activez-la dans Authentik puis\n"
+    "  recommencez l'installation.\n"
+    "  Cette installation continue SANS la politique de l'organisation\n"
+    "  (poste autonome, non gere).\n"
+    + "=" * 70 + "\n")
+# Le temps de lire avant qu'Anaconda ne reprenne l'ecran : la suite du %pre
+# (repli, plan de partitionnement, sonde) ne demande rien a l'operateur, et
+# le message disparaissait sous l'installateur graphique.
+# Meme duree que PAUSE_IMAGE_NON_SIGNEE.
+PAUSE_MFA_REQUISE = 20
+
+
 def fetch_policy(policy_url, token, get=_get, sleep=time.sleep, out=None):
     """Tire la politique fusionnee pour l'operateur qui vient d'autoriser.
 
@@ -801,6 +838,17 @@ def fetch_policy(policy_url, token, get=_get, sleep=time.sleep, out=None):
         except urllib.error.HTTPError as exc:
             # Une reponse du serveur reste une reponse : meme forme d'erreur
             # qu'avant les reprises, pour que le journal se lise pareil.
+            # ⚠️ Un 403 « second factor required » (bf_policy 18.0.2.15.1)
+            # n'est PAS une panne : l'operateur s'est connecte sans
+            # double authentification. Sans ce message, l'installation
+            # retombait sur la politique de repli sans rien dire, et la
+            # machine sortait non geree. On le dit en clair ; le repli reste.
+            if exc.code == 403 and _error_code(exc) == "second factor required":
+                if out is not None:
+                    out(MESSAGE_MFA_REQUISE)
+                    sleep(PAUSE_MFA_REQUISE)
+                raise ProvisionError(
+                    "policy fetch HTTP 403 (second factor required)") from exc
             raise ProvisionError(f"policy fetch HTTP {exc.code}") from exc
         except Exception as exc:  # noqa: BLE001
             dernier = exc
@@ -941,7 +989,7 @@ def write_compte(passphrase=None, path=None, nom=COMPTE_SECOURS, out=None):
     """
     out = out or (lambda _m: None)
     path = path or COMPTE_INCLUDE
-    base = f"user --name={nom} --groups=wheel"
+    base = f"user --name={nom} --groups=wheel --uid={UID_SECOURS} --gid={UID_SECOURS}"
     if passphrase and not _COMPTE_SUR.match(passphrase):
         out("[bfos] phrase de forme inattendue : le compte de secours reste "
             "verrouille plutot que de produire un kickstart invalide\n")
@@ -1271,14 +1319,35 @@ def render_partitionnement(plan, passphrase=None, chiffrer=True):
 
 IMAGE_INCLUDE = "/tmp/bfos-image.ks"
 POLICY_CONTAINERS = "/etc/containers/policy.json"
+# ⚠️ Sans registries.d, la politique ne trouve AUCUNE signature :
+# cosign range la sienne sous le tag sha256-<digest>.sig, et containers-image
+# ne va l'y chercher que si `use-sigstore-attachments: true` couvre le depot.
+# Mesure au skopeo : « A signature was required, but no
+# signature exists » sans ce fichier, alors que l'image est bien signee.
+REGISTRIES_D = "/etc/containers/registries.d"
+REGISTRIES_FICHIER = "bfos-image.yaml"
 CLE_ISO = "/run/install/repo/bfos-cosign.pub"
 CLE_POSEE = "/etc/pki/bfos-cosign.pub"
+CLE_SECOURS_POSEE = "/etc/pki/bfos-cosign-secours.pub"
 
 # Copie de secours. Publique par nature — ce n'est pas un secret, c'est un
 # point d'ancrage de confiance.
 CLE_EMBARQUEE = """-----BEGIN PUBLIC KEY-----
 MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEaHUAdYyRGWeSzvkyiLn1Wp/uDhD9
 7M3rVr32kljeuXsqRXc93Fv3Zi2afSQzNO3FSaeBwILDjndJf0EbrXAEow==
+-----END PUBLIC KEY-----
+"""
+
+# Cle de SECOURS, meme contenu que
+# files/usr/share/bluefox/keys/cosign-images-secours.pub de l'image (sha256
+# 448dc741d397...). Sa cle privee vit hors ligne : si la cle de publication,
+# sans phrase de passe sur la machine de build, fuit ou se perd, l'image
+# re-signee par celle-ci s'installe encore. La politique l'accepte A COTE de
+# la cle de publication (`keyPaths`, une signature valide par l'une suffit).
+# Une cle d'ISO remplace la seule cle de publication, jamais celle-ci.
+CLE_SECOURS_EMBARQUEE = """-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErrhNVj/uFtPG07bfLKjHBhPoV8nI
+KA7qlWTQ1U5uzMnmumg3WY3cS3eB2H276g8cu2tIpkMgmeHWgOh0Nc/26Q==
 -----END PUBLIC KEY-----
 """
 
@@ -1312,14 +1381,15 @@ def _prefixe_registre(url):
     return "/".join(morceaux[:2])
 
 
-def render_containers_policy(url, chemin_cle=None):
+def render_containers_policy(url, chemin_cle=None, chemin_secours=None):
     """Politique containers-image : tout refuser, sauf notre espace de noms
-    signe par notre cle.
+    signe par notre cle de publication ou par la cle de secours.
 
     Le defaut est `reject`, pas `insecureAcceptAnything` : une image hors de
     l'espace de noms attendu doit etre REFUSEE, pas acceptee faute de regle.
     """
     chemin_cle = chemin_cle or CLE_POSEE
+    chemin_secours = chemin_secours or CLE_SECOURS_POSEE
     prefixe = _prefixe_registre(url)
     registre = prefixe.split("/")[0]
     return json.dumps({
@@ -1328,14 +1398,49 @@ def render_containers_policy(url, chemin_cle=None):
             "docker": {
                 prefixe: [{
                     "type": "sigstoreSigned",
-                    "keyPath": chemin_cle,
-                    "signedIdentity": {"type": "matchRepoDigestOrExact"},
+                    # keyPaths (containers-policy.json(5)) : une signature
+                    # valide par l'UNE des deux cles suffit ; exclusif de
+                    # keyPath. Meme regle que la politique de l'image.
+                    "keyPaths": [chemin_cle, chemin_secours],
+                    # ⚠️ matchRepository, PAS matchRepoDigestOrExact :
+                    # la signature cosign porte le depot SANS tag, et on tire
+                    # `:latest`. matchRepoDigestOrExact refusait donc l'image
+                    # signee (« Signature for identity ... is not accepted »).
+                    "signedIdentity": {"type": "matchRepository"},
                 }],
                 registre: [{"type": "reject"}],
             },
             "containers-storage": {"": [{"type": "insecureAcceptAnything"}]},
         },
     }, indent=2) + "\n"
+
+
+def render_registries_d(url):
+    """Le fichier registries.d qui dit OU chercher les signatures cosign."""
+    return ("docker:\n"
+            f"  {_prefixe_registre(url)}:\n"
+            "    use-sigstore-attachments: true\n")
+
+
+def _portee_deja_declaree(dossier, portee, sauf):
+    """Une portee declaree dans deux fichiers de registries.d fait refuser le
+    dossier entier par containers-image. On n'ecrit donc pas la notre si un
+    autre fichier la porte deja."""
+    try:
+        noms = os.listdir(dossier)
+    except OSError:
+        return False
+    motif = re.compile(rf"^\s+{re.escape(portee)}:\s*$", re.M)
+    for nom in noms:
+        if nom == sauf or not nom.endswith((".yaml", ".yml")):
+            continue
+        try:
+            with open(os.path.join(dossier, nom), encoding="utf-8") as fh:
+                if motif.search(fh.read()):
+                    return True
+        except OSError:
+            continue
+    return False
 
 
 def render_image_line(url, verifier):
@@ -1348,7 +1453,8 @@ def render_image_line(url, verifier):
 
 def armer_verification_image(url, exiger=False, out=None, chemin_iso=None,
                              policy_path=None, cle_path=None,
-                             include_path=None):
+                             include_path=None, registries_d=None,
+                             cle_secours_path=None):
     """Pose la politique et la ligne d'image. Rend True si la signature sera
     verifiee.
 
@@ -1361,17 +1467,28 @@ def armer_verification_image(url, exiger=False, out=None, chemin_iso=None,
     out = out or (lambda msg: None)
     policy_path = policy_path or POLICY_CONTAINERS
     cle_path = cle_path or CLE_POSEE
+    cle_secours_path = cle_secours_path or CLE_SECOURS_POSEE
     include_path = include_path or IMAGE_INCLUDE
+    registries_d = registries_d or REGISTRIES_D
     try:
         cle, provenance = lire_cle_cosign(chemin_iso, exiger=exiger)
         if exiger and provenance != "iso":
             raise ProvisionError("cle embarquee refusee pour une reference "
                                  "issue d'une decouverte")
         write_public(cle_path, cle)   # publique par nature
-        write_public(policy_path, render_containers_policy(url, cle_path))
+        write_public(cle_secours_path, CLE_SECOURS_EMBARQUEE)
+        # registries.d AVANT la politique : une politique qui exige une
+        # signature sans savoir ou la trouver refuserait l'image.
+        os.makedirs(registries_d, exist_ok=True)
+        if not _portee_deja_declaree(registries_d, _prefixe_registre(url),
+                                     REGISTRIES_FICHIER):
+            write_public(os.path.join(registries_d, REGISTRIES_FICHIER),
+                         render_registries_d(url))
+        write_public(policy_path, render_containers_policy(
+            url, cle_path, cle_secours_path))
         write_public(include_path, render_image_line(url, True))
         out(f"[bfos] signature de l'image verifiee a la poussee "
-            f"(cle {provenance}).\n")
+            f"(cle {provenance}, ou cle de secours).\n")
         return True
     except Exception as exc:  # noqa: BLE001
         if exiger:
@@ -1386,6 +1503,138 @@ def armer_verification_image(url, exiger=False, out=None, chemin_iso=None,
         out(f"[bfos] signature de l'image NON verifiee ({exc}) ; "
             "comportement inchange par rapport a avant.\n")
         return False
+
+
+# --- Verification prealable de la signature
+# Le choix : une image `:latest` poussee mais pas
+# encore signee fait REFUSER l'installation par Anaconda (la politique armee
+# ci-dessus juge au telechargement), et c'est accepte. Ce qui ne l'est pas,
+# c'est que l'operateur voie tomber Anaconda sans savoir pourquoi. On pose donc
+# la question une fois avant, au meme juge : le skopeo de l'installateur
+# (celui qu'ostree-ext lance pour tirer l'image), avec NOTRE politique et
+# NOTRE registries.d.
+#
+# COMMENT, SANS TELECHARGER L'IMAGE. `skopeo copy` verifie la signature AVANT
+# de toucher aux couches, puis demande a la destination si elle a deja la
+# premiere couche. On lui donne une destination qui n'existe pas
+# (127.0.0.1:1, port ferme ; Go ne passe jamais 127.0.0.1 par un mandataire) :
+#   - « Source image rejected » ET un verdict sur la signature (« no
+#     signature exists », « invalid signature », « verification failed »,
+#     « not accepted ») : signature absente ou invalide ;
+#   - « Source image rejected » sans verdict : skopeo n'a pas pu LIRE les
+#     signatures (5xx, 429, coupure) ; on ne sait pas, donc « inconnue » ;
+#   - echec sur 127.0.0.1:1 : la signature a ete acceptee, rien n'a ete tire.
+# Mesure (skopeo 1.22, ghcr.io) : factice:latest et
+# canari-signe acceptes en 2 s ; canari-non-signe (« no signature exists »),
+# cle jetable (« invalid signature »), registries.d absent : refuses.
+#
+# ⚠️ LA SONDE N'AUTORISE RIEN. Le verdict qui compte reste celui du
+# telechargement (pas d'intervalle entre controle et usage, voir plus haut).
+# Un refus ici ne retombe JAMAIS sur la ligne non verifiee : ce serait
+# installer precisement l'image qu'on ne sait pas authentifier. Un refus
+# (verdict de signature, pas « inconnue ») fait seulement sauter le flux
+# d'appareil et l'inscription : l'installation ne peut pas aboutir, rien ne
+# doit en rester dans Odoo (voir main()).
+SONDE_DESTINATION = "docker://127.0.0.1:1/bfos-verification-prealable:essai"
+SONDE_DELAI = 90
+PAUSE_IMAGE_NON_SIGNEE = 20
+# Ce que skopeo (containers/image) ecrit quand il a JUGE la signature, en
+# minuscules. Tout autre motif sous « Source image rejected » est une panne
+# de lecture, pas un refus.
+VERDICTS_SIGNATURE_REFUSEE = ("no signature exists", "invalid signature",
+                              "verification failed", "not accepted")
+MESSAGE_IMAGE_NON_SIGNEE = (
+    "\n" + "=" * 70 + "\n"
+    "  L'image du systeme n'est pas encore signee : reessayez dans quelques\n"
+    "  minutes ou contactez votre administrateur.\n"
+    "  (L'installateur refusera de la telecharger : une image dont la\n"
+    "  signature ne se verifie pas n'est jamais installee.)\n"
+    + "=" * 70 + "\n")
+# Signature PRESENTE mais refusee (cle ou identite inattendue, signature
+# abimee) : « pas encore signee » tromperait l'operateur, attendre ne sert a
+# rien.
+MESSAGE_SIGNATURE_NON_RECONNUE = (
+    "\n" + "=" * 70 + "\n"
+    "  La signature de l'image du systeme n'est pas reconnue (cle ou\n"
+    "  identite inattendue) : n'installez pas cette image, contactez\n"
+    "  votre administrateur.\n"
+    "  (L'installateur refusera de la telecharger : une image dont la\n"
+    "  signature ne se verifie pas n'est jamais installee.)\n"
+    + "=" * 70 + "\n")
+
+
+def message_de_refus(detail):
+    """« Pas encore signee » seulement quand skopeo n'a trouve AUCUNE
+    signature ; toute autre raison de refus est une signature non reconnue."""
+    if "no signature exists" in (detail or "").lower():
+        return MESSAGE_IMAGE_NON_SIGNEE
+    return MESSAGE_SIGNATURE_NON_RECONNUE
+
+
+def sonder_signature_image(url, run=None, which=None, policy_path=None,
+                           registries_d=None, delai=None):
+    """Demande au skopeo de l'installateur si la signature de `url` passe la
+    politique posee. Rend (etat, detail), etat parmi "signee", "refusee",
+    "inconnue". Ne leve jamais."""
+    import shutil
+    import subprocess
+    policy_path = policy_path or POLICY_CONTAINERS
+    registries_d = registries_d or REGISTRIES_D
+    skopeo = (which or shutil.which)("skopeo")
+    if not skopeo:
+        return "inconnue", "skopeo absent de l'installateur"
+    ref = "docker://" + re.sub(r"^[a-z0-9+.-]+://", "", url)
+    cmd = [skopeo, "--policy", policy_path, "--registries.d", registries_d,
+           "copy", "--quiet", "--remove-signatures", ref, SONDE_DESTINATION]
+    run = run or (lambda c, t: subprocess.run(
+        c, capture_output=True, text=True, timeout=t))
+    try:
+        res = run(cmd, delai or SONDE_DELAI)
+    except Exception as exc:  # noqa: BLE001 : delai, binaire illisible...
+        return "inconnue", f"skopeo n'a pas repondu ({exc})"
+    sortie = ((res.stderr or "") + "\n" + (res.stdout or "")).strip()
+    derniere = sortie.splitlines()[-1][:300] if sortie else ""
+    if "Source image rejected" in sortie:
+        for ligne in reversed(sortie.splitlines()):
+            if any(v in ligne.lower() for v in VERDICTS_SIGNATURE_REFUSEE):
+                return "refusee", ligne.strip()[-300:]
+        return "inconnue", derniere
+    if res.returncode == 0 or "127.0.0.1:1" in sortie:
+        return "signee", "signature acceptee par la politique de l'installateur"
+    return "inconnue", derniere or f"skopeo a rendu le code {res.returncode}"
+
+
+def annoncer_signature(url, out, sonde=None):
+    """Sonde et dit le resultat a l'operateur. Rend l'etat."""
+    etat, detail = (sonde or sonder_signature_image)(url)
+    if etat == "signee":
+        out("[bfos] signature de l'image confirmee avant l'installation "
+            "(l'installateur la verifie de nouveau au telechargement).\n")
+    elif etat == "refusee":
+        out(message_de_refus(detail))
+        out(f"[bfos] verification prealable : {detail}\n")
+    else:
+        out(f"[bfos] verification prealable de la signature impossible "
+            f"({detail}) ; l'installateur la fera au telechargement. S'il "
+            "refuse l'image : elle n'est pas encore signee, reessayez dans "
+            "quelques minutes ou contactez votre administrateur.\n")
+    return etat
+
+
+def rappeler_signature(url, out, sonde=None, sleep=None):
+    """En fin de %pre, si la signature manquait au debut : on resonde (le flux
+    d'appareil a pris des minutes, la signature a pu arriver entre-temps) et,
+    si elle manque encore, on le redit et on laisse le temps de lire avant
+    qu'Anaconda ne reprenne l'ecran. Rend l'etat final."""
+    etat, detail = (sonde or sonder_signature_image)(url)
+    if etat == "refusee":
+        out(message_de_refus(detail))
+        out(f"[bfos] verification prealable (rappel) : {detail}\n")
+        (sleep or time.sleep)(PAUSE_IMAGE_NON_SIGNEE)
+    elif etat == "signee":
+        out("[bfos] signature de l'image maintenant publiee : l'installation "
+            "peut continuer.\n")
+    return etat
 
 
 def plan_par_defaut(run=None):
@@ -1702,6 +1951,21 @@ def _charge_ocs(raw):
     return (d.get("ocs") or {}).get("data") or {}
 
 
+def poste_sans_usager(policy) -> bool:
+    """Vrai quand la politique ne nomme personne a qui remettre un secret.
+
+    Poste partage (bloc « seat », bf_policy 18.0.2.12.0) ou politique sans
+    login : dans les deux cas, le seul porteur disponible est celui de
+    l'operateur, et rien de ce qu'on frapperait avec ne lui appartiendrait
+    au poste. Meme lecture que select_flow cote agent d'accueil.
+    """
+    if not isinstance(policy, dict):
+        return True
+    if isinstance(policy.get("seat"), dict):
+        return True
+    return not ((policy.get("user") or {}).get("login") or "").strip()
+
+
 def obtenir_identifiants_nextcloud(token, policy, env=None, out=None,
                                    post=_post_form, get=_get_ocs, path=None):
     """Frappe un mot de passe d'application Nextcloud pour le siege.
@@ -1726,6 +1990,20 @@ def _obtenir_identifiants_nextcloud(token, policy, env=None, out=None,
     env = env if env is not None else os.environ
     out = out or (lambda msg: None)
     path = path or NC_CREDENTIALS_JSON
+
+    # 🔴 Poste partage (mesure en machine virtuelle). Le porteur est
+    # celui de l'OPERATEUR qui autorise l'installation : frapper ici donnait un
+    # mot de passe d'application durable a son nom, depose sur un poste ou
+    # d'autres ouvrent une session. Personne ne le recevait (pas d'usager de
+    # siege) et personne ne le revoquait. Un poste partage ne fait pas de SSO
+    # Nextcloud de toute facon (_run_seat_flow) : il n'y a rien a frapper.
+    # Un poste DEMANDE partage (bfos.poste=) dont le serveur aurait ignore la
+    # demande (bf_policy anterieur a 18.0.2.12.0) recevrait la politique
+    # personnelle de l'operateur : on ne frappe pas davantage.
+    if poste_sans_usager(policy) or seat_code(env):
+        out("[bfos] poste partage : aucun identifiant Nextcloud n'est frappe "
+            "(il le serait au nom de qui autorise l'installation).\n")
+        return None
 
     nc = ((policy.get("services") or {}).get("nextcloud") or {})
     nc_url = (nc.get("url") or "").rstrip("/")
@@ -2022,20 +2300,66 @@ def assurer_plan_de_partitionnement(out=None, path=None, plan_fn=None):
 
 def main(argv=None):
     out = _console_writer()
-    try:
-        policy = run(out=out,
-                     after_policy=lambda tok, pol: _apres_politique(
-                         tok, pol, out=out))
-        out("[bfos] policy received for user "
-            f"{policy.get('user', {}).get('login', '?')}\n")
-    except Exception as exc:  # noqa: BLE001 — never abort the install
-        out(f"[bfos] provisioning failed ({exc}); using org fallback defaults\n")
+    # Ligne d'image d'abord : le %pre a deja ecrit le filet (forme non
+    # verifiee) ; on le remplace par la forme verifiee si la politique se pose.
+    # exiger=False : reference servie par l'organisation en HTTPS, pas tapee ;
+    # une panne ici retombe sur le comportement d'avant, en le disant.
+    image_ref = os.environ.get("BFOS_IMAGE_REF", "").strip()
+    signature = None
+    if image_ref:
+        armee = False
+        try:
+            armee = armer_verification_image(image_ref, exiger=False, out=out)
+        except Exception as exc:  # noqa: BLE001 — never abort the install
+            out(f"[bfos] verification de l'image non armee ({exc}) ; "
+                "le filet du %pre reste en place.\n")
+        if armee:
+            # La ligne verifiee reste en place quoi que dise la sonde, jamais
+            # de retour au filet ; un refus saute le flux ci-dessous.
+            try:
+                signature = annoncer_signature(image_ref, out)
+            except Exception as exc:  # noqa: BLE001 — never abort the install
+                out(f"[bfos] verification prealable de la signature "
+                    f"impossible ({exc}).\n")
+    else:
+        out("[bfos] BFOS_IMAGE_REF absent : ligne d'image laissee au filet du %pre.\n")
+    if signature == "refusee":
+        # Verdict de signature : Anaconda refusera
+        # l'image au telechargement, l'installation ne peut pas aboutir. Sans
+        # cette garde, le flux d'appareil, l'inscription et le sequestre
+        # tournaient quand meme : une fiche machine et une phrase sequestree
+        # dans Odoo pour une machine qui n'existera jamais. On n'authentifie
+        # personne et on laisse l'installation echouer au telechargement ; la
+        # ligne verifiee reste (jamais de retour au filet). « inconnue » ne
+        # passe pas ici : la sonde n'a rien juge.
+        out("[bfos] signature refusee : ni connexion ni inscription de cette "
+            "machine ; l'installateur s'arretera au telechargement de "
+            "l'image.\n")
         policy = fallback_policy()
+    else:
+        try:
+            policy = run(out=out,
+                         after_policy=lambda tok, pol: _apres_politique(
+                             tok, pol, out=out))
+            out("[bfos] policy received for user "
+                f"{policy.get('user', {}).get('login', '?')}\n")
+        except Exception as exc:  # noqa: BLE001 — never abort the install
+            out(f"[bfos] provisioning failed ({exc}); using org fallback defaults\n")
+            policy = fallback_policy()
     # The staged policy carries the operator login + LDAP endpoints (no token),
     # so keep it owner-only rather than the installer's default umask (0o644).
     write_private(STAGED_JSON, json.dumps(policy))
     # Toujours, reussite comme repli : voir assurer_plan_de_partitionnement.
     assurer_plan_de_partitionnement(out=out)
+    if signature == "refusee":
+        try:
+            if rappeler_signature(image_ref, out) == "signee":
+                # Signee entre-temps, mais personne ne s'est connecte.
+                out("[bfos] cette installation se fait SANS la politique de "
+                    "l'organisation (poste autonome, non gere) : recommencez-la "
+                    "pour un poste gere.\n")
+        except Exception:  # noqa: BLE001 — never abort the install
+            pass
     return 0
 
 

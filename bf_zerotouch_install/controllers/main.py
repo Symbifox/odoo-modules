@@ -20,6 +20,7 @@ repository's CI.
 from __future__ import annotations
 
 import datetime
+import json
 import logging
 import os
 import re
@@ -53,6 +54,86 @@ _PLACEHOLDER_RE = re.compile(r"\{\{([A-Z_][A-Z0-9_]*)\}\}")
 _KS_SECTION_RE = re.compile(r"^%(pre|post|end|packages|onerror|traceback|addon)\b")
 
 
+# Formes admises des variables substituees.
+# Le gabarit les pose telles quelles dans du shell root (`export X="..."`, le
+# document en ligne de la ligne d'image, le `sed` du %post), dans des
+# commandes kickstart et dans le JSON de tenant.json. Un `"`, un `$(...)`, une
+# apostrophe, une espace ou un saut de ligne y executerait du code dans
+# l'installateur ou casserait le %include. On refuse donc le RENDU plutot que
+# de servir un kickstart douteux : bf_policy refuse deja ces valeurs a la
+# saisie, mais une fiche d'avant sa contrainte n'a jamais ete revalidee.
+_URL_SURE = r"(https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~%/+=,:@-]*)?)?"
+_FORMES = {
+    "OCI_IMAGE_REF": r"[a-z0-9][a-z0-9._/-]*(:[A-Za-z0-9_.-]+)?(@sha256:[0-9a-f]{64})?",
+    "TENANT_SLUG": r"[A-Za-z0-9._-]*",
+    "TENANT_DOMAIN": r"[A-Za-z0-9.-]*(:[0-9]{1,5})?",
+    "LANG": r"[A-Za-z0-9_.@-]*",
+    "ADDSUPPORT": r"[A-Za-z0-9_.@,-]*",
+    "KEYBOARD_VC": r"[A-Za-z0-9_.-]*",
+    # Lu par le seul parseur de kickstart (`--xlayouts='ca','us'`), jamais par
+    # le shell : l'apostrophe y est la forme attendue.
+    "KEYBOARD_X": r"[A-Za-z0-9_'(),.+-]*",
+    "TIMEZONE": r"[A-Za-z0-9_+/-]*",
+    "AUTHENTIK_DEVICE_URL": _URL_SURE,
+    "AUTHENTIK_TOKEN_URL": _URL_SURE,
+    "POLICY_URL": _URL_SURE,
+    "OIDC_CLIENT_ID": r"[A-Za-z0-9._~-]*",
+}
+_FORMES = {cle: re.compile(motif, re.ASCII) for cle, motif in _FORMES.items()}
+
+# Texte libre (nom affiche) : echappe comme une chaine JSON, sans guillemets,
+# pour le commentaire de tete ET le tenant.json du %post. Plus aucun saut de
+# ligne, guillemet ou barre oblique inverse brut ; les separateurs de ligne
+# Unicode, que json.dumps laisse passer, sont echappes aussi.
+_TEXTE_LIBRE = ("TENANT_NAME",)
+_SEPARATEURS_UNICODE = {"\x85": "\\u0085", "\u2028": "\\u2028", "\u2029": "\\u2029"}
+
+
+def _echapper_texte(valeur: str) -> str:
+    texte = json.dumps(str(valeur or ""), ensure_ascii=False)[1:-1]
+    for brut, echappe in _SEPARATEURS_UNICODE.items():
+        texte = texte.replace(brut, echappe)
+    return texte
+
+
+def _variables_refusees(vars_: dict) -> list:
+    """Cles de `vars_` que le rendu refuserait : valeur hors de sa forme
+    (_FORMES), ou texte libre portant un {{GABARIT}} (le rendu le laisserait
+    dans le kickstart et le prendrait pour une variable non resolue).
+
+    SEULE source du jugement : le rendu
+    (_verifier_variables) et la contrainte de saisie de la fiche
+    (models/bf_policy_org.py) l'appellent tous deux, pour qu'une valeur
+    acceptee a la saisie ne fasse jamais repondre 500 au kickstart."""
+    refusees = []
+    for cle, motif in _FORMES.items():
+        valeur = vars_.get(cle)
+        if valeur is None:
+            continue
+        if not isinstance(valeur, str) or not motif.fullmatch(valeur):
+            refusees.append(cle)
+    for cle in _TEXTE_LIBRE:
+        if _PLACEHOLDER_RE.search(str(vars_.get(cle) or "")):
+            refusees.append(cle)
+    return refusees
+
+
+def _verifier_variables(vars_: dict) -> dict:
+    """Rend une copie sure des variables de l'organisation, ou leve
+    ValueError (le controleur repond 500) si l'une n'a pas sa forme."""
+    sures = dict(vars_)
+    refusees = _variables_refusees(sures)
+    if refusees:
+        cle = refusees[0]
+        raise ValueError(
+            f"kickstart variable {cle} refused (unexpected characters): "
+            f"{str(sures.get(cle))[:80]!r}")
+    for cle in _TEXTE_LIBRE:
+        if cle in sures:
+            sures[cle] = _echapper_texte(sures[cle])
+    return sures
+
+
 def _embed_script(path: str) -> str:
     """Read a script for verbatim embedding into a %pre/%post heredoc, failing
     loudly if any line would be mistaken for a kickstart section delimiter."""
@@ -71,7 +152,7 @@ def _embed_script(path: str) -> str:
 def _render_kickstart(tenant_vars: dict) -> str:
     with open(_TEMPLATE_PATH, "r", encoding="utf-8") as f:
         template = f.read()
-    vars_ = dict(tenant_vars)
+    vars_ = _verifier_variables(tenant_vars)
     vars_["GENERATED_AT"] = (
         datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     )

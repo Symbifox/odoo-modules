@@ -9,8 +9,18 @@
 
 # Pull the per-tenant OCI image directly. Anaconda's bootc support reads
 # ostreecontainer and pulls + commits in one shot, no post-install rebase
-# needed. Kickstart syntax has no line continuation — keep on one line.
-ostreecontainer --url={{OCI_IMAGE_REF}} --transport=registry --no-signature-verification
+# needed.
+#
+# La ligne `ostreecontainer` vient d'un fichier que le %pre depose :
+#   - le filet, ecrit en tete du %pre AVANT tout python : la forme d'avant,
+#     `--no-signature-verification`, pour qu'un %pre qui meurt n'empeche pas
+#     d'installer ;
+#   - bfos_provision.py (armer_verification_image) la remplace par la forme
+#     VERIFIEE une fois la politique de conteneurs de l'installateur posee
+#     (cle, registries.d, sigstoreSigned + matchRepository).
+# ⚠️ Retirer le drapeau ne suffisait pas : c'est /etc/containers/policy.json de
+# l'installateur qui juge, et elle y est en insecureAcceptAnything.
+%include /tmp/bfos-image.ks
 
 # Installer-environment locale + keyboard (fallback defaults). The *installed*
 # system's locale / keymap / timezone / hostname / login come from the policy
@@ -93,6 +103,16 @@ export BFOS_POLICY_URL="{{POLICY_URL}}"
 export BFOS_FALLBACK_LANG="{{LANG}}"
 export BFOS_FALLBACK_KEYMAP="{{KEYBOARD_VC}}"
 export BFOS_FALLBACK_TIMEZONE="{{TIMEZONE}}"
+export BFOS_IMAGE_REF="{{OCI_IMAGE_REF}}"
+# Filet de la ligne d'image, AVANT tout le reste : la forme non
+# verifiee d'avant. bfos_provision.py la remplace par la forme verifiee.
+# ⚠️ En document en ligne, PAS en printf : l'amorce des ISO deja gravees
+# (install/bfos_amorce.py, `verifier_kickstart`) reconnait un kickstart Blue
+# Fox OS a une ligne qui COMMENCE par `ostreecontainer`. Sans elle, toutes les
+# cles en service refuseraient ce kickstart (« n'installe aucune image »).
+cat > /tmp/bfos-image.ks <<'BFOSIMAGEEOF'
+ostreecontainer --url={{OCI_IMAGE_REF}} --transport=registry --no-signature-verification
+BFOSIMAGEEOF
 # La ligne autopart par defaut, AVANT tout le reste : c'est le filet. Si la
 # suite de ce bloc meurt pour n'importe quelle raison, Anaconda lit ce
 # fichier-ci et demande la phrase de passe comme il l'a toujours fait.
@@ -129,7 +149,9 @@ chmod 600 /tmp/bfos-autopart.ks
 # La forme par defaut est VERROUILLEE : elle satisfait Anaconda sans ouvrir
 # quoi que ce soit. bfos_provision.py ne lui donne un mot de passe qu'une fois
 # la phrase du disque confirmee par Odoo, donc revelable et tracee.
-printf '%s\n' 'user --name=bfos-secours --groups=wheel --lock' > /tmp/bfos-compte.ks
+# uid 60999 : au-dessus de UID_MAX, l'ecran de connexion ne le liste pas (voir
+# UID_SECOURS dans bfos_provision.py, qui reecrit cette ligne).
+printf '%s\n' 'user --name=bfos-secours --groups=wheel --uid=60999 --gid=60999 --lock' > /tmp/bfos-compte.ks
 chmod 600 /tmp/bfos-compte.ks
 cat > /tmp/bfos_provision.py <<'BFOSPROVISIONEOF'
 {{PROVISION_SCRIPT}}
@@ -146,33 +168,56 @@ python3 /tmp/bfos_provision.py || true
 # machine simply won't follow later policy changes on its own.
 # ---------------------------------------------------------------------------
 %post --nochroot --log=/tmp/bfos-provision-copy.log
+# Les SECRETS (politique, secret de la machine, identifiants Nextcloud) ne vont
+# que dans la racine du systeme installe : celle qui porte usr/lib/os-release.
+# L'autre est la racine physique d'ostree (/sysroot une fois demarre). La boucle
+# ci-dessous y deposait une 2e copie de machine.json, mesuree a
+# l'installation : /sysroot/etc/bluefox/machine.json, hors de toute
+# politique de nettoyage. Le reste de la boucle (gravure BFL4, EFI, entrees BLS)
+# a besoin des deux racines et n'est pas touche. Si aucune ne porte os-release
+# (disposition inconnue), on garde l'ancien comportement : une copie de trop
+# vaut mieux qu'une installation sans politique.
+BFOS_CIBLE=""
+for ROOT in /mnt/sysroot /mnt/sysimage; do
+  if [ -e "$ROOT/usr/lib/os-release" ] || [ -L "$ROOT/usr/lib/os-release" ]; then
+    BFOS_CIBLE="$ROOT"; break
+  fi
+done
+bfos_secrets_ici() { [ -z "$BFOS_CIBLE" ] || [ "$1" = "$BFOS_CIBLE" ]; }
+echo "[bfos] racine du systeme installe : ${BFOS_CIBLE:-introuvable, copie dans les deux}"
 for ROOT in /mnt/sysroot /mnt/sysimage; do
   if [ -d "$ROOT" ]; then
     mkdir -p "$ROOT/var/lib/bluefox-welcome"
-    cp /tmp/bfos-provision.json "$ROOT/var/lib/bluefox-welcome/provisioning.json" 2>/dev/null || true
-    chmod 600 "$ROOT/var/lib/bluefox-welcome/provisioning.json" 2>/dev/null || true
-    if [ -f /tmp/bfos-machine.json ]; then
-      mkdir -p "$ROOT/etc/bluefox"
-      chmod 700 "$ROOT/etc/bluefox" 2>/dev/null || true
-      cp /tmp/bfos-machine.json "$ROOT/etc/bluefox/machine.json" 2>/dev/null || true
-      # 0600 root : c'est un secret. Le poser avant tout autre traitement.
-      chmod 600 "$ROOT/etc/bluefox/machine.json" 2>/dev/null || true
-    fi
+    if bfos_secrets_ici "$ROOT"; then
+      # cp, PAS install : `install` n'existe pas dans l'installateur v1.0.0. La copie
+      # echouait en silence (2>/dev/null || true) et aucune politique n'etait appliquee :
+      # ni nom d'hote, ni locale, ni sssd, ni bfos_apply. Le fichier porte le mot de passe de liaison : la source est deja en 0600
+      # (write_private), que cp garde, et chmod le reaffirme.
+      cp /tmp/bfos-provision.json "$ROOT/var/lib/bluefox-welcome/provisioning.json" 2>/dev/null || true
+      chmod 600 "$ROOT/var/lib/bluefox-welcome/provisioning.json" 2>/dev/null || true
+      if [ -f /tmp/bfos-machine.json ]; then
+        mkdir -p "$ROOT/etc/bluefox"
+        chmod 700 "$ROOT/etc/bluefox" 2>/dev/null || true
+        cp /tmp/bfos-machine.json "$ROOT/etc/bluefox/machine.json" 2>/dev/null || true
+        # 0600 root : c'est un secret. Le poser avant tout autre traitement.
+        chmod 600 "$ROOT/etc/bluefox/machine.json" 2>/dev/null || true
+      fi
 
-    # --- Identifiants Nextcloud obtenus en %pre ----------------------------
-    # Frappes pendant que le porteur de l'operateur valait encore, pour que le
-    # premier demarrage n'ait pas a redemander un SSO a la personne qui vient
-    # d'autoriser l'installation. Absent = degradation prevue : l'agent
-    # d'accueil retombe sur le parcours navigateur d'avant.
-    #
-    # 0600 root ICI, puis remis a l'usager du siege au premier demarrage par
-    # bluefox-seat-credentials.service : l'uid vient de l'annuaire et n'est pas
-    # connaissable a cet instant. L'agent tourne EN TANT QUE l'usager ; un
-    # 0644 le rendrait lisible par n'importe quel compte de la machine.
-    if [ -f /tmp/bfos-nc-credentials.json ]; then
-      cp /tmp/bfos-nc-credentials.json \
-         "$ROOT/var/lib/bluefox-welcome/nc-credentials.json" 2>/dev/null || true
-      chmod 600 "$ROOT/var/lib/bluefox-welcome/nc-credentials.json" 2>/dev/null || true
+      # --- Identifiants Nextcloud obtenus en %pre ---------------------
+      # Frappes pendant que le porteur de l'operateur valait encore, pour que le
+      # premier demarrage n'ait pas a redemander un SSO a la personne qui vient
+      # d'autoriser l'installation. Absent = degradation prevue : l'agent
+      # d'accueil retombe sur le parcours navigateur d'avant.
+      #
+      # 0600 root ICI, puis remis a l'usager du siege au premier demarrage par
+      # bluefox-seat-credentials.service : l'uid vient de l'annuaire et n'est pas
+      # connaissable a cet instant. L'agent tourne EN TANT QUE l'usager ; un
+      # 0644 le rendrait lisible par n'importe quel compte de la machine.
+      if [ -f /tmp/bfos-nc-credentials.json ]; then
+        cp /tmp/bfos-nc-credentials.json \
+           "$ROOT/var/lib/bluefox-welcome/nc-credentials.json" 2>/dev/null || true
+        chmod 600 "$ROOT/var/lib/bluefox-welcome/nc-credentials.json" 2>/dev/null || true
+      fi
     fi
 
     # --- L'etat de l'installateur, grave dans le systeme installe ----------
@@ -192,6 +237,15 @@ for ROOT in /mnt/sysroot /mnt/sysimage; do
     {
       echo "=== Etat de l'installateur, lu pendant l'installation ==="
       echo "date : $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      echo "racine du systeme installe (secrets) : ${BFOS_CIBLE:-introuvable, copie dans les deux}"
+      # Presence et mode des secrets, jamais leur contenu. Un « No such file » ici, dans la
+      # racine des secrets, veut dire que la copie a echoue : machine sans politique.
+      if bfos_secrets_ici "$ROOT"; then
+        ls -l "$ROOT/var/lib/bluefox-welcome/provisioning.json" "$ROOT/etc/bluefox/machine.json" \
+              "$ROOT/var/lib/bluefox-welcome/nc-credentials.json" 2>&1 || true
+      else
+        echo "(pas de secrets dans cette racine : $ROOT)"
+      fi
       echo
       echo "--- surface 5 : swap actif pendant le %pre ---"
       echo "\$ swapon --show"
@@ -288,7 +342,9 @@ done
 # change redemande simplement sa phrase.
 # ---------------------------------------------------------------------------
 if [ -f /tmp/bfos-tpm-enrol ] && [ -f /tmp/bfos-autopart.ks ]; then
-  for ROOT in /mnt/sysroot /mnt/sysimage; do
+  # La racine installee d'abord (c'est elle qui porte etc/crypttab) ; l'ordre d'avant
+  # sinon. Mesure : /mnt/sysroot dans les deux cas.
+  for ROOT in ${BFOS_CIBLE:-/mnt/sysroot /mnt/sysimage}; do
     [ -d "$ROOT" ] || continue
     GRAVURE="$ROOT/var/log/anaconda/bfosl4-installateur.log"
     mkdir -p "$(dirname "$GRAVURE")" 2>/dev/null || true
@@ -321,6 +377,39 @@ if [ -f /tmp/bfos-tpm-enrol ] && [ -f /tmp/bfos-autopart.ks ]; then
           && mv "$ROOT/etc/crypttab.tpm" "$ROOT/etc/crypttab"
       touch "$ROOT/var/lib/bluefox-welcome/tpm-enrolled" 2>/dev/null || true
       echo "--- TPM2 : volume enrole sur PCR $PCRS, crypttab mis a jour ---" >> "$GRAVURE"
+
+      # 🔴 Le PCR 7 ne mesure pas la ligne de noyau. Sans mot de passe
+      # GRUB, « e » puis init=/bin/bash donne un shell root sur un disque que le
+      # TPM vient d'ouvrir. On verrouille l'edition avec la PHRASE DU DISQUE
+      # (meme arbitrage que le compte de secours) : le demarrage ne demande
+      # rien, editer une entree ou ouvrir la console GRUB demande la phrase.
+      # La phrase passe a python3 par l'environnement, jamais en argument.
+      # Meme empreinte que bluefox-grub-password (copie : l'image installee
+      # n'est pas executable d'ici ; un essai verifie les deux).
+      # Seule la forme tiree est posee (voir FORME dans bluefox-grub-password).
+      GRUB_HASH=$(PHRASE="$PHRASE" python3 -c '
+import hashlib, os, re, sys
+if not re.match(r"^[2-9A-HJKMNP-TV-Z]{5}(-[2-9A-HJKMNP-TV-Z]{5}){4}$", os.environ["PHRASE"]):
+    sys.exit(0)
+s = os.urandom(64)
+h = hashlib.pbkdf2_hmac("sha512", os.environ["PHRASE"].encode(), s, 10000, 64)
+print("grub.pbkdf2.sha512.10000.%s.%s" % (s.hex().upper(), h.hex().upper()))' 2>/dev/null || true)
+      GRUB_POSE=""
+      if [ -n "$GRUB_HASH" ]; then
+        # Anaconda monte /boot en bind dans les deux racines : souvent le meme
+        # fichier, ecrit deux fois sans dommage.
+        for R in /mnt/sysroot /mnt/sysimage; do
+          [ -d "$R/boot/grub2" ] || continue
+          ( umask 077; printf 'GRUB2_PASSWORD=%s\n' "$GRUB_HASH" > "$R/boot/grub2/user.cfg" ) \
+            && GRUB_POSE="$GRUB_POSE $R"
+        done
+      fi
+      if [ -n "$GRUB_POSE" ]; then
+        echo "--- GRUB : edition verrouillee par la phrase du disque (${GRUB_POSE# }) ---" >> "$GRAVURE"
+      else
+        echo "--- GRUB : mot de passe NON pose (boot/grub2 introuvable, ou phrase hors de la forme tiree) ; init=/bin/bash reste possible ---" >> "$GRAVURE"
+      fi
+      unset GRUB_HASH
     else
       echo "--- TPM2 : enrolement REFUSE (voir ci-dessus) ; la phrase reste la seule cle ---" >> "$GRAVURE"
     fi

@@ -42,6 +42,49 @@ _USERNAME_RE = re.compile(r"^[a-z_][a-z0-9_-]*$")
 _XKB_RE = re.compile(r"^[A-Za-z0-9_,:+()-]*$")
 
 
+# Ports que la politique SELinux de Fedora range sous ldap_port_t : le domaine
+# de sssd (sssd_t) n'a le droit de se connecter qu'a ceux-la. Un annuaire servi
+# ailleurs (1636, par exemple) rend connect() EACCES, sssd reste
+# « offline » et AUCUNE session ne s'ouvre, sans rien dire a l'ecran.
+PORTS_LDAP_SELINUX = frozenset({389, 636, 3268, 3269, 7389})
+
+
+def ports_ldap(uri) -> list:
+    """Ports TCP des annuaires d'un ldap_uri (« ldaps://h:p », plusieurs separes
+    par des virgules comme sssd l'accepte). Port absent = 636 en ldaps, 389 en
+    ldap. Une entree illisible est ignoree : sssd-gate s'en charge."""
+    from urllib.parse import urlsplit
+    ports = []
+    for brut in re.split(r"[,\s]+", uri or ""):
+        if not brut:
+            continue
+        try:
+            parts = urlsplit(brut)
+            port = parts.port
+        except ValueError:
+            continue
+        if parts.scheme not in ("ldap", "ldaps") or not parts.hostname:
+            continue
+        port = port or (636 if parts.scheme == "ldaps" else 389)
+        if port not in ports:
+            ports.append(port)
+    return ports
+
+
+def _declarer_port_ldap(root, port, run):
+    """Range `port` sous ldap_port_t dans la politique SELinux du systeme
+    installe. `-a` echoue si le port a deja un type : on le modifie alors (-m)."""
+    # -N : ne pas recharger la politique dans le noyau de l'INSTALLATEUR (le
+    # chroot vise le systeme installe, qui la chargera a son demarrage).
+    base = ["semanage", "port", "-N", "-p", "tcp", "-t", "ldap_port_t"]
+    try:
+        run(_chroot(root, base[:2] + ["-a"] + base[2:] + [str(port)]), check=True)
+    except subprocess.CalledProcessError:
+        # Deja type (rejeu, ou type par une autre regle) : la politique de
+        # l'organisation dit que l'annuaire est la, on le range sous LDAP.
+        run(_chroot(root, base[:2] + ["-m"] + base[2:] + [str(port)]), check=True)
+
+
 def _exiger(condition, message):
     """Leve si la condition est fausse — sert a faire ECHOUER une action que le
     journal d'installation afficherait sinon en OK. Une action qui ne verifie
@@ -100,7 +143,10 @@ def render_vconsole_conf(policy) -> str:
     `localectl status` reports what we actually provisioned instead of showing
     the layout as unset.
     """
-    keymap = policy.get("install", {}).get("keymap", "ca")
+    # Filtre comme _xkb : une valeur avec saut de ligne ajoutait des lignes au
+    # fichier.
+    keymap = str(policy.get("install", {}).get("keymap") or "").strip()
+    keymap = keymap if keymap and _XKB_RE.match(keymap) else "ca"
     layout, variant, options = _xkb(policy)
     out = f"KEYMAP={keymap}\nXKBLAYOUT={layout}\n"
     if variant:
@@ -300,7 +346,16 @@ def render_sssd_conf(policy) -> str:
 # login porte le mot de passe de liaison LDAP : c'est un
 # compte de service de l'annuaire, il n'a rien a faire dans un fichier que la
 # session peut lire.
-_SECRETS_DE_POLITIQUE = (("install", "login", "bind_password"),)
+#
+# ⚠️ `departure` n'est pas un secret, et il ne doit pas etre public non plus
+# : il porte le login de la personne VISEE et le mode de
+# l'ordre, et ce fichier est en 0644. La personne visee y lisait qu'un
+# effacement l'attend, et avait alors tout interet a ne plus rebrancher le
+# poste — ce qui desarme la fonction — ou a sortir la cle maitresse du noyau
+# pendant que le volume est encore ouvert. Rien de ce que lit la session n'en a
+# l'usage : l'ordre ne voyage que sur l'entree standard de bluefox-wipe.
+_SECRETS_DE_POLITIQUE = (("install", "login", "bind_password"),
+                         ("departure",))
 
 PUBLIC_JSON = "/var/lib/bluefox-welcome/policy-public.json"
 
@@ -478,6 +533,13 @@ def apply(policy, root="/", run=subprocess.run, writer=None):
             "politique en mode sssd sans ldap_uri ou sans bind_dn"))
         record("sssd-conf", lambda: writer(
             "/etc/sssd/sssd.conf", render_sssd_conf(policy), mode=0o600))
+        # Un annuaire hors des ports LDAP connus de SELinux : sans cette
+        # declaration, sssd ne le joint jamais. Une action par port,
+        # en echec visible si semanage manque ou refuse.
+        for port in ports_ldap(login.get("ldap_uri", "")):
+            if port not in PORTS_LDAP_SELINUX:
+                record(f"sssd-port-selinux-{port}",
+                       lambda port=port: _declarer_port_ldap(root, port, run))
         # ⚠️ check=True, et c'est le coeur du correctif. Ces deux gestes sont la
         # difference entre une machine qui ouvre une session et une qui n'en
         # ouvre aucune. En check=False, un paquet absent de l'image les faisait

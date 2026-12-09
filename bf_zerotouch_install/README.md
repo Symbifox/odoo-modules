@@ -43,6 +43,53 @@ machine that already carries another system is never wiped by accident.
   disabled (HTTP 404). With several companies in one database, a request is
   routed by the host it arrives on, and an unknown host is refused.
 
+## Template variables are checked
+
+The organisation's values are written as-is into the `%pre` (the installer's
+root shell), into kickstart commands and into the `%post`'s `tenant.json`. The
+renderer checks them one by one (`_FORMES` in `controllers/main.py`) and answers
+**500** when one leaves its form (a quote, `$(...)`, a space, a line break…): an
+installation that does not start is better than code run as root. Odoo's log
+names the refused variable. The display name (`TENANT_NAME`), the only free
+text, is escaped as a JSON string and cannot contain `{{...}}`.
+
+The record is also judged **when it is saved**, by the same function
+(`_variables_refusees`, a single source of the forms): once an image is set,
+saving a keyboard `'ca','cz (qwerty)'`, a timezone followed by a space, a domain
+with a path or a name containing `{{X}}` is refused, naming the field. X layouts
+are written `'ca','us'`, a variant in parentheses without spaces: `'ca(multix)'`.
+The constraint only applies when those fields are written: an upgrade does not
+revalidate existing records, which the renderer still guards.
+
+## Image signature
+
+The installer only pulls the image if its cosign signature verifies
+(`armer_verification_image` in `data/bfos_provision.py`: key, `registries.d`,
+`sigstoreSigned` + `matchRepository`). The rule accepts two keys (`keyPaths`, a
+valid signature by either is enough): the publishing key
+(`/etc/pki/bfos-cosign.pub`, replaced by `/run/install/repo/bfos-cosign.pub`
+when the ISO carries one) and the offline backup key
+(`/etc/pki/bfos-cosign-secours.pub`, always the embedded copy). An image pushed
+under `:latest` but **not yet signed** therefore makes the installation fail in
+Anaconda, on purpose: the installer never falls back to the unverified line when
+the signature is missing.
+
+So that the operator knows why, the `%pre` asks first, with the same judge:
+`skopeo copy` under the installer's policy towards a closed destination
+(`127.0.0.1:1`), which checks the signature without downloading a layer. A
+missing signature and a present-but-refused one are told apart on the console,
+repeated at the end of the `%pre` and left on screen for 20 seconds. On a
+refusal, the `%pre` starts neither the device flow nor the enrolment (no machine
+record, no escrowed passphrase for an installation that cannot complete). The
+probe stops nothing: without skopeo, without network, on a signature read error
+(5xx, 429) or without a clear answer, it notes it in the log
+(`/tmp/bfos-provision-pre.log`, copied to the EFI partition) and the
+installation goes on.
+
+A second factor refused at enrolment (`bf_policy` with *MFA required to enrol a
+machine*) is not a failure either: the console says so, and the installer goes
+on with a standalone, unmanaged machine.
+
 ## Requirements
 
 - Odoo 18.0 and [`bf_policy`](../bf_policy).
@@ -62,5 +109,16 @@ is the one people type at the boot menu.
 ## Licence
 
 Business Source License 1.1 — see [LICENSE](LICENSE). Each version converts to
-LGPL-3.0-or-later on its Change Date (2030-10-16 for this version), or on the
+LGPL-3.0-or-later on its Change Date (2030-12-09 for this version), or on the
 fourth anniversary of its first public distribution, whichever comes first.
+
+## Changelog
+
+- **18.0.4.2.0** — The image line comes from a file the `%pre` writes, and
+  `bfos_provision.py` arms the installer's signature policy (two keys) before
+  rewriting it without `--no-signature-verification`; a `%pre` probe says why an
+  unsigned image cannot install. Template variables are checked at render time
+  and when the record is saved. Secrets of the `%post --nochroot` only land in
+  the installed system's root. A shared seat does not mint Nextcloud credentials
+  for the operator. Pairs with `bf_policy` 18.0.2.15.1 (second factor at
+  enrolment).

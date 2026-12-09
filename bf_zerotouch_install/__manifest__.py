@@ -1,6 +1,6 @@
 {
     "name": "Symbifox — Blue Fox OS Zero-Touch Install",
-    "version": "18.0.4.1.0",
+    "version": "18.0.4.2.0",
     "category": "Tools",
     "summary": "Serve /blue-fox-install.ks for Blue Fox OS zero-touch (rendered from bf.policy.org)",
     "description": """
@@ -13,7 +13,11 @@
         Consumed by the Anaconda installer when a user picks "Install Blue Fox
         OS (zero-touch)" in the GRUB menu and types this domain. The v2
         kickstart contains:
-          - ostreecontainer pointing at the org's Blue Fox OS OCI image
+          - ostreecontainer pointing at the org's Blue Fox OS OCI image,
+            included from /tmp/bfos-image.ks: the %pre writes the
+            unverified line first, then bfos_provision.py arms the installer's
+            container policy (signing key, registries.d, matchRepository) and
+            rewrites it without --no-signature-verification
           - %pre OIDC device-flow (bf_policy): authenticate the
             operator on a 2nd device, pull the org policy JSON, stage it
           - Locale, keyboard, timezone, network, encrypted btrfs autopart
