@@ -17,7 +17,7 @@
          d'aujourd'hui. -->
     <t t-inherit="bf_dashboard.Dashboard" t-inherit-mode="extension">
         <xpath expr="//div[@class='col-lg-4 mb-3'][.//*[@t-on-click='openHostingDashboard']]" position="after">
-            <div class="col-lg-4 mb-3" t-if="state.data.hosting_patch or state.data.failed.hosting_patch">
+            <div class="col-lg-4 mb-3" t-if="state.data.hosting_patch or state.data.failed.hosting_patch" data-bfh-key="tile_hosting_patch">
                 <t t-if="state.data.hosting_patch">
                     <t t-set="parc" t-value="state.data.hosting_patch"/>
                     <div class="card h-100 cursor-pointer" t-on-click="() => this.openPatchSystems()">

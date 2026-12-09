@@ -262,6 +262,8 @@ Someone without hosting access does not see the card at all. A collector that
 fails keeps the card in place and says its data is unavailable, following the
 `bf_home` contract, instead of letting it vanish.
 
+From `bf_home` 18.0.3.0.0 on, each reader can move or hide the card from the home screen's **Customize**: its block carries the key `tile_hosting_patch`.
+
 ## Machine schedules in the hosting readers
 
 A maintenance schedule that targets a machine has no hosting service, and the
