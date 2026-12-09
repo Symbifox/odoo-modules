@@ -40,6 +40,46 @@ class CalendarEvent(models.Model):
     )
     bf_hold_count = fields.Integer(
         string="Held slot count", compute="_compute_bf_hold_count")
+    # -- Heures proposées -----------------------------------
+    # Une contre-proposition (iMIP COUNTER) devient une plage retenue comme les
+    # autres : même grille, même couleur, même « Choisir ». Ce qui la distingue
+    # tient en trois champs, et rien d'autre ne change dans le modèle.
+    bf_hold_proposed_by_id = fields.Many2one(
+        "res.partner",
+        string="Proposed by",
+        copy=False,
+        index=True,
+        ondelete="set null",
+        help="The guest who proposed this time (a \"propose new time\" answer "
+             "received by email). Empty for a slot held by hand.",
+    )
+    bf_hold_proposal_note = fields.Text(
+        string="Proposal note",
+        copy=False,
+        help="What the guest wrote with the proposal, if anything.",
+    )
+    bf_hold_proposal_out = fields.Boolean(
+        string="Proposed by me",
+        copy=False,
+        help="A time you proposed to the organiser of an invitation you "
+             "received. It is released when the organiser moves the meeting "
+             "there or turns the proposal down.",
+    )
+    # Ce que la proposition reçue disait d'elle-même :
+    # le refus renvoie l'identité EXACTE que l'invité tient (UID d'une série que
+    # Google a scindée, RECURRENCE-ID de l'occurrence), au lieu de la recalculer.
+    bf_hold_proposal_uid = fields.Char(string="Proposal UID", copy=False, readonly=True)
+    bf_hold_proposal_rid = fields.Datetime(string="Proposal occurrence", copy=False, readonly=True)
+    bf_hold_proposal_activity_id = fields.Many2one(
+        "mail.activity", string="Proposal activity", copy=False, readonly=True, ondelete="set null",
+        help="The « answer the proposed time » activity this slot raised.")
+    bf_hold_proposal_ids = fields.One2many(
+        "calendar.event", "bf_hold_for_id", string="Proposed times",
+        domain=[("bf_hold_proposed_by_id", "!=", False),
+                ("bf_hold_proposal_out", "=", False)],
+        help="Times the guests proposed for this meeting, waiting for an answer.",
+    )
+
     # Stocké, booléen : c'est la forme qu'un critère de règle bf_color sait
     # lire. Le Many2one lui-même donnerait une couleur par rencontre.
     bf_is_hold = fields.Boolean(
@@ -163,7 +203,8 @@ class CalendarEvent(models.Model):
         # La plage a la durée de la rencontre : c'est exactement ce que
         # « Choisir » réservera. Un clic dans la grille, sans glisser, rendrait
         # sinon une case de trente minutes pour une rencontre d'une heure.
-        if not vals.get("allday") and vals.get("start") and not meeting.allday:
+        if not vals.get("allday") and vals.get("start") and not meeting.allday \
+                and not (vals.get("bf_hold_proposed_by_id") and vals.get("stop")):
             debut = fields.Datetime.to_datetime(vals["start"])
             vals["stop"] = debut + (meeting.stop - meeting.start)
 
@@ -314,6 +355,11 @@ class CalendarEvent(models.Model):
             jours = (self.stop_date - self.start_date).days
             debut = plage.start_date or fields.Datetime.to_datetime(plage.start).date()
             vals = {"start_date": debut, "stop_date": debut + timedelta(days=jours)}
+        elif plage.bf_hold_proposed_by_id and plage.stop and plage.stop > plage.start:
+            # Une heure PROPOSÉE porte aussi sa durée (15 h 30 à 17 h 30 pour
+            # une rencontre d'une heure, par exemple). La choisir, c'est prendre
+            # les deux : sinon, c'est deux glissés à la main.
+            vals = {"start": plage.start, "stop": plage.stop}
         else:
             vals = {"start": plage.start, "stop": plage.start + (self.stop - self.start)}
         if self.recurrence_id:
@@ -385,12 +431,29 @@ class CalendarEvent(models.Model):
         for rencontre in self:
             if any(abs((h.start - rencontre.start).total_seconds()) < 60
                    for h in rencontre.bf_hold_ids):
+                # Glisser la rencontre sur l'heure qu'un invité a
+                # proposée, c'est y répondre ; l'activité « Répondre » se ferme.
+                # (L'avis aux invités reste le bandeau « a changé ».)
+                for plage in rencontre.bf_hold_ids.filtered(
+                        lambda h: h.bf_hold_proposed_by_id and not h.bf_hold_proposal_out
+                        and abs((h.start - rencontre.start).total_seconds()) < 60):
+                    plage._bf_proposal_activity_done()
                 rencontre.bf_hold_ids._bf_hold_release()
 
     def unlink(self):
         plages = self.bf_hold_ids - self
         if plages:
             plages._bf_hold_release()
+        # Une proposition qui disparaît sans réponse retire son
+        # activité « Répondre », QUEL QUE SOIT le chemin (libération, « Choisir »
+        # par la voie CalDAV qui supprime directement, corbeille de la bulle,
+        # suppression relue de Nextcloud, seconde proposition du même invité).
+        # Seulement les activités encore ouvertes : une réponse donnée les a
+        # fermées, et une activité faite gardée (`keep_done`) est une trace.
+        activites = self.sudo().filtered("bf_hold_for_id").bf_hold_proposal_activity_id.exists()
+        activites = activites.filtered("active")
+        if activites:
+            activites.unlink()
         return super().unlink()
 
     # @api.model gardé : le relevé n8n de la synchro l'appelle en JSON-RPC sous la

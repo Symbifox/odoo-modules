@@ -11,6 +11,11 @@
             <xpath expr="//calendar" position="inside">
                 <field name="bf_hold_for_id" invisible="not bf_hold_for_id"
                        options="{'icon': 'fa fa-share'}"/>
+                <!-- Qui a proposé l'heure ; la bulle répond au lieu de
+                     « Choisir ». -->
+                <field name="bf_hold_proposed_by_id" invisible="not bf_hold_proposed_by_id or bf_hold_proposal_out"
+                       options="{'icon': 'fa fa-comment-o'}"/>
+                <field name="bf_hold_proposal_out" invisible="1"/>
             </xpath>
         </field>
     </record>
@@ -58,13 +63,40 @@
                     <label for="bf_hold_for_id" string="Held slot for" class="mb-0"/>
                     <field name="bf_hold_for_id" readonly="1" force_save="1" class="fw-bold"/>
                     <button name="action_bf_hold_choose" type="object" class="btn btn-primary btn-sm"
-                            string="Choose this slot" invisible="not user_can_edit"
+                            string="Choose this slot" invisible="not user_can_edit or bf_hold_proposed_by_id"
                             help="Move the meeting here and release its other held slots."/>
                     <button name="action_bf_hold_release" type="object" class="btn btn-secondary btn-sm"
-                            string="Release" invisible="not user_can_edit"/>
+                            string="Release" invisible="not user_can_edit or (bf_hold_proposed_by_id and not bf_hold_proposal_out)"/>
+                </div>
+                <!-- Une heure proposée par un invité. On y répond, on ne la
+                     « choisit » pas en silence : l'activité se ferme et l'invité est
+                     écrit (avis prérempli, ou refus avec le .ics). -->
+                <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 mb-0"
+                     role="status" invisible="not bf_hold_proposed_by_id or bf_hold_proposal_out">
+                    <label for="bf_hold_proposed_by_id" string="Time proposed by" class="mb-0"/>
+                    <field name="bf_hold_proposed_by_id" readonly="1" class="fw-bold"/>
+                    <button name="action_bf_proposal_answer" type="object" class="btn btn-primary btn-sm"
+                            string="Answer" invisible="not user_can_edit"/>
+                </div>
+                <div class="alert alert-info mb-0" role="status"
+                     invisible="not bf_hold_proposal_out">
+                    <span>You proposed this time to the organiser. It is released when the organiser moves the meeting here or turns the proposal down.</span>
                 </div>
             </xpath>
             <xpath expr="//sheet/group" position="after">
+                <group string="Proposed times" name="bf_hold_proposals" invisible="not bf_hold_proposal_ids">
+                    <field name="bf_hold_proposal_ids" nolabel="1" colspan="2" readonly="1">
+                        <list create="0" delete="0" default_order="start">
+                            <field name="bf_hold_proposed_by_id" string="Proposed by"/>
+                            <field name="start" string="From" options="{'show_seconds': false}"/>
+                            <field name="stop" string="To" options="{'show_seconds': false}"/>
+                            <field name="bf_hold_proposal_note" string="Note" optional="show"/>
+                            <field name="allday" column_invisible="1"/>
+                            <button name="action_bf_proposal_answer" type="object" icon="fa-reply"
+                                    string="Answer" class="btn-link"/>
+                        </list>
+                    </field>
+                </group>
                 <group string="Held slots" name="bf_hold_slots" invisible="not bf_hold_ids">
                     <field name="bf_hold_ids" nolabel="1" colspan="2" readonly="1">
                         <!-- Dans l'ordre du calendrier, à la minute : l'ordre par défaut des
@@ -73,14 +105,48 @@
                             <field name="start" string="From" options="{'show_seconds': false}"/>
                             <field name="stop" string="To" options="{'show_seconds': false}"/>
                             <field name="allday" column_invisible="1"/>
+                            <field name="bf_hold_proposed_by_id" column_invisible="1"/>
+                            <field name="bf_hold_proposal_out" column_invisible="1"/>
                             <button name="action_bf_hold_choose" type="object" icon="fa-check"
-                                    string="Choose this slot" class="btn-link"/>
+                                    string="Choose this slot" class="btn-link"
+                                    invisible="bf_hold_proposed_by_id"/>
+                            <button name="action_bf_proposal_answer" type="object" icon="fa-reply"
+                                    string="Answer" class="btn-link"
+                                    invisible="not bf_hold_proposed_by_id or bf_hold_proposal_out"/>
                             <button name="action_bf_hold_release" type="object" icon="fa-times"
-                                    string="Release" class="btn-link"/>
+                                    string="Release" class="btn-link"
+                                    invisible="bf_hold_proposed_by_id and not bf_hold_proposal_out"/>
                         </list>
                     </field>
                 </group>
             </xpath>
+        </field>
+    </record>
+
+
+    <record id="bf_calendar_hold_answer_view_form" model="ir.ui.view">
+        <field name="name">bf.calendar.hold.answer.form</field>
+        <field name="model">bf.calendar.hold.answer</field>
+        <field name="arch" type="xml">
+            <form string="Answer the proposed time">
+                <!-- 🔴 Sans `hold_id` dans la vue, le client ne calcule ni les champs
+                     liés ni le résumé : la boîte s'ouvrait vide. -->
+                <field name="hold_id" invisible="1"/>
+                <group>
+                    <field name="meeting_id" readonly="1"/>
+                    <field name="proposed_by_id" readonly="1"/>
+                    <field name="summary" nolabel="1" colspan="2" readonly="1"/>
+                    <field name="proposal_note" readonly="1" invisible="not proposal_note"/>
+                    <field name="note" placeholder="Optional: a few words for the guest"/>
+                </group>
+                <footer>
+                    <button name="action_accept" type="object" string="Accept" class="btn-primary"
+                            help="Move the meeting to the proposed time, then review the notice to the guests."/>
+                    <button name="action_decline" type="object" string="Decline" class="btn-secondary"
+                            help="Keep the planned time, release the proposed slot and write to the guest."/>
+                    <button string="Close" class="btn-link" special="cancel"/>
+                </footer>
+            </form>
         </field>
     </record>
 

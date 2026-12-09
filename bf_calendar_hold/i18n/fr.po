@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-18 09:54+0000\n"
+"POT-Creation-Date: 2026-12-05 03:58+0000\n"
 "PO-Revision-Date: 2026-10-11 07:00+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -15,6 +15,77 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: bf_calendar_hold
+#. odoo-python
+#: code:addons/bf_calendar_hold/models/calendar_event_proposal.py:0
+msgid ""
+"%(name)s proposed another time, not held (outside the limits): %(start)s - "
+"%(stop)s (UTC)."
+msgstr ""
+"%(name)s a proposé une autre heure, non retenue (hors limites) : %(start)s -"
+" %(stop)s (UTC)."
+
+#. module: bf_calendar_hold
+#. odoo-python
+#: code:addons/bf_calendar_hold/models/calendar_event_proposal.py:0
+msgid "%(name)s proposed another time: %(when)s."
+msgstr "%(name)s a proposé une autre heure : %(when)s."
+
+#. module: bf_calendar_hold
+#. odoo-python
+#: code:addons/bf_calendar_hold/models/calendar_event_proposal.py:0
+msgid ""
+"%(name)s proposed the time the meeting already has: %(when)s. Nothing to "
+"answer."
+msgstr ""
+"%(name)s a proposé l'heure que la rencontre a déjà : %(when)s. Rien à "
+"répondre."
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_proposal_declined
+msgid "11:00 AM"
+msgstr "11 h 00"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_proposal_declined
+msgid "2:00 PM"
+msgstr "14 h 00"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_proposal_declined
+msgid "4 May 2021"
+msgstr "4 mai 2021"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_proposal_declined
+msgid "5 May 2021"
+msgstr "5 mai 2021"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.view_calendar_event_form_hold
+msgid ""
+"<span>You proposed this time to the organiser. It is released when the "
+"organiser moves the meeting here or turns the proposal down.</span>"
+msgstr ""
+"<span>Vous avez proposé cette heure à l'organisateur. Elle se libère quand "
+"il y déplace la rencontre ou refuse la proposition.</span>"
+
+#. module: bf_calendar_hold
+#: model:mail.template,body_html:bf_calendar_hold.mail_template_counter_sent
+msgid ""
+"<t t-call=\"bf_calendar_hold.mail_body_counter_sent\"/>\n"
+"        "
+msgstr ""
+"<t t-call=\"bf_calendar_hold.mail_body_counter_sent\"/>\n"
+"        "
+
+#. module: bf_calendar_hold
+#: model:mail.template,body_html:bf_calendar_hold.mail_template_proposal_declined
+msgid ""
+"<t t-call=\"bf_calendar_hold.mail_body_proposal_declined\"/>\n"
+"        "
+msgstr ""
 
 #. module: bf_calendar_hold
 #. odoo-python
@@ -41,9 +112,64 @@ msgid "A slot cannot be held for itself."
 msgstr "Une plage ne peut pas être retenue pour elle-même."
 
 #. module: bf_calendar_hold
+#: model:ir.model.fields,help:bf_calendar_hold.field_calendar_event__bf_hold_proposal_out
+msgid ""
+"A time you proposed to the organiser of an invitation you received. It is "
+"released when the organiser moves the meeting there or turns the proposal "
+"down."
+msgstr ""
+"Une heure que vous avez proposée à l'organisateur d'une invitation reçue. "
+"Elle se libère quand il y déplace la rencontre ou refuse la proposition."
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.bf_calendar_hold_answer_view_form
+msgid "Accept"
+msgstr "Accepter"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_counter_sent
+msgid "Another time proposed"
+msgstr "Une autre heure proposée"
+
+#. module: bf_calendar_hold
+#. odoo-javascript
+#: code:addons/bf_calendar_hold/static/src/xml/hold_popover.xml:0
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.view_calendar_event_form_hold
+msgid "Answer"
+msgstr "Répondre"
+
+#. module: bf_calendar_hold
+#: model:ir.model,name:bf_calendar_hold.model_bf_calendar_hold_answer
+msgid "Answer a time proposed by a guest"
+msgstr "Répondre à une heure proposée par un invité"
+
+#. module: bf_calendar_hold
+#. odoo-python
+#: code:addons/bf_calendar_hold/models/calendar_event_proposal.py:0
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.bf_calendar_hold_answer_view_form
+msgid "Answer the proposed time"
+msgstr "Répondre à l'heure proposée"
+
+#. module: bf_calendar_hold
+#. odoo-python
+#: code:addons/bf_calendar_hold/models/calendar_event_proposal.py:0
+msgid "Answer the time proposed by %(name)s"
+msgstr "Répondre à l'heure proposée par %(name)s"
+
+#. module: bf_calendar_hold
 #: model:ir.model,name:bf_calendar_hold.model_calendar_event
 msgid "Calendar Event"
-msgstr ""
+msgstr "Événement du calendrier"
+
+#. module: bf_calendar_hold
+#: model:mail.template,name:bf_calendar_hold.mail_template_counter_sent
+msgid "Calendar: Another time proposed to the organiser"
+msgstr "Agenda : une autre heure proposée à l'organisateur"
+
+#. module: bf_calendar_hold
+#: model:mail.template,name:bf_calendar_hold.mail_template_proposal_declined
+msgid "Calendar: Proposed time declined"
+msgstr "Agenda : heure proposée refusée"
 
 #. module: bf_calendar_hold
 #: model:ir.actions.server,name:bf_calendar_hold.ir_cron_bf_hold_cleanup_ir_actions_server
@@ -61,6 +187,31 @@ msgstr "Les plages candidates retenues pour déplacer cette rencontre."
 #: model_terms:ir.ui.view,arch_db:bf_calendar_hold.view_calendar_event_form_hold
 msgid "Choose this slot"
 msgstr "Choisir cette plage"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.bf_calendar_hold_answer_view_form
+msgid "Close"
+msgstr "Fermer"
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_bf_calendar_hold_answer__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_bf_calendar_hold_answer__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.bf_calendar_hold_answer_view_form
+msgid "Decline"
+msgstr "Refuser"
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_bf_calendar_hold_answer__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
 
 #. module: bf_calendar_hold
 #: model_terms:ir.ui.view,arch_db:bf_calendar_hold.view_calendar_event_form_hold
@@ -101,6 +252,18 @@ msgid "Held slots: %s"
 msgstr "Plages retenues : %s"
 
 #. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_counter_sent
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_proposal_declined
+msgid "Hello"
+msgstr "Bonjour"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_counter_sent
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_proposal_declined
+msgid "Hello,"
+msgstr "Bonjour,"
+
+#. module: bf_calendar_hold
 #: model_terms:ir.ui.view,arch_db:bf_calendar_hold.view_calendar_event_form_hold
 msgid "Hold slots"
 msgstr "Retenir des plages"
@@ -112,9 +275,66 @@ msgid "Hold slots: %s"
 msgstr "Retenir des plages : %s"
 
 #. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_proposal_declined
+msgid "I have another meeting at that time."
+msgstr "J'ai une autre rencontre à cette heure-là."
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_bf_calendar_hold_answer__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.bf_calendar_hold_answer_view_form
+msgid ""
+"Keep the planned time, release the proposed slot and write to the guest."
+msgstr ""
+"Garder l'heure prévue, libérer la plage proposée et écrire à l'invité."
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_bf_calendar_hold_answer__write_uid
+msgid "Last Updated by"
+msgstr "Dernière modification par"
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_bf_calendar_hold_answer__write_date
+msgid "Last Updated on"
+msgstr "Dernière modification le"
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_bf_calendar_hold_answer__meeting_id
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_counter_sent
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_proposal_declined
+msgid "Meeting"
+msgstr "Rencontre"
+
+#. module: bf_calendar_hold
 #: model_terms:ir.ui.view,arch_db:bf_calendar_hold.view_calendar_event_form_hold
 msgid "Move the meeting here and release its other held slots."
 msgstr "Déplace la rencontre ici et libère ses autres plages retenues."
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.bf_calendar_hold_answer_view_form
+msgid ""
+"Move the meeting to the proposed time, then review the notice to the guests."
+msgstr ""
+"Déplacer la rencontre à l'heure proposée, puis relire l'avis aux invités."
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_counter_sent
+msgid "My answer to the invitation:"
+msgstr "Ma réponse à l'invitation :"
+
+#. module: bf_calendar_hold
+#: model:mail.template,subject:bf_calendar_hold.mail_template_counter_sent
+msgid "New time proposed: {{ object.bf_hold_for_id.name }}"
+msgstr "Nouvelle heure proposée : {{ object.bf_hold_for_id.name }}"
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_bf_calendar_hold_answer__note
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.view_calendar_event_form_hold
+msgid "Note"
+msgstr "Note"
 
 #. module: bf_calendar_hold
 #: model_terms:ir.ui.view,arch_db:bf_calendar_hold.view_calendar_event_form_hold
@@ -122,8 +342,116 @@ msgid ""
 "Open the calendar on this meeting's week: each slot drawn there is held for "
 "this meeting."
 msgstr ""
-"Ouvre le calendrier sur la semaine de cette rencontre : chaque plage qu'on y "
-"trace est retenue pour elle."
+"Ouvre le calendrier sur la semaine de cette rencontre : chaque plage qu'on y"
+" trace est retenue pour elle."
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,help:bf_calendar_hold.field_bf_calendar_hold_answer__note
+msgid ""
+"Optional. Sent with your answer: in the change notice if you accept, in the "
+"email to the guest if you decline."
+msgstr ""
+"Facultatif. Part avec votre réponse : dans l'avis de changement si vous "
+"acceptez, dans le courriel à l'invité si vous refusez."
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.bf_calendar_hold_answer_view_form
+msgid "Optional: a few words for the guest"
+msgstr "Facultatif : quelques mots pour l'invité"
+
+#. module: bf_calendar_hold
+#. odoo-python
+#: code:addons/bf_calendar_hold/wizard/hold_answer.py:0
+msgid "Planned"
+msgstr "Prévue"
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_calendar_event__bf_hold_proposal_uid
+msgid "Proposal UID"
+msgstr "UID de la proposition"
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_calendar_event__bf_hold_proposal_activity_id
+msgid "Proposal activity"
+msgstr "Activité de la proposition"
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_bf_calendar_hold_answer__proposal_note
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_calendar_event__bf_hold_proposal_note
+msgid "Proposal note"
+msgstr "Note de la proposition"
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_calendar_event__bf_hold_proposal_rid
+msgid "Proposal occurrence"
+msgstr "Occurrence de la proposition"
+
+#. module: bf_calendar_hold
+#. odoo-python
+#: code:addons/bf_calendar_hold/wizard/hold_answer.py:0
+msgid "Proposed"
+msgstr "Proposée"
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_bf_calendar_hold_answer__proposed_by_id
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_calendar_event__bf_hold_proposed_by_id
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.view_calendar_event_form_hold
+msgid "Proposed by"
+msgstr "Proposée par"
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_calendar_event__bf_hold_proposal_out
+msgid "Proposed by me"
+msgstr "Proposée par moi"
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_bf_calendar_hold_answer__hold_id
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_proposal_declined
+msgid "Proposed time"
+msgstr "Heure proposée"
+
+#. module: bf_calendar_hold
+#. odoo-python
+#: code:addons/bf_calendar_hold/models/calendar_event_proposal.py:0
+msgid "Proposed time accepted: %(when)s (proposed by %(name)s)."
+msgstr "Heure proposée acceptée : %(when)s (proposée par %(name)s)."
+
+#. module: bf_calendar_hold
+#. odoo-python
+#: code:addons/bf_calendar_hold/models/calendar_event_proposal.py:0
+msgid ""
+"Proposed time declined: %(when)s (proposed by %(name)s). %(name)s was "
+"written to."
+msgstr ""
+"Heure proposée refusée : %(when)s (proposée par %(name)s). %(name)s en a été"
+" avisé par courriel."
+
+#. module: bf_calendar_hold
+#. odoo-python
+#: code:addons/bf_calendar_hold/models/calendar_event_proposal.py:0
+msgid ""
+"Proposed time declined: %(when)s (proposed by %(name)s). Nothing was sent to"
+" %(name)s."
+msgstr ""
+"Heure proposée refusée : %(when)s (proposée par %(name)s). Rien n'est parti "
+"vers %(name)s."
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_calendar_event__bf_hold_proposal_ids
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.view_calendar_event_form_hold
+msgid "Proposed times"
+msgstr "Heures proposées"
+
+#. module: bf_calendar_hold
+#: model:mail.template,description:bf_calendar_hold.mail_template_counter_sent
+msgid ""
+"Proposes another time to the organiser of an invitation received from "
+"outside, with the note, the answer to the invitation and the .ics "
+"(METHOD:COUNTER) their calendar reads"
+msgstr ""
+"Propose une autre heure à l'organisateur d'une invitation reçue de "
+"l'extérieur, avec la note, la réponse à l'invitation et le .ics "
+"(METHOD:COUNTER) que lit son agenda"
 
 #. module: bf_calendar_hold
 #: model_terms:ir.ui.view,arch_db:bf_calendar_hold.view_calendar_event_form_hold
@@ -137,13 +465,83 @@ msgid "Slots are held for a meeting, not for another held slot."
 msgstr "On retient des plages pour une rencontre, pas pour une autre plage."
 
 #. module: bf_calendar_hold
+#: model:ir.model.fields,field_description:bf_calendar_hold.field_bf_calendar_hold_answer__summary
+msgid "Summary"
+msgstr "Résumé"
+
+#. module: bf_calendar_hold
+#: model:mail.template,description:bf_calendar_hold.mail_template_proposal_declined
+msgid ""
+"Tells a guest who proposed another time that the meeting stays where it is, "
+"with the organiser's note and the .ics that says so to their calendar"
+msgstr ""
+"Dit à l'invité qui a proposé une autre heure que la rencontre reste où elle "
+"est, avec la note de l'organisateur et le .ics qui le dit à son agenda"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_proposal_declined
+msgid ""
+"Thank you for proposing another time. The meeting stays at the planned time."
+msgstr ""
+"Merci d'avoir proposé une autre heure. La rencontre reste à l'heure prévue."
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_counter_sent
+msgid "Thank you for the invitation. Would this other time work for you?"
+msgstr "Merci pour l'invitation. Cette autre heure vous conviendrait-elle ?"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_counter_sent
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_proposal_declined
+msgid "Thanks,<br/>"
+msgstr "Merci,<br/>"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_counter_sent
+msgid ""
+"The attached file lets your calendar accept or decline this time in one "
+"click."
+msgstr ""
+"Le fichier joint permet à votre agenda d'accepter ou de refuser cette heure "
+"en un clic."
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_proposal_declined
+msgid ""
+"The attached file tells your calendar that the proposed time was declined."
+msgstr ""
+"Le fichier joint indique à votre agenda que l'heure proposée est refusée."
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,help:bf_calendar_hold.field_bf_calendar_hold_answer__proposed_by_id
+#: model:ir.model.fields,help:bf_calendar_hold.field_calendar_event__bf_hold_proposed_by_id
+msgid ""
+"The guest who proposed this time (a \"propose new time\" answer received by "
+"email). Empty for a slot held by hand."
+msgstr ""
+"L'invité qui a proposé cette heure (une réponse « proposer un nouvel horaire"
+" » reçue par courriel). Vide pour une plage retenue à la main."
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,help:bf_calendar_hold.field_bf_calendar_hold_answer__meeting_id
 #: model:ir.model.fields,help:bf_calendar_hold.field_calendar_event__bf_hold_for_id
 msgid ""
-"The meeting this slot is held for. Choosing the slot moves that meeting here "
-"and releases its other held slots."
+"The meeting this slot is held for. Choosing the slot moves that meeting here"
+" and releases its other held slots."
 msgstr ""
 "La rencontre pour laquelle cette plage est retenue. Choisir la plage y "
 "déplace la rencontre et libère ses autres plages retenues."
+
+#. module: bf_calendar_hold
+#. odoo-python
+#: code:addons/bf_calendar_hold/models/calendar_event_proposal.py:0
+msgid "The organiser turned down the time you proposed: %(when)s."
+msgstr "L'organisateur a refusé l'heure que vous aviez proposée : %(when)s."
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,help:bf_calendar_hold.field_calendar_event__bf_hold_proposal_activity_id
+msgid "The « answer the proposed time » activity this slot raised."
+msgstr "L'activité « répondre à l'heure proposée » que cette plage a levée."
 
 #. module: bf_calendar_hold
 #. odoo-python
@@ -152,6 +550,78 @@ msgid "This event is not a held slot."
 msgstr "Cet événement n'est pas une plage retenue."
 
 #. module: bf_calendar_hold
+#. odoo-python
+#: code:addons/bf_calendar_hold/models/calendar_event_proposal.py:0
+msgid "This slot is not a time proposed by a guest."
+msgstr "Cette plage n'est pas une heure proposée par un invité."
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.view_calendar_event_form_hold
+msgid "Time proposed by"
+msgstr "Heure proposée par"
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,help:bf_calendar_hold.field_calendar_event__bf_hold_proposal_ids
+msgid "Times the guests proposed for this meeting, waiting for an answer."
+msgstr ""
+"Heures proposées par les invités pour cette rencontre, en attente d'une "
+"réponse."
+
+#. module: bf_calendar_hold
 #: model_terms:ir.ui.view,arch_db:bf_calendar_hold.view_calendar_event_form_hold
 msgid "To"
 msgstr "Fin"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_proposal_declined
+msgid "Tuesday 4 May 2021"
+msgstr "mardi 4 mai 2021"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_counter_sent
+msgid "Tuesday 4 May 2021, 11:00 AM - 12:00 PM (America/Toronto)"
+msgstr "mardi 4 mai 2021, 11 h 00 - 12 h 00 (America/Toronto)"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_proposal_declined
+msgid "Wednesday 5 May 2021"
+msgstr "mercredi 5 mai 2021"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_counter_sent
+msgid "Wednesday 5 May 2021, 2:00 PM - 3:00 PM (America/Toronto)"
+msgstr "mercredi 5 mai 2021, 14 h 00 - 15 h 00 (America/Toronto)"
+
+#. module: bf_calendar_hold
+#: model_terms:ir.ui.view,arch_db:bf_calendar_hold.mail_body_counter_sent
+msgid "Wednesday would suit me better."
+msgstr "Mercredi m'irait mieux."
+
+#. module: bf_calendar_hold
+#: model:ir.model.fields,help:bf_calendar_hold.field_bf_calendar_hold_answer__proposal_note
+#: model:ir.model.fields,help:bf_calendar_hold.field_calendar_event__bf_hold_proposal_note
+msgid "What the guest wrote with the proposal, if anything."
+msgstr "Ce que l'invité a écrit avec sa proposition, s'il y a lieu."
+
+#. module: bf_calendar_hold
+#. odoo-python
+#: code:addons/bf_calendar_hold/models/calendar_event_proposal.py:0
+msgid "You proposed another time to the organiser: %(when)s."
+msgstr "Vous avez proposé une autre heure à l'organisateur : %(when)s."
+
+#. module: bf_calendar_hold
+#: model:mail.template,subject:bf_calendar_hold.mail_template_proposal_declined
+msgid "{{ object.bf_hold_for_id.name }}: the planned time stands"
+msgstr "{{ object.bf_hold_for_id.name }} : l'heure prévue est maintenue"
+
+#. module: bf_calendar_hold
+#. odoo-python
+#: code:addons/bf_calendar_hold/models/calendar_event_proposal.py:0
+msgid "↪ Proposed by %(name)s: %(meeting)s"
+msgstr "↪ Proposée par %(name)s : %(meeting)s"
+
+#. module: bf_calendar_hold
+#. odoo-python
+#: code:addons/bf_calendar_hold/models/calendar_event_proposal.py:0
+msgid "↪ Proposed: %(meeting)s"
+msgstr "↪ Proposée : %(meeting)s"

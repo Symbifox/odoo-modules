@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+      La réponse « l'heure prévue reste » à l'invité qui a proposé
+      une autre heure. Rendu sur la PLAGE (elle porte l'heure proposée et
+      l'invité) ; la rencontre se lit par `object.bf_hold_for_id`.
+
+      Le .ics (METHOD:DECLINECOUNTER) n'est pas un rapport : il est fabriqué et
+      joint par `calendar.event._bf_proposal_send_decline`. La note de
+      l'organisateur voyage dans le contexte du rendu (`ctx`), la plage étant
+      libérée juste après l'envoi.
+    -->
+    <template id="mail_body_proposal_declined" name="Proposed time declined email body">
+        <t t-set="meeting" t-value="object.bf_hold_for_id"/>
+        <t t-set="brand" t-value="meeting._bf_mail_brand()"/>
+        <t t-set="mail_tz" t-value="meeting._bf_mail_tz()"/>
+        <t t-set="signature" t-value="meeting.bf_mail_signature()"/>
+        <t t-set="signer_name" t-value="meeting.bf_mail_signer_name()"/>
+        <t t-set="note" t-value="ctx.get('bf_proposal_note')"/>
+        <div>
+                                            <p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Proposed time</p>
+                                            <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
+                                                <t t-if="object.bf_hold_proposed_by_id.name">Hello <t t-out="object.bf_hold_proposed_by_id.name"/>,</t>
+                                                <t t-else="">Hello,</t>
+                                            </p>
+                                            <p style="margin:0 0 16px 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
+                                                Thank you for proposing another time. The meeting stays at the planned time.
+                                            </p>
+
+                                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td t-attf-style="background-color:#F5F7FA;border-left-width:3px; border-left-style:solid; border-left-color:{{ brand['primary'] }};padding:12px 16px;font-family:'Lexend','Segoe UI',Arial,sans-serif;">
+                                                            <div t-attf-style="font-size:16px;font-weight:600;color:{{ brand['dark'] }};" t-out="meeting.name or ''">Meeting</div>
+                                                            <div style="font-size:14px;color:#374151;margin-top:4px;">
+                                                                <t t-if="not meeting.allday">
+                                                                    <t t-out="format_datetime(dt=meeting.start, tz=mail_tz, dt_format='EEEE d MMMM y', lang_code=object.env.lang) or ''">Tuesday 4 May 2021</t>,
+                                                                    <t t-out="format_time(time=meeting.start, tz=mail_tz, time_format='short', lang_code=object.env.lang) or ''">11:00 AM</t>
+                                                                    (<t t-out="mail_tz"/>)
+                                                                </t>
+                                                                <t t-else="">
+                                                                    <t t-out="format_date(date=meeting.start_date, lang_code=object.env.lang) or ''">4 May 2021</t>
+                                                                </t>
+                                                            </div>
+                                                            <div style="font-size:13px;color:#9CA3AF;margin-top:4px;text-decoration:line-through;">
+                                                                <t t-if="not object.allday">
+                                                                    <t t-out="format_datetime(dt=object.start, tz=mail_tz, dt_format='EEEE d MMMM y', lang_code=object.env.lang) or ''">Wednesday 5 May 2021</t>,
+                                                                    <t t-out="format_time(time=object.start, tz=mail_tz, time_format='short', lang_code=object.env.lang) or ''">2:00 PM</t>
+                                                                </t>
+                                                                <t t-else="">
+                                                                    <t t-out="format_date(date=object.start_date, lang_code=object.env.lang) or ''">5 May 2021</t>
+                                                                </t>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+
+                                            <table t-if="note" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td t-attf-style="background-color:#F5F7FA;border-left-width:3px; border-left-style:solid; border-left-color:{{ brand['primary'] }};padding:12px 16px;font-size:14px;line-height:22px;color:#374151;white-space:pre-line;"><t t-out="note or ''">I have another meeting at that time.</t></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+
+                                            <p style="margin:0 0 16px 0;font-size:13px;line-height:21px;color:#6B7280;font-weight:300;">
+                                                The attached file tells your calendar that the proposed time was declined.
+                                            </p>
+
+                                            <p style="margin:20px 0 0 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
+                                                Thanks,<br/>
+                                                <t t-if="signature" data-o-mail-quote-container="1"><t t-out="signature" data-o-mail-quote="1"/></t>
+                                                <t t-else=""><strong t-attf-style="color:{{ brand['dark'] }};"><t t-out="signer_name"/></strong></t>
+                                            </p>
+        </div>
+    </template>
+
+    <record id="mail_template_proposal_declined" model="mail.template">
+        <field name="name">Calendar: Proposed time declined</field>
+        <field name="model_id" ref="calendar.model_calendar_event"/>
+        <field name="subject">{{ object.bf_hold_for_id.name }}: the planned time stands</field>
+        <field name="email_from">{{ (object.bf_hold_for_id.user_id.email_formatted or user.email_formatted or '') }}</field>
+        <field name="lang">{{ object.bf_hold_for_id.bf_mail_lang }}</field>
+        <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
+        <field name="description">Tells a guest who proposed another time that the meeting stays where it is, with the organiser's note and the .ics that says so to their calendar</field>
+        <field name="auto_delete" eval="False"/>
+        <field name="body_html" type="html">
+            <t t-call="bf_calendar_hold.mail_body_proposal_declined"/>
+        </field>
+    </record>
+
+    <!--
+      1.1.3 : la proposition d'une autre heure que J'ENVOIE à
+      l'organisateur d'une invitation reçue. Rendu sur la PLAGE sortante (elle
+      porte l'heure proposée et la note) ; la rencontre se lit par
+      `object.bf_hold_for_id`. Le .ics (METHOD:COUNTER) est fait par le module
+      de courriel et joint à l'envoi. La réponse (oui, peut-être, non) voyage
+      dans le contexte du rendu (`ctx`), déjà dans la langue du courriel.
+
+      Jusqu'à 1.1.2, ce courriel partait nu, sans marque ni signature, l'heure
+      écrite « 08:00 » sans fuseau.
+    -->
+    <template id="mail_body_counter_sent" name="Another time proposed email body">
+        <t t-set="meeting" t-value="object.bf_hold_for_id"/>
+        <t t-set="brand" t-value="meeting._bf_mail_brand()"/>
+        <t t-set="signature" t-value="meeting.bf_mail_signature()"/>
+        <t t-set="signer_name" t-value="meeting.bf_mail_signer_name()"/>
+        <t t-set="note" t-value="object.bf_hold_proposal_note"/>
+        <t t-set="answer" t-value="ctx.get('bf_counter_answer')"/>
+        <t t-set="organizer_name" t-value="ctx.get('bf_counter_organizer_name')"/>
+        <div>
+                                            <p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Another time proposed</p>
+                                            <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
+                                                <t t-if="organizer_name">Hello <t t-out="organizer_name"/>,</t>
+                                                <t t-else="">Hello,</t>
+                                            </p>
+                                            <p style="margin:0 0 16px 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
+                                                Thank you for the invitation. Would this other time work for you?
+                                            </p>
+
+                                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td t-attf-style="background-color:#F5F7FA;border-left-width:3px; border-left-style:solid; border-left-color:{{ brand['primary'] }};padding:12px 16px;font-family:'Lexend','Segoe UI',Arial,sans-serif;">
+                                                            <div t-attf-style="font-size:16px;font-weight:600;color:{{ brand['dark'] }};" t-out="meeting.name or ''">Meeting</div>
+                                                            <div style="font-size:14px;color:#374151;margin-top:4px;font-weight:600;" t-out="object._bf_proposal_when(lang=object.env.lang)">Wednesday 5 May 2021, 2:00 PM - 3:00 PM (America/Toronto)</div>
+                                                            <div style="font-size:13px;color:#9CA3AF;margin-top:4px;text-decoration:line-through;" t-out="meeting._bf_proposal_when(lang=object.env.lang, tz=object._bf_proposal_tz())">Tuesday 4 May 2021, 11:00 AM - 12:00 PM (America/Toronto)</div>
+                                                            <div t-if="answer" style="font-size:13px;color:#6B7280;margin-top:8px;">My answer to the invitation: <t t-out="answer"/></div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+
+                                            <table t-if="note" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td t-attf-style="background-color:#F5F7FA;border-left-width:3px; border-left-style:solid; border-left-color:{{ brand['primary'] }};padding:12px 16px;font-size:14px;line-height:22px;color:#374151;white-space:pre-line;"><t t-out="note or ''">Wednesday would suit me better.</t></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+
+                                            <p style="margin:0 0 16px 0;font-size:13px;line-height:21px;color:#6B7280;font-weight:300;">
+                                                The attached file lets your calendar accept or decline this time in one click.
+                                            </p>
+
+                                            <p style="margin:20px 0 0 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
+                                                Thanks,<br/>
+                                                <t t-if="signature" data-o-mail-quote-container="1"><t t-out="signature" data-o-mail-quote="1"/></t>
+                                                <t t-else=""><strong t-attf-style="color:{{ brand['dark'] }};"><t t-out="signer_name"/></strong></t>
+                                            </p>
+        </div>
+    </template>
+
+    <record id="mail_template_counter_sent" model="mail.template">
+        <field name="name">Calendar: Another time proposed to the organiser</field>
+        <field name="model_id" ref="calendar.model_calendar_event"/>
+        <field name="subject">New time proposed: {{ object.bf_hold_for_id.name }}</field>
+        <field name="email_from">{{ (object.bf_hold_for_id.user_id.email_formatted or user.email_formatted or '') }}</field>
+        <field name="lang">{{ object.bf_hold_for_id.user_id.lang }}</field>
+        <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
+        <field name="description">Proposes another time to the organiser of an invitation received from outside, with the note, the answer to the invitation and the .ics (METHOD:COUNTER) their calendar reads</field>
+        <field name="auto_delete" eval="False"/>
+        <field name="body_html" type="html">
+            <t t-call="bf_calendar_hold.mail_body_counter_sent"/>
+        </field>
+    </record>
+</odoo>

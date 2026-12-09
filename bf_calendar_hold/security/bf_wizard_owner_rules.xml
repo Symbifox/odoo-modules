@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The wizard is owner-scoped.
+
+    A TransientModel is a real table, and Odoo 18 adds no implicit "creator only"
+    restriction: with an ACL open to base.group_user and no record rule, any
+    internal user could read a colleague's answer (the proposed time and the
+    note typed for the guest) with a plain web_search_read, until the
+    autovacuum cron cleared it (and that cron can be off).
+
+    The rule is GLOBAL (no `groups`), like core's own wizard rules: it is ANDed
+    with everything else, so no administration group can reopen a colleague's
+    wizard row by accident. `create_uid` is the only column that says whom a
+    wizard belongs to; the "Answer" button opens it as the user who then fills
+    it in.
+
+    Not in noupdate: an upgrade restores the rule if it was edited by hand.
+-->
+<odoo>
+
+    <record id="bf_calendar_hold_answer_rule_owner" model="ir.rule">
+        <field name="name">Answer a proposed time: its author only</field>
+        <field name="model_id" ref="model_bf_calendar_hold_answer"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

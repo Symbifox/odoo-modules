@@ -14,9 +14,12 @@
             <attribute name="t-if">isEventEditable and !bfHoldFor</attribute>
         </xpath>
         <xpath expr="//t[@t-if='isEventDeletable']" position="before">
-            <a t-if="bfHoldFor and isEventEditable" href="#"
+            <a t-if="bfHoldFor and isEventEditable and !bfIsProposal and !props.record.rawRecord.bf_hold_proposal_out" href="#"
                class="btn btn-primary o_cw_popover_bf_hold_choose"
                t-on-click.prevent="bfChooseHold">Choose this slot</a>
+            <a t-if="bfIsProposal and isEventEditable" href="#"
+               class="btn btn-primary o_cw_popover_bf_proposal_answer"
+               t-on-click.prevent="bfAnswerProposal">Answer</a>
         </xpath>
     </t>
 

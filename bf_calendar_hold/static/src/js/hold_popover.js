@@ -45,6 +45,22 @@ patch(AttendeeCalendarCommonPopover.prototype, {
         return super.isEventDeletable;
     },
 
+    /** Une heure proposée par un invité se répond, elle ne se choisit pas. */
+    get bfIsProposal() {
+        const raw = this.props.record.rawRecord;
+        return Boolean(raw.bf_hold_proposed_by_id) && !raw.bf_hold_proposal_out;
+    },
+
+    async bfAnswerProposal() {
+        const action = await this.orm.call("calendar.event", "action_bf_proposal_answer", [
+            [this.props.record.id],
+        ]);
+        this.props.close();
+        this.actionService.doAction(action, {
+            onClose: () => this.props.model.load(),
+        });
+    },
+
     async bfChooseHold() {
         await this.orm.call("calendar.event", "action_bf_hold_choose", [
             [this.props.record.id],

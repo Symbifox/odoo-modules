@@ -51,12 +51,36 @@ moved onto it, the slot stayed on top of the meeting, in Odoo and in Nextcloud.
 - A slot whose Nextcloud address is refused is removed from Odoo, and the user is
   told it is still in Nextcloud.
 
+## Times proposed by a guest (1.1)
+
+A guest can answer an invitation with another time (iMIP `COUNTER`, Google
+Calendar's « Propose a new time »). `bf_email_management` reads that email and
+hands it to this module (soft link):
+
+- the proposed time, with its proposed **duration**, becomes a held slot of the
+  meeting, with nobody invited, a chatter note, and an « Answer the time proposed by … »
+  activity for the organiser;
+- **Answer** opens a dialog: **Accept** moves the meeting onto the slot in one
+  gesture, then opens `bf_calendar_invite`'s change notice prefilled with the
+  note; **Decline** releases the slot and writes to the guest, in the brand
+  layout, with the note and a `METHOD:DECLINECOUNTER` `.ics`;
+- a proposal that lands on the time the meeting already has (the organiser moved
+  it before the email was read) only leaves a note: nothing to decide.
+
+On the guest side, the time the user proposed to the organiser of a received
+invitation is held too, and released when the organiser moves the meeting there or
+declines. That proposal leaves in the brand layout, signed, its time written in
+the language's short format with the time zone named (1.1.3).
+
 ## Requirements
 
 - `calendar_nextcloud_sync` 18.0.2.25.0 or later: the original time of an
   occurrence, which links a slot back to its occurrence when Nextcloud recreates
   a series. The module depends on it even without a Nextcloud calendar.
-- `bf_calendar_invite`, for the Tentative status and its hatching.
+- `bf_calendar_invite` 18.0.7.6.0 or later, for the Tentative status and its
+  hatching, and the note of the change notice.
+- `bf_email_management` (optional, soft link) reads the proposals received by
+  email and sends the user's own.
 
 ## Not included
 
@@ -72,6 +96,11 @@ moved onto it, the slot stayed on top of the meeting, in Odoo and in Nextcloud.
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 18.0.1.1.4 | 2026-12-09 | The Answer dialog is owner-scoped: a global record rule keeps a colleague from reading another user's answer and note. |
+| 18.0.1.1.3 | 2026-12-05 | The time proposal sent to an organiser leaves in the brand layout, signed, with the time zone named; notes and the Answer dialog write times in the short format. |
+| 18.0.1.1.2 | 2026-12-04 | The "nothing to answer" note is translated. |
+| 18.0.1.1.1 | 2026-12-04 | A proposal on the meeting's current time leaves a note only; the decline note no longer starts with a blank line. |
+| 18.0.1.1.0 | 2026-12-04 | Times proposed by a guest become held slots, with Accept and Decline (see above). Requires `bf_calendar_invite` 18.0.7.6.0. |
 | 18.0.1.0.3 | 2026-10-31 | Choosing a slot no longer deletes the other slots from a Google calendar whose synchronisation is archived. |
 | 18.0.1.0.2 | 2026-10-18 | A slot follows its meeting's privacy when it changes later or when the slot is linked again, not only at creation, Nextcloud included. |
 | 18.0.1.0.1 | 2026-10-11 | The meeting's list of held slots is in calendar order and shows times to the minute. |
