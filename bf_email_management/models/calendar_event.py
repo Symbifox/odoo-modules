@@ -35,6 +35,19 @@ class CalendarEvent(models.Model):
         "identifies an event but proves nothing about who may change it.",
     )
 
+    def action_bf_imip_counter(self):
+        """Ouvre « Proposer une autre heure »."""
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Propose another time"),
+            "res_model": "bf.email.imip.counter",
+            "view_mode": "form",
+            "views": [(False, "form")],
+            "target": "new",
+            "context": {"default_event_id": self.id},
+        }
+
     # ------------------------------------------------------------------
     # Rappel par défaut sur les événements créés dans Odoo
     # ------------------------------------------------------------------

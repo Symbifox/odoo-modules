@@ -91,6 +91,77 @@ someone's request.
 
 ---
 
+## Browser extension
+
+Badge and system notifications for Brave/Chrome and Firefox. Same device token and
+pairing as the Thunderbird extension (`/auth/start?mode=code`). Counts on these routes
+are **flat** (`grouped=false`): every gesture targets one message.
+
+### `GET /extension/arrivals?since=<floor>&top=<highest cursor seen>&open=<id,id,…>&ext=<origin>` (auth)
+```json
+{"cursor": 5120, "reset": false, "items": [[5120, null], [4880, "2026-12-02 15:00:00"]],
+ "total": 2, "truncated": false, "gone": [5101], "dnd": false, "odoo_popup": true,
+ "frame": true, "counts": {…}}
+```
+Everything the **Odoo popup** would surface, within a **window of 2 days**, newest first:
+
+* **new**: id above `since`, inserted in the window, incoming, unread, not handled,
+  not muted, live account;
+* **woken**: snooze expired in the window (`snooze_woken_at`, set by the snooze wake-up
+  cron), incoming, not handled, not muted, live account, read or not — the Odoo popup
+  calls these back too. The second element of the item is the wake-up time.
+
+In **any folder**, not only the INBOX (a rule that files mail into a
+`popup_sticky_folders` folder is the very case the popup is for), and only when
+`bf.email.popup._mode_for(rec) != "none"` (account `popup_mode`, `popup_skip_bulk`, the
+row's `bf_no_popup`).
+
+* Why a window and not "after the highest id seen": ids are assigned at insert and
+  become visible at commit; the IMAP cron syncs every account in one transaction, so a
+  row can surface after rows with higher ids. Clients remember what they decided
+  **longer than the window** (3 days) and de-duplicate on `id` (or `id@woken`).
+* No `since`, or `since` or `top` above the mailbox's highest id (another or restored
+  database): `reset: true`. The client keeps `cursor` as its floor: a freshly paired
+  client never announces the whole inbox. `items` then holds what is already in the
+  window above that floor (snoozes woken before pairing): learnt, not announced.
+* Two caps of 500, one per kind (new, woken): a woken row keeps its old id and would
+  otherwise be pushed out by newer ones. What the Odoo popup silences (`bf_no_popup`,
+  account `popup_mode`, bulk on a `popup_skip_bulk` account) is filtered in SQL before
+  the caps.
+* Items come even during DND (`dnd: true`); clients hold them and summarise on exit.
+* `truncated`: a 500-candidate cap was hit; `total` is then a lower bound.
+* `odoo_popup`: the instance switch `bf_email.popup_enabled`. It does not filter
+  anything here; clients use it to decide whether an Odoo tab already shows the popup.
+* `gone`: among `open` (≤ 100 ids), those that no longer deserve a notification:
+  handled, snoozed, muted, not the caller's, or read — except a row woken from its
+  snooze within the window, which keeps its notification while read until handled.
+* `ext` (optional): the extension's own origin, `chrome-extension://<32 letters a-p>` or
+  `moz-extension://<uuid>`, matched in full. Kept on the device; that origin is then allowed in
+  `frame-ancestors` (side panel showing the full inbox): on the web client for its
+  owner's open session, and on the login page when it is loaded as a frame
+  (`Sec-Fetch-Dest: iframe`). `frame:
+  true` means the origin is in the list the caller's pages will carry; `false` otherwise
+  (any other value, more than 20 newer origins, switch
+  `bf_email_management.extension_frame` set to `0`). Only active devices of active
+  internal users, seen within 90 days, count.
+
+### `GET /extension/rows?ids=<id,id,…>&detail=discret|expediteur|extrait` (auth)
+`{"rows": [Message + {"sticky": false, "color": "blue", "account_label": "…"}]}` for at
+most 50 of the caller's rows that still surface; others are silently left out. `detail`
+follows the client's display setting: `extrait` returns everything, `expediteur`
+(default) drops `preview`, `discret` returns `{id, sticky}` only.
+
+### `POST /extension/seen` (auth) `{"email_ids": [12]}`
+The popup's « Vu »: `popup_mark_seen`. Writes nothing on the row; Odoo tabs drop their
+toast. Not a list of integers, or another user's row → 400.
+
+### `POST /extension/snooze` (auth) `{"email_id": 12}`
+The popup's « Reporter »: `popup_snooze` with the account's `popup_snooze_minutes`.
+Returns `{"email_id", "minutes", "until", "counts"}`. Already handled → 400 (snoozing it
+would bring it back to the inbox when the snooze expires).
+
+---
+
 ## Discovery
 
 ### `GET /ping` (public)

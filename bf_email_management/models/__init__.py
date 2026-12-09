@@ -29,6 +29,8 @@ from . import push_transport
 from . import popup_transport
 from . import bf_email_mobile
 from . import bf_email_extension
+from . import bf_email_navigateur
+from . import bf_email_cadre_navigateur
 from . import calendar_alarm_manager
 from . import calendar_attendee
 from . import calendar_event

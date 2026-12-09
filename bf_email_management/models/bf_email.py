@@ -5184,7 +5184,8 @@ class BfEmail(models.Model):
             ("is_handled", "=", True),
         ])
         if woken:
-            woken.write({"is_handled": False, "snoozed_until": False})
+            woken.write({"is_handled": False, "snoozed_until": False,
+                         "snooze_woken_at": now})
             _logger.info("bf.email: woke %s snoozed rows", len(woken))
             # Le report ne vaut que s'il RAPPELLE. Un courriel qui rentre en
             # boîte sans rien dire, c'est un courriel qu'on ne reverra qu'au
@@ -6040,6 +6041,17 @@ class BfEmail(models.Model):
                             received_at=imip.received_at(msg),
                         )
                     continue
+                if ev["method"] in imip.COUNTER_METHODS:
+                    # Même interrupteur que les réponses : une contre-
+                    # proposition EST une réponse d'invité, qui propose en plus
+                    # une heure.
+                    if apply_replies:
+                        self._imip_apply_counter_safely(
+                            ev, owner, sender, self_addrs,
+                            dmarc_failed=dmarc_failed,
+                            received_at=imip.received_at(msg),
+                        )
+                    continue
                 if not add_invites:
                     continue
                 if ev["method"] not in imip.ACTIONABLE_METHODS:
@@ -6255,6 +6267,175 @@ class BfEmail(models.Model):
         changed.with_context(**quiet).write({"state": state})
         self._imip_reply_note(changed, state, owner)
         return changed
+
+    # ------------------------------------------------------------------
+    # « Nouvelle heure proposée » (iMIP COUNTER / DECLINECOUNTER)
+    # ------------------------------------------------------------------
+    def _imip_apply_counter_safely(self, ev, owner, sender, self_addrs,
+                                   dmarc_failed=False, received_at=None):
+        """``_imip_apply_counter`` dans un point de reprise : une proposition
+        mal lue ne doit pas emporter l'enregistrement du courriel lui-même."""
+        try:
+            with self.env.cr.savepoint():
+                if ev["method"] == "DECLINECOUNTER":
+                    return self._imip_apply_declinecounter(
+                        ev, owner, sender, self_addrs, dmarc_failed=dmarc_failed)
+                return self._imip_apply_counter(
+                    ev, owner, sender, self_addrs,
+                    dmarc_failed=dmarc_failed, received_at=received_at,
+                )
+        except Exception:
+            _logger.exception(
+                "bf_email iMIP: %s %s de %s non appliqué (non fatal)",
+                ev.get("method"), ev.get("uid"), sender,
+            )
+            return self.env["calendar.event"]
+
+    def _imip_apply_counter(self, ev, owner, sender, self_addrs,
+                            dmarc_failed=False, received_at=None):
+        """Un invité propose une autre heure pour une rencontre de la boîte.
+
+        Le bouton « Proposer un nouvel horaire » de
+        Google envoie un vrai ``METHOD:COUNTER`` (UID de la série, scindée ou
+        non, ``RECURRENCE-ID``, heure proposée, PARTSTAT de l'invité). Jusqu'ici,
+        ils étaient jetés ici puis traités à la main.
+
+        Les gardes sont celles de REPLY, et pour les mêmes raisons : la boîte
+        organise, l'expéditeur est l'invité qui propose et a déjà sa ligne sur
+        la rencontre, pas d'échec DMARC, pas de réservation. En plus :
+
+        * UNE rencontre, et à venir. Une proposition sur une série entière
+          (sans ``RECURRENCE-ID``) ne dit pas quelle occurrence déplacer : elle
+          est notée, rien n'est posé ;
+        * l'ordre : une proposition qui n'est pas plus récente que la dernière
+          réponse de cet invité lue sur sa ligne est une relecture (deuxième
+          collecte, rattrapage) et ne repose pas de plage déjà tranchée.
+
+        La réponse (ACCEPTED, TENTATIVE…) qu'elle porte s'applique comme celle
+        d'un REPLY. Puis la plage : ``_bf_hold_counter_received``, que pose
+        ``bf_calendar_hold``. Lien MOU : ce module tourne aussi sans lui, et la
+        proposition est alors notée au fil de la rencontre.
+
+        ⚠️ Rien ne déplace la rencontre ici : la décision est à l'organisateur.
+        """
+        Event = self.env["calendar.event"]
+        organizer = ev.get("organizer") or ""
+        if not organizer or organizer not in self_addrs:
+            return Event
+        if not sender or sender in self_addrs:
+            return Event
+        if dmarc_failed:
+            _logger.info(
+                "bf_email iMIP: COUNTER %s ignoré, échec DMARC pour %r",
+                ev.get("uid"), sender,
+            )
+            return Event
+        events = self._imip_reply_events(ev, owner)
+        lines = events.attendee_ids.filtered(
+            lambda a: (tools.email_normalize(a.email or "") or "") == sender
+        )
+        events = lines.event_id
+        if not events:
+            _logger.info(
+                "bf_email iMIP: COUNTER %s de %r : aucune rencontre de %s où "
+                "l'expéditeur est invité", ev.get("uid"), sender, owner.login,
+            )
+            return Event
+        if len(events) > 1:
+            _logger.info(
+                "bf_email iMIP: COUNTER %s de %r vise %s occurrences (pas de "
+                "RECURRENCE-ID) : noté, aucune plage", ev.get("uid"), sender,
+                len(events),
+            )
+            self._imip_counter_note(events.sorted("start")[:1], lines[:1].partner_id, ev)
+            return Event
+        event = events
+        line = lines.filtered(lambda a: a.event_id == event)[:1]
+        now = fields.Datetime.now()
+        received = min(received_at, now) if received_at else now
+        stamp = fields.Datetime.to_datetime(ev.get("dtstamp"))
+        stamp = min(stamp, received) if stamp else received
+        deja = line.bf_imip_reply_stamp
+        if deja and stamp <= deja:
+            _logger.info(
+                "bf_email iMIP: COUNTER %s de %r déjà lu (estampe %s <= %s)",
+                ev.get("uid"), sender, stamp, deja,
+            )
+            return Event
+        if event.stop and event.stop < now:
+            return Event
+        # La réponse que porte la proposition, comme un REPLY. Elle estampe la
+        # ligne, ce qui fait d'une relecture du même courriel un no-op.
+        self._imip_apply_reply(
+            ev, owner, sender, self_addrs,
+            dmarc_failed=dmarc_failed, received_at=received_at,
+        )
+        if line.bf_imip_reply_stamp != stamp:
+            line.sudo().with_context(
+                tracking_disable=True, mail_notrack=True,
+                no_mail_to_attendees=True, dont_notify=True,
+            ).write({"bf_imip_reply_stamp": stamp})
+        partner = line.partner_id
+        if hasattr(event, "_bf_hold_counter_received"):
+            return event.sudo()._bf_hold_counter_received(
+                partner, ev.get("start"), ev.get("stop"),
+                allday=ev.get("allday"), comment=ev.get("comment") or "",
+                owner=owner, uid=ev.get("uid"),
+                recurrence_id=ev.get("recurrence_id"),
+            )
+        self._imip_counter_note(event, partner, ev)
+        return Event
+
+    def _imip_counter_note(self, event, partner, ev):
+        """La proposition, notée au fil quand aucune plage n'est posée."""
+        if not event:
+            return
+        owner_lang = event.user_id.lang or self.env.lang
+        env = self.with_context(lang=owner_lang).env
+        body = env._(
+            "%(name)s proposed another time: %(start)s - %(stop)s (UTC).",
+            name=partner.name or partner.email or "",
+            start=ev.get("start") or "", stop=ev.get("stop") or "",
+        )
+        if ev.get("comment"):
+            body = "%s %s" % (body, ev["comment"])
+        try:
+            with self.env.cr.savepoint():
+                event.sudo()._message_log(body=Markup.escape(body))
+        except Exception:
+            _logger.warning(
+                "bf_email iMIP: note de proposition non postée sur %s",
+                event.id, exc_info=True,
+            )
+
+    def _imip_apply_declinecounter(self, ev, owner, sender, self_addrs,
+                                   dmarc_failed=False):
+        """L'organisateur d'une invitation REÇUE refuse l'heure proposée.
+
+        Gardes de la voie REQUEST/CANCEL : l'expéditeur EST l'organisateur, il
+        est celui qui a créé l'événement chez nous (``x_imip_organizer``), et
+        pas d'échec DMARC. La plage de l'heure proposée est libérée
+        (``_bf_hold_counter_turned_down``, lien mou vers
+        ``bf_calendar_hold``) ; rien d'autre ne bouge.
+        """
+        Event = self.env["calendar.event"]
+        if dmarc_failed or not sender or sender in self_addrs:
+            return Event
+        if not ev.get("organizer") or ev["organizer"] != sender:
+            return Event
+        if not (set(ev.get("attendees") or []) & self_addrs):
+            return Event
+        CalendarEvent = self.env["calendar.event"].sudo()
+        if "x_imip_uid" not in CalendarEvent._fields:
+            return Event
+        event = CalendarEvent.search(
+            [("x_imip_uid", "=", ev["uid"]), ("user_id", "=", owner.id)], limit=1)
+        if not event or event.x_imip_organizer != sender:
+            return Event
+        if hasattr(event, "_bf_hold_counter_turned_down"):
+            return event._bf_hold_counter_turned_down(
+                ev.get("comment") or "", stamp=ev.get("dtstamp"))
+        return Event
 
     def _imip_reply_events(self, ev, owner):
         """The meetings a REPLY speaks for, among the owner's.

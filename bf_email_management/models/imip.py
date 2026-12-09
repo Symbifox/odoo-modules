@@ -37,6 +37,14 @@ _logger = logging.getLogger(__name__)
 # (``bf.email._imip_apply_reply``), which never creates anything.
 ACTIONABLE_METHODS = ("REQUEST", "CANCEL")
 
+# Les deux méthodes de la « nouvelle heure proposée » (RFC 5546
+# §3.2.7 et §3.2.8). COUNTER : un invité propose une autre heure pour une
+# rencontre que la boîte ORGANISE. DECLINECOUNTER : l'organisateur d'une
+# invitation REÇUE refuse l'heure que la boîte lui avait proposée. Ni l'une ni
+# l'autre ne déplace quoi que ce soit : la première pose une plage à trancher,
+# la seconde en libère une. Leur voie est à part, comme celle de REPLY.
+COUNTER_METHODS = ("COUNTER", "DECLINECOUNTER")
+
 # RFC 5545 §3.2.12 PARTSTAT → ``calendar.attendee.state``. DELEGATED and the
 # VTODO-only values have no counterpart and are left alone.
 REPLY_PARTSTATS = {
@@ -394,6 +402,9 @@ def _parse_vevent(vevent, method):
         "conference": _conference_url(
             vevent, _val("location"), _val("description")),
         "sequence": sequence,
+        # Ce que l'invité écrit avec une contre-proposition
+        # (COUNTER) ou l'organisateur avec un refus (DECLINECOUNTER).
+        "comment": _val("comment"),
     }
 
 

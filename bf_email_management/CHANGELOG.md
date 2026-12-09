@@ -4,6 +4,91 @@ All notable changes to `bf_email_management` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This module follows Odoo's `MAJOR.MINOR.PATCH` convention prefixed with the Odoo series (`18.0.X.Y.Z`).
 
+## [18.0.11.81.3] - 2026-12-05
+
+### Changed
+
+- **An email written in the chatter leaves as an ordinary email.** A message a
+  person types (Discussions subtype, no layout imposed by a module or a
+  template) goes to EXTERNAL recipients with its body and signature only,
+  through the `mail_layout_redige` layout, without the company wrapper (banner,
+  logo, tagline, footer). Internal recipients and automatic notices keep the
+  wrapper; when the Cc/Bcc composer merges everyone into one email, a colleague
+  in copy does not change what the client receives. Switch: system parameter
+  `bf_email.courriel_redige_sans_habillage` set to `0` puts the wrapper back.
+
+### Security
+
+- **The « Propose another time » wizard is owner-only too.**
+  `bf.email.imip.counter` carries the same global `ir.rule`
+  `[('create_uid', '=', user.id)]` as the fourteen other wizards, and the test
+  that compares the module's transient models with its list of covered wizards
+  now counts fifteen.
+
+## [18.0.11.81.2] - 2026-12-05
+
+### Changed
+
+- The time proposal sent to an organiser is rendered by `bf_calendar_hold`
+  (18.0.1.1.3) on the outgoing held slot, in the brand layout and signed, and
+  the slot is set BEFORE the send. Without that module the plain email is still
+  sent. Its time is written in the language's short format (« 8 h 00 », not
+  « 08:00 »).
+
+## [18.0.11.81.1] - 2026-12-04
+
+### Fixed
+
+- The COUNTER sent to an organiser carries a `Reply-To` set to the invited
+  address: without it, a written answer from the organiser went to the
+  company's catch-all.
+
+## [18.0.11.81.0] - 2026-12-04
+
+### Added
+
+- **« New time proposed » (iMIP COUNTER and DECLINECOUNTER, RFC 5546).** A
+  COUNTER received (Google's « Propose a new time ») is no longer dropped: it
+  goes through the same guards as a REPLY, its answer applies, and the proposed
+  time becomes a held slot of `bf_calendar_hold` (soft link; a chatter note
+  otherwise). A DECLINECOUNTER received releases the slot of the time the user
+  proposed.
+- **« Propose another time »** on a received invitation sends the organiser a
+  COUNTER built from the invitation's own `.ics` (UID, `RECURRENCE-ID`,
+  `SEQUENCE`), with Yes / Maybe / No and an optional note.
+
+## [18.0.11.80.0] - 2026-12-03
+
+### Added
+
+- **The full inbox in the browser extension's side panel.** An extension
+  cannot lift Odoo's refusal to be framed on its own, so the module allows it
+  for the **extension origins declared by a paired device** only.
+  `GET /extension/arrivals` accepts `ext`, the extension's origin
+  (`chrome-extension://` + 32 letters a-p, or `moz-extension://` + a UUID,
+  matched in full), kept on the device; the answer carries `frame: true` when
+  that origin is in the caller's allowed list. The login page receives
+  `frame-ancestors 'self' <origins>` only when loaded as a frame
+  (`Sec-Fetch-Dest: iframe`); the web client, session open, receives
+  `frame-ancestors <the person's origins>`. `X-Frame-Options` stays, other pages
+  are untouched, and without a declared origin nothing changes. Only active
+  devices of active internal users seen within 90 days count, at most 20
+  origins. Switch: `bf_email_management.extension_frame` set to `0`.
+
+## [18.0.11.79.0] - 2026-12-02
+
+### Added
+
+- **Four routes for the browser extension** (Brave/Chrome and Firefox):
+  `GET /extension/arrivals`, `GET /extension/rows`, `POST /extension/seen` and
+  `POST /extension/snooze`, under the same device token and pairing as the
+  Thunderbird extension. Notifications obey the same settings as the Odoo
+  popup; a freshly paired extension never announces the whole inbox. See
+  MOBILE_API.md.
+- A snooze that expires sets `snooze_woken_at` on the email, so a client that
+  reads what changed since its last poll sees a message back in the inbox under
+  its old id.
+
 ## [18.0.11.78.0] - 2026-12-02
 
 ### Changed

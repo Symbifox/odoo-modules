@@ -208,3 +208,407 @@ msgstr "un invité chez %s"
 #: code:addons/bf_email_management/models/bf_email.py:0
 msgid "a guest"
 msgstr "un invité"
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/models/bf_email.py:0
+msgid "%(name)s proposed another time: %(start)s - %(stop)s (UTC)."
+msgstr "%(name)s a proposé une autre heure : %(start)s - %(stop)s (UTC)."
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/wizard/bf_email_imip_counter.py:0
+msgid "%(name)s proposes another time for this meeting:"
+msgstr "%(name)s propose une autre heure pour cette rencontre :"
+
+#. module: bf_email_management
+#: model_terms:ir.ui.view,arch_db:bf_email_management.calendar_event_form_imip_counter
+msgid "Answer the organiser Maybe or No and propose another time, from Odoo."
+msgstr "Répondre Peut-être ou Non à l'organisateur et proposer une autre heure, depuis Odoo."
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/wizard/bf_email_imip_counter.py:0
+msgid "Answer: %(answer)s"
+msgstr "Réponse : %(answer)s"
+
+#. module: bf_email_management
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_imip_counter_view_form
+msgid "Close"
+msgstr "Fermer"
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_calendar_reminder_ack__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_dnd_held__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence_preview__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence_reply__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_account__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_account_setup__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_auto_log__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_browser__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_browser_line__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_cleanup__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_depot__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_guess_route__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_guess_route_line__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_held__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_identity__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_image_sender__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imap_backfill__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imip_counter__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_initial_sync__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_device__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_send__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_report_authority__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_report_wizard__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_reroute__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_condition__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_quick__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_quick_line__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_snooze__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_thread_mute__create_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_recipient_group__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_calendar_reminder_ack__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_dnd_held__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence_preview__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence_reply__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_account__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_account_setup__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_auto_log__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_browser__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_browser_line__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_cleanup__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_depot__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_guess_route__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_guess_route_line__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_held__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_identity__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_image_sender__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imap_backfill__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imip_counter__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_initial_sync__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_device__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_send__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_report_authority__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_report_wizard__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_reroute__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_condition__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_quick__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_quick_line__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_snooze__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_thread_mute__create_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_recipient_group__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_calendar_reminder_ack__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_dnd_held__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence_preview__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence_reply__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_account__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_account_setup__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_auto_log__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_browser__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_browser_line__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_cleanup__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_depot__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_guess_route__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_guess_route_line__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_held__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_identity__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_image_sender__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imap_backfill__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imip_counter__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_initial_sync__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_device__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_send__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_participant__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_report_authority__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_report_wizard__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_reroute__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_condition__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_quick__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_quick_line__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_snooze__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_thread_mute__display_name
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_recipient_group__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: bf_email_management
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_imip_counter_view_form
+msgid ""
+"Email the organiser a proposal their calendar understands, and hold the time"
+" in yours."
+msgstr "Envoyer à l'organisateur une proposition que son agenda comprend, et retenir l'heure dans le vôtre."
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imip_counter__start
+msgid "From"
+msgstr "De"
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_calendar_reminder_ack__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_dnd_held__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence_preview__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence_reply__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_account__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_account_setup__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_auto_log__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_browser__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_browser_line__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_cleanup__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_depot__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_guess_route__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_guess_route_line__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_held__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_identity__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_image_sender__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imap_backfill__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imip_counter__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_initial_sync__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_device__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_send__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_participant__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_report_authority__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_report_wizard__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_reroute__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_condition__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_quick__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_quick_line__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_snooze__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_thread_mute__id
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_recipient_group__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_calendar_reminder_ack__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_dnd_held__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence_preview__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence_reply__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_account__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_account_setup__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_auto_log__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_browser__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_browser_line__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_cleanup__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_depot__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_guess_route__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_guess_route_line__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_held__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_identity__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_image_sender__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imap_backfill__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imip_counter__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_initial_sync__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_device__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_send__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_report_authority__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_report_wizard__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_reroute__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_condition__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_quick__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_quick_line__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_snooze__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_thread_mute__write_uid
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_recipient_group__write_uid
+msgid "Last Updated by"
+msgstr "Dernière modification par"
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_calendar_reminder_ack__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_dnd_held__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence_preview__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_absence_reply__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_account__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_account_setup__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_auto_log__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_browser__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_browser_line__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_cleanup__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_depot__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_guess_route__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_guess_route_line__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_held__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_identity__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_image_sender__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imap_backfill__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imip_counter__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_initial_sync__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_device__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_mobile_send__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_report_authority__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_report_wizard__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_reroute__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_condition__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_quick__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_rule_quick_line__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_snooze__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_thread_mute__write_date
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_recipient_group__write_date
+msgid "Last Updated on"
+msgstr "Dernière modification le"
+
+#. module: bf_email_management
+#: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email_imip_counter__partstat__tentative
+msgid "Maybe"
+msgstr "Peut-être"
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imip_counter__event_id
+msgid "Meeting"
+msgstr "Rencontre"
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/wizard/bf_email_imip_counter.py:0
+msgid "New time proposed: %(name)s"
+msgstr "Nouvelle heure proposée : %(name)s"
+
+#. module: bf_email_management
+#: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email_imip_counter__partstat__declined
+msgid "No"
+msgstr "Non"
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imip_counter__note
+msgid "Note"
+msgstr "Note"
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/wizard/bf_email_imip_counter.py:0
+msgid "Only the person this invitation was sent to can propose another time."
+msgstr "Seule la personne à qui cette invitation a été envoyée peut proposer une autre heure."
+
+#. module: bf_email_management
+#: model:ir.model.fields,help:bf_email_management.field_bf_email_imip_counter__note
+msgid "Optional. Sent to the organiser with the proposal."
+msgstr "Facultatif. Envoyée à l'organisateur avec la proposition."
+
+#. module: bf_email_management
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_imip_counter_view_form
+msgid "Optional: a few words for the organiser"
+msgstr "Facultatif : quelques mots pour l'organisateur"
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imip_counter__organizer
+msgid "Organiser"
+msgstr "Organisateur"
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/models/calendar_event.py:0
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_imip_counter_view_form
+#: model_terms:ir.ui.view,arch_db:bf_email_management.calendar_event_form_imip_counter
+msgid "Propose another time"
+msgstr "Proposer une autre heure"
+
+#. module: bf_email_management
+#: model:ir.model,name:bf_email_management.model_bf_email_imip_counter
+msgid "Propose another time to the organiser"
+msgstr "Proposer une autre heure à l'organisateur"
+
+#. module: bf_email_management
+#: model_terms:ir.ui.view,arch_db:bf_email_management.bf_email_imip_counter_view_form
+msgid "Send the proposal"
+msgstr "Envoyer la proposition"
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/wizard/bf_email_imip_counter.py:0
+msgid "The original invitation could not be read. Nothing was sent."
+msgstr "L'invitation d'origine n'a pas pu être lue. Rien n'est parti."
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/wizard/bf_email_imip_counter.py:0
+msgid ""
+"The original invitation file is not kept on this meeting, so the organiser's"
+" calendar could not recognise the proposal. Nothing was sent."
+msgstr "Le fichier de l'invitation d'origine n'est pas gardé sur cette rencontre : l'agenda de l'organisateur ne reconnaîtrait pas la proposition. Rien n'est parti."
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/wizard/bf_email_imip_counter.py:0
+msgid "The proposed time is already past."
+msgstr "L'heure proposée est déjà passée."
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/wizard/bf_email_imip_counter.py:0
+msgid "The proposed time is the current time of the meeting."
+msgstr "L'heure proposée est l'heure actuelle de la rencontre."
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/wizard/bf_email_imip_counter.py:0
+msgid "The proposed time must end after it starts."
+msgstr "L'heure proposée doit finir après son début."
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/wizard/bf_email_imip_counter.py:0
+msgid ""
+"This meeting was not received as an invitation: there is no organiser to "
+"propose another time to."
+msgstr "Cette rencontre n'a pas été reçue comme invitation : il n'y a pas d'organisateur à qui proposer une autre heure."
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imip_counter__stop
+msgid "To"
+msgstr "À"
+
+#. module: bf_email_management
+#: model:ir.model.fields,help:bf_email_management.field_bf_email_imip_counter__partstat
+msgid ""
+"What the organiser reads next to your proposal, as in Google: \"has replied "
+"Maybe and proposed a new time\"."
+msgstr "Ce que l'organisateur lit à côté de votre proposition, comme dans Google : « a répondu Peut-être et proposé un nouvel horaire »."
+
+#. module: bf_email_management
+#: model:ir.model.fields.selection,name:bf_email_management.selection__bf_email_imip_counter__partstat__accepted
+msgid "Yes"
+msgstr "Oui"
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/wizard/bf_email_imip_counter.py:0
+msgid ""
+"You proposed another time to the organiser: %(start)s - %(stop)s (UTC)."
+msgstr "Vous avez proposé une autre heure à l'organisateur : %(start)s - %(stop)s (UTC)."
+
+#. module: bf_email_management
+#: model:ir.model.fields,field_description:bf_email_management.field_bf_email_imip_counter__partstat
+msgid "Your answer"
+msgstr "Votre réponse"
+
+#. module: bf_email_management
+#. odoo-python
+#: code:addons/bf_email_management/wizard/bf_email_imip_counter.py:0
+msgid "Your user has no email address."
+msgstr "Votre usager n'a pas d'adresse courriel."

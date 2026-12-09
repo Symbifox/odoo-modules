@@ -761,6 +761,32 @@ An invitation or cancellation whose DMARC check failed at the receiving
 server is ignored, like a reply (11.77.2): it neither changes nor creates a
 meeting, and stays in the inbox.
 
+### A new time proposed (11.81+)
+
+A guest's « Propose a new time » (iMIP `COUNTER`) is no longer dropped: it goes
+through the same guards as a `REPLY`, its answer applies, and the proposed time
+becomes a held slot of `bf_calendar_hold` (soft link; a chatter note
+otherwise). A `DECLINECOUNTER` releases the slot of the time the user proposed.
+**Propose another time** on a received invitation sends its organiser a
+`COUNTER` built from the invitation's own `.ics` (UID, `RECURRENCE-ID`,
+`SEQUENCE`), with Yes / Maybe / No, an optional note and a `Reply-To` set to the
+invited address. Its wizard is owner-only, like the others.
+
+### An email written in the chatter (11.81.3+)
+
+What a person types in the chatter (Discussions subtype, no layout imposed by a
+module or a template) reaches EXTERNAL recipients as an ordinary email, body
+and signature, without the company wrapper (`mail_layout_redige`). Internal
+recipients and automatic notices keep it. System parameter
+`bf_email.courriel_redige_sans_habillage` set to `0` restores the wrapper.
+
+### Browser extension (11.79+)
+
+Badge and system notifications for Brave/Chrome and Firefox, with the same
+pairing as the Thunderbird extension and the same filters as the Odoo popup,
+and (11.80) the full inbox in the extension's side panel, framed only for the
+extension origins a paired device declared. Routes in MOBILE_API.md.
+
 ### Desktop mail client extension API (11.71+)
 The Thunderbird extension talks to the same `/bf_email_management/mobile/v1/`
 API as the phone, with the same device pairing and bearer token:
@@ -1106,8 +1132,8 @@ About 1,500 tests in `tests/`: device-token lifecycle, thread folding and filter
 - **No raw email HTML rendered with active content (5.7+)** — inbound HTML is stored raw (`body_html`, only NUL-stripped) but the form Body tab renders a sanitized projection (`body_html_display` = `html_sanitize(body_html)`) and the IMAP-browser preview field is `sanitize=True`. `body_html` is kept raw only for the reply/forward builders, which `html_sanitize` at their own use sites. The OWL browser preview additionally renders inside a scriptless sandboxed `<iframe>`.
 - **Mobile devices are outside the admin zone (6.8+)** — `bf.email.mobile.device` stores live bearer tokens, so `group_email_admin` gets no read-all rule on it, the same reasoning that removed `bf.email.account` from the admin zone in 6.0. `device_token` and `pending_code` additionally carry `groups="group_email_admin"` to stay out of ordinary RPC reads, and no group has create rights — only the `auth/start` controller mints devices, in `sudo`. Mobile writes also refuse rows owned by another user: the owner rule alone would not stop an admin's phone from archiving somebody else's inbox, since the admin rule grants read on every mailbox.
 - **Mobile redirect allowlist (6.8+)** — `auth/start` only redirects to a scheme listed in `bf_email_management.mobile_redirect_schemes`; anything else is a flat 400. Without it the route is an open redirect handing a live exchange code to an arbitrary URL. Registered UnifiedPush endpoints are checked against private/loopback/link-local resolution **at registration and again at send time**, since DNS can be repointed after the fact.
-- **Wizards are owner-only (11.68.3+).** Each of the module's fourteen transient
-  models carries a global `ir.rule` `[('create_uid', '=', user.id)]` on all four
+- **Wizards are owner-only (11.68.3+).** Each of the module's transient
+  models (fourteen, then fifteen with `bf.email.imip.counter` in 11.81.3) carries a global `ir.rule` `[('create_uid', '=', user.id)]` on all four
   permissions: Odoo 18 applies no implicit creator restriction to transient
   models, and their ACL opens them to every employee, so a colleague could read
   another's form, IMAP password included. The upgrade empties those tables, the
@@ -1129,7 +1155,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-02, this version converts automatically to
+- **Change Date**: on 2030-12-09, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Changelog

@@ -80,4 +80,12 @@
       bf_email.imap_* rows from existing databases.
     -->
 
+    <!-- 18.0.11.81.3 : un courriel rédigé dans le chatter part vers
+         l'externe sans l'habillage de la société (corps et signature). « 0 »
+         rend l'habillage à tous, sans montée. -->
+    <record id="bf_email_courriel_redige_sans_habillage" model="ir.config_parameter">
+        <field name="key">bf_email.courriel_redige_sans_habillage</field>
+        <field name="value">1</field>
+    </record>
+
 </odoo>

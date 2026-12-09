@@ -680,4 +680,15 @@
         <field name="perm_unlink" eval="True"/>
     </record>
 
+    <!-- Le quinzième (18.0.11.81.3) : proposer une autre heure à l'organisateur. -->
+    <record id="bf_email_imip_counter_rule_owner" model="ir.rule">
+        <field name="name">Autre heure proposée : son auteur seul</field>
+        <field name="model_id" ref="model_bf_email_imip_counter"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
 </odoo>

@@ -250,6 +250,86 @@ class MailThread(models.AbstractModel):
         positions = [p for p in (minuscule.find(m) for m in self._BF_QUOTE_MARKERS) if p >= 0]
         return min(positions) if positions else -1
 
+    # ------------------------------------------------------------------
+    # Courriel rédigé : sans habillage pour l'externe
+    # ------------------------------------------------------------------
+    _BF_LAYOUT_REDIGE = "bf_email_management.mail_layout_redige"
+    _BF_PARAM_REDIGE = "bf_email.courriel_redige_sans_habillage"
+
+    def _bf_courriel_redige(self, message, recipients_group, msg_vals=False,
+                            render_values=None):
+        """Ce groupe reçoit-il un courriel RÉDIGÉ, à envoyer sans habillage ?
+
+        Ce qu'une personne écrit dans le chatter part chez un client comme un
+        courriel ordinaire, le corps et la signature ; l'habillage de la
+        société (bandeau, logo, devise, pied) reste aux avis automatiques. Sans
+        cela, un client recevait chaque réponse écrite à la main dans
+        l'enveloppe des avis.
+
+        Rédigé veut dire, tout ensemble :
+
+        * aucune mise en page imposée. Les avis des modules, les gabarits et
+          le billet de soutien en posent une (``bf_onboarding_base``,
+          ``bluefox_branding``, ``bf_helpdesk`` qui substitue la sienne AVANT
+          d'arriver ici) : ils gardent l'habillage. Sans mise en page, ce sont
+          les messages tapés par une personne et les courriels entrants relayés
+          aux correspondants en copie ;
+        * sous-type Discussions, de type commentaire ou courriel : une note,
+          un suivi de champ ou un avis système ne passe pas par ici ;
+        * aucun suivi de valeurs à afficher ;
+        * au moins un destinataire EXTERNE dans le groupe. Le cœur range les
+          comptes internes dans le groupe « user », qui garde la mise en page
+          d'Odoo et son bouton vers le dossier. Le composeur Cc/Cci
+          (``mail_composer_cc_bcc``) fond tous les destinataires en UN seul
+          courriel : un collègue en copie ne doit pas habiller ce que reçoit
+          le client. Un ancien employé archivé compte
+          comme externe, comme pour le cœur.
+
+        Le paramètre ``bf_email.courriel_redige_sans_habillage`` à « 0 »
+        rend l'habillage à tous, sans montée.
+
+        ⚠️ ``msg_vals`` fourni fait foi pour la mise en page : le cœur n'y
+        relit pas le message (il ne le fait que pour quelques clés comme le
+        sous-type). Un ``msg_vals`` partiel sans mise en page conclurait donc
+        « rédigé » sur le seul message_type/sous-type qu'il porte ; absent,
+        on lit le message stocké (envoi différé de ``mail_post_defer``).
+        """
+        param = self.env["ir.config_parameter"].sudo().get_param(
+            self._BF_PARAM_REDIGE, "1")
+        if (param or "").strip() in ("0", "false", "False"):
+            return False
+        if msg_vals:
+            layout = msg_vals.get("email_layout_xmlid")
+            message_type = msg_vals.get("message_type")
+            subtype_id = msg_vals.get("subtype_id")
+        else:
+            layout = message.email_layout_xmlid
+            message_type = message.message_type
+            subtype_id = message.subtype_id.id
+        if layout:
+            return False
+        if message_type not in ("comment", "email"):
+            return False
+        if not subtype_id or subtype_id != self.env["ir.model.data"]._xmlid_to_res_id(
+                "mail.mt_comment", raise_if_not_found=False):
+            return False
+        if (render_values or {}).get("tracking_values"):
+            return False
+        # Le cœur y met des id de partenaires ; un appelant qui rejoue le rendu
+        # y met parfois les fiches de `_notify_get_recipients` (des dict).
+        partner_ids = [
+            r.get("id") if isinstance(r, dict) else r
+            for r in ((recipients_group or {}).get("recipients") or [])
+        ]
+        partner_ids = [p for p in partner_ids if p]
+        if not partner_ids:
+            return False
+        internes = self.env["res.users"].sudo().search([
+            ("partner_id", "in", partner_ids),
+            ("share", "=", False),
+        ]).partner_id.ids
+        return bool(set(partner_ids) - set(internes))
+
     def _notify_by_email_render_layout(self, message, recipients_group,
                                        msg_vals=False, render_values=None):
         """Poser la signature au-dessus de la citation, pas sous elle.
@@ -272,9 +352,17 @@ class MailThread(models.AbstractModel):
         signature parce qu'on n'a pas retrouvé son ancre serait pire que la
         poser trop bas.
         """
+        if self._bf_courriel_redige(message, recipients_group, msg_vals, render_values):
+            msg_vals = dict(msg_vals or {}, email_layout_xmlid=self._BF_LAYOUT_REDIGE)
         valeurs = dict(render_values or {})
         signature = valeurs.get("signature") or ""
-        corps = (msg_vals or {}).get("body") or message.body or ""
+        # 🔴 L'ancre se cherche dans le corps que le gabarit REND :
+        # `message.body`, stocké donc nettoyé (le nettoyeur ajoute
+        # `data-o-mail-quote` au <blockquote>). Le corps de `msg_vals` est
+        # celui d'avant : sur un envoi immédiat (composeur, Cc/Cci), l'ancre
+        # ne se retrouvait jamais et la signature tombait SOUS la citation,
+        # habillage ou pas (mesuré).
+        corps = message.body or (msg_vals or {}).get("body") or ""
         depart = self._bf_quote_offset(corps)
         if not (valeurs.get("email_add_signature") and signature.strip() and depart > 0):
             return super()._notify_by_email_render_layout(

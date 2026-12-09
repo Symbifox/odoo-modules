@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Courriel RÉDIGÉ : ce qu'une personne a écrit dans le chatter part comme un
+         courriel ordinaire, le corps et la signature, sans bandeau, logo, devise ni pied.
+         Choisi par `mail.thread._bf_courriel_redige` quand le groupe compte un destinataire
+         externe ; les avis automatiques (gabarits, mise en page imposée) gardent l'habillage.
+
+         ⚠️ Le corps sort tel quel (`message.body`) : `_notify_by_email_render_layout` y retrouve
+         l'ouverture de la citation pour glisser la signature au-dessus, comme dans l'habillage.
+         `data-bf-redige` marque ce rendu : les essais le reconnaissent par lui, pas par l'absence
+         d'une table (une signature réelle en porte). Une police est posée, sinon Outlook rend
+         le texte en Times New Roman. -->
+    <template id="mail_layout_redige" name="Courriel rédigé : corps et signature, sans habillage">
+        <div data-bf-redige="1" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.5;">
+            <t t-out="message.body"/>
+            <div t-if="email_add_signature and signature and not (is_html_empty and is_html_empty(signature))"
+                 style="margin-top: 16px; font-size: 13px;">
+                <t t-out="signature"/>
+            </div>
+        </div>
+    </template>
+</odoo>

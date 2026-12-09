@@ -1,6 +1,6 @@
-"""Les quatorze assistants `bf.email.*` et leur propriétaire.
+"""Les quinze assistants `bf.email.*` et leur propriétaire.
 
-Aucun des quatorze modèles
+Aucun des quatorze premiers modèles
 transitoires du module n'avait de règle d'enregistrement, et leur ACL les ouvre
 à tout employé en lecture, écriture, création et suppression. Odoo 18 n'impose
 plus de restriction implicite au créateur sur un transitoire : un collègue
@@ -9,7 +9,7 @@ compris — par un simple `web_search_read`.
 
 Ce que ces essais prouvent :
 
-* pour CHACUN des quatorze, le formulaire de A est fermé à B — la recherche
+* pour CHACUN des quinze, le formulaire de A est fermé à B — la recherche
   est aveugle ET la lecture directe lève — tandis que A garde le sien ;
 * le mot de passe quitte la ligne d'assistant sur TOUS les chemins de sortie,
   y compris le refus « il manque le serveur IMAP » et un échec survenu APRÈS
@@ -52,9 +52,9 @@ class FausseSession:
     def logout(self):
         return None
 
-# Les quatorze, et le minimum qu'il faut pour en poser un en base. L'ordre est
+# Les quinze, et le minimum qu'il faut pour en poser un en base. L'ordre est
 # celui du fichier de sécurité, pour qu'un ajout futur se voie des deux côtés.
-QUATORZE = (
+QUINZE = (
     "bf.email.account.setup",
     "bf.email.browser",
     "bf.email.browser.line",
@@ -69,6 +69,7 @@ QUATORZE = (
     "bf.email.cleanup",
     "bf.email.initial.sync",
     "bf.email.imap.backfill",
+    "bf.email.imip.counter",
 )
 
 
@@ -112,7 +113,7 @@ class TestAssistantsProprietaire(TransactionCase):
 
     # ------------------------------------------------------------------
     def _poser(self, modele):
-        """Une ligne d'assistant, posée par A, pour chacun des quatorze."""
+        """Une ligne d'assistant, posée par A, pour chacun des quinze."""
         Assistant = self.env[modele].with_user(self.a)
         if modele == "bf.email.account.setup":
             return Assistant.create({
@@ -163,13 +164,20 @@ class TestAssistantsProprietaire(TransactionCase):
         if modele == "bf.email.imap.backfill":
             return Assistant.create({
                 "account_id": self.compte.id, "folder": "INBOX"})
+        if modele == "bf.email.imip.counter":
+            rencontre = self.env["calendar.event"].with_user(self.a).create({
+                "name": "Rencontre de A", "start": "2026-12-10 14:00:00",
+                "stop": "2026-12-10 15:00:00"})
+            return Assistant.create({
+                "event_id": rencontre.id, "start": "2026-12-10 16:00:00",
+                "stop": "2026-12-10 17:00:00", "note": "Note de A"})
         raise AssertionError("modèle non couvert : %s" % modele)
 
     # ------------------------------------------------------------------
-    def test_les_quatorze_sont_couverts_par_une_regle(self):
+    def test_les_quinze_sont_couverts_par_une_regle(self):
         """La liste des essais et celle du module ne doivent pas diverger.
 
-        🔴 C'est l'essai qui attrape le quinzième assistant : un transitoire
+        🔴 C'est l'essai qui attrape le seizième assistant : un transitoire
         ajouté au module sans règle fait tomber celui-ci, sans qu'il faille le remarquer.
         """
         transitoires = {
@@ -179,9 +187,9 @@ class TestAssistantsProprietaire(TransactionCase):
             ])
         }
         self.assertEqual(
-            transitoires, set(QUATORZE),
+            transitoires, set(QUINZE),
             "un transitoire bf.email.* n'est pas dans la liste des essais")
-        for modele in QUATORZE:
+        for modele in QUINZE:
             with self.subTest(modele=modele):
                 regles = self.env["ir.rule"].sudo().search([
                     ("model_id.model", "=", modele)])
@@ -203,7 +211,7 @@ class TestAssistantsProprietaire(TransactionCase):
                         % modele)
 
     def test_le_formulaire_d_un_collegue_lui_est_ferme(self):
-        for modele in QUATORZE:
+        for modele in QUINZE:
             with self.subTest(modele=modele):
                 ligne = self._poser(modele)
                 self.env.invalidate_all()
@@ -220,7 +228,7 @@ class TestAssistantsProprietaire(TransactionCase):
                     self.env[modele].with_user(self.b).browse(ligne.id).read(["id"])
 
     def test_l_auteur_garde_son_formulaire(self):
-        for modele in QUATORZE:
+        for modele in QUINZE:
             with self.subTest(modele=modele):
                 ligne = self._poser(modele)
                 self.env.invalidate_all()

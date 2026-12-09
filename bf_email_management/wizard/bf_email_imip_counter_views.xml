@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Proposer une autre heure à l'organisateur d'une invitation
+         reçue. Le bouton vit dans la boîte à boutons du formulaire de la
+         rencontre : ce module ne dépend pas de bf_calendar_invite, dont l'en-tête
+         porte les autres gestes. -->
+    <record id="bf_email_imip_counter_view_form" model="ir.ui.view">
+        <field name="name">bf.email.imip.counter.form</field>
+        <field name="model">bf.email.imip.counter</field>
+        <field name="arch" type="xml">
+            <form string="Propose another time">
+                <group>
+                    <field name="event_id" readonly="1"/>
+                    <field name="organizer" readonly="1"/>
+                    <field name="partstat" widget="radio" options="{'horizontal': true}"/>
+                    <field name="start"/>
+                    <field name="stop"/>
+                    <field name="note" placeholder="Optional: a few words for the organiser"/>
+                </group>
+                <footer>
+                    <button name="action_send" type="object" string="Send the proposal" class="btn-primary"
+                            help="Email the organiser a proposal their calendar understands, and hold the time in yours."/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="calendar_event_form_imip_counter" model="ir.ui.view">
+        <field name="name">calendar.event.form.bf_email.imip_counter</field>
+        <field name="model">calendar.event</field>
+        <field name="inherit_id" ref="calendar.view_calendar_event_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <field name="x_imip_uid" invisible="1"/>
+                <field name="x_imip_organizer" invisible="1"/>
+                <button name="action_bf_imip_counter" type="object" icon="fa-clock-o"
+                        string="Propose another time"
+                        invisible="not x_imip_uid or not x_imip_organizer or not user_can_edit"
+                        help="Answer the organiser Maybe or No and propose another time, from Odoo."/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

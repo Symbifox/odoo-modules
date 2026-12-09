@@ -38,3 +38,4 @@ access_bf_email_participant,bf.email.participant,model_bf_email_participant,base
 access_bf_email_participant_admin,bf.email.participant admin,model_bf_email_participant,group_email_admin,1,0,0,0
 access_bf_email_depot,bf.email.depot,model_bf_email_depot,base.group_user,1,0,0,0
 access_bf_email_depot_admin,bf.email.depot admin,model_bf_email_depot,group_email_admin,1,1,1,1
+access_bf_email_imip_counter,bf.email.imip.counter,model_bf_email_imip_counter,base.group_user,1,1,1,1

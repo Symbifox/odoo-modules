@@ -1038,6 +1038,50 @@ class BfEmailMobileApi(http.Controller):
             return _json({"error": "missing_headers"}, 400)
         return _json(request.env["bf.email"].extension_resolve(entetes))
 
+    # ── Extension de navigateur ──────────────────────────────────────
+    @http.route(f"{BASE}/extension/arrivals", type="http", auth="public",
+                methods=["GET"], csrf=False, save_session=False)
+    @_authed
+    def extension_arrivals(self, device, **kw):
+        """Ce qui fait surface depuis le plancher, filtré comme l'avis d'Odoo.
+
+        Lecture seule : rien n'est marqué lu, rien n'est annoncé ailleurs.
+        ``open`` est la liste des avis encore affichés sur le poste, pour
+        savoir lesquels retirer (lus, traités ou reportés ailleurs).
+        """
+        resultat = request.env["bf.email"].extension_arrivals(
+            since=kw.get("since"), open_ids=kw.get("open"), top=kw.get("top"))
+        # L'origine de l'extension : le cadre du panneau latéral ne s'ouvre
+        # qu'à elle (models/bf_email_cadre_navigateur.py, 80.0).
+        resultat["frame"] = device._navigateur_declarer_origine(kw.get("ext"))
+        return _json(resultat)
+
+    @http.route(f"{BASE}/extension/rows", type="http", auth="public",
+                methods=["GET"], csrf=False, save_session=False)
+    @_authed
+    def extension_rows(self, device, **kw):
+        """Le détail des seules lignes que le poste n'a pas encore annoncées."""
+        return _json(request.env["bf.email"].extension_rows(
+            kw.get("ids"), detail=kw.get("detail")))
+
+    @http.route(f"{BASE}/extension/seen", type="http", auth="public",
+                methods=["POST"], csrf=False, save_session=False)
+    @_authed
+    def extension_seen(self, device, **kw):
+        """« Vu » : retirer aussi l'avis des onglets Odoo, sans rien écrire."""
+        data = _body(**kw)
+        return _json(request.env["bf.email"].extension_seen(
+            data.get("email_ids")))
+
+    @http.route(f"{BASE}/extension/snooze", type="http", auth="public",
+                methods=["POST"], csrf=False, save_session=False)
+    @_authed
+    def extension_snooze(self, device, **kw):
+        """« Reporter » : la durée réglée sur le compte, comme l'avis d'Odoo."""
+        data = _body(**kw)
+        return _json(request.env["bf.email"].extension_snooze(
+            data.get("email_id")))
+
     # ── Pourriel ─────────────────────────────────────────────
     @http.route(f"{BASE}/report/options", type="http", auth="public",
                 methods=["POST"], csrf=False, save_session=False)

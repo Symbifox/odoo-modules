@@ -80,3 +80,7 @@ from . import test_battement_verrou
 from . import test_destinataires_en_chaine
 # Le cœur sans le pont du Cc et du Cci.
 from . import test_sans_pont_cc_bcc
+from . import test_extension_navigateur
+from . import test_cadre_navigateur
+from . import test_imip_counter
+from . import test_courriel_redige
