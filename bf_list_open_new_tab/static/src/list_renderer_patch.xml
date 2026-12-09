@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="web.ListRenderer.RecordRow" t-inherit-mode="extension">
+        <xpath expr="//tr[hasclass('o_data_row')]" position="attributes">
+            <attribute name="t-on-mousedown">(ev) => this.onBfRowMouseDown(record, ev)</attribute>
+            <attribute name="t-on-auxclick">(ev) => this.onBfRowAuxClick(record, ev)</attribute>
+        </xpath>
+    </t>
+</templates>

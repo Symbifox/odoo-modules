@@ -7,7 +7,7 @@ Custom Odoo 18 Community Edition modules developed by [Les services de consultat
 Every module in this repository ships its full source. What differs is what you
 may do with it, and there are three regimes.
 
-**115 modules are LGPL-3.** Use them, modify them, redistribute them, build a
+**116 modules are LGPL-3.** Use them, modify them, redistribute them, build a
 product on them. Nothing is asked in return. These are the single-purpose
 modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
@@ -295,6 +295,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_letter_writer` | Letter Writer | 18.0.2.2.2 | BUSL-1.1 | Branded official-letter editor: 5 letterhead modes, field merge (`{{ }}`), a library of 12 everyday business letters and quick-text blocks in French and English, email + PDF send |
 | `bf_lexend` | Lexend Typeface | 18.0.3.1.2 | LGPL-3 | Self-hosted Lexend font (two weights, WOFF2 on screen, TTF in PDFs) for the backend and website, plus a Lexend option on the company font for PDF reports |
 | `bf_linkpage` | Pages de liens | 18.0.10.2.0 | BUSL-1.1 | Public link page for a person, a client organisation or a one-off, whose links are resolved from your own records rather than retyped, with a branded QR code for email signatures |
+| `bf_list_open_new_tab` | Ouvrir une ligne de liste dans un nouvel onglet | 18.0.1.1.1 | LGPL-3 | Ctrl+click, Cmd+click or middle-click on a list row opens the record in a new tab, like a link; My Activities opens the related document |
 | `bf_live_base` | Séance en direct : le socle | 18.0.1.1.0 | BUSL-1.1 | The projected palette, the contrast calculation and the brand ramp, shared by every live-session screen |
 | `bf_llm` | Symbifox — LLM Provider | 18.0.1.2.0 | LGPL-3 | Provider-agnostic LLM access (chat + document/vision extraction) for Symbifox modules |
 | `bf_mail_company_voice` | Company Voice for Automatic Notices | 18.0.1.1.0 | LGPL-3 | Automatic notices speak for the company, never as « Public user » or a bot. |
