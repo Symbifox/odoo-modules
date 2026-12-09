@@ -106,7 +106,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_babillard_celebrations` | Babillard : célébrations | 18.0.1.1.0 | BUSL-1.1 | A delivered group greeting card appears on the noticeboard |
 | `bf_babillard_event` | Babillard : événements | 18.0.1.1.0 | BUSL-1.1 | Upcoming events appear on the noticeboard and follow their changes |
 | `bf_babillard_gamification` | Babillard : reconnaissance | 18.0.1.1.0 | BUSL-1.1 | A badge given by a colleague appears on the noticeboard |
-| `bf_babillard_home` | Babillard : accueil | 18.0.1.0.2 | BUSL-1.1 | What you still have to read, on the dashboard |
+| `bf_babillard_home` | Babillard : accueil | 18.0.1.0.3 | BUSL-1.1 | What you still have to read, on the dashboard |
 | `bf_babillard_pulse` | Babillard : pulse | 18.0.1.0.3 | BUSL-1.1 | The displayable results of a closed pulse wave appear on the noticeboard |
 | `bf_babillard_survey` | Noticeboard: Odoo surveys | 18.0.1.1.1 | BUSL-1.1 | An editor announces an open Odoo survey on the feed, with its link — and an open live session, with its join code |
 | `bf_bi` | BF BI | 18.0.1.9.0 | BUSL-1.1 | Design and edit dashboards on screen, straight from Odoo's views, with external sources: Excel, Nextcloud, OneDrive, Google Sheets, web APIs, PostgreSQL |
@@ -115,13 +115,13 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_bi_hour_bank` | BF BI - Hour banks | 18.0.1.0.4 | BUSL-1.1 | Hour banks dashboard: balances computed by the hour bank module, adjustments |
 | `bf_bi_report` | BF BI Reports | 18.0.1.0.4 | BUSL-1.1 | Power BI style reports on named measures: slicers, cross-filtering, drill-through, rich visuals |
 | `bf_bi_timesheet` | BF BI - Professional services | 18.0.1.0.3 | BUSL-1.1 | Professional services dashboard: hours, revenue, labour cost and margin |
-| `bf_bloc_notes` | BF Bloc-notes | 18.0.4.6.5 | LGPL-3 | Rich quick notes with multi-record links, sharing with named people, groups and channels, one-click activity conversion, free colors and three layouts, keyboard shortcuts, and systray icon (Alt+N) |
+| `bf_bloc_notes` | BF Bloc-notes | 18.0.4.6.6 | LGPL-3 | Rich quick notes with multi-record links, sharing with named people, groups and channels, one-click activity conversion, free colors and three layouts, keyboard shortcuts, and systray icon (Alt+N) |
 | `bf_booking` | Symbifox Booking Core | 18.0.2.0.0 | BUSL-1.1 | Booking core of the appointment family: bookable types, resources and combinations, availability, booking lifecycle, minimal portal |
 | `bf_bookmarks` | Signets partagés | 18.0.1.7.2 | BUSL-1.1 | Company, team and personal bookmarks kept in Odoo and carried to the browser by the Symbifox extension |
 | `bf_budget` | Budgets opérationnels | 18.0.1.5.1 | BUSL-1.1 | Operating budget by ledger position, compared against actual and committed spend |
 | `bf_budget_analytic` | Budgets opérationnels — second axe analytique | 18.0.1.0.0 | BUSL-1.1 | Unfolds a budget line into the analytic lines it reads, each viewer under their own rights, and shows the hours beside the dollars |
 | `bf_budget_campaign` | Budgets opérationnels — campagnes | 18.0.1.2.1 | BUSL-1.1 | Ties a campaign to an analytic account: it knew what it earned, now it knows what it spent |
-| `bf_budget_dashboard` | Budgets opérationnels — tuile tableau de bord | 18.0.1.0.0 | BUSL-1.1 | Home-screen tile: open-budget consumption, flagged lines and variance against the theoretical |
+| `bf_budget_dashboard` | Budgets opérationnels — tuile tableau de bord | 18.0.1.0.1 | BUSL-1.1 | Home-screen tile: open-budget consumption, flagged lines and variance against the theoretical |
 | `bf_budget_digest` | Budgets opérationnels — digest quotidien | 18.0.1.0.1 | BUSL-1.1 | Daily digest section: the flagged lines of the open budgets the recipient is responsible for |
 | `bf_budget_expense` | Budgets opérationnels — notes de frais | 18.0.1.1.0 | BUSL-1.1 | Approved expense reports count as committed before they are posted |
 | `bf_budget_forecast` | Budgets opérationnels — prévision glissante | 18.0.1.1.0 | BUSL-1.1 | A forecast re-made every month over 12 to 18 months, with comparable vintages |
@@ -177,7 +177,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_cx_ai` | Expérience client : analyse IA des verbatims | 18.0.1.2.4 | LGPL-3 | Sentiment, themes and a one-line summary of customer comments, through the AI bridge |
 | `bf_cx_appointment` | Expérience client : feedback post-rendez-vous | 18.0.1.3.2 | BUSL-1.1 | Three-smiley feedback request when an appointment is completed (opt-in) |
 | `bf_cx_crm` | Expérience client - sondage post-perte CRM | 18.0.1.2.0 | BUSL-1.1 | Automatic win/loss survey when a CRM opportunity is marked lost |
-| `bf_cx_dashboard` | Expérience client - tuile tableau de bord | 18.0.1.2.0 | BUSL-1.1 | NPS tile with pending detractors and open complaints on the Symbifox dashboard |
+| `bf_cx_dashboard` | Expérience client - tuile tableau de bord | 18.0.1.2.1 | BUSL-1.1 | NPS tile with pending detractors and open complaints on the Symbifox dashboard |
 | `bf_cx_digest` | Expérience client - digest quotidien | 18.0.1.2.0 | BUSL-1.1 | Customer-experience section (follow-ups, complaints, NPS) in the daily digest |
 | `bf_cx_fundraising` | Expérience client : sondage donateur | 18.0.1.1.0 | AGPL-3 | Donor experience survey after a donation is confirmed (fundraising suite) |
 | `bf_cx_gamification` | Expérience client : XP Fox Quest | 18.0.1.1.0 | BUSL-1.1 | Fox Quest XP for closed-loop follow-ups and resolved complaints |
@@ -216,7 +216,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_email_privacy` | Gestion des courriels — pont Vie privée (Loi 25) | 18.0.3.5.0 | BUSL-1.1 | Rétention et destruction du contenu de bf.email, adossées au calendrier de conservation, avec inscription au registre |
 | `bf_email_systray` | Boîte de réception bf.email — barre Odoo | 18.0.2.3.0 | LGPL-3 | Systray button opening the bf.email inbox with a (read + unread) counter |
 | `bf_employee_experience` | Expérience employé | 18.0.1.1.3 | BUSL-1.1 | Benefits catalogue, rule-based eligibility, usage register and retention indicators |
-| `bf_employee_experience_dashboard` | Expérience employé — tuile tableau de bord | 18.0.1.1.0 | BUSL-1.1 | Benefits take-up, and a count of paid benefits nobody claims |
+| `bf_employee_experience_dashboard` | Expérience employé — tuile tableau de bord | 18.0.1.1.1 | BUSL-1.1 | Benefits take-up, and a count of paid benefits nobody claims |
 | `bf_employee_experience_digest` | Expérience employé — digest quotidien | 18.0.1.0.3 | BUSL-1.1 | "Benefits" digest section: pending claims, usages with no entitlement, benefits nobody takes |
 | `bf_employee_experience_expense` | Expérience employé — notes de frais | 18.0.1.1.0 | BUSL-1.1 | An approved expense becomes a benefit usage, at real cost |
 | `bf_employee_experience_health` | Expérience employé — allergies | 18.0.1.4.0 | BUSL-1.1 | Allergies and food allergies, readable only by the person and by whoever organises |
@@ -262,8 +262,8 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_helpdesk` | Symbifox — Helpdesk | 18.0.4.16.5 | AGPL-3 | Branded helpdesk extension: per-team public form, hour-bank ribbon, waiting states, ntfy critical hook, persona panel, knowledge-matrix link, ticket→meeting, IA triage via Gen, CSAT on close, branded portal, dashboard tile, IMAP gateway hardening, SLA + macros + auto-tag + auto-ack, ticket timesheets (hour-bank deduction), branded client updates |
 | `bf_helpdesk_digest` | Helpdesk — Section du digest quotidien | 18.0.1.0.5 | LGPL-3 | Adds an « Assistance » section to the daily digest: the reader's open tickets and their daily helpdesk notifications |
 | `bf_helpdesk_merge` | Helpdesk — Doublons, fusion et incidents | 18.0.1.3.4 | AGPL-3 | Complete ticket merge (timesheets, attachments, followers, internal notes), duplicate suggestions at creation, parent incidents with a grouped reply |
-| `bf_home` | Accueil Symbifox | 18.0.2.2.0 | BUSL-1.1 | Home screen replacing the app grid, ordered by who is blocked: your day, what waits on others, money, risk — every figure opens its filtered list |
-| `bf_hosting_patch` | Hébergement — Mises à jour du système | 18.0.4.7.1 | LGPL-3 | Fleet update state per installed system — pending packages, kernel, reboots — and applies updates on command via a queue the machines poll |
+| `bf_home` | Accueil Symbifox | 18.0.3.1.0 | BUSL-1.1 | Home screen replacing the app grid, ordered by who is blocked: your day, what waits on others, money, risk — every figure opens its filtered list |
+| `bf_hosting_patch` | Hébergement — Mises à jour du système | 18.0.4.7.2 | LGPL-3 | Fleet update state per installed system — pending packages, kernel, reboots — and applies updates on command via a queue the machines poll |
 | `bf_hosting_patch_digest` | Hébergement — Mises à jour système : section du digest | 18.0.1.2.0 | LGPL-3 | Fleet update section for the daily digest: silent when all is well, always present when a machine stops reporting |
 | `bf_hosting_status` | Hosting Status Page | 18.0.1.5.0 | BUSL-1.1 | A status page per hosted client, opened by a private link: services, versions, health and recent updates. |
 | `bf_hour_bank` | Banque d'heures | 18.0.1.18.1 | BUSL-1.1 | Automated tracking of client hour banks with threshold-based proactive notifications (unbilled hours, % of allocated budget, balance floor) |
@@ -467,7 +467,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_studio_light` | Symbifox — Forge | 18.0.7.1.3 | BUSL-1.1 | Field builder for Odoo Community: add custom fields (incl. polymorphic reference with model whitelist), smart buttons (count via JSON controller, no compute Python), and inject them in views without writing a module — survives `-u all` upgrades |
 | `bf_subscription` | Abonnements | 18.0.1.10.2 | BUSL-1.1 | Paid subscription management with correlation to vendor bills |
 | `bf_subscription_daily_digest` | Abonnements — section du digest quotidien | 18.0.1.1.1 | BUSL-1.1 | Adds an 'Upcoming renewals' section to the daily digest |
-| `bf_subscription_dashboard` | Abonnements — carte du tableau de bord | 18.0.1.1.1 | BUSL-1.1 | Adds a subscription summary card to the Symbifox home screen |
+| `bf_subscription_dashboard` | Abonnements — carte du tableau de bord | 18.0.1.1.2 | BUSL-1.1 | Adds a subscription summary card to the Symbifox home screen |
 | `bf_subscription_expense` | Abonnements — notes de frais | 18.0.1.0.2 | BUSL-1.1 | A subscription paid through an expense report counts in the subscription's costs |
 | `bf_subscription_hosting` | Hébergement — pont vers les abonnements | 18.0.1.0.1 | BUSL-1.1 | Create a subscription from a hosting domain (avoids double-entering recurring costs). |
 | `bf_survey_answer_sheet` | Survey Answer Sheet | 18.0.1.2.1 | LGPL-3 | Each completed response filed by itself: a branded PDF of the answers, password-protected, in the respondent's own folder |
@@ -589,7 +589,7 @@ file inside each module governs and carries its exact parameters.
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later four years after its release**.
-- **115 modules: LGPL-3.** Use, modify and redistribute them freely. The
+- **116 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
 - **14 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
   Community Association code that is itself AGPL-3. Five are the fundraising
