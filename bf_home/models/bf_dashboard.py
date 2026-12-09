@@ -396,8 +396,12 @@ class BfDashboard(models.AbstractModel):
         # montrer autrement qu'en affichant un zéro rassurant.
         return {
             "updates_pending": maj_total,
-            "advisories_to_fix": securite["a_corriger"],
-            "advisories_severe": securite["graves"],
+            # Le compte d'AVIS s'affichait sous « Parc exposé »
+            # (quelques composants peuvent porter des centaines d'avis). La tuile compte
+            # les composants à monter ; repli sur les avis quand bf_devops est
+            # plus ancien que `composants`.
+            "advisories_to_fix": securite.get("composants", securite["a_corriger"]),
+            "advisories_severe": securite.get("composants_graves", securite["graves"]),
             "modules_to_review": securite["modules_a_reviser"],
             "last_reconciliation": securite["dernier_rapprochement"],
         }

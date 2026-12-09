@@ -661,7 +661,8 @@ class BfHome(models.AbstractModel):
         sent = Rec.search_count([("report_state", "=", "sent")])
         pct = self._pct(sent, total)
         return [{
-            "icon": "bf_meeting", "title": _("Meetings"), "model": "meeting.record",
+            "key": "panel_meetings", "icon": "bf_meeting", "title": _("Meetings"),
+            "model": "meeting.record",
             "stats": [
                 {"k": _("Recorded"), "v": total},
                 {"k": _("This month"), "v": month},
@@ -700,8 +701,8 @@ class BfHome(models.AbstractModel):
         model = next((m for m in ("project.document", "project.knowledge.matrix",
                                   "project.credential") if self._readable(m)),
                      "project.knowledge.matrix")
-        return [{"icon": "project_knowledge_matrix", "title": _("Knowledge"),
-                 "model": model, "stats": stats}]
+        return [{"key": "panel_knowledge", "icon": "project_knowledge_matrix",
+                 "title": _("Knowledge"), "model": model, "stats": stats}]
 
     def _p_hosting(self):
         # ⚠️ `health_coverage` entre dans la garde : le domaine le lit
@@ -755,7 +756,7 @@ class BfHome(models.AbstractModel):
                     last.state, last.state)
                 stats.append({"k": _("Last backup"),
                               "v": "%s · %s" % (last.run_date.strftime(_("%m/%d")), label)})
-        return [{"icon": "hosting_management", "title": _("Hosting"),
+        return [{"key": "panel_hosting", "icon": "hosting_management", "title": _("Hosting"),
                  "model": "hosting.service", "stats": stats}]
 
     # -------------------------------------------------------------------- main

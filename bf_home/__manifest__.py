@@ -42,7 +42,10 @@ les collecteurs comptables passent par la même garde que les autres.
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.2.2.0",
+    # 18.0.3.1.0 : quatre widgets, masqués d'abord (Ma semaine,
+    #   Prochains rendez-vous, Pipeline, Raccourcis et notes) et le modèle
+    #   bf.home.shortcut. Les notes restent des bf.note.
+    "version": "18.0.3.1.0",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -53,14 +56,17 @@ les collecteurs comptables passent par la même garde que les autres.
     # this installs anywhere and each band appears only when its source exists.
     "depends": ["base", "web", "mail"],
     "data": [
-        # No ir.model.access row: bf.home and bf.dashboard are AbstractModels,
-        # which have no table and cannot carry one. Access is enforced where it
+        # Two tables, bf.home.layout (each user's arrangement of the screen)
+        # and bf.home.shortcut, hence the two security files. bf.home and bf.dashboard are
+        # AbstractModels, which have no table and cannot carry an access row. Access is enforced where it
         # belongs instead : every collector reads through the calling user, and
         # its @needs guard asks for the read right before reading, so a user
         # without rights on a model simply gets that band omitted. Raw-SQL and
         # sudo tiles also require a group, since record rules do not reach them
         # (before 18.0.2.0.1 those showed to every internal user, and
         # the others were omitted only after an AccessError in the log).
+        "security/ir.model.access.csv",
+        "security/bf_home_security.xml",
         "views/home_views.xml",
         "data/bf_home_data.xml",
     ],

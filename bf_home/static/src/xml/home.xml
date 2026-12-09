@@ -22,52 +22,61 @@
             <p><span class="bfh-gf">Gen</span><t t-esc="state.data.headline"/></p>
           </div>
           <div class="bfh-clock"><b t-esc="state.data.date"/></div>
+          <div class="bfh-tools">
+            <button class="btn btn-sm btn-light" title="Refresh" aria-label="Refresh"
+                    t-on-click="() => this.refresh()"><i class="fa fa-refresh"/></button>
+            <button class="btn btn-sm btn-light" t-att-aria-expanded="state.editing ? 'true' : 'false'"
+                    t-on-click="() => this.startEdit()"><i class="fa fa-sliders me-1"/>Customize</button>
+          </div>
         </div>
       </div>
 
       <div class="bfh-wrap bfh-main">
 
-        <!-- rien à signaler : un écran court est une bonne nouvelle -->
-        <div t-if="state.data.all_clear" class="bfh-band">
-          <div class="bfh-clear"><i/>Nothing needs your attention. Every monitored signal is green this morning.</div>
-        </div>
+        <!-- Une seule grille. Bandes, panneaux et tuiles en sont les
+             cases, chacune repérée par data-bfh-key ; la disposition de
+             l'usager devient une feuille de style (order, display: none).
+             L'écran n'est jamais reconstruit : les xpath des satellites sur
+             bf_dashboard.Dashboard résolvent comme avant. -->
+        <style t-esc="layoutCss"/>
+        <div class="bfh-grid" t-ref="grid" t-att-class="{'bfh-editing': state.editing}">
 
-        <div class="bfh-bands">
-        <section t-foreach="state.data.bands" t-as="band" t-key="band.key" class="bfh-band">
-          <header>
-            <h2 t-esc="band.title"/>
-            <span class="bfh-q" t-esc="band.q"/>
-            <span t-attf-class="bfh-n bfh-{{band.sev}}" t-esc="band.count"/>
-          </header>
-          <div class="bfh-rows">
-            <a t-foreach="band.rows" t-as="row" t-key="row_index"
-               class="bfh-row" href="#" t-on-click.prevent="() => this.openRow(row)">
-              <i t-attf-class="bfh-sev bfh-{{row.sev}}"/>
-              <img class="bfh-ico" t-att-src="iconUrl(row.icon)" alt=""
-                   onerror="this.style.visibility='hidden'"/>
-              <span class="bfh-what">
-                <b t-esc="row.title"/>
-                <span t-esc="row.sub"/>
-              </span>
-              <span class="bfh-age" t-esc="row.age"/>
-              <span class="bfh-go" t-esc="row.cta"/>
-            </a>
+          <!-- rien à signaler : un écran court est une bonne nouvelle -->
+          <div t-if="state.data.all_clear" class="bfh-band bfh-clear-band">
+            <div class="bfh-clear"><i/>Nothing needs your attention. Every monitored signal is green this morning.</div>
           </div>
-        </section>
-        </div>
 
-        <!-- l'état des lieux : information de fond, pas d'action -->
-        <section t-if="state.data.panels.length" class="bfh-state-head">
-          <h2>Where things stand</h2>
-          <span class="bfh-q">what is running, without asking anything of you</span>
-        </section>
-        <div t-if="state.data.panels.length" class="bfh-state">
-          <div t-foreach="state.data.panels" t-as="panel" t-key="panel.title" class="bfh-panel">
+          <section t-foreach="state.data.bands" t-as="band" t-key="band.key" class="bfh-band"
+                   t-att-data-bfh-key="'band_' + band.key" t-att-data-bfh-label="band.title">
+            <header>
+              <h2 t-esc="band.title"/>
+              <span class="bfh-q" t-esc="band.q"/>
+              <span t-attf-class="bfh-n bfh-{{band.sev}}" t-esc="band.count"/>
+            </header>
+            <div class="bfh-rows">
+              <a t-foreach="band.rows" t-as="row" t-key="row_index"
+                 class="bfh-row" href="#" t-on-click.prevent="() => this.openRow(row)">
+                <i t-attf-class="bfh-sev bfh-{{row.sev}}"/>
+                <img class="bfh-ico" t-att-src="iconUrl(row.icon)" alt=""
+                     onerror="this.style.visibility='hidden'"/>
+                <span class="bfh-what">
+                  <b t-esc="row.title"/>
+                  <span t-esc="row.sub"/>
+                </span>
+                <span class="bfh-age" t-esc="row.age"/>
+                <span class="bfh-go" t-esc="row.cta"/>
+              </a>
+            </div>
+          </section>
+
+          <!-- l'état des lieux : information de fond, pas d'action -->
+          <div t-foreach="state.data.panels" t-as="panel" t-key="panel.key or panel.title"
+               class="bfh-panel" t-att-data-bfh-key="panel.key" t-att-data-bfh-label="panel.title">
             <header>
               <img t-att-src="iconUrl(panel.icon)" alt=""
                    onerror="this.style.visibility='hidden'"/>
               <h3 t-esc="panel.title"/>
-              <a href="#" class="bfh-all" t-on-click.prevent="() => this.openPanel(panel)">Open</a>
+              <a href="#" class="bfh-all" t-on-click.prevent="() => this.openPanel(panel)">View all</a>
             </header>
             <t t-foreach="panel.stats" t-as="s" t-key="s.k">
               <!-- Presence, not truth: a meter of 0 is falsy, so `!s.meter` sent
@@ -82,19 +91,144 @@
               </div>
             </t>
           </div>
+
+          <!-- Les widgets : masqués tant que l'usager ne les
+               ajoute pas depuis « Personnaliser ». Même case que les panneaux. -->
+          <div t-foreach="state.data.widgets or []" t-as="w" t-key="w.key"
+               class="bfh-panel bfh-widget" t-att-data-bfh-key="w.key" t-att-data-bfh-label="w.title">
+            <header>
+              <img t-att-src="iconUrl(w.icon)" alt="" onerror="this.style.visibility='hidden'"/>
+              <h3 t-esc="w.title"/>
+              <!-- « View all », pas « Open » : les traductions JS sont fusionnées entre
+                   modules, et une dizaine traduisent « Open » par « Ouvert(e)(s) ». -->
+              <a t-if="w.model" href="#" class="bfh-all" t-on-click.prevent="() => this.openWidget(w)">View all</a>
+            </header>
+
+            <t t-if="w.kind === 'week'">
+              <div class="bfh-stat"><span>This week</span><b t-esc="w.total"/></div>
+              <div class="bfh-week" role="img" t-att-aria-label="weekLabel(w)">
+                <div t-foreach="w.days" t-as="d" t-key="d_index"
+                     t-att-class="{'bfh-day': true, 'bfh-today': d.today, 'bfh-future': d.future}"
+                     t-att-title="d.hours">
+                  <div class="bfh-day-bar"><i t-attf-style="height:{{d.pct}}%"/></div>
+                  <small t-esc="d.label"/>
+                </div>
+              </div>
+              <div t-foreach="w.projects" t-as="p" t-key="p_index" class="bfh-stat bfh-small">
+                <span t-esc="p.name"/><b t-esc="p.hours"/>
+              </div>
+            </t>
+
+            <t t-elif="w.kind === 'agenda'">
+              <p t-if="!w.events.length" class="bfh-empty">Nothing scheduled in the next two weeks.</p>
+              <a t-foreach="w.events" t-as="ev" t-key="ev.id" href="#" class="bfh-stat bfh-link"
+                 t-on-click.prevent="() => this.openRecord(w.model, ev.id)">
+                <span class="bfh-ev"><b t-esc="ev.name"/><small><t t-esc="ev.day"/> · <t t-esc="ev.hour"/></small></span>
+              </a>
+            </t>
+
+            <t t-elif="w.kind === 'pipeline'">
+              <p t-if="!w.stages.length" class="bfh-empty">No open opportunity.</p>
+              <t t-else="">
+                <div class="bfh-stat"><span t-esc="w.count_label"/><b t-esc="w.total"/></div>
+                <a t-foreach="w.stages" t-as="st" t-key="st.id or st_index" href="#" class="bfh-meter bfh-link"
+                   t-on-click.prevent="() => this.openStage(w, st)">
+                  <div class="bfh-lbl"><span><t t-esc="st.name"/> (<t t-esc="st.count"/>)</span><b t-esc="st.amount"/></div>
+                  <div class="bfh-bar"><i t-attf-style="width:{{st.pct}}%"/></div>
+                </a>
+              </t>
+            </t>
+
+            <t t-elif="w.kind === 'pad'">
+              <div class="bfh-shortcuts">
+                <t t-foreach="w.shortcuts" t-as="sc" t-key="sc.id">
+                  <span t-if="menuOf(sc.menu_id)" class="bfh-chip">
+                    <a href="#" t-on-click.prevent="() => this.openMenu(sc.menu_id)" t-esc="menuLabel(sc.menu_id)"/>
+                    <button class="btn btn-link" t-att-title="removeLabel(sc)" t-att-aria-label="removeLabel(sc)"
+                            t-on-click="() => this.removeShortcut(sc.id)"><i class="fa fa-times"/></button>
+                  </span>
+                </t>
+                <select class="form-select form-select-sm bfh-pick" aria-label="Add a shortcut"
+                        t-on-change="(ev) => this.addShortcut(ev)">
+                  <option value="">+ Add a shortcut…</option>
+                  <optgroup t-foreach="shortcutChoices" t-as="app" t-key="app.id" t-att-label="app.name">
+                    <option t-foreach="app.menus" t-as="m" t-key="m.id" t-att-value="m.id" t-esc="m.name"/>
+                  </optgroup>
+                </select>
+              </div>
+              <t t-if="w.can_note">
+                <a t-foreach="w.notes" t-as="n" t-key="n.id" href="#" class="bfh-stat bfh-link"
+                   t-on-click.prevent="() => this.openRecord('bf.note', n.id)">
+                  <span><i t-if="n.pinned" class="fa fa-thumb-tack me-1"/><t t-esc="n.name"/></span>
+                </a>
+                <div class="bfh-note-new">
+                  <textarea class="form-control form-control-sm" rows="2" placeholder="New note…"
+                            aria-label="New note" t-model="state.noteDraft"/>
+                  <button class="btn btn-sm btn-secondary" t-att-disabled="!state.noteDraft.trim() or state.padBusy"
+                          t-on-click="() => this.addNote()">Add</button>
+                </div>
+              </t>
+            </t>
+          </div>
+
+          <!-- Les chiffres. Section de l'accueil depuis l'absorption de
+               bf_dashboard. Le composant charge ses propres
+               données, donc un agrégateur comptable lent ne retarde pas les
+               bandes ; ses tuiles entrent dans la grille par display: contents
+               sur ses enveloppes (home.scss). -->
+          <div class="bfh-tiles">
+            <BfDashboard t-key="state.dashKey"/>
+          </div>
         </div>
 
-        <!-- Les chiffres. Section de l'accueil depuis l'absorption de
-             bf_dashboard : même écran, même porte, un seul
-             menu. Le composant charge ses propres données, donc un
-             agrégateur comptable lent ne retarde pas les bandes. -->
-        <section class="bfh-state-head">
-          <h2>The figures</h2>
-          <span class="bfh-q">money, operations and security</span>
-        </section>
-        <div class="bfh-tiles">
-          <BfDashboard/>
-        </div>
+        <!-- L'éditeur de disposition : une liste, pas un glisser sur la grille.
+             L'ordre affiché vient de la propriété CSS order, pas de l'ordre du
+             DOM, qu'un glisser sur place devrait lire ; et une liste se
+             parcourt au clavier (boutons monter, descendre). -->
+        <aside t-if="state.editing" class="bfh-editor" role="dialog" aria-label="Customize home">
+          <header>
+            <h2>Customize home</h2>
+            <p>Drag to reorder, or use the arrows. Hidden blocks stay hidden until you show them again.</p>
+          </header>
+          <ol class="bfh-ed-list" t-ref="edList">
+            <li t-foreach="state.draft" t-as="b" t-key="b.key" class="bfh-ed-item"
+                t-att-data-key="b.key" t-att-class="{'bfh-ed-hidden': b.hidden}">
+              <span class="bfh-ed-handle" title="Drag" aria-hidden="true"><i class="fa fa-bars"/></span>
+              <span class="bfh-ed-name">
+                <b t-esc="labelOf(b.key)"/>
+                <small>
+                  <t t-esc="kindOf(b.key)"/>
+                  <t t-set="absent" t-value="absentNote(b)"/>
+                  <t t-if="absent"> · <t t-esc="absent"/></t>
+                </small>
+              </span>
+              <button class="btn btn-sm btn-link" t-att-disabled="b_first"
+                      title="Move up" aria-label="Move up"
+                      t-on-click="() => this.move(b_index, -1)"><i class="fa fa-arrow-up"/></button>
+              <button class="btn btn-sm btn-link" t-att-disabled="b_last"
+                      title="Move down" aria-label="Move down"
+                      t-on-click="() => this.move(b_index, 1)"><i class="fa fa-arrow-down"/></button>
+              <button class="btn btn-sm btn-link" t-att-aria-pressed="b.hidden ? 'true' : 'false'"
+                      t-att-title="eyeLabel(b)" t-att-aria-label="eyeLabel(b)"
+                      t-on-click="() => this.toggle(b_index)">
+                <i t-attf-class="fa {{b.hidden ? 'fa-eye-slash' : 'fa-eye'}}"/>
+              </button>
+            </li>
+          </ol>
+          <footer>
+            <button class="btn btn-primary" t-att-disabled="state.saving" t-on-click="() => this.saveLayout()">Save</button>
+            <button class="btn btn-secondary" t-on-click="() => this.cancelEdit()">Cancel</button>
+            <button class="btn btn-link" t-on-click="() => this.resetLayout()"
+                    t-att-disabled="state.layout.source !== 'user'">
+              <t t-if="state.layout.has_default">Back to the default layout</t>
+              <t t-else="">Back to the original order</t>
+            </button>
+            <button t-if="state.layout.can_set_default" class="btn btn-link"
+                    t-on-click="() => this.saveDefault()">Make this the default for everyone</button>
+            <button t-if="state.layout.can_set_default and state.layout.has_default" class="btn btn-link text-danger"
+                    t-on-click="() => this.clearDefault()">Remove the default layout</button>
+          </footer>
+        </aside>
 
         <p class="bfh-foot">Apps are still one universal search away.</p>
       </div>

@@ -65,19 +65,36 @@
     .bfh-clock { margin-left: auto; color: var(--bfh-sky); font-size: 13px;
         b { color: #fff; font-size: 17px; font-weight: 600; } }
 
-    // ── bandes ───────────────────────────────────────────────────────
-    // One column on a laptop, two once there is room. align-items: start keeps
-    // a short band short instead of stretching it to match its neighbour, which
-    // is what turns a scannable screen into a wall of boxes.
+    // ── la grille ───────────────────────────────────────────
+    // Une seule grille pour les bandes, les panneaux et les tuiles des
+    // chiffres, pour que la disposition de chaque usager puisse mettre
+    // n'importe quel bloc n'importe où. Elle s'applique par `order` (la
+    // feuille que home.js tire de la disposition) : le DOM ne bouge jamais.
+    // align-items: start keeps a short block short instead of stretching it
+    // to match its neighbour, which turns a scannable screen into a wall.
     .bfh-main { padding: 24px 22px 60px; display: flex; flex-direction: column; gap: 22px; }
-    .bfh-bands { display: grid; gap: 22px; align-items: start; }
+    .bfh-grid {
+        display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 18px; align-items: start;
+        > * { grid-column: 1 / -1; }
+        // Un bloc à clé que la disposition ne nomme pas (la bande d'un satellite)
+        // vient après les blocs rangés, pas devant eux : order vaut 0 par défaut.
+        > [data-bfh-key] { order: 900; }
+        > .bfh-clear-band { order: -1; }
+    }
     @media (min-width: 1180px) {
         .bfh-wrap { max-width: 1320px; }
-        .bfh-bands { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        // The first band is the morning's headline; it keeps the full width.
-        .bfh-bands > :first-child { grid-column: 1 / -1; }
+        // Deux bandes côte à côte quand il y a la place. « Ce qui m'attend » est
+        // la manchette du matin : elle garde toute la largeur, où qu'on la range.
+        .bfh-grid > .bfh-band { grid-column: span 6; }
+        .bfh-grid > .bfh-band[data-bfh-key="band_today"] { grid-column: 1 / -1; }
+        // « Rien ne t'attend » porte aussi .bfh-band : sans cette règle, elle
+        // n'occupait que la moitié de la largeur.
+        .bfh-grid > .bfh-band.bfh-clear-band { grid-column: 1 / -1; }
     }
-
+    @media (min-width: 900px) {
+        .bfh-grid > .bfh-panel { grid-column: span 4; }
+    }
     .bfh-band {
         background: var(--bfh-paper); border: 1px solid var(--bfh-line); border-radius: 16px;
         overflow: hidden;
@@ -145,11 +162,6 @@
     }
 
     // ── état des lieux ───────────────────────────────────────────────
-    .bfh-state-head {
-        display: flex; align-items: baseline; gap: 12px; margin: 4px 2px -8px;
-        h2 { margin: 0; font-size: 16px; font-weight: 600; }
-    }
-    .bfh-state { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .bfh-panel {
         background: var(--bfh-paper); border: 1px solid var(--bfh-line); border-radius: 16px;
         padding: 17px 19px 19px;
@@ -173,6 +185,38 @@
     .bfh-bar { height: 7px; border-radius: 999px; background: var(--bfh-soft); overflow: hidden;
         i { display: block; height: 100%; border-radius: 999px; background: var(--bfh-ok-ink); } }
 
+    // ── les widgets ──────────────────────────────────
+    // Même case que les panneaux (.bfh-panel), donc même largeur dans la grille.
+    .bfh-widget {
+        .bfh-empty { margin: 4px 0 0; color: var(--bfh-muted); font-size: 13px; }
+        .bfh-small { font-size: 12.5px; padding: 5px 0; b { font-size: 13px; } }
+        .bfh-link { text-decoration: none; color: inherit; display: block;
+            &:hover { background: var(--bfh-soft); } }
+        a.bfh-stat { display: flex; }
+        .bfh-lbl span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        .bfh-lbl { gap: 10px; }
+    }
+    .bfh-ev { display: flex; flex-direction: column; min-width: 0;
+        b { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        small { color: var(--bfh-muted); font-size: 12px; } }
+    .bfh-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px;
+        margin: 10px 0 6px; }
+    .bfh-day { display: flex; flex-direction: column; align-items: center; gap: 4px;
+        small { font-size: 11px; color: var(--bfh-muted); }
+        &.bfh-today small { color: var(--bfh-blue); font-weight: 600; }
+        &.bfh-future .bfh-day-bar { opacity: 0.45; } }
+    .bfh-day-bar { width: 100%; height: 54px; border-radius: 6px; background: var(--bfh-soft);
+        display: flex; align-items: flex-end; overflow: hidden;
+        i { display: block; width: 100%; background: var(--bfh-blue); } }
+    .bfh-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .bfh-chip { display: inline-flex; align-items: center; border: 1px solid var(--bfh-line);
+        border-radius: 999px; padding: 2px 4px 2px 10px; font-size: 12.5px; background: var(--bfh-soft);
+        a { color: var(--bfh-ink); text-decoration: none; }
+        .btn-link { padding: 0 4px; color: var(--bfh-muted); font-size: 11px; } }
+    .bfh-pick { width: auto; max-width: 100%; }
+    .bfh-note-new { display: flex; gap: 6px; align-items: flex-end; margin-top: 10px;
+        textarea { resize: vertical; } }
+
     // ── les chiffres ───────────────────────────────────────
     // Les tuiles absorbées de bf_dashboard sont écrites en
     // Bootstrap, et cinq modules les étendent par xpath. On ne les restyle
@@ -194,6 +238,70 @@
         .card { border-radius: 14px; border-color: var(--bfh-line); }
         h5.text-uppercase { font-size: 13px; letter-spacing: .02em; }
     }
+    // Les tuiles entrent dans la grille de l'accueil : chaque enveloppe entre
+    // la grille et une tuile s'efface (display: contents), et les rangées
+    // Bootstrap avec elles. Les classes et les expressions sur lesquelles les
+    // satellites s'ancrent ne changent pas. Une tuile garde la largeur que sa
+    // classe Bootstrap lui donnait : col-lg (compteur) 3 colonnes sur 12,
+    // col-lg-4 (carte) 4, col-12 (tableau) toute la largeur.
+    .bfh-grid {
+        .bfh-tiles,
+        .o_bf_dashboard,
+        .o_bf_dashboard > .container-fluid,
+        .o_bf_dashboard > .container-fluid > .row { display: contents; }
+        .o_bf_dashboard > .container-fluid > .row > * {
+            // !important : les tuiles portent mb-3, que Bootstrap pose en !important ;
+            // sans lui, 16 px s'ajoutaient à l'écart de la grille sous chaque tuile.
+            grid-column: 1 / -1; width: auto; max-width: none; margin: 0 !important; padding: 0;
+            // Une tuile sans clé (un satellite d'avant 18.0.3.0.0) vient après les blocs rangés.
+            order: 1000;
+        }
+        // Les intertitres « Action needed » et « Modules » n'ont plus de sens dans
+        // une disposition libre : chaque tuile porte son propre libellé. Le bouton
+        // d'actualisation passe dans la barre du haut, où il recharge tout l'écran.
+        .o_bf_dashboard > .container-fluid > .row > .col-12:has(> h5),
+        // !important : la rangée porte d-flex, que Bootstrap pose en !important.
+        [data-bfh-role="toolbar"] { display: none !important; }
+        // Chargement et erreur des chiffres : sur toute la largeur, après les blocs rangés.
+        .o_bf_dashboard > div:not(.container-fluid) { grid-column: 1 / -1; order: 999; }
+        > .bfh-tiles .card { height: 100%; }
+    }
+    @media (min-width: 768px) {
+        .bfh-grid .o_bf_dashboard > .container-fluid > .row > .col-lg { grid-column: span 6; }
+        .bfh-grid .o_bf_dashboard > .container-fluid > .row > .col-lg-4 { grid-column: span 6; }
+    }
+    @media (min-width: 1180px) {
+        .bfh-grid .o_bf_dashboard > .container-fluid > .row > .col-lg { grid-column: span 3; }
+        .bfh-grid .o_bf_dashboard > .container-fluid > .row > .col-lg-4 { grid-column: span 4; }
+    }
+
+    // ── personnaliser ────────────────────────────────────────
+    .bfh-tools { display: flex; gap: 8px; align-items: center; }
+    .bfh-editing [data-bfh-key] { outline: 2px dashed var(--bfh-sky); outline-offset: 3px; }
+    .bfh-editor {
+        // Pas de min() : libsass le prend pour sa fonction à lui et refuse px contre vw,
+        // ce qui fait échouer la compilation du paquet web.assets_web ENTIER.
+        position: fixed; top: 46px; right: 0; bottom: 0; z-index: 20; width: 420px; max-width: 100vw;
+        background: var(--bfh-paper); border-left: 1px solid var(--bfh-line);
+        box-shadow: -12px 0 40px -24px rgba(7, 27, 74, 0.45);
+        display: flex; flex-direction: column;
+        > header { padding: 18px 20px 8px;
+            h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; }
+            p { margin: 0; font-size: 12.5px; color: var(--bfh-muted); } }
+        > footer { padding: 12px 20px 18px; border-top: 1px solid var(--bfh-line);
+            display: flex; flex-wrap: wrap; gap: 6px; }
+    }
+    .bfh-ed-list { list-style: none; margin: 0; padding: 8px 12px; overflow: auto; flex: 1 1 auto; }
+    .bfh-ed-item {
+        display: flex; align-items: center; gap: 6px; padding: 6px 8px; margin-bottom: 4px;
+        border: 1px solid var(--bfh-line); border-radius: 10px; background: var(--bfh-paper);
+        &.bfh-ed-hidden .bfh-ed-name { opacity: 0.5; text-decoration: line-through; }
+        .btn-link { padding: 2px 6px; color: var(--bfh-ink); }
+    }
+    .bfh-ed-handle { cursor: grab; color: var(--bfh-muted); padding: 0 6px; }
+    .bfh-ed-name { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column;
+        b { font-weight: 600; font-size: 13.5px; }
+        small { color: var(--bfh-muted); font-size: 11.5px; } }
 
     .bfh-load, .bfh-err { padding: 40px 22px; color: var(--bfh-muted); }
     .bfh-err { display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
@@ -204,6 +312,7 @@
         .bfh-row { grid-template-columns: 4px 1fr auto; padding-right: 14px; }
         .bfh-ico, .bfh-age { display: none; }
         .bfh-clock { margin-left: 0; }
+        .bfh-grid > .bfh-band, .bfh-grid > .bfh-panel { grid-column: 1 / -1; }
     }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 }

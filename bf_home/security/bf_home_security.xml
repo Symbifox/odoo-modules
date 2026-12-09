@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Chacun lit sa propre disposition et le défaut. Les écritures passent par
+        bf.home (save_home_layout, reset_home_layout, save_default_home_layout),
+        qui écrivent en sudo sur la ligne de l'appelant : l'ACL d'écriture reste
+        aux administrateurs, pour qu'un appel ORM direct ne puisse pas viser la
+        ligne d'un autre.
+    -->
+    <record id="rule_bf_home_layout_own" model="ir.rule">
+        <field name="name">Home layout: own and default</field>
+        <field name="model_id" ref="model_bf_home_layout"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id), ('user_id', '=', False)]</field>
+    </record>
+    <record id="rule_bf_home_layout_system" model="ir.rule">
+        <field name="name">Home layout: administrators see all</field>
+        <field name="model_id" ref="model_bf_home_layout"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <!-- Raccourcis de l'accueil : chacun les siens, même l'administrateur, dont
+         l'accueil ne doit pas montrer ceux des autres. Écritures par bf.home
+         (add_home_shortcut, remove_home_shortcut), comme la disposition. -->
+    <record id="rule_bf_home_shortcut_own" model="ir.rule">
+        <field name="name">Home shortcut: own</field>
+        <field name="model_id" ref="model_bf_home_shortcut"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+</odoo>

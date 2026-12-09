@@ -104,6 +104,45 @@ The trap is that the display side already went through `context_timestamp`, so a
 
 Installing the module without this only added a menu; the premise went unshipped.
 
+## Each user's arrangement
+
+Since 18.0.3.0.0 every block of the screen — each band, each panel, each figure tile — can be moved and hidden by the person reading it. **Customize** in the top bar opens a list: drag a block, or use its arrows, and the eye hides it.
+
+The arrangement is applied as a style sheet, never by rebuilding the screen. Bands, panels and tiles sit in one CSS grid; each carries a `data-bfh-key`, and the client turns the saved order into `order` and `display: none` rules. The wrappers between the grid and the tiles (`.o_bf_dashboard`, its container, its Bootstrap rows) are `display: contents`, so a tile can land anywhere on the page while the template keeps its structure. That is the point: satellite modules extend `bf_dashboard.Dashboard` by xpath on literal expressions, and a structure change would silence their tiles without an error.
+
+| Source | Applies when | Set by |
+| --- | --- | --- |
+| The user's own layout | the user saved one | the user, from **Customize** |
+| The default layout | the user has none | an administrator, « Make this the default for everyone » |
+| The module's order | neither exists | `_home_catalogue()` |
+
+A block the saved layout does not name — a module installed since, a new tile — is never lost: it appears, visible, after the blocks that were arranged. A key the reader cannot see today is kept, because it may belong to a satellite they will see tomorrow.
+
+Layouts live in `bf.home.layout`, one row per user and one default row with no user. Users read their own row and the default, and write only through `bf.home` (`save_home_layout`, `reset_home_layout`, `save_default_home_layout`), which writes to the caller's row and nowhere else. Keys are checked against `^[a-z0-9_.-]{1,64}$` on both sides, because a key ends up inside a CSS selector.
+
+A satellite that adds a tile names it with `data-bfh-key` and `data-bfh-label` on the tile's root element, and lists it in `_home_catalogue()` so the editor can name it when it has nothing to show. Without a key, the tile still renders, after the arranged blocks.
+
+## Widgets
+
+Since 18.0.3.1.0 four widgets sit in the same grid, arranged and hidden like any other block. **They arrive hidden**, in every layout including the module's order, so nobody's home changes overnight: each person adds the ones they want from **Customize**, and an administrator can put them in the default layout.
+
+| Widget | Reads | Offered when |
+| --- | --- | --- |
+| My week | the reader's timesheet lines this week, per day and top three projects; the week starts on the language's first day | `account.analytic.line` exists |
+| Upcoming meetings | the next six events of the next 14 days that the reader attends | `calendar.event` exists |
+| Pipeline | open opportunities (won stages excluded) of the reader's sales team, per stage; all readable ones when the reader has no team | `crm.lead` exists |
+| Shortcuts and notes | the reader's menu shortcuts, and their five latest `bf.note` when the notepad is installed | always |
+
+Each widget goes through the same guard as the bands (`_readable`, then `_safe`): a reader without the right sees nothing, and a widget that fails costs its own block.
+
+**The pipeline is the team's** because one database can hold unrelated pipelines (sales, recruiting): adding their stages together would mean nothing.
+
+**Notes stay notes.** The widget lists `bf.note` records and creates real ones, under the reader's own rights; a notepad private to the home screen would have been a second silo nobody processes. The title is set from the first line as plain text: before `bf_bloc_notes` 18.0.4.6.6, the notepad's own computation read it from the HTML without decoding entities.
+
+Shortcuts live in `bf.home.shortcut`, one row per menu. A global rule keeps each person to their own rows, administrators included; writes go through `bf.home` (`add_home_shortcut`, `remove_home_shortcut`), which accepts only a menu the caller can see. The client hides a shortcut whose menu is no longer visible to the reader.
+
+The links read « View all », not « Open »: the web client merges the JavaScript translations of every module, and about ten modules translate « Open » as an adjective (« Ouvert », « Ouvertes »). Labels built server-side (the pipeline count) use Python translations, which belong to the module.
+
 ## Failure behaviour
 
 - One broken collector costs its band, never the page. Each is wrapped in `_safe()`, which logs and yields nothing rather than raising into the client action.
@@ -123,6 +162,17 @@ odoo -d <db> -u bf_home --test-enable --test-tags /bf_home --stop-after-init
 The suite asserts the contract the client action relies on, not the figures, which depend on the tenant and on what happened yesterday: the call succeeds, the shape is stable, empty bands are absent rather than zeroed, every row can be opened, and one broken collector cannot take the screen down. `tests/test_access.py` plays the home screen and the figure tiles as an ordinary employee, an employee with Documents access and a manager: outside their rights, no section, no `failed`, nothing in the log; inside them, the section is there and a real failure is still reported.
 
 ## Changelog
+
+### 18.0.3.1.0
+
+- Four widgets — My week, Upcoming meetings, Pipeline, Shortcuts and notes — arranged like any other block and **hidden at first**, in every layout; a hidden widget is not computed (see « Widgets »).
+- New model `bf.home.shortcut`, one row per user and menu, readable and writable only by its owner.
+- The security tile counts the components to upgrade, not the advisories behind them (a few components can carry hundreds of advisories); it falls back to the advisory count with an older `bf_devops`.
+
+### 18.0.3.0.0
+
+- Each user arranges the home screen: **Customize** moves and hides every band, panel and figure tile, and an administrator can save a default layout for everyone (see « Each user's arrangement »).
+- New model `bf.home.layout`, with its access rights and record rule.
 
 ### 18.0.2.2.0
 

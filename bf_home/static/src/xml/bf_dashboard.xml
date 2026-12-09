@@ -38,7 +38,7 @@
                      Le bouton d'actualisation reste, il ne recharge que les
                      tuiles. -->
                 <div class="row mb-4">
-                    <div class="col-12 d-flex justify-content-end">
+                    <div class="col-12 d-flex justify-content-end" data-bfh-role="toolbar">
                         <button class="btn btn-sm btn-outline-secondary" t-on-click="refresh">
                             <i class="fa fa-refresh me-1"/>Refresh
                         </button>
@@ -57,7 +57,7 @@
 
                     <!-- T&#226;ches en retard -->
                     <t t-if="state.data.overdue_tasks">
-                        <div class="col-lg col-md-6 mb-3">
+                        <div class="col-lg col-md-6 mb-3" data-bfh-key="tile_overdue_tasks">
                             <div t-attf-class="card h-100 cursor-pointer {{state.data.overdue_tasks.count > 0 ? 'border-danger' : ''}}"
                                  t-on-click="openOverdueTasks">
                                 <div class="card-body text-center">
@@ -71,7 +71,7 @@
 
                     <!-- Activit&#233;s en retard -->
                     <t t-if="state.data.overdue_activities">
-                        <div class="col-lg col-md-6 mb-3">
+                        <div class="col-lg col-md-6 mb-3" data-bfh-key="tile_overdue_activities">
                             <div t-attf-class="card h-100 cursor-pointer {{state.data.overdue_activities.count > 0 ? 'border-danger' : ''}}"
                                  t-on-click="openOverdueActivities">
                                 <div class="card-body text-center">
@@ -85,7 +85,7 @@
 
                     <!-- Factures brouillon -->
                     <t t-if="state.data.invoices_to_validate">
-                        <div class="col-lg col-md-6 mb-3">
+                        <div class="col-lg col-md-6 mb-3" data-bfh-key="tile_invoices_to_validate">
                             <div t-attf-class="card h-100 cursor-pointer {{state.data.invoices_to_validate.count > 0 ? 'border-warning' : ''}}"
                                  t-on-click="openDraftInvoices">
                                 <div class="card-body text-center">
@@ -99,7 +99,7 @@
 
                     <!-- Factures &#224; payer -->
                     <t t-if="state.data.bills_to_pay">
-                        <div class="col-lg col-md-6 mb-3">
+                        <div class="col-lg col-md-6 mb-3" data-bfh-key="tile_bills_to_pay">
                             <div t-attf-class="card h-100 cursor-pointer {{state.data.bills_to_pay.count > 0 ? 'border-warning' : ''}}"
                                  t-on-click="openBillsToPay">
                                 <div class="card-body text-center">
@@ -117,7 +117,7 @@
 
                     <!-- &#201;l&#233;ments &#224; lettrer -->
                     <t t-if="state.data.reconciliation">
-                        <div class="col-lg col-md-6 mb-3">
+                        <div class="col-lg col-md-6 mb-3" data-bfh-key="tile_reconciliation">
                             <div t-attf-class="card h-100 cursor-pointer {{state.data.reconciliation.total_count > 0 ? 'border-primary' : ''}}"
                                  t-on-click="() => this.openUnreconciled()">
                                 <div class="card-body text-center">
@@ -135,7 +135,7 @@
                 <!-- ============================== -->
                 <t t-if="state.data.revenue and state.data.revenue.months and state.data.revenue.months.length > 0">
                     <div class="row mb-4">
-                        <div class="col-12">
+                        <div class="col-12" data-bfh-key="tile_revenue">
                             <div class="card">
                                 <div class="card-header bg-light d-flex justify-content-between align-items-center">
                                     <h6 class="mb-0"><i class="fa fa-bar-chart me-2"/>Monthly invoicing</h6>
@@ -206,7 +206,7 @@
                          incidents de sante. Un chiffre qui melange « une image a
                          une version plus recente » et « un service est malade » ne
                          permet de decider ni l'un ni l'autre. -->
-                    <div class="col-lg-4 mb-3" t-if="state.data.devops or state.data.failed.devops">
+                    <div class="col-lg-4 mb-3" t-if="state.data.devops or state.data.failed.devops" data-bfh-key="tile_devops">
                         <t t-if="state.data.devops">
                             <div class="card h-100">
                                 <div class="card-header bg-light">
@@ -215,7 +215,7 @@
                                 <div class="card-body">
                                     <div class="d-flex justify-content-between mb-2 cursor-pointer"
                                          t-on-click="openDevopsAdvisories">
-                                        <span><i class="fa fa-bug text-danger me-2"/>Exposed systems</span>
+                                        <span><i class="fa fa-bug text-danger me-2"/>Components to upgrade</span>
                                         <strong t-attf-class="{{state.data.devops.advisories_to_fix > 0 ? 'text-danger' : 'text-success'}}"
                                                 t-esc="state.data.devops.advisories_to_fix"/>
                                     </div>
@@ -268,7 +268,7 @@
                          ne merite pas un « donnees non disponibles » sous un roulement
                          d'attente. La classe du div et le t-on-click qu'il contient sont
                          l'ancre xpath de bf_subscription_dashboard : ne pas y toucher. -->
-                    <div class="col-lg-4 mb-3" t-if="state.data.hosting or state.data.failed.hosting">
+                    <div class="col-lg-4 mb-3" t-if="state.data.hosting or state.data.failed.hosting" data-bfh-key="tile_hosting">
                         <t t-if="state.data.hosting">
                             <div class="card h-100 cursor-pointer" t-on-click="openHostingDashboard">
                                 <div class="card-header bg-light">
@@ -318,7 +318,7 @@
                          ne merite pas un « donnees non disponibles » sous un roulement
                          d'attente. La classe du div et le t-on-click qu'il contient sont
                          l'ancre xpath de bf_subscription_dashboard : ne pas y toucher. -->
-                    <div class="col-lg-4 mb-3" t-if="state.data.knowledge or state.data.failed.knowledge">
+                    <div class="col-lg-4 mb-3" t-if="state.data.knowledge or state.data.failed.knowledge" data-bfh-key="tile_knowledge">
                         <t t-if="state.data.knowledge">
                             <div class="card h-100 cursor-pointer" t-on-click="openKnowledgeDashboard">
                                 <div class="card-header bg-light">
@@ -369,7 +369,7 @@
                          ne merite pas un « donnees non disponibles » sous un roulement
                          d'attente. La classe du div et le t-on-click qu'il contient sont
                          l'ancre xpath de bf_subscription_dashboard : ne pas y toucher. -->
-                    <div class="col-lg-4 mb-3" t-if="state.data.privacy or state.data.failed.privacy">
+                    <div class="col-lg-4 mb-3" t-if="state.data.privacy or state.data.failed.privacy" data-bfh-key="tile_privacy">
                         <t t-if="state.data.privacy">
                             <div class="card h-100 cursor-pointer" t-on-click="openPrivacyPending">
                                 <div class="card-header bg-light">
@@ -418,7 +418,7 @@
                 <!-- ============================== -->
                 <t t-if="state.data.reconciliation and state.data.reconciliation.accounts and state.data.reconciliation.accounts.length > 0">
                     <div class="row mb-4">
-                        <div class="col-12">
+                        <div class="col-12" data-bfh-key="tile_reconciliation_accounts">
                             <div class="card">
                                 <div class="card-header bg-light d-flex justify-content-between align-items-center">
                                     <h6 class="mb-0"><i class="fa fa-exchange me-2"/>Accounts to reconcile</h6>

@@ -3,9 +3,9 @@
 # the French that users of fr_CA read.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_home 18.0.2.1.0\n"
+"Project-Id-Version: bf_home 18.0.3.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-08 05:24+0000\n"
+"POT-Creation-Date: 2026-12-09 04:06+0000\n"
 "PO-Revision-Date: 2026-10-08 05:24+0000\n"
 "Last-Translator: \n"
 "Language-Team: French (Canada)\n"
@@ -18,6 +18,7 @@ msgstr ""
 #. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
+#: code:addons/bf_home/models/bf_home_widgets.py:0
 msgid "%-H:%M"
 msgstr "%-H h %M"
 
@@ -68,6 +69,12 @@ msgstr "%s courriel(s) dans la boîte de réception"
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "%s hour bank(s) to watch"
 msgstr "%s banque(s) d'heures à surveiller"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "%s open"
+msgstr "%s ouvertes"
 
 #. module: bf_home
 #. odoo-python
@@ -125,12 +132,32 @@ msgstr "%s message(s) non lu(s) dans Discussion"
 
 #. module: bf_home
 #. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "+ Add a shortcut…"
+msgstr "+ Ajouter un raccourci…"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
+msgid "A home layout is a list of at most %s blocks."
+msgstr "Une disposition de l'accueil est une liste d'au plus %s blocs."
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "A note from the home screen is at most %s characters."
+msgstr "Une note écrite depuis l'accueil compte au plus %s caractères."
+
+#. module: bf_home
+#. odoo-javascript
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Account"
 msgstr "Compte"
 
 #. module: bf_home
 #. odoo-javascript
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Accounts to reconcile"
 msgstr "Comptes à lettrer"
@@ -160,6 +187,18 @@ msgid "Active services"
 msgstr "Services actifs"
 
 #. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "Add"
+msgstr "Ajouter"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "Add a shortcut"
+msgstr "Ajouter un raccourci"
+
+#. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_dashboard.py:0
 msgid "Advisories to fix"
@@ -172,6 +211,12 @@ msgid "Alerts"
 msgstr "Alertes"
 
 #. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "All day"
+msgstr "Toute la journée"
+
+#. module: bf_home
 #. odoo-javascript
 #: code:addons/bf_home/static/src/xml/home.xml:0
 msgid "Apps are still one universal search away."
@@ -182,6 +227,12 @@ msgstr "Les applications restent accessibles par la recherche universelle."
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "Arrived today"
 msgstr "Arrivé aujourd'hui"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "At most %s shortcuts on the home screen."
+msgstr "Au plus %s raccourcis sur l'accueil."
 
 #. module: bf_home
 #. odoo-javascript
@@ -197,9 +248,34 @@ msgstr "Disponibilité"
 
 #. module: bf_home
 #. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "Back to the default layout"
+msgstr "Revenir à la disposition par défaut"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "Back to the original order"
+msgstr "Revenir à l'ordre d'origine"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
+msgid "Band"
+msgstr "Bande"
+
+#. module: bf_home
+#. odoo-javascript
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Bills to pay"
 msgstr "Factures à payer"
+
+#. module: bf_home
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_layout__blocks
+msgid "Blocks"
+msgstr "Blocs"
 
 #. module: bf_home
 #: model:ir.model,name:bf_home.model_bf_dashboard
@@ -208,9 +284,39 @@ msgstr "Tableau de bord Blue Fox"
 
 #. module: bf_home
 #. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
+msgid "Budgets"
+msgstr "Budgets"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
+msgid "Bulletin board"
+msgstr "Babillard"
+
+#. module: bf_home
+#. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "Call back"
 msgstr "Rappeler"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
+msgid "Coming up"
+msgstr "Ce qui s'en vient"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
+msgid "Components to upgrade"
+msgstr "Composants à monter"
 
 #. module: bf_home
 #. odoo-javascript
@@ -223,6 +329,18 @@ msgstr "Taux consentement"
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Costs"
 msgstr "Coûts"
+
+#. module: bf_home
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_layout__create_uid
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_shortcut__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_home
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_layout__create_date
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_shortcut__create_date
+msgid "Created on"
+msgstr "Créé le"
 
 #. module: bf_home
 #. odoo-javascript
@@ -249,6 +367,24 @@ msgid "Critical or high"
 msgstr "Critiques ou élevées"
 
 #. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
+msgid "Customer experience"
+msgstr "Expérience client"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "Customize"
+msgstr "Personnaliser"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "Customize home"
+msgstr "Personnaliser l'accueil"
+
+#. module: bf_home
 #. odoo-javascript
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Data not available"
@@ -261,6 +397,12 @@ msgid "Diagnose"
 msgstr "Diagnostiquer"
 
 #. module: bf_home
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_layout__display_name
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_shortcut__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: bf_home
 #. odoo-javascript
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Down"
@@ -270,9 +412,26 @@ msgstr "En panne"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/bf_home/models/bf_dashboard.py:0
+#: code:addons/bf_home/models/bf_home_layout.py:0
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Draft invoices"
 msgstr "Factures brouillon"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "Drag"
+msgstr "Glisser"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid ""
+"Drag to reorder, or use the arrows. Hidden blocks stay hidden until you show "
+"them again."
+msgstr ""
+"Glisse un bloc pour le déplacer, ou utilise les flèches. Un bloc masqué le "
+"reste jusqu'à ce que tu le réaffiches."
 
 #. module: bf_home
 #. odoo-python
@@ -281,22 +440,34 @@ msgid "Due within 30 days"
 msgstr "Échéance dans les 30 jours"
 
 #. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
+msgid "Employee experience"
+msgstr "Expérience employé"
+
+#. module: bf_home
+#: model:ir.model.fields,help:bf_home.field_bf_home_layout__user_id
+msgid "Empty: the default layout, for every account that has none of its own."
+msgstr ""
+"Vide : la disposition par défaut, pour tout compte qui n'a pas la sienne."
+
+#. module: bf_home
 #. odoo-javascript
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Expiring (30d)"
 msgstr "Expirant (30j)"
 
 #. module: bf_home
-#. odoo-javascript
-#: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
-msgid "Exposed systems"
-msgstr "Parc exposé"
-
-#. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "Extend"
 msgstr "Prolonger"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
+msgid "Figure"
+msgstr "Chiffre"
 
 #. module: bf_home
 #. odoo-python
@@ -335,19 +506,60 @@ msgid "Hello"
 msgstr "Bonjour"
 
 #. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/js/home.js:0
+msgid "Hide"
+msgstr "Masquer"
+
+#. module: bf_home
 #: model:ir.actions.client,name:bf_home.bf_home_action
 #: model:ir.ui.menu,name:bf_home.menu_bf_home_root
 msgid "Home"
 msgstr "Accueil"
 
 #. module: bf_home
+#: model:ir.model,name:bf_home.model_bf_home_layout
+msgid "Home screen layout"
+msgstr "Disposition de l'accueil"
+
+#. module: bf_home
+#: model:ir.model,name:bf_home.model_bf_home_shortcut
+msgid "Home screen shortcut"
+msgstr "Raccourci de l'accueil"
+
+#. module: bf_home
 #. odoo-javascript
 #. odoo-python
 #: code:addons/bf_home/models/bf_dashboard.py:0
 #: code:addons/bf_home/models/bf_home.py:0
+#: code:addons/bf_home/models/bf_home_layout.py:0
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Hosting"
 msgstr "Hébergement"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
+msgid "Hour banks"
+msgstr "Banques d'heures"
+
+#. module: bf_home
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_layout__id
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_shortcut__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
+msgid "IT fleet"
+msgstr "Parc informatique"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
+msgid "Invalid home block: %r"
+msgstr "Bloc d'accueil invalide : %r"
 
 #. module: bf_home
 #. odoo-python
@@ -365,6 +577,7 @@ msgstr "Éléments"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/bf_home/models/bf_dashboard.py:0
+#: code:addons/bf_home/models/bf_home_layout.py:0
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Items to reconcile"
 msgstr "Éléments à lettrer"
@@ -380,9 +593,22 @@ msgstr "Une seule chose ce matin : %s."
 #. odoo-python
 #: code:addons/bf_home/models/bf_dashboard.py:0
 #: code:addons/bf_home/models/bf_home.py:0
+#: code:addons/bf_home/models/bf_home_layout.py:0
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Knowledge"
 msgstr "Connaissances"
+
+#. module: bf_home
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_layout__write_uid
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_shortcut__write_uid
+msgid "Last Updated by"
+msgstr "Dernière modification par"
+
+#. module: bf_home
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_layout__write_date
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_shortcut__write_date
+msgid "Last Updated on"
+msgstr "Dernière modification le"
 
 #. module: bf_home
 #. odoo-python
@@ -415,6 +641,12 @@ msgid "Log"
 msgstr "Saisir"
 
 #. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "Make this the default for everyone"
+msgstr "En faire la disposition par défaut pour tout le monde"
+
+#. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "Matrix progress"
@@ -423,12 +655,14 @@ msgstr "Avancement des matrices"
 #. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
+#: code:addons/bf_home/models/bf_home_widgets.py:0
 msgid "Meeting"
 msgstr "Rencontre"
 
 #. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
+#: code:addons/bf_home/models/bf_home_layout.py:0
 msgid "Meetings"
 msgstr "Rencontres"
 
@@ -437,6 +671,11 @@ msgstr "Rencontres"
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "Mentions and follow-ups addressed to you"
 msgstr "Mentions et suivis qui vous sont adressés"
+
+#. module: bf_home
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_shortcut__menu_id
+msgid "Menu"
+msgstr "Menu"
 
 #. module: bf_home
 #. odoo-javascript
@@ -453,6 +692,7 @@ msgstr "Modules à réviser"
 #. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
+#: code:addons/bf_home/models/bf_home_layout.py:0
 msgid "Money"
 msgstr "L'argent"
 
@@ -470,6 +710,8 @@ msgstr "Mois"
 
 #. module: bf_home
 #. odoo-javascript
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Monthly invoicing"
 msgstr "Facturation mensuelle"
@@ -479,6 +721,24 @@ msgstr "Facturation mensuelle"
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "Most pressing: %s. %s other items are waiting."
 msgstr "Le plus pressant : %s. %s autres éléments attendent."
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "Move down"
+msgstr "Descendre"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "Move up"
+msgstr "Monter"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "My week"
+msgstr "Ma semaine"
 
 #. module: bf_home
 #. odoo-javascript
@@ -499,10 +759,40 @@ msgid "Never reconciled: these figures mean nothing"
 msgstr "Jamais rapproché — ces chiffres ne disent rien"
 
 #. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "New note"
+msgstr "Nouvelle note"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "New note…"
+msgstr "Nouvelle note…"
+
+#. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "No hours logged yesterday"
 msgstr "Aucune heure saisie hier"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "No open opportunity."
+msgstr "Aucune occasion ouverte."
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "No stage"
+msgstr "Sans étape"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/js/home.js:0
+msgid "Note added to your notepad."
+msgstr "Note ajoutée à ton bloc-notes."
 
 #. module: bf_home
 #. odoo-python
@@ -516,8 +806,8 @@ msgstr "Rien ne réclame votre attention ce matin."
 msgid ""
 "Nothing needs your attention. Every monitored signal is green this morning."
 msgstr ""
-"Rien ne réclame votre attention. Les signaux surveillés sont tous au vert ce"
-" matin."
+"Rien ne réclame votre attention. Les signaux surveillés sont tous au vert ce "
+"matin."
 
 #. module: bf_home
 #. odoo-python
@@ -527,9 +817,31 @@ msgstr "Rien au %s"
 
 #. module: bf_home
 #. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "Nothing scheduled in the next two weeks."
+msgstr "Rien de prévu dans les deux prochaines semaines."
+
+#. module: bf_home
+#: model:ir.model.constraint,message:bf_home.constraint_bf_home_layout_user_unique
+msgid "One home layout per user."
+msgstr "Une seule disposition de l'accueil par usager."
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
+msgid "Only an administrator can set the default home layout."
+msgstr ""
+"Seul un administrateur peut poser la disposition par défaut de l'accueil."
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
+msgid "Only internal users have a home layout."
+msgstr "Seuls les usagers internes ont une disposition de l'accueil."
+
+#. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
-#: code:addons/bf_home/static/src/xml/home.xml:0
 msgid "Open"
 msgstr "Ouvrir"
 
@@ -537,6 +849,7 @@ msgstr "Ouvrir"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/bf_home/models/bf_dashboard.py:0
+#: code:addons/bf_home/models/bf_home_layout.py:0
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Overdue activities"
 msgstr "Activités en retard"
@@ -557,9 +870,16 @@ msgstr "Révisions en retard"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/bf_home/models/bf_dashboard.py:0
+#: code:addons/bf_home/models/bf_home_layout.py:0
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Overdue tasks"
 msgstr "Tâches en retard"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
+msgid "Panel"
+msgstr "Panneau"
 
 #. module: bf_home
 #. odoo-javascript
@@ -583,6 +903,12 @@ msgstr "Mises à jour en attente"
 
 #. module: bf_home
 #. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "Pipeline"
+msgstr "Pipeline"
+
+#. module: bf_home
+#. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "Planned for today"
 msgstr "Planifiée pour aujourd'hui"
@@ -595,6 +921,8 @@ msgstr "Préparer"
 
 #. module: bf_home
 #. odoo-javascript
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Privacy"
 msgstr "Vie privée"
@@ -620,8 +948,21 @@ msgstr "Consignées"
 #. module: bf_home
 #. odoo-javascript
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
+#: code:addons/bf_home/static/src/xml/home.xml:0
 msgid "Refresh"
 msgstr "Actualiser"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/js/home.js:0
+msgid "Remove %s"
+msgstr "Retirer %s"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "Remove the default layout"
+msgstr "Retirer la disposition par défaut"
 
 #. module: bf_home
 #. odoo-python
@@ -663,8 +1004,15 @@ msgstr "Révision en retard"
 #. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
+#: code:addons/bf_home/models/bf_home_layout.py:0
 msgid "Risk"
 msgstr "Le risque"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "Save"
+msgstr "Enregistrer"
 
 #. module: bf_home
 #. odoo-python
@@ -685,6 +1033,29 @@ msgid "Send"
 msgstr "Transmettre"
 
 #. module: bf_home
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_shortcut__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "Shortcuts and notes"
+msgstr "Raccourcis et notes"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/js/home.js:0
+msgid "Show"
+msgstr "Afficher"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
+msgid "Subscriptions"
+msgstr "Abonnements"
+
+#. module: bf_home
 #. odoo-javascript
 #: code:addons/bf_home/static/src/xml/home.xml:0
 msgid "Symbifox"
@@ -703,9 +1074,9 @@ msgstr "Impossible de charger les données du tableau de bord."
 
 #. module: bf_home
 #. odoo-javascript
-#: code:addons/bf_home/static/src/xml/home.xml:0
-msgid "The figures"
-msgstr "Les chiffres"
+#: code:addons/bf_home/static/src/js/home.js:0
+msgid "The default layout is removed."
+msgstr "La disposition par défaut est retirée."
 
 #. module: bf_home
 #. odoo-python
@@ -718,6 +1089,18 @@ msgstr "Le lien deviendra inutilisable"
 #: code:addons/bf_home/models/bf_dashboard.py:0
 msgid "The module that provides \"%s\" is not installed on this database."
 msgstr "Le module qui fournit « %s » n'est pas installé sur cette base."
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "The note is empty."
+msgstr "La note est vide."
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "The notepad is not installed here."
+msgstr "Le bloc-notes n'est pas installé ici."
 
 #. module: bf_home
 #. odoo-python
@@ -744,16 +1127,53 @@ msgid "The screen could not load its data."
 msgstr "L'écran n'a pas pu charger ses données."
 
 #. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/js/home.js:0
+msgid "This layout is now the default for every account without its own."
+msgstr ""
+"Cette disposition est maintenant celle par défaut de tout compte qui n'a pas "
+"la sienne."
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "This menu is not one you can open."
+msgstr "Ce menu n'est pas un de ceux que tu peux ouvrir."
+
+#. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "This month"
 msgstr "Ce mois-ci"
 
 #. module: bf_home
+#: model:ir.model.constraint,message:bf_home.constraint_bf_home_shortcut_user_menu_unique
+msgid "This shortcut is already on your home."
+msgstr "Ce raccourci est déjà sur ton accueil."
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "This week"
+msgstr "Cette semaine"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "Today"
+msgstr "Aujourd'hui"
+
+#. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "Today at %s"
 msgstr "Aujourd'hui à %s"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "Tomorrow"
+msgstr "Demain"
 
 #. module: bf_home
 #. odoo-javascript
@@ -774,7 +1194,21 @@ msgid "Triage"
 msgstr "Trier"
 
 #. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "Untitled"
+msgstr "Sans titre"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "Upcoming meetings"
+msgstr "Prochains rendez-vous"
+
+#. module: bf_home
 #. odoo-javascript
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_layout.py:0
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "Updates and security"
 msgstr "Mises à jour et sécurité"
@@ -786,10 +1220,22 @@ msgid "Updates available"
 msgstr "Mises à jour disponibles"
 
 #. module: bf_home
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_layout__user_id
+#: model:ir.model.fields,field_description:bf_home.field_bf_home_shortcut__user_id
+msgid "User"
+msgstr "Usager"
+
+#. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_dashboard.py:0
 msgid "Vendor bills to pay"
 msgstr "Factures fournisseurs à payer"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/xml/home.xml:0
+msgid "View all"
+msgstr "Voir tout"
 
 #. module: bf_home
 #. odoo-javascript
@@ -806,26 +1252,46 @@ msgstr "Voir le tableau de bord"
 #. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
+#: code:addons/bf_home/models/bf_home_layout.py:0
 msgid "Waiting on them"
 msgstr "En attente d'eux"
 
 #. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
+#: code:addons/bf_home/models/bf_home_layout.py:0
 msgid "What's waiting for me"
 msgstr "Ce qui m'attend"
 
 #. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "Widget"
+msgstr "Widget"
+
+#. module: bf_home
 #. odoo-javascript
-#: code:addons/bf_home/static/src/xml/home.xml:0
-msgid "Where things stand"
-msgstr "L'état des lieux"
+#: code:addons/bf_home/static/src/js/home.js:0
+msgid "Your home is back to the default layout."
+msgstr "Ton accueil est revenu à la disposition par défaut."
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/js/home.js:0
+msgid "Your home layout is saved."
+msgstr "Ta disposition de l'accueil est enregistrée."
 
 #. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "agenda ready"
 msgstr "ordre du jour prêt"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/js/home.js:0
+msgid "appears once saved"
+msgstr "paraîtra à l'enregistrement"
 
 #. module: bf_home
 #. odoo-python
@@ -841,12 +1307,6 @@ msgstr "conformité et exploitation"
 
 #. module: bf_home
 #. odoo-javascript
-#: code:addons/bf_home/static/src/xml/home.xml:0
-msgid "money, operations and security"
-msgstr "l'argent, l'exploitation et la sécurité"
-
-#. module: bf_home
-#. odoo-javascript
 #: code:addons/bf_home/static/src/xml/bf_dashboard.xml:0
 msgid "months"
 msgstr "mois"
@@ -856,6 +1316,12 @@ msgstr "mois"
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "no agenda"
 msgstr "aucun ordre du jour"
+
+#. module: bf_home
+#. odoo-javascript
+#: code:addons/bf_home/static/src/js/home.js:0
+msgid "nothing to show right now"
+msgstr "rien à afficher pour l'instant"
 
 #. module: bf_home
 #. odoo-python
@@ -868,12 +1334,6 @@ msgstr "la balle n'est pas dans votre camp"
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "today"
 msgstr "aujourd'hui"
-
-#. module: bf_home
-#. odoo-javascript
-#: code:addons/bf_home/static/src/xml/home.xml:0
-msgid "what is running, without asking anything of you"
-msgstr "ce qui tourne, sans rien exiger de vous"
 
 #. module: bf_home
 #. odoo-python
