@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-  <!-- Client OIDC de la clé live, à côté de celui de l'installation. -->
+  <!-- Client OIDC de la clé live, à côté de celui de l'installation. Le coffre
+       (live_vault_url) n'y est plus depuis 18.0.1.4.2 : c'est vault_url de
+       bf_policy, affiché à côté de Nextcloud. -->
   <record id="view_bf_policy_org_form_live" model="ir.ui.view">
     <field name="name">bf.policy.org.form.live</field>
     <field name="model">bf.policy.org</field>
@@ -9,6 +11,9 @@
     <field name="arch" type="xml">
       <field name="oidc_client_id" position="after">
         <field name="live_oidc_client_id" placeholder="blue-fox-os-live"/>
+        <field name="live_oidc_issuer"
+               placeholder="https://auth.example.com/application/o/blue-fox-os-live/"/>
+        <field name="live_allowed_groups"/>
       </field>
     </field>
   </record>
@@ -23,7 +28,7 @@
     <field name="name">bf.policy.live.profile.list</field>
     <field name="model">bf.policy.live.profile</field>
     <field name="arch" type="xml">
-      <list string="Profils de clé live" create="false" edit="false"
+      <list string="Live key profiles" create="false" edit="false"
             decoration-muted="revoked">
         <field name="user_id"/>
         <field name="created_on"/>
@@ -38,28 +43,28 @@
     <field name="name">bf.policy.live.profile.form</field>
     <field name="model">bf.policy.live.profile</field>
     <field name="arch" type="xml">
-      <form string="Profil de clé live" create="false" edit="false">
+      <form string="Live key profile" create="false" edit="false">
         <header>
-          <button name="action_revoke" type="object" string="Révoquer"
+          <button name="action_revoke" type="object" string="Revoke"
                   class="btn-danger" invisible="revoked"
                   groups="bf_policy.group_disk_escrow_read"
-                  confirm="Révoquer ce profil efface sa clé : le profil chiffré resté sur la clé USB devient illisible, définitivement. Continuer ?"/>
+                  confirm="Revoking this profile erases its key: the encrypted profile left on the USB key becomes unreadable, permanently. Continue?"/>
           <button name="action_reset_subject" type="object"
-                  string="Réépingler le compte" class="btn-secondary"
+                  string="Re-pin the account" class="btn-secondary"
                   invisible="revoked"
                   groups="bf_policy.group_disk_escrow_read"
-                  confirm="La prochaine remise de la clé acceptera le compte Authentik qui la demandera, à condition qu'il désigne la même personne. Continuer ?"/>
+                  confirm="The next key delivery will accept the Authentik account that requests it, provided it points to the same person. Continue?"/>
         </header>
         <sheet>
-          <widget name="web_ribbon" title="Révoqué" bg_color="text-bg-danger"
+          <widget name="web_ribbon" title="Revoked" bg_color="text-bg-danger"
                   invisible="not revoked"/>
           <group>
-            <group string="Personne">
+            <group string="Person">
               <field name="user_id"/>
               <field name="idp_subject" groups="bf_policy.group_disk_escrow_read"/>
               <field name="created_on"/>
             </group>
-            <group string="Remises">
+            <group string="Deliveries">
               <field name="last_served_on"/>
               <field name="serve_count"/>
               <field name="revoked"/>
@@ -68,10 +73,7 @@
             </group>
           </group>
           <div class="text-muted">
-            La clé de ce profil est séquestrée chiffrée et ne s'affiche jamais :
-            seule la clé USB live la reçoit, après le QR. Révoquer l'efface ;
-            supprimer une fiche révoquée lève la révocation (la personne repart
-            d'un profil neuf).
+            This profile's key is held in escrow, encrypted, and is never displayed: only the live USB key receives it, after the QR code. Revoking erases it; deleting a revoked record lifts the revocation (the person starts again from a new profile).
           </div>
         </sheet>
       </form>
@@ -79,12 +81,12 @@
   </record>
 
   <record id="action_bf_policy_live_profile" model="ir.actions.act_window">
-    <field name="name">Profils de clé live</field>
+    <field name="name">Live key profiles</field>
     <field name="res_model">bf.policy.live.profile</field>
     <field name="view_mode">list,form</field>
   </record>
 
-  <menuitem id="menu_bf_policy_live_profile" name="Profils de clé live"
+  <menuitem id="menu_bf_policy_live_profile" name="Live key profiles"
             parent="bf_policy.menu_bf_policy_root"
             action="action_bf_policy_live_profile" sequence="45"/>
 

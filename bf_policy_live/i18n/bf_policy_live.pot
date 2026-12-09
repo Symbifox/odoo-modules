@@ -1,0 +1,339 @@
+# Translation template for Symbifox — Blue Fox OS Policy, Live USB Key.
+# The module's source strings are written in English.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_policy_live 18.0.1.4.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-27 23:57+0000\n"
+"PO-Revision-Date: 2026-10-27 23:57+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+
+#. module: bf_policy_live
+#. odoo-python
+#: code:addons/bf_policy_live/models/live_profile.py:0
+msgid "A live key profile can only be created by the live key itself."
+msgstr ""
+
+#. module: bf_policy_live
+#. odoo-python
+#: code:addons/bf_policy_live/models/live_profile.py:0
+msgid "A live key profile cannot be edited by hand."
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.constraint,message:bf_policy_live.constraint_bf_policy_live_profile_user_uniq
+msgid "A person has only one persistent live key profile."
+msgstr ""
+
+#. module: bf_policy_live
+#. odoo-python
+#: code:addons/bf_policy_live/models/live_login.py:0
+msgid "A sign-in link can only be created by the live key."
+msgstr ""
+
+#. module: bf_policy_live
+#. odoo-python
+#: code:addons/bf_policy_live/models/live_login.py:0
+msgid "A sign-in link cannot be modified."
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,help:bf_policy_live.field_bf_policy_org__live_allowed_groups
+msgid ""
+"Authentik groups allowed to open a session on the key, separated by commas. "
+"Empty = nobody."
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_profile__idp_subject
+msgid "Authentik subject"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model,name:bf_policy_live.model_bf_policy_live_login
+msgid "Blue Fox OS live USB key: Odoo sign-in link"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model,name:bf_policy_live.model_bf_policy_live_profile
+msgid "Blue Fox OS live USB key: persistent profile"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_login__create_uid
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_profile__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_login__create_date
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_profile__create_date
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_profile__created_on
+msgid "Created on"
+msgstr ""
+
+#. module: bf_policy_live
+#. odoo-python
+#: code:addons/bf_policy_live/models/live_profile.py:0
+msgid ""
+"Deleting a live key profile requires the “Can reveal disk passphrases” "
+"right."
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_profile__serve_count
+#: model_terms:ir.ui.view,arch_db:bf_policy_live.view_bf_policy_live_profile_form
+msgid "Deliveries"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_login__display_name
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_profile__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_login__expires_at
+msgid "Expires on"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_org__live_allowed_groups
+msgid "Groups allowed on the live key"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_login__id
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_profile__id
+msgid "ID"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,help:bf_policy_live.field_bf_policy_org__live_oidc_issuer
+msgid ""
+"Issuer of the live key client in Authentik, e.g. "
+"https://auth.example.com/application/o/blue-fox-os-live/. The key checks "
+"tokens against it. Empty = the generic key cannot serve this organisation "
+"(/bfos-live.json answers 404)."
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_profile__key_enc
+msgid "Key (encrypted)"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_login__write_uid
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_profile__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_login__write_date
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_profile__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_profile__last_served_on
+msgid "Last delivered on"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_org__live_oidc_client_id
+msgid "Live key OIDC client"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_org__live_oidc_issuer
+msgid "Live key OIDC issuer"
+msgstr ""
+
+#. module: bf_policy_live
+#: model_terms:ir.ui.view,arch_db:bf_policy_live.view_bf_policy_live_profile_form
+msgid "Live key profile"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.actions.act_window,name:bf_policy_live.action_bf_policy_live_profile
+#: model:ir.ui.menu,name:bf_policy_live.menu_bf_policy_live_profile
+#: model_terms:ir.ui.view,arch_db:bf_policy_live.view_bf_policy_live_profile_list
+msgid "Live key profiles"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_login__user_id
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_profile__user_id
+#: model_terms:ir.ui.view,arch_db:bf_policy_live.view_bf_policy_live_profile_form
+msgid "Person"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,help:bf_policy_live.field_bf_policy_org__live_oidc_client_id
+msgid ""
+"Public OIDC client (device flow) of the Blue Fox OS live USB key in "
+"Authentik. Only a token issued to THIS client (aud or azp claim) obtains the"
+" key of a persistent profile, even when the installation's audience check is"
+" off. Empty = no key is served. Must differ from the installation client."
+msgstr ""
+
+#. module: bf_policy_live
+#: model_terms:ir.ui.view,arch_db:bf_policy_live.view_bf_policy_live_profile_form
+msgid "Re-pin the account"
+msgstr ""
+
+#. module: bf_policy_live
+#. odoo-python
+#: code:addons/bf_policy_live/models/live_profile.py:0
+msgid ""
+"Re-pinning a live key profile requires the “Can reveal disk passphrases” "
+"right."
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_login__created_ip
+msgid "Request IP"
+msgstr ""
+
+#. module: bf_policy_live
+#: model_terms:ir.ui.view,arch_db:bf_policy_live.view_bf_policy_live_profile_form
+msgid "Revoke"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_profile__revoked
+#: model_terms:ir.ui.view,arch_db:bf_policy_live.view_bf_policy_live_profile_form
+msgid "Revoked"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_profile__revoked_by
+msgid "Revoked by"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_profile__revoked_on
+msgid "Revoked on"
+msgstr ""
+
+#. module: bf_policy_live
+#. odoo-python
+#: code:addons/bf_policy_live/models/live_profile.py:0
+msgid ""
+"Revoking a live key profile requires the “Can reveal disk passphrases” "
+"right."
+msgstr ""
+
+#. module: bf_policy_live
+#: model_terms:ir.ui.view,arch_db:bf_policy_live.view_bf_policy_live_profile_form
+msgid ""
+"Revoking this profile erases its key: the encrypted profile left on the USB "
+"key becomes unreadable, permanently. Continue?"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,help:bf_policy_live.field_bf_policy_org__live_vault_url
+msgid ""
+"Root of the organisation's password vault, e.g. https://vault.example.com. "
+"Preconfigures Bitwarden on the key."
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_login__used_ip
+msgid "Sign-in IP"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,help:bf_policy_live.field_bf_policy_live_profile__revoked
+msgid ""
+"The key was erased: the encrypted profile left on the USB key can no longer "
+"be read. Deleting the record lifts the revocation; the person then starts "
+"again from a new profile."
+msgstr ""
+
+#. module: bf_policy_live
+#. odoo-python
+#: code:addons/bf_policy_live/models/live_profile.py:0
+msgid ""
+"The live key OIDC client must differ from the installation client and the "
+"Nextcloud client."
+msgstr ""
+
+#. module: bf_policy_live
+#: model_terms:ir.ui.view,arch_db:bf_policy_live.view_bf_policy_live_profile_form
+msgid ""
+"The next key delivery will accept the Authentik account that requests it, "
+"provided it points to the same person. Continue?"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,help:bf_policy_live.field_bf_policy_live_profile__idp_subject
+msgid ""
+"The “sub” claim of the token that created this profile. A token from another"
+" Authentik account is refused, even if it points to the same person in Odoo."
+msgstr ""
+
+#. module: bf_policy_live
+#: model_terms:ir.ui.view,arch_db:bf_policy_live.view_bf_policy_live_profile_form
+msgid ""
+"This profile's key is held in escrow, encrypted, and is never displayed: "
+"only the live USB key receives it, after the QR code. Revoking erases it; "
+"deleting a revoked record lifts the revocation (the person starts again from"
+" a new profile)."
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_login__token_hash
+msgid "Token Hash"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.constraint,message:bf_policy_live.constraint_bf_policy_live_login_token_hash_uniq
+msgid "Token already issued."
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_login__used
+msgid "Used"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_live_login__used_at
+msgid "Used on"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.model.fields,field_description:bf_policy_live.field_bf_policy_org__live_vault_url
+msgid "Vault (Vaultwarden)"
+msgstr ""
+
+#. module: bf_policy_live
+#: model_terms:ir.ui.view,arch_db:bf_policy_live.view_bf_policy_org_form_live
+msgid "blue-fox-os-live"
+msgstr ""
+
+#. module: bf_policy_live
+#: model_terms:ir.ui.view,arch_db:bf_policy_live.view_bf_policy_org_form_live
+msgid "https://auth.example.com/application/o/blue-fox-os-live/"
+msgstr ""
+
+#. module: bf_policy_live
+#: model_terms:ir.ui.view,arch_db:bf_policy_live.view_bf_policy_org_form_live
+msgid "https://vault.example.com"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.module.module,shortdesc:base.module_bf_policy_live
+msgid "Symbifox — Blue Fox OS Policy, Live USB Key"
+msgstr ""
+
+#. module: bf_policy_live
+#: model:ir.module.module,summary:base.module_bf_policy_live
+msgid ""
+"Key escrow and one-time Odoo sign-in for the Blue Fox OS live USB key"
+msgstr ""

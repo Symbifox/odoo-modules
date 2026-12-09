@@ -59,32 +59,33 @@ def token_hash(raw):
 
 class BfPolicyLiveLogin(models.Model):
     _name = "bf.policy.live.login"
-    _description = "Blue Fox OS — Lien de connexion Odoo de clé USB live"
+    _description = "Blue Fox OS live USB key: Odoo sign-in link"
     _order = "id desc"
 
     token_hash = fields.Char(required=True, readonly=True, index=True, copy=False)
     user_id = fields.Many2one(
-        "res.users", string="Personne", required=True, ondelete="cascade",
+        "res.users", string="Person", required=True, ondelete="cascade",
         index=True, readonly=True)
-    expires_at = fields.Datetime("Expire le", required=True, readonly=True)
-    used = fields.Boolean("Utilisé", default=False, readonly=True)
-    used_at = fields.Datetime("Utilisé le", readonly=True)
-    created_ip = fields.Char("IP de demande", readonly=True)
-    used_ip = fields.Char("IP d'ouverture", readonly=True)
+    expires_at = fields.Datetime("Expires on", required=True, readonly=True)
+    used = fields.Boolean("Used", default=False, readonly=True)
+    used_at = fields.Datetime("Used on", readonly=True)
+    created_ip = fields.Char("Request IP", readonly=True)
+    used_ip = fields.Char("Sign-in IP", readonly=True)
 
     _sql_constraints = [
-        ("token_hash_uniq", "unique(token_hash)", "Jeton déjà émis."),
+        ("token_hash_uniq", "unique(token_hash)", "Token already issued."),
     ]
 
     @api.model_create_multi
     def create(self, vals_list):
         if not self.env.su:
-            raise AccessError(_("Un lien de connexion ne se crée que par la clé live."))
+            raise AccessError(_("A sign-in link can only be created by "
+                                "the live key."))
         return super().create(vals_list)
 
     def write(self, vals):
         if not self.env.su:
-            raise AccessError(_("Un lien de connexion ne se modifie pas."))
+            raise AccessError(_("A sign-in link cannot be modified."))
         return super().write(vals)
 
     # ------------------------------------------------- service (privé, RPC)

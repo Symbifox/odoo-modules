@@ -164,6 +164,25 @@ the escrow key. Protect backups and the escrow key separately, as for disk passp
 Removing the person from the policy (provisioning mode, archiving, portal) also stops
 their key from being served, without erasing it.
 
+## Generic key: `GET /bfos-live.json` (since 18.0.1.4.0)
+
+The key published on the Blue Fox OS site knows no organisation: on first boot
+it asks for the organisation's domain and reads its public configuration at
+`https://<domain>/bfos-live.json`. The organisation is resolved from the host,
+like `/blue-fox-install.ks`; the answer carries `x-bf-live-version: 1` and
+`no-store`. It holds the name, the key's OIDC issuer and client, the Authentik
+endpoints (device, token, revocation), the allowed groups, whether a second
+factor is required, the Odoo addresses (on the very host that answers),
+language, timezone, and for the welcome agent: Nextcloud, vault, accent colour,
+wallpaper. Nothing secret.
+
+It answers 404 while any of these is missing: the live key issuer
+(`live_oidc_issuer`), the key's client, the Authentik device and token
+endpoints, the allowed groups. An `http` address is never served. Fields added
+to the Policy record: *Live key OIDC issuer*, *Groups allowed on the live key*;
+the vault address is `bf_policy`'s own `vault_url` (since 18.0.1.4.2), and
+`live_vault_url` is a writable alias of it.
+
 ## Access
 
 - `bf_policy` managers (`base.group_system`): read the profile records, never the key.
@@ -179,15 +198,16 @@ their key from being served, without erasing it.
 
 ## Languages
 
-The interface (menu entries, fields, buttons, messages) is written in French, the
-language of the module's source; the API's JSON error codes are English.
+The module's source strings are English; `i18n/fr_CA.po` carries the French
+that fr_CA users read (since 18.0.1.4.1). The API's JSON error codes are English.
 
 ## Requirements
 
 - Odoo 18.0
-- [`bf_policy`](../bf_policy) (same repository), with its escrow key configured
+- [`bf_policy`](../bf_policy) 18.0.2.15.1 or later (same repository), with its
+  escrow key configured: the vault address is its `vault_url` field
 - An Authentik (or other OIDC) provider with a public device-flow client for the
-  live key, named in the policy's **Client OIDC de la clé live** field; it must differ from
+  live key, named in the policy's **Live key OIDC client** field; it must differ from
   the installation and Nextcloud clients
 - Authentik must put `mfa` in `amr` only for a real second factor: its validation
   stage must **not** let someone who only has the password enrol a new device
@@ -197,11 +217,18 @@ language of the module's source; the API's JSON error codes are English.
 
 ## Licence
 
-Business Source License 1.1, see `LICENSE`. Change Date: 2030-10-25, after which
+Business Source License 1.1, see `LICENSE`. Change Date: 2030-12-09, after which
 this version converts to LGPL-3.0-or-later.
 
 ## Changelog
 
+- **18.0.1.4.2**: the vault address moves to `bf_policy` (`vault_url`, also
+  served to installed machines); `live_vault_url` stays as a writable alias and
+  the upgrade copies the former value. Requires `bf_policy` 18.0.2.15.1.
+- **18.0.1.4.1**: English source strings and a `fr_CA` catalogue; the language
+  of the Policy form and of the live profiles follows the reader.
+- **18.0.1.4.0**: generic key: public configuration at `/bfos-live.json`, new
+  issuer and allowed-groups fields on the Policy record.
 - **18.0.1.3.0**: the profile key and the sign-in link require `mfa` in the token's
   `amr`, checked by Odoo; a link only opens on a browser-initiated navigation
   (`Sec-Fetch-Site: none`) and never replaces another user's session, even a

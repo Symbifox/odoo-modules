@@ -54,18 +54,18 @@ class SubjectMismatch(Exception):
 
 class BfPolicyLiveProfile(models.Model):
     _name = "bf.policy.live.profile"
-    _description = "Blue Fox OS — Profil persistant de clé USB live"
+    _description = "Blue Fox OS live USB key: persistent profile"
     _rec_name = "user_id"
     _order = "last_served_on desc, id desc"
 
     user_id = fields.Many2one(
-        "res.users", string="Personne", required=True, ondelete="cascade",
+        "res.users", string="Person", required=True, ondelete="cascade",
         index=True, readonly=True)
     # groups= : même un administrateur Odoo ne lit pas cette colonne sans le
     # droit dédié, comme disk_passphrase_enc de bf_policy. Elle n'est dans
     # aucune vue : personne n'a à la voir, même chiffrée.
     key_enc = fields.Char(
-        "Clé (chiffrée)", copy=False, readonly=True, groups=_ESCROW_GROUP)
+        "Key (encrypted)", copy=False, readonly=True, groups=_ESCROW_GROUP)
     # Sujet Authentik (`sub` du jeton) de la personne qui a créé le profil.
     # Le rattachement à l'usager Odoo se fait par UNE revendication (souvent
     # le courriel), qu'un compte Authentik peut parfois modifier lui-même :
@@ -76,27 +76,27 @@ class BfPolicyLiveProfile(models.Model):
     # de la politique vers un faux serveur, forger un jeton accepté. Sans le
     # `sub`, il lui faut d'abord s'attribuer le droit dédié, ce qui se voit.
     idp_subject = fields.Char(
-        "Sujet Authentik", copy=False, readonly=True,
+        "Authentik subject", copy=False, readonly=True,
         groups=_ESCROW_GROUP,
-        help="Revendication « sub » du jeton qui a créé ce profil. Un jeton "
-             "d'un autre compte Authentik est refusé, même s'il désigne la "
-             "même personne dans Odoo.")
+        help="The “sub” claim of the token that created this profile. A "
+             "token from another Authentik account is refused, even if it "
+             "points to the same person in Odoo.")
     created_on = fields.Datetime(
-        "Créé le", default=fields.Datetime.now, readonly=True, copy=False)
-    last_served_on = fields.Datetime("Dernière remise", readonly=True, copy=False)
-    serve_count = fields.Integer("Remises", default=0, readonly=True, copy=False)
+        "Created on", default=fields.Datetime.now, readonly=True, copy=False)
+    last_served_on = fields.Datetime("Last delivered on", readonly=True, copy=False)
+    serve_count = fields.Integer("Deliveries", default=0, readonly=True, copy=False)
     revoked = fields.Boolean(
-        "Révoqué", default=False, readonly=True, copy=False,
-        help="La clé a été effacée : le profil chiffré resté sur la clé USB "
-             "est illisible. Supprimer la fiche lève la révocation ; la "
-             "personne repart alors d'un profil neuf.")
-    revoked_on = fields.Datetime("Révoqué le", readonly=True, copy=False)
+        "Revoked", default=False, readonly=True, copy=False,
+        help="The key was erased: the encrypted profile left on the USB "
+             "key can no longer be read. Deleting the record lifts the "
+             "revocation; the person then starts again from a new profile.")
+    revoked_on = fields.Datetime("Revoked on", readonly=True, copy=False)
     revoked_by = fields.Many2one(
-        "res.users", string="Révoqué par", readonly=True, copy=False)
+        "res.users", string="Revoked by", readonly=True, copy=False)
 
     _sql_constraints = [
         ("user_uniq", "unique(user_id)",
-         "Une personne n'a qu'un profil persistant de clé live."),
+         "A person has only one persistent live key profile."),
     ]
 
     # ------------------------------------------------------------ écritures
@@ -108,13 +108,14 @@ class BfPolicyLiveProfile(models.Model):
     def create(self, vals_list):
         if not self.env.su:
             raise AccessError(_(
-                "Un profil de clé live ne se crée que par la clé live elle-même."))
+                "A live key profile can only be created by the live key "
+                "itself."))
         return super().create(vals_list)
 
     def write(self, vals):
         if not self.env.su:
             raise AccessError(_(
-                "Un profil de clé live ne se modifie pas à la main."))
+                "A live key profile cannot be edited by hand."))
         return super().write(vals)
 
     def unlink(self):
@@ -122,8 +123,8 @@ class BfPolicyLiveProfile(models.Model):
         # droit que la révocation, et une trace au journal.
         if not self.env.su and not self.env.user.has_group(_ESCROW_GROUP):
             raise AccessError(_(
-                "Il faut le droit « Peut révéler les phrases de passe de "
-                "disque » pour supprimer un profil de clé live."))
+                "Deleting a live key profile requires the “Can reveal "
+                "disk passphrases” right."))
         for rec in self:
             _logger.warning(
                 "[bf_policy_live] profil supprime : user=%s (revoque=%s) par %s",
@@ -139,8 +140,8 @@ class BfPolicyLiveProfile(models.Model):
         """
         if not self.env.user.has_group(_ESCROW_GROUP):
             raise AccessError(_(
-                "Il faut le droit « Peut révéler les phrases de passe de "
-                "disque » pour révoquer un profil de clé live."))
+                "Revoking a live key profile requires the “Can reveal "
+                "disk passphrases” right."))
         now = fields.Datetime.now()
         for rec in self.sudo():
             if rec.revoked:
@@ -166,8 +167,8 @@ class BfPolicyLiveProfile(models.Model):
         """
         if not self.env.user.has_group(_ESCROW_GROUP):
             raise AccessError(_(
-                "Il faut le droit « Peut révéler les phrases de passe de "
-                "disque » pour réépingler un profil de clé live."))
+                "Re-pinning a live key profile requires the “Can reveal "
+                "disk passphrases” right."))
         self.sudo().write({"idp_subject": False})
         for rec in self:
             _logger.warning(
@@ -237,12 +238,35 @@ class BfPolicyOrg(models.Model):
     _inherit = "bf.policy.org"
 
     live_oidc_client_id = fields.Char(
-        "Client OIDC de la clé live", default="blue-fox-os-live",
-        help="Client OIDC public (flux d'appareil) de la clé USB live Blue Fox "
-             "OS dans Authentik. Seul un jeton émis à CE client (revendication "
-             "aud ou azp) obtient la clé d'un profil persistant, même quand la "
-             "vérification d'audience de l'installation est coupée. Vide = "
-             "aucune clé servie. Doit différer du client d'installation.")
+        "Live key OIDC client", default="blue-fox-os-live",
+        help="Public OIDC client (device flow) of the Blue Fox OS live "
+             "USB key in Authentik. Only a token issued to THIS client "
+             "(aud or azp claim) obtains the key of a persistent profile, "
+             "even when the installation's audience check is off. Empty = "
+             "no key is served. Must differ from the installation client.")
+
+    # Clé générique (18.0.1.4.0) : la clé demande le domaine de l'organisation et
+    # lit sa configuration à /bfos-live.json. Rien de secret : adresses publiques.
+    live_oidc_issuer = fields.Char(
+        "Live key OIDC issuer",
+        help="Issuer of the live key client in Authentik, e.g. "
+             "https://auth.example.com/application/o/blue-fox-os-live/. "
+             "The key checks tokens against it. Empty = the generic key "
+             "cannot serve this organisation (/bfos-live.json answers "
+             "404).")
+    live_allowed_groups = fields.Char(
+        "Groups allowed on the live key", default="Blue Fox OS - cle live",
+        help="Authentik groups allowed to open a session on the key, "
+             "separated by commas. Empty = nobody.")
+    # Depuis 18.0.1.4.2, le coffre vit dans bf_policy (vault_url),
+    # servi aussi aux postes installes. Ce champ en reste un alias inscriptible :
+    # ce qui l'ecrit encore (formulaire, scripts) ecrit vault_url. La valeur
+    # d'avant est recopiee par migrations/18.0.1.4.2/pre-migrate.py.
+    live_vault_url = fields.Char(
+        "Vault (Vaultwarden)", related="vault_url", readonly=False,
+        help="Root of the organisation's password vault, e.g. "
+             "https://vault.example.com. Preconfigures Bitwarden on the "
+             "key.")
 
     @api.constrains("live_oidc_client_id", "oidc_client_id",
                     "nextcloud_oidc_client_id")
@@ -255,5 +279,5 @@ class BfPolicyOrg(models.Model):
             if live and live in {(org.oidc_client_id or "").strip(),
                                  (org.nextcloud_oidc_client_id or "").strip()}:
                 raise ValidationError(_(
-                    "Le client OIDC de la clé live doit différer du client "
-                    "d'installation et du client Nextcloud."))
+                    "The live key OIDC client must differ from the "
+                    "installation client and the Nextcloud client."))

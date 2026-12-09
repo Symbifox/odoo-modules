@@ -3,7 +3,10 @@
 - POST /api/v1/policy/live/profile-key : clé du profil persistant ;
 - POST /api/v1/policy/live/login-link : lien de connexion Odoo à usage unique ;
 - GET  /odoo?bfos_login=<jeton>        : ouvre ce lien (session Odoo), surcharge
-  du client web d'Odoo ; sans le paramètre, /odoo est inchangé.
+  du client web d'Odoo ; sans le paramètre, /odoo est inchangé ;
+- GET  /bfos-live.json                 : configuration publique de la clé
+  générique (18.0.1.4.0), lue quand la personne tape le domaine de son
+  organisation au premier démarrage.
 
 Contrat de profile-key (voir README.md) :
 
@@ -47,6 +50,7 @@ from odoo.addons.bf_policy.controllers.main import (
     _issued_to,
     _json_response,
     _jwt_claims,
+    _request_host,
     _resolve_person,
     _select_org,
 )
@@ -141,7 +145,86 @@ def _has_mfa(claims) -> bool:
     return isinstance(amr, list) and "mfa" in amr
 
 
+LIVE_CONFIG_VERSION = "1"
+_HOTE_RE = re.compile(r"[a-z0-9.-]+(:[0-9]{1,5})?")
+
+
+def _https(url) -> str:
+    url = (url or "").strip()
+    return url if url.startswith("https://") else ""
+
+
+def live_config(org, host) -> dict | None:
+    """Configuration publique de la clé générique pour `org`, servie à `host`,
+    ou None si la clé live n'y est pas configurée. Rien de secret : des
+    adresses publiques, des noms de groupes et l'habillage.
+
+    Les routes Odoo (politique, clé de profil, lien de connexion) sont
+    données sur l'hôte même qui répond : la clé exige qu'elles soient sur le
+    domaine que la personne a tapé."""
+    issuer = _https(org.live_oidc_issuer)
+    device = _https(org.authentik_device_url)
+    token = _https(org.authentik_token_url)
+    client = (org.live_oidc_client_id or "").strip()
+    groupes = [g.strip() for g in (org.live_allowed_groups or "").split(",") if g.strip()]
+    host = (host or "").strip().lower()
+    if not (issuer and device and token and client and groupes and _HOTE_RE.fullmatch(host)):
+        return None
+    base = f"https://{host}"
+    revoke = re.sub(r"/token/?$", "/revoke/", token) if re.search(r"/token/?$", token) else ""
+    # La clé refuse un nom de plus de 100 caractères : on le borne ici.
+    nom = (org.tenant_name or org.company_id.name or host).strip()[:100].strip()
+    services = {"odoo": {"url": base}}
+    if _https(org.nextcloud_url):
+        services["nextcloud"] = {"url": _https(org.nextcloud_url).rstrip("/")}
+        if (org.nextcloud_oidc_client_id or "").strip():
+            services["nextcloud"]["oidc_client_id"] = org.nextcloud_oidc_client_id.strip()
+    if _https(org.live_vault_url):
+        services["vaultwarden"] = {"url": _https(org.live_vault_url).rstrip("/")}
+    branding = {}
+    if re.fullmatch(r"#[0-9A-Fa-f]{6}", org.accent_color or ""):
+        branding["palette"] = {"accent": org.accent_color}
+    if _https(org.wallpaper_url):
+        branding["wallpaper_url"] = _https(org.wallpaper_url)
+    live = {
+        "issuer": issuer, "client_id": client, "device_url": device, "token_url": token,
+        "allowed_groups": groupes, "require_mfa": bool(org.mfa_required),
+        "policy_url": f"{base}/api/v1/policy/me",
+        "profile_key_url": f"{base}/api/v1/policy/live/profile-key",
+        "login_link_url": f"{base}/api/v1/policy/live/login-link",
+    }
+    if revoke:
+        live["revoke_url"] = revoke
+    if org.locale:
+        live["langue"] = org.locale.split("_")[0].split(".")[0]
+    if org.timezone:
+        live["timezone"] = org.timezone
+    return {
+        "schema": "bfos-live/v1",
+        "organisation": nom,
+        "domaine": host,
+        "live": live,
+        "tenant": {"slug": (org.slug or host.split(".")[0]).strip(), "name": nom,
+                   "tenant_domain": host, "branding": branding, "services": services},
+    }
+
+
 class BfPolicyLiveController(http.Controller):
+    @http.route("/bfos-live.json", type="http", auth="public", csrf=False,
+                methods=["GET"], save_session=False)
+    def live_config(self, **_kw):
+        org, error = _select_org()
+        if error:
+            return error
+        host = _request_host().split(",")[0].strip()
+        conf = live_config(org, host)
+        if not conf:
+            _logger.info("[bf_policy_live] cle generique non configuree pour host=%r", host)
+            return _json_response({"error": "live key not configured for this domain"}, 404)
+        reponse = _json_response(conf)
+        reponse.headers["x-bf-live-version"] = LIVE_CONFIG_VERSION
+        return reponse
+
     @http.route("/api/v1/policy/live/profile-key", type="http", auth="public",
                 csrf=False, methods=["POST"], save_session=False)
     def live_profile_key(self, **kwargs):

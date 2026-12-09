@@ -1,6 +1,6 @@
 {
     "name": "Symbifox — Blue Fox OS Policy, Live USB Key",
-    "version": "18.0.1.3.0",
+    "version": "18.0.1.4.2",
     "category": "Tools",
     "summary": "Key escrow and one-time Odoo sign-in for the Blue Fox OS "
                "live USB key",
@@ -25,6 +25,19 @@ Authentik with the QR code. Since 18.0.1.3.0, Odoo itself requires `mfa` in
 the token's `amr` claim before serving a profile key or issuing that link, and
 a link only opens on a navigation started by the browser itself, never in a
 browser already signed in as another user.
+
+Since 18.0.1.4.0, a generic key (published on the Blue Fox OS site) asks for
+the organisation's domain on first boot and reads its public configuration
+at https://<domain>/bfos-live.json: issuer and OIDC client of the key,
+allowed groups, Odoo, Nextcloud and vault addresses, branding.
+
+Since 18.0.1.4.1, the module's source is in English and its French lives in
+i18n/fr_CA.po: the Policy form read in English no longer shows French labels.
+
+Since 18.0.1.4.2, the vault address is bf_policy's own field (vault_url, which
+requires bf_policy 18.0.2.15.1), also served to installed machines;
+live_vault_url is a writable alias of it, and the upgrade copies the former
+value across.
     """,
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

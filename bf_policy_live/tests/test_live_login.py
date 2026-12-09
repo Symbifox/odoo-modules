@@ -149,8 +149,8 @@ class TestLiveLoginLink(_Base, HttpCase):
         self.assertFalse(self._session_uid())
         # Session ouverte normalement : /odoo sert le client web, pas une redirection.
         self.authenticate(self.jane.login, _PASSWORD)
-        # Rendu complet du client web : sur une base qui a beaucoup de modules, la
-        # compilation des styles dans la transaction de l'essai dépasse les 12 s par défaut.
+        # Rendu complet du client web : sur une base réelle, le serveur compile les
+        # styles dans la transaction de l'essai et dépasse les 12 s par défaut.
         resp = self.url_open("/odoo", allow_redirects=False, timeout=120)
         self.assertEqual(resp.status_code, 200)
 
