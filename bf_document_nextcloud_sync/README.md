@@ -11,8 +11,8 @@ Connect Odoo 18 document management (`project_knowledge_matrix`) to Nextcloud fi
 - **Internal link**: One-click button copies the Nextcloud internal file link (`/f/{file_id}`) for sharing within your team
 - **File upload**: Upload wizard sends files to Nextcloud via WebDAV PUT and optionally creates a `project.document.version` record
 - **Public share links**: Generate password-protected, time-limited public links via the Nextcloud OCS API; password delivered via Odoo notification only (never posted to chatter)
-- **Modification detection**: Daily cron compares ETags to detect files modified on Nextcloud, creates a draft version record and an activity for the document owner
-- **Version tracking**: File changes detected by the cron automatically create `project.document.version` records with changelog (ETag diff, size delta, modification date)
+- **Modification detection**: Daily cron detects what changed on Nextcloud and raises a to-do plus a chatter note for the document owner. For a path that points to a folder, it compares the CONTENT of the folder, not its ETag, which moves on any move in the tree
+- **No automatic versioning**: the cron never opens a `project.document.version`. A version number belongs to whoever posts an edition
 - **Project folder mapping**: Associate a Nextcloud folder with each project; new documents inherit the path prefix and NC configuration
 - **Folder browsing**: Stat button opens the document's parent folder directly in Nextcloud
 - **Encrypted credentials**: App passwords stored with Fernet symmetric encryption (key sourced from environment variable, odoo.conf, or database with warning)
@@ -72,7 +72,7 @@ bf_document_nextcloud_sync/
 +-- models/
 |   +-- __init__.py
 |   +-- nextcloud_document_config.py       # Config model, WebDAV/OCS operations, encryption
-|   +-- project_document.py                # project.document extension + NC fields + version tracking + cron
+|   +-- project_document.py                # project.document extension + NC fields + change detection + cron
 |   +-- project_project.py                 # project.project extension (NC folder mapping)
 |   +-- res_config_settings.py             # Settings integration
 +-- wizard/
@@ -205,21 +205,78 @@ Click **Lien interne NC** to get the Nextcloud internal URL (`/f/{file_id}`) in 
 
 Click the **Nextcloud** stat button to open the file's parent folder directly in the Nextcloud web interface.
 
-### Modification Detection and Version Tracking (Cron)
+### Modification Detection (Cron)
 
 A daily cron job (`_cron_check_nc_modifications`) monitors all NC-linked documents:
 
 1. Groups documents by NC configuration
-2. For each document, sends a PROPFIND Depth:0 to get the current ETag
-3. Compares against the stored `nc_etag`
-4. If changed:
-   - Updates NC metadata (etag, size, last_modified)
-   - Creates a `project.document.version` record in `draft` state with a changelog detailing the ETag diff, size delta, and modification timestamp
-   - Schedules a "To-Do" activity for the document owner
-5. If first check (no stored ETag): stores the ETag silently (no version, no activity)
-6. Updates the config's sync status with counts
+2. For each document, sends a PROPFIND Depth:0 to get the current ETag and to
+   learn whether the path is a file or a folder
+3. Compares against the stored `nc_etag`. An unchanged ETag ends the check:
+   Nextcloud propagates a change up the tree, so an unchanged folder ETag means
+   an unchanged subtree. A folder with no fingerprint yet still gets one read
+   and stored, silently — an unchanged ETag proves the content is the one of
+   the last check
+4. If the ETag moved **and the path is a folder**: sends a PROPFIND Depth:1 and
+   compares the CONTENT — the name, size, ETag and kind of each direct child —
+   against the fingerprint stored in `nc_folder_fingerprint`. A child whose
+   ETag **or** size moved is named: the fingerprint is judged whole
+   - content identical: stores the new ETag and says nothing (see below)
+   - content changed: raises the alert, naming each child added, removed or
+     changed, with its old and new size
+   - more children than the PROPFIND cap (the cap counts CHILDREN; the
+     collection itself is not one): concludes nothing, writes nothing, counts
+     an error
+   - listing read empty while the folder's recursive `oc:size` says otherwise:
+     concludes nothing either, logs a warning naming the document, counts an
+     error. A folder that really is empty announces a size of 0, and its
+     fingerprint IS stored
+5. If the ETag moved and the path is a file: raises the alert with the ETag
+   diff, the size delta and the modification date
+6. Raising the alert means a "To-Do" activity for the document owner **and** an
+   internal note in the document's chatter, both in the owner's language. The
+   note is what survives once the to-do is marked done, so it is posted
+   whatever happens to the to-do: should the activity fail (a language code
+   deactivated since on the owner's partner card, a notification layer in
+   pieces), a warning naming the document and the cause goes to the log and the
+   note is posted all the same
+7. **The alert is posted BEFORE the new values are written.** An alert that
+   fails leaves the ETag of the last run in place and the next run looks again:
+   a repeated alert beats a lost one
+8. First check on a document (no stored ETag), or a folder with no fingerprint
+   yet: stores what it reads, silently — no alert
+9. Updates the config's sync status with ONE message carrying four numbers —
+   changed, folders moved without their content changing, documents not checked
+   (a PROPFIND with no answer or no ETag, each one logged), errors — out of the
+   total. The status is `error` only when EVERY document of the configuration
+   erred, `partial` as soon as there is one error, `success` without any: a
+   single vanished path must not paint the configuration red every day
 
-The auto-created version record stays in `draft` state so the document owner can review the change, update the version metadata (change type, summary), and release it through the normal versioning workflow.
+**The ETag and the fingerprint are written in the same gesture.** Wherever
+`nc_etag` is written for a path that IS a folder, the fingerprint of its
+content goes with it; when the path is not a folder, the fingerprint is
+cleared. The three writers of `nc_etag` all hold to it — this cron, the
+**Rafraichir NC** button and the upload wizard — and writing `nc_file_path`
+clears the fingerprint of the path left behind. Every half state it forbids
+ends the same way: a fresh ETag over a missing or stale baseline, and the next
+real change adopted in silence.
+
+**Why the content and not the folder ETag**: the ETag of a folder moves on ANY
+move in the tree, an outgoing server-side copy included: copying a few files
+from a linked folder to another folder made the next run announce as many
+changes where not one byte had moved.
+
+**No version is opened by the cron.** Up to 18.0.1.6.4 a detected change also
+created a `project.document.version` in `draft` state. Its number was the
+increment of the highest existing one, so it stood above the published version
+and a quick read of the registry believed a newer edition existed — and because
+the job only ever opened a draft, a real rebuild could stay unregistered all the
+same. The numbering now belongs to whoever posts an edition, through the upload
+wizard or the normal versioning workflow.
+
+A folder document with no fingerprint yet (every one, right after the upgrade)
+receives its fingerprint on its first run, in silence: there is nothing to
+compare it with.
 
 ## Models
 
@@ -231,7 +288,8 @@ Configuration for a Nextcloud WebDAV connection. One config per Nextcloud instan
 
 | Method | HTTP | Description |
 |--------|------|-------------|
-| `_webdav_propfind(path, depth)` | PROPFIND | List files/get metadata; returns parsed list of dicts |
+| `_webdav_propfind(path, depth, props, limit)` | PROPFIND | List files/get metadata; returns parsed list of dicts. `limit` caps the entries kept (default `MAX_PROPFIND_ENTRIES`) |
+| `_webdav_folder_children(path)` | PROPFIND | Direct children of a folder as `(children, truncated)`; `truncated` means more children than the cap |
 | `_webdav_get(path)` | GET | Download file content (bytes) |
 | `_webdav_put(path, content, type)` | PUT | Upload file |
 | `_webdav_mkcol(path)` | MKCOL | Create directory (idempotent, 405 = already exists) |
@@ -248,6 +306,10 @@ Configuration for a Nextcloud WebDAV connection. One config per Nextcloud instan
 
 **PROPFIND Response Parsing:**
 
+Of the several `propstat` a response may hold — one per status, a server
+answering `getcontentlength` and `getcontenttype` on a collection with a 404 —
+the one carrying a 200 status is read (the first one when no status says 200).
+
 Each file entry contains:
 
 | Key | Source | Description |
@@ -258,7 +320,7 @@ Each file entry contains:
 | `last_modified` | `d:getlastmodified` | RFC 2822 date string |
 | `size` | `oc:size` or `d:getcontentlength` | File size in bytes |
 | `content_type` | `d:getcontenttype` | MIME type |
-| `etag` | `d:getetag` | ETag for change detection |
+| `etag` | `d:getetag` | ETag for change detection; the weak marker (`W/`) is dropped, then the quotes |
 | `file_id` | `oc:fileid` | Nextcloud internal file ID |
 
 ### project.document (Inherited)
@@ -277,6 +339,7 @@ Each file entry contains:
 | `nc_file_size` | Integer | File size in bytes |
 | `nc_file_size_display` | Char | Human-readable size (computed) |
 | `nc_etag` | Char | ETag for change detection |
+| `nc_folder_fingerprint` | Text | Content of a folder on the last check (JSON: name, size, ETag and kind of each direct child). Written in the same gesture as `nc_etag`, cleared when the path is not a folder or changes |
 | `nc_content_type` | Char | MIME type |
 | `nc_synced` | Boolean | True if nc_file_path + nc_config_id set (computed, stored) |
 
@@ -431,6 +494,7 @@ The same audit revealed weaknesses in `calendar_nextcloud_sync` and `contacts_ne
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 18.0.1.7.1 | 2026-11-29 | A linked folder is judged by its CONTENT (name, size, ETag and kind of each child), not by its ETag, which moves on any move in the tree; the fingerprint is written in the same gesture as the ETag by the cron, the Refresh button and the upload wizard. The cron no longer opens a draft version: it raises a to-do and posts the same note in the document's chatter, before writing the new values. The configuration status is one message with four counts. See Modification Detection. Each wizard is readable by its author only, as in 18.0.1.6.4. |
 | 18.0.1.6.4 | 2026-11-29 | Each wizard is readable by its author only (see « Wizards are owner-scoped »). |
 | 18.0.1.6.2 | 2026-11-02 | French typography (space before the colon, "ex."), three translations fixed; the upgrade reloads the French catalogue. |
 | 18.0.1.6.1 | 2026-11-01 | French translation: accents restored; the upgrade reloads the French catalogue over the existing translations. |

@@ -50,6 +50,32 @@ msgstr ""
 #. module: bf_document_nextcloud_sync
 #. odoo-python
 #: code:addons/bf_document_nextcloud_sync/models/project_document.py:0
+msgid "- %(name)s: added (%(size)s bytes)"
+msgstr ""
+
+#. module: bf_document_nextcloud_sync
+#. odoo-python
+#: code:addons/bf_document_nextcloud_sync/models/project_document.py:0
+msgid ""
+"- %(name)s: changed (%(old)s -> %(new)s bytes, %(delta)s)"
+msgstr ""
+
+#. module: bf_document_nextcloud_sync
+#. odoo-python
+#: code:addons/bf_document_nextcloud_sync/models/project_document.py:0
+msgid ""
+"- %(name)s: changed, same size (%(size)s bytes)"
+msgstr ""
+
+#. module: bf_document_nextcloud_sync
+#. odoo-python
+#: code:addons/bf_document_nextcloud_sync/models/project_document.py:0
+msgid "- %(name)s: removed"
+msgstr ""
+
+#. module: bf_document_nextcloud_sync
+#. odoo-python
+#: code:addons/bf_document_nextcloud_sync/models/project_document.py:0
 msgid "- Modified on: %s"
 msgstr ""
 
@@ -217,19 +243,6 @@ msgid "Cannot read the OCS response for the share."
 msgstr ""
 
 #. module: bf_document_nextcloud_sync
-#. odoo-python
-#: code:addons/bf_document_nextcloud_sync/models/project_document.py:0
-msgid "Change detected automatically on Nextcloud."
-msgstr ""
-
-#. module: bf_document_nextcloud_sync
-#. odoo-python
-#: code:addons/bf_document_nextcloud_sync/models/project_document.py:0
-#: code:addons/bf_document_nextcloud_sync/tests/test_langue_lecteur.py:0
-msgid "Change detected on Nextcloud"
-msgstr ""
-
-#. module: bf_document_nextcloud_sync
 #: model:ir.model.fields,field_description:bf_document_nextcloud_sync.field_document_nc_upload_wizard__change_summary
 msgid "Change summary"
 msgstr ""
@@ -242,13 +255,10 @@ msgstr ""
 #. module: bf_document_nextcloud_sync
 #. odoo-python
 #: code:addons/bf_document_nextcloud_sync/models/project_document.py:0
-msgid "Check: %d changed out of %d documents"
-msgstr ""
-
-#. module: bf_document_nextcloud_sync
-#. odoo-python
-#: code:addons/bf_document_nextcloud_sync/models/project_document.py:0
-msgid "Check: %d changed, %d error(s) out of %d documents"
+msgid ""
+"Check: %(changed)d changed, %(quiet)d folder(s) moved without their content "
+"changing, %(unchecked)d not checked, %(errors)d error(s), out of %(total)d "
+"documents"
 msgstr ""
 
 #. module: bf_document_nextcloud_sync
@@ -472,6 +482,11 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_document_nextcloud_sync/wizard/document_nc_upload_wizard.py:0
 msgid "File uploaded to Nextcloud: %s"
+msgstr ""
+
+#. module: bf_document_nextcloud_sync
+#: model:ir.model.fields,field_description:bf_document_nextcloud_sync.field_project_document__nc_folder_fingerprint
+msgid "Folder content fingerprint"
 msgstr ""
 
 #. module: bf_document_nextcloud_sync
@@ -960,6 +975,13 @@ msgstr ""
 #. module: bf_document_nextcloud_sync
 #. odoo-python
 #: code:addons/bf_document_nextcloud_sync/models/project_document.py:0
+msgid ""
+"The content of the folder '%s' changed on Nextcloud since the last check."
+msgstr ""
+
+#. module: bf_document_nextcloud_sync
+#. odoo-python
+#: code:addons/bf_document_nextcloud_sync/models/project_document.py:0
 msgid "The file '%s' was changed on Nextcloud since the last check."
 msgstr ""
 
@@ -1088,6 +1110,14 @@ msgstr ""
 #. module: bf_document_nextcloud_sync
 #: model:ir.model.fields,field_description:bf_document_nextcloud_sync.field_nextcloud_document_config__webdav_path
 msgid "WebDAV path"
+msgstr ""
+
+#. module: bf_document_nextcloud_sync
+#: model:ir.model.fields,help:bf_document_nextcloud_sync.field_project_document__nc_folder_fingerprint
+msgid ""
+"When the path points to a folder: the name, size and ETag of each direct "
+"child, as read on the last check. The ETag of a folder moves on any move in "
+"the tree, an outgoing copy included, so the content is what gets compared."
 msgstr ""
 
 #. module: bf_document_nextcloud_sync

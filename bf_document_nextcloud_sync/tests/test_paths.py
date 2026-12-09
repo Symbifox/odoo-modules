@@ -67,9 +67,12 @@ class TestNcPaths(TransactionCase):
         project = self.env["project.project"].create({
             "name": "Projet essai", "nc_documents_folder": "/Entreprise/Projet essai/",
         })
-        doc_type = self.env["project.document.type"].create({"name": "Politique", "code": "POL"})
+        doc_type = self.env["project.document.type"].create({"name": "Politique", "code": "POL9002"})
+        # ⚠️ Un code que la base ne porte pas : « POL-001 » peut exister sur une base
+        # réelle et ferait tomber cet essai sur la contrainte d'unicite code+societe,
+        # sans rapport avec ce qu'il juge.
         doc = self.env["project.document"].create({
-            "name": "Politique", "code": "POL-001", "project_id": project.id, "type_id": doc_type.id,
+            "name": "Politique", "code": "POL-9002-ESSAI", "project_id": project.id, "type_id": doc_type.id,
             "nc_file_path": "/Entreprise/Projet essai/POL.pdf",
         })
         with self.assertRaises(ValidationError):

@@ -9,13 +9,19 @@ La source du module passe du français à l'anglais; le français vit dans
   activité et état de la configuration en français, sans langue à lui : ils suivent
   maintenant le responsable du document (ou son auteur), sinon la société.
 
+⚠️ Depuis 18.0.1.7.1 le travail n'ouvre PLUS de version brouillon : ce qu'il
+écrit se lit sur la to-do et sur la note au fil. Les essais de langue sont donc
+ancrés là, et chacun vérifie en passant qu'aucune version n'est créée.
+
 Aucun réseau : les appels WebDAV et OCS de la configuration sont simulés.
 Les essais activent fr_CA et en_CA et épinglent chaque langue.
 """
 
 import base64
+import html as html_lib
 import importlib.util
 import json
+import re
 from unittest.mock import patch
 
 from odoo.modules.module import get_module_path
@@ -43,6 +49,13 @@ class TestLangue(TransactionCase):
         cls.franco = users.create({"name": "Félix Essai", "login": "felix@langue.invalid",
                                    "email": "felix@langue.invalid", "lang": "fr_CA"})
         cls.Config = type(cls.config)
+
+    # ⚠️ Depuis cette version l'état de la configuration est UN message qui porte
+    # toujours les quatre nombres : modifiés, dossiers déplacés sans
+    # changement, non vérifiés, erreurs, sur le total.
+    COMPTE_FR = ("Vérification : 1 modifié(s), 0 dossier(s) déplacé(s) sans "
+                 "que leur contenu change, 0 non vérifié(s), 0 erreur(s), "
+                 "sur 1 documents")
 
     def _doc(self, code, owner=None, author=None):
         return self.env["project.document"].create({
@@ -121,7 +134,7 @@ class TestLangue(TransactionCase):
     def _verifier(self, docs, lang_du_travail):
         chemins = {d.nc_file_path for d in docs}
 
-        def propfind(config, path, depth="1"):
+        def propfind(config, path, depth="1", props=None, limit=None):
             if path in chemins:
                 return [{"etag": "etag-apres", "size": 2048,
                          "last_modified": "Mon, 19 Oct 2026 12:00:00 GMT"}]
@@ -133,6 +146,20 @@ class TestLangue(TransactionCase):
     def _version(self, doc):
         return self.env["project.document.version"].search([("document_id", "=", doc.id)])
 
+    def _texte(self, valeur):
+        """Le texte d'un champ HTML : balises retirées, entités rendues.
+
+        Le champ HTML échappe le « > » de nos lignes en `&gt;` et ramène
+        l'apostrophe de `&#39;` à `\'` : on juge le texte, pas l'échappement.
+        """
+        return html_lib.unescape(re.sub(r"<[^>]+>", " ", str(valeur)))
+
+    def _note(self, doc):
+        """Le texte de la note au fil posée par le travail planifié."""
+        notes = doc.message_ids.filtered(lambda m: m.message_type == "comment")
+        self.assertEqual(len(notes), 1, "une seule note attendue")
+        return self._texte(notes.body)
+
     def _activite(self, doc):
         return self.env["mail.activity"].search([("res_model", "=", "project.document"), ("res_id", "=", doc.id)])
 
@@ -141,37 +168,36 @@ class TestLangue(TransactionCase):
         même quand le travail tourne en français."""
         doc = self._doc("CRA-1", owner=self.anglo, author=self.franco)
         self._verifier(doc, "fr_CA")
-        version = self._version(doc)
-        self.assertEqual(version.change_summary, "Change detected on Nextcloud")
-        self.assertIn("Change detected automatically on Nextcloud.", version.changelog)
-        self.assertIn("- Modified on: 2026-10-19 12:00:00", version.changelog)
+        self.assertFalse(self._version(doc), "plus aucune version ouverte par le travail")
         activite = self._activite(doc)
         self.assertEqual(activite.summary, "File changed on Nextcloud: Politique CRA-1")
         self.assertIn("was changed on Nextcloud since the last check", str(activite.note))
+        self.assertIn("- Modified on: 2026-10-19 12:00:00", self._texte(activite.note))
+        self.assertIn("- Modified on: 2026-10-19 12:00:00", self._note(doc))
 
     def test_travail_planifie_responsable_francophone(self):
         doc = self._doc("CRF-1", owner=self.franco, author=self.anglo)
         self._verifier(doc, "en_US")
-        version = self._version(doc)
-        self.assertEqual(version.change_summary, "Modification détectée sur Nextcloud")
-        self.assertIn("Modification détectée automatiquement sur Nextcloud.", version.changelog)
-        self.assertIn("- Modifié le : 2026-10-19 12:00:00", version.changelog)
+        self.assertFalse(self._version(doc))
         activite = self._activite(doc)
         self.assertEqual(activite.summary, "Fichier modifié sur Nextcloud : Politique CRF-1")
         self.assertIn("a été modifié sur Nextcloud", str(activite.note))
+        self.assertIn("- Modifié le : 2026-10-19 12:00:00", self._texte(activite.note))
+        self.assertIn("a été modifié sur Nextcloud", self._note(doc))
 
     def test_travail_planifie_sans_responsable_l_auteur(self):
         """_nc_reader_lang : sans responsable, l'auteur."""
         doc = self._doc("CRA-2", author=self.anglo)
         self._verifier(doc, "fr_CA")
-        self.assertEqual(self._version(doc).change_summary, "Change detected on Nextcloud")
         self.assertEqual(self._activite(doc).summary, "File changed on Nextcloud: Politique CRA-2")
+        self.assertIn("was changed on Nextcloud", self._note(doc))
 
     def test_travail_planifie_taille_dans_la_langue_du_responsable(self):
         doc = self._doc("CRT-1", owner=self.franco)
         doc.nc_file_size = 1024
         self._verifier(doc, "en_US")
-        self.assertIn("- Taille : 1024 -> 2048 octets (+1024)", self._version(doc).changelog)
+        self.assertIn("- Taille : 1024 -> 2048 octets (+1024)", self._texte(self._activite(doc).note))
+        self.assertIn("- Taille : 1024 -> 2048 octets (+1024)", self._note(doc))
 
     def test_travail_planifie_sans_personne_langue_de_la_societe(self):
         """_nc_reader_lang et last_sync_message (project_document.py:543) : la société."""
@@ -180,15 +206,21 @@ class TestLangue(TransactionCase):
         doc.company_id.partner_id.lang = "en_CA"
         self.config.company_id.partner_id.lang = "en_CA"
         self._verifier(doc, "fr_CA")
-        self.assertEqual(self._version(doc).change_summary, "Change detected on Nextcloud")
-        self.assertEqual(self.config.last_sync_message, "Check: 1 changed out of 1 documents")
+        # Personne à qui poser la to-do : la note au fil est la seule trace,
+        # et elle suit la langue de la société.
+        self.assertFalse(self._activite(doc))
+        self.assertIn("was changed on Nextcloud since the last check", self._note(doc))
+        self.assertEqual(
+            self.config.last_sync_message,
+            "Check: 1 changed, 0 folder(s) moved without their content "
+            "changing, 0 not checked, 0 error(s), out of 1 documents")
         self.assertEqual(self.config.last_sync_status, "success")
 
     def test_etat_de_la_configuration_societe_francophone(self):
         doc = self._doc("CRS-2", owner=self.anglo)
         self.config.company_id.partner_id.lang = "fr_CA"
         self._verifier(doc, "en_US")
-        self.assertEqual(self.config.last_sync_message, "Vérification : 1 modifié(s) sur 1 documents")
+        self.assertEqual(self.config.last_sync_message, self.COMPTE_FR)
 
     # ------------------------------------------------------------------
     # Langue désactivée gardée par la société (_nc_installed_lang)
@@ -214,9 +246,9 @@ class TestLangue(TransactionCase):
         self._societe_en_langue_inactive(doc)
         self._verifier(doc, "fr_CA")
         self.assertEqual(doc.nc_etag, "etag-apres")
-        self.assertEqual(self._version(doc).change_summary, "Modification détectée sur Nextcloud")
+        self.assertIn("a été modifié sur Nextcloud", self._note(doc))
         self.assertEqual(self.config.last_sync_status, "success")
-        self.assertEqual(self.config.last_sync_message, "Vérification : 1 modifié(s) sur 1 documents")
+        self.assertEqual(self.config.last_sync_message, self.COMPTE_FR)
 
     def test_langue_inactive_sans_langue_au_travail_repli_installe(self):
         """Sans langue au contexte : une langue installée (en_US sur la base de BF), pas d'erreur."""
@@ -226,8 +258,9 @@ class TestLangue(TransactionCase):
         installees = [code for code, _nom in self.env["res.lang"].get_installed()]
         attendu = "en_US" if "en_US" in installees else installees[0]
         self.assertEqual(self.env["project.document"]._nc_reader_lang(doc), attendu)
-        self.assertEqual(self._version(doc).change_summary,
-                         self.env["project.document"].with_context(lang=attendu).env._("Change detected on Nextcloud"))
+        attendu_note = self.env["project.document"].with_context(lang=attendu).env._(
+            "The file '%s' was changed on Nextcloud since the last check.") % "CRI-2.odt"
+        self.assertIn(attendu_note, self._note(doc))
         self.assertEqual(self.config.last_sync_status, "success")
 
     # ------------------------------------------------------------------

@@ -10,7 +10,21 @@
     # 18.0.1.6.2: typographie de la traduction française : une espace avant le deux-points, « ex. »,
     #   et des coquilles (« ID de fichier Nextcloud », « Archivé », « Connexion réussie. »,
     #   nom du travail planifié).
-    "version": "18.0.1.6.4",
+    # 18.0.1.7.0 (non publiée) et 18.0.1.7.1: le travail planifié compare le CONTENU d'un dossier (un PROPFIND
+    #   depth=1, puis le nom, la taille et l'etag de chaque enfant) au lieu de l'etag
+    #   du dossier, qui bouge à tout geste dans l'arbre — une copie sortante comprise.
+    #   Il n'ouvre plus de version brouillon : il pose une to-do qui NOMME ce qui a
+    #   bougé et laisse la même trace au fil du document. L'empreinte est rangée
+    #   dans le MÊME geste que l'etag — travail,
+    #   bouton « Rafraîchir », assistant de téléversement — et effacée quand le
+    #   chemin change; un dossier vide n'est plus pris pour un listage coupé, ni un
+    #   dossier lu vide pour un dossier vide; l'alerte est posée AVANT l'écriture et
+    #   la to-do ne peut plus emporter la note au fil; l'état de la configuration
+    #   porte un seul message à quatre nombres, et « error » n'est rendu que si tous
+    #   les documents ont erré.
+    # 18.0.1.7.1: les assistants ne se lisent que par leur auteur (publié dès
+    #   18.0.1.6.4).
+    "version": "18.0.1.7.1",
     "category": "Services/Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

@@ -39,6 +39,20 @@ DEFAULT_SHARE_EXPIRY_DAYS = 30
 MAX_PROPFIND_ENTRIES = 500
 
 
+def _clean_etag(raw):
+    """The bare ETag value: the weak marker dropped, THEN the quotes.
+
+    🔴 `.strip('"')` alone turns the weak ETag `W/"abc"` into `W/"abc`:
+    stable from one run to the next, so no false positive, but that truncated
+    form is what gets written in the registry and read out loud in the to-do
+   .
+    """
+    value = (raw or "").strip()
+    if value[:2].upper() == "W/":
+        value = value[2:].lstrip()
+    return value.strip('"')
+
+
 def _is_private_ip(hostname):
     """Check if hostname resolves to a private/link-local IP (SSRF protection)."""
     try:
@@ -372,10 +386,13 @@ class NextcloudDocumentConfig(models.Model):
 
     # === WebDAV Methods ===
 
-    def _webdav_propfind(self, path, depth="1", props=None):
+    def _webdav_propfind(self, path, depth="1", props=None, limit=None):
         """Execute a PROPFIND request on the given WebDAV path.
 
-        Returns a list of dicts with file metadata.
+        Returns a list of dicts with file metadata. `limit` caps how many
+        entries are kept, MAX_PROPFIND_ENTRIES by default; a caller that has
+        to tell a whole listing from a cut one asks for more than its own cap
+        (see `_webdav_folder_children`).
         """
         self.ensure_one()
         path = _sanitize_nc_path(path)
@@ -437,11 +454,38 @@ class NextcloudDocumentConfig(models.Model):
                 _("WebDAV PROPFIND error: HTTP %s") % resp.status_code
             )
 
-        return self._parse_propfind_response(resp.text, path)
+        return self._parse_propfind_response(resp.text, path, limit=limit)
 
-    def _parse_propfind_response(self, xml_text, base_path):
+    @staticmethod
+    def _propfind_prop(response):
+        """The <prop> of the propstat that carries a 200 status.
+
+        🔴 A WebDAV response holds ONE propstat per status: a server
+        answers the properties it could not read (`getcontentlength` and
+        `getcontenttype` on a collection) in a second propstat with a 404.
+        Reading only the FIRST one makes a folder look like a file WITHOUT an
+        ETag as soon as the server orders them the other way round, and the
+        change check then skips that document in silence.
+
+        Falls back to the first propstat when no status says 200, so a server
+        that omits the status is still read.
+        """
+        propstats = response.findall(f"{{{DAV_NS}}}propstat")
+        if not propstats:
+            return None
+        chosen = propstats[0]
+        for propstat in propstats:
+            status_el = propstat.find(f"{{{DAV_NS}}}status")
+            status = (status_el.text or "") if status_el is not None else ""
+            if "200" in status.split():
+                chosen = propstat
+                break
+        return chosen.find(f"{{{DAV_NS}}}prop")
+
+    def _parse_propfind_response(self, xml_text, base_path, limit=None):
         """Parse a PROPFIND multistatus response into a list of file dicts."""
         results = []
+        cap = limit or MAX_PROPFIND_ENTRIES
         try:
             root = SafeET.fromstring(xml_text)
         except (ElementTree.ParseError, SafeET.DTDForbidden,
@@ -455,10 +499,7 @@ class NextcloudDocumentConfig(models.Model):
                 continue
 
             href = href_el.text
-            propstat = response.find(f"{{{DAV_NS}}}propstat")
-            if propstat is None:
-                continue
-            prop = propstat.find(f"{{{DAV_NS}}}prop")
+            prop = self._propfind_prop(response)
             if prop is None:
                 continue
 
@@ -496,7 +537,7 @@ class NextcloudDocumentConfig(models.Model):
 
             etag = prop.find(f"{{{DAV_NS}}}getetag")
             if etag is not None and etag.text:
-                entry["etag"] = etag.text.strip('"')
+                entry["etag"] = _clean_etag(etag.text)
 
             fileid = prop.find(f"{{{OC_NS}}}fileid")
             if fileid is not None and fileid.text:
@@ -507,15 +548,77 @@ class NextcloudDocumentConfig(models.Model):
 
             results.append(entry)
 
-            if len(results) >= MAX_PROPFIND_ENTRIES:
+            if len(results) >= cap:
                 _logger.warning(
                     "PROPFIND results truncated at %d entries for %s",
-                    MAX_PROPFIND_ENTRIES,
+                    cap,
                     base_path,
                 )
                 break
 
         return results
+
+    def _webdav_folder_children(self, path):
+        """Direct children of a folder: returns (children, truncated).
+
+        🔴 The ETag of a FOLDER moves on ANY move in the tree — an outgoing
+        server-side copy, a share, a deposit next door. Comparing that ETag
+        announces a change where not one byte of the content moved (
+        six module decks copied to a partner folder opened six draft versions
+        and six to-dos while the four files of each folder had not been touched
+        for weeks). What this returns is the CONTENT: one PROPFIND `depth=1`,
+        then the name, the size, the ETag and the kind of each direct child.
+
+        `truncated` says the folder holds more CHILDREN than
+        MAX_PROPFIND_ENTRIES. The list is then a cut of the folder, which
+        would flip from one run to the next on its own: the caller must
+        conclude nothing from it, neither change nor quiet.
+
+        🔴 The collection itself is always part of a depth=1 answer, so a
+        cap counted on ENTRIES declared a folder of MAX_PROPFIND_ENTRIES - 1
+        children cut. What is asked for is the collection, the
+        cap's worth of children, and one child MORE: that last entry is what
+        makes `truncated` true only when the folder really holds more than the
+        cap.
+        """
+        self.ensure_one()
+        clean = _sanitize_nc_path(path)
+        entries = self._webdav_propfind(
+            clean, depth="1", limit=MAX_PROPFIND_ENTRIES + 2)
+
+        # The href of a PROPFIND carries the WebDAV prefix of the service
+        # account (/remote.php/dav/files/<user>). Strip it to get back to a
+        # Nextcloud path comparable to `clean`, so that the collection itself
+        # (always part of a depth=1 answer) is recognised by its path and not
+        # by its position or its base name — a child folder may bear the name
+        # of its parent.
+        prefix = urlparse(self.webdav_url).path.rstrip("/")
+        wanted = posixpath.normpath(clean)
+        children = []
+        for entry in entries:
+            href = url_unquote(entry.get("href") or "")
+            if prefix and href.startswith(prefix):
+                href = href[len(prefix):]
+            if not href.startswith("/"):
+                href = "/" + href
+            nc_path = posixpath.normpath(href)
+            if nc_path == wanted:
+                continue  # the collection itself
+            if posixpath.dirname(nc_path) != wanted:
+                # Not a direct child: a server that answered deeper than asked.
+                _logger.warning(
+                    "PROPFIND depth=1 on %s returned %s, which is not a direct "
+                    "child; ignored", clean, nc_path,
+                )
+                continue
+            children.append({
+                "name": posixpath.basename(nc_path),
+                "size": entry.get("size") or 0,
+                "etag": entry.get("etag") or "",
+                "dir": bool(entry.get("is_dir")),
+            })
+        children.sort(key=lambda c: c["name"])
+        return children, len(children) > MAX_PROPFIND_ENTRIES
 
     def _webdav_get(self, path):
         """Download a file from Nextcloud via WebDAV GET.

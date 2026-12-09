@@ -131,6 +131,18 @@ class DocumentNcUploadWizard(models.TransientModel):
             "nc_config_id": config.id,
             "nc_content_type": content_type,
             "nc_file_size": len(file_content),
+            # 🔴 The invariant of this wizard writes `nc_etag`
+            # too, and before 18.0.1.7.1 it left `nc_folder_fingerprint`
+            # behind. What was just PUT is a file, so the document no longer
+            # watches a folder: the fingerprint of the old path must not
+            # survive to be compared against another content. Written here
+            # rather than left to the PROPFIND below, which may well fail.
+            # It does not go through `_nc_keep_fingerprint_invariant`, which
+            # holds that rule for the readers: a PUT always lands a file, so
+            # the answer is known before any PROPFIND, and clearing the
+            # fingerprint here is exactly what the invariant asks of a path
+            # that is not a folder.
+            "nc_folder_fingerprint": False,
         }
 
         # Refresh metadata from NC (get file_id, etag, etc.)
