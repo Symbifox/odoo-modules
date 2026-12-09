@@ -89,7 +89,7 @@ class TestUsage(TransactionCase):
         self.assertEqual(self.env["bf.bookmark.folder"].with_user(self.b).widget_data()["favorites"], [])
 
     def test_cannot_read_someone_elses_personal_bookmark_through_own_usage(self):
-        """🔴 Relecture adverse : une ligne à soi vers le signet PERSO d'un autre."""
+        """🔴 Une ligne à soi vers le signet PERSO d'un autre."""
         root = self.env["bf.bookmark.folder"].with_user(self.a)._personal_root()
         secret = self.env["bf.bookmark"].with_user(self.a).create(
             {"name": "Secret de A", "url": "https://secret-a.example/", "folder_id": root.id})

@@ -4,11 +4,11 @@
         <field name="name">bf.bookmark.proposal.form</field>
         <field name="model">bf.bookmark.proposal</field>
         <field name="arch" type="xml">
-            <form string="Proposer un signet">
+            <form string="Suggest a bookmark">
                 <header>
-                    <button name="action_accept" type="object" string="Accepter" class="btn-primary"
+                    <button name="action_accept" type="object" string="Accept" class="btn-primary"
                             invisible="state != 'pending' or not id"/>
-                    <button name="action_refuse" type="object" string="Refuser"
+                    <button name="action_refuse" type="object" string="Refuse"
                             invisible="state != 'pending' or not id"/>
                     <field name="state" widget="statusbar" invisible="not id"/>
                 </header>
@@ -18,7 +18,7 @@
                         <field name="name" readonly="id"/>
                         <field name="url" widget="url" readonly="id"/>
                         <field name="target_folder_id" options="{'no_create': True}" readonly="id"/>
-                        <field name="note" placeholder="Pour qui, à quoi il sert…" readonly="id"/>
+                        <field name="note" placeholder="Who it is for, what it is for…" readonly="id"/>
                         <field name="proposer_id" invisible="not id"/>
                         <field name="responsible_id" invisible="not id"/>
                         <field name="result_bookmark_id" invisible="not result_bookmark_id"/>
@@ -34,8 +34,8 @@
         <field name="name">bf.bookmark.proposal.list</field>
         <field name="model">bf.bookmark.proposal</field>
         <field name="arch" type="xml">
-            <list string="Propositions" create="false">
-                <field name="create_date" string="Le"/>
+            <list string="Suggestions" create="false">
+                <field name="create_date" string="On"/>
                 <field name="name"/>
                 <field name="url" widget="url"/>
                 <field name="target_folder_id"/>
@@ -48,14 +48,14 @@
     </record>
 
     <record id="action_bookmark_proposal" model="ir.actions.act_window">
-        <field name="name">Propositions</field>
+        <field name="name">Suggestions</field>
         <field name="res_model">bf.bookmark.proposal</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'search_default_pending': 1}</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Aucune proposition</p>
-            <p>Depuis vos signets perso, « Proposer à l'équipe » envoie un signet au
-               responsable d'une section, qui l'accepte ou le refuse.</p>
+            <p class="o_view_nocontent_smiling_face">No suggestion</p>
+            <p>From your own bookmarks, "Suggest to the team" sends a bookmark to the
+               manager of a section, who accepts it or refuses it.</p>
         </field>
     </record>
 
@@ -65,8 +65,8 @@
         <field name="arch" type="xml">
             <search>
                 <field name="name"/>
-                <filter name="pending" string="En attente" domain="[('state', '=', 'pending')]"/>
-                <filter name="to_decide" string="À moi de décider" domain="[('responsible_id', '=', uid), ('state', '=', 'pending')]"/>
+                <filter name="pending" string="Pending" domain="[('state', '=', 'pending')]"/>
+                <filter name="to_decide" string="For me to decide" domain="[('responsible_id', '=', uid), ('state', '=', 'pending')]"/>
             </search>
         </field>
     </record>
@@ -78,7 +78,7 @@
         <field name="inherit_id" ref="bookmark_view_search"/>
         <field name="arch" type="xml">
             <filter name="filter_archived" position="before">
-                <filter name="filter_dead" string="Liens morts" domain="[('link_state', '=', 'dead')]"/>
+                <filter name="filter_dead" string="Dead links" domain="[('link_state', '=', 'dead')]"/>
                 <separator/>
             </filter>
         </field>

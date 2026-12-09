@@ -20,21 +20,21 @@ DERIVED_FIELDS = ("scope", "company_id", "department_id", "project_id", "owner_i
 
 class Bookmark(models.Model):
     _name = "bf.bookmark"
-    _description = "Signet"
+    _description = "Bookmark"
     _order = "sequence, name, id"
 
-    name = fields.Char(string="Titre", required=True)
-    url = fields.Char(string="Adresse", required=True)
+    name = fields.Char(string="Title", required=True)
+    url = fields.Char(string="Address", required=True)
     description = fields.Text(string="Note")
-    sequence = fields.Integer(string="Séquence", default=10)
+    sequence = fields.Integer(string="Sequence order", default=10)
     active = fields.Boolean(default=True)
     folder_id = fields.Many2one(
-        "bf.bookmark.folder", string="Dossier", required=True, ondelete="cascade",
-        index=True, default=lambda self: self.env["bf.bookmark.folder"]._personal_root())
+        "bf.bookmark.folder", string="Folder", required=True, ondelete="cascade",
+        index=True, default=lambda self: self.env["bf.bookmark.folder"]._default_folder())
 
     archived_from_browser = fields.Boolean(
-        string="Supprimé depuis le navigateur", readonly=True, copy=False)
-    archived_date = fields.Datetime(string="Supprimé le", readonly=True, copy=False)
+        string="Deleted from the browser", readonly=True, copy=False)
+    archived_date = fields.Datetime(string="Deleted on", readonly=True, copy=False)
 
     # Recopiés du dossier pour que les règles d'accès se lisent sur la fiche.
     scope = fields.Selection(related="folder_id.scope", store=True, index=True)
@@ -44,15 +44,30 @@ class Bookmark(models.Model):
     owner_id = fields.Many2one(related="folder_id.owner_id", store=True, index=True)
 
     @api.model
+    def default_get(self, fields_list):
+        vals = super().default_get(fields_list)
+        # 🔴 Le dossier se redirige ICI aussi : `create` ne redirige que ce qui est dans
+        # `vals`, et les défauts sont ajoutés DANS `super().create()`, donc après. Un
+        # `default_folder_id` dans le contexte d'un appel RPC, ou un `ir.default` posé
+        # par l'usager, déposaient le signet à la racine du Perso, que ne reflète aucune
+        # racine du navigateur.
+        if vals.get("folder_id"):
+            Folder = self.env["bf.bookmark.folder"]
+            folder = Folder.browse(vals["folder_id"])
+            if folder.exists() and folder.has_access("read"):
+                vals["folder_id"] = Folder._mirror_target(folder).id
+        return vals
+
+    @api.model
     def _clean_url(self, url):
         url = (url or "").strip()
         parts = urlsplit(url)
         if parts.scheme.lower() not in ALLOWED_SCHEMES:
             raise ValidationError(_(
-                "Adresse refusée : « %(url)s ». Seules les adresses %(schemes)s sont "
-                "acceptées.", url=url[:80], schemes=", ".join(ALLOWED_SCHEMES)))
+                "Address refused: \"%(url)s\". Only %(schemes)s addresses "
+                "are accepted.", url=url[:80], schemes=", ".join(ALLOWED_SCHEMES)))
         if not parts.netloc:
-            raise ValidationError(_("Adresse incomplète : « %s ».", url[:80]))
+            raise ValidationError(_("Incomplete address: \"%s\".", url[:80]))
         return url
 
     @api.constrains("url")
@@ -66,9 +81,15 @@ class Bookmark(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        Folder = self.env["bf.bookmark.folder"]
         for vals in vals_list:
             if "url" in vals:
                 vals["url"] = self._clean_url(vals["url"])
+            # Un signet rangé à la racine du Perso n'est reflété par aucune racine du
+            # navigateur : il va dans « Barre de favoris ».
+            if vals.get("folder_id"):
+                vals["folder_id"] = Folder._mirror_target(
+                    Folder.browse(vals["folder_id"])).id
         records = super().create(vals_list)
         records._check_derived_fields()
         return records
@@ -76,6 +97,10 @@ class Bookmark(models.Model):
     def write(self, vals):
         if "url" in vals:
             vals["url"] = self._clean_url(vals["url"])
+        if vals.get("folder_id"):
+            Folder = self.env["bf.bookmark.folder"]
+            vals = dict(vals, folder_id=Folder._mirror_target(
+                Folder.browse(vals["folder_id"])).id)
         result = super().write(vals)
         if "folder_id" in vals:
             self._check_target_after_write()
@@ -90,7 +115,8 @@ class Bookmark(models.Model):
         self.flush_recordset()
         for mark in self.sudo().with_context(active_test=False):
             if any(mark[field] != mark.folder_id[field] for field in DERIVED_FIELDS):
-                raise AccessError(_("La portée d'un signet suit son dossier : déplacez-le."))
+                raise AccessError(_("A bookmark's scope follows its "
+                                    "folder: move it."))
 
     def _check_target_after_write(self):
         """Refuse un signet déplacé là où on n'a pas le droit d'écrire.

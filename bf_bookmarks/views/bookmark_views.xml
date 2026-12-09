@@ -4,9 +4,9 @@
         <field name="name">bf.bookmark.list</field>
         <field name="model">bf.bookmark</field>
         <field name="arch" type="xml">
-            <list string="Signets">
+            <list string="Bookmarks">
                 <header>
-                    <button name="action_restore_from_browser" type="object" string="Restaurer"
+                    <button name="action_restore_from_browser" type="object" string="Restore"
                             invisible="not context.get('bf_bookmarks_trash')"/>
                 </header>
                 <field name="sequence" widget="handle"/>
@@ -23,17 +23,18 @@
         <field name="name">bf.bookmark.form</field>
         <field name="model">bf.bookmark</field>
         <field name="arch" type="xml">
-            <form string="Signet">
+            <form string="Bookmark">
                 <sheet>
-                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="ex. Portail du client"/></h1>
+                        <h1><field name="name" placeholder="e.g. Client portal"/></h1>
                     </div>
                     <group>
                         <group>
                             <field name="url" widget="url" placeholder="https://"/>
-                            <field name="folder_id" domain="[('can_edit', '=', True)]"
+                            <field name="folder_id"
+                                   domain="[('can_edit', '=', True), '|', ('parent_id', '!=', False), ('scope', '!=', 'personal')]"
                                    options="{'no_create': True}"/>
                         </group>
                         <group>
@@ -45,7 +46,7 @@
                             <field name="active" invisible="1"/>
                         </group>
                     </group>
-                    <field name="description" placeholder="À quoi sert ce lien, pour qui…"/>
+                    <field name="description" placeholder="What this link is for, and for whom…"/>
                 </sheet>
             </form>
         </field>
@@ -57,11 +58,12 @@
         <field name="model">bf.bookmark</field>
         <field name="priority">99</field>
         <field name="arch" type="xml">
-            <form string="Ajouter un signet">
+            <form string="Add a bookmark">
                 <group>
-                    <field name="name" string="Titre"/>
+                    <field name="name" string="Title"/>
                     <field name="url" widget="url" placeholder="https://"/>
-                    <field name="folder_id" domain="[('can_edit', '=', True)]"
+                    <field name="folder_id"
+                           domain="[('can_edit', '=', True), '|', ('parent_id', '!=', False), ('scope', '!=', 'personal')]"
                            options="{'no_create': True, 'no_open': True}"/>
                 </group>
             </form>
@@ -72,48 +74,48 @@
         <field name="name">bf.bookmark.search</field>
         <field name="model">bf.bookmark</field>
         <field name="arch" type="xml">
-            <search string="Signets">
+            <search string="Bookmarks">
                 <field name="name"/>
                 <field name="url"/>
                 <field name="folder_id"/>
                 <filter name="filter_personal" string="Perso" domain="[('scope', '=', 'personal')]"/>
-                <filter name="filter_company" string="Entreprise" domain="[('scope', '=', 'company')]"/>
-                <filter name="filter_team" string="Équipes" domain="[('scope', 'in', ('department', 'project'))]"/>
+                <filter name="filter_company" string="Company-wide" domain="[('scope', '=', 'company')]"/>
+                <filter name="filter_team" string="Teams" domain="[('scope', 'in', ('department', 'project'))]"/>
                 <separator/>
-                <filter name="filter_archived" string="Archivés" domain="[('active', '=', False)]"/>
-                <filter name="filter_browser_trash" string="Supprimés depuis le navigateur"
+                <filter name="filter_archived" string="Archived ones" domain="[('active', '=', False)]"/>
+                <filter name="filter_browser_trash" string="Deleted from the browser, listed"
                         domain="[('active', '=', False), ('archived_from_browser', '=', True)]"/>
-                <group expand="0" string="Regrouper par">
-                    <filter name="group_scope" string="Portée" context="{'group_by': 'scope'}"/>
-                    <filter name="group_folder" string="Dossier" context="{'group_by': 'folder_id'}"/>
+                <group expand="0" string="Group by">
+                    <filter name="group_scope" string="Scope" context="{'group_by': 'scope'}"/>
+                    <filter name="group_folder" string="Folder" context="{'group_by': 'folder_id'}"/>
                 </group>
             </search>
         </field>
     </record>
 
     <record id="action_bookmark_trash" model="ir.actions.act_window">
-        <field name="name">Supprimés depuis le navigateur</field>
+        <field name="name">Deleted from the browser, listed</field>
         <field name="res_model">bf.bookmark</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('active', '=', False), ('archived_from_browser', '=', True)]</field>
         <field name="context">{'active_test': False, 'bf_bookmarks_trash': True}</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Rien à récupérer</p>
-            <p>Un signet supprimé dans le navigateur n'est pas effacé : il arrive ici, et
-               « Restaurer » le remet à sa place, dans le navigateur aussi.</p>
+            <p class="o_view_nocontent_smiling_face">Nothing to recover</p>
+            <p>A bookmark deleted in the browser is not erased: it lands here, and
+               "Restore" puts it back where it was, in the browser too.</p>
         </field>
     </record>
 
     <record id="action_bookmark" model="ir.actions.act_window">
-        <field name="name">Signets</field>
+        <field name="name">Bookmarks</field>
         <field name="res_model">bf.bookmark</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'search_default_group_scope': 1, 'search_default_group_folder': 1}</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Ajoutez un premier signet</p>
-            <p>Les signets d'entreprise et d'équipe apparaissent dans le navigateur de
-               chaque personne concernée, par l'extension Symbifox Signets. Vos signets
-               perso vous suivent d'un poste à l'autre.</p>
+            <p class="o_view_nocontent_smiling_face">Add a first bookmark</p>
+            <p>Company and team bookmarks show up in the browser of
+               everybody concerned, through the Symbifox Bookmarks extension. Your own
+               bookmarks follow you from one workstation to the next.</p>
         </field>
     </record>
 </odoo>

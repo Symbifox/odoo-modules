@@ -6,7 +6,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 class Project(models.Model):
     _inherit = "project.project"
 
-    bookmark_count = fields.Integer(string="Signets", compute="_compute_bookmark_count")
+    bookmark_count = fields.Integer(string="Bookmarks", compute="_compute_bookmark_count")
 
     # 🔴 Le compte dépend de qui regarde (les règles de lecture) : sans
     # depends_context, le cache le resservait tel quel à un autre usager dans la
@@ -39,14 +39,19 @@ class Project(models.Model):
                 root = Folder.browse()
         # À plat : un projet n'a qu'une racine, et une liste groupée s'ouvre repliée,
         # ce qui fait croire à un projet sans signets (vu au parcours navigateur).
-        context = {}
+        # ⚠️ Pas de local nommé `context` ici : le devineur de langue d'Odoo 18
+        # lit `frame.f_locals['context'].get('lang')` AVANT `self.env.lang`.
+        # Un dictionnaire d'action qui porterait un jour une clé `lang` dicterait
+        # alors la langue du `_()` deux lignes plus bas. Le nom suffit à fermer
+        # la porte.
+        ctx_action = {}
         if root and root.can_edit:
-            context["default_folder_id"] = root.id
+            ctx_action["default_folder_id"] = root.id
         return {
             "type": "ir.actions.act_window",
-            "name": _("Signets de %s", self.name),
+            "name": _("%s's bookmarks", self.name),
             "res_model": "bf.bookmark",
             "view_mode": "list,form",
             "domain": [("project_id", "=", self.id)],
-            "context": context,
+            "context": ctx_action,
         }

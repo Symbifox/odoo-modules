@@ -16,12 +16,12 @@
                 <small t-if="props.lien.chemin" class="text-muted text-truncate ms-auto" t-esc="props.lien.chemin"/>
             </a>
             <button type="button" class="btn btn-link btn-sm p-0 px-1 o_bf_act o_bf_copy"
-                    title="Copier le lien" aria-label="Copier le lien"
+                    title="Copy the link" aria-label="Copy the link"
                     t-on-click.stop="() => props.gestes.copier(props.lien)">
                 <i class="fa fa-clone" aria-hidden="true"/>
             </button>
             <button t-if="props.perso" type="button" class="btn btn-link btn-sm p-0 px-1 o_bf_act o_bf_propose"
-                    title="Proposer à l'équipe" aria-label="Proposer à l'équipe"
+                    title="Suggest to the team" aria-label="Suggest to the team"
                     t-on-click.stop="() => props.gestes.proposer(props.lien)">
                 <i class="fa fa-share" aria-hidden="true"/>
             </button>
@@ -55,7 +55,7 @@
                                   parentId="props.node.id" index="child_index"
                                   onDeposer="props.modifiable ? props.onDeposer : undefined"/>
                 </t>
-                <div t-if="!props.node.children.length" class="text-muted small py-1">Vide</div>
+                <div t-if="!props.node.children.length" class="text-muted small py-1">Empty</div>
             </div>
         </div>
     </t>
@@ -63,40 +63,40 @@
     <t t-name="bf_bookmarks.Systray">
         <Dropdown position="'bottom-end'" state="dropdown" beforeOpen.bind="onBeforeOpen"
                   onOpened.bind="onOpened" menuClass="'o_bf_bookmarks_systray_menu p-0'">
-            <button title="Signets" aria-label="Signets"
+            <button title="Bookmarks" aria-label="Bookmarks"
                     t-on-pointerenter="precharger" t-on-focus="precharger">
                 <i class="fa fa-lg fa-bookmark-o" role="img" aria-hidden="true"/>
             </button>
             <t t-set-slot="content">
                 <div class="o_bf_bookmarks_systray p-2">
                     <div class="d-flex gap-2 mb-2">
-                        <input type="search" class="form-control form-control-sm" placeholder="Chercher un signet…"
-                               aria-label="Chercher un signet" t-model="state.requete" t-ref="recherche"/>
+                        <input type="search" class="form-control form-control-sm" placeholder="Find a bookmark…"
+                               aria-label="Find a bookmark" t-model="state.requete" t-ref="recherche"/>
                         <button type="button" class="btn btn-sm btn-primary o_bf_bookmarks_add"
-                                title="Ajouter la page actuelle aux signets" aria-label="Ajouter la page actuelle aux signets"
+                                title="Bookmark the current page" aria-label="Bookmark the current page"
                                 t-on-click="ajouterPageActuelle">
                             <i class="fa fa-plus" aria-hidden="true"/>
                         </button>
                     </div>
                     <div class="o_bf_bookmarks_systray_list">
                         <t t-if="state.erreur">
-                            <div class="text-muted small p-2">Les signets n'ont pas pu être lus.</div>
+                            <div class="text-muted small p-2">The bookmarks could not be read.</div>
                         </t>
                         <t t-elif="state.requete">
                             <t t-foreach="resultats" t-as="link" t-key="link.id">
                                 <BookmarkLink lien="link" gestes="gestes"/>
                             </t>
-                            <div t-if="!resultats.length" class="text-muted small p-2">Aucun signet ne correspond.</div>
+                            <div t-if="!resultats.length" class="text-muted small p-2">No bookmark matches.</div>
                         </t>
                         <t t-else="">
                             <div t-if="state.favoris.length" class="o_bf_bookmarks_favoris mb-2">
-                                <div class="small text-muted text-uppercase fw-semibold px-1">Favoris</div>
+                                <div class="small text-muted text-uppercase fw-semibold px-1">Favourites</div>
                                 <t t-foreach="state.favoris" t-as="link" t-key="'fav-' + link.id">
                                     <BookmarkLink lien="link" gestes="gestes" glisse="'favori'" onDeposer="onDeposerFavori"/>
                                 </t>
                             </div>
                             <div t-if="state.recents.length" class="o_bf_bookmarks_recents mb-2">
-                                <div class="small text-muted text-uppercase fw-semibold px-1">Récents</div>
+                                <div class="small text-muted text-uppercase fw-semibold px-1">Recent</div>
                                 <t t-foreach="state.recents" t-as="link" t-key="'rec-' + link.id">
                                     <BookmarkLink lien="link" gestes="gestes"/>
                                 </t>
@@ -105,11 +105,11 @@
                                 <BookmarkFolderTree node="section" gestes="gestes" perso="section.scope === 'personal'"
                                                     open="section_index === 0 and !state.favoris.length"/>
                             </t>
-                            <div t-if="state.charge and !state.sections.length" class="text-muted small p-2">Aucun signet pour l'instant.</div>
+                            <div t-if="state.charge and !state.sections.length" class="text-muted small p-2">No bookmark yet.</div>
                         </t>
                     </div>
                     <div class="border-top mt-2 pt-2 d-flex">
-                        <button type="button" class="btn btn-link btn-sm p-0" t-on-click="toutVoir">Tout voir</button>
+                        <button type="button" class="btn btn-link btn-sm p-0" t-on-click="toutVoir">See all</button>
                     </div>
                 </div>
             </t>
@@ -120,21 +120,21 @@
         <div class="o_bf_bookmarks_home o_action h-100 overflow-auto">
             <div class="container-lg py-3 px-3">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <h1 class="h3 m-0 me-auto">Signets</h1>
+                    <h1 class="h3 m-0 me-auto">Bookmarks</h1>
                     <button type="button" class="btn btn-primary" t-on-click="ajouter">
-                        <i class="fa fa-plus me-1" aria-hidden="true"/>Ajouter
+                        <i class="fa fa-plus me-1" aria-hidden="true"/>Add
                     </button>
-                    <button type="button" class="btn btn-secondary" t-on-click="gerer">Gérer</button>
+                    <button type="button" class="btn btn-secondary" t-on-click="gerer">Manage</button>
                 </div>
-                <input type="search" class="form-control form-control-lg mb-3" placeholder="Chercher dans tous les signets…"
-                       aria-label="Chercher dans tous les signets" t-model="state.requete"/>
+                <input type="search" class="form-control form-control-lg mb-3" placeholder="Search all bookmarks…"
+                       aria-label="Search all bookmarks" t-model="state.requete"/>
                 <t t-if="state.requete">
                     <div class="card">
                         <div class="card-body py-2">
                             <t t-foreach="resultats" t-as="link" t-key="link.id">
                                 <BookmarkLink lien="link" gestes="gestes"/>
                             </t>
-                            <div t-if="!resultats.length" class="text-muted py-2">Aucun signet ne correspond.</div>
+                            <div t-if="!resultats.length" class="text-muted py-2">No bookmark matches.</div>
                         </div>
                     </div>
                 </t>
@@ -144,8 +144,8 @@
                             <div class="card h-100 o_bf_bookmarks_favoris">
                                 <div class="card-header d-flex align-items-center gap-2">
                                     <i class="fa fa-star text-warning" aria-hidden="true"/>
-                                    <span class="fw-semibold">Favoris</span>
-                                    <small class="text-muted ms-auto">Glissez pour ordonner</small>
+                                    <span class="fw-semibold">Favourites</span>
+                                    <small class="text-muted ms-auto">Drag to order</small>
                                 </div>
                                 <div class="card-body py-2">
                                     <t t-foreach="state.favoris" t-as="link" t-key="'fav-' + link.id">
@@ -158,7 +158,7 @@
                             <div class="card h-100 o_bf_bookmarks_recents">
                                 <div class="card-header d-flex align-items-center gap-2">
                                     <i class="fa fa-clock-o text-muted" aria-hidden="true"/>
-                                    <span class="fw-semibold">Récents</span>
+                                    <span class="fw-semibold">Recent</span>
                                 </div>
                                 <div class="card-body py-2">
                                     <t t-foreach="state.recents" t-as="link" t-key="'rec-' + link.id">
@@ -175,8 +175,8 @@
                                     <div class="card-header d-flex align-items-center gap-2">
                                         <span class="fw-semibold text-truncate" t-esc="section.title"/>
                                         <span class="badge text-bg-light ms-auto" t-esc="portees[section.scope]"/>
-                                        <i t-if="!section.writable" class="fa fa-lock text-muted" title="Imposé : modifiable par les responsables"
-                                           aria-label="Imposé"/>
+                                        <i t-if="!section.writable" class="fa fa-lock text-muted" title="Enforced: editable by the managers"
+                                           aria-label="Enforced"/>
                                     </div>
                                     <div class="card-body py-2">
                                         <t t-foreach="section.children" t-as="child" t-key="child.id">
@@ -189,7 +189,7 @@
                                                           parentId="section.id" index="child_index"
                                                           onDeposer="section.writable ? onDeposerRanger : undefined"/>
                                         </t>
-                                        <div t-if="!compter(section)" class="text-muted small py-1">Aucun signet.</div>
+                                        <div t-if="!compter(section)" class="text-muted small py-1">No bookmark.</div>
                                     </div>
                                 </div>
                             </div>

@@ -12,14 +12,18 @@ l'état d'avant, et le dossier apparaît dans le navigateur de tout le personnel
 """
 import hashlib
 import json
+import logging
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools.misc import get_lang
+
+_logger = logging.getLogger(__name__)
 
 SCOPES = [
-    ("company", "Entreprise"),
-    ("department", "Équipe (département)"),
-    ("project", "Équipe (projet)"),
+    ("company", "Company-wide"),
+    ("department", "Team (department)"),
+    ("project", "Team (project)"),
     ("personal", "Perso"),
 ]
 
@@ -40,38 +44,103 @@ MAX_OPS = 500
 # L'ordre des sections dans le navigateur.
 SCOPE_ORDER = {"company": 0, "department": 1, "project": 2, "personal": 3}
 
+# Les racines de signets d'un navigateur. Le Perso de chaque personne porte un dossier
+# marqué par racine, et c'est CE dossier que l'extension reflète : la barre de favoris
+# du navigateur montre le contenu de « Barre de favoris », au lieu d'un dossier
+# « Symbifox » qui ajoutait deux niveaux avant les signets de la personne.
+BROWSER_ROOTS = [
+    ("toolbar", "Bookmarks bar"),
+    ("other", "Other bookmarks"),
+    ("mobile", "Mobile bookmarks"),
+    # Firefox a une quatrième racine, que les navigateurs Chromium n'ont pas.
+    ("menu", "Favourites menu"),
+]
+BROWSER_ROOT_ORDER = [kind for kind, _label in BROWSER_ROOTS]
+
+# Combien de NŒUDS l'extension peut archiver en une passe sans le demander deux fois.
+# 🔴 Des nœuds, pas des opérations : un `delete` sur un dossier emporte tout son
+# sous-arbre, et compter les gestes laissait passer 50 dossiers de 20 signets, soit
+# 1 000 signets, sans rien demander. Voir `_deleted_node_count`.
+# 🔴 Ce plafond n'est pas une défense contre un client malveillant (c'est lui qui passe
+# `confirmed`), c'est un filet contre une passe folle : un profil réinitialisé ou une
+# synchronisation du navigateur qui écrase tout ferait remonter la table rase.
+MAX_DELETES = 50
+
+
+def browser_root_name(env, kind):
+    """Le nom du dossier marqué, dans la langue de la personne.
+
+    Les noms sont écrits en anglais dans la source ; le français vient de
+    `i18n/fr_CA.po`, selon la langue portée par l'`env`.
+
+    - `_()` cherche la langue dans le `self` ou l'`env` de la pile ; une FONCTION de
+      module n'en a pas, et Odoo journalise alors « no translation language
+      detected » avec toute la pile, À CHAQUE NOM. `env._()` la porte, et c'est un
+      vrai bruit de journal supprimé ;
+    - une branche par genre ne demande qu'UNE traduction, là où un dictionnaire des
+      quatre noms les demanderait toutes les quatre à chaque appel.
+    """
+    if not env.lang:
+        # Appel de l'extension sans langue (XML-RPC par clé) : la langue de la société, sinon
+        # le nom stocké du dossier sortait en anglais depuis la bascule de la source.
+        env = env(context=dict(env.context, lang=get_lang(env).code))
+    if kind == "toolbar":
+        return env._("Bookmarks bar")
+    if kind == "other":
+        return env._("Other bookmarks")
+    if kind == "mobile":
+        return env._("Mobile bookmarks")
+    return env._("Favourites menu")
+
 
 class BookmarkFolder(models.Model):
     _name = "bf.bookmark.folder"
-    _description = "Dossier de signets"
+    _description = "Bookmark folder"
     _parent_store = True
     _order = "sequence, name, id"
     _rec_names_search = ["name", "complete_name"]
 
-    name = fields.Char(string="Nom", required=True)
+    name = fields.Char(string="Name", required=True)
     complete_name = fields.Char(
-        string="Chemin", compute="_compute_complete_name", store=True, recursive=True)
-    sequence = fields.Integer(string="Séquence", default=10)
+        string="Path", compute="_compute_complete_name", store=True, recursive=True)
+    sequence = fields.Integer(string="Sequence order", default=10)
     active = fields.Boolean(default=True)
     parent_id = fields.Many2one(
-        "bf.bookmark.folder", string="Dossier parent", ondelete="cascade", index=True)
+        "bf.bookmark.folder", string="Parent folder", ondelete="cascade", index=True)
     parent_path = fields.Char(index=True)
-    child_ids = fields.One2many("bf.bookmark.folder", "parent_id", string="Sous-dossiers")
-    bookmark_ids = fields.One2many("bf.bookmark", "folder_id", string="Signets")
-    bookmark_count = fields.Integer(string="Nombre de signets", compute="_compute_bookmark_count")
+    child_ids = fields.One2many("bf.bookmark.folder", "parent_id", string="Subfolders")
+    bookmark_ids = fields.One2many("bf.bookmark", "folder_id", string="Bookmarks")
+    bookmark_count = fields.Integer(string="Number of bookmarks", compute="_compute_bookmark_count")
 
-    scope = fields.Selection(SCOPES, string="Portée", required=True, index=True)
-    company_id = fields.Many2one("res.company", string="Société", index=True)
-    department_id = fields.Many2one("hr.department", string="Département", index=True)
-    project_id = fields.Many2one("project.project", string="Projet", index=True)
-    owner_id = fields.Many2one("res.users", string="Propriétaire", index=True)
+    scope = fields.Selection(SCOPES, string="Scope", required=True, index=True)
+    company_id = fields.Many2one("res.company", string="Company", index=True)
+    department_id = fields.Many2one("hr.department", string="Department", index=True)
+    project_id = fields.Many2one("project.project", string="Project", index=True)
+    owner_id = fields.Many2one("res.users", string="Owner", index=True)
 
-    can_edit = fields.Boolean(string="Modifiable", compute="_compute_can_edit",
+    browser_root = fields.Selection(
+        BROWSER_ROOTS, string="Browser root", readonly=True, copy=False, index=True,
+        help="This folder mirrors a browser bookmark root. It is placed "
+             "by the extension, never by hand, and cannot be deleted from "
+             "the browser.")
+
+    # 🔴 L'unicité du dossier marqué se tient EN BASE, pas seulement dans
+    # `_check_browser_root` : une contrainte Python ne voit pas la transaction d'à côté,
+    # et deux postes qui demandent leurs racines à la même seconde en créaient deux.
+    # L'extension en choisissait alors un au hasard, et le
+    # contenu de la barre se partageait entre les deux. En Postgres, deux NULL ne sont
+    # pas égaux : les dossiers sans marque ne se gênent pas.
+    _sql_constraints = [
+        ("browser_root_uniq", "unique(parent_id, browser_root)",
+         "This Perso already has a folder for that browser root."),
+    ]
+
+    can_edit = fields.Boolean(string="Editable", compute="_compute_can_edit",
                               search="_search_can_edit")
     archived_from_browser = fields.Boolean(
-        string="Supprimé depuis le navigateur", readonly=True, copy=False,
-        help="Archivé par une suppression faite dans le navigateur. Restaurable.")
-    archived_date = fields.Datetime(string="Supprimé le", readonly=True, copy=False)
+        string="Deleted from the browser", readonly=True, copy=False,
+        help="Archived by a delete made in the browser. Can be restored.")
+    archived_date = fields.Datetime(string="Deleted on", readonly=True, copy=False)
 
     @api.depends("name", "parent_id.complete_name")
     def _compute_complete_name(self):
@@ -100,7 +169,7 @@ class BookmarkFolder(models.Model):
         racine, donc les mêmes règles), puis s'étend à la descendance.
         """
         if operator not in ("=", "!=") or not isinstance(value, bool):
-            raise UserError(_("Recherche non prise en charge sur « Modifiable »."))
+            raise UserError(_("Search is not supported on \"Editable\"."))
         roots = self.search([("parent_id", "=", False)])
         writable_roots = roots.filtered(lambda r: r.has_access("write"))
         ids = self.search([("id", "child_of", writable_roots.ids)]).ids if writable_roots else []
@@ -167,8 +236,20 @@ class BookmarkFolder(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            # 🔴 La marque ne se pose jamais par l'API publique, sudo compris : elle dit
+            # quel dossier reçoit le contenu d'une racine du navigateur, et la poser sur
+            # un dossier d'entreprise y ferait verser les signets perso de chacun.
+            # Le seul chemin est `_ensure_browser_roots_on`, qui écrit par `super()`.
+            # ⚠️ Une valeur VIDE passe : `default_get` et le formulaire en rendent une,
+            # et refuser `False` interdirait de créer un dossier tout court. Ce qui est
+            # refusé, c'est de DÉSIGNER une racine ; un `ir.default` posé par un usager
+            # (le contournement d'une version précédente) en désigne une, donc il est refusé.
+            if vals.get("browser_root"):
+                raise AccessError(_("The browser root is placed by the "
+                                    "extension."))
             if vals.get("parent_id"):
-                parent = self.browse(vals["parent_id"])
+                parent = self._mirror_target(self.browse(vals["parent_id"]))
+                vals["parent_id"] = parent.id
                 vals.update(parent._target_vals())
             else:
                 vals.setdefault("scope", "personal")
@@ -190,9 +271,23 @@ class BookmarkFolder(models.Model):
         dans la section Entreprise. La propagation passe maintenant par
         `_propagate_target`, qui écrit sans repasser par ici.
         """
+        # Ni poser une marque, ni retirer celle d'un dossier qui en porte une : le
+        # reflet suivrait alors un autre dossier, ou plus aucun.
+        if vals.get("browser_root") or ("browser_root" in vals and any(self.mapped("browser_root"))):
+            raise AccessError(_("The browser root is placed by the extension."))
+        if vals.get("parent_id"):
+            vals = dict(vals, parent_id=self._mirror_target(
+                self.browse(vals["parent_id"])).id)
         moves_target = bool(set(vals) & (set(TARGET_FIELDS) | {"parent_id"}))
+        # 🔴 Archiver un dossier DESCEND dans son sous-arbre : voir `_archive_subtree`.
+        # Le bouton Archiver ordinaire n'écrivait que sur la ligne visée, et
+        # laissait les signets ACTIFS sous un parent archivé. Le désarchivage, lui, ne remonte rien tout seul.
+        archiving = "active" in vals and not vals["active"]
         if not moves_target:
-            return super().write(vals)
+            super().write(vals)
+            if archiving:
+                self._archive_subtree()
+            return True
         # Chaque dossier peut changer de cible différemment (un nouveau parent la
         # dicte, une racine la reçoit), d'où l'écriture un par un.
         for folder in self:
@@ -209,7 +304,31 @@ class BookmarkFolder(models.Model):
             folder._propagate_target()
         self._check_target_after_write()
         self._check_single_root()
+        if archiving:
+            self._archive_subtree()
         return True
+
+    def unlink(self):
+        """🔴 Un dossier marqué ne s'efface pas : il s'archive.
+
+        Depuis cette version, « Barre de favoris » porte la TOTALITÉ des signets perso d'une
+        personne, en une seule ligne de la vue liste — offerte avec l'action Supprimer
+        standard, et sans archive. Toute suppression venue du
+        navigateur archive ; celle-là effaçait, et le garde qui refuse la suppression
+        *depuis le navigateur* donnait l'impression que le dossier était protégé.
+
+        Le refus vaut aussi pour un ANCÊTRE : `parent_id` est en `ondelete="cascade"`,
+        donc effacer la racine perso emporterait la barre et tout son contenu.
+        """
+        if self.ids:
+            marked = self.with_context(active_test=False).search(
+                [("id", "child_of", self.ids), ("browser_root", "!=", False)], limit=1)
+            if marked:
+                raise UserError(_(
+                    "\"%s\" mirrors a browser root: it is not erased. "
+                    "Archive it, or empty it of its contents.",
+                    marked.complete_name))
+        return super().unlink()
 
     def _propagate_target(self):
         """Recopie la cible de ce dossier sur toute sa descendance, puis la contrôle."""
@@ -229,7 +348,7 @@ class BookmarkFolder(models.Model):
     @api.constrains("parent_id")
     def _check_parent_cycle(self):
         if self._has_cycle():
-            raise ValidationError(_("Un dossier ne peut pas se contenir lui-même."))
+            raise ValidationError(_("A folder cannot contain itself."))
 
     @api.constrains("parent_id")
     def _check_depth(self):
@@ -239,18 +358,42 @@ class BookmarkFolder(models.Model):
             # « 12/40/41/ » : trois dossiers, donc deux niveaux sous la racine.
             if folder.parent_path and folder.parent_path.count("/") - 1 > MAX_DEPTH:
                 raise ValidationError(_(
-                    "Trop de niveaux de dossiers (%s au plus).", MAX_DEPTH))
+                    "Too many folder levels (%s at most).", MAX_DEPTH))
 
     @api.constrains(*TARGET_FIELDS, "parent_id")
     def _check_target(self):
         for folder in self:
             keep = TARGET_FIELD[folder.scope]
             if not folder[keep]:
-                raise ValidationError(_("Un dossier de cette portée doit avoir une cible."))
+                raise ValidationError(_("A folder of this scope must have "
+                                        "a target."))
             if folder.parent_id and folder._target_vals() != folder.parent_id._target_vals():
                 raise ValidationError(_(
-                    "Le dossier « %s » n'a pas la portée de son dossier parent.",
+                    "Folder \"%s\" does not have its parent folder's scope.",
                     folder.name))
+
+    @api.constrains("browser_root", "parent_id", "scope", "owner_id")
+    def _check_browser_root(self):
+        """Un dossier marqué est un enfant direct d'une racine perso, et unique chez elle.
+
+        🔴 Contrôle de place et non de chemin : il tient quel que soit l'appel qui a
+        écrit (valeurs, `default_*` du contexte, sudo, commande one2many), comme
+        `_check_derived_fields` le fait pour les signets.
+        """
+        for folder in self.filtered("browser_root"):
+            parent = folder.parent_id
+            if folder.scope != "personal" or not parent or parent.parent_id \
+                    or parent.scope != "personal" or parent.owner_id != folder.owner_id:
+                raise ValidationError(_(
+                    "A browser root is a top-level folder of the Perso."))
+            twins = self.sudo().with_context(active_test=False).search_count([
+                ("id", "!=", folder.id),
+                ("parent_id", "=", parent.id),
+                ("browser_root", "=", folder.browser_root),
+            ])
+            if twins:
+                raise ValidationError(_(
+                    "This Perso already has a folder for that browser root."))
 
     def _check_single_root(self):
         """Une seule racine par cible. Appelé APRÈS les contrôles d'accès."""
@@ -264,8 +407,8 @@ class BookmarkFolder(models.Model):
             ])
             if twins:
                 raise ValidationError(_(
-                    "Il existe déjà un dossier racine pour cette cible. Ajoutez plutôt "
-                    "un sous-dossier."))
+                    "There is already a root folder for that target. Add "
+                    "a subfolder instead."))
 
     # ------------------------------------------------------------------
     # La racine d'entreprise
@@ -298,7 +441,7 @@ class BookmarkFolder(models.Model):
                                   "name": company.name})
             if base_url.startswith(("http://", "https://")):
                 self.env["bf.bookmark"].sudo().create({
-                    "name": _("Odoo de %s", company.name),
+                    "name": _("%s's Odoo", company.name),
                     "url": base_url.rstrip("/") + "/odoo",
                     "folder_id": root.id,
                 })
@@ -323,19 +466,153 @@ class BookmarkFolder(models.Model):
             root.active = True
         return root
 
+    @api.model
+    def _ensure_browser_roots(self, kinds=None):
+        """Les dossiers marqués du Perso de l'usager courant, créés au besoin.
+
+        `kinds` dit quelles racines le navigateur qui appelle possède réellement :
+        Chromium en a trois, Firefox quatre, et la racine mobile n'existe pas partout.
+        Une valeur hors de la sélection est ignorée sans rien dire : l'appel vient d'un
+        client, et il ne décide que de SON Perso.
+        """
+        return self._ensure_browser_roots_on(self._personal_root(), kinds)
+
+    @api.model
+    def _ensure_browser_roots_on(self, root, kinds=None):
+        """Même chose, sur une racine perso donnée : la migration passe par ici."""
+        root.ensure_one()
+        wanted = {k for k in (kinds or []) if k in BROWSER_ROOT_ORDER}
+        # Sans la barre, ce qui est déjà au Perso n'a nulle part où aller, et un signet
+        # neuf non plus : elle existe donc toujours.
+        wanted.add("toolbar")
+        existing = {}
+        for child in root.with_context(active_test=False).child_ids:
+            if child.browser_root:
+                existing.setdefault(child.browser_root, child)
+        marked = self.browse()
+        for kind in BROWSER_ROOT_ORDER:
+            folder = existing.get(kind)
+            if not folder and kind in wanted:
+                # 🔴 Par `super()` : notre `create` refuse la marque à tout le monde.
+                # Les champs de cible sont recopiés du parent, comme il l'aurait fait.
+                folder = super().create(dict(
+                    root._target_vals(), name=browser_root_name(self.env, kind),
+                    parent_id=root.id, browser_root=kind))
+            elif folder and not folder.active and kind in wanted:
+                # 🔴 `kind in wanted` : sans lui, un dossier marqué qu'on archive se
+                # rallumait à la page suivante même pour une racine que le navigateur
+                # n'a pas. Un `mobile` créé une fois par un poste qui l'annonçait ne
+                # pouvait plus être rangé : ni archivé, ni supprimé depuis le
+                # navigateur, ni démarqué.
+                folder.active = True
+            if folder:
+                marked |= folder
+        # Les dossiers marqués passent avant ce qu'on ajouterait au Perso, et gardent
+        # entre eux l'ordre des racines du navigateur.
+        for position, folder in enumerate(marked):
+            if folder.sequence != position + 1:
+                folder.sequence = position + 1
+        return marked
+
+    @api.model
+    def default_get(self, fields_list):
+        vals = super().default_get(fields_list)
+        # 🔴 Les défauts sont ajoutés APRÈS le garde de `create` (`_add_missing_default_
+        # values`) : un `ir.default` par usager poserait donc la marque sans jamais
+        # passer devant lui. C'est le contournement trouvé sur les
+        # propositions.
+        vals.pop("browser_root", None)
+        # 🔴 Le PARENT se redirige ici aussi. `create` ne redirige que ce qui est dans
+        # `vals`, et les défauts, eux, sont ajoutés DANS `super().create()`, donc après
+        # le garde : `default_parent_id` dans le contexte d'un appel RPC, ou un
+        # `ir.default` posé par l'usager, déposaient un dossier à la racine du Perso,
+        # que ne reflète aucune racine du navigateur.
+        if vals.get("parent_id"):
+            parent = self.browse(vals["parent_id"])
+            # Un défaut qui nomme un dossier illisible : `create` le refusera de
+            # lui-même, et `_mirror_target` n'a pas à lire la fiche d'autrui.
+            if parent.exists() and parent.has_access("read"):
+                vals["parent_id"] = self._mirror_target(parent).id
+        return vals
+
+    @api.model
+    def _default_folder(self):
+        """Le dossier proposé pour un signet neuf : la barre de favoris du Perso.
+
+        La racine perso serait acceptée puis redirigée, et le formulaire d'ajout
+        rapide afficherait un dossier qui n'est pas celui où le signet atterrit.
+        """
+        return self._mirror_target(self._personal_root())
+
+    @api.model
+    def _mirror_target(self, folder):
+        """Où va vraiment ce qu'on range dans une racine perso : sa barre de favoris.
+
+        Depuis cette version, une racine perso ne porte que ses dossiers marqués. Un signet ou
+        un dossier posé à la racine ne serait reflété par aucune racine du navigateur,
+        donc invisible là où la personne l'attend : on le range dans « Barre de
+        favoris ». La redirection vaut pour tous les chemins d'écriture (page Signets,
+        bouton « + », assistant d'import, opérations de l'extension).
+        """
+        if not folder or folder.parent_id or folder.scope != "personal":
+            return folder
+        toolbar = self._ensure_browser_roots_on(folder, ["toolbar"]).filtered(
+            lambda f: f.browser_root == "toolbar")
+        return toolbar or folder
+
+    @api.model
+    def _migrate_browser_roots(self):
+        """Donne sa barre de favoris à chaque Perso, et y descend ce qui était
+        à la racine, dans le même ordre.
+
+        Les nœuds ARCHIVÉS descendent aussi : restaurés plus tard à la racine du Perso,
+        ils ne seraient reflétés par rien, donc invisibles dans le navigateur.
+        """
+        Folder = self.sudo().with_context(active_test=False)
+        moved = 0
+        for root in Folder.search([("parent_id", "=", False), ("scope", "=", "personal")]):
+            if not root.owner_id:
+                # 🔴 Un `res.users` effacé laisse `scope = 'personal'` avec `owner_id`
+                # nul : la clé étrangère est en `SET NULL`. Créer une barre sous cette
+                # racine ferait lever `_check_target` (« une cible est obligatoire »)
+                # en pleine fenêtre de pose, pour une racine qui n'est à personne.
+                _logger.warning(
+                    "bf_bookmarks Perso root %s has no owner, skipped",
+                    root.id)
+                continue
+            # Le dossier porte un nom, et ce nom est celui de SA personne : une
+            # migration n'a pas de langue du tout, et c'est celle du propriétaire qui
+            # est la bonne.
+            chez_elle = Folder.with_context(
+                lang=root.owner_id.lang or self.env.lang or "en_US")
+            toolbar = chez_elle._ensure_browser_roots_on(root, ["toolbar"]).filtered(
+                lambda f: f.browser_root == "toolbar")
+            items = [(f.sequence, 0, f.id, f) for f in root.child_ids if not f.browser_root]
+            items += [(b.sequence, 1, b.id, b) for b in root.bookmark_ids]
+            for position, record in enumerate(r[3] for r in sorted(items, key=lambda i: i[:3])):
+                field = "parent_id" if record._name == self._name else "folder_id"
+                record.write({field: toolbar.id, "sequence": (position + 1) * 10})
+                moved += 1
+        return moved
+
     # ------------------------------------------------------------------
     # L'extension
     # ------------------------------------------------------------------
 
     @api.model
-    def extension_tree(self):
+    def extension_tree(self, browser_roots=None):
         """L'arbre que l'extension recopie dans le navigateur.
 
         Une section par racine visible, dans l'ordre entreprise, départements,
         projets, perso. Le droit d'écrire se lit UNE fois par section : tous les
         dossiers d'une racine ont la même cible, donc les mêmes règles.
+
+        `browser_roots` nomme les racines de signets du navigateur qui appelle
+        (`toolbar`, `other`, `mobile`, `menu`). Les dossiers marqués du Perso sont
+        créés au besoin, et chacun porte sa marque dans l'arbre rendu : c'est elle
+        qui dit à l'extension quelle racine du navigateur reflète quel dossier.
         """
-        self._personal_root()
+        self._ensure_browser_roots(browser_roots)
         self._ensure_company_roots(self.env.user.company_id)
         folders = self.search([])
         bookmarks = self.env["bf.bookmark"].search([("folder_id", "in", folders.ids)])
@@ -356,8 +633,11 @@ class BookmarkFolder(models.Model):
                 else:
                     children.append({"id": f"b{rec.id}", "kind": "bookmark",
                                      "title": rec.name, "url": rec.url})
-            return {"id": f"f{folder.id}", "kind": "folder", "title": folder.name,
-                    "children": children}
+            node_vals = {"id": f"f{folder.id}", "kind": "folder", "title": folder.name,
+                         "children": children}
+            if folder.browser_root:
+                node_vals["browser_root"] = folder.browser_root
+            return node_vals
 
         roots = sorted(by_parent.get(False, []),
                        key=lambda f: (SCOPE_ORDER[f.scope], f.sequence, f.name, f.id))
@@ -428,22 +708,27 @@ class BookmarkFolder(models.Model):
         dirait quels identifiants existent chez les autres.
         """
         if not isinstance(node_id, str) or len(node_id) < 2 or not node_id[1:].isdigit():
-            raise UserError(_("Identifiant de nœud invalide."))
+            raise UserError(_("Invalid node identifier."))
         prefix, rid = node_id[0], int(node_id[1:])
         if prefix == "f" and kind in (None, "folder"):
             record = self.browse(rid)
         elif prefix == "b" and kind in (None, "bookmark"):
             record = self.env["bf.bookmark"].browse(rid)
         else:
-            raise UserError(_("Identifiant de nœud invalide."))
+            raise UserError(_("Invalid node identifier."))
         if not record.exists() or not record.has_access("read"):
-            raise UserError(_("Nœud introuvable."))
+            raise UserError(_("Node not found."))
         return record
 
     @api.model
     def _place(self, record, parent, index):
-        """Met `record` à la position `index` parmi les enfants de `parent`."""
-        siblings = [(f.sequence, 0, f.id, f) for f in parent.child_ids if f != record]
+        """Met `record` à la position `index` parmi les enfants de `parent`.
+
+        🔴 Les dossiers marqués ne se renumérotent pas : leur rang dit l'ordre des
+        racines du navigateur, et un `_place` dans la racine perso les mélangerait.
+        """
+        siblings = [(f.sequence, 0, f.id, f) for f in parent.child_ids
+                    if f != record and not f.browser_root]
         siblings += [(b.sequence, 1, b.id, b) for b in parent.bookmark_ids if b != record]
         ordered = [s[3] for s in sorted(siblings, key=lambda s: s[:3])]
         if not isinstance(index, int) or index < 0 or index > len(ordered):
@@ -453,14 +738,103 @@ class BookmarkFolder(models.Model):
             if sibling.sequence != (position + 1) * 10:
                 sibling.sequence = (position + 1) * 10
 
+    @api.model
+    def _deleted_node_count(self, node_id):
+        """Combien de NŒUDS une suppression emporte : le nœud visé et sa descendance.
+
+        🔴 Le plafond comptait des OPÉRATIONS : un `delete` sur un dossier archive tout
+        son sous-arbre, donc 50 dossiers de 20 signets valaient 50 opérations et
+        1 000 signets partaient à l'archive sans que rien ne soit demandé. C'est exactement le scénario que le
+        commentaire du plafond disait attraper. L'extension compte de la même façon, de
+        son côté : des nœuds, pas des gestes.
+
+        Ne compte que ce qui part VRAIMENT à l'archive, c'est-à-dire l'actif : un
+        sous-arbre déjà archivé ne disparaît de nulle part, et c'est aussi ce que le
+        navigateur voit, donc les deux comptes concordent.
+
+        Un identifiant illisible pèse 1 : le plafond ne doit rien dire de ce qui existe
+        chez les autres, et une passe de 51 identifiants inconnus reste une passe folle.
+        """
+        try:
+            record = self._parse_node_id(node_id)
+        except (UserError, ValidationError):
+            return 1
+        if record._name != self._name:
+            return 1
+        folders = self.search([("id", "child_of", record.id)])
+        marks = self.env["bf.bookmark"].search_count([("folder_id", "in", folders.ids)])
+        # Le nœud visé compte pour lui-même, même déjà archivé (rejeu d'un `delete`).
+        return max(1, len(folders) + marks)
+
+    @api.model
+    def _refuse_under_archived(self, record):
+        """Rien ne s'écrit sous un parent archivé, et rien n'y vit d'actif.
+
+        🔴 `extension_tree` ne rend que l'actif : un `create` sous un dossier archivé
+        réussissait, rendait son identifiant au client, et plus rien ne montrait le
+        nœud — ni le navigateur, ni la page Signets, ni « Supprimés depuis le
+        navigateur ». Un identifiant rendu au client doit
+        désigner un nœud que le prochain `extension_tree` rendra.
+        """
+        folder = record if record._name == self._name else record.folder_id
+        if record._name != self._name and not record.active:
+            raise UserError(_("This node is archived: restore it first."))
+        hidden = folder.with_context(active_test=False).search_count([
+            ("id", "parent_of", folder.id), ("active", "=", False)])
+        if hidden:
+            raise UserError(_(
+                "\"%s\" is archived: restore it before writing into it.",
+                folder.with_context(active_test=False).complete_name))
+
+    def _archive_subtree(self):
+        """Archive ce qui vit encore sous ces dossiers : sous-dossiers ET signets.
+
+        🔴 Le bouton Archiver ordinaire (vue liste, fiche, `toggle_active`) n'écrivait
+        que sur la ligne visée : archiver un dossier laissait ses signets ACTIFS
+        sous un parent archivé. `extension_tree` ne les rend pas, « Supprimés depuis le
+        navigateur » ne les montre pas, et `_refuse_under_archived` refuse ensuite toute
+        écriture dessus — un sous-arbre fantôme. Le modèle descend maintenant
+        de lui-même.
+
+        ⚠️ Sans `archived_from_browser` ni `archived_date` : ce n'est pas le navigateur
+        qui archive, et « Restaurer » ne doit pas ressortir ce que la personne a rangé
+        elle-même. `_archive_from_browser`, lui, marque l'ACTIF AVANT de passer par ici
+        — le drapeau se pose donc une fois, et une seule.
+
+        Le désarchivage ne fait pas le chemin inverse : restaurer un dossier ne
+        ressuscite pas ce qui avait été archivé avant lui.
+        """
+        if not self:
+            return
+        # 🔴 Le sous-arbre se lit en `active_test=False`, et ce qui est ACTIF part. Un
+        # sous-dossier déjà archivé par la personne peut porter un signet encore actif
+        # (le fantôme) ; cherché parmi les actifs, il serait sauté.
+        subtree = self.with_context(active_test=False).search(
+            [("id", "child_of", self.ids)])
+        marks = self.env["bf.bookmark"].with_context(active_test=False).search(
+            [("folder_id", "in", subtree.ids), ("active", "=", True)])
+        # Les signets d'abord : la ligne suivante repasse par `write`, donc par ici, et
+        # un signet laissé actif sous un dossier qu'elle archive serait le défaut même.
+        marks.write({"active": False})
+        (subtree - self).filtered("active").write({"active": False})
+
     def _archive_from_browser(self):
-        """Archive un dossier, toute sa descendance et leurs signets, en le marquant."""
+        """Archive un dossier, toute sa descendance et leurs signets, en le marquant.
+
+        🔴 La descendance se cherche en `active_test=False`. Un sous-dossier DÉJÀ
+        archivé était exclu du balayage, et ses signets restaient ACTIFS sous un parent
+        archivé : `extension_tree` ne les rendait pas, la liste « Supprimés depuis le
+        navigateur » ne les montrait pas, et le serveur répondait succès. Seul l'ACTIF est marqué : un nœud que la personne avait archivé à la
+        main de son côté ne devient pas une suppression du navigateur, et ne remonterait
+        donc pas avec un « Restaurer ».
+        """
         self.ensure_one()
-        folders = self.search([("id", "child_of", self.id)])
+        folders = self.with_context(active_test=False).search(
+            [("id", "child_of", self.id)])
         mark = {"active": False, "archived_from_browser": True,
                 "archived_date": fields.Datetime.now()}
-        folders.bookmark_ids.write(mark)
-        folders.write(mark)
+        folders.bookmark_ids.filtered("active").write(mark)
+        folders.filtered("active").write(mark)
 
     def action_restore_from_browser(self):
         """Restaure ce que le navigateur a supprimé : le dossier, ses ancêtres
@@ -480,32 +854,55 @@ class BookmarkFolder(models.Model):
         return True
 
     @api.model
-    def extension_apply(self, ops):
+    def extension_apply(self, ops, confirmed=False):
         """Applique les changements faits dans le navigateur, un par un.
 
         Chaque opération a son point de reprise : une opération refusée (droit,
         adresse invalide, nœud disparu) n'emporte pas les autres. Le navigateur
         reçoit la liste des refus et resynchronise, ce qui remet en place ce qui
         n'est pas passé.
+
+        `confirmed` lève le plafond de suppressions. 🔴 C'est un ARGUMENT de méthode,
+        jamais une clé de contexte : le contexte d'un appel RPC est fourni par
+        l'appelant, et c'est par là qu'un employé publiait dans la section Entreprise
+        avant ce correctif. Argument ou contexte, le client reste celui qui l'envoie :
+        le plafond attrape une passe folle, pas un client hostile. Ce qui protège
+        vraiment, c'est que toute suppression ARCHIVE.
         """
         if not isinstance(ops, list):
-            raise UserError(_("Les opérations doivent être une liste."))
+            raise UserError(_("The operations must be a list."))
         if len(ops) > MAX_OPS:
             raise UserError(_(
-                "Trop de changements en une fois (%s au plus). Synchronisez plus souvent.",
+                "Too many changes at once (%s at most). Synchronise more "
+                "often.",
                 MAX_OPS))
+        if not confirmed:
+            # 🔴 Des NŒUDS, pas des opérations : voir `_deleted_node_count`. Compté
+            # avant d'appliquer quoi que ce soit, donc sur l'arbre d'avant la passe.
+            deletes = sum(
+                self._deleted_node_count(op.get("id"))
+                for op in ops if isinstance(op, dict) and op.get("op") == "delete")
+            if deletes > MAX_DELETES:
+                raise UserError(_(
+                    "%(count)s nodes to delete in a single pass, past the "
+                    "ceiling of %(max)s. Confirm them in the extension.",
+                    count=deletes, max=MAX_DELETES))
         created, errors = {}, []
         Bookmark = self.env["bf.bookmark"]
         for position, op in enumerate(ops):
             try:
                 with self.env.cr.savepoint():
                     if not isinstance(op, dict):
-                        raise UserError(_("Opération invalide."))
+                        raise UserError(_("Invalid operation."))
                     action = op.get("op")
                     if action == "create":
                         parent_ref = created.get(op.get("parent"), op.get("parent"))
-                        parent = self._parse_node_id(parent_ref, "folder")
-                        title = (op.get("title") or "").strip() or _("Sans titre")
+                        # La racine perso ne porte que ses dossiers marqués.
+                        parent = self._mirror_target(
+                            self._parse_node_id(parent_ref, "folder"))
+                        # Aucun nœud actif sous un parent archivé.
+                        self._refuse_under_archived(parent)
+                        title = (op.get("title") or "").strip() or _("Untitled")
                         if op.get("kind") == "folder":
                             record = self.create({"name": title, "parent_id": parent.id})
                             node_id = f"f{record.id}"
@@ -515,23 +912,35 @@ class BookmarkFolder(models.Model):
                                 "folder_id": parent.id})
                             node_id = f"b{record.id}"
                         else:
-                            raise UserError(_("Genre de nœud inconnu."))
+                            raise UserError(_("Unknown node kind."))
                         self._place(record, parent, op.get("index"))
                         if op.get("tmp"):
                             created[op["tmp"]] = node_id
                     elif action == "update":
                         record = self._parse_node_id(created.get(op.get("id"), op.get("id")))
+                        if record._name == self._name and record.browser_root:
+                            # 🔴 Le déplacement d'un dossier marqué était bien refusé,
+                            # le RENOMMAGE non : « PWNED », marque intacte.
+                            # Une racine du navigateur ne se renomme ni ne
+                            # se déplace, et l'extension n'envoie ni l'un ni l'autre :
+                            # l'opération ne peut venir que d'un défaut.
+                            raise UserError(_(
+                                "A browser root is not renamed."))
+                        self._refuse_under_archived(record)
                         vals = {}
                         if "title" in op:
-                            vals["name"] = (op["title"] or "").strip() or _("Sans titre")
+                            vals["name"] = (op["title"] or "").strip() or _("Untitled")
                         if "url" in op and record._name == "bf.bookmark":
                             vals["url"] = op["url"]
                         if vals:
                             record.write(vals)
                     elif action == "move":
                         record = self._parse_node_id(created.get(op.get("id"), op.get("id")))
-                        parent = self._parse_node_id(
-                            created.get(op.get("parent"), op.get("parent")), "folder")
+                        parent = self._mirror_target(self._parse_node_id(
+                            created.get(op.get("parent"), op.get("parent")), "folder"))
+                        # Ni vers un parent archivé, ni depuis l'archive.
+                        self._refuse_under_archived(parent)
+                        self._refuse_under_archived(record)
                         field = "parent_id" if record._name == self._name else "folder_id"
                         if record[field] != parent:
                             record.write({field: parent.id})
@@ -539,16 +948,25 @@ class BookmarkFolder(models.Model):
                     elif action == "delete":
                         record = self._parse_node_id(created.get(op.get("id"), op.get("id")))
                         if record._name == self._name and not record.parent_id:
-                            raise UserError(_("Une section ne se supprime pas du navigateur."))
+                            raise UserError(_("A section is not deleted "
+                                              "from the browser."))
+                        if record._name == self._name and record.browser_root:
+                            # Une racine du navigateur ne se supprime pas dans le
+                            # navigateur : l'opération ne peut venir que d'un défaut.
+                            raise UserError(_(
+                                "A browser root is not deleted."))
                         # Archivé, pas effacé : une passe fautive (conflit entre
                         # deux postes, défaut du moteur) se rattrape par « Archivés ».
                         record._archive_from_browser()
                     else:
-                        raise UserError(_("Opération inconnue."))
+                        raise UserError(_("Unknown operation."))
                     self.env.flush_all()
             except AccessError:
                 # Le message d'Odoo nomme les fiches refusées : pas ici.
-                errors.append({"index": position, "message": _("Refusé : droit insuffisant.")})
+                errors.append({"index": position, "message": _("Refused: "
+                                                               "not "
+                                                               "enough "
+                                                               "rights.")})
             except (UserError, ValidationError, ValueError) as error:
                 errors.append({"index": position, "message": str(error)[:200]})
         return {"created": created, "errors": errors}

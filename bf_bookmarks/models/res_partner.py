@@ -5,7 +5,7 @@ from odoo import _, api, fields, models
 class ResPartner(models.Model):
     _inherit = "res.partner"
 
-    bookmark_count = fields.Integer(string="Signets", compute="_compute_bookmark_count")
+    bookmark_count = fields.Integer(string="Bookmarks", compute="_compute_bookmark_count")
 
     def _bookmark_domain(self):
         """Les signets des projets de ce client (et de ses contacts)."""
@@ -30,7 +30,7 @@ class ResPartner(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Signets de %s", self.commercial_partner_id.name),
+            "name": _("%s's bookmarks", self.commercial_partner_id.name),
             "res_model": "bf.bookmark",
             "view_mode": "list,form",
             "domain": self._bookmark_domain(),

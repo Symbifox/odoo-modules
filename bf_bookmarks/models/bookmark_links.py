@@ -66,11 +66,11 @@ class Bookmark(models.Model):
             mail_create_nosubscribe=True, mail_create_nolog=True, tracking_disable=True,
         )).create(vals_list)
 
-    link_state = fields.Selection([("unknown", "Non vérifié"), ("ok", "Répond"), ("dead", "Mort")],
-                                  string="Lien", default="unknown", index=True, copy=False, readonly=True)
-    link_checked_at = fields.Datetime(string="Vérifié le", copy=False, readonly=True)
+    link_state = fields.Selection([("unknown", "Not checked"), ("ok", "Responds"), ("dead", "Dead")],
+                                  string="Link", default="unknown", index=True, copy=False, readonly=True)
+    link_checked_at = fields.Datetime(string="Checked on", copy=False, readonly=True)
     link_failures = fields.Integer(copy=False, readonly=True)
-    link_note = fields.Char(string="Dernière vérification", copy=False, readonly=True)
+    link_note = fields.Char(string="Last checked", copy=False, readonly=True)
 
     @api.model
     def _probe(self, url):
@@ -78,16 +78,16 @@ class Bookmark(models.Model):
         try:
             status, _h, _b, _u = http_get(url, PROBE_BYTES, truncate=True)
         except NotCheckable as exc:
-            return None, _("non vérifiée (%s)", exc)
+            return None, _("not checked (%s)", exc)
         except FetchRefused as exc:
             return False, str(exc)
         except Exception:
             # Sans le nom de l'exception : « refusée » contre « délai dépassé » dirait
             # quels ports d'une adresse sont ouverts, à qui lit la note.
-            return False, _("injoignable")
+            return False, _("unreachable")
         if status in DEAD_STATUSES:
-            return False, _("statut %s", status)
-        return True, _("statut %s", status)
+            return False, _("status %s", status)
+        return True, _("status %s", status)
 
     @api.model
     def _cron_check_links(self):
@@ -125,35 +125,47 @@ class Bookmark(models.Model):
             return
         # Sans courriel d'assignation : une tâche planifiée n'envoie rien de son chef ;
         # l'activité apparaît dans l'icône des activités d'Odoo.
-        self.sudo().with_context(mail_activity_quick_update=True).activity_schedule(
+        #
+        # 🔴 Les deux textes se rendent dans la langue de la personne À QUI
+        # l'activité est destinée. Un `_()` nu les rendrait dans celle du CADRE
+        # (`self.env`), c'est-à-dire celle du travail planifié : une activité
+        # française atterrissait chez un destinataire anglophone, et
+        # l'inverse. Le devineur de langue d'Odoo 18 ne regarde la locale
+        # `user` qu'en DERNIER recours, après `self.env.lang`, donc la variable
+        # ci-dessus ne sauve rien — il faut l'épingler.
+        parle = self.sudo().with_context(
+            mail_activity_quick_update=True, lang=user.lang)
+        parle.activity_schedule(
             "mail.mail_activity_data_todo", user_id=user.id,
-            summary=_("Lien mort : %s", self.name),
+            summary=parle.env._("Dead link: %s", self.name),
             # 🔴 Échappé : le titre et l'adresse viennent de l'usager, la note est du HTML.
-            note=Markup(_("« %(name)s » (%(url)s) ne répond plus : %(note)s. Corrigez "
-                          "l'adresse, ou archivez le signet.")) % {
+            note=Markup(parle.env._(
+                "\"%(name)s\" (%(url)s) no longer responds: %(note)s. Fix "
+                "the address, or archive the bookmark.")) % {
                 "name": self.name, "url": self.url, "note": note})
 
 
 class BookmarkProposal(models.Model):
     _name = "bf.bookmark.proposal"
-    _description = "Signet proposé à une section"
+    _description = "Bookmark suggested to a section"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "create_date desc, id desc"
 
-    name = fields.Char(string="Titre", required=True)
-    url = fields.Char(string="Adresse", required=True)
-    note = fields.Text(string="Pourquoi")
-    bookmark_id = fields.Many2one("bf.bookmark", string="Signet d'origine", ondelete="set null")
+    name = fields.Char(string="Title", required=True)
+    url = fields.Char(string="Address", required=True)
+    note = fields.Text(string="Why")
+    bookmark_id = fields.Many2one("bf.bookmark", string="Original bookmark", ondelete="set null")
     target_folder_id = fields.Many2one(
-        "bf.bookmark.folder", string="Proposé à", required=True, ondelete="cascade",
+        "bf.bookmark.folder", string="Suggested to", required=True, ondelete="cascade",
         domain="[('scope', '!=', 'personal')]")
-    proposer_id = fields.Many2one("res.users", string="Proposé par", required=True, readonly=True,
+    proposer_id = fields.Many2one("res.users", string="Suggested by", required=True, readonly=True,
                                   default=lambda self: self.env.uid)
-    responsible_id = fields.Many2one("res.users", string="Décide", readonly=True)
-    state = fields.Selection([("pending", "En attente"), ("accepted", "Acceptée"),
-                              ("refused", "Refusée")], default="pending", required=True,
+    responsible_id = fields.Many2one("res.users", string="Decides", readonly=True)
+    state = fields.Selection([("pending", "Pending"), ("accepted", "Accepted"),
+                              ("refused", "Refused")], default="pending", required=True,
                              readonly=True, tracking=True)
-    result_bookmark_id = fields.Many2one("bf.bookmark", string="Signet créé", readonly=True)
+    result_bookmark_id = fields.Many2one("bf.bookmark", string="Bookmark "
+                                                               "created", readonly=True)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -170,14 +182,15 @@ class BookmarkProposal(models.Model):
             target = Folder.browse(vals.get("target_folder_id"))
             # On ne propose qu'à une section qu'on VOIT, et jamais à un perso.
             if not target.exists() or not target.has_access("read") or target.scope == "personal":
-                raise UserError(_("On ne peut proposer qu'à une section d'équipe ou d'entreprise visible."))
+                raise UserError(_("A suggestion can only go to a visible "
+                                  "team or company section."))
             vals["url"] = self.env["bf.bookmark"]._clean_url(vals.get("url"))
             # Le signet d'origine : seulement un signet qu'on peut lire (sinon son nom
             # s'afficherait à qui ne le voit pas).
             if vals.get("bookmark_id"):
                 source = self.env["bf.bookmark"].browse(vals["bookmark_id"])
                 if not source.exists() or not source.has_access("read"):
-                    raise AccessError(_("Signet introuvable."))
+                    raise AccessError(_("Bookmark not found."))
             root = target
             while root.parent_id:
                 root = root.parent_id
@@ -187,9 +200,10 @@ class BookmarkProposal(models.Model):
             if proposal.responsible_id:
                 proposal.sudo().with_context(mail_activity_quick_update=True).activity_schedule(
                     "mail.mail_activity_data_todo", user_id=proposal.responsible_id.id,
-                    summary=_("Signet proposé : %s", proposal.name),
+                    summary=_("Bookmark suggested: %s", proposal.name),
                     # 🔴 Échappé : titre et adresse viennent du proposant, la note est du HTML.
-                    note=Markup(_("%(who)s propose « %(name)s » (%(url)s) pour %(where)s.")) % {
+                    note=Markup(_("%(who)s suggests \"%(name)s\" "
+                                  "(%(url)s) for %(where)s.")) % {
                         "who": proposal.proposer_id.name, "name": proposal.name,
                         "url": proposal.url, "where": proposal.target_folder_id.complete_name})
         return records
@@ -203,15 +217,16 @@ class BookmarkProposal(models.Model):
 
     def write(self, vals):
         if not self.env.su and set(vals) & self._PROTECTED:
-            raise AccessError(_("Ces champs ne se modifient pas à la main."))
+            raise AccessError(_("These fields are not edited by hand."))
         return super().write(vals)
 
     def _check_can_decide(self):
         for proposal in self:
             if proposal.state != "pending":
-                raise UserError(_("Cette proposition est déjà traitée."))
+                raise UserError(_("This suggestion has already been handled."))
             if not proposal.target_folder_id.has_access("write"):
-                raise AccessError(_("Seul un responsable de cette section peut en décider."))
+                raise AccessError(_("Only a manager of this section can "
+                                    "decide."))
 
     def action_accept(self):
         self._check_can_decide()
@@ -223,11 +238,11 @@ class BookmarkProposal(models.Model):
                 "description": proposal.note,
             })
             proposal.sudo().write({"state": "accepted", "result_bookmark_id": bookmark.id})
-            proposal.sudo().activity_ids.action_feedback(_("Accepté"))
+            proposal.sudo().activity_ids.action_feedback(_("Accepted"))
         return True
 
     def action_refuse(self):
         self._check_can_decide()
         self.sudo().write({"state": "refused"})
-        self.sudo().activity_ids.action_feedback(_("Refusé"))
+        self.sudo().activity_ids.action_feedback(_("Refused by someone"))
         return True

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="bookmark_dedup_view_form" model="ir.ui.view">
+        <field name="name">bf.bookmark.dedup.form</field>
+        <field name="model">bf.bookmark.dedup</field>
+        <field name="arch" type="xml">
+            <form string="Remove duplicate addresses">
+                <p class="text-muted">
+                    A replayed import, or a browser sync, sometimes leaves
+                    the same address several times over. What goes is archived, not
+                    erased: the "Archived" filter brings it back.
+                </p>
+                <field name="resume" readonly="1" nolabel="1"/>
+                <field name="a_retirer" invisible="1"/>
+                <!-- ⚠️ Dans l'arch, sinon le client ne le demande pas au `default_get` et
+                     le jeton arrive VIDE : la garde refuserait tout. -->
+                <field name="jeton" invisible="1"/>
+                <field name="ailleurs" invisible="1"/>
+                <footer>
+                    <button name="action_retirer" type="object" class="btn-primary"
+                            string="Archive duplicates within one folder"
+                            invisible="a_retirer == 0"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bookmark_dedup" model="ir.actions.act_window">
+        <field name="name">Remove duplicate addresses</field>
+        <field name="res_model">bf.bookmark.dedup</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

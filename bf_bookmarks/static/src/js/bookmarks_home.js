@@ -3,7 +3,8 @@ import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import {
-    aplatir, chargerSignets, chercher, compter, gestes, nouvelOrdre, rangDeDepot, signetsConnus,
+    aplatir, chargerSignets, chercher, cibleDeDepot, compter, gestes, nouvelOrdre, rangDeDepot,
+    signetsConnus,
 } from "./bookmarks_data";
 import { BookmarkFolderTree, BookmarkLink } from "./bookmarks_tree";
 
@@ -63,8 +64,12 @@ export class BookmarksHome extends Component {
 
     async onDeposerRanger(donnee, parentId, index) {
         if (donnee.glisse !== "ranger" || donnee.id === parentId) return;
-        const rang = rangDeDepot(this.state.sections, donnee.id, parentId, index);
-        const erreur = await this.gestes.deplacer(donnee.id, parentId, rang);
+        // « Perso » n'est pas une destination, c'est sa barre de favoris qui
+        // l'est. Le rang se calcule APRÈS la résolution, sur le dossier visé.
+        const cible = cibleDeDepot(this.state.sections, parentId, index);
+        if (donnee.id === cible.parentId) return;
+        const rang = rangDeDepot(this.state.sections, donnee.id, cible.parentId, cible.index);
+        const erreur = await this.gestes.deplacer(donnee.id, cible.parentId, rang);
         if (erreur) this.notification.add(erreur, { type: "warning" });
     }
 

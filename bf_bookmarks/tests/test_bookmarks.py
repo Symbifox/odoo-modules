@@ -334,9 +334,20 @@ class TestBookmarks(TransactionCase):
         self.assertEqual(result["errors"], [])
         folder = self.env["bf.bookmark.folder"].browse(int(result["created"]["t1"][1:]))
         self.assertEqual(folder.owner_id, self.member)
-        titles = [c["title"] for c in
-                  next(c for c in Folder.extension_tree()["sections"][-1]["children"]
-                       if c["id"] == result["created"]["t1"])["children"]]
+        # un dossier créé « à la racine du Perso » est rangé dans « Barre de
+        # favoris », donc il n'est plus un enfant DIRECT de la section perso.
+        def trouver(noeuds, node_id):
+            for n in noeuds:
+                if n["id"] == node_id:
+                    return n
+                trouve = trouver(n.get("children", []), node_id)
+                if trouve:
+                    return trouve
+            return None
+
+        titles = [c["title"] for c in trouver(
+            Folder.extension_tree()["sections"][-1]["children"],
+            result["created"]["t1"])["children"]]
         self.assertEqual(titles, ["Client B", "Client A (portail)"])
         # Déplacer puis supprimer.
         client_a = result["created"]["t2"]
@@ -396,9 +407,15 @@ class TestBookmarks(TransactionCase):
 
     def test_import_netscape_structure(self):
         Import = self.env["bf.bookmark.import"].with_user(self.member)
-        root = self.env["bf.bookmark.folder"].with_user(self.member)._personal_root()
+        Folder = self.env["bf.bookmark.folder"].with_user(self.member)
+        root = Folder._personal_root()
         stats = Import._import_html(NETSCAPE, root)
         self.assertEqual(stats, {"folders": 2, "bookmarks": 4, "skipped": 0, "refused": 1})
+        # importer « à la racine du Perso » range dans « Barre de favoris ».
+        # C'est le seul endroit que le navigateur reflète ; la structure du fichier,
+        # elle, est gardée telle quelle dessous.
+        root = Folder._mirror_target(root)
+        self.assertEqual(root.browser_root, "toolbar")
         self.assertEqual(root.bookmark_ids.mapped("name"), ["À la racine", "Après le dossier"])
         workdesk = root.child_ids
         self.assertEqual(workdesk.name, "Workdesk")
@@ -620,7 +637,12 @@ class TestBookmarks(TransactionCase):
         self.assertIn(sub, chief, "le gestionnaire du département écrit dans ses sous-dossiers")
         self.assertEqual(member.search([("can_edit", "!=", False)]), editable)
 
-    def test_quick_add_form_saves_in_personal_root_by_default(self):
+    def test_quick_add_form_saves_in_the_toolbar_by_default(self):
+        """Le dossier proposé est « Barre de favoris », pas la racine perso.
+
+        La racine serait acceptée puis redirigée, et le formulaire afficherait un
+        dossier qui n'est pas celui où le signet atterrit.
+        """
         from odoo.tests import Form
         view = self.env.ref("bf_bookmarks.bookmark_view_form_quick")
         Bookmark = self.env["bf.bookmark"].with_user(self.member).with_context(
@@ -628,5 +650,7 @@ class TestBookmarks(TransactionCase):
         with Form(Bookmark, view=view) as form:
             pass
         mark = form.record
-        self.assertEqual(mark.folder_id, self.env["bf.bookmark.folder"].with_user(self.member)._personal_root())
+        Folder = self.env["bf.bookmark.folder"].with_user(self.member)
+        self.assertEqual(mark.folder_id, Folder._mirror_target(Folder._personal_root()))
+        self.assertEqual(mark.folder_id.browser_root, "toolbar")
         self.assertEqual(mark.url, "https://odoo.example/odoo/project/1/tasks/42")

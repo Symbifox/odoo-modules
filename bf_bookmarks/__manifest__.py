@@ -1,7 +1,13 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Signets partagés",
-    "version": "18.0.1.5.5",
+    # 18.0.1.7.1: les libellés sont écrits en anglais dans la source, et
+    #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
+    #   la langue source : un usager réglé en anglais lisait le module
+    #   en français.
+    # 18.0.1.7.2: l'assistant de dédoublonnage n'est lisible que par son
+    #   auteur, comme celui d'import.
+    "version": "18.0.1.7.2",
     "category": "Productivity",
     "summary": "Les signets d'entreprise, d'équipe et perso, gardés dans Odoo et "
                "portés au navigateur par l'extension Symbifox",
@@ -37,9 +43,14 @@ l'entreprise est refusé à qui n'a pas le droit d'y écrire.
 
 Dans le navigateur
 ------------------
-L'extension Symbifox Signets (Chrome, Edge, Brave, Firefox) recopie les dossiers dans
+L'extension Symbifox Signets (Chrome, Edge, Brave, Firefox) reflète les dossiers dans
 le navigateur. Ce qu'on n'a pas le droit de modifier y est remis en place à chaque
 synchronisation ; ce qu'on modifie dans ses signets perso remonte à Odoo.
+
+Le reflet est complet : la barre de favoris du navigateur montre le contenu du dossier
+« Barre de favoris » du Perso, les autres favoris celui d'« Autres favoris », et les
+sections d'entreprise sont des dossiers de la barre. Rien n'est ajouté autour, et ce
+que le navigateur contenait déjà monte dans le Perso à la première synchronisation.
 
 Dans Odoo
 ---------
@@ -65,6 +76,7 @@ au même endroit n'est pas recréé.
         "security/bf_wizard_owner_rules.xml",
         "security/bf_bookmarks_rules.xml",
         "data/ir_cron.xml",
+        "wizard/bookmark_dedup_views.xml",
         "wizard/bookmark_import_views.xml",
         "views/bookmark_views.xml",
         "views/bookmark_folder_views.xml",

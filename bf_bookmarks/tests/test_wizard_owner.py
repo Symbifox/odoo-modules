@@ -31,6 +31,7 @@ from odoo.tests.common import TransactionCase
 MODULE = "bf_bookmarks"
 
 WIZARDS = (
+    "bf.bookmark.dedup",
     "bf.bookmark.import",
 )
 

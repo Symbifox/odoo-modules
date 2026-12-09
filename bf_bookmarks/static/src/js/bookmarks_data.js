@@ -166,6 +166,24 @@ export function gestes(orm, recharger, { notification, action } = {}) {
     };
 }
 
+/**
+ * Où un dépôt atterrit vraiment. Depuis cette version, une section PERSO ne porte que ses
+ * dossiers marqués : déposer « dans Perso » est accepté par le serveur, puis redirigé
+ * vers « Barre de favoris », et la page montrait donc un dossier qui n'était pas celui
+ * qu'on avait choisi. On vise la barre tout de suite, à la fin
+ * de son contenu : le rang d'une section n'est pas celui de la barre.
+ */
+export function cibleDeDepot(sections, parentId, index) {
+    const section = (sections || []).find((s) => s.id === parentId);
+    if (!section || section.scope !== "personal") {
+        return { parentId, index };
+    }
+    const barre = (section.children || []).find((c) => c.browser_root === "toolbar");
+    return barre
+        ? { parentId: barre.id, index: (barre.children || []).length }
+        : { parentId, index };
+}
+
 /** Où est un nœud : {parentId, index}, ou null. */
 export function position(sections, id) {
     const marcher = (n) => {

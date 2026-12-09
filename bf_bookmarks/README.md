@@ -90,14 +90,56 @@ The menu does not receive the image but its address,
 and bound to the image. Only the bookmarks read, which runs with the person's own rights,
 hands out these addresses, and an address changes when its icon changes.
 
+## The browser mirror
+
+Each person's Personal root holds one **marked folder** per bookmark root their browser
+really has (field `browser_root`: `toolbar`, `other`, `mobile`, and `menu` on Firefox):
+
+    Personal
+      Bookmarks bar        (toolbar)
+      Other bookmarks      (other)
+      Mobile bookmarks     (mobile)
+
+The mirror is **complete**: the browser's bookmarks bar shows the content of "Bookmarks
+bar", its other bookmarks that of "Other bookmarks", and the company sections are
+folders of the bar. Nothing is added around them.
+
+- The mark is set by the extension, never by hand: neither `create`, `write`, `sudo` nor
+  a default value (context, `ir.default`) gives it to a folder. It is unique per
+  personal root, and that uniqueness is held **in the database**.
+- The Personal root itself is no longer a destination: what is filed there goes to
+  "Bookmarks bar" (Bookmarks page, "+" button, import wizard, extension operations),
+  and the views no longer offer it.
+- A marked folder is not **deleted** (nor are its ancestors: the cascade would take the
+  whole Personal root), and it is neither renamed nor moved from the browser. It is
+  archived.
+- The `18.0.1.6.0` upgrade creates "Bookmarks bar" in every Personal root and moves
+  what was at the root into it, archives included, in the same order.
+
+Archiving a folder, from the browser or with the Archive button, goes down its
+subtree: nothing active stays under an archived parent, and nothing is written there.
+Unarchiving only brings back what is unarchived.
+
+**Remove duplicate addresses** (a wizard on one's own Personal bookmarks): the same
+address under the same title twice in the same folder is a duplicate, and the oldest
+one stays while the others are archived, never deleted. The same address under
+different titles, or in two different folders, may be intended: it is counted and
+named, never touched.
+
 ## For the browser extension
 
-- `bf.bookmark.folder.extension_tree()`: one section per visible root, in the order
-  company, departments, projects, personal, each with the right to write in it.
-- `bf.bookmark.folder.extension_apply(ops)`: creations, edits, moves and deletions
-  made in the browser. Each operation has its own savepoint: one refusal does not
-  take the others with it. Depth (20 levels) and batch size (500 operations) are
-  bounded.
+- `bf.bookmark.folder.extension_tree(browser_roots)`: one section per visible root, in
+  the order company, departments, projects, personal, each with the right to write in
+  it. Marked folders carry their mark, which tells which browser root mirrors what.
+  `browser_roots` says what the calling browser has, and a marked folder is only
+  created for an announced root (the bar always exists).
+- `bf.bookmark.folder.extension_apply(ops, confirmed=False)`: creations, edits, moves
+  and deletions made in the browser. Each operation has its own savepoint: one refusal
+  does not take the others with it. Depth (20 levels) and batch size (500 operations)
+  are bounded. Beyond 50 deleted **nodes** in one batch (the target and its
+  descendants, not the number of gestures) the batch is refused until `confirmed` is
+  passed, as a method **argument** and never through the context, which the caller
+  supplies.
 
 The extension itself is not part of this repository; `bf_policy` distributes it to
 managed browsers.
@@ -113,8 +155,16 @@ named host on Windows.
 
 « Signets > Importer »: a Netscape-format bookmarks file (the export of Chrome, Edge,
 Brave or Firefox, or the nightly backup of the Nextcloud Bookmarks app) into any folder
-you may write in, up to 5,000 bookmarks per file. The import can be replayed: a
-bookmark already in the same place is not created twice.
+you may write in, up to 5,000 bookmarks per file. The import can be replayed: a folder
+of the same name under the same parent is reused, and a bookmark with the same address
+in the same folder is skipped. If the target folder, or one of the subfolders the file
+recreates, has been **archived**, the import is refused and names it: restore it or
+choose another name. Nothing is unarchived on its own.
+
+## Languages
+
+Since 18.0.1.7.1 labels are written in English in the source, and `i18n/fr_CA.po`
+carries the French.
 
 ## Requirements
 
@@ -122,7 +172,7 @@ Odoo 18 (`hr`, `project`, `mail`). No external Python dependency.
 
 ## Tests
 
-`--test-tags /bf_bookmarks`: 107 tests covering the rights per scope, escalation by
+`--test-tags /bf_bookmarks`: 168 tests covering the rights per scope, escalation by
 move and by the copied scope fields, names leaking through forms, addresses, the extension protocol, import,
 favorites and recent links, the SSRF guard, dead links, proposals and the icon
 addresses.
@@ -132,6 +182,7 @@ addresses.
 Each wizard of this module carries a global record rule,
 `[('create_uid', '=', user.id)]`, on read, write, create and unlink:
 
+- `bf.bookmark.dedup` (since 18.0.1.7.2)
 - `bf.bookmark.import`
 
 A transient model is a real table, and Odoo 18 does not restrict it to its

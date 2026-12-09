@@ -153,8 +153,13 @@ class TestRelectureAdverse(TransactionCase):
             W.with_context(default_folder_id=self.folder_b.id).create({"file": b"eA=="})
         with self.assertRaises(AccessError):
             W.create({"folder_id": self.croot.id, "file": b"eA=="})
+        # « Perso » n'est plus une destination, l'assistant propose sa barre
+        # de favoris. Le refus d'un dossier d'autrui, lui, est
+        # inchangé — c'est ce que cet essai mesure.
         mine = W.create({"file": b"eA=="})
-        self.assertEqual(mine.folder_id, self.root_a)
+        Folder = self.env["bf.bookmark.folder"].with_user(self.a)
+        self.assertEqual(mine.folder_id, Folder._mirror_target(self.root_a))
+        self.assertEqual(mine.folder_id.browser_root, "toolbar")
         with self.assertRaises(AccessError):
             mine.write({"folder_id": self.folder_b.id})
 
@@ -234,9 +239,17 @@ class TestRelectureAdverse(TransactionCase):
                         self._onchange(model, values={field: target.id})
 
     def test_onchange_still_works_where_one_may_read(self):
-        """Contre-épreuve : les formulaires ordinaires s'ouvrent comme avant."""
+        """Contre-épreuve : les formulaires ordinaires s'ouvrent comme avant.
+
+        ⚠️ un `default_folder_id` qui nomme la racine du Perso est redirigé
+        vers sa barre de favoris — c'est le garde, qui ferme le chemin des
+        défauts. Ce que cet essai mesure reste le même : le formulaire s'ouvre, et la
+        valeur rendue est LISIBLE par la personne.
+        """
+        toolbar = self.env["bf.bookmark.folder"].with_user(self.a)._mirror_target(self.root_a)
         r = self._onchange("bf.bookmark", ctx={"default_folder_id": self.root_a.id})
-        self.assertEqual(r["value"]["folder_id"]["id"], self.root_a.id)
+        self.assertEqual(r["value"]["folder_id"]["id"], toolbar.id)
+        self.assertEqual(toolbar.browser_root, "toolbar")
         r = self._onchange("bf.bookmark.proposal", ctx={"default_bookmark_id": self.mark_a.id,
                                                         "default_name": "Hameçon"})
         self.assertEqual(r["value"]["bookmark_id"]["id"], self.mark_a.id)

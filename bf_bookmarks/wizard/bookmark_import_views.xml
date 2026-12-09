@@ -4,28 +4,29 @@
         <field name="name">bf.bookmark.import.form</field>
         <field name="model">bf.bookmark.import</field>
         <field name="arch" type="xml">
-            <form string="Importer des signets">
+            <form string="Import bookmarks">
                 <p class="text-muted">
-                    Un export de signets au format HTML : celui de Chrome, Edge, Brave ou
-                    Firefox, ou la sauvegarde de l'app Bookmarks de Nextcloud. L'import
-                    peut se rejouer sans créer de doublons.
+                    A bookmark export in HTML format: the one from Chrome, Edge, Brave or
+                    Firefox, or the backup from Nextcloud's Bookmarks app. The import
+                    can be replayed without creating duplicates.
                 </p>
                 <group>
                     <field name="file" filename="filename"/>
                     <field name="filename" invisible="1"/>
-                    <field name="folder_id" domain="[('can_edit', '=', True)]"
+                    <field name="folder_id"
+                           domain="[('can_edit', '=', True), '|', ('parent_id', '!=', False), ('scope', '!=', 'personal')]"
                            options="{'no_create': True}"/>
                 </group>
                 <footer>
-                    <button name="action_import" type="object" string="Importer" class="btn-primary"/>
-                    <button string="Annuler" special="cancel" class="btn-secondary"/>
+                    <button name="action_import" type="object" string="Import" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
                 </footer>
             </form>
         </field>
     </record>
 
     <record id="action_bookmark_import" model="ir.actions.act_window">
-        <field name="name">Importer des signets</field>
+        <field name="name">Import bookmarks</field>
         <field name="res_model">bf.bookmark.import</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

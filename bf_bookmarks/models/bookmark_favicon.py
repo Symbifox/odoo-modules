@@ -60,6 +60,9 @@ READ_TIMEOUT = 5
 USER_AGENT = "Mozilla/5.0 (compatible; Symbifox-Signets/1.0; +https://symbifox.com)"
 
 
+# Les motifs de refus ci-dessous sont des chaînes NUES, stockées en diagnostic (fiche du signet,
+# activité « lien mort ») : aucun catalogue ne les traduit. Ils restent dans la langue qu'ils
+# avaient avant la bascule de la source en anglais, comme les motifs de NotCheckable.
 class FetchRefused(Exception):
     """Adresse refusée par la garde (non publique, schéma, taille)."""
 
@@ -225,18 +228,18 @@ def to_png(data):
 
 class BookmarkFavicon(models.Model):
     _name = "bf.bookmark.favicon"
-    _description = "Icône d'un site (cache par hôte)"
+    _description = "A site's icon (cached per host)"
     _rec_name = "host"
 
     host = fields.Char(required=True, index=True)
     scheme = fields.Char(default="https")
     image = fields.Binary(attachment=False)
-    state = fields.Selection([("todo", "À chercher"), ("ok", "Trouvée"), ("none", "Aucune")],
+    state = fields.Selection([("todo", "To check"), ("ok", "Found"), ("none", "None")],
                              default="todo", required=True, index=True)
     fetched_at = fields.Datetime(index=True)
     note = fields.Char()
 
-    _sql_constraints = [("host_unique", "unique(host)", "Une icône par hôte.")]
+    _sql_constraints = [("host_unique", "unique(host)", "One icon per host.")]
 
     def _token(self):
         """Le jeton de l'adresse de l'icône : signé par la base, lié à l'image."""
@@ -353,7 +356,7 @@ class Bookmark(models.Model):
         for mark in self.sudo().with_context(active_test=False):
             expected = (urlsplit(mark.url or "").hostname or "").lower() or False
             if mark.host != expected:
-                raise AccessError(_("L'hôte d'un signet suit son adresse."))
+                raise AccessError(_("A bookmark's host follows its address."))
 
     def _icons(self):
         """{id: adresse de l'icône} pour ces signets (que l'appelant a déjà lus avec

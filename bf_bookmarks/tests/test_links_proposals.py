@@ -14,6 +14,9 @@ class TestLinksProposals(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # La SOURCE est anglaise : la langue est posée pour que l'essai ne dépende pas
+        # de celle de la base. Le français se prouve dans test_deux_langues.
+        cls.env = cls.env(context=dict(cls.env.context, lang="en_US"))
         cls.company = cls.env["res.company"].create({"name": "Société liens"})
         Users = cls.env["res.users"].with_context(no_reset_password=True)
         grp = cls.env.ref("base.group_user")
@@ -208,14 +211,17 @@ class TestLinksProposals(TransactionCase):
         ]
         stats = Import.import_from_browser(nodes)
         self.assertEqual(stats, {"folders": 2, "bookmarks": 3, "skipped": 0, "refused": 1})
-        root = self.env["bf.bookmark.folder"].with_user(self.member)._personal_root()
-        target = root.child_ids.filtered(lambda f: f.name == "Importés du navigateur")
+        # la racine perso ne porte que ses dossiers marqués, l'import va
+        # donc sous « Barre de favoris ».
+        Folder = self.env["bf.bookmark.folder"].with_user(self.member)
+        root = Folder._mirror_target(Folder._personal_root())
+        target = root.child_ids.filtered(lambda f: f.name == "Imported from the browser")
         self.assertEqual(len(target), 1)
         self.assertEqual(target.child_ids.name, "Barre")
         again = Import.import_from_browser(nodes)
         self.assertEqual(again["bookmarks"], 0)
         self.assertEqual(again["skipped"], 3)
-        self.assertEqual(len(root.child_ids.filtered(lambda f: f.name == "Importés du navigateur")), 1)
+        self.assertEqual(len(root.child_ids.filtered(lambda f: f.name == "Imported from the browser")), 1)
 
     def test_import_from_browser_flattens_too_deep(self):
         from odoo.addons.bf_bookmarks.models.bookmark_folder import MAX_DEPTH

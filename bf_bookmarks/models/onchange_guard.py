@@ -38,13 +38,13 @@ def refuse_unreadable_targets(records, values):
             continue
         target = records.env[field.comodel_name].browse(target_id)
         if not target.exists() or not target.has_access("read"):
-            raise AccessError(_("Introuvable."))
+            raise AccessError(_("Not found."))
 
 
 class OnchangeGuard(models.AbstractModel):
     """Le même garde sur chaque modèle du module qui pointe un signet ou un dossier."""
     _name = "bf.bookmark.onchange.guard"
-    _description = "Signets : garde des formulaires"
+    _description = "Bookmarks: form guard"
 
     def onchange(self, values, field_names, fields_spec):
         refuse_unreadable_targets(self, values)
@@ -72,7 +72,7 @@ class NameGuard(models.AbstractModel):
     La clé de cache de `uid` porte aussi le drapeau sudo : la valeur masquée n'est
     jamais servie à une lecture normale."""
     _name = "bf.bookmark.name.guard"
-    _description = "Signets : nom affiché selon les droits"
+    _description = "Bookmarks: displayed name by rights"
 
     def _masked_display_name(self):
         raise NotImplementedError
@@ -93,7 +93,7 @@ class BookmarkFolder(models.Model):
     _inherit = ["bf.bookmark.folder", "bf.bookmark.onchange.guard", "bf.bookmark.name.guard"]
 
     def _masked_display_name(self):
-        return _("Dossier")
+        return _("Folder")
 
 
 class Bookmark(models.Model):
@@ -101,7 +101,7 @@ class Bookmark(models.Model):
     _inherit = ["bf.bookmark", "bf.bookmark.onchange.guard", "bf.bookmark.name.guard"]
 
     def _masked_display_name(self):
-        return _("Signet")
+        return _("Bookmark")
 
 
 class BookmarkUsage(models.Model):

@@ -5,7 +5,8 @@ C'est le format que produisent Chrome, Edge, Brave et Firefox à l'export, et ce
 de la sauvegarde nocturne de l'app Bookmarks de Nextcloud (`/Bookmarks Backups/`).
 
 L'import se rejoue sans doubler : un dossier du même nom sous le même parent est
-repris, un signet de la même adresse dans le même dossier est sauté.
+repris, un signet de la même adresse dans le même dossier est sauté. Un dossier
+d'arrivée ARCHIVÉ fait refuser l'import : il se restaure, ou on change de nom.
 """
 import base64
 from html.parser import HTMLParser
@@ -62,13 +63,17 @@ class NetscapeParser(HTMLParser):
 
 class BookmarkImport(models.TransientModel):
     _name = "bf.bookmark.import"
-    _description = "Importer des signets"
+    _description = "Import bookmarks"
 
-    file = fields.Binary(string="Fichier de signets", required=True)
+    file = fields.Binary(string="Bookmark file", required=True)
     filename = fields.Char()
     folder_id = fields.Many2one(
-        "bf.bookmark.folder", string="Dans le dossier", required=True,
-        default=lambda self: self.env["bf.bookmark.folder"]._personal_root())
+        "bf.bookmark.folder", string="In folder", required=True,
+        # « Perso » n'est plus une destination — choisie, elle est acceptée
+        # puis redirigée, et l'assistant annonçait un dossier qui n'était pas celui où
+        # l'import atterrissait. On propose la barre tout de
+        # suite, c'est-à-dire ce qui va réellement se passer.
+        default=lambda self: self.env["bf.bookmark.folder"]._default_folder())
 
     def onchange(self, values, field_names, fields_spec):
         # Le nom du dossier se lirait aussi par le formulaire, sans rien créer.
@@ -89,7 +94,7 @@ class BookmarkImport(models.TransientModel):
         d'autrui compris. « Introuvable » et « interdit » disent la même chose."""
         for wizard in self:
             if wizard.folder_id and not wizard.folder_id.has_access("write"):
-                raise AccessError(_("Dossier introuvable."))
+                raise AccessError(_("Folder not found."))
 
     @api.model
     def _import_html(self, html, folder):
@@ -128,20 +133,60 @@ class BookmarkImport(models.TransientModel):
     @api.model
     def import_from_browser(self, nodes):
         """L'extension envoie les favoris du navigateur : ils vont dans le Perso, sous
-        « Importés du navigateur ». Rejouable sans doublons, comme l'import de fichier."""
-        root = self.env["bf.bookmark.folder"]._personal_root()
-        title = _("Importés du navigateur")
-        target = root.child_ids.filtered(lambda f: f.name == title)[:1] or \
-            self.env["bf.bookmark.folder"].create({"name": title, "parent_id": root.id})
+        « Importés du navigateur ». Rejouable comme l'import de fichier, et refusé si ce
+        dossier a été archivé (voir `_reusable_child`)."""
+        Folder = self.env["bf.bookmark.folder"]
+        # 🔴 La CIBLE se cherche là où elle a été créée : `create` redirige vers la
+        # barre de favoris, donc la chercher à la racine du Perso ne la
+        # trouve jamais et en crée une de plus à chaque import. Mesuré par
+        # `test_import_from_browser` : 3 signets recréés au second passage.
+        root = Folder._mirror_target(Folder._personal_root())
+        title = _("Imported from the browser")
+        target = self._reusable_child(root, title) or \
+            Folder.create({"name": title, "parent_id": root.id})
         return self._import_events(self._events_from_tree(nodes), target)
 
     @api.model
+    def _reusable_child(self, parent, title):
+        """Le sous-dossier de ce nom sous `parent` — archivé compris, et alors refusé.
+
+        🔴 Cherché parmi les ACTIFS (`parent.child_ids`), un dossier ARCHIVÉ est
+        invisible : l'import en créait un deuxième du même nom, puis un troisième, et il
+        cessait d'être rejouable dès que sa cible était archivée. Or la montée crée
+        justement cet état, en archivant « Importés du navigateur » — et l'ancien bouton
+        « Importer mes favoris » de l'extension reste à l'écran le temps que le
+        navigateur prenne la nouvelle (des heures, selon le navigateur) : un clic
+        faisait revenir les signets que la montée venait d'archiver.
+
+        ⚠️ On ne DÉSARCHIVE pas tout seul : ressusciter un sous-arbre sur un clic est
+        exactement ce que cette version défait. L'import refuse, en nommant le dossier et
+        en disant quoi faire. Un refus rend le curseur : il n'y a pas d'import à moitié
+        fait.
+        """
+        existing = parent.with_context(active_test=False).child_ids.filtered(
+            lambda f, t=title: f.name == t)[:1]
+        if existing and not existing.active:
+            raise UserError(_(
+                "\"%s\" is archived: restore it before importing here, or "
+                "give the destination folder another name.", existing.complete_name))
+        # Rendu dans le contexte de l'appelant : `active_test=False` suivrait sinon la
+        # cible, et les adresses « déjà présentes » compteraient des signets archivés.
+        return parent.browse(existing.ids)
+
+    @api.model
     def _import_events(self, events, folder):
+        # 🔴 Depuis cette version la racine perso ne porte que ses dossiers marqués : un
+        # dossier créé là est redirigé vers la barre de favoris. Sans redresser la
+        # CIBLE ici, l'import chercherait ses dossiers à la racine, ne les y
+        # trouverait pas, et en recréerait un jeu à chaque passage : l'import cesse
+        # d'être rejouable. Vaut pour les deux chemins (fichier et extension).
         Folder = self.env["bf.bookmark.folder"]
+        folder = Folder._mirror_target(folder)
         Bookmark = self.env["bf.bookmark"]
         if sum(1 for e in events if e[0] == "bookmark") > MAX_BOOKMARKS:
             raise UserError(_(
-                "Ce fichier contient plus de %s signets. Découpez-le avant de l'importer.",
+                "This file holds more than %s bookmarks. Split it before "
+                "importing.",
                 MAX_BOOKMARKS))
         stack = [folder]
         last_folder = None
@@ -158,8 +203,8 @@ class BookmarkImport(models.TransientModel):
             kind = event[0]
             if kind == "folder":
                 parent = stack[-1]
-                title = event[1] or _("Sans titre")
-                existing = parent.child_ids.filtered(lambda f, t=title: f.name == t)[:1]
+                title = event[1] or _("Untitled")
+                existing = self._reusable_child(parent, title)
                 if existing:
                     last_folder = existing
                 else:
@@ -197,16 +242,18 @@ class BookmarkImport(models.TransientModel):
         except UnicodeDecodeError:
             html = raw.decode("latin-1")
         if "<dl" not in html.lower() and "<a " not in html.lower():
-            raise UserError(_("Ce fichier n'est pas un export de signets (format Netscape)."))
+            raise UserError(_("This file is not a bookmark export "
+                              "(Netscape format)."))
         stats = self._import_html(html, self.folder_id)
         message = _(
-            "%(folders)s dossier(s) et %(bookmarks)s signet(s) importés, %(skipped)s déjà "
-            "présent(s), %(refused)s refusé(s) (adresse non acceptée).", **stats)
+            "%(folders)s folder(s) and %(bookmarks)s bookmark(s) "
+            "imported, %(skipped)s already there, %(refused)s refused "
+            "(address not accepted).", **stats)
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": _("Import terminé"),
+                "title": _("Import finished"),
                 "message": message,
                 "type": "success" if not stats["refused"] else "warning",
                 "sticky": bool(stats["refused"]),

@@ -14,30 +14,30 @@ RECENT_LIMIT = 8
 
 class BookmarkUsage(models.Model):
     _name = "bf.bookmark.usage"
-    _description = "Favori ou usage récent d'un signet (par personne)"
+    _description = "Favourite or recent use of a bookmark (per person)"
     _order = "favorite_sequence, id"
     _rec_name = "bookmark_id"
 
     user_id = fields.Many2one("res.users", required=True, index=True, ondelete="cascade",
                               default=lambda self: self.env.uid, readonly=True)
-    bookmark_id = fields.Many2one("bf.bookmark", string="Signet", required=True, index=True,
+    bookmark_id = fields.Many2one("bf.bookmark", string="Bookmark", required=True, index=True,
                                   ondelete="cascade")
-    favorite = fields.Boolean(string="Favori", index=True)
-    favorite_sequence = fields.Integer(string="Ordre", default=10)
-    last_used = fields.Datetime(string="Dernière ouverture", index=True)
-    use_count = fields.Integer(string="Ouvertures")
+    favorite = fields.Boolean(string="Favourite", index=True)
+    favorite_sequence = fields.Integer(string="Sequence", default=10)
+    last_used = fields.Datetime(string="Last opened", index=True)
+    use_count = fields.Integer(string="Opens")
 
     # 🔴 compute_sudo=False : un champ relié se lit en superutilisateur par défaut. Sans
     # ça, une ligne pointant le signet PERSO d'un autre rendait son titre et son adresse
     # (trouvé par une relecture adverse ; présent de 18.0.1.3.0 à 18.0.1.4.0).
-    name = fields.Char(related="bookmark_id.name", string="Titre", compute_sudo=False)
-    url = fields.Char(related="bookmark_id.url", string="Adresse", compute_sudo=False)
-    folder_id = fields.Many2one(related="bookmark_id.folder_id", string="Dossier",
+    name = fields.Char(related="bookmark_id.name", string="Title", compute_sudo=False)
+    url = fields.Char(related="bookmark_id.url", string="Address", compute_sudo=False)
+    folder_id = fields.Many2one(related="bookmark_id.folder_id", string="Folder",
                                 compute_sudo=False)
 
     _sql_constraints = [
         ("user_bookmark_unique", "unique(user_id, bookmark_id)",
-         "Une seule ligne par personne et par signet."),
+         "One line only per person and per bookmark."),
     ]
 
     @api.model
@@ -45,7 +45,7 @@ class BookmarkUsage(models.Model):
         """La personne ne pointe que des signets qu'elle peut LIRE elle-même."""
         bookmark = self.env["bf.bookmark"].browse(bookmark_id)
         if not bookmark.exists() or not bookmark.has_access("read"):
-            raise AccessError(_("Signet introuvable."))
+            raise AccessError(_("Bookmark not found."))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -59,7 +59,8 @@ class BookmarkUsage(models.Model):
     def write(self, vals):
         if not self.env.su:
             if "user_id" in vals and vals["user_id"] != self.env.uid:
-                raise AccessError(_("Une ligne de favori reste à celui qui l'a créée."))
+                raise AccessError(_("A favourite line stays with whoever "
+                                    "created it."))
             if "bookmark_id" in vals:
                 self._check_bookmark_readable(vals["bookmark_id"])
         result = super().write(vals)
@@ -87,7 +88,7 @@ class Bookmark(models.Model):
     _inherit = "bf.bookmark"
 
     usage_ids = fields.One2many("bf.bookmark.usage", "bookmark_id")
-    is_favorite = fields.Boolean(string="Mon favori", compute="_compute_is_favorite")
+    is_favorite = fields.Boolean(string="My favourite", compute="_compute_is_favorite")
 
     @api.depends_context("uid")
     def _compute_is_favorite(self):
