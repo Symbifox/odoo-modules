@@ -1,3 +1,4 @@
+import html
 import re
 from datetime import timedelta
 
@@ -547,8 +548,13 @@ class BfNote(models.Model):
             note.name = (text[:80] or _("Untitled note")).strip()
 
     @staticmethod
-    def _html_to_text(html):
-        text = re.sub(r"<[^>]+>", " ", html or "")
+    def _html_to_text(body):
+        # Les entités se décodent APRÈS le retrait des balises (un
+        # « &lt;b&gt; » tapé par l'usager est du texte, pas une balise). Sans ce
+        # décodage, une note « R&D » créée avec son seul corps s'intitulait
+        # « R&amp;D ».
+        text = re.sub(r"<[^>]+>", " ", body or "")
+        text = html.unescape(text)
         text = re.sub(r"\s+", " ", text)
         return text.strip()
 

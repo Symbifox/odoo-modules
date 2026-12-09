@@ -217,6 +217,10 @@ More than 300 tests cover: auto-title, multi-link, batch count, RPC whitelist, p
 
 ## Changelog
 
+### 18.0.4.6.6
+
+- A note titled from its first line decodes HTML entities: a body starting with « R&D » no longer gives a note titled « R&amp;D ».
+
 ### 18.0.4.6.5
 
 - Each wizard is readable by its author only (see « Wizards are owner-scoped »).

@@ -197,7 +197,10 @@
     #   d'action) restes au tutoiement en base malgre les catalogues 4.6.2 et
     #   4.6.3, remplaces s'ils portent encore l'ancien texte. Deux traductions
     #   de code tutoyaient aussi (« Choisis… », « Saisis… »).
-    "version": "18.0.4.6.5",
+    # 18.0.4.6.6 : le titre tiré du corps décode les entités HTML
+    #   (« R&amp;D » devenait le titre d'une note « R&D »). Pas de
+    #   migration : seul le titre calculé change.
+    "version": "18.0.4.6.6",
     "category": "Productivity",
     "summary": "Notes rapides riches, multi-liens, conversion en activité, raccourcis et systray",
     'author': 'Les services de consultation Blue Fox, Inc.',

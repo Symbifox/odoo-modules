@@ -118,6 +118,11 @@ class TestBfNote(TransactionCase):
         self.assertEqual(act.res_model, "bf.note")
         self.assertEqual(act.res_id, n.id)
 
+    def test_titre_tire_du_corps_decode_les_entites(self):
+        """« R&D » s'intitulait « R&amp;D »."""
+        note = self.env["bf.note"].create({"body": "<p>R&amp;D &lt;b&gt; avec Dana&nbsp;Exemple</p>"})
+        self.assertEqual(note.name, "R&D <b> avec Dana Exemple")
+
     def test_link_res_name_respects_acl(self):
         """display_name leak fix: a private partner the user cannot read
         must not surface its display_name through bf.note.link.res_name."""
