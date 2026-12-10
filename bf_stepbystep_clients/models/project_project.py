@@ -22,6 +22,9 @@ from odoo.tools.mail import email_normalize
 
 GROUPE_PUBLICATION = "project.group_project_manager"
 ETATS_FERMES = ("1_done", "1_canceled")
+# Posée par `_progression_emettre_le_jeton`, seul à écrire la partie d'émission.
+CLE_EMISSION = "bf_progression_emission_du_jeton"
+
 # Un jeton du portail fait 43 caractères ; au-delà de 128, c'est un intrus.
 LONGUEUR_MAX_JETON = 128
 # Un jeton écrit à la main (par RPC) doit rester aussi difficile à deviner.
@@ -74,6 +77,18 @@ class ProjectProject(models.Model):
     )
     progression_portal_token = fields.Char(
         string="Client portal token",
+        copy=False,
+        readonly=True,
+        groups=GROUPE_PUBLICATION,
+    )
+    # 18.0.2.13.0 : la partie (partenaire commercial) pour qui
+    # l'adresse a été émise ; 0 si la page n'en nommait aucune. La page ne
+    # s'ouvre que tant que c'est ENCORE la partie qu'elle nomme.
+    # 🔴 Un ENTIER, pas un Many2one : la fusion de contacts réécrit en SQL toute
+    # clé étrangère vers la fiche absorbée, et une suppression la vide. Les deux
+    # auraient fait SUIVRE l'adresse au nouveau client au lieu de la fermer.
+    progression_portal_token_party_ref = fields.Integer(
+        string="Party the client portal address was issued to",
         copy=False,
         readonly=True,
         groups=GROUPE_PUBLICATION,
@@ -206,25 +221,45 @@ class ProjectProject(models.Model):
                     "ASCII characters, without spaces.",
                     min=LONGUEUR_MIN_JETON, max=LONGUEUR_MAX_JETON))
 
+    def _progression_refuser_la_partie_d_emission(self, liste_valeurs):
+        """🔴 La partie d'émission ne s'écrit qu'avec le jeton qu'elle date
+        (`_progression_emettre_le_jeton`), jamais à la main : écrite dans la
+        même écriture qu'un changement de client, elle lui donnait raison
+        d'avance, et l'ancienne adresse restait ouverte.
+        Même en sudo ; la migration écrit en SQL."""
+        if self.env.context.get(CLE_EMISSION):
+            return
+        if any("progression_portal_token_party_ref" in v for v in liste_valeurs):
+            raise AccessError(_(
+                "The party the client portal address was issued to is recorded "
+                "with the address itself; it cannot be written by hand."))
+
     def write(self, valeurs):
+        self._progression_refuser_la_partie_d_emission([valeurs])
         if "progression_portal_published" in valeurs:
             self._progression_exiger_le_droit_de_publier()
         if "progression_otp_recipient_id" not in valeurs:
-            return super().write(valeurs)
-        # Changer de destinataire change de LECTEUR : les codes en vol et les
-        # appareils reconnus sont liés au mandat, pas à la personne. Sans cette
-        # purge, l'ancien destinataire restait reconnu 90 jours sur une page qui
-        # écrit maintenant à un autre, et le nouveau lisait « code envoyé à »
-        # l'ancienne adresse jusqu'à l'expiration du code en vol.
-        avant = {p.id: p.progression_otp_recipient_id.id for p in self.sudo()}
-        resultat = super().write(valeurs)
-        changes = self.sudo().filtered(
-            lambda p: p.progression_otp_recipient_id.id != avant[p.id])
-        changes._progression_otp_oublier()
+            resultat = super().write(valeurs)
+        else:
+            # Changer de destinataire change de LECTEUR : les codes en vol et
+            # les appareils reconnus sont liés au mandat, pas à la personne.
+            # Sans cette purge, l'ancien destinataire restait reconnu 90 jours
+            # sur une page qui écrit maintenant à un autre, et le nouveau lisait
+            # « code envoyé à » l'ancienne adresse jusqu'à l'expiration du code.
+            avant = {p.id: p.progression_otp_recipient_id.id for p in self.sudo()}
+            resultat = super().write(valeurs)
+            changes = self.sudo().filtered(
+                lambda p: p.progression_otp_recipient_id.id != avant[p.id])
+            changes._progression_otp_oublier()
+        # 18.0.2.13.0 : un champ dont dépend la partie nommée a été
+        # écrit ; l'adresse émise pour une autre partie est remplacée.
+        if self._progression_champs_de_la_partie() & valeurs.keys():
+            self._progression_renouveler_si_la_partie_a_change()
         return resultat
 
     @api.model_create_multi
     def create(self, liste_valeurs):
+        self._progression_refuser_la_partie_d_emission(liste_valeurs)
         for valeurs in liste_valeurs:
             if valeurs.get("progression_portal_published"):
                 self._progression_exiger_le_droit_de_publier()
@@ -233,7 +268,18 @@ class ProjectProject(models.Model):
     def _progression_assurer_le_jeton(self):
         for projet in self.sudo():
             if not projet.progression_portal_token:
-                projet.progression_portal_token = secrets.token_urlsafe(32)
+                projet._progression_emettre_le_jeton()
+        # Une adresse émise pour une autre partie, par un chemin que les
+        # crochets ne suivent pas, est remplacée avant d'être redonnée.
+        self._progression_renouveler_si_la_partie_a_change()
+
+    def _progression_emettre_le_jeton(self):
+        """Un jeton neuf, émis pour la partie que la page nomme maintenant."""
+        for projet in self.sudo().with_context(**{CLE_EMISSION: True}):
+            projet.write({
+                "progression_portal_token": secrets.token_urlsafe(32),
+                "progression_portal_token_party_ref": projet._progression_partie_ref(),
+            })
 
     def action_progression_portal_publish(self):
         self._progression_exiger_le_droit_de_publier()
@@ -249,11 +295,111 @@ class ProjectProject(models.Model):
     def action_progression_portal_regenerate_token(self):
         """L'ancienne adresse cesse de répondre ; la nouvelle est à redonner."""
         self._progression_exiger_le_droit_de_publier()
-        for projet in self.sudo():
-            projet.progression_portal_token = secrets.token_urlsafe(32)
+        self.sudo()._progression_emettre_le_jeton()
         # La suite d'erreurs de code visait l'ancienne adresse.
         self.sudo()._progression_otp_remettre_la_suite()
         return True
+
+    # ------------------------------------------------------------------
+    # 🔴 L'adresse appartient à la partie que la page NOMME
+    # ------------------------------------------------------------------
+    #
+    # Le jeton survivait au changement de client : l'ancien client gardait son
+    # lien, voyait la page du nouveau et y déposait. Sa pièce était consignée
+    # au nom du nouveau et, avec le pont Nextcloud, copiée dans SON dossier.
+    # Quand la partie nommée change, le jeton est donc remplacé, et les
+    # appareils reconnus et les codes en vol sont oubliés (ceux de l'ancien
+    # lecteur). La partie nommée change par le mandat (`write`) et hors de lui :
+    # la fiche du client rattachée à une autre société ou basculée en société,
+    # supprimée, ou fusionnée dans une autre (`res_partner.py`).
+    #
+    # ⚠️ Pas de contrôle de droit : qui peut changer le client (ou la fiche du
+    # contact) FERME l'ancienne adresse, en sudo. Il ne lit ni n'ouvre rien.
+
+    def _progression_champs_de_la_partie(self):
+        """Les champs du projet dont dépend la partie nommée. Un module pont qui
+        remplace `_progression_partie_nommee` y ajoute les siens."""
+        return {"partner_id"}
+
+    @api.model
+    def _progression_domaine_des_mandats_de(self, partenaires):
+        """Les mandats dont la partie nommée peut descendre de ces fiches : leur
+        client est l'une d'elles ou l'un de leurs contacts. Un module pont y
+        ajoute les siens (le bénéficiaire)."""
+        return [("partner_id", "child_of", partenaires.ids)]
+
+    @api.model
+    def _progression_mandats_de(self, partenaires):
+        """Les mandats À ADRESSE (jeton posé) dont la partie nommée peut changer
+        quand ces fiches changent. À relever AVANT le geste : après une
+        suppression, plus rien ne dit quels mandats pointaient vers la fiche. En sudo et archivés compris : qui modifie
+        une fiche de contact ne lit pas forcément les projets, et un mandat
+        archivé se désarchive avec son adresse."""
+        Projet = self.sudo().with_context(active_test=False)
+        if not partenaires:
+            return Projet.browse()
+        return Projet.search(
+            [("progression_portal_token", "!=", False)]
+            + self._progression_domaine_des_mandats_de(
+                partenaires.with_context(active_test=False)),
+            order="id")
+
+    def _progression_partie_ref(self):
+        """L'identifiant de la partie que la page nomme maintenant ; 0 si aucune."""
+        self.ensure_one()
+        return self._progression_partie_nommee().id or 0
+
+    def _progression_adresse_valide(self):
+        """Vrai si l'adresse a été émise pour la partie que la page nomme
+        MAINTENANT. 🔴 La garde de lecture (le contrôleur) : un chemin que les
+        crochets ne suivent pas (champ calculé stocké, SQL, module à venir)
+        ferme quand même l'ancienne adresse."""
+        self.ensure_one()
+        projet = self.sudo()
+        return projet.progression_portal_token_party_ref == projet._progression_partie_ref()
+
+    def _progression_renouveler_si_la_partie_a_change(self, activite=False):
+        """Remplace le jeton de ces mandats quand il a été émis pour une autre
+        partie que celle que la page nomme maintenant ; oublie leurs appareils
+        et leurs codes ; le consigne au fil. Rend les mandats renouvelés.
+
+        `activite` : le changement vient d'AILLEURS que la fiche du mandat (la
+        fiche d'un contact, une fusion) ; personne n'a vu l'avertissement de la
+        fiche, donc le responsable du mandat reçoit une activité.
+
+        🔴 SANS filet, comme la purge du destinataire : le renouvellement fait
+        partie de l'écriture. S'il échoue, l'écriture échoue avec lui ; un filet
+        laisserait l'ancienne adresse ouverte sans que personne le sache."""
+        Projet = self.env["project.project"].sudo().with_context(active_test=False)
+        changes = Projet.browse(self.ids).exists().filtered(
+            lambda p: p.progression_portal_token and not p._progression_adresse_valide())
+        for projet in changes:
+            projet._progression_emettre_le_jeton()
+            projet._message_log(body=_(
+                "The party named on the progress page changed: the address of "
+                "the progress page was replaced, and the previous one no longer "
+                "opens. Recognised devices and codes in progress were forgotten. "
+                "Give the new address to the client."))
+            if activite and projet.user_id:
+                projet.activity_schedule(
+                    "mail.mail_activity_data_todo",
+                    user_id=projet.user_id.id,
+                    summary=_("Give the new progress page address to the client"),
+                    note=_("The client named on the progress page changed outside "
+                           "this project (contact form, merge or deletion). Its "
+                           "previous address no longer opens: copy the new one "
+                           "from the Client portal tab and send it to the client "
+                           "named now."))
+        changes._progression_otp_oublier()
+        changes._progression_apres_changement_de_partie()
+        return changes
+
+    def _progression_apres_changement_de_partie(self):
+        """Appelé sur les mandats dont l'adresse vient d'être remplacée. Un
+        module pont y ferme ce qu'il a ouvert pour l'ancienne partie (la
+        réponse du questionnaire, par son propre lien). Sans contrôle de droit,
+        en sudo."""
+        return None
 
     def _progression_portal_url(self):
         self.ensure_one()
@@ -410,11 +556,30 @@ class ProjectProject(models.Model):
     @api.onchange("partner_id")
     def _onchange_progression_partie_nommee(self):
         """Sur la fiche : changer de client vide un destinataire qui n'en est
-        plus. Par RPC, c'est le contrôle de la partie, ci-dessus, qui refuse."""
+        plus. Par RPC, c'est le contrôle de la partie, ci-dessus, qui refuse.
+
+        Et, quand la page a déjà une adresse, prévient qu'elle sera remplacée à
+        l'enregistrement : un lien déjà envoyé cessera de s'ouvrir."""
+        avertir = False
         for projet in self:
             choisi = projet.sudo().progression_otp_recipient_id
             if choisi and choisi.commercial_partner_id != projet._progression_partie_nommee():
                 projet.progression_otp_recipient_id = False
+            origine = projet._origin
+            if (origine and origine.sudo().progression_portal_token
+                    and projet._progression_partie_nommee()
+                    != origine._progression_partie_nommee()):
+                avertir = True
+        if avertir:
+            return {"warning": {
+                "title": _("The progress page will get a new address"),
+                "message": _(
+                    "The party named on the progress page changes. When you save, "
+                    "its current address stops opening, so the previous client "
+                    "can no longer see or upload. Give the new address to the "
+                    "client named now."),
+            }}
+        return None
 
     def _progression_otp_oublier(self):
         """Oublie les appareils reconnus et les codes en cours de ces mandats,

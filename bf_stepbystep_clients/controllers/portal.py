@@ -63,6 +63,12 @@ class ProgressionPortail(http.Controller):
             return None
         if not jetons_egaux(projet.progression_portal_token or "", token):
             return None
+        # 🔴 18.0.2.13.0 : l'adresse appartient à la partie pour qui
+        # elle a été émise. Si la page en nomme une autre (un chemin que les
+        # crochets d'écriture ne suivent pas), l'ancienne adresse ne s'ouvre
+        # plus ; la nouvelle s'émet quand on copie ou publie l'adresse.
+        if not projet._progression_adresse_valide():
+            return None
         if exiger_otp and not cls._progression_appareil_reconnu(projet):
             return None
         return projet

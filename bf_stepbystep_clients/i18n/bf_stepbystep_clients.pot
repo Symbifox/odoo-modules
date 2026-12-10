@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 02:25+0000\n"
-"PO-Revision-Date: 2026-12-05 02:25+0000\n"
+"POT-Creation-Date: 2026-12-10 07:26+0000\n"
+"PO-Revision-Date: 2026-12-10 07:26+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -679,6 +679,12 @@ msgid "Forget the devices and codes"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/project_project.py:0
+msgid "Give the new progress page address to the client"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_dashboard_hidden
 msgid "Hidden from the progression dashboard"
 msgstr ""
@@ -891,6 +897,11 @@ msgid "Mandate timeline"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model:ir.model,name:bf_stepbystep_clients.model_base_partner_merge_automatic_wizard
+msgid "Merge Partner Wizard"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__mail_id
 msgid "Message"
 msgstr ""
@@ -1092,6 +1103,11 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_named_party_id
 msgid "Party named on the client page"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_portal_token_party_ref
+msgid "Party the client portal address was issued to"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -1524,6 +1540,15 @@ msgstr ""
 
 #. module: bf_stepbystep_clients
 #. odoo-python
+#: code:addons/bf_stepbystep_clients/models/project_project.py:0
+msgid ""
+"The client named on the progress page changed outside this project (contact "
+"form, merge or deletion). Its previous address no longer opens: copy the new"
+" one from the Client portal tab and send it to the client named now."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
 #: code:addons/bf_stepbystep_clients/models/stepbystep_dashboard.py:0
 msgid "The client page of this project is not published."
 msgstr ""
@@ -1617,6 +1642,38 @@ msgstr ""
 msgid ""
 "The link \"%(nom)s\" needs an address that starts with https://, without "
 "spaces."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/project_project.py:0
+msgid ""
+"The party named on the progress page changed: the address of the progress "
+"page was replaced, and the previous one no longer opens. Recognised devices "
+"and codes in progress were forgotten. Give the new address to the client."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/project_project.py:0
+msgid ""
+"The party named on the progress page changes. When you save, its current "
+"address stops opening, so the previous client can no longer see or upload. "
+"Give the new address to the client named now."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/project_project.py:0
+msgid ""
+"The party the client portal address was issued to is recorded with the "
+"address itself; it cannot be written by hand."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/project_project.py:0
+msgid "The progress page will get a new address"
 msgstr ""
 
 #. module: bf_stepbystep_clients

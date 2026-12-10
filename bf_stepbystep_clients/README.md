@@ -80,6 +80,35 @@ The portal has **its own token**, not the project's `access_token`: that one
 also opens Odoo's standard `/my/projects/<id>` routes, task descriptions
 included. *New address* replaces the token and closes the old address.
 
+**The address belongs to the party the page names** (v18.0.2.13.0). When that
+party changes, the token is replaced by itself and the old address answers 404,
+so the previous client can no longer see the page or deposit on it. Recognised
+devices and codes in progress are forgotten, a note on the project says so, and
+the page stays published under its new address: give it to the client named
+now. The form warns before you save. What changes the named party: the
+project's customer (another company, or none); and, outside the project, the
+customer's contact re-attached to another company or switched to a company,
+deleted, or merged into another contact. Moving to another contact of the same
+company changes nothing. A project without an address yet gets none: it is
+created when the page is published.
+
+When the change comes from a contact form, a merge or a deletion (not from the
+project form, which warns before saving), the project manager also gets a
+to-do activity: give the new address to the client.
+
+The address remembers the party it was issued to, and the page checks it on
+every request: if the page now names another party, by a path that does not go
+through the changes above (a stored computed field of another module, a direct
+SQL update), the old address answers 404 all the same. Copying or publishing
+the address then issues a new one. The party an address was issued to is
+recorded with the address and cannot be written by hand, not even through the
+API. On upgrade, the addresses already in service are recorded for the party
+their page names at that moment, so they keep working: upgrade
+`bf_stepbystep_clients` together with its bridges (the beneficiary bridge names
+another party), and check the log line « partie d'émission posée sur N
+mandat(s) ». A bridge upgraded alone creates the column without recording the
+parties, and every page answers 404 until `bf_stepbystep_clients` is upgraded.
+
 ### Documents the client deposits
 
 On a stage form, **Documents the client deposits on the portal** lists the
@@ -480,5 +509,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-05, this version converts automatically to
+- **Change Date**: on 2030-12-10, this version converts automatically to
   **LGPL-3.0-or-later**.

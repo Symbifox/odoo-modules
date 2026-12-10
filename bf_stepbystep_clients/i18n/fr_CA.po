@@ -2054,3 +2054,73 @@ msgstr ""
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
 msgid "⏸️ Paused projects ("
 msgstr "⏸️ Projets en pause ("
+
+#. module: bf_stepbystep_clients
+#: model:ir.model,name:bf_stepbystep_clients.model_base_partner_merge_automatic_wizard
+msgid "Merge Partner Wizard"
+msgstr "Assistant de fusion de contacts"
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/project_project.py:0
+msgid ""
+"The party named on the progress page changed: the address of the progress "
+"page was replaced, and the previous one no longer opens. Recognised devices "
+"and codes in progress were forgotten. Give the new address to the client."
+msgstr ""
+"La partie nommée sur la page de progression a changé : l'adresse de la page "
+"a été remplacée, et l'ancienne ne s'ouvre plus. Les appareils reconnus et "
+"les codes en cours ont été oubliés. Donnez la nouvelle adresse au client."
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/project_project.py:0
+msgid ""
+"The party named on the progress page changes. When you save, its current "
+"address stops opening, so the previous client can no longer see or upload. "
+"Give the new address to the client named now."
+msgstr ""
+"La partie nommée sur la page de progression change. À l'enregistrement, son "
+"adresse actuelle cessera de s'ouvrir : l'ancien client ne pourra plus la "
+"consulter ni y déposer. Donnez la nouvelle adresse au client nommé "
+"maintenant."
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/project_project.py:0
+msgid "The progress page will get a new address"
+msgstr "La page de progression changera d'adresse"
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/project_project.py:0
+msgid "Give the new progress page address to the client"
+msgstr "Donner au client la nouvelle adresse de la page de progression"
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_portal_token_party_ref
+msgid "Party the client portal address was issued to"
+msgstr "Partie pour qui l'adresse du portail client a été émise"
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/project_project.py:0
+msgid ""
+"The client named on the progress page changed outside this project (contact "
+"form, merge or deletion). Its previous address no longer opens: copy the new"
+" one from the Client portal tab and send it to the client named now."
+msgstr ""
+"Le client nommé sur la page de progression a changé hors de ce projet (fiche "
+"d'un contact, fusion ou suppression). Son ancienne adresse ne s'ouvre plus : "
+"copiez la nouvelle depuis l'onglet Portail client et envoyez-la au client "
+"nommé maintenant."
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/project_project.py:0
+msgid ""
+"The party the client portal address was issued to is recorded with the "
+"address itself; it cannot be written by hand."
+msgstr ""
+"La partie pour qui l'adresse du portail client a été émise s'inscrit avec "
+"l'adresse elle-même ; elle ne s'écrit pas à la main."

@@ -101,7 +101,23 @@
     #   ponts (questionnaire). Et le code d'un mandat sans société part sous
     #   l'adresse de la société que la page montre, plus sous l'adresse par
     #   défaut de l'instance ; avec une société, le gabarit décide toujours.
-    "version": "18.0.2.12.1",
+    # 18.0.2.13.0: l'adresse de la page appartient à la partie qu'elle nomme.
+    #   Quand cette partie change, le jeton est remplacé et l'ancienne adresse
+    #   répond « introuvable » ; les appareils reconnus et les codes en vol sont
+    #   oubliés, et une note le dit au fil du mandat. L'ancien client gardait
+    #   son lien, voyait la page du nouveau et y déposait. Suivi par le mandat
+    #   (le client) et hors de lui : fiche du client rattachée à une autre
+    #   société ou basculée en société, supprimée, fusionnée dans une autre. La
+    #   fiche du mandat prévient avant l'enregistrement ; un changement venu
+    #   d'ailleurs donne une activité au responsable du mandat. Garde de
+    #   lecture : l'adresse retient la partie pour qui elle a été émise, et ne
+    #   s'ouvre plus si la page en nomme une autre, par quelque chemin que ce
+    #   soit. Migration `end-` : les adresses en service sont rattachées à la
+    #   partie que leur page nomme à la montée (ponts chargés). Cette partie
+    #   d'émission ne s'écrit pas à la main, même par l'API. ⚠️ Monter avec ses
+    #   ponts en UN seul -u qui nomme ce module : un pont monté seul crée la
+    #   colonne sans la remplir, et toutes les pages répondent 404.
+    "version": "18.0.2.13.0",
     "category": "Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",
