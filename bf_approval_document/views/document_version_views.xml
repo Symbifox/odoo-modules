@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_document_version_form_approval" model="ir.ui.view">
+        <field name="name">project.document.version.form.bf_approval</field>
+        <field name="model">project.document.version</field>
+        <field name="inherit_id" ref="project_knowledge_matrix.view_document_version_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_approve']" position="before">
+                <button name="action_request_approval" type="object"
+                        string="Request approval"
+                        invisible="state not in ['draft', 'review']"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_approval_requests" type="object"
+                        class="oe_stat_button" icon="fa-check-square-o"
+                        invisible="not approval_request_count">
+                    <div class="o_stat_info">
+                        <field name="approval_state" readonly="1"
+                               class="o_stat_value"/>
+                        <span class="o_stat_text">Approval</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

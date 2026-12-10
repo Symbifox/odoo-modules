@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_bf_approval_root" name="Approvals" sequence="45"
+              web_icon="bf_approval,static/description/icon.png"/>
+    <menuitem id="menu_bf_approval_to_answer" name="Waiting for my answer"
+              parent="menu_bf_approval_root" sequence="10"
+              action="action_bf_approval_line_to_answer"/>
+    <menuitem id="menu_bf_approval_requests" name="Requests"
+              parent="menu_bf_approval_root" sequence="20"
+              action="action_bf_approval_request"/>
+    <menuitem id="menu_bf_approval_follow_up" name="Follow-up"
+              parent="menu_bf_approval_root" sequence="30"
+              action="action_bf_approval_line_follow_up"/>
+    <menuitem id="menu_bf_approval_config" name="Configuration"
+              parent="menu_bf_approval_root" sequence="90"
+              groups="group_bf_approval_manager"/>
+    <menuitem id="menu_bf_approval_targets" name="Models with approvals"
+              parent="menu_bf_approval_config" sequence="10"
+              action="action_bf_approval_target"/>
+</odoo>

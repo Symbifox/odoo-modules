@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+      The emails to an outside guest. Rendered on the LINE
+      (bf.approval.line); the request is `object.request_id`. Sent DETACHED from
+      any record (`model` emptied in `_envoyer_courriel`): attached to the
+      line, the message would be readable by everyone who reads the line, and
+      the personal link with it.
+
+      Layout: bf_onboarding_base.bf_mail_layout (the shared mail layout). The body
+      writes size, line height and colour on every block: the layout has no
+      DOCTYPE, so nothing is inherited in quirks mode.
+    -->
+    <template id="mail_body_approval_request" name="Approval request email body">
+        <t t-set="demande" t-value="object.request_id"/>
+        <t t-set="brand" t-value="object._marque()"/>
+        <div>
+            <p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">
+                <t t-if="reminder">Reminder</t>
+                <t t-else="">Approval requested</t>
+            </p>
+            <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
+                <t t-if="object.partner_id.name">Hello <t t-out="object.partner_id.name"/>,</t>
+                <t t-else="">Hello,</t>
+            </p>
+            <p style="margin:0 0 16px 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
+                <t t-if="reminder">Your answer is still awaited. <t t-out="demande.requester_id.name or ''"/> asks for your approval on:</t>
+                <t t-else=""><t t-out="demande.requester_id.name or ''"/> asks for your approval on:</t>
+            </p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0;">
+                <tbody>
+                    <tr>
+                        <td t-attf-style="background-color:#F5F7FA;border-left-width:3px;border-left-style:solid;border-left-color:{{ brand['primary'] }};padding:12px 16px;font-family:'Lexend','Segoe UI',Arial,sans-serif;">
+                            <div t-attf-style="font-size:16px;font-weight:600;color:{{ brand['dark'] }};" t-out="demande.name or ''">Board minutes</div>
+                            <div t-if="demande.res_name" style="font-size:14px;line-height:22px;color:#374151;margin-top:4px;">About: <t t-out="demande.res_name"/></div>
+                            <div t-if="demande.deadline" style="font-size:14px;line-height:22px;color:#374151;margin-top:4px;">Please answer by <strong t-out="format_date(demande.deadline, lang_code=object.env.lang) or ''">May 4, 2027</strong></div>
+                            <div style="font-size:13px;line-height:20px;color:#6B7280;margin-top:4px;" t-out="demande.reference or ''">APR-2027-0001</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div t-if="not demande.require_code and not is_html_empty(demande.description)" style="margin:0 0 16px 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;" t-out="demande.description"/>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px 0;">
+                <tbody>
+                    <tr>
+                        <!-- Background AND text colour in the SAME style attribute, on the
+                             cell and on the link: some mail dressings turn a brand-blue
+                             background into ink unless that same style carries a dark text
+                             colour. With the text on the child only, the button can come out
+                             dark on ink, unreadable. -->
+                        <td t-attf-style="background-color:{{ brand['primary'] }};color:{{ brand['on_primary'] }};border-radius:8px;">
+                            <a t-att-href="object._url_lien()" t-attf-style="display:inline-block;padding:12px 22px;font-size:15px;font-weight:600;background-color:{{ brand['primary'] }};color:{{ brand['on_primary'] }};border-radius:8px;text-decoration:none;font-family:'Lexend','Segoe UI',Arial,sans-serif;">Open and answer</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p t-if="demande.require_code" style="margin:0 0 12px 0;font-size:14px;line-height:22px;color:#374151;font-weight:300;">
+                To protect this request, the page will ask for a code that we will email you.
+            </p>
+            <p style="margin:0 0 16px 0;font-size:13px;line-height:21px;color:#6B7280;font-weight:300;">
+                This link is personal: please do not forward it. If the button does not work, copy this address into your browser:<br/>
+                <a t-att-href="object._url_lien()" style="color:#374151;word-break:break-all;" t-out="object._url_lien()"/>
+            </p>
+            <p style="margin:20px 0 0 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
+                Thanks,<br/>
+                <strong t-attf-style="color:{{ brand['dark'] }};" t-out="demande.requester_id.name or ''">Mitchell Admin</strong>
+            </p>
+        </div>
+    </template>
+
+    <template id="mail_body_approval_code" name="Approval verification code email body">
+        <t t-set="demande" t-value="object.request_id"/>
+        <t t-set="brand" t-value="object._marque()"/>
+        <div>
+            <p style="margin:0 0 4px 0; font-size:12px; font-weight:600; letter-spacing:0.6px; text-transform:uppercase; color:#6B7280;">Verification code</p>
+            <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
+                <t t-if="object.partner_id.name">Hello <t t-out="object.partner_id.name"/>,</t>
+                <t t-else="">Hello,</t>
+            </p>
+            <p style="margin:0 0 12px 0;font-size:15px;line-height:24px;color:#374151;font-weight:300;">
+                Here is your code to answer <strong t-out="demande.name or ''">Board minutes</strong>.
+            </p>
+            <p t-attf-style="margin:18px 0;font-size:30px;line-height:36px;font-weight:700;letter-spacing:6px;color:{{ brand['dark'] }};" t-out="ctx.get('bf_approval_code') or ''">123456</p>
+            <p style="margin:0 0 16px 0;font-size:13px;line-height:21px;color:#6B7280;font-weight:300;">
+                This code expires in 10 minutes and works once. Do not share it with anyone.
+            </p>
+        </div>
+    </template>
+
+    <record id="mail_template_approval_invite" model="mail.template">
+        <field name="name">Approvals: invitation to an outside guest</field>
+        <field name="model_id" ref="model_bf_approval_line"/>
+        <field name="subject">Your approval is requested: {{ object.request_id.name }}</field>
+        <field name="email_from">{{ object.request_id.company_id.email_formatted or object.request_id.requester_id.email_formatted }}</field>
+        <field name="reply_to">{{ object.request_id.requester_id.email_formatted or '' }}</field>
+        <field name="lang">{{ object._langue_invite() }}</field>
+        <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
+        <field name="description">Sends an outside guest their personal link to approve or request changes</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+            <t t-call="bf_approval.mail_body_approval_request"><t t-set="reminder" t-value="False"/></t>
+        </field>
+    </record>
+
+    <record id="mail_template_approval_reminder" model="mail.template">
+        <field name="name">Approvals: reminder to an outside guest</field>
+        <field name="model_id" ref="model_bf_approval_line"/>
+        <field name="subject">Reminder: your approval is awaited on {{ object.request_id.name }}</field>
+        <field name="email_from">{{ object.request_id.company_id.email_formatted or object.request_id.requester_id.email_formatted }}</field>
+        <field name="reply_to">{{ object.request_id.requester_id.email_formatted or '' }}</field>
+        <field name="lang">{{ object._langue_invite() }}</field>
+        <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
+        <field name="description">Sends an outside guest who has not answered their personal link again</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+            <t t-call="bf_approval.mail_body_approval_request"><t t-set="reminder" t-value="True"/></t>
+        </field>
+    </record>
+
+    <record id="mail_template_approval_code" model="mail.template">
+        <field name="name">Approvals: verification code</field>
+        <field name="model_id" ref="model_bf_approval_line"/>
+        <field name="subject">Your verification code: {{ object.request_id.name }}</field>
+        <field name="email_from">{{ object.request_id.company_id.email_formatted or object.request_id.requester_id.email_formatted }}</field>
+        <field name="lang">{{ object._langue_invite() }}</field>
+        <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
+        <field name="description">Emails an outside guest the code that opens their answer page</field>
+        <field name="auto_delete" eval="True"/>
+        <field name="body_html" type="html">
+            <t t-call="bf_approval.mail_body_approval_code"/>
+        </field>
+    </record>
+</odoo>

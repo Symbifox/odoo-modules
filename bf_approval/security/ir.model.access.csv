@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_approval_request_user,bf.approval.request user,model_bf_approval_request,base.group_user,1,1,1,1
+access_bf_approval_line_user,bf.approval.line user,model_bf_approval_line,base.group_user,1,1,1,1
+access_bf_approval_target_user,bf.approval.target user,model_bf_approval_target,base.group_user,1,0,0,0
+access_bf_approval_target_manager,bf.approval.target manager,model_bf_approval_target,group_bf_approval_manager,1,1,1,1
+access_bf_approval_answer_user,bf.approval.answer user,model_bf_approval_answer,base.group_user,1,1,1,0

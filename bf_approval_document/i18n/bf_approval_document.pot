@@ -1,0 +1,98 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_approval_document
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 20:57+0000\n"
+"PO-Revision-Date: 2026-12-09 20:57+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_approval_document
+#. odoo-python
+#: code:addons/bf_approval_document/models/document_version.py:0
+msgid ""
+"%(geste)s: refused. The approval %(ref)s was not given on what this version "
+"now carries (its file, its supplementary files or its body changed since). "
+"Request approval again: the new request takes the current content."
+msgstr ""
+
+#. module: bf_approval_document
+#: model_terms:ir.ui.view,arch_db:bf_approval_document.view_document_version_form_approval
+msgid "<span class=\"o_stat_text\">Approval</span>"
+msgstr ""
+
+#. module: bf_approval_document
+#: model:ir.model.fields,field_description:bf_approval_document.field_project_document_version__approval_state
+msgid "Approval"
+msgstr ""
+
+#. module: bf_approval_document
+#: model:ir.model.fields,field_description:bf_approval_document.field_project_document_version__approval_request_count
+msgid "Approval Request Count"
+msgstr ""
+
+#. module: bf_approval_document
+#: model:ir.model,name:bf_approval_document.model_bf_approval_request
+msgid "Approval request"
+msgstr ""
+
+#. module: bf_approval_document
+#: model:ir.model.fields,field_description:bf_approval_document.field_project_document_version__approval_request_ids
+msgid "Approval requests"
+msgstr ""
+
+#. module: bf_approval_document
+#. odoo-python
+#: code:addons/bf_approval_document/models/document_version.py:0
+msgid "Approve this version"
+msgstr ""
+
+#. module: bf_approval_document
+#: model:ir.model,name:bf_approval_document.model_ir_attachment
+msgid "Attachment"
+msgstr ""
+
+#. module: bf_approval_document
+#: model:ir.model.fields,help:bf_approval_document.field_bf_approval_request__version_fingerprint
+msgid ""
+"For a document version: the fingerprint of its file, its supplementary files"
+" and, if the body is written in Odoo, its body, when the request was sent. "
+"The approval counts only for that content."
+msgstr ""
+
+#. module: bf_approval_document
+#. odoo-python
+#: code:addons/bf_approval_document/models/document_version.py:0
+msgid "Publish this version"
+msgstr ""
+
+#. module: bf_approval_document
+#: model_terms:ir.ui.view,arch_db:bf_approval_document.view_document_version_form_approval
+msgid "Request approval"
+msgstr ""
+
+#. module: bf_approval_document
+#. odoo-python
+#: code:addons/bf_approval_document/models/document_version.py:0
+msgid ""
+"Version %(version)s is published and was approved: its files no longer "
+"change. Create a new version."
+msgstr ""
+
+#. module: bf_approval_document
+#: model:ir.model,name:bf_approval_document.model_project_document_version
+msgid "Version de document"
+msgstr ""
+
+#. module: bf_approval_document
+#: model:ir.model.fields,field_description:bf_approval_document.field_bf_approval_request__version_fingerprint
+msgid "Version fingerprint"
+msgstr ""

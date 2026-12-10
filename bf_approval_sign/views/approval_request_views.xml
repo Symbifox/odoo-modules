@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_approval_request_form_signature" model="ir.ui.view">
+        <field name="name">bf.approval.request.form.signature</field>
+        <field name="model">bf.approval.request</field>
+        <field name="inherit_id" ref="bf_approval.view_bf_approval_request_form"/>
+        <field name="arch" type="xml">
+            <field name="answered_through" position="after">
+                <field name="sign_reference" optional="show"
+                       column_invisible="parent.method != 'sign'"/>
+                <field name="sign_state" optional="show"
+                       column_invisible="parent.method != 'sign'"/>
+            </field>
+        </field>
+    </record>
+</odoo>

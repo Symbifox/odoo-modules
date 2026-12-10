@@ -1,0 +1,108 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_approval_document
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 20:57+0000\n"
+"PO-Revision-Date: 2026-12-09 20:57+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_approval_document
+#. odoo-python
+#: code:addons/bf_approval_document/models/document_version.py:0
+msgid ""
+"%(geste)s: refused. The approval %(ref)s was not given on what this version "
+"now carries (its file, its supplementary files or its body changed since). "
+"Request approval again: the new request takes the current content."
+msgstr ""
+"%(geste)s : refusé. L'approbation %(ref)s n'a pas été donnée sur ce que "
+"porte maintenant cette version (son fichier, ses fichiers supplémentaires ou"
+" son corps ont changé depuis). Demandez de nouveau une approbation : la "
+"nouvelle demande prend le contenu actuel."
+
+#. module: bf_approval_document
+#: model_terms:ir.ui.view,arch_db:bf_approval_document.view_document_version_form_approval
+msgid "<span class=\"o_stat_text\">Approval</span>"
+msgstr "<span class=\"o_stat_text\">Approbation</span>"
+
+#. module: bf_approval_document
+#: model:ir.model.fields,field_description:bf_approval_document.field_project_document_version__approval_state
+msgid "Approval"
+msgstr "Approbation"
+
+#. module: bf_approval_document
+#: model:ir.model.fields,field_description:bf_approval_document.field_project_document_version__approval_request_count
+msgid "Approval Request Count"
+msgstr "Nombre de demandes d'approbation"
+
+#. module: bf_approval_document
+#: model:ir.model,name:bf_approval_document.model_bf_approval_request
+msgid "Approval request"
+msgstr "Demande d'approbation"
+
+#. module: bf_approval_document
+#: model:ir.model.fields,field_description:bf_approval_document.field_project_document_version__approval_request_ids
+msgid "Approval requests"
+msgstr "Demandes d'approbation"
+
+#. module: bf_approval_document
+#. odoo-python
+#: code:addons/bf_approval_document/models/document_version.py:0
+msgid "Approve this version"
+msgstr "Approuver cette version"
+
+#. module: bf_approval_document
+#: model:ir.model,name:bf_approval_document.model_ir_attachment
+msgid "Attachment"
+msgstr "Pièce jointe"
+
+#. module: bf_approval_document
+#: model:ir.model.fields,help:bf_approval_document.field_bf_approval_request__version_fingerprint
+msgid ""
+"For a document version: the fingerprint of its file, its supplementary files"
+" and, if the body is written in Odoo, its body, when the request was sent. "
+"The approval counts only for that content."
+msgstr ""
+"Pour une version de document : l'empreinte de son fichier, de ses fichiers "
+"supplémentaires et, si le corps est rédigé dans Odoo, de son corps, à "
+"l'envoi de la demande. L'approbation ne vaut que pour ce contenu."
+
+#. module: bf_approval_document
+#. odoo-python
+#: code:addons/bf_approval_document/models/document_version.py:0
+msgid "Publish this version"
+msgstr "Publier cette version"
+
+#. module: bf_approval_document
+#: model_terms:ir.ui.view,arch_db:bf_approval_document.view_document_version_form_approval
+msgid "Request approval"
+msgstr "Demander une approbation"
+
+#. module: bf_approval_document
+#. odoo-python
+#: code:addons/bf_approval_document/models/document_version.py:0
+msgid ""
+"Version %(version)s is published and was approved: its files no longer "
+"change. Create a new version."
+msgstr ""
+"La version %(version)s est publiée et a été approuvée : ses fichiers ne "
+"changent plus. Créez une nouvelle version."
+
+#. module: bf_approval_document
+#: model:ir.model,name:bf_approval_document.model_project_document_version
+msgid "Version de document"
+msgstr "Version de document"
+
+#. module: bf_approval_document
+#: model:ir.model.fields,field_description:bf_approval_document.field_bf_approval_request__version_fingerprint
+msgid "Version fingerprint"
+msgstr "Empreinte de la version"

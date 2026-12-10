@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_approval_answer_form" model="ir.ui.view">
+        <field name="name">bf.approval.answer.form</field>
+        <field name="model">bf.approval.answer</field>
+        <field name="arch" type="xml">
+            <form string="Request changes">
+                <group>
+                    <field name="request_name" readonly="1"/>
+                    <field name="line_id" invisible="1"/>
+                    <field name="comment" placeholder="Say what must change: the request stays open for the others."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Request changes"
+                            class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

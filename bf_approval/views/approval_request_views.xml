@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_approval_request_form" model="ir.ui.view">
+        <field name="name">bf.approval.request.form</field>
+        <field name="model">bf.approval.request</field>
+        <field name="arch" type="xml">
+            <form string="Approval request">
+                <header>
+                    <button name="action_send" type="object" string="Send"
+                            class="btn-primary"
+                            invisible="state != 'draft' or not can_compose"/>
+                    <button name="action_new_round" type="object" string="Start a new round"
+                            class="btn-primary"
+                            invisible="state != 'changes_requested' or not can_compose"/>
+                    <button name="action_new_round" type="object" string="Start a new round"
+                            invisible="state not in ('approved', 'cancelled') or not can_compose"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('draft', 'in_progress') or not can_compose"
+                            confirm="Cancel this approval request? Answers already given are kept."/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,in_progress,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_record" type="object"
+                                class="oe_stat_button" icon="fa-external-link"
+                                invisible="not res_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Open the record</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Approved" bg_color="text-bg-success"
+                            invisible="state != 'approved'"/>
+                    <widget name="web_ribbon" title="Changes requested" bg_color="text-bg-warning"
+                            invisible="state != 'changes_requested'"/>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary"
+                            invisible="state != 'cancelled'"/>
+                    <div class="oe_title">
+                        <span class="text-muted"><field name="reference" readonly="1"/></span>
+                        <h1><field name="name" placeholder="What should be approved?"
+                                   readonly="state != 'draft' and state != 'in_progress' or not can_compose"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="res_name" string="Record" invisible="not res_model"/>
+                            <field name="res_model_name" invisible="not res_model"/>
+                            <field name="res_model" invisible="1"/>
+                            <field name="res_id" invisible="1"/>
+                            <field name="can_compose" invisible="1"/>
+                            <field name="requester_id" readonly="state != 'draft' or not can_compose"/>
+                            <field name="deadline"
+                                   readonly="state not in ('draft', 'in_progress') or not can_compose"/>
+                        </group>
+                        <group>
+                            <field name="method" readonly="state != 'draft' or not can_compose"/>
+                            <field name="require_code" readonly="state != 'draft' or not can_compose"/>
+                            <field name="send_reminders"
+                                   readonly="state not in ('draft', 'in_progress') or not can_compose"/>
+                            <field name="document_file" filename="document_filename"
+                                   readonly="state != 'draft' or not can_compose"/>
+                            <field name="document_filename" invisible="1"/>
+                            <field name="document_sha256" invisible="not document_sha256"/>
+                            <field name="progress" invisible="state == 'draft'"/>
+                            <field name="sent_on" invisible="not sent_on"/>
+                            <field name="closed_on" invisible="not closed_on"/>
+                            <field name="previous_id" invisible="not previous_id"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="state != 'draft' or not can_compose"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Approvers" name="approvers">
+                            <field name="line_ids"
+                                   readonly="state not in ('draft', 'in_progress')">
+                                <list editable="bottom" decoration-success="decision == 'approved'"
+                                      decoration-warning="decision == 'changes'">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="partner_id"
+                                           readonly="decision != 'pending' or not parent.can_compose"/>
+                                    <field name="is_external" string="External" optional="show"/>
+                                    <field name="email" optional="hide" readonly="1"/>
+                                    <field name="invited_email" optional="hide"/>
+                                    <field name="required"
+                                           readonly="decision != 'pending' or not parent.can_compose"/>
+                                    <field name="decision" widget="badge"
+                                           decoration-success="decision == 'approved'"
+                                           decoration-warning="decision == 'changes'"/>
+                                    <field name="decision_date" optional="show"/>
+                                    <field name="comment" readonly="1"/>
+                                    <field name="invited_on" optional="hide"/>
+                                    <field name="link_opened_on" optional="show"/>
+                                    <field name="reminder_count" optional="hide"/>
+                                    <field name="answered_through" optional="hide"/>
+                                    <field name="can_answer" column_invisible="1"/>
+                                    <button name="action_approve" type="object" string="Approve"
+                                            icon="fa-check" class="btn-link text-success"
+                                            invisible="not can_answer"/>
+                                    <button name="action_request_changes" type="object"
+                                            string="Request changes" icon="fa-pencil"
+                                            class="btn-link text-warning"
+                                            invisible="not can_answer"/>
+                                    <button name="action_resend_link" type="object"
+                                            string="Send the link again" icon="fa-envelope-o"
+                                            class="btn-link"
+                                            invisible="not is_external or decision != 'pending' or parent.state != 'in_progress' or not parent.can_compose"
+                                            confirm="Email this person their personal link again?"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Message" name="message">
+                            <field name="description"
+                                   readonly="state not in ('draft', 'in_progress') or not can_compose"
+                                   placeholder="What you are asking, and what they should look at."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_approval_request_list" model="ir.ui.view">
+        <field name="name">bf.approval.request.list</field>
+        <field name="model">bf.approval.request</field>
+        <field name="arch" type="xml">
+            <list string="Approval requests" create="1"
+                  decoration-muted="state == 'cancelled'"
+                  decoration-success="state == 'approved'"
+                  decoration-warning="state == 'changes_requested'">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="res_name" string="Record"/>
+                <field name="res_model_name" optional="show"/>
+                <field name="requester_id" widget="many2one_avatar_user"/>
+                <field name="deadline" decoration-danger="state == 'in_progress' and deadline and deadline &lt; current_date"/>
+                <field name="progress"/>
+                <field name="changes_count" optional="show"/>
+                <field name="sent_on" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'in_progress'"
+                       decoration-success="state == 'approved'"
+                       decoration-warning="state == 'changes_requested'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_approval_request_search" model="ir.ui.view">
+        <field name="name">bf.approval.request.search</field>
+        <field name="model">bf.approval.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('reference', 'ilike', self), ('res_name', 'ilike', self)]"/>
+                <field name="line_ids" string="Approver" filter_domain="[('line_ids.partner_id', 'ilike', self)]"/>
+                <field name="requester_id"/>
+                <filter name="to_answer" string="Waiting for my answer"
+                        domain="[('state', '=', 'in_progress'), ('line_ids', 'any', [('user_id', '=', uid), ('decision', '=', 'pending')])]"/>
+                <filter name="mine" string="My requests" domain="[('requester_id', '=', uid)]"/>
+                <separator/>
+                <filter name="in_progress" string="In progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter name="overdue" string="Overdue"
+                        domain="[('state', '=', 'in_progress'), ('deadline', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="changes_requested" string="Changes requested" domain="[('state', '=', 'changes_requested')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <separator/>
+                <filter name="not_cancelled" string="Not cancelled" domain="[('state', '!=', 'cancelled')]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_requester" string="Requested by" context="{'group_by': 'requester_id'}"/>
+                    <filter name="group_model" string="Record type" context="{'group_by': 'res_model'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_approval_request" model="ir.actions.act_window">
+        <field name="name">Approval requests</field>
+        <field name="res_model">bf.approval.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_not_cancelled': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ask several people to approve a record</p>
+            <p>Name the approvers, colleagues or outside guests, and follow who has
+               answered here instead of in a spreadsheet.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="meeting_record_view_form_approval" model="ir.ui.view">
+        <field name="name">meeting.record.form.bf_approval</field>
+        <field name="model">meeting.record</field>
+        <field name="inherit_id" ref="bf_meeting.meeting_record_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_set_reviewed']" position="after">
+                <!-- Pas de `processing_state` ici : le champ n'existe pas dans
+                     toutes les versions de bf_meeting. Un compte rendu en traitement refuse
+                     de toute façon son rapport, et la règle le cache aux
+                     non-gestionnaires. -->
+                <button name="action_request_approval" type="object"
+                        string="Request approval from participants"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_approval_requests" type="object"
+                        class="oe_stat_button" icon="fa-check-square-o"
+                        invisible="not approval_request_count">
+                    <div class="o_stat_info">
+                        <field name="approval_state" readonly="1"
+                               class="o_stat_value"/>
+                        <span class="o_stat_text">Approval</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

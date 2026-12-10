@@ -1,0 +1,243 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_approval_sign
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 20:57+0000\n"
+"PO-Revision-Date: 2026-12-09 20:57+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_line.py:0
+msgid ""
+"%(auteur)s sent a new signature request %(ref)s to %(qui)s at %(adresse)s: "
+"the previous one is cancelled."
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_line.py:0
+msgid "%(auteur)s sent the signature request %(ref)s again to %(qui)s."
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_line.py:0
+msgid ""
+"%(qui)s approved by signing %(ref)s (signed document SHA-256: "
+"%(empreinte)s)."
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_line.py:0
+msgid "%(qui)s declined to sign %(ref)s.%(motif)s"
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_line.py:0
+msgid ""
+"%(qui)s is asked to sign the document, but the request has no PDF to sign. "
+"Start a new round with the PDF attached."
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields,field_description:bf_approval_sign.field_bf_approval_line__answered_through
+msgid "Answered through"
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model,name:bf_approval_sign.model_bf_approval_request
+msgid "Approval request"
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.actions.server,name:bf_approval_sign.cron_approval_follow_signatures_ir_actions_server
+msgid "Approvals: follow outside guests' signatures"
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields,help:bf_approval_sign.field_bf_approval_request__method
+msgid ""
+"Approve or request changes: one click, with a reason for a request for "
+"changes; outside guests answer through a personal link. Outside guests sign "
+"the document: each one signs the attached PDF with Sign, and declining to "
+"sign is a request for changes; colleagues still answer in Odoo. Fixed when "
+"the request is sent."
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model,name:bf_approval_sign.model_bf_approval_line
+msgid "Approver"
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields.selection,name:bf_approval_sign.selection__bf_approval_line__sign_state__cancelled
+msgid "Cancelled"
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_request.py:0
+msgid "Declined to sign, without giving a reason."
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model,name:bf_approval_sign.model_bf_sign_request
+msgid "Demande de signature électronique"
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields.selection,name:bf_approval_sign.selection__bf_approval_line__sign_state__draft
+msgid "Draft"
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields.selection,name:bf_approval_sign.selection__bf_approval_line__sign_state__expired
+msgid "Expired"
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields,field_description:bf_approval_sign.field_bf_approval_request__method
+msgid "How approvers answer"
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields.selection,name:bf_approval_sign.selection__bf_approval_line__sign_state__in_progress
+msgid "In progress"
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_request.py:0
+msgid ""
+"Outside guests are asked to sign the document: attach the PDF to sign, or "
+"let them approve by link."
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields.selection,name:bf_approval_sign.selection__bf_approval_request__method__sign
+msgid "Outside guests sign the document"
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields.selection,name:bf_approval_sign.selection__bf_approval_line__sign_state__refused
+msgid "Refused"
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields.selection,name:bf_approval_sign.selection__bf_approval_line__sign_state__sent
+msgid "Sent"
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields,field_description:bf_approval_sign.field_bf_approval_line__sign_reference
+#: model:ir.model.fields.selection,name:bf_approval_sign.selection__bf_approval_line__answered_through__signature
+msgid "Signature"
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields,field_description:bf_approval_sign.field_bf_approval_line__sign_request_id
+msgid "Signature request"
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields,field_description:bf_approval_sign.field_bf_approval_line__sign_stalled_on
+msgid "Signature stalled on"
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields,field_description:bf_approval_sign.field_bf_approval_line__sign_state
+msgid "Signature status"
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_line.py:0
+msgid "Signature to send again: %(qui)s"
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields.selection,name:bf_approval_sign.selection__bf_approval_line__sign_state__signed
+msgid "Signed"
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_request.py:0
+msgid ""
+"The signature %(ref)s (%(qui)s) is not counted as an answer: %(pourquoi)s."
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_line.py:0
+msgid ""
+"The signature request %(ref)s of %(qui)s is %(etat)s in Sign, without an "
+"answer. Send the link again to ask them to sign anew."
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_line.py:0
+msgid "The signature request of an approver is set by the request itself."
+msgstr ""
+
+#. module: bf_approval_sign
+#: model:ir.model.fields,help:bf_approval_sign.field_bf_approval_line__sign_stalled_on
+msgid ""
+"When the requester was told that this signature request closed in Sign "
+"without an answer (expired or cancelled)."
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_request.py:0
+msgid "it is not the signature request sent to one of the approvers"
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_request.py:0
+msgid "it was signed at another address than the one the request was sent to"
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_request.py:0
+msgid "the approval request no longer waits for this answer"
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_request.py:0
+msgid "the code emailed to the approver was not used"
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_request.py:0
+msgid "the signature request was reopened, or its link revealed, in Sign"
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_request.py:0
+msgid "the signed document is not the one sent for approval"
+msgstr ""
+
+#. module: bf_approval_sign
+#. odoo-python
+#: code:addons/bf_approval_sign/models/approval_request.py:0
+msgid "the signers are no longer the approver alone"
+msgstr ""

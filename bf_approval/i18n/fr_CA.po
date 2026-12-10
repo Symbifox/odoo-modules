@@ -1,0 +1,1887 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_approval
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 20:57+0000\n"
+"PO-Revision-Date: 2026-12-09 20:57+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "%(auteur)s added %(qui)s to the approvers."
+msgstr "%(auteur)s a ajouté %(qui)s aux personnes approbatrices."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid ""
+"%(auteur)s made the answer of %(qui)s optional: it no longer holds the "
+"request back."
+msgstr ""
+"%(auteur)s a rendu facultative la réponse de %(qui)s : elle ne retient plus "
+"la demande."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "%(auteur)s recorded, for %(qui)s: %(quoi)s.%(motif)s"
+msgstr "%(auteur)s a consigné, pour %(qui)s : %(quoi)s.%(motif)s"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid ""
+"%(auteur)s recorded, through the personal link of %(qui)s: "
+"%(quoi)s.%(motif)s"
+msgstr ""
+"%(auteur)s a consigné, par le lien personnel de %(qui)s : %(quoi)s.%(motif)s"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "%(auteur)s removed %(qui)s from the approvers."
+msgstr "%(auteur)s a retiré %(qui)s des personnes approbatrices."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "%(auteur)s replaced %(avant)s with %(apres)s among the approvers."
+msgstr ""
+"%(auteur)s a remplacé %(avant)s par %(apres)s parmi les personnes "
+"approbatrices."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid ""
+"%(auteur)s sent a new personal link to %(qui)s at %(adresse)s: the previous "
+"link no longer works."
+msgstr ""
+"%(auteur)s a envoyé un nouveau lien personnel à %(qui)s, à l'adresse "
+"%(adresse)s : le lien précédent ne fonctionne plus."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "%(auteur)s sent the personal link again to %(qui)s."
+msgstr "%(auteur)s a renvoyé son lien personnel à %(qui)s."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_mixin.py:0
+msgid ""
+"%(geste)s: refused. %(qui)s requested changes (%(ref)s), and no later round "
+"answered them. Request approval again: the new round takes the same "
+"approvers."
+msgstr ""
+"%(geste)s : refusé. %(qui)s a demandé une correction (%(ref)s), et aucun "
+"tour suivant n'y a répondu. Demandez de nouveau une approbation : le nouveau"
+" tour reprend les mêmes personnes approbatrices."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_mixin.py:0
+msgid "%(geste)s: refused. %(qui)s requested changes (%(ref)s)."
+msgstr "%(geste)s : refusé. %(qui)s a demandé une correction (%(ref)s)."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_mixin.py:0
+msgid ""
+"%(geste)s: refused. The approval %(ref)s is not complete.\n"
+"\n"
+"Waiting for %(qui)s."
+msgstr ""
+"%(geste)s : refusé. L'approbation %(ref)s n'est pas complète.\n"
+"\n"
+"En attente de %(qui)s."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_mixin.py:0
+msgid ""
+"%(geste)s: refused. The approval %(ref)s is still in progress: wait for its "
+"answers, or cancel it."
+msgstr ""
+"%(geste)s : refusé. L'approbation %(ref)s est encore en cours : attendez ses"
+" réponses, ou annulez-la."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "%(qui)s %(quoi)s, through their personal link.%(motif)s"
+msgstr "%(qui)s %(quoi)s, par son lien personnel.%(motif)s"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "%(qui)s %(quoi)s.%(motif)s"
+msgstr "%(qui)s %(quoi)s.%(motif)s"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid ""
+"%(qui)s answers in Odoo, from their activity: they have no personal link."
+msgstr ""
+"%(qui)s répond dans Odoo, depuis son activité : cette personne n'a pas de "
+"lien personnel."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid ""
+"%(qui)s has answered: the line can no longer be removed and no longer "
+"changes person or required status. To start over, start a new round."
+msgstr ""
+"%(qui)s a répondu : la ligne ne peut plus être retirée et ne change plus de "
+"personne ni de caractère requis. Pour reprendre, lancez un nouveau tour."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "%(qui)s has no access to %(societe)s, the company of this request."
+msgstr "%(qui)s n'a pas accès à %(societe)s, la société de cette demande."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid ""
+"%(qui)s has no valid email address: an outside guest receives their personal"
+" link by email. Add the address on the contact, or remove them from the "
+"approvers."
+msgstr ""
+"%(qui)s n'a pas d'adresse courriel valide : une personne externe reçoit son "
+"lien personnel par courriel. Ajoutez l'adresse sur le contact, ou retirez-la"
+" de la liste d'approbation."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "%(ref)s: approval request cancelled by %(qui)s."
+msgstr "%(ref)s : demande d'approbation annulée par %(qui)s."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "%(ref)s: approval requested from %(qui)s."
+msgstr "%(ref)s : approbation demandée à %(qui)s."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "%(ref)s: approved by everyone whose answer was required."
+msgstr ""
+"%(ref)s : approuvée par toutes les personnes dont la réponse était requise."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "%(ref)s: changes requested by %(qui)s."
+msgstr "%(ref)s : correction demandée par %(qui)s."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid ", do you approve?"
+msgstr ", approuvez-vous ?"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid ". Thank you."
+msgstr ". Merci."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "<span class=\"bf-status s-closed\">Cancelled</span>"
+msgstr "<span class=\"bf-status s-closed\">Annulée</span>"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "<span class=\"bf-status s-closed\">Closed</span>"
+msgstr "<span class=\"bf-status s-closed\">Close</span>"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "<span class=\"o_stat_text\">Open the record</span>"
+msgstr "<span class=\"o_stat_text\">Ouvrir la fiche</span>"
+
+#. module: bf_approval
+#: model:mail.template,body_html:bf_approval.mail_template_approval_code
+msgid ""
+"<t t-call=\"bf_approval.mail_body_approval_code\"/>\n"
+"        "
+msgstr ""
+"<t t-call=\"bf_approval.mail_body_approval_code\"/>\n"
+"        "
+
+#. module: bf_approval
+#: model:mail.template,body_html:bf_approval.mail_template_approval_invite
+msgid ""
+"<t t-call=\"bf_approval.mail_body_approval_request\"><t t-set=\"reminder\" t-value=\"False\"/></t>\n"
+"        "
+msgstr ""
+"<t t-call=\"bf_approval.mail_body_approval_request\"><t t-set=\"reminder\" t-value=\"False\"/></t>\n"
+"        "
+
+#. module: bf_approval
+#: model:mail.template,body_html:bf_approval.mail_template_approval_reminder
+msgid ""
+"<t t-call=\"bf_approval.mail_body_approval_request\"><t t-set=\"reminder\" t-value=\"True\"/></t>\n"
+"        "
+msgstr ""
+"<t t-call=\"bf_approval.mail_body_approval_request\"><t t-set=\"reminder\" t-value=\"True\"/></t>\n"
+"        "
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "A closed request no longer changes."
+msgstr "Une demande close ne change plus."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid ""
+"A code was just sent, or too many codes were sent. Wait a moment, then try "
+"again."
+msgstr ""
+"Un code vient d'être envoyé, ou trop de codes ont été envoyés. Patientez un "
+"moment, puis réessayez."
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_line__partner_id
+msgid "A colleague or an outside guest: an account is not needed."
+msgstr ""
+"Une personne de l'équipe ou de l'externe : aucun compte n'est nécessaire."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "A new round starts from a closed request."
+msgstr "Un nouveau tour part d'une demande close."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid ""
+"A request for changes without a reason cannot be acted on: say what must "
+"change."
+msgstr ""
+"Une demande de correction sans motif ne mène à rien : dites ce qui doit "
+"changer."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "A request is created as a draft; its status is set by its own steps."
+msgstr ""
+"Une demande naît en brouillon ; son état ne change que par ses propres "
+"étapes."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid ""
+"A sent request is kept as a record of who answered what: cancel it instead."
+msgstr ""
+"Une demande envoyée est gardée comme trace de qui a répondu quoi : annulez-"
+"la plutôt."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid "APR-2027-0001"
+msgstr "APR-2027-0001"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid "About:"
+msgstr "Au sujet de :"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__access_token
+msgid "Access Token"
+msgstr "Jeton d'accès"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_target__action_id
+msgid "Action"
+msgstr "Action"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__message_needaction
+msgid "Action Needed"
+msgstr "Action requise"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__activity_id
+msgid "Activity"
+msgstr "Activité"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Décoration d'exception d'activité"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__activity_state
+msgid "Activity State"
+msgstr "État de l'activité"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône du type d'activité"
+
+#. module: bf_approval
+#: model:res.groups,name:bf_approval.group_bf_approval_manager
+msgid "Administrator"
+msgstr "Administrateur"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid ""
+"An answer cannot be edited directly: the named person gives it with the "
+"Approve and Request changes buttons."
+msgstr ""
+"Une réponse ne se modifie pas directement : la personne nommée la donne avec"
+" les boutons Approuver et Demander une correction."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "An answer given no longer changes, nor does its reason."
+msgstr "Une réponse donnée ne change plus, ni son motif."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "An answer given no longer changes. If something must change, contact"
+msgstr ""
+"Une réponse donnée ne change plus. Si quelque chose doit changer, "
+"communiquez avec"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid ""
+"An answer given no longer changes. To start over, the requester starts a new"
+" round."
+msgstr ""
+"Une réponse donnée ne change plus. Pour reprendre, la personne qui a fait la"
+" demande lance un nouveau tour."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "An approval cannot be requested on this kind of record."
+msgstr "Une approbation ne peut pas être demandée sur ce genre de fiche."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid ""
+"An ongoing request keeps at least one approver whose answer is required: "
+"otherwise it would be approved by no one. Cancel it instead."
+msgstr ""
+"Une demande en cours garde au moins une personne approbatrice dont la "
+"réponse est requise : sinon, elle serait approuvée par personne. Annulez-la "
+"plutôt."
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__decision
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_line_search
+msgid "Answer"
+msgstr "Réponse"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__answer_ip
+msgid "Answer IP address"
+msgstr "Adresse IP de la réponse"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__answer_user_agent
+msgid "Answer browser"
+msgstr "Navigateur de la réponse"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__deadline
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__deadline
+msgid "Answer by"
+msgstr "Répondre d'ici le"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__decision_date
+msgid "Answered on"
+msgstr "Répondu le"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__answered_through
+msgid "Answered through"
+msgstr "Répondu par"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__progress
+msgid "Answers"
+msgstr "Réponses"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "Answers received:"
+msgstr "Réponses reçues :"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_mixin__approval_state
+msgid "Approval"
+msgstr "Approbation"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_mixin__approval_request_count
+msgid "Approval Request Count"
+msgstr "Nombre de demandes d'approbation"
+
+#. module: bf_approval
+#: model:ir.model,name:bf_approval.model_bf_approval_request
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "Approval request"
+msgstr "Demande d'approbation"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid "Approval requested"
+msgstr "Approbation demandée"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "Approval requested from %(qui)s."
+msgstr "Approbation demandée à %(qui)s."
+
+#. module: bf_approval
+#: model:ir.actions.act_window,name:bf_approval.action_bf_approval_request
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_mixin__approval_request_ids
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_list
+msgid "Approval requests"
+msgstr "Demandes d'approbation"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_mixin.py:0
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__approved_count
+#: model:ir.module.category,name:bf_approval.module_category_bf_approval
+#: model:ir.ui.menu,name:bf_approval.menu_bf_approval_root
+msgid "Approvals"
+msgstr "Approbations"
+
+#. module: bf_approval
+#: model:ir.model.constraint,message:bf_approval.constraint_bf_approval_target_un_par_modele
+msgid "Approvals are already enabled on this model."
+msgstr "Les approbations sont déjà activées sur ce modèle."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_target.py:0
+msgid "Approvals cannot be enabled on this model."
+msgstr "Les approbations ne peuvent pas être activées sur ce modèle."
+
+#. module: bf_approval
+#: model:mail.template,name:bf_approval.mail_template_approval_invite
+msgid "Approvals: invitation to an outside guest"
+msgstr "Approbations : invitation à une personne externe"
+
+#. module: bf_approval
+#: model:ir.actions.server,name:bf_approval.cron_approval_reminders_ir_actions_server
+msgid "Approvals: remind outside guests"
+msgstr "Approbations : relancer les personnes externes"
+
+#. module: bf_approval
+#: model:mail.template,name:bf_approval.mail_template_approval_reminder
+msgid "Approvals: reminder to an outside guest"
+msgstr "Approbations : relance d'une personne externe"
+
+#. module: bf_approval
+#: model:mail.template,name:bf_approval.mail_template_approval_code
+msgid "Approvals: verification code"
+msgstr "Approbations : code de vérification"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_line_list
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "Approve"
+msgstr "Approuver"
+
+#. module: bf_approval
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_request__method__click
+msgid "Approve or request changes"
+msgstr "Approuver ou demander une correction"
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__method
+msgid ""
+"Approve or request changes: one click, with a reason for a request for "
+"changes."
+msgstr ""
+"Approuver ou demander une correction : un clic, avec un motif pour une "
+"demande de correction."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "Approve: %(quoi)s"
+msgstr "Approuver : %(quoi)s"
+
+#. module: bf_approval
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_line__decision__approved
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_mixin__approval_state__approved
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_request__state__approved
+#: model:ir.model.fields.selection,name:bf_approval.selection__meeting_record__approval_state__approved
+#: model:ir.model.fields.selection,name:bf_approval.selection__project_document_version__approval_state__approved
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_search
+msgid "Approved"
+msgstr "Approuvé"
+
+#. module: bf_approval
+#: model:ir.model,name:bf_approval.model_bf_approval_line
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__partner_id
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_line_search
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_search
+msgid "Approver"
+msgstr "Qui approuve"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__line_ids
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_line_list
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "Approvers"
+msgstr "Personnes approbatrices"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__require_code
+msgid "Ask outside guests for a code"
+msgstr "Demander un code aux personnes externes"
+
+#. module: bf_approval
+#: model_terms:ir.actions.act_window,help:bf_approval.action_bf_approval_request
+msgid "Ask several people to approve a record"
+msgstr "Demander à plusieurs personnes d'approuver une fiche"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "Asked by"
+msgstr "Demandée par"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__invited_on
+msgid "Asked on"
+msgstr "Demandé le"
+
+#. module: bf_approval
+#: model:ir.model,name:bf_approval.model_ir_attachment
+msgid "Attachment"
+msgstr "Pièce jointe"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__pending_count
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_line__decision__pending
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_line_search
+msgid "Awaited"
+msgstr "Attendue"
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__require_code
+msgid ""
+"Before answering, an outside guest types a code emailed to them. A forwarded"
+" link then opens nothing for someone else. Fixed when the request is sent."
+msgstr ""
+"Avant de répondre, la personne externe saisit un code reçu par courriel. Un "
+"lien transféré n'ouvre alors rien pour quelqu'un d'autre. Fixé à l'envoi de "
+"la demande."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "Before you answer, type the 6-digit code that we email to"
+msgstr ""
+"Avant de répondre, saisissez le code à 6 chiffres que nous envoyons par "
+"courriel à"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_code
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid "Board minutes"
+msgstr "Procès-verbal du CA"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__can_answer
+msgid "Can Answer"
+msgstr "Peut répondre"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__can_compose
+msgid "Can Compose"
+msgstr "Peut composer"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_answer_form
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "Cancel this approval request? Answers already given are kept."
+msgstr ""
+"Annuler cette demande d'approbation ? Les réponses déjà données sont "
+"gardées."
+
+#. module: bf_approval
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_request__state__cancelled
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "Cancelled"
+msgstr "Annulée"
+
+#. module: bf_approval
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_line__decision__changes
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_mixin__approval_state__changes_requested
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_request__state__changes_requested
+#: model:ir.model.fields.selection,name:bf_approval.selection__meeting_record__approval_state__changes_requested
+#: model:ir.model.fields.selection,name:bf_approval.selection__project_document_version__approval_state__changes_requested
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_line_search
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_search
+msgid "Changes requested"
+msgstr "Correction demandée"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "Check that it is you"
+msgstr "Confirmez votre identité"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "Check the code"
+msgstr "Vérifier le code"
+
+#. module: bf_approval
+#: model_terms:ir.actions.act_window,help:bf_approval.action_bf_approval_target
+msgid "Choose where \"Request approval\" appears"
+msgstr "Choisir où « Demander une approbation » apparaît"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__closed_on
+msgid "Closed on"
+msgstr "Close le"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "Code"
+msgstr "Code"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__code_attempts
+msgid "Code Attempts"
+msgstr "Essais du code"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__code_hash
+msgid "Code Hash"
+msgstr "Empreinte du code"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__code_send_count
+msgid "Code Send Count"
+msgstr "Codes envoyés"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__code_sent_on
+msgid "Code Sent On"
+msgstr "Code envoyé le"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__code_verified_on
+msgid "Code checked on"
+msgstr "Code vérifié le"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "Code sent. It is valid for 10 minutes."
+msgstr "Code envoyé. Il est valide 10 minutes."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "Comment"
+msgstr "Commentaire"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__company_id
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: bf_approval
+#: model:ir.ui.menu,name:bf_approval.menu_bf_approval_config
+msgid "Configuration"
+msgstr "Configuration"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_answer__create_uid
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__create_uid
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__create_uid
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_target__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_answer__create_date
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__create_date
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__create_date
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_target__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_line__waiting_days
+msgid "Days since this person was asked, while their answer is awaited."
+msgstr ""
+"Jours depuis que cette personne a été sollicitée, tant que sa réponse est "
+"attendue."
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__waiting_days
+msgid "Days waiting"
+msgstr "Jours d'attente"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_answer__display_name
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__display_name
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__display_name
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_target__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__document_file
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "Document"
+msgstr "Document"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "Download"
+msgstr "Télécharger"
+
+#. module: bf_approval
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_mixin__approval_state__draft
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_request__state__draft
+#: model:ir.model.fields.selection,name:bf_approval.selection__meeting_record__approval_state__draft
+#: model:ir.model.fields.selection,name:bf_approval.selection__project_document_version__approval_state__draft
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: bf_approval
+#: model_terms:ir.actions.act_window,help:bf_approval.action_bf_approval_target
+msgid "Each model listed here gets \"Request approval\" in its Action menu."
+msgstr ""
+"Chaque modèle de cette liste reçoit « Demander une approbation » dans son "
+"menu Action."
+
+#. module: bf_approval
+#: model_terms:ir.actions.act_window,help:bf_approval.action_bf_approval_line_follow_up
+msgid ""
+"Each row is one person on one request: who still has to answer,\n"
+"               since when, and what is overdue."
+msgstr ""
+"Chaque ligne est une personne sur une demande : qui doit encore répondre,\n"
+"               depuis quand, et ce qui est en retard."
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__email
+msgid "Email"
+msgstr "Courriel"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "Email me a code"
+msgstr "M'envoyer un code par courriel"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "Email this person their personal link again?"
+msgstr "Renvoyer son lien personnel à cette personne par courriel ?"
+
+#. module: bf_approval
+#: model:mail.template,description:bf_approval.mail_template_approval_code
+msgid "Emails an outside guest the code that opens their answer page"
+msgstr "Envoie à une personne externe le code qui ouvre sa page de réponse"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_line_list
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "External"
+msgstr "Externe"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__failed_message_ids
+msgid "Failed Messages"
+msgstr "Messages en erreur"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__document_filename
+msgid "File name"
+msgstr "Nom du fichier"
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_line__link_opened_on
+msgid ""
+"First time the personal link was opened. Some mail filters open links to "
+"check them: this date may come from them."
+msgstr ""
+"Première ouverture du lien personnel. Certains filtres de courrier ouvrent "
+"les liens pour les vérifier : cette date peut venir d'eux."
+
+#. module: bf_approval
+#: model:ir.actions.act_window,name:bf_approval.action_bf_approval_line_follow_up
+#: model:ir.ui.menu,name:bf_approval.menu_bf_approval_follow_up
+msgid "Follow-up"
+msgstr "Suivi"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (partenaires)"
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome, p. ex. fa-tasks"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_code
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid "Hello"
+msgstr "Bonjour"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_code
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid "Hello,"
+msgstr "Bonjour,"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_code
+msgid "Here is your code to answer"
+msgstr "Voici votre code pour répondre à"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__counts_for_lock
+msgid "Holds the record"
+msgstr "Tient la fiche"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__method
+msgid "How approvers answer"
+msgstr "Comment les personnes approbatrices répondent"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "I approve"
+msgstr "J'approuve"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "I request changes"
+msgstr "Je demande une correction"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_answer__id
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__id
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__id
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_target__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône qui signale une activité en exception."
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur de livraison."
+
+#. module: bf_approval
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_line__answered_through__odoo
+msgid "In Odoo"
+msgstr "Dans Odoo"
+
+#. module: bf_approval
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_mixin__approval_state__in_progress
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_request__state__in_progress
+#: model:ir.model.fields.selection,name:bf_approval.selection__meeting_record__approval_state__in_progress
+#: model:ir.model.fields.selection,name:bf_approval.selection__project_document_version__approval_state__in_progress
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_search
+msgid "In progress"
+msgstr "En cours"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__message_is_follower
+msgid "Is Follower"
+msgstr "Est abonné"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__is_mine
+msgid "Is Mine"
+msgstr "Est à moi"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_answer__write_uid
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__write_uid
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__write_uid
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_target__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_answer__write_date
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__write_date
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__write_date
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_target__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__last_reminder_on
+msgid "Last reminder"
+msgstr "Dernière relance"
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_line__code_verified_on
+msgid "Last time the outside guest typed the code emailed to them."
+msgstr ""
+"Dernière fois que la personne externe a saisi le code reçu par courriel."
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_answer__line_id
+msgid "Line"
+msgstr "Ligne"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__link_opened_on
+msgid "Link opened on"
+msgstr "Lien ouvert le"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__invited_email
+msgid "Link sent to"
+msgstr "Lien envoyé à"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid "May 4, 2027"
+msgstr "4 mai 2027"
+
+#. module: bf_approval
+#: model:ir.model,name:bf_approval.model_mail_message
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "Message"
+msgstr "Message"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__message_content
+msgid "Message Content"
+msgstr "Contenu du message"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur de livraison du message"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__message_search
+msgid "Message Search"
+msgstr "Recherche de message"
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__message_content
+msgid "Message content, to be used only in searches"
+msgstr "Contenu du message, servant seulement aux recherches"
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__message_search
+msgid "Message search, to be used only in searches"
+msgstr "Recherche de message, à n'utiliser que dans les recherches"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__description
+msgid "Message to approvers"
+msgstr "Message aux personnes approbatrices"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid "Mitchell Admin"
+msgstr "Mitchell Admin"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__res_model
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_target__model_id
+msgid "Model"
+msgstr "Modèle"
+
+#. module: bf_approval
+#: model:ir.model,name:bf_approval.model_bf_approval_target
+msgid "Model where approvals can be requested"
+msgstr "Modèle où l'on peut demander une approbation"
+
+#. module: bf_approval
+#: model:ir.actions.act_window,name:bf_approval.action_bf_approval_target
+#: model:ir.ui.menu,name:bf_approval.menu_bf_approval_targets
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_target_list
+msgid "Models with approvals"
+msgstr "Modèles avec approbations"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_line_search
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_search
+msgid "My requests"
+msgstr "Mes demandes"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid ""
+"Name at least one approver whose answer is required: otherwise the request "
+"would be approved by no one."
+msgstr ""
+"Nommez au moins une personne approbatrice dont la réponse est requise : "
+"sinon, la demande serait approuvée par personne."
+
+#. module: bf_approval
+#: model_terms:ir.actions.act_window,help:bf_approval.action_bf_approval_request
+msgid ""
+"Name the approvers, colleagues or outside guests, and follow who has\n"
+"               answered here instead of in a spreadsheet."
+msgstr ""
+"Nommez les personnes approbatrices, de l'équipe ou de l'externe, et suivez ici qui a\n"
+"               répondu plutôt que dans un tableur."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "New"
+msgstr "Nouveau"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "New round started: %(ref)s."
+msgstr "Nouveau tour lancé : %(ref)s."
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr "Événement d'agenda de la prochaine activité"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de la prochaine activité"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type de la prochaine activité"
+
+#. module: bf_approval
+#: model_terms:ir.actions.act_window,help:bf_approval.action_bf_approval_line_follow_up
+msgid "No ongoing approval"
+msgstr "Aucune approbation en cours"
+
+#. module: bf_approval
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_mixin__approval_state__none
+#: model:ir.model.fields.selection,name:bf_approval.selection__meeting_record__approval_state__none
+#: model:ir.model.fields.selection,name:bf_approval.selection__project_document_version__approval_state__none
+msgid "No request"
+msgstr "Aucune demande"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_search
+msgid "Not cancelled"
+msgstr "Non annulées"
+
+#. module: bf_approval
+#: model_terms:ir.actions.act_window,help:bf_approval.action_bf_approval_line_to_answer
+msgid "Nothing is waiting for your answer"
+msgstr "Rien n'attend votre réponse"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages qui demandent une action"
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec une erreur de livraison"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid ""
+"Once sent, a request no longer changes record, file, company or requester: "
+"approvers have answered on what they were sent. Start a new round instead."
+msgstr ""
+"Une fois envoyée, une demande ne change plus de fiche, de fichier, de "
+"société ni de personne responsable de la demande : les personnes "
+"approbatrices ont répondu sur ce qu'on leur a envoyé. Lancez plutôt un "
+"nouveau tour."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_line_search
+msgid "Ongoing requests"
+msgstr "Demandes en cours"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "Only a draft or ongoing request can be cancelled."
+msgstr "Seule une demande en brouillon ou en cours peut être annulée."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "Only a draft request can be sent."
+msgstr "Seule une demande en brouillon peut être envoyée."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "Only an approvals manager can hand a request over to someone else."
+msgstr ""
+"Seul un gestionnaire des approbations peut confier une demande à quelqu'un "
+"d'autre."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "Only an awaited answer, on an ongoing request, is chased."
+msgstr "Seule une réponse attendue, sur une demande en cours, se relance."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid ""
+"Only the person who requested the approval, or an approvals manager, can "
+"change this request."
+msgstr ""
+"Seule la personne qui a demandé l'approbation, ou un gestionnaire des "
+"approbations, peut modifier cette demande."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid "Open and answer"
+msgstr "Ouvrir et répondre"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid ""
+"Optional to approve. Required to request changes: say what must change."
+msgstr ""
+"Facultatif pour approuver. Requis pour demander une correction : dites ce "
+"qui doit changer."
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__document_file
+msgid ""
+"Optional. The file approvers are answering on. It is fingerprinted when the "
+"request is sent and can no longer change."
+msgstr ""
+"Facultatif. Le fichier sur lequel les personnes approbatrices répondent. Son"
+" empreinte est prise à l'envoi de la demande, et il ne peut plus changer."
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__is_external
+msgid "Outside guest"
+msgstr "Personne externe"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_line_search
+msgid "Outside guests"
+msgstr "Personnes externes"
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__send_reminders
+msgid ""
+"Outside guests who have not answered get their link again by email, a few "
+"days apart. Colleagues have their activity."
+msgstr ""
+"Les personnes externes qui n'ont pas répondu reçoivent de nouveau leur lien "
+"par courriel, à quelques jours d'intervalle. Les collègues ont leur "
+"activité."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_line_search
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_search
+msgid "Overdue"
+msgstr "En retard"
+
+#. module: bf_approval
+#: model:ir.model.fields.selection,name:bf_approval.selection__bf_approval_line__answered_through__link
+msgid "Personal link"
+msgstr "Lien personnel"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid "Please answer by"
+msgstr "Merci de répondre d'ici le"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__previous_id
+msgid "Previous round"
+msgstr "Tour précédent"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__rating_ids
+msgid "Ratings"
+msgstr "Évaluations"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__comment
+msgid "Reason"
+msgstr "Motif"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__res_name
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__res_name
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_list
+msgid "Record"
+msgstr "Fiche"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__res_id
+msgid "Record ID"
+msgstr "ID de la fiche"
+
+#. module: bf_approval
+#: model:ir.model,name:bf_approval.model_bf_approval_mixin
+msgid "Record that can be approved"
+msgstr "Fiche qui peut être approuvée"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__res_model_name
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__res_model_name
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_search
+msgid "Record type"
+msgstr "Type de fiche"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__decided_by_id
+msgid "Recorded by"
+msgstr "Consigné par"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "Recorded on"
+msgstr "Consignée le"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__request_reference
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__reference
+msgid "Reference"
+msgstr "Référence"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__send_reminders
+msgid "Remind outside guests"
+msgstr "Relancer les personnes externes"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid "Reminder"
+msgstr "Rappel"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "Reminder emailed to %(qui)s."
+msgstr "Rappel envoyé par courriel à %(qui)s."
+
+#. module: bf_approval
+#: model:mail.template,subject:bf_approval.mail_template_approval_reminder
+msgid "Reminder: your approval is awaited on {{ object.request_id.name }}"
+msgstr ""
+"Rappel : votre approbation est attendue sur {{ object.request_id.name }}"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__reminder_count
+msgid "Reminders"
+msgstr "Relances"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_target.py:0
+msgid "Remove this line and add the other model instead."
+msgstr "Retirez cette ligne et ajoutez plutôt l'autre modèle."
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_answer__request_name
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__request_id
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_line_search
+msgid "Request"
+msgstr "Demande"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "Request an approval on one record at a time."
+msgstr "Demandez une approbation sur une fiche à la fois."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_target.py:0
+msgid "Request approval"
+msgstr "Demander une approbation"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+#: model:ir.model,name:bf_approval.model_bf_approval_answer
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_answer_form
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_line_list
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "Request changes"
+msgstr "Demander une correction"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__request_state
+msgid "Request status"
+msgstr "État de la demande"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__requester_id
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__requester_id
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_search
+msgid "Requested by"
+msgstr "Demandée par"
+
+#. module: bf_approval
+#: model:ir.ui.menu,name:bf_approval.menu_bf_approval_requests
+msgid "Requests"
+msgstr "Demandes"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__changes_count
+msgid "Requests for changes"
+msgstr "Demandes de correction"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__required
+msgid "Required"
+msgstr "Requis"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__required_count
+msgid "Required answers"
+msgstr "Réponses requises"
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__progress
+msgid "Required answers received, out of the required answers."
+msgstr "Réponses requises reçues, sur le nombre de réponses requises."
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_line__comment
+msgid "Required for a request for changes: say what must change."
+msgstr ""
+"Obligatoire pour une demande de correction : dites ce qui doit changer."
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__document_sha256
+msgid "SHA-256"
+msgstr "SHA-256"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "SHA-256 fingerprint, taken when the request was sent:"
+msgstr "Empreinte SHA-256, prise à l'envoi de la demande :"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_answer_form
+msgid "Say what must change: the request stays open for the others."
+msgstr "Dites ce qui doit changer : la demande reste ouverte pour les autres."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "Send"
+msgstr "Envoyer"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "Send the link again"
+msgstr "Renvoyer le lien"
+
+#. module: bf_approval
+#: model:mail.template,description:bf_approval.mail_template_approval_invite
+msgid ""
+"Sends an outside guest their personal link to approve or request changes"
+msgstr ""
+"Envoie à une personne externe son lien personnel pour approuver ou demander "
+"une correction"
+
+#. module: bf_approval
+#: model:mail.template,description:bf_approval.mail_template_approval_reminder
+msgid "Sends an outside guest who has not answered their personal link again"
+msgstr "Renvoie son lien personnel à une personne externe qui n'a pas répondu"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__sent_on
+msgid "Sent on"
+msgstr "Envoyée le"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "Start a new round"
+msgstr "Lancer un nouveau tour"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__state
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_search
+msgid "Status"
+msgstr "État"
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"État selon les activités\n"
+"En retard : l'échéance est déjà passée\n"
+"Aujourd'hui : l'activité est prévue aujourd'hui\n"
+"Planifiée : activités à venir."
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_request__name
+msgid "Subject"
+msgstr "Objet"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_target__model
+msgid "Technical name"
+msgstr "Nom technique"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid "Thanks,<br/>"
+msgstr "Merci,<br/>"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid ""
+"The address of %(qui)s changed since the link was sent (%(avant)s, now "
+"%(apres)s). Only an approvals manager sends it to a new address: otherwise "
+"whoever edits the contact would receive it."
+msgstr ""
+"L'adresse de %(qui)s a changé depuis l'envoi du lien (%(avant)s, maintenant "
+"%(apres)s). Seul un gestionnaire des approbations l'envoie à une nouvelle "
+"adresse : sinon, quiconque modifie le contact le recevrait."
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_line__invited_email
+msgid ""
+"The address the personal link was sent to. Reminders and codes go there "
+"only: changing the contact's address does not redirect them. To use a new "
+"address, send the link again: the previous link then stops working."
+msgstr ""
+"L'adresse où le lien personnel a été envoyé. Les relances et les codes "
+"partent là seulement : changer l'adresse du contact ne les redirige pas. "
+"Pour utiliser une nouvelle adresse, renvoyez le lien : le lien précédent "
+"cesse alors de fonctionner."
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_line__user_id
+msgid ""
+"The approver's internal account, when they have one. They answer in Odoo; "
+"the others answer through a personal link."
+msgstr ""
+"Le compte interne de la personne approbatrice, s'il y en a un. Elle répond "
+"dans Odoo ; les autres répondent par un lien personnel."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/ir_attachment.py:0
+msgid ""
+"The file of a sent approval request no longer changes: approvers have "
+"answered on it."
+msgstr ""
+"Le fichier d'une demande d'approbation envoyée ne change plus : les "
+"personnes approbatrices ont répondu sur lui."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid ""
+"The reason belongs to the person who answers: no one else writes it for "
+"them."
+msgstr ""
+"Le motif appartient à la personne qui répond : personne d'autre ne l'écrit "
+"pour elle."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "The record no longer exists."
+msgstr "La fiche n'existe plus."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "The record to approve no longer exists."
+msgstr "La fiche à approuver n'existe plus."
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_line__res_name
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__res_name
+msgid "The record's name when the request was created."
+msgstr "Le nom de la fiche au moment où la demande a été créée."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "The request must belong to the company of the record (%(societe)s)."
+msgstr "La demande doit appartenir à la société de la fiche (%(societe)s)."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/mail_message.py:0
+msgid ""
+"The thread of an approval request is its record of who answered what: it is "
+"not edited or deleted."
+msgstr ""
+"Le fil d'une demande d'approbation est la trace de qui a répondu quoi : il "
+"ne se modifie ni ne s'efface."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "These fields are set by the request itself: %(champs)s."
+msgstr "Ces champs sont posés par la demande elle-même : %(champs)s."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid ""
+"These fields of an approver line cannot be written directly: %(champs)s."
+msgstr ""
+"Ces champs d'une ligne d'approbation ne s'écrivent pas directement : "
+"%(champs)s."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "This answer belongs to %(qui)s: no one else can give it for them."
+msgstr ""
+"Cette réponse appartient à %(qui)s : personne d'autre ne peut la donner à sa"
+" place."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "This answer can no longer be given."
+msgstr "Cette réponse ne peut plus être donnée."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_code
+msgid ""
+"This code expires in 10 minutes and works once. Do not share it with anyone."
+msgstr ""
+"Ce code expire dans 10 minutes et ne sert qu'une fois. Ne le communiquez à "
+"personne."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "This link is personal: please do not forward it."
+msgstr "Ce lien est personnel : merci de ne pas le transférer."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid ""
+"This link is personal: please do not forward it. If the button does not "
+"work, copy this address into your browser:<br/>"
+msgstr ""
+"Ce lien est personnel : merci de ne pas le transférer. Si le bouton ne "
+"fonctionne pas, copiez cette adresse dans votre navigateur :<br/>"
+
+#. module: bf_approval
+#: model:ir.model.constraint,message:bf_approval.constraint_bf_approval_line_une_ligne_par_personne
+msgid "This person is already an approver of this request."
+msgstr ""
+"Cette personne figure déjà parmi les personnes approbatrices de cette "
+"demande."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "This request is no longer waiting for answers."
+msgstr "Cette demande n'attend plus de réponses."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "This request is not waiting for answers."
+msgstr "Cette demande n'attend pas de réponse."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "This request was cancelled. Nothing is expected from you."
+msgstr "Cette demande a été annulée. Rien n'est attendu de vous."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid ""
+"To protect this request, the page will ask for a code that we will email "
+"you."
+msgstr ""
+"Pour protéger cette demande, la page vous demandera un code que nous vous "
+"enverrons par courriel."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "To request changes, say what must change."
+msgstr "Pour demander une correction, dites ce qui doit changer."
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_line__can_answer
+msgid ""
+"True for the named person, on an ongoing request, while their answer is "
+"awaited."
+msgstr ""
+"Vrai pour la personne nommée, sur une demande en cours, tant que sa réponse "
+"est attendue."
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__counts_for_lock
+msgid ""
+"True when the requester could edit the record when asking. Only such a "
+"request can hold back or clear a step of the record: anyone who can merely "
+"read it may still ask for opinions, without locking or unlocking anything."
+msgstr ""
+"Vrai quand la personne qui demande pouvait modifier la fiche au moment de la"
+" demande. Seule une telle demande peut retenir ou libérer une étape de la "
+"fiche : qui peut seulement la lire demande quand même des avis, sans rien "
+"verrouiller ni déverrouiller."
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type de l'activité en exception sur la fiche."
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_line__required
+msgid "Unchecked, the answer is asked for but does not hold the request back."
+msgstr "Décoché, la réponse est demandée mais ne retient pas la demande."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "Unknown answer."
+msgstr "Réponse inconnue."
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "Unsupported search."
+msgstr "Recherche non prise en charge."
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_line__user_id
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_code
+msgid "Verification code"
+msgstr "Code de vérification"
+
+#. module: bf_approval
+#: model:ir.actions.act_window,name:bf_approval.action_bf_approval_line_to_answer
+#: model:ir.ui.menu,name:bf_approval.menu_bf_approval_to_answer
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_line_search
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_search
+msgid "Waiting for my answer"
+msgstr "En attente de ma réponse"
+
+#. module: bf_approval
+#: model:ir.model.fields,field_description:bf_approval.field_bf_approval_answer__comment
+msgid "What must change?"
+msgstr "Qu'est-ce qui doit changer ?"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "What should be approved?"
+msgstr "Que faut-il approuver ?"
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_request__description
+#: model_terms:ir.ui.view,arch_db:bf_approval.view_bf_approval_request_form
+msgid "What you are asking, and what they should look at."
+msgstr "Ce que vous demandez, et ce qu'ils doivent regarder."
+
+#. module: bf_approval
+#: model:ir.model.fields,help:bf_approval.field_bf_approval_line__decided_by_id
+msgid "Who clicked. For an outside guest answering by link, empty."
+msgstr "Qui a cliqué. Vide pour une personne externe qui répond par lien."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "Wrong or expired code. Try again, or ask for a new code."
+msgstr "Code erroné ou expiré. Réessayez, ou demandez un nouveau code."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "You approved"
+msgstr "Vous avez approuvé"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_request.py:0
+msgid "You can only request an approval in your own name."
+msgstr "Vous ne pouvez demander une approbation qu'en votre propre nom."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "You requested changes"
+msgstr "Vous avez demandé une correction"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "Your answer"
+msgstr "Votre réponse"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid "Your answer is still awaited."
+msgstr "Votre réponse est toujours attendue."
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "Your answer was already recorded: it no longer changes."
+msgstr "Votre réponse est déjà consignée : elle ne change plus."
+
+#. module: bf_approval
+#: model:mail.template,subject:bf_approval.mail_template_approval_invite
+msgid "Your approval is requested: {{ object.request_id.name }}"
+msgstr "Votre approbation est demandée : {{ object.request_id.name }}"
+
+#. module: bf_approval
+#: model:mail.template,subject:bf_approval.mail_template_approval_code
+msgid "Your verification code: {{ object.request_id.name }}"
+msgstr "Votre code de vérification : {{ object.request_id.name }}"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "approved"
+msgstr "a approuvé"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.mail_body_approval_request
+msgid "asks for your approval on:"
+msgstr "vous demande votre approbation sur :"
+
+#. module: bf_approval
+#: model_terms:ir.ui.view,arch_db:bf_approval.approval_link_page
+msgid "of"
+msgstr "sur"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_line.py:0
+msgid "requested changes"
+msgstr "a demandé une correction"
+
+#. module: bf_approval
+#. odoo-python
+#: code:addons/bf_approval/models/approval_mixin.py:0
+msgid "the request to be sent"
+msgstr "l'envoi de la demande"

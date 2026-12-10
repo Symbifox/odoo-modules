@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The follow-up table: one row per person and request, as in the
+         spreadsheet it replaces. -->
+    <record id="view_bf_approval_line_list" model="ir.ui.view">
+        <field name="name">bf.approval.line.list</field>
+        <field name="model">bf.approval.line</field>
+        <field name="arch" type="xml">
+            <list string="Approvers" editable="bottom" create="0" delete="0"
+                  decoration-success="decision == 'approved'"
+                  decoration-warning="decision == 'changes'">
+                <field name="request_id" readonly="1"/>
+                <field name="res_name" optional="show"/>
+                <field name="res_model_name" optional="hide"/>
+                <field name="partner_id" readonly="1"/>
+                <field name="is_external" string="External" optional="show"/>
+                <field name="required" readonly="1" optional="show"/>
+                <field name="decision" widget="badge"
+                       decoration-success="decision == 'approved'"
+                       decoration-warning="decision == 'changes'"/>
+                <field name="invited_on" optional="show"/>
+                <field name="waiting_days" optional="show"
+                       decoration-danger="waiting_days &gt;= 7"
+                       invisible="decision != 'pending'"/>
+                <field name="deadline" optional="show"
+                       decoration-danger="decision == 'pending' and request_state == 'in_progress' and deadline and deadline &lt; current_date"/>
+                <field name="decision_date" optional="show"/>
+                <field name="answered_through" optional="hide"/>
+                <field name="link_opened_on" optional="hide"/>
+                <field name="reminder_count" optional="hide"/>
+                <field name="comment" readonly="not can_answer"/>
+                <field name="requester_id" widget="many2one_avatar_user" optional="hide"/>
+                <field name="request_state" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="can_answer" column_invisible="1"/>
+                <button name="action_approve" type="object" string="Approve"
+                        icon="fa-check" class="btn-link text-success"
+                        invisible="not can_answer"/>
+                <button name="action_request_changes" type="object"
+                        string="Request changes" icon="fa-pencil"
+                        class="btn-link text-warning"
+                        invisible="not can_answer"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_approval_line_search" model="ir.ui.view">
+        <field name="name">bf.approval.line.search</field>
+        <field name="model">bf.approval.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="request_id"/>
+                <field name="res_name"/>
+                <filter name="to_answer" string="Waiting for my answer"
+                        domain="[('user_id', '=', uid), ('decision', '=', 'pending'), ('request_state', '=', 'in_progress')]"/>
+                <separator/>
+                <filter name="awaited" string="Awaited"
+                        domain="[('decision', '=', 'pending'), ('request_state', '=', 'in_progress')]"/>
+                <filter name="overdue" string="Overdue"
+                        domain="[('decision', '=', 'pending'), ('request_state', '=', 'in_progress'), ('deadline', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="changes" string="Changes requested" domain="[('decision', '=', 'changes')]"/>
+                <separator/>
+                <filter name="external" string="Outside guests" domain="[('is_external', '=', True)]"/>
+                <filter name="my_requests" string="My requests" domain="[('requester_id', '=', uid)]"/>
+                <separator/>
+                <filter name="open_requests" string="Ongoing requests" domain="[('request_state', '=', 'in_progress')]"/>
+                <group>
+                    <filter name="group_request" string="Request" context="{'group_by': 'request_id'}"/>
+                    <filter name="group_partner" string="Approver" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_decision" string="Answer" context="{'group_by': 'decision'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_approval_line_to_answer" model="ir.actions.act_window">
+        <field name="name">Waiting for my answer</field>
+        <field name="res_model">bf.approval.line</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_to_answer': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing is waiting for your answer</p>
+        </field>
+    </record>
+
+    <record id="action_bf_approval_line_follow_up" model="ir.actions.act_window">
+        <field name="name">Follow-up</field>
+        <field name="res_model">bf.approval.line</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_open_requests': 1, 'search_default_group_request': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No ongoing approval</p>
+            <p>Each row is one person on one request: who still has to answer,
+               since when, and what is overdue.</p>
+        </field>
+    </record>
+</odoo>

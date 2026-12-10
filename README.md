@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**330 modules are BUSL-1.1.** The source is published and auditable, and **you
+**334 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -96,6 +96,10 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_appointment_poll` | Symbifox Appointment Polls | 18.0.1.19.1 | BUSL-1.1 | Availability polling: propose slots, collect answers, book the meeting |
 | `bf_appointment_visit` | Symbifox Property Showings | 18.0.1.2.2 | BUSL-1.1 | Showing appointments for real estate: seller availability, visit register, approval loop, occupied dwellings |
 | `bf_appointment_visit_property` | Visites de propriétés — pont Immeubles | 18.0.1.0.0 | LGPL-3 | Show a dwelling from your portfolio without retyping its address: address, occupant and the 24-hour notice for a rented unit come from the Immeubles socle |
+| `bf_approval` | Approvals | 18.0.1.1.2 | BUSL-1.1 | Ask several people, inside or outside the company, to approve any record, and follow who has answered without a spreadsheet |
+| `bf_approval_document` | Approvals - Document versions | 18.0.1.0.1 | BUSL-1.1 | Ask colleagues and outside guests to approve a document version before it is approved or published |
+| `bf_approval_meeting` | Approvals - Meeting notes | 18.0.1.0.1 | BUSL-1.1 | Ask the participants of a meeting, outside guests included, to approve its notes |
+| `bf_approval_sign` | Approvals - Signature | 18.0.1.0.1 | BUSL-1.1 | Let outside guests answer an approval request by signing the document with Sign, each on their own copy |
 | `bf_apps_menu` | Menu des applications cherchable | 18.0.1.2.0 | LGPL-3 | The apps menu becomes a keyboard-searchable grid of icons; on a phone, Odoo's own drawer gets the same search field |
 | `bf_attachment_version` | Versionnement des pièces jointes | 18.0.1.2.0 | BUSL-1.1 | Keeps the previous content whenever an attachment is overwritten |
 | `bf_avatar` | Symbifox Avatars | 18.0.1.1.0 | BUSL-1.1 | An avatar in your house style for anyone without a photo, and a builder to make your own |
@@ -586,7 +590,7 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **330 modules: BUSL-1.1.** Production use for your own internal business
+- **334 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later four years after its release**.

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_bf_approval" model="ir.module.category">
+        <field name="name">Approvals</field>
+        <field name="sequence">60</field>
+    </record>
+
+    <!-- Every employee can request an approval and answer their own. Managers
+         see every request and choose the models where approvals appear. -->
+    <record id="group_bf_approval_manager" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="category_id" ref="module_category_bf_approval"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Seeing is not changing. A request is SEEN by its requester, its
+         approvers and its followers (approvers see each other's answers, as
+         in the spreadsheet), but only its requester CHANGES it: the write
+         right is also what lets one edit or delete the thread's messages,
+         replace the attached file or subscribe someone else. -->
+    <record id="rule_bf_approval_request_read" model="ir.rule">
+        <field name="name">Approval requests: seen by requester, approvers, followers</field>
+        <field name="model_id" ref="model_bf_approval_request"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|', '|', ('requester_id', '=', user.id), ('line_ids.user_id', '=', user.id), ('message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_bf_approval_request_change" model="ir.rule">
+        <field name="name">Approval requests: changed by their requester</field>
+        <field name="model_id" ref="model_bf_approval_request"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[('requester_id', '=', user.id)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_bf_approval_request_manager" model="ir.rule">
+        <field name="name">Approval requests: managers see all</field>
+        <field name="model_id" ref="model_bf_approval_request"/>
+        <field name="groups" eval="[(4, ref('group_bf_approval_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_bf_approval_line_read" model="ir.rule">
+        <field name="name">Approvers: lines of the requests one can see</field>
+        <field name="model_id" ref="model_bf_approval_line"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|', '|', ('request_id.requester_id', '=', user.id), ('request_id.line_ids.user_id', '=', user.id), ('request_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <!-- The approver writes their own line (their reason); the model's own
+         checks say which fields. -->
+    <record id="rule_bf_approval_line_write" model="ir.rule">
+        <field name="name">Approvers: own line, or the requester's lines</field>
+        <field name="model_id" ref="model_bf_approval_line"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">['|', ('request_id.requester_id', '=', user.id), ('user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_bf_approval_line_compose" model="ir.rule">
+        <field name="name">Approvers: added and removed by the requester</field>
+        <field name="model_id" ref="model_bf_approval_line"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[('request_id.requester_id', '=', user.id)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+    <record id="rule_bf_approval_line_manager" model="ir.rule">
+        <field name="name">Approvers: managers see all</field>
+        <field name="model_id" ref="model_bf_approval_line"/>
+        <field name="groups" eval="[(4, ref('group_bf_approval_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <!-- A transient model without a rule is readable by everyone. -->
+    <record id="rule_bf_approval_answer_own" model="ir.rule">
+        <field name="name">Request changes window: one's own</field>
+        <field name="model_id" ref="model_bf_approval_answer"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_bf_approval_request_company" model="ir.rule">
+        <field name="name">Approval requests: allowed companies</field>
+        <field name="model_id" ref="model_bf_approval_request"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_approval_line_company" model="ir.rule">
+        <field name="name">Approvers: allowed companies</field>
+        <field name="model_id" ref="model_bf_approval_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

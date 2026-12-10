@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+      The outside guest's page. Receives dictionaries only,
+      never a record: see controllers/main.py. Rendered in the guest's language
+      (`lang` of the context): the texts below are the English source,
+      translated by i18n/*.po like the rest of the module.
+
+      Colours: the brand primary is never text on a light background. It
+      colours borders and the main button, whose text colour is computed for
+      contrast (`brand['on_primary']`).
+    -->
+    <template id="approval_link_page" name="Approvals: outside guest page">
+        <!-- The DOCTYPE comes as a variable: written as a text node here, it
+             makes Odoo extract NO term from the template,
+             and the page would never be translated. -->
+        <t t-out="doctype"/>
+        <html t-att-lang="html_lang">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta name="robots" content="noindex, nofollow"/>
+                <title><t t-esc="demande['name']"/> · <t t-esc="brand['company']"/></title>
+                <style>
+                    :root { --bf-primary: <t t-esc="brand['primary']"/>; --bf-dark: <t t-esc="brand['dark']"/>;
+                            --bf-on-primary: <t t-esc="brand['on_primary']"/>; }
+                    body { margin:0; font-family: Lexend, system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+                           background:#f4f6f8; color:#2E3132; }
+                    .bf-header { background:var(--bf-dark); color:#fff; padding:16px 24px;
+                                 display:flex; align-items:center; gap:14px; }
+                    .bf-header img { max-height:34px; }
+                    .bf-header .t { font-weight:600; font-size:16px; }
+                    .bf-accent { height:4px; background:var(--bf-primary); }
+                    .bf-wrap { max-width:680px; margin:32px auto 56px; padding:0 16px; }
+                    .bf-card { background:#fff; border:1px solid #e3e7eb; border-radius:10px;
+                               padding:24px; margin-bottom:20px; overflow-wrap:anywhere; }
+                    .bf-kicker { margin:0 0 4px; font-size:12px; font-weight:600; letter-spacing:0.6px;
+                                 text-transform:uppercase; color:#6B7280; }
+                    h1 { font-size:23px; margin:0 0 8px; line-height:1.3; }
+                    h2 { font-size:17px; margin:0 0 12px; padding-left:10px;
+                         border-left:4px solid var(--bf-primary); }
+                    .bf-meta { color:#4B5563; font-size:15px; margin:0; line-height:24px; }
+                    .bf-prose { color:#374151; font-size:15px; line-height:24px; margin:14px 0 0; }
+                    .bf-prose img { max-width:100%; height:auto; }
+                    .bf-prose table { display:block; max-width:100%; overflow-x:auto; }
+                    .bf-doc { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+                    .bf-sha { font-family:monospace; font-size:12px; color:#6B7280; word-break:break-all; margin:10px 0 0; }
+                    .bf-btn { display:inline-block; border:1px solid #cfd6dc; border-radius:8px; padding:11px 16px;
+                              font-size:15px; font-weight:600; color:var(--bf-dark); background:#fff;
+                              text-decoration:none; cursor:pointer; font-family:inherit; }
+                    .bf-btn:hover, .bf-btn:focus { border-color:var(--bf-primary); }
+                    .bf-btn-main { background:var(--bf-primary); color:var(--bf-on-primary); border-color:var(--bf-primary); }
+                    .bf-btn-main:hover, .bf-btn-main:focus { outline:3px solid var(--bf-dark); outline-offset:2px; }
+                    .bf-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+                    .bf-actions .bf-btn { flex:1 1 200px; }
+                    label { display:block; font-weight:600; font-size:14px; margin:0 0 6px; }
+                    textarea { width:100%; min-height:110px; box-sizing:border-box; font:inherit; font-size:15px;
+                               padding:10px 12px; border:1px solid #cfd6dc; border-radius:8px; }
+                    .bf-hint { color:#6B7280; font-size:13px; margin:6px 0 0; }
+                    .bf-code { width:100%; box-sizing:border-box; font-size:26px; letter-spacing:8px; text-align:center;
+                               padding:12px; border:1px solid #cfd6dc; border-radius:8px; }
+                    .bf-err { background:#fdecea; color:#b3261e; border:1px solid #f5c2bd; border-radius:8px;
+                              padding:12px 14px; font-size:14px; margin:0 0 16px; }
+                    .bf-ok { background:#e7f6ec; color:#1b6b38; border:1px solid #b9e2c6; border-radius:8px;
+                             padding:12px 14px; font-size:14px; margin:0 0 16px; }
+                    .bf-status { display:inline-block; font-size:13px; font-weight:600; padding:3px 10px;
+                                 border-radius:999px; margin:0 0 12px; }
+                    .s-approved { background:#e7f6ec; color:#1b6b38; }
+                    .s-changes { background:#fff4e5; color:#8a4b00; }
+                    .s-closed { background:#f1f2f4; color:#4B5563; }
+                    .bf-quote { background:#F5F7FA; border-left:3px solid var(--bf-primary); padding:10px 14px;
+                                white-space:pre-wrap; color:#374151; font-size:15px; margin:10px 0 0; }
+                    .bf-foot { color:#6B7280; font-size:12px; text-align:center; margin-top:8px; }
+                </style>
+            </head>
+            <body>
+                <div class="bf-header">
+                    <img t-att-src="brand['logo_url']" alt=""/>
+                    <span class="t"><t t-esc="brand['company']"/></span>
+                </div>
+                <div class="bf-accent"/>
+                <main class="bf-wrap">
+                    <div class="bf-card">
+                        <p class="bf-kicker">Approval request <t t-esc="demande['reference']"/></p>
+                        <h1 t-esc="demande['name']"/>
+                        <p class="bf-meta">Asked by <strong t-esc="demande['requester']"/></p>
+                        <p t-if="demande['res_name']" class="bf-meta">About: <t t-esc="demande['res_name']"/></p>
+                        <p t-if="demande['deadline']" class="bf-meta">Please answer by <strong t-esc="demande['deadline']"/></p>
+                        <div t-if="demande.get('description')" class="bf-prose" t-out="demande['description']"/>
+                    </div>
+
+                    <div t-if="document" class="bf-card">
+                        <h2>Document</h2>
+                        <div class="bf-doc">
+                            <a class="bf-btn" t-att-href="document['url']" rel="nofollow">Download <t t-esc="document['name']"/></a>
+                        </div>
+                        <p t-if="document['sha256']" class="bf-sha">SHA-256 fingerprint, taken when the request was sent: <t t-esc="document['sha256']"/></p>
+                    </div>
+
+                    <!-- Identity: a code emailed to the guest -->
+                    <div t-if="etape == 'code'" class="bf-card">
+                        <h2>Check that it is you</h2>
+                        <div t-if="erreur == 'code_wrong'" class="bf-err">Wrong or expired code. Try again, or ask for a new code.</div>
+                        <div t-if="erreur == 'code_wait'" class="bf-err">A code was just sent, or too many codes were sent. Wait a moment, then try again.</div>
+                        <div t-if="info == 'code_sent'" class="bf-ok">Code sent. It is valid for 10 minutes.</div>
+                        <p class="bf-meta">Before you answer, type the 6-digit code that we email to <strong t-esc="masque"/>.</p>
+                        <form method="post" t-attf-action="#{base}/code">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <label for="bf-code" style="margin-top:14px;">Code</label>
+                            <input id="bf-code" type="text" name="code" class="bf-code" inputmode="numeric"
+                                   autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"/>
+                            <div class="bf-actions">
+                                <button type="submit" class="bf-btn bf-btn-main">Check the code</button>
+                            </div>
+                        </form>
+                        <form method="post" t-attf-action="#{base}/code/envoyer">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="bf-actions">
+                                <button type="submit" class="bf-btn">Email me a code</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- The answer -->
+                    <div t-if="etape == 'answer'" class="bf-card">
+                        <h2>Your answer</h2>
+                        <div t-if="erreur == 'reason_missing'" class="bf-err">To request changes, say what must change.</div>
+                        <div t-if="erreur == 'not_open'" class="bf-err">This answer can no longer be given.</div>
+                        <p class="bf-meta" style="margin-bottom:14px;"><t t-esc="personne['name']"/>, do you approve?
+                            <t t-if="demande.get('required')">Answers received: <t t-esc="demande['received']"/> of <t t-esc="demande['required']"/>.</t></p>
+                        <form method="post" t-attf-action="#{base}/repondre">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <label for="bf-motif">Comment</label>
+                            <textarea id="bf-motif" name="motif" maxlength="2000" t-esc="motif"/>
+                            <p class="bf-hint">Optional to approve. Required to request changes: say what must change.</p>
+                            <div class="bf-actions">
+                                <button type="submit" name="decision" value="approved" class="bf-btn bf-btn-main">I approve</button>
+                                <button type="submit" name="decision" value="changes" class="bf-btn">I request changes</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Already answered -->
+                    <div t-if="etape == 'answered'" class="bf-card">
+                        <h2>Your answer</h2>
+                        <div t-if="erreur == 'not_open'" class="bf-err">Your answer was already recorded: it no longer changes.</div>
+                        <span t-if="personne['decision'] == 'approved'" class="bf-status s-approved">You approved</span>
+                        <span t-if="personne['decision'] == 'changes'" class="bf-status s-changes">You requested changes</span>
+                        <p class="bf-meta">Recorded on <t t-esc="personne['date']"/>. Thank you.</p>
+                        <p t-if="personne['comment']" class="bf-quote" t-esc="personne['comment']"/>
+                        <p class="bf-hint">An answer given no longer changes. If something must change, contact <t t-esc="demande['requester']"/>.</p>
+                    </div>
+
+                    <div t-if="etape == 'closed'" class="bf-card">
+                        <span class="bf-status s-closed">Closed</span>
+                        <p class="bf-meta">This request is no longer waiting for answers.</p>
+                    </div>
+
+                    <div t-if="etape == 'cancelled'" class="bf-card">
+                        <span class="bf-status s-closed">Cancelled</span>
+                        <p class="bf-meta">This request was cancelled. Nothing is expected from you.</p>
+                    </div>
+
+                    <p class="bf-foot">This link is personal: please do not forward it.</p>
+                </main>
+            </body>
+        </html>
+    </template>
+</odoo>
