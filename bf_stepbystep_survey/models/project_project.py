@@ -11,6 +11,7 @@ pour deux bénéficiaires, et leurs pages publiées le montrent.
 Une clé par client ferait lire au second client la réponse du premier, et la lui
 ferait écraser. Le mandat est la seule clé qui ne confond rien.
 """
+import uuid
 from datetime import timedelta
 
 from odoo import Command, _, api, fields, models
@@ -246,6 +247,39 @@ class ProjectProject(models.Model):
                        nom=reponse.partner_id.display_name or reponse.email or "?"),
                 subtype_xmlid="mail.mt_note")
         return True
+
+    def _progression_apres_changement_de_partie(self):
+        """🔴 La page vient de changer d'adresse : la partie qu'elle nomme a
+        changé (bf_stepbystep_clients 18.0.2.13.0).
+
+        La réponse du mandat a SON propre lien (`/survey/<sondage>/<clé de la
+        réponse>`), où la page a redirigé l'ancien client. Gardée, elle restait
+        ouverte à l'ancien client, qui continuait de la remplir puis relisait ce
+        que le nouveau y écrivait ; et le nouveau héritait de ses réponses, ou
+        d'un « reçu » pour un questionnaire qu'il n'a pas rempli.
+
+        Donc la réponse est détachée, comme par le bouton (et ce mandat ne
+        reprend plus de réponse d'office) ; non finie, sa clé change aussi, et
+        l'ancien lien cesse de s'ouvrir. Une réponse finie garde sa clé : ce
+        sont les réponses de l'ancien client, à son nom, plus celles du mandat.
+        Sans contrôle de droit : c'est le renouvellement qui appelle, en sudo.
+        """
+        super()._progression_apres_changement_de_partie()
+        for projet in self.sudo():
+            reponse = projet.progression_survey_answer_id
+            if not reponse:
+                continue
+            projet.write({
+                "progression_survey_answer_id": False,
+                "progression_survey_skip_ids": [Command.link(reponse.id)],
+            })
+            if reponse.state != ETAT_FINI:
+                reponse.sudo().access_token = str(uuid.uuid4())
+            projet.message_post(
+                body=_("Questionnaire: the answer of %(nom)s was detached from "
+                       "this mandate. The client's next click starts a new one.",
+                       nom=reponse.partner_id.display_name or reponse.email or "?"),
+                subtype_xmlid="mail.mt_note")
 
     def _progression_survey_ouvrir(self, partenaire=None):
         """La réponse à servir au client, créée au premier geste.

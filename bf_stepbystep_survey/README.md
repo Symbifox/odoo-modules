@@ -41,6 +41,25 @@ the page, so the answer's token stops travelling in addresses, bookmarks and
 proxy logs. The redirect then hands over to the `survey` module, which renders
 the questionnaire, resumes it at the right page and records the answers.
 
+### When the party the page names changes (v18.0.1.3.0)
+
+With `bf_stepbystep_clients` 18.0.2.13.0, the page gets a new address when the
+party it names changes (the customer, or the beneficiary through its bridge).
+The answer has its own direct link, where the page sent the previous client:
+kept, it let them go on filling the answer the mandate would serve to the new
+client, and read what the new one wrote. So the answer is **detached**, as by
+the button (this mandate then takes over no answer by itself), and a note says
+so. An unfinished answer also gets a new token: its old link stops opening. A
+finished answer keeps its token: those are the previous client's answers, under
+their name, no longer the mandate's. The new client's first click starts a new
+answer.
+
+The direct link also follows the page's read guard: when the page answers 404
+because the party it names is no longer the one its address was issued to (a
+path the write hooks do not follow), the answer it carries answers « access
+denied » on every survey route (fill, submit, print). Copying or publishing the
+page's address then detaches the answer as above.
+
 ### The answer the company already has (v18.0.1.2.0)
 
 A client often receives the questionnaire first through a personal link in an
@@ -144,5 +163,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-27, this version converts automatically to
+- **Change Date**: on 2030-12-10, this version converts automatically to
   **LGPL-3.0-or-later**.

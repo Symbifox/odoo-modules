@@ -25,7 +25,15 @@
     #   un lien de courriel au lieu d'en créer une seconde. Rien n'est repris
     #   quand la page nomme un payeur qui a l'air d'un donneur d'ordre. Une
     #   réponse déjà finie ramène le client à sa page, qui dit « reçu ».
-    "version": "18.0.1.2.0",
+    # 18.0.1.3.0: quand la partie que la page nomme change, la page change
+    #   d'adresse (bf_stepbystep_clients 18.0.2.13.0) ET la réponse du mandat
+    #   est détachée ; non finie, son lien direct cesse de s'ouvrir. L'ancien
+    #   client continuait de la remplir par ce lien, et le nouveau héritait de
+    #   ses réponses. Le lien direct suit aussi la garde de lecture de la page :
+    #   refusé tant que la page répond 404 (chemin hors crochets). ⚠️ Exige
+    #   bf_stepbystep_clients >= 18.0.2.13.0
+    #   (`_progression_apres_changement_de_partie`) : poser les deux ensemble.
+    "version": "18.0.1.3.0",
     "category": "Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

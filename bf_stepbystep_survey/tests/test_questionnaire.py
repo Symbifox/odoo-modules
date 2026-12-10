@@ -52,9 +52,16 @@ class TestBoutonDuQuestionnaire(HttpCase, _AvecQuestionnaire):
         super().setUp()
         self.projet, self.colonnes = self._mandat(self.env)
         self.projet.action_progression_portal_publish()
-        self.jeton = self.projet.progression_portal_token
         self.sondage = self._questionnaire(self.env)
         self.Reponses = self.env["survey.user_input"]
+
+    @property
+    def jeton(self):
+        """Le jeton de la page, lu au moment de la requête : changer le client
+        ou le bénéficiaire du mandat le remplace (bf_stepbystep_clients
+        18.0.2.13.0)."""
+        self.env.invalidate_all()
+        return self.projet.sudo().progression_portal_token
 
     def _page(self, projet=None, jeton=None):
         projet = projet or self.projet
@@ -92,6 +99,88 @@ class TestBoutonDuQuestionnaire(HttpCase, _AvecQuestionnaire):
     # ------------------------------------------------------------------
     # Le bouton
     # ------------------------------------------------------------------
+
+    def test_changer_de_client_detache_la_reponse_et_ferme_son_lien(self):
+        """🔴 La page change d'adresse quand le client
+        change, mais la réponse du mandat a SON lien direct, où la page avait
+        redirigé l'ancien client. Il la remplissait encore, et le nouveau
+        héritait de ses réponses. Elle est détachée, et son lien fermé."""
+        self.projet.progression_survey_id = self.sondage
+        self.assertEqual(self._cliquer().status_code, 303)
+        ancienne = self.projet.sudo().progression_survey_answer_id
+        self.assertTrue(ancienne, "prémisse : une réponse au mandat")
+        cle = ancienne.access_token
+        lien = "/survey/%s/%s" % (self.sondage.access_token, cle)
+        # ⚠️ Odoo rend son « accès refusé » en 200, et la page d'erreur porte
+        # aussi des classes `o_survey_form` : seul le gabarit rendu
+        # (`data-main-object`) dit si la clé est reconnue, quelle que soit la
+        # langue. (Le questionnaire d'essai, sans page, rend `survey_void_content`
+        # à une clé reconnue : la clé se juge AVANT le contenu.)
+        def gabarit(xmlid):
+            return 'data-main-object="ir.ui.view(%s,)"' % self.env.ref(xmlid).id
+        self.assertNotIn(gabarit("survey.survey_access_error"),
+                         self.url_open(lien, allow_redirects=False).text,
+                         "prémisse : le lien direct reconnaît la clé")
+        nouveau = self.env["res.partner"].create({
+            "name": "Nouveau client inc.", "is_company": True})
+        self.projet.partner_id = nouveau
+        self.env.invalidate_all()
+        self.assertFalse(self.projet.sudo().progression_survey_answer_id)
+        self.assertIn(ancienne, self.projet.sudo().progression_survey_skip_ids)
+        self.assertNotEqual(ancienne.sudo().access_token, cle)
+        self.assertIn(gabarit("survey.survey_access_error"),
+                      self.url_open(lien, allow_redirects=False).text)
+        # Le nouveau client repart d'une réponse neuve, à son nom.
+        self.assertEqual(self._cliquer().status_code, 303)
+        neuve = self.projet.sudo().progression_survey_answer_id
+        self.assertTrue(neuve)
+        self.assertNotEqual(neuve, ancienne)
+        self.assertEqual(neuve.partner_id, nouveau)
+
+    def test_une_partie_changee_hors_des_crochets_ferme_aussi_le_lien_de_la_reponse(self):
+        """🔴 Un chemin que les crochets ne suivent pas (ici du SQL)
+        ne détache rien ; la page répond 404, et le lien direct de la réponse
+        doit se fermer lui aussi. Copier l'adresse détache ensuite la réponse."""
+        def gabarit(xmlid):
+            return 'data-main-object="ir.ui.view(%s,)"' % self.env.ref(xmlid).id
+        self.projet.progression_survey_id = self.sondage
+        self._cliquer()
+        reponse = self.projet.sudo().progression_survey_answer_id
+        lien = "/survey/%s/%s" % (self.sondage.access_token, reponse.access_token)
+        impression = "/survey/print/%s?answer_token=%s" % (
+            self.sondage.access_token, reponse.access_token)
+        for adresse in (lien, impression):
+            self.assertNotIn(gabarit("survey.survey_access_error"),
+                             self.url_open(adresse, allow_redirects=False).text, "prémisse")
+        nouveau = self.env["res.partner"].create({"name": "Nouveau client inc.", "is_company": True})
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE project_project SET partner_id = %s WHERE id = %s",
+                            (nouveau.id, self.projet.id))
+        self.env.invalidate_all()
+        self.assertEqual(self.projet.sudo().progression_survey_answer_id, reponse,
+                         "prémisse : aucun crochet n'a joué")
+        self.assertIn(gabarit("survey.survey_access_error"),
+                      self.url_open(lien, allow_redirects=False).text)
+        self.assertIn(gabarit("survey.survey_access_error"),
+                      self.url_open(impression, allow_redirects=False).text)
+        self.projet.action_progression_portal_copy_link()
+        self.env.invalidate_all()
+        self.assertFalse(self.projet.sudo().progression_survey_answer_id)
+
+    def test_changer_de_client_detache_une_reponse_finie_sans_changer_sa_cle(self):
+        """Finie, ce sont les réponses de l'ancien client, à son nom : il les
+        garde. Mais le mandat ne les sert plus, ni ne dit « reçu »."""
+        self.projet.progression_survey_id = self.sondage
+        self._cliquer()
+        ancienne = self.projet.sudo().progression_survey_answer_id
+        ancienne.sudo().state = "done"
+        cle = ancienne.access_token
+        self.projet.partner_id = self.env["res.partner"].create({
+            "name": "Nouveau client inc.", "is_company": True})
+        self.env.invalidate_all()
+        self.assertFalse(self.projet.sudo().progression_survey_answer_id)
+        self.assertEqual(ancienne.sudo().access_token, cle)
+        self.assertEqual(self.projet._progression_survey_etat(), "ouvert")
 
     def test_sans_questionnaire_rien_du_tout_sur_la_page(self):
         """Le bloc est ABSENT, pas vide. ⚠️ Mesurer la seule absence du libellé

@@ -1,5 +1,22 @@
 # Changelog
 
+## 18.0.1.3.0 (2026-12-10)
+
+When the party the page names changes, the page gets a new address
+(`bf_stepbystep_clients` 18.0.2.13.0) **and the mandate's answer is detached**.
+The previous client could go on filling it through its direct link, and the new
+client inherited their answers. An unfinished answer gets a new token, so its
+old link stops opening; a finished one keeps its token (those are the previous
+client's answers, no longer the mandate's).
+
+The answer's direct link also follows the page's read guard: while the page
+answers 404 because it names another party than the one its address was issued
+to (a path the write hooks do not follow), the answer it carries answers
+« access denied » on the fill and print routes. Copying or publishing the page's
+address then detaches it.
+
+⚠️ Requires `bf_stepbystep_clients` >= 18.0.2.13.0: upgrade both together.
+
 ## 18.0.1.2.0 (2026-11-27)
 
 The button picks up the answer the company **already has**. When the client
