@@ -7,7 +7,7 @@ Custom Odoo 18 Community Edition modules developed by [Les services de consultat
 Every module in this repository ships its full source. What differs is what you
 may do with it, and there are three regimes.
 
-**116 modules are LGPL-3.** Use them, modify them, redistribute them, build a
+**117 modules are LGPL-3.** Use them, modify them, redistribute them, build a
 product on them. Nothing is asked in return. These are the single-purpose
 modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
@@ -201,6 +201,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_document_export` | Policies & Procedures Export | 18.0.1.1.4 | BUSL-1.1 | Reproduce the policy and procedure registry as a folder tree: ZIP export with best-practice templates, classification plans, master list and manifest |
 | `bf_document_export_nextcloud` | Policies & Procedures Export - Nextcloud | 18.0.1.2.2 | BUSL-1.1 | Deposit the exported registry in a Nextcloud folder (only what changed, never overwriting, never deleting) and read the Nextcloud files behind external documents |
 | `bf_document_nextcloud_sync` | Document Nextcloud Sync | 18.0.1.7.1 | LGPL-3 | Document sync between Odoo and Nextcloud via WebDAV |
+| `bf_document_protection` | BF Document Protection | 18.0.2.1.0 | LGPL-3 | Password, watermark and restrictions on the PDFs of a mandate, by document type |
 | `bf_document_request` | Secure Transfer: Document Requests | 18.0.1.2.3 | BUSL-1.1 | Request documents from a client by email or text message, which they photograph or attach from their phone or computer: catalogue, deadline, per-document retention, hash-chained log |
 | `bf_document_request_privacy` | Document Requests: Privacy Bridge (Quebec Law 25) | 18.0.1.1.1 | BUSL-1.1 | Attach the expiry policy to the retention schedule, and record in the destruction register what a request's expiry deletes |
 | `bf_editorial` | Atelier éditorial | 18.0.1.12.1 | BUSL-1.1 | Editorial calendar, measured cadence and publication gates for the blog: state is derived, only decisions are stored |
@@ -589,7 +590,7 @@ file inside each module governs and carries its exact parameters.
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later four years after its release**.
-- **116 modules: LGPL-3.** Use, modify and redistribute them freely. The
+- **117 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
 - **14 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
   Community Association code that is itself AGPL-3. Five are the fundraising

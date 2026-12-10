@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_bf_doc" model="ir.ui.view">
+        <field name="name">res.config.settings.form.bf_document_protection</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="project.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='project']" position="inside">
+                <block title="Document protection" name="bf_document_protection">
+                    <setting id="bf_doc_protect_new_projects"
+                             help="New projects start protected, with a random password. Each document type sets what protection means.">
+                        <field name="bf_doc_protect_new_projects"/>
+                        <div class="mt8">
+                            <button name="%(bf_document_protection.bf_document_protection_type_action)d"
+                                    type="action" string="Document types" icon="oi-arrow-right"
+                                    class="btn-link"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

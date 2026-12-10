@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="document_type_default" model="bf.document.protection.type">
+        <field name="name">Mandate document</field>
+        <field name="sequence">100</field>
+        <field name="is_default" eval="True"/>
+        <field name="encrypt" eval="True"/>
+        <field name="watermark" eval="True"/>
+        <field name="allow_print" eval="True"/>
+        <field name="allow_copy" eval="True"/>
+        <field name="allow_modify" eval="False"/>
+    </record>
+</odoo>

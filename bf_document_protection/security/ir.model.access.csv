@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_document_protection_type_user,bf.document.protection.type user,model_bf_document_protection_type,base.group_user,1,0,0,0
+access_bf_document_protection_type_manager,bf.document.protection.type manager,model_bf_document_protection_type,project.group_project_manager,1,1,1,1
+access_bf_document_password_manager,bf.document.password manager,model_bf_document_password,project.group_project_manager,1,1,1,1

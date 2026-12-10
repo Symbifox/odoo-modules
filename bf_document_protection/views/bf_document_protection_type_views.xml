@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="bf_document_protection_type_view_list" model="ir.ui.view">
+        <field name="name">bf.document.protection.type.list</field>
+        <field name="model">bf.document.protection.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="is_default"/>
+                <field name="encrypt"/>
+                <field name="watermark"/>
+                <field name="allow_print"/>
+                <field name="allow_copy"/>
+                <field name="allow_modify"/>
+                <field name="report_ids" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="bf_document_protection_type_view_form" model="ir.ui.view">
+        <field name="name">bf.document.protection.type.form</field>
+        <field name="model">bf.document.protection.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Meeting minutes"/></h1>
+                    </div>
+                    <group>
+                        <group string="Protection">
+                            <field name="encrypt"/>
+                            <field name="watermark"/>
+                        </group>
+                        <group string="Restrictions">
+                            <field name="allow_print"/>
+                            <field name="allow_copy"/>
+                            <field name="allow_modify"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="is_default"/>
+                        <field name="report_ids" widget="many2many_tags"
+                               invisible="is_default"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="bf_document_protection_type_action" model="ir.actions.act_window">
+        <field name="name">Document types</field>
+        <field name="res_model">bf.document.protection.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a document type</p>
+            <p>Each type has its protection profile: password, watermark,
+                restrictions. The PDFs of a protected mandate follow the
+                profile of their type.</p>
+        </field>
+    </record>
+
+    <menuitem id="bf_document_protection_type_menu" name="Document types"
+              parent="project.menu_project_config" action="bf_document_protection_type_action"
+              sequence="60" groups="project.group_project_manager"/>
+</odoo>

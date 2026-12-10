@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A manager sees the passwords of the projects of the companies open to them only. -->
+    <record id="bf_document_password_company_rule" model="ir.rule">
+        <field name="name">Mandate passwords: multi-company</field>
+        <field name="model_id" ref="model_bf_document_password"/>
+        <field name="domain_force">['|', ('project_id.company_id', '=', False), ('project_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
