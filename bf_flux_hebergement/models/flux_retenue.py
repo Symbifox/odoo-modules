@@ -10,7 +10,7 @@ from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .exposition import (
     NIVEAUX, NOM_LOGICIEL_MIN, RANG, bornes, motif_nom, motif_voisin, noms_d_image, plat, retirer_voisins,
-    verdict_version, version_tuple,
+    titre_du_voisin, verdict_version, version_tuple,
 )
 
 ETATS_EN_SERVICE = ("active", "to_disconnect")
@@ -52,10 +52,12 @@ class HostingSoftware(models.Model):
              "Workspace pour OnlyOffice Docs, Zimbra pour son paquet OnlyOffice). "
              "Leurs noms sont retirés du texte avant d'y chercher le nôtre : s'il "
              "n'y figure plus, l'avis ne nous nomme pas ; s'il y figure encore, "
-             "ce logiciel est au plus « possible », jamais « touché ». Des noms "
+             "ce logiciel est au plus « possible », jamais « touché », sauf quand le "
+             "titre ne nomme que le voisin et que le texte ne cite qu'un de nos "
+             "composants (nginx) : hors pile. Des noms "
              "de produits seulement : le détail de l'exposition part au modèle "
              "d'IA. Un nom court et courant plafonne tous les avis qui le "
-             "contiennent.")
+             "contiennent, et écarte ceux qui le portent au titre.")
 
     @api.constrains("flux_voisins", "flux_alias", "name", "docker_image")
     def _flux_verifier_voisins(self):
@@ -198,6 +200,7 @@ class FluxRetenue(models.Model):
             elem = ret.element_id
             brut = " ".join(filter(None, [elem.titre, elem.resume]))
             texte = plat(brut)
+            titre = plat(elem.titre)
             # Les notes de version (« upgrade to 35.0.4 ») ne disent pas une
             # version touchée : une version plus récente n'est pas une faille.
             sources = elem.with_context(active_test=False).source_ids
@@ -210,6 +213,13 @@ class FluxRetenue(models.Model):
                 texte_log, voisins_nommes = retirer_voisins(texte, voisins)
                 if any(m.search(texte_log) for m in propres):
                     nommes.append((log, srvs, False, voisins_nommes))
+                    continue
+                # Le texte ne nous trouve que par un composant (nginx) et le titre ne
+                # nomme que le voisin (« NGINX Gateway Fabric Vulnerability ») : l'avis
+                # porte sur le voisin et le nginx qu'il embarque. Un corps qui nomme
+                # notre logiciel lui-même (« ONLYOFFICE Docs before 10.0.1 ») est lu
+                # plus haut et n'est jamais écarté par le titre.
+                if voisins_nommes and titre_du_voisin(titre, voisins, propres + [m for _n, m in alias]):
                     continue
                 par_alias = [n for n, m in alias if m.search(texte_log)]
                 if par_alias:

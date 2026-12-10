@@ -18,7 +18,11 @@ Un **produit voisin** porte notre nom dans le sien (« NGINX Unit » pour nginx,
 « ONLYOFFICE Workspace » pour OnlyOffice Docs). Ses noms sont retirés du texte
 avant qu'on y cherche le nôtre : si le nôtre n'y figure plus, l'avis ne nous
 nomme pas ; s'il y figure encore, le logiciel est au plus « possible », jamais
-« touché » (l'avis parle peut-être de l'autre produit).
+« touché » (l'avis parle peut-être de l'autre produit). Sauf quand le TITRE
+nomme le voisin sans nous nommer et que le texte ne nous trouve que par un
+composant : l'avis porte alors sur le voisin, et ce que son corps dit du nginx
+que NGINX Gateway Fabric embarque ne nous vise pas. Hors pile. Un corps qui
+nomme notre logiciel lui-même est toujours lu.
 
 C'est une lecture déterministe, faite en Python : elle se relit et se
 corrige. Gen la reçoit avec l'élément et s'en sert pour sa note ; il ne la
@@ -144,6 +148,19 @@ def retirer_voisins(texte, voisins):
         if n:
             trouves.append(nom)
     return texte, trouves
+
+
+def titre_du_voisin(titre, voisins, motifs):
+    """Vrai si le titre nomme un produit voisin et, ce voisin retiré, aucun de
+    nos noms : l'avis porte sur le voisin. Son corps peut alors parler de notre
+    composant (« the NGINX proxy process » d'une CVE de NGINX Gateway Fabric) sans
+    que l'avis nous vise : il est hors pile.
+
+    `titre` est déjà aplati ; `motifs` = nos noms et nos alias. Un titre sans
+    voisin ne décide rien : le corps est lu comme avant. L'appelant ne la consulte
+    que si le texte ne nomme pas notre logiciel lui-même (seulement un alias)."""
+    reste, trouves = retirer_voisins(titre, voisins)
+    return bool(trouves) and not any(m.search(reste) for m in motifs)
 
 
 def noms_d_image(image):

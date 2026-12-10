@@ -337,6 +337,74 @@ class TestProduitsVoisins(PileCase):
         self.assertEqual(autre.exposition_service_ids, self.srv_oo, "B (10.0.2) n'est pas exposé")
         self.assertNotIn(srv_b, autre.exposition_service_ids)
 
+    # CVE de NGINX Gateway Fabric : le corps parle du nginx que le produit embarque.
+    NGF = ("CVE-2026-133570 - NGINX Gateway Fabric Vulnerability",
+           "A vulnerability in NGINX Gateway Fabric may allow an authenticated attacker to inject "
+           "arbitrary NGINX directives into that Gateway's data-plane configuration. An authenticated "
+           "attacker may execute code with the privileges of the NGINX proxy process.")
+
+    def test_titre_du_voisin_seul_hors_pile(self):
+        """Le titre ne nomme que le voisin : hors pile, même si le corps nomme nginx."""
+        ret = self._expo(*self.NGF)
+        self.assertEqual(ret.exposition, "possible", "témoin sans voisin")
+        self.npm.flux_voisins = "NGINX Gateway Fabric"
+        ret._flux_evaluer_exposition()
+        self.assertEqual(ret.exposition, "hors_pile")
+        self.assertFalse(ret.exposition_service_ids)
+        self.assertFalse(ret.exposition_logiciel_ids)
+
+    def test_titre_qui_nous_nomme_aussi_reste_plafonne(self):
+        """Le titre nomme le voisin ET le nôtre : le corps décide, au plus « possible »."""
+        self.npm.flux_voisins = "NGINX Gateway Fabric"
+        ret = self._expo("NGINX Gateway Fabric and nginx: request smuggling",
+                         "NGINX Gateway Fabric before 2.9.2 and nginx before 1.31.9 are affected.")
+        self.assertEqual(ret.exposition, "possible")
+        self.assertIn("NGINX Gateway Fabric", ret.exposition_detail)
+
+    def test_titre_sans_voisin_lit_le_corps(self):
+        """Un bulletin d'éditeur (« Bulletin de sécurité F5 ») : le titre ne décide rien."""
+        self.npm.flux_voisins = "NGINX Gateway Fabric"
+        corps = "NGINX Gateway Fabric before 2.9.2. The NGINX proxy process may crash."
+        self.assertEqual(self._expo("Bulletin de sécurité F5 (A)", corps).exposition, "possible")
+        self.assertEqual(self._expo("Bulletin de sécurité F5 (B)",
+                                    "BIG-IP; NGINX Gateway Fabric before 2.9.2.").exposition, "hors_pile")
+
+    def test_titre_du_voisin_ne_masque_pas_les_autres_logiciels(self):
+        """Le voisin de NPM n'écarte que NPM : ONLYOFFICE nommé au titre reste lu."""
+        self.npm.flux_voisins = "NGINX Gateway Fabric"
+        ret = self._expo("NGINX Gateway Fabric and ONLYOFFICE Docs: XSS",
+                         "ONLYOFFICE Docs before 10.0.1 is affected.")
+        self.assertEqual(ret.exposition, "touche")
+        self.assertEqual(ret.exposition_logiciel_ids, self.oo)
+
+    def test_titres_onlyoffice_inchanges(self):
+        """142121 nomme ONLYOFFICE seul au titre, Zimbra y nomme OnlyOffice : la règle
+        du titre ne les touche pas, ils restent « possible »."""
+        self._voisins("ONLYOFFICE Workspace", "Zimbra")
+        self.assertEqual(self._expo(*self.WS_121).exposition, "possible")
+        self.assertEqual(self._expo(*self.ZIMBRA).exposition, "possible")
+
+    def test_corps_qui_nomme_notre_logiciel_jamais_ecarte_par_le_titre(self):
+        """Retirer « ONLYOFFICE Workspace » du titre emporte le
+        préfixe, et « and Docs » ne nous nomme plus. Le corps nomme notre logiciel
+        avec une version touchée : l'avis reste « possible », comme avant la règle."""
+        self._voisins("ONLYOFFICE Workspace", "Zimbra")
+        ret = self._expo("ONLYOFFICE Workspace and Docs: stored XSS",
+                         "ONLYOFFICE Docs before 10.0.1 and ONLYOFFICE Workspace through 12.8 are affected.")
+        self.assertEqual(ret.exposition, "possible")
+        self.assertEqual(ret.exposition_service_ids, self.srv_oo)
+        zimbra = self._expo("Zimbra Collaboration 10.1.10 Security Update",
+                            "Fixes the bundled ONLYOFFICE Docs before 10.0.1.")
+        self.assertEqual(zimbra.exposition, "possible")
+        ws = self._expo("ONLYOFFICE Workspace: XSS",
+                        "ONLYOFFICE Workspace 12.8 and the ONLYOFFICE service account are affected.")
+        self.assertEqual(ws.exposition, "possible", "notre nom propre reste dans le corps")
+
+    def test_titre_du_voisin_graphie_a_tirets(self):
+        self.npm.flux_voisins = "NGINX Gateway Fabric"
+        ret = self._expo("nginx-gateway-fabric: data-plane injection", self.NGF[1])
+        self.assertEqual(ret.exposition, "hors_pile")
+
     def test_gen_lit_le_voisin(self):
         self._voisins("ONLYOFFICE Workspace")
         ret = self._expo(*self.WS_121)

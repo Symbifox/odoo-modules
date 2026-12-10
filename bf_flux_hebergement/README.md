@@ -13,6 +13,9 @@ installed version with what the text says is affected.
   removed from the text before ours is looked for: if ours is gone, the item
   is not about us; if it still appears elsewhere, the software is at most
   "possible", never "affected", and the detail line names the neighbour.
+  A title that names only the neighbour ("NGINX Gateway Fabric
+  Vulnerability") makes the item off-stack when the text only names one of our
+  components (the nginx it embeds), never when it names our software itself.
 - **The version.** Bounds read in the text ("before 6.1.14", "through 2.6.0",
   "fixed in", "jusqu'à") against each running service's installed version,
   branch by branch.

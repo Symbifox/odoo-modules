@@ -4,7 +4,7 @@
     "summary": "Chaque avis de veille croisé avec les logiciels d'Hébergement et "
                "les services qui tournent : version installée contre version "
                "touchée ; Threat Matrix, bulletin de la pile, vue par client",
-    "version": "18.0.1.2.0",
+    "version": "18.0.1.2.1",
     "category": "Productivity",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -42,7 +42,9 @@ module fait ce tri, en Python et sans modèle :
   onglet, leurs noms sont retirés du texte avant d'y chercher le nôtre : s'il
   n'y figure plus, l'avis ne nous nomme pas ; s'il y figure encore, le
   logiciel est au plus « possible », jamais « touché », et le détail nomme
-  le voisin.
+  le voisin. Un titre qui ne nomme que le voisin (« NGINX Gateway Fabric
+  Vulnerability ») le rend hors pile quand le texte ne cite que notre
+  composant (le nginx qu'il embarque), jamais quand il nomme notre logiciel.
 * **La version.** Les bornes que le texte donne (« before 6.1.14 »,
   « through 2.6.0 », « fixed in », « jusqu'à ») sont comparées à la version
   installée de chaque service en service, branche par branche.
