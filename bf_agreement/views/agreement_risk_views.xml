@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_agreement_risk_form" model="ir.ui.view">
+        <field name="name">bf.agreement.risk.form</field>
+        <field name="model">bf.agreement.risk</field>
+        <field name="arch" type="xml">
+            <form string="Risk">
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. The client's IT supplier does not hand over the admin access"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="agreement_id"/>
+                            <field name="partner_id"/>
+                            <field name="category"/>
+                            <field name="owner"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="probability"/>
+                            <field name="impact"/>
+                            <field name="score"/>
+                            <field name="level"/>
+                            <field name="date_review"/>
+                            <field name="contractual"/>
+                        </group>
+                    </group>
+                    <group string="Description">
+                        <field name="description" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Mitigation">
+                        <field name="mitigation" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_agreement_risk_list" model="ir.ui.view">
+        <field name="name">bf.agreement.risk.list</field>
+        <field name="model">bf.agreement.risk</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="level == 'high' and state == 'open'" decoration-muted="state == 'closed'">
+                <field name="agreement_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="score"/>
+                <field name="level" column_invisible="1"/>
+                <field name="owner"/>
+                <field name="user_id" optional="show"/>
+                <field name="date_review"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_agreement_risk_search" model="ir.ui.view">
+        <field name="name">bf.agreement.risk.search</field>
+        <field name="model">bf.agreement.risk</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="agreement_id"/>
+                <field name="partner_id"/>
+                <filter name="open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="high" string="High" domain="[('level', '=', 'high')]"/>
+                <separator/>
+                <filter name="review_due" string="Review due"
+                        domain="[('state', '=', 'open'), ('date_review', '&lt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_agreement" string="Agreement" context="{'group_by': 'agreement_id'}"/>
+                    <filter name="group_category" string="Category" context="{'group_by': 'category'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_agreement_risk" model="ir.actions.act_window">
+        <field name="name">Risk register</field>
+        <field name="res_model">bf.agreement.risk</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+</odoo>

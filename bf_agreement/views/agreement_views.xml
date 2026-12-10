@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_agreement_form" model="ir.ui.view">
+        <field name="name">bf.agreement.form</field>
+        <field name="model">bf.agreement</field>
+        <field name="arch" type="xml">
+            <form string="Service agreement">
+                <header>
+                    <button name="action_load_type_clauses" type="object" string="Load the type's clauses"
+                            invisible="state != 'draft' or not type_id"
+                            confirm="The clauses of the type replace the clauses already loaded, deviations included. Continue?"/>
+                    <button name="action_send" type="object" string="Mark as sent" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_mark_signed" type="object" string="Mark as signed" class="btn-primary"
+                            invisible="state != 'sent'"/>
+                    <button name="action_activate" type="object" string="Put in force" class="btn-primary"
+                            invisible="state != 'signed'"/>
+                    <button name="action_print" type="object" string="Print"
+                            invisible="not clause_line_ids"/>
+                    <button name="action_close" type="object" string="End"
+                            invisible="state != 'active'"/>
+                    <button name="action_reset_draft" type="object" string="Back to draft"
+                            invisible="state not in ('sent', 'cancelled')"
+                            groups="bf_agreement.group_bf_agreement_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('draft', 'sent')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,sent,signed,active,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_risks" type="object" class="oe_stat_button" icon="fa-exclamation-triangle">
+                            <field name="risk_count" widget="statinfo" string="Risks"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h2><field name="title" placeholder="e.g. Professional services agreement: password vault"
+                                   readonly="state != 'draft'"/></h2>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="overridden_count == 0">
+                        <field name="overridden_count" class="oe_inline"/> clause(s) deviate from the catalogue text.
+                        Check each one is a negotiated change, not a typo.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="not document_file">
+                        A prepared PDF is attached: it is the document sent for signature, not the printed clauses.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="partner_signatory_id" readonly="state != 'draft'"
+                                   domain="['|', ('id', '=', partner_id), ('parent_id', '=', partner_id)]"/>
+                            <field name="firm_signatory_id" readonly="state != 'draft'"
+                                   domain="['|', ('company_id', '=', False), ('company_id', '=', company_id)]"/>
+                            <field name="project_id"/>
+                            <field name="type_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date_effective" readonly="state != 'draft'"/>
+                            <field name="date_signed"/>
+                            <field name="date_service_start"/>
+                            <field name="date_end"/>
+                            <field name="user_id"/>
+                            <field name="lang" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Clauses" name="clauses">
+                            <field name="clause_line_ids" readonly="state != 'draft'">
+                                <list decoration-warning="is_overridden" decoration-bf="is_section">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="is_section" column_invisible="1"/>
+                                    <field name="heading"/>
+                                    <field name="clause_id" optional="show"/>
+                                    <field name="source_version" optional="hide"/>
+                                    <field name="required" optional="hide"/>
+                                    <field name="is_overridden"/>
+                                </list>
+                                <form string="Clause">
+                                    <group>
+                                        <field name="heading"/>
+                                        <field name="is_section"/>
+                                        <field name="clause_id"/>
+                                        <field name="is_overridden" invisible="is_section"/>
+                                    </group>
+                                    <field name="body_html"/>
+                                    <group string="As printed">
+                                        <field name="rendered_html" nolabel="1" colspan="2" readonly="1"/>
+                                    </group>
+                                    <group string="Catalogue text" invisible="not is_overridden or not source_body">
+                                        <field name="source_body" nolabel="1" colspan="2" readonly="1"/>
+                                        <button name="action_restore_catalogue_text" type="object"
+                                                string="Restore the catalogue text"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Schedule A: scope" name="scope">
+                            <field name="volet_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="kind"/>
+                                    <field name="hours" sum="Hours"/>
+                                    <field name="hours_cap" invisible="kind != 'capped'"/>
+                                    <field name="rate"/>
+                                    <field name="fixed_price" invisible="kind not in ('fixed', 'recurring')"/>
+                                    <field name="discount" optional="show"/>
+                                    <field name="amount_min" sum="Minimum"/>
+                                    <field name="amount_max" sum="Maximum"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group>
+                                    <field name="total_hours_firm"/>
+                                    <field name="total_hours_cap"/>
+                                </group>
+                                <group>
+                                    <field name="amount_min"/>
+                                    <field name="amount_max"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Terms" name="terms">
+                            <group>
+                                <group string="Term">
+                                    <field name="term_months" readonly="state != 'draft'"/>
+                                    <field name="auto_renew" readonly="state != 'draft'"/>
+                                    <field name="renewal_notice_days" readonly="state != 'draft'"/>
+                                    <label for="notice_days"/>
+                                    <div class="o_row">
+                                        <field name="notice_days" readonly="state != 'draft'"/>
+                                        <field name="notice_business_days" readonly="state != 'draft'"/>
+                                        <span>business days</span>
+                                    </div>
+                                </group>
+                                <group string="Fees">
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="hourly_rate" readonly="state != 'draft'"/>
+                                    <field name="payment_terms_days" readonly="state != 'draft'"/>
+                                    <field name="acceptance_days" readonly="state != 'draft'"/>
+                                </group>
+                                <group string="Risk allocation">
+                                    <field name="liability_cap_months" readonly="state != 'draft'"/>
+                                    <field name="liability_cap_amount" readonly="state != 'draft'"/>
+                                    <field name="nonsolicit_months" readonly="state != 'draft'"/>
+                                    <field name="insurance_required" readonly="state != 'draft'"/>
+                                    <field name="insurance_note" invisible="not insurance_required" readonly="state != 'draft'"/>
+                                    <field name="jurisdiction" readonly="state != 'draft'"/>
+                                </group>
+                                <group string="The firm, as printed">
+                                    <field name="firm_legal_name" readonly="state != 'draft'"/>
+                                    <field name="firm_short_name" readonly="state != 'draft'"/>
+                                    <field name="firm_signatory_title" readonly="state != 'draft'"/>
+                                </group>
+                                <group string="Obligations">
+                                    <field name="invoice_on_service_start" readonly="state != 'draft'"/>
+                                    <field name="timesheet_transmission" readonly="state != 'draft'"/>
+                                    <field name="obligations_armed"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Risks" name="risks">
+                            <field name="risk_open_high_count" invisible="1"/>
+                            <field name="risk_ids" context="{'default_agreement_id': id}">
+                                <list decoration-danger="level == 'high' and state == 'open'"
+                                      decoration-muted="state == 'closed'">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="category"/>
+                                    <field name="probability"/>
+                                    <field name="impact"/>
+                                    <field name="score"/>
+                                    <field name="level" column_invisible="1"/>
+                                    <field name="owner"/>
+                                    <field name="contractual" optional="show"/>
+                                    <field name="date_review" optional="show"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="print_risk_register"/>
+                            </group>
+                        </page>
+                        <page string="Document" name="document">
+                            <group>
+                                <field name="document_file" filename="document_filename"/>
+                                <field name="document_filename" invisible="1"/>
+                            </group>
+                            <field name="note" placeholder="Negotiation notes, context..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_agreement_list" model="ir.ui.view">
+        <field name="name">bf.agreement.list</field>
+        <field name="model">bf.agreement</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('closed', 'cancelled')" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="title"/>
+                <field name="type_id" optional="show"/>
+                <field name="date_effective" optional="show"/>
+                <field name="date_end" optional="show"/>
+                <field name="total_hours_cap" optional="show"/>
+                <field name="amount_max" optional="hide" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="overridden_count" optional="show"/>
+                <field name="risk_count" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'" decoration-warning="state == 'sent'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_agreement_search" model="ir.ui.view">
+        <field name="name">bf.agreement.search</field>
+        <field name="model">bf.agreement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="project_id"/>
+                <field name="title"/>
+                <filter name="in_force" string="In force" domain="[('state', '=', 'active')]"/>
+                <filter name="to_sign" string="Awaiting signature" domain="[('state', '=', 'sent')]"/>
+                <filter name="draft" string="Drafts" domain="[('state', '=', 'draft')]"/>
+                <separator/>
+                <filter name="with_deviation" string="With deviations" domain="[('overridden_count', '>', 0)]"/>
+                <separator/>
+                <filter name="ending" string="Term ends within 90 days"
+                        domain="[('state', '=', 'active'), ('date_end', '&lt;=', (context_today() + relativedelta(days=90)).strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_partner" string="Client" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'type_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_agreement" model="ir.actions.act_window">
+        <field name="name">Agreements</field>
+        <field name="res_model">bf.agreement</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record your first service agreement</p>
+            <p>An agreement holds the terms, the scope lines and the risks of a mandate,
+               so that what it promises can be followed.</p>
+        </field>
+    </record>
+</odoo>

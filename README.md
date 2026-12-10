@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**334 modules are BUSL-1.1.** The source is published and auditable, and **you
+**337 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -89,6 +89,9 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_activity_board_guard` | BF Activity Board Guard | 18.0.1.0.1 | LGPL-3 | One activity on a model without mail.activity.mixin no longer takes the activity list and the board form down |
 | `bf_activity_calendar_link` | BF Activités - Lien Calendrier | 18.0.1.2.0 | LGPL-3 | Link existing calendar events to activities |
 | `bf_activity_cancel_note` | Symbifox — Activity Cancel Note | 18.0.1.0.1 | LGPL-3 | Cancelling an activity can leave a note in the chatter, like marking it done |
+| `bf_agreement` | Service agreements | 18.0.1.2.0 | BUSL-1.1 | Service agreements as records: versioned clause catalogue, terms as fields, scope lines with hours and rates, mandate risk register, obligations armed on signature |
+| `bf_agreement_process` | Service agreements and process maps | 18.0.1.0.1 | BUSL-1.1 | Link a service agreement to the client's process maps it covers, and a mandate risk to the process it threatens |
+| `bf_agreement_sign` | Service agreements signed with bf_sign | 18.0.1.0.1 | BUSL-1.1 | Send a service agreement for electronic signature, and mark it signed when the client signs |
 | `bf_ai_bridge` | AI Bridge (socket transport) | 18.0.1.2.0 | LGPL-3 | The single transport to the AI bridge service |
 | `bf_appointment` | Symbifox Appointment | 18.0.3.3.1 | BUSL-1.1 | Self-service public booking pages (extends the booking core, `bf_booking`) |
 | `bf_appointment_google_meet` | Symbifox Appointment — Google Meet | 18.0.1.1.1 | LGPL-3 | Adds Google Meet as a videoconference provider on appointment types. The Meet is attached to the host's own Google Calendar event; Nextcloud Talk is the fallback. |
@@ -590,7 +593,7 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **334 modules: BUSL-1.1.** Production use for your own internal business
+- **337 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later four years after its release**.

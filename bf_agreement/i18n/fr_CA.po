@@ -1,0 +1,2007 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-10 09:13+0000\n"
+"PO-Revision-Date: 2026-12-08 00:47+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid ""
+"%(ref)s is no longer a draft (%(state)s): its %(what)s are frozen as sent to "
+"the client. Reset it to draft, or record the change in an amendment."
+msgstr ""
+"%(ref)s n'est plus un brouillon (%(state)s) : ses %(what)s sont figés tels "
+"qu'envoyés au client. Remettez-la en brouillon, ou consignez le changement "
+"dans un avenant."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "%s has neither clauses nor a prepared PDF: there is nothing to send."
+msgstr "%s n'a ni clauses ni PDF préparé : il n'y a rien à envoyer."
+
+#. module: bf_agreement
+#: model:ir.actions.report,print_report_name:bf_agreement.action_report_agreement
+msgid "'%s - %s' % (object.name, object.partner_id.name)"
+msgstr ""
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "(hereinafter “%(name)s”)"
+msgstr "(ci-après « %(name)s »)"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__term_months
+msgid "0 for an agreement without a fixed term (until the work ends)."
+msgstr "0 pour une entente sans durée fixe (jusqu'à la fin des travaux)."
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "<span>Date:</span> ______________________________"
+msgstr "<span>Date :</span> ______________________________"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "<span>For</span>"
+msgstr "<span>Pour</span>"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "<span>Name:</span>"
+msgstr "<span>Nom :</span>"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "<span>Signature:</span> ______________________________"
+msgstr "<span>Signature :</span> ______________________________"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "<span>Signed at:</span> ______________________________"
+msgstr "<span>Signé à :</span> ______________________________"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "<span>Title:</span>"
+msgstr "<span>Titre :</span>"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "<span>business days</span>"
+msgstr "<span>jours ouvrables</span>"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "<strong>Total</strong>"
+msgstr "<strong>Total</strong>"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__document_file
+msgid ""
+"A PDF prepared outside the clause catalogue. When set, it is the document "
+"sent for signature instead of the printed agreement."
+msgstr ""
+"Un PDF préparé hors du catalogue de clauses. S'il est présent, c'est lui qui "
+"part en signature, et non l'entente imprimée."
+
+#. module: bf_agreement
+#: model:ir.model.constraint,message:bf_agreement.constraint_bf_agreement_clause_code_lang_uniq
+msgid "A clause code must be unique per language and company."
+msgstr "Le code d'une clause est unique par langue et par société."
+
+#. module: bf_agreement
+#: model:ir.model.constraint,message:bf_agreement.constraint_bf_agreement_volet_discount_range
+msgid "A discount is between 0 and 100 %."
+msgstr "Un rabais est compris entre 0 et 100 %."
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid ""
+"A prepared PDF is attached: it is the document sent for signature, not the "
+"printed clauses."
+msgstr ""
+"Un PDF préparé est joint : c'est lui qui part en signature, pas les clauses "
+"imprimées."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__invoice_on_service_start
+msgid ""
+"A recurring service billed in advance at go-live: an activity is armed on "
+"the go-live date."
+msgstr ""
+"Un service récurrent facturé d'avance à la mise en service : une activité "
+"est armée à la date de mise en service."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_type_clause__required
+msgid "A required clause cannot be removed from an agreement of this type."
+msgstr ""
+"Une clause obligatoire ne peut pas être retirée d'une entente de ce type."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "A signed agreement cannot be cancelled: end it instead."
+msgstr "Une entente signée ne s'annule pas : terminez-la."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause__is_section
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_type_clause__is_section
+msgid ""
+"A title that opens a group of clauses, e.g. « Article 10: Term and "
+"termination ». It has no text of its own."
+msgstr ""
+"Un titre qui ouvre un groupe de clauses, p. ex. « Article 10 : Durée et "
+"résiliation ». Il n'a pas de texte propre."
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__acceptance_days
+msgid "Acceptance period (days)"
+msgstr "Délai d'acceptation (jours)"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__message_needaction
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__message_needaction
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__message_needaction
+msgid "Action Needed"
+msgstr "Nécessite une action"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__active
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Indicateur d’exception d’activité"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__activity_state
+msgid "Activity State"
+msgstr "Statut de l'activité"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône de type d'activité"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__print_risk_register
+msgid "Adds the risk register as a schedule of the printed agreement."
+msgstr "Ajoute le registre des risques en annexe de l'entente imprimée."
+
+#. module: bf_agreement
+#: model:res.groups,name:bf_agreement.group_bf_agreement_manager
+msgid "Administrator"
+msgstr "Administrateur"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__agreement_id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__agreement_id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__agreement_id
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_risk_search
+msgid "Agreement"
+msgstr "Entente"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__agreement_count
+#: model:ir.model.fields,field_description:bf_agreement.field_project_project__agreement_count
+#: model:ir.model.fields,field_description:bf_agreement.field_res_partner__agreement_count
+#: model:ir.model.fields,field_description:bf_agreement.field_res_users__agreement_count
+msgid "Agreement Count"
+msgstr "Nombre d'ententes"
+
+#. module: bf_agreement
+#: model:ir.model,name:bf_agreement.model_bf_agreement_clause
+msgid "Agreement clause"
+msgstr "Clause d'entente"
+
+#. module: bf_agreement
+#: model:ir.model,name:bf_agreement.model_bf_agreement_volet
+msgid "Agreement scope line"
+msgstr "Ligne de portée d'entente"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_res_company__agreement_signatory_function
+msgid "Agreement signatory title"
+msgstr "Titre du signataire des ententes"
+
+#. module: bf_agreement
+#: model:ir.model,name:bf_agreement.model_bf_agreement_type
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_type_form
+msgid "Agreement type"
+msgstr "Type d'entente"
+
+#. module: bf_agreement
+#: model:ir.actions.act_window,name:bf_agreement.action_bf_agreement_type
+#: model:ir.ui.menu,name:bf_agreement.menu_bf_agreement_types
+msgid "Agreement types"
+msgstr "Types d'entente"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/project_project.py:0
+#: code:addons/bf_agreement/models/res_partner.py:0
+#: model:ir.actions.act_window,name:bf_agreement.action_bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_project_project__agreement_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_res_partner__agreement_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_res_users__agreement_ids
+#: model:ir.ui.menu,name:bf_agreement.menu_bf_agreement_agreements
+#: model:ir.ui.menu,name:bf_agreement.menu_bf_agreement_root
+#: model_terms:ir.ui.view,arch_db:bf_agreement.edit_project_bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_company_form_bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_partner_form_bf_agreement
+msgid "Agreements"
+msgstr "Ententes"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid ""
+"Allocated hours of %(project)s set to %(hours)s h from the scope lines "
+"(fixed-fee hours plus caps)."
+msgstr ""
+"Heures allouées de %(project)s fixées à %(hours)s h d'après les lignes de "
+"portée (heures au forfait et plafonds)."
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "Amount"
+msgstr "Montant"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__amount_max
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__amount_max
+msgid "Amount Max"
+msgstr "Montant maximal"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__amount_min
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__amount_min
+msgid "Amount Min"
+msgstr "Montant minimal"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "Amounts before taxes."
+msgstr "Montants avant taxes."
+
+#. module: bf_agreement
+#: model_terms:ir.actions.act_window,help:bf_agreement.action_bf_agreement
+msgid ""
+"An agreement holds the terms, the scope lines and the risks of a mandate,\n"
+"               so that what it promises can be followed."
+msgstr ""
+"Une entente porte les termes, les lignes de portée et les risques d'un "
+"mandat,\n"
+"               pour que ce qu'elle promet puisse être suivi."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "An agreement starts as a draft: send it, then mark it signed."
+msgstr ""
+"Une entente commence en brouillon : envoyez-la, puis marquez-la signée."
+
+#. module: bf_agreement
+#: model:ir.model.constraint,message:bf_agreement.constraint_bf_agreement_volet_hours_cap_positive
+msgid "An hour cap cannot be negative."
+msgstr "Un plafond d'heures ne peut pas être négatif."
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "And"
+msgstr "Et"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_clause_form
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_clause_search
+msgid "Archived"
+msgstr "Archivée"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__rendered_html
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "As printed"
+msgstr "Tel qu'imprimé"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__message_attachment_count
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__message_attachment_count
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_search
+msgid "Awaiting signature"
+msgstr "En attente de signature"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Back to draft"
+msgstr "Remettre en brouillon"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "Between"
+msgstr "Entre"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "Billing"
+msgstr "Facturation"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__period_months
+msgid "Billing period (months)"
+msgstr "Période de facturation (mois)"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__category__budget
+msgid "Budget"
+msgstr "Budget"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__notice_business_days
+msgid "Business days"
+msgstr "Jours ouvrables"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement__state__cancelled
+msgid "Cancelled"
+msgstr "Annulée"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "Cap"
+msgstr "Plafond"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_volet__hours_cap
+msgid "Capped lines: past this, work stops and continuing needs an amendment."
+msgstr ""
+"Lignes plafonnées : au-delà, le travail s'arrête et la suite exige un "
+"avenant."
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__owner
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "Carried by"
+msgstr "Porté par"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__clause_id
+msgid "Catalogue clause"
+msgstr "Clause du catalogue"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__source_body
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Catalogue text"
+msgstr "Texte du catalogue"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__category
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__category
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__category
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_clause_search
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_risk_search
+msgid "Category"
+msgstr "Catégorie"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "Choose an agreement type first."
+msgstr "Choisissez d'abord un type d'entente."
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__clause_id
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_clause_form
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Clause"
+msgstr "Clause"
+
+#. module: bf_agreement
+#: model:ir.actions.act_window,name:bf_agreement.action_bf_agreement_clause
+#: model:ir.ui.menu,name:bf_agreement.menu_bf_agreement_clauses
+msgid "Clause catalogue"
+msgstr "Catalogue de clauses"
+
+#. module: bf_agreement
+#: model:ir.model,name:bf_agreement.model_bf_agreement_clause_line
+msgid "Clause of an agreement"
+msgstr "Clause d'une entente"
+
+#. module: bf_agreement
+#: model:ir.model,name:bf_agreement.model_bf_agreement_type_clause
+msgid "Clause of an agreement type"
+msgstr "Clause d'un type d'entente"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__clause_line_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__line_ids
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Clauses"
+msgstr "Clauses"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__partner_id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__partner_id
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__owner__client
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_search
+msgid "Client"
+msgstr "Client"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__category__client_capacity
+msgid "Client availability"
+msgstr "Disponibilité du client"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__partner_signatory_id
+msgid "Client signatory"
+msgstr "Signataire du client"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__state__closed
+msgid "Closed"
+msgstr "Clos"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__code
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__code
+msgid "Code"
+msgstr "Code"
+
+#. module: bf_agreement
+#: model:ir.model,name:bf_agreement.model_res_company
+msgid "Companies"
+msgstr "Sociétés"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__company_id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__company_id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__company_id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_company_form_bf_agreement
+msgid "Company name"
+msgstr "Nom de la société"
+
+#. module: bf_agreement
+#: model:ir.ui.menu,name:bf_agreement.menu_bf_agreement_config
+msgid "Configuration"
+msgstr "Configuration"
+
+#. module: bf_agreement
+#: model:ir.model,name:bf_agreement.model_res_partner
+msgid "Contact"
+msgstr "Contact"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_company_form_bf_agreement
+msgid "Contact's job position"
+msgstr "Poste du contact"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__contractual
+msgid "Covered by a clause"
+msgstr "Couvert par une clause"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__create_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__create_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__create_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__create_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__create_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__create_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__create_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__create_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__create_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__create_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__create_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__create_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__currency_id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__date_effective
+msgid "Date the agreement takes effect. Empty means on signature."
+msgstr "Date d'entrée en vigueur de l'entente. Vide : à la signature."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__date_service_start
+msgid ""
+"Date the service is made available to the client. The term and the invoice "
+"of a recurring service run from it."
+msgstr ""
+"Date où le service est rendu disponible au client. La durée et la facture "
+"d'un service récurrent courent à partir d'elle."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__acceptance_days
+msgid "Days the client has to accept or reject a deliverable."
+msgstr "Jours dont le client dispose pour accepter ou refuser un livrable."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__jurisdiction
+msgid ""
+"Defaults to the district set on the company (Settings, Companies, tab "
+"Agreements)."
+msgstr ""
+"Par défaut, le district réglé sur la société (Paramètres, Sociétés, onglet "
+"Ententes)."
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__description
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__description
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_risk_form
+msgid "Description"
+msgstr "Description"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__is_overridden
+msgid "Deviation"
+msgstr "Dérogation"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__overridden_count
+msgid "Deviations"
+msgstr "Dérogations"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__discount
+msgid "Discount (%)"
+msgstr "Rabais (%)"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__display_name
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__display_name
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__display_name
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__display_name
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__display_name
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__display_name
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Document"
+msgstr "Document"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__document_filename
+msgid "Document Filename"
+msgstr "Nom du document"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement__state__draft
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_search
+msgid "Drafts"
+msgstr "Brouillons"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__date_effective
+msgid "Effective date"
+msgstr "Date d'entrée en vigueur"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause_line__clause_id
+msgid "Empty for a clause written for this agreement only."
+msgstr "Vide pour une clause rédigée pour cette entente seulement."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__firm_signatory_title
+msgid "Empty: the company's setting, or the signatory's job position."
+msgstr "Vide : le réglage de la société, ou le poste du signataire."
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "End"
+msgstr "Terminer"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__date_end
+msgid "End of term"
+msgstr "Fin de la période"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "End of term of %s: renew or close"
+msgstr "Fin de la période de %s : renouveler ou clore"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement__state__closed
+msgid "Ended"
+msgstr "Terminée"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Fees"
+msgstr "Honoraires"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_clause__category__fees
+msgid "Fees and billing"
+msgstr "Honoraires et facturation"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__firm_legal_name
+msgid "Firm legal name"
+msgstr "Raison sociale de la firme"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__firm_short_name
+msgid "Firm short name"
+msgstr "Nom court de la firme"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__firm_signatory_id
+msgid "Firm signatory"
+msgstr "Signataire de la firme"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__firm_signatory_title
+msgid "Firm signatory title"
+msgstr "Titre du signataire de la firme"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_volet__kind__fixed
+msgid "Fixed fee"
+msgstr "Forfait"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_volet__fixed_price
+msgid "Fixed fee or recurring price. Empty on a fixed fee: hours × rate."
+msgstr ""
+"Prix du forfait ou du service récurrent. Vide sur un forfait : heures × taux."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_volet__hours
+msgid "Fixed fee: the hours included. Capped or hourly: the estimate."
+msgstr "Forfait : les heures incluses. Plafonné ou aux heures : l'estimation."
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__total_hours_firm
+msgid "Fixed-fee hours"
+msgstr "Heures au forfait"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__total_hours_cap
+msgid ""
+"Fixed-fee hours plus the caps of the capped lines: the most the agreement "
+"allows without an amendment."
+msgstr ""
+"Heures au forfait plus les plafonds des lignes plafonnées : le maximum que "
+"l'entente permet sans avenant."
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__user_id
+msgid "Follow-up by"
+msgstr "Suivi par"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__message_follower_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__message_follower_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__message_partner_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__message_partner_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome par ex. fa-tasks"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_clause__category__general
+msgid "General"
+msgstr "Général"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__date_service_start
+msgid "Go-live date"
+msgstr "Date de mise en service"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_clause_search
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_risk_search
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_search
+msgid "Group By"
+msgstr "Regrouper par"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__has_message
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__has_message
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__heading
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__heading
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__heading
+msgid "Heading"
+msgstr "Intitulé"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause__heading
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_type_clause__heading
+msgid ""
+"Heading printed before the text, e.g. « 10.2 Termination. ». Leave empty for "
+"a paragraph that continues the previous one."
+msgstr ""
+"Intitulé imprimé avant le texte, p. ex. « 10.2 Résiliation. ». Vide pour un "
+"alinéa qui continue le précédent."
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__impact__3
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__level__high
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__probability__3
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_risk_search
+msgid "High"
+msgstr "Élevé"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__hours_cap
+msgid "Hour cap"
+msgstr "Plafond d'heures"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__hourly_rate
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__rate
+msgid "Hourly rate"
+msgstr "Taux horaire"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__hours
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Hours"
+msgstr "Heures"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_volet__kind__capped
+msgid "Hours worked, capped"
+msgstr "Heures faites, plafonnées"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_volet__kind__hourly
+msgid "Hours worked, no cap"
+msgstr "Heures faites, sans plafond"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__total_hours_cap
+msgid "Hours, caps included"
+msgstr "Heures, plafonds compris"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_res_company__agreement_short_name
+msgid ""
+"How the agreement names the firm after the parties (hereinafter « … »), the "
+"way the clauses do. Empty: the company name."
+msgstr ""
+"Le nom que l'entente donne à la firme après les parties (ci-après « … »), "
+"comme le font les clauses. Vide : le nom de la société."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__firm_short_name
+msgid ""
+"How the clauses name the firm (hereinafter « … »). Empty: the company's "
+"setting."
+msgstr ""
+"Le nom que les clauses donnent à la firme (ci-après « … »). Vide : le "
+"réglage de la société."
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône pour indiquer une activité d'exception."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__message_needaction
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause__message_needaction
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_risk__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__message_has_error
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__message_has_sms_error
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause__message_has_error
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause__message_has_sms_error
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_risk__message_has_error
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_risk__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur de livraison."
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__impact
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "Impact"
+msgstr "Impact"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement__state__active
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_search
+msgid "In force"
+msgstr "En vigueur"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__insurance_note
+msgid "Insurance"
+msgstr "Assurances"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__insurance_required
+msgid "Insurance required"
+msgstr "Assurance exigée"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__note
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_clause_form
+msgid "Internal note"
+msgstr "Note interne"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__invoice_on_service_start
+msgid "Invoice at go-live"
+msgstr "Facturer à la mise en service"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "Invoice the recurring service at go-live (%s)"
+msgstr "Facturer le service récurrent à la mise en service (%s)"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__message_is_follower
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__message_is_follower
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__message_is_follower
+msgid "Is Follower"
+msgstr "Est un abonné"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__jurisdiction
+#: model:ir.model.fields,field_description:bf_agreement.field_res_company__agreement_jurisdiction
+msgid "Judicial district"
+msgstr "District judiciaire"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_res_company__agreement_jurisdiction
+msgid ""
+"Judicial district of new agreements, e.g. « Montréal ». Empty: each "
+"agreement names it, and an agreement whose clauses cite it cannot be sent "
+"without it."
+msgstr ""
+"District judiciaire des nouvelles ententes, p. ex. « Montréal ». Vide : "
+"chaque entente le nomme, et une entente dont les clauses le citent ne peut "
+"pas être envoyée sans lui."
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__kind
+msgid "Kind"
+msgstr "Genre"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__lang
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__lang
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__lang
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_clause_search
+msgid "Language"
+msgstr "Langue"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__write_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__write_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__write_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__write_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__write_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__write_uid
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__write_uid
+msgid "Last Updated by"
+msgstr "Mis à jour par"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__write_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__write_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__write_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__write_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__write_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__write_date
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__write_date
+msgid "Last Updated on"
+msgstr "Mis à jour le"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_res_company__agreement_legal_name
+msgid "Legal name in agreements"
+msgstr "Raison sociale dans les ententes"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__level
+msgid "Level"
+msgstr "Niveau"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__liability_cap_amount
+msgid "Liability cap (amount)"
+msgstr "Plafond de responsabilité (montant)"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__liability_cap_months
+msgid "Liability cap (months of fees)"
+msgstr "Plafond de responsabilité (mois d'honoraires)"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "Line"
+msgstr "Ligne"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Load the type's clauses"
+msgstr "Charger les clauses du type"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__impact__1
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__level__low
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__probability__1
+msgid "Low"
+msgstr "Faible"
+
+#. module: bf_agreement
+#: model:ir.model,name:bf_agreement.model_bf_agreement_risk
+msgid "Mandate risk"
+msgstr "Risque du mandat"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Mark as sent"
+msgstr "Marquer comme envoyée"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Mark as signed"
+msgstr "Marquer comme signée"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Maximum"
+msgstr "Maximum"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__impact__2
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__level__medium
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__probability__2
+msgid "Medium"
+msgstr "Moyen"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause__body_html
+msgid ""
+"Merge fields between double braces are replaced by the values of each "
+"agreement, e.g. {{client}}, {{notice_days_words}}."
+msgstr ""
+"Les champs de fusion entre doubles accolades sont remplacés par les valeurs "
+"de chaque entente, p. ex. {{client}}, {{notice_days_words}}."
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_clause_form
+msgid ""
+"Merge fields: {{client}}, {{client_address}}, {{client_signatory}}, "
+"{{client_signatory_title}},\n"
+"                        {{company}}, {{company_legal_name}}, "
+"{{firm_signatory}}, {{firm_signatory_title}}, {{reference}}, {{title}}, "
+"{{effective_date}}, {{service_date}}, {{end_date}},\n"
+"                        {{hourly_rate}}, {{jurisdiction}}, "
+"{{liability_cap_amount}}, {{total_hours_firm}},\n"
+"                        {{total_hours_cap}}, {{amount_min}}, {{amount_max}}, "
+"and in figures or words\n"
+"                        (add _words): {{term_months}}, "
+"{{renewal_notice_days}}, {{notice_days}},\n"
+"                        {{payment_terms_days}}, {{acceptance_days}}, "
+"{{nonsolicit_months}}, {{liability_cap_months}}."
+msgstr ""
+"Champs de fusion : {{client}}, {{client_address}}, {{client_signatory}}, "
+"{{client_signatory_title}},\n"
+"                        {{company}}, {{company_legal_name}}, "
+"{{firm_signatory}}, {{firm_signatory_title}}, {{reference}}, {{title}}, "
+"{{effective_date}}, {{service_date}}, {{end_date}},\n"
+"                        {{hourly_rate}}, {{jurisdiction}}, "
+"{{liability_cap_amount}}, {{total_hours_firm}},\n"
+"                        {{total_hours_cap}}, {{amount_min}}, {{amount_max}}, "
+"et, en chiffres ou en lettres\n"
+"                        (ajouter _words) : {{term_months}}, "
+"{{renewal_notice_days}}, {{notice_days}},\n"
+"                        {{payment_terms_days}}, {{acceptance_days}}, "
+"{{nonsolicit_months}}, {{liability_cap_months}}."
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__message_has_error
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__message_has_error
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__message_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__message_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Minimum"
+msgstr "Minimum"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__state__mitigated
+msgid "Mitigated"
+msgstr "Atténué"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__mitigation
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_risk_form
+msgid "Mitigation"
+msgstr "Atténuation"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement__timesheet_transmission__monthly
+msgid "Monthly"
+msgstr "Mensuelle"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__name
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__name
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_res_company__agreement_legal_name
+msgid ""
+"Name the firm signs its agreements under, e.g. « Example Consulting Services "
+"Inc. ». Empty: the company name."
+msgstr ""
+"Nom sous lequel la firme signe ses ententes, p. ex. « Services-conseils "
+"Exemple inc. ». Vide : le nom de la société."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__firm_legal_name
+msgid "Name the firm signs under. Empty: the company's setting."
+msgstr "Nom sous lequel la firme signe. Vide : le réglage de la société."
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Negotiation notes, context..."
+msgstr "Notes de négociation, contexte..."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "New"
+msgstr "Nouvelle"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de l'activité suivante"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type d'activités à venir"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__date_review
+msgid "Next review"
+msgstr "Prochaine revue"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__renewal_notice_days
+msgid "Non-renewal notice (days)"
+msgstr "Avis de non-reconduction (jours)"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__nonsolicit_months
+msgid "Non-solicitation (months)"
+msgstr "Non-sollicitation (mois)"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement__timesheet_transmission__none
+msgid "Not promised"
+msgstr "Non promise"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__note
+msgid "Note"
+msgstr "Note"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__note
+msgid "Notes"
+msgstr "Notes"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__message_needaction_counter
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause__message_needaction_counter
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_risk__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages nécessitant une action"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__message_has_error_counter
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause__message_has_error_counter
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_risk__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec des erreurs d'envoi"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Obligations"
+msgstr "Obligations"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__obligations_armed
+msgid "Obligations Armed"
+msgstr "Obligations armées"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__state__occurred
+msgid "Occurred"
+msgstr "Survenu"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "Only a draft agreement can be sent."
+msgstr "Seule une entente en brouillon peut être envoyée."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid ""
+"Only a draft or cancelled agreement can be deleted. A sent or signed "
+"agreement is part of the client's record."
+msgstr ""
+"Seule une entente en brouillon ou annulée peut être supprimée. Une entente "
+"envoyée ou signée fait partie du dossier du client."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid ""
+"Only a sent or cancelled agreement can return to draft. A signed agreement "
+"changes through an amendment."
+msgstr ""
+"Seule une entente envoyée ou annulée peut revenir en brouillon. Une entente "
+"signée change par avenant."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "Only a signed agreement can be put in force."
+msgstr "Seule une entente signée peut être mise en vigueur."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "Only an agreement in force can be ended."
+msgstr "Seule une entente en vigueur peut être terminée."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "Only an agreement sent for signature can be signed."
+msgstr "Seule une entente envoyée pour signature peut être signée."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "Only an agreements administrator can return an agreement to draft."
+msgstr ""
+"Seul un administrateur des ententes peut remettre une entente en brouillon."
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__state__open
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_risk_search
+msgid "Open"
+msgstr "Ouvert"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__liability_cap_amount
+msgid "Optional absolute cap, printed when set."
+msgstr "Plafond absolu facultatif, imprimé s'il est rempli."
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_clause__category__other
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__category__other
+msgid "Other"
+msgstr "Autre"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__owner__firm
+msgid "Our firm"
+msgstr "Notre firme"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__payment_terms_days
+msgid "Payment terms (days)"
+msgstr "Délai de paiement (jours)"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__partner_signatory_id
+msgid "Person who signs for the client; printed with their job title."
+msgstr "Personne qui signe pour le client ; imprimée avec sa fonction."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__firm_signatory_id
+msgid ""
+"Person who signs for the firm; printed with their title. A new agreement "
+"starts with the signatory set on its company."
+msgstr ""
+"Personne qui signe pour la firme ; imprimée avec son titre. Une nouvelle "
+"entente part avec le signataire inscrit à sa société."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_res_company__agreement_signatory_id
+msgid ""
+"Person who signs the agreements for the firm. New agreements start with this "
+"signatory."
+msgstr ""
+"Personne qui signe les ententes pour la firme. Les nouvelles ententes "
+"partent avec ce signataire."
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__document_file
+msgid "Prepared PDF"
+msgstr "PDF préparé"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__fixed_price
+msgid "Price"
+msgstr "Prix"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Print"
+msgstr "Imprimer"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__print_risk_register
+msgid "Print the risk register"
+msgstr "Imprimer le registre des risques"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__title
+msgid ""
+"Printed on the cover, e.g. « Professional services agreement: password "
+"vault »."
+msgstr ""
+"Imprimé en couverture, p. ex. « Entente de services professionnels : voûte "
+"de mots de passe »."
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__category__privacy
+msgid "Privacy (Law 25)"
+msgstr "Vie privée (Loi 25)"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_clause__category__privacy
+msgid "Privacy and security"
+msgstr "Vie privée et sécurité"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__probability
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "Probability"
+msgstr "Probabilité"
+
+#. module: bf_agreement
+#: model:ir.model,name:bf_agreement.model_project_project
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__project_id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__project_id
+msgid "Project"
+msgstr "Projet"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Put in force"
+msgstr "Mettre en vigueur"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "Rate"
+msgstr "Taux"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__rating_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__rating_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__rating_ids
+msgid "Ratings"
+msgstr "Évaluations"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__user_id
+msgid "Receives the activities the agreement arms."
+msgstr "Reçoit les activités que l'entente arme."
+
+#. module: bf_agreement
+#: model_terms:ir.actions.act_window,help:bf_agreement.action_bf_agreement
+msgid "Record your first service agreement"
+msgstr "Consignez votre première entente de service"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_volet__kind__recurring
+msgid "Recurring service"
+msgstr "Service récurrent"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_volet__period_months
+msgid "Recurring service only."
+msgstr "Service récurrent seulement."
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__name
+msgid "Reference"
+msgstr "Référence"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "Renewal of %s: decide indexation and notify the client"
+msgstr "Reconduction de %s : décider l'indexation et en aviser le client"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__auto_renew
+msgid "Renews automatically"
+msgstr "Reconduction automatique"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__required
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__required
+msgid "Required"
+msgstr "Obligatoire"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__user_id
+msgid "Responsible"
+msgstr "Responsable"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Restore the catalogue text"
+msgstr "Rétablir le texte du catalogue"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_risk_search
+msgid "Review due"
+msgstr "Revue due"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__name
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_risk_form
+msgid "Risk"
+msgstr "Risque"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__risk_count
+msgid "Risk Count"
+msgstr "Nombre de risques"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__risk_open_high_count
+msgid "Risk Open High Count"
+msgstr "Risques élevés ouverts"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Risk allocation"
+msgstr "Répartition des risques"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_clause__category__risk
+msgid "Risk and liability"
+msgstr "Risques et responsabilité"
+
+#. module: bf_agreement
+#: model:ir.actions.act_window,name:bf_agreement.action_bf_agreement_risk
+#: model:ir.ui.menu,name:bf_agreement.menu_bf_agreement_risks
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "Risk register"
+msgstr "Registre des risques"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__risk_ids
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Risks"
+msgstr "Risques"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__message_has_sms_error
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__category__schedule
+msgid "Schedule"
+msgstr "Échéancier"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Schedule A: scope"
+msgstr "Annexe A : portée"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "Schedule A: scope, fees and hours"
+msgstr "Annexe A : portée, honoraires et heures"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_clause__category__scope
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__category__scope
+msgid "Scope"
+msgstr "Portée"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__volet_ids
+msgid "Scope lines"
+msgstr "Lignes de portée"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__score
+msgid "Score"
+msgstr "Score"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__is_section
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__is_section
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__is_section
+msgid "Section title"
+msgstr "Titre de section"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__category__security
+msgid "Security"
+msgstr "Sécurité"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "Send this month's timesheets to the client (%s)"
+msgstr "Transmettre au client les feuilles de temps du mois (%s)"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement__state__sent
+msgid "Sent for signature"
+msgstr "Envoyée pour signature"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__sequence
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__sequence
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type__sequence
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__sequence
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_volet__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: bf_agreement
+#: model:ir.actions.report,name:bf_agreement.action_report_agreement
+#: model:ir.model,name:bf_agreement.model_bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Service agreement"
+msgstr "Entente de service"
+
+#. module: bf_agreement
+#: model:ir.module.category,name:bf_agreement.module_category_bf_agreement
+msgid "Service agreements"
+msgstr "Ententes de service"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__owner__shared
+msgid "Shared"
+msgstr "Partagé"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_res_company__agreement_short_name
+msgid "Short name in agreements"
+msgstr "Nom court dans les ententes"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_company_form_bf_agreement
+msgid "Signature"
+msgstr "Signature"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "Signatures"
+msgstr "Signatures"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement__state__signed
+msgid "Signed"
+msgstr "Signée"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "Signed in two copies, each party keeping one."
+msgstr "Signée en deux exemplaires, chaque partie en conservant un."
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__date_signed
+msgid "Signed on"
+msgstr "Signée le"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_res_company__agreement_signatory_id
+msgid "Signs agreements"
+msgstr "Signe les ententes"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid ""
+"Some merge fields have no value on %(ref)s: %(fields)s. Fill the terms, or "
+"edit the clauses that use them."
+msgstr ""
+"Des champs de fusion n'ont pas de valeur sur %(ref)s : %(fields)s. "
+"Remplissez les termes, ou modifiez les clauses qui les utilisent."
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__source_version
+msgid "Source Version"
+msgstr "Version source"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause__code
+msgid "Stable reference of the clause, e.g. ART-10-2."
+msgstr "Référence stable de la clause, p. ex. ART-10-2."
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__state
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__state
+msgid "State"
+msgstr "État"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_search
+msgid "Status"
+msgstr "Statut"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Statut basé sur les activités\n"
+"En retard : la date d'échéance est déjà dépassée\n"
+"Aujourd'hui : la date d'activité est aujourd'hui\n"
+"Planifiée : activités futures"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Term"
+msgstr "Durée"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__term_months
+msgid "Term (months)"
+msgstr "Durée (mois)"
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_clause__category__term
+msgid "Term and termination"
+msgstr "Durée et résiliation"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_search
+msgid "Term ends within 90 days"
+msgstr "Période qui se termine d'ici 90 jours"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__notice_days
+msgid "Termination notice (days)"
+msgstr "Préavis de résiliation (jours)"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "Terms"
+msgstr "Termes"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__body_html
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause_line__body_html
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_clause_search
+msgid "Text"
+msgstr "Texte"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_risk__contractual
+msgid ""
+"The agreement allocates this risk in a clause (liability cap, client "
+"obligations, force majeure...)."
+msgstr ""
+"L'entente répartit ce risque dans une clause (plafond de responsabilité, "
+"obligations du client, force majeure...)."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid ""
+"The agreement bills the recurring service in advance at go-live, payable in "
+"%s days."
+msgstr ""
+"L'entente facture le service récurrent d'avance à la mise en service, "
+"payable en %s jours."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "The agreement promises the timesheets to the client every month."
+msgstr "L'entente promet les feuilles de temps au client chaque mois."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause_line__source_body
+msgid "The catalogue text when the clause was loaded."
+msgstr "Le texte du catalogue au moment où la clause a été chargée."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_clause_line.py:0
+msgid ""
+"The catalogue text, its version and whether a clause is required come from "
+"the agreement type: load the type again to change them."
+msgstr ""
+"Le texte du catalogue, sa version et le caractère obligatoire d'une clause "
+"viennent du type d'entente : chargez le type de nouveau pour les changer."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_clause.py:0
+msgid "The clause « %s » has no text."
+msgstr "La clause « %s » n'a pas de texte."
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid ""
+"The clauses of the type replace the clauses already loaded, deviations "
+"included. Continue?"
+msgstr ""
+"Les clauses du type remplacent les clauses déjà chargées, dérogations "
+"comprises. Continuer?"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_company_form_bf_agreement
+msgid "The firm in its agreements"
+msgstr "La firme dans ses ententes"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "The firm, as printed"
+msgstr "La firme, telle qu'imprimée"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__project_id
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_risk__project_id
+msgid ""
+"The mandate's project. On activation, its allocated hours are filled from "
+"the scope lines when they are still empty."
+msgstr ""
+"Le projet du mandat. À la mise en vigueur, ses heures allouées sont remplies "
+"d'après les lignes de portée si elles sont encore vides."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid ""
+"The status of an agreement changes through its buttons: send, signed, put in "
+"force, end, cancel, back to draft."
+msgstr ""
+"Le statut d'une entente change par ses boutons : envoyer, signée, mettre en "
+"vigueur, terminer, annuler, remettre en brouillon."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid ""
+"The term ends on %(end)s and renews automatically unless a party gives "
+"written notice before %(notice)s. Any indexation is announced to the client "
+"before the renewal."
+msgstr ""
+"La période se termine le %(end)s et se reconduit d'elle-même, sauf avis "
+"écrit d'une partie avant le %(notice)s. Toute indexation s'annonce au client "
+"avant la reconduction."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "The term ends on %s and does not renew by itself."
+msgstr "La période se termine le %s et ne se reconduit pas d'elle-même."
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause_line__is_overridden
+msgid ""
+"The text differs from the catalogue text it was loaded from, or the clause "
+"was written for this agreement only."
+msgstr ""
+"Le texte diffère du texte du catalogue d'où il a été chargé, ou la clause a "
+"été rédigée pour cette entente seulement."
+
+#. module: bf_agreement
+#: model:ir.model.fields.selection,name:bf_agreement.selection__bf_agreement_risk__category__third_party
+msgid "Third party or supplier"
+msgstr "Tiers ou fournisseur"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__timesheet_transmission
+msgid "Timesheets sent to the client"
+msgstr "Feuilles de temps transmises au client"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__title
+msgid "Title"
+msgstr "Titre"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_res_company__agreement_signatory_function
+msgid ""
+"Title printed under the firm's signatory. Empty: the contact's job position."
+msgstr ""
+"Titre imprimé sous le nom du signataire de la firme. Vide : le poste du "
+"contact."
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_list
+msgid "Total"
+msgstr "Total"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__type_id
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_type_clause__type_id
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_search
+msgid "Type"
+msgstr "Type"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__type_count
+msgid "Type Count"
+msgstr "Nombre de types"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__type_line_ids
+msgid "Type Line"
+msgstr "Ligne de type"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type d'activité d'exception enregistrée."
+
+#. module: bf_agreement
+#: model:res.groups,name:bf_agreement.group_bf_agreement_user
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__version
+msgid "Version"
+msgstr "Version"
+
+#. module: bf_agreement
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement__website_message_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_clause__website_message_ids
+#: model:ir.model.fields,field_description:bf_agreement.field_bf_agreement_risk__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__website_message_ids
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause__website_message_ids
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_risk__website_message_ids
+msgid "Website communication history"
+msgstr "Historique de communication du site web"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_type_form
+msgid "When to use this type"
+msgstr "Quand utiliser ce type"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement_clause__note
+msgid "Why the clause reads this way: negotiation history, legal advice."
+msgstr ""
+"Pourquoi la clause se lit ainsi : historique de négociation, avis juridique."
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_search
+msgid "With deviations"
+msgstr "Avec dérogations"
+
+#. module: bf_agreement
+#: model:ir.model.fields,help:bf_agreement.field_bf_agreement__renewal_notice_days
+msgid ""
+"Written notice a party must give before the end of the term to stop the "
+"automatic renewal."
+msgstr ""
+"Avis écrit qu'une partie doit donner avant la fin de la période pour arrêter "
+"la reconduction automatique."
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid ""
+"clause(s) deviate from the catalogue text.\n"
+"                        Check each one is a negotiated change, not a typo."
+msgstr ""
+"clause(s) dérogent au texte du catalogue.\n"
+"                        Vérifiez que chacune est un changement négocié, pas "
+"une coquille."
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+#: code:addons/bf_agreement/models/agreement_clause_line.py:0
+msgid "clauses"
+msgstr "clauses"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_form
+msgid "e.g. Professional services agreement: password vault"
+msgstr "p. ex. Entente de services professionnels : voûte de mots de passe"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_type_form
+msgid "e.g. Professional services with hosting"
+msgstr "p. ex. Services professionnels avec hébergement"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_clause_form
+msgid "e.g. Termination"
+msgstr "p. ex. Résiliation"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.view_bf_agreement_risk_form
+msgid "e.g. The client's IT supplier does not hand over the admin access"
+msgstr "p. ex. Le fournisseur TI du client ne remet pas l'accès administrateur"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "represented by %(person)s"
+msgstr "représentée par %(person)s"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_volet.py:0
+msgid "scope lines"
+msgstr "lignes de portée"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement.py:0
+msgid "terms"
+msgstr "termes"
+
+#. module: bf_agreement
+#: model_terms:ir.ui.view,arch_db:bf_agreement.report_agreement_body
+msgid "to"
+msgstr "à"
+
+#. module: bf_agreement
+#. odoo-python
+#: code:addons/bf_agreement/models/agreement_clause_line.py:0
+msgid ""
+"« %s » is required by the agreement type and cannot be removed. Edit its "
+"text instead: the change will show as a deviation."
+msgstr ""
+"« %s » est exigée par le type d'entente et ne peut pas être retirée. "
+"Modifiez plutôt son texte : le changement apparaîtra comme une dérogation."

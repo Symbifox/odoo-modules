@@ -1,0 +1,72 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_agreement_process
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 00:47+0000\n"
+"PO-Revision-Date: 2026-12-08 00:47+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_agreement_process
+#: model:ir.model.fields,field_description:bf_agreement_process.field_bf_process__agreement_count
+msgid "Agreement Count"
+msgstr ""
+
+#. module: bf_agreement_process
+#. odoo-python
+#: code:addons/bf_agreement_process/models/agreement.py:0
+#: model:ir.model.fields,field_description:bf_agreement_process.field_bf_process__agreement_ids
+#: model_terms:ir.ui.view,arch_db:bf_agreement_process.view_bf_process_form_agreement
+msgid "Agreements"
+msgstr ""
+
+#. module: bf_agreement_process
+#: model:ir.model.fields,help:bf_agreement_process.field_bf_agreement_risk__process_id
+msgid "Chosen among the processes the agreement covers."
+msgstr ""
+
+#. module: bf_agreement_process
+#: model:ir.model,name:bf_agreement_process.model_bf_agreement_risk
+msgid "Mandate risk"
+msgstr ""
+
+#. module: bf_agreement_process
+#: model:ir.model.fields,field_description:bf_agreement_process.field_bf_agreement_risk__process_id
+msgid "Process at risk"
+msgstr ""
+
+#. module: bf_agreement_process
+#: model:ir.model,name:bf_agreement_process.model_bf_process
+msgid "Process mapping"
+msgstr ""
+
+#. module: bf_agreement_process
+#: model:ir.model.fields,field_description:bf_agreement_process.field_bf_agreement__process_ids
+msgid "Processes covered"
+msgstr ""
+
+#. module: bf_agreement_process
+#: model:ir.model,name:bf_agreement_process.model_bf_agreement
+msgid "Service agreement"
+msgstr ""
+
+#. module: bf_agreement_process
+#: model:ir.model.fields,help:bf_agreement_process.field_bf_agreement__process_ids
+msgid "The client's process maps this mandate works on."
+msgstr ""
+
+#. module: bf_agreement_process
+#. odoo-python
+#: code:addons/bf_agreement_process/models/agreement.py:0
+msgid ""
+"« %(process)s » is not among the processes covered by %(agreement)s. Add it "
+"to the agreement first."
+msgstr ""

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Whoever prepares agreements sends them for signature: the agreement
+         user group implies the right to use bf_sign. -->
+    <record id="bf_agreement.group_bf_agreement_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('bf_sign.group_sign_user'))]"/>
+    </record>
+</odoo>

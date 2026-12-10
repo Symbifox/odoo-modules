@@ -1,0 +1,81 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 00:58+0000\n"
+"PO-Revision-Date: 2026-12-08 00:58+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_agreement_sign
+#. odoo-python
+#: code:addons/bf_agreement_sign/models/agreement.py:0
+msgid ""
+"%(signer)s declined to sign (request %(request)s)%(reason)s. The agreement "
+"stays sent: reset it to draft to change it."
+msgstr ""
+"%(signer)s a refusé de signer (demande %(request)s)%(reason)s. L'entente "
+"reste envoyée : remettez-la en brouillon pour la modifier."
+
+#. module: bf_agreement_sign
+#. odoo-python
+#: code:addons/bf_agreement_sign/models/agreement.py:0
+msgid "A signer"
+msgstr "Une personne signataire"
+
+#. module: bf_agreement_sign
+#: model_terms:ir.ui.view,arch_db:bf_agreement_sign.view_bf_agreement_form_sign
+msgid ""
+"Check the agreement, mark it sent and open the electronic signature request "
+"(bf_sign). The client's signature marks it signed."
+msgstr ""
+"Vérifier l'entente, la marquer envoyée et ouvrir la demande de signature "
+"électronique (bf_sign). La signature du client la marque signée."
+
+#. module: bf_agreement_sign
+#. odoo-python
+#: code:addons/bf_agreement_sign/models/agreement.py:0
+msgid "Only a draft agreement, or one already sent, goes to signature."
+msgstr "Seule une entente en brouillon, ou déjà envoyée, part en signature."
+
+#. module: bf_agreement_sign
+#: model_terms:ir.ui.view,arch_db:bf_agreement_sign.view_bf_agreement_form_sign
+msgid "Send for signature"
+msgstr "Envoyer en signature"
+
+#. module: bf_agreement_sign
+#: model:ir.model,name:bf_agreement_sign.model_bf_agreement
+msgid "Service agreement"
+msgstr "Entente de service"
+
+#. module: bf_agreement_sign
+#. odoo-python
+#: code:addons/bf_agreement_sign/models/agreement.py:0
+msgid ""
+"Signature request %(request)s completed, but %(ref)s is « %(state)s »: its "
+"status was not changed."
+msgstr ""
+"Demande de signature %(request)s complétée, mais %(ref)s est « %(state)s » :"
+" son statut n'a pas été changé."
+
+#. module: bf_agreement_sign
+#: model:ir.model.fields,field_description:bf_agreement_sign.field_bf_agreement__sign_request_count
+#: model_terms:ir.ui.view,arch_db:bf_agreement_sign.view_bf_agreement_form_sign
+msgid "Signatures"
+msgstr "Signatures"
+
+#. module: bf_agreement_sign
+#. odoo-python
+#: code:addons/bf_agreement_sign/models/agreement.py:0
+msgid ""
+"Signed electronically (request %(request)s). Put it in force when the "
+"service starts: that arms the obligations."
+msgstr ""
+"Signée électroniquement (demande %(request)s). Mettez-la en vigueur au début"
+" du service : c'est ce qui arme les obligations."

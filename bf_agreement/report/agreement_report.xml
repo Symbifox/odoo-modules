@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_agreement" model="ir.actions.report">
+        <field name="name">Service agreement</field>
+        <field name="model">bf.agreement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">bf_agreement.report_agreement</field>
+        <field name="report_file">bf_agreement.report_agreement</field>
+        <field name="print_report_name">'%s - %s' % (object.name, object.partner_id.name)</field>
+        <field name="binding_model_id" ref="model_bf_agreement"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- The body alone, without the company layout: what the agreement says. -->
+    <template id="report_agreement_body">
+            <div class="page bf_agreement_report">
+                <h2 class="mb-1" t-field="o.title"/>
+                <p class="text-muted mb-4"><span t-field="o.name"/></p>
+
+                <t t-set="parties" t-value="o._report_parties()"/>
+                <h5>Between</h5>
+                <p><t t-out="parties[0]"/>;</p>
+                <h5>And</h5>
+                <p><t t-out="parties[1]"/>.</p>
+
+                <div class="mt-4">
+                    <t t-foreach="o._report_blocks()" t-as="block">
+                        <div class="bf_agreement_block" style="page-break-inside: avoid;">
+                            <t t-foreach="block" t-as="line">
+                                <h5 t-if="line.is_section" class="mt-4 bf_agreement_section" t-esc="line.heading"/>
+                                <div t-else="" class="bf_agreement_clause mb-2" style="page-break-inside: avoid;">
+                                    <strong t-if="line.heading" t-esc="line.heading"/>
+                                    <t t-out="line.rendered_html"/>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                </div>
+
+                <div class="mt-5" style="page-break-inside: avoid;">
+                    <h5>Signatures</h5>
+                    <p>Signed in two copies, each party keeping one.</p>
+                    <table class="table table-borderless">
+                        <tr>
+                            <td style="width: 50%;">
+                                <p class="mb-1"><span>For</span> <strong t-esc="o._firm_legal_name()"/></p>
+                                <p class="mb-1"><span>Name:</span> <span t-if="o.firm_signatory_id" t-field="o.firm_signatory_id.name"/><t t-else="">______________________________</t></p>
+                                <p class="mb-1"><span>Title:</span> <span t-esc="o._firm_signatory_title() or '______________________________'"/></p>
+                                <p class="mb-1"><span>Signed at:</span> ______________________________</p>
+                                <p class="mb-1"><span>Date:</span> ______________________________</p>
+                                <p class="mt-4"><span>Signature:</span> ______________________________</p>
+                            </td>
+                            <td style="width: 50%;">
+                                <p class="mb-1"><span>For</span> <strong t-field="o.partner_id.name"/></p>
+                                <p class="mb-1"><span>Name:</span> <span t-if="o.partner_signatory_id" t-field="o.partner_signatory_id.name"/><t t-else="">______________________________</t></p>
+                                <p class="mb-1"><span>Title:</span> <span t-esc="o.partner_signatory_id.function or '______________________________'"/></p>
+                                <p class="mb-1"><span>Signed at:</span> ______________________________</p>
+                                <p class="mb-1"><span>Date:</span> ______________________________</p>
+                                <p class="mt-4"><span>Signature:</span> ______________________________</p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div t-if="o.volet_ids" style="page-break-before: always;">
+                    <h4>Schedule A: scope, fees and hours</h4>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Line</th>
+                                <th>Billing</th>
+                                <th class="text-end">Hours</th>
+                                <th class="text-end">Cap</th>
+                                <th class="text-end">Rate</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="o.volet_ids" t-as="v">
+                                <td>
+                                    <strong t-field="v.name"/>
+                                    <div t-if="v.description" class="small" t-field="v.description"/>
+                                </td>
+                                <td><span t-field="v.kind"/></td>
+                                <td class="text-end"><span t-if="v.hours" t-esc="'%g' % v.hours"/></td>
+                                <td class="text-end"><span t-if="v.hours_cap" t-esc="'%g' % v.hours_cap"/></td>
+                                <td class="text-end"><span t-if="v.rate" t-field="v.rate"/></td>
+                                <td class="text-end">
+                                    <span t-field="v.amount_min"/>
+                                    <t t-if="v.amount_max != v.amount_min"> to <span t-field="v.amount_max"/></t>
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2"><strong>Total</strong></td>
+                                <td class="text-end"><t t-esc="'%g' % o.total_hours_firm"/></td>
+                                <td class="text-end"><t t-esc="'%g' % o.total_hours_cap"/></td>
+                                <td/>
+                                <td class="text-end">
+                                    <strong t-field="o.amount_min"/>
+                                    <t t-if="o.amount_max != o.amount_min"> to <strong t-field="o.amount_max"/></t>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <p class="small text-muted">Amounts before taxes.</p>
+                </div>
+
+                <div t-if="o.print_risk_register and o.risk_ids" style="page-break-before: always;">
+                    <h4>Risk register</h4>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Risk</th>
+                                <th>Probability</th>
+                                <th>Impact</th>
+                                <th>Carried by</th>
+                                <th>Mitigation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="o.risk_ids.filtered(lambda r: r.state != 'closed')" t-as="r">
+                                <td><span t-field="r.name"/></td>
+                                <td><span t-field="r.probability"/></td>
+                                <td><span t-field="r.impact"/></td>
+                                <td><span t-field="r.owner"/></td>
+                                <td><span t-field="r.mitigation"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+    </template>
+
+    <template id="report_agreement_document">
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o.with_context(lang=o.lang)"/>
+            <t t-call="bf_agreement.report_agreement_body"/>
+        </t>
+    </template>
+
+    <template id="report_agreement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="bf_agreement.report_agreement_document" t-lang="o.lang"/>
+            </t>
+        </t>
+    </template>
+</odoo>

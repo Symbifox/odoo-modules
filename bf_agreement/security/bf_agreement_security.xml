@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_bf_agreement" model="ir.module.category">
+        <field name="name">Service agreements</field>
+        <field name="sequence">60</field>
+    </record>
+
+    <!-- Users draft agreements and keep the risk register. Managers own the
+         clause catalogue and the agreement types: the contract text is a
+         decision of the firm, not of each mandate. -->
+    <record id="group_bf_agreement_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="category_id" ref="module_category_bf_agreement"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_bf_agreement_manager" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="category_id" ref="module_category_bf_agreement"/>
+        <field name="implied_ids" eval="[(4, ref('group_bf_agreement_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <record id="rule_bf_agreement_company" model="ir.rule">
+        <field name="name">Agreements: allowed companies</field>
+        <field name="model_id" ref="model_bf_agreement"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_agreement_risk_company" model="ir.rule">
+        <field name="name">Agreement risks: allowed companies</field>
+        <field name="model_id" ref="model_bf_agreement_risk"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_agreement_volet_company" model="ir.rule">
+        <field name="name">Agreement scope lines: allowed companies</field>
+        <field name="model_id" ref="model_bf_agreement_volet"/>
+        <field name="domain_force">[('agreement_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_agreement_clause_line_company" model="ir.rule">
+        <field name="name">Clauses of an agreement: allowed companies</field>
+        <field name="model_id" ref="model_bf_agreement_clause_line"/>
+        <field name="domain_force">[('agreement_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_agreement_type_clause_company" model="ir.rule">
+        <field name="name">Clauses of an agreement type: allowed companies</field>
+        <field name="model_id" ref="model_bf_agreement_type_clause"/>
+        <field name="domain_force">['|', ('type_id.company_id', '=', False), ('type_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_agreement_clause_company" model="ir.rule">
+        <field name="name">Agreement clauses: allowed companies</field>
+        <field name="model_id" ref="model_bf_agreement_clause"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_agreement_type_company" model="ir.rule">
+        <field name="name">Agreement types: allowed companies</field>
+        <field name="model_id" ref="model_bf_agreement_type"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

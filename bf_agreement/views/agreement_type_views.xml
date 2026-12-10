@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_agreement_type_form" model="ir.ui.view">
+        <field name="name">bf.agreement.type.form</field>
+        <field name="model">bf.agreement.type</field>
+        <field name="arch" type="xml">
+            <form string="Agreement type">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Professional services with hosting"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="lang"/>
+                        </group>
+                        <group>
+                            <field name="agreement_count"/>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom" decoration-bf="is_section">
+                            <field name="sequence" widget="handle"/>
+                            <field name="is_section" column_invisible="1"/>
+                            <field name="clause_id"/>
+                            <field name="heading"/>
+                            <field name="category"/>
+                            <field name="required"/>
+                        </list>
+                    </field>
+                    <field name="note" placeholder="When to use this type"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_agreement_type_list" model="ir.ui.view">
+        <field name="name">bf.agreement.type.list</field>
+        <field name="model">bf.agreement.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="lang"/>
+                <field name="agreement_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_bf_agreement_type" model="ir.actions.act_window">
+        <field name="name">Agreement types</field>
+        <field name="res_model">bf.agreement.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

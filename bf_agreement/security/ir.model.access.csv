@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_agreement_user,bf.agreement user,model_bf_agreement,group_bf_agreement_user,1,1,1,0
+access_bf_agreement_manager,bf.agreement manager,model_bf_agreement,group_bf_agreement_manager,1,1,1,1
+access_bf_agreement_clause_line_user,bf.agreement.clause.line user,model_bf_agreement_clause_line,group_bf_agreement_user,1,1,1,1
+access_bf_agreement_volet_user,bf.agreement.volet user,model_bf_agreement_volet,group_bf_agreement_user,1,1,1,1
+access_bf_agreement_risk_user,bf.agreement.risk user,model_bf_agreement_risk,group_bf_agreement_user,1,1,1,1
+access_bf_agreement_clause_user,bf.agreement.clause user,model_bf_agreement_clause,group_bf_agreement_user,1,0,0,0
+access_bf_agreement_clause_manager,bf.agreement.clause manager,model_bf_agreement_clause,group_bf_agreement_manager,1,1,1,1
+access_bf_agreement_type_user,bf.agreement.type user,model_bf_agreement_type,group_bf_agreement_user,1,0,0,0
+access_bf_agreement_type_manager,bf.agreement.type manager,model_bf_agreement_type,group_bf_agreement_manager,1,1,1,1
+access_bf_agreement_type_clause_user,bf.agreement.type.clause user,model_bf_agreement_type_clause,group_bf_agreement_user,1,0,0,0
+access_bf_agreement_type_clause_manager,bf.agreement.type.clause manager,model_bf_agreement_type_clause,group_bf_agreement_manager,1,1,1,1

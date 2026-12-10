@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_agreement_form_process" model="ir.ui.view">
+        <field name="name">bf.agreement.form.process</field>
+        <field name="model">bf.agreement</field>
+        <field name="inherit_id" ref="bf_agreement.view_bf_agreement_form"/>
+        <field name="arch" type="xml">
+            <field name="type_id" position="after">
+                <field name="process_ids" widget="many2many_tags"
+                       domain="[('partner_id', '=', partner_id)]"
+                       options="{'no_create': True}"
+                       groups="bf_process.group_bf_process_user"/>
+            </field>
+            <xpath expr="//field[@name='risk_ids']/list/field[@name='category']" position="after">
+                <field name="process_id" optional="show" groups="bf_process.group_bf_process_user"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_bf_agreement_risk_form_process" model="ir.ui.view">
+        <field name="name">bf.agreement.risk.form.process</field>
+        <field name="model">bf.agreement.risk</field>
+        <field name="inherit_id" ref="bf_agreement.view_bf_agreement_risk_form"/>
+        <field name="arch" type="xml">
+            <field name="category" position="after">
+                <field name="process_id" options="{'no_create': True}" groups="bf_process.group_bf_process_user"/>
+            </field>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,75 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_agreement_sign
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 00:58+0000\n"
+"PO-Revision-Date: 2026-12-08 00:58+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_agreement_sign
+#. odoo-python
+#: code:addons/bf_agreement_sign/models/agreement.py:0
+msgid ""
+"%(signer)s declined to sign (request %(request)s)%(reason)s. The agreement "
+"stays sent: reset it to draft to change it."
+msgstr ""
+
+#. module: bf_agreement_sign
+#. odoo-python
+#: code:addons/bf_agreement_sign/models/agreement.py:0
+msgid "A signer"
+msgstr ""
+
+#. module: bf_agreement_sign
+#: model_terms:ir.ui.view,arch_db:bf_agreement_sign.view_bf_agreement_form_sign
+msgid ""
+"Check the agreement, mark it sent and open the electronic signature request "
+"(bf_sign). The client's signature marks it signed."
+msgstr ""
+
+#. module: bf_agreement_sign
+#. odoo-python
+#: code:addons/bf_agreement_sign/models/agreement.py:0
+msgid "Only a draft agreement, or one already sent, goes to signature."
+msgstr ""
+
+#. module: bf_agreement_sign
+#: model_terms:ir.ui.view,arch_db:bf_agreement_sign.view_bf_agreement_form_sign
+msgid "Send for signature"
+msgstr ""
+
+#. module: bf_agreement_sign
+#: model:ir.model,name:bf_agreement_sign.model_bf_agreement
+msgid "Service agreement"
+msgstr ""
+
+#. module: bf_agreement_sign
+#. odoo-python
+#: code:addons/bf_agreement_sign/models/agreement.py:0
+msgid ""
+"Signature request %(request)s completed, but %(ref)s is « %(state)s »: its "
+"status was not changed."
+msgstr ""
+
+#. module: bf_agreement_sign
+#: model:ir.model.fields,field_description:bf_agreement_sign.field_bf_agreement__sign_request_count
+#: model_terms:ir.ui.view,arch_db:bf_agreement_sign.view_bf_agreement_form_sign
+msgid "Signatures"
+msgstr ""
+
+#. module: bf_agreement_sign
+#. odoo-python
+#: code:addons/bf_agreement_sign/models/agreement.py:0
+msgid ""
+"Signed electronically (request %(request)s). Put it in force when the "
+"service starts: that arms the obligations."
+msgstr ""

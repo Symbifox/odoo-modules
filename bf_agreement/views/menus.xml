@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_bf_agreement_root" name="Agreements" sequence="46"
+              web_icon="bf_agreement,static/description/icon.png"
+              groups="bf_agreement.group_bf_agreement_user"/>
+    <menuitem id="menu_bf_agreement_agreements" name="Agreements" parent="menu_bf_agreement_root"
+              action="action_bf_agreement" sequence="10"/>
+    <menuitem id="menu_bf_agreement_risks" name="Risk register" parent="menu_bf_agreement_root"
+              action="action_bf_agreement_risk" sequence="20"/>
+    <menuitem id="menu_bf_agreement_config" name="Configuration" parent="menu_bf_agreement_root"
+              sequence="90" groups="bf_agreement.group_bf_agreement_manager"/>
+    <menuitem id="menu_bf_agreement_clauses" name="Clause catalogue" parent="menu_bf_agreement_config"
+              action="action_bf_agreement_clause" sequence="10"/>
+    <menuitem id="menu_bf_agreement_types" name="Agreement types" parent="menu_bf_agreement_config"
+              action="action_bf_agreement_type" sequence="20"/>
+</odoo>

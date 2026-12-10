@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_agreement_form_sign" model="ir.ui.view">
+        <field name="name">bf.agreement.form.sign</field>
+        <field name="model">bf.agreement</field>
+        <field name="inherit_id" ref="bf_agreement.view_bf_agreement_form"/>
+        <field name="arch" type="xml">
+            <!-- Sending through bf_sign becomes the main gesture; marking as
+                 sent stays for an agreement signed on paper. -->
+            <button name="action_send" position="attributes">
+                <attribute name="class">btn-secondary</attribute>
+            </button>
+            <button name="action_send" position="before">
+                <!-- groups= is not decorative: the ACL of bf.sign.request
+                     belongs to the Signature group, and the counter reads it. -->
+                <button name="action_send_for_signature" type="object" string="Send for signature"
+                        class="btn-primary" groups="bf_sign.group_sign_user"
+                        invisible="state not in ('draft', 'sent')"
+                        help="Check the agreement, mark it sent and open the electronic signature request (bf_sign). The client's signature marks it signed."/>
+            </button>
+            <div name="button_box" position="inside">
+                <button name="action_view_sign_requests" type="object" class="oe_stat_button"
+                        icon="fa-pencil-square-o" groups="bf_sign.group_sign_user"
+                        invisible="sign_request_count == 0">
+                    <field name="sign_request_count" widget="statinfo" string="Signatures"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>
