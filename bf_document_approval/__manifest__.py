@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Documents — Approbation à plusieurs",
+    # 18.0.1.3.2 : icône propre au module (un crochet et une croix).
     # 18.0.1.3.1 : première icône du module (celle de bf_approval).
     # 18.0.1.3.0 : approuver ou publier par une écriture directe de
     #   l'état (`write({'state': 'released'})`, RPC ou import) passait le
@@ -9,7 +10,7 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.3.1",
+    "version": "18.0.1.3.2",
     "category": "Services/Project",
     "summary": "Une politique n'est publiée que lorsque tous ceux qui devaient"
                " se prononcer l'ont fait, et sa diffusion suit le RACI",

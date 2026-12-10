@@ -90,6 +90,11 @@ Labels and messages are written in English in the source; the French ships in `i
 
 ## Changelog
 
+### 18.0.1.3.2
+
+- The module gets its own icon (a tick and a cross), distinct from the
+  Approvals app.
+
 ### 18.0.1.3.1
 
 - The module gets its icon (the one of the Approvals app, `bf_approval`).
