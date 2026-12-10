@@ -1,4 +1,5 @@
 from odoo import api, models
+from odoo.osv import expression
 
 # Les deux champs qui décident de qui la page nomme et de l'adresse où part le code.
 CHAMPS_DU_LECTEUR = {"bf_beneficiary_id", "partner_id"}
@@ -63,7 +64,25 @@ class ProjectProject(models.Model):
 
     @api.onchange("bf_beneficiary_id")
     def _onchange_bf_beneficiaire_et_destinataire(self):
-        self._onchange_progression_partie_nommee()
+        # Rend l'avertissement du module porteur : l'adresse de la page sera
+        # remplacée si la partie nommée change.
+        return self._onchange_progression_partie_nommee()
+
+    # ------------------------------------------------------------------
+    # L'adresse de la page appartient à la partie nommée : nommer,
+    # changer ou retirer le bénéficiaire la remplace. Le module porteur
+    # compare la partie avant et après ; le pont lui dit de quels champs et de
+    # quelles fiches elle dépend ICI.
+    # ------------------------------------------------------------------
+
+    def _progression_champs_de_la_partie(self):
+        return super()._progression_champs_de_la_partie() | {"bf_beneficiary_id"}
+
+    @api.model
+    def _progression_domaine_des_mandats_de(self, partenaires):
+        return expression.OR([
+            [("bf_beneficiary_id", "child_of", partenaires.ids)],
+            super()._progression_domaine_des_mandats_de(partenaires)])
 
     def _progression_auteur_des_notes(self):
         """Quand un bénéficiaire est nommé, c'est lui qui lit la page et qui y
@@ -89,9 +108,10 @@ class ProjectProject(models.Model):
         autre d'une société qui a son adresse ne déconnecte personne ; sous une
         société sans adresse, c'est le contact qui reçoit, et le changer purge.
 
-        ⚠️ Rattacher un contact à une autre société (`parent_id` sur la fiche du
-        partenaire) change aussi la partie nommée, sans passer par ici : comme
-        pour le module porteur, le bouton « Oublier les appareils » s'en charge.
+        Rattacher un contact à une autre société (`parent_id` sur la fiche du
+        partenaire) change aussi la partie nommée, sans passer par ici : le
+        module porteur le suit depuis la fiche (18.0.2.13.0), remplace
+        l'adresse de la page et oublie les appareils et les codes.
 
         La purge est celle de ce bouton, sans son contrôle de droit : seul un
         administrateur de projets écrit `project.project` en Odoo 18, le même

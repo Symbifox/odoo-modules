@@ -19,7 +19,12 @@
     # 18.0.1.1.0 : le destinataire choisi du code d'accès. ⚠️ Exige
     # bf_stepbystep_clients >= 18.0.2.12.0, qui porte le champ, sa garde et la
     # purge (`_progression_otp_destinataire_choisi`, `_progression_otp_oublier`).
-    "version": "18.0.1.1.0",
+    # 18.0.1.2.0 : nommer, changer ou retirer le bénéficiaire remplace
+    #   l'adresse de la page, comme changer le client au module porteur ; la
+    #   fiche du bénéficiaire rattachée ailleurs, supprimée ou fusionnée aussi.
+    #   ⚠️ Exige bf_stepbystep_clients >= 18.0.2.13.0
+    #   (`_progression_champs_de_la_partie`, `_progression_domaine_des_mandats_de`).
+    "version": "18.0.1.2.0",
     "category": "Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

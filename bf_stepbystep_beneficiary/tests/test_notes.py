@@ -30,8 +30,14 @@ class TestAuteurDesNotesDuPortail(HttpCase, _Mandat):
         self.beneficiaire = self.env["res.partner"].create({
             "name": "Bêta inc.", "is_company": True})
         self.projet.action_progression_portal_publish()
-        self.page = "/progression/%s/%s" % (
-            self.projet.id, self.projet.progression_portal_token)
+
+    @property
+    def page(self):
+        """Lue au moment de la requête : nommer le bénéficiaire remplace
+        l'adresse de la page."""
+        self.env.invalidate_all()
+        return "/progression/%s/%s" % (
+            self.projet.id, self.projet.sudo().progression_portal_token)
 
     def _agir(self):
         """Un dépôt et un « rien à fournir », par la vraie page. Rend les deux

@@ -37,9 +37,15 @@ Two consequences for the access code, when the mandate requires one:
   before the change does not open a page that now names someone else. That is
   the beneficiary, or the ordering customer when none is named; under a company
   without an address, the contact who receives the code. Moving between two
-  contacts of a company that has its own address forgets nothing. Re-attaching
-  a contact to another company, on the partner form, does not go through the
-  project: use the "forget devices" button then.
+  contacts of a company that has its own address forgets nothing.
+- **Naming, changing or removing the beneficiary replaces the address of the
+  page** (bridge 1.2.0, with `bf_stepbystep_clients` 18.0.2.13.0): the old
+  address answers 404, so the payer who opened the page before a beneficiary
+  was named, or a previous beneficiary, no longer sees it. The beneficiary's
+  contact re-attached to another company, deleted or merged into another
+  contact does the same, from the partner form. Changing the payer under a
+  named beneficiary, or moving to another contact of the same beneficiary,
+  keeps the address.
 
 And one for the **Access code recipient** that `bf_stepbystep_clients`
 18.0.2.12.0 lets a project administrator choose on the mandate (bridge 1.1.0):

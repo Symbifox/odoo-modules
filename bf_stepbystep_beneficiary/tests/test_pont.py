@@ -16,11 +16,14 @@ class TestPageDuBeneficiaire(HttpCase, _Mandat):
         super().setUp()
         self.projet, _colonnes = self._mandat(self.env)
         self.projet.action_progression_portal_publish()
-        self.jeton = self.projet.progression_portal_token
 
     def _page(self):
+        # Le jeton se lit au moment de la requête : nommer le bénéficiaire
+        # remplace l'adresse de la page.
+        self.env.invalidate_all()
         return self.url_open(
-            "/progression/%s/%s" % (self.projet.id, self.jeton),
+            "/progression/%s/%s" % (
+                self.projet.id, self.projet.sudo().progression_portal_token),
             allow_redirects=False).text
 
     def test_la_page_nomme_le_beneficiaire_et_non_le_payeur(self):
