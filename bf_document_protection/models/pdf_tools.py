@@ -6,8 +6,10 @@ must be protected is never handed out in clear: when pyHanko is missing or the
 encryption fails, printing stops with an error.
 """
 
+import hashlib
 import io
 import logging
+import mimetypes
 import secrets
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -176,3 +178,164 @@ def stamp_pdf(env, content, lines):
             )
         ) from error
     return out.getvalue()
+
+
+
+# How many distinct signatures of one PDF are checked at most: a PDF can
+# point a thousand fields at the same signature.
+_MAX_SIGNATURES = 3
+
+
+def _is_pdf_candidate(content, name, mimetype):
+    """A PDF by its name, its type or, for a file whose name and type say
+    nothing, its header (readers accept it anywhere in the first kilobyte).
+    Never an archive, nor a file whose name or type says something else: its
+    bytes are never replaced."""
+    if not content:
+        return False
+    if content[:4] == b"PK\x03\x04" or content[257:262] == b"ustar":
+        return False
+    # The name first: Odoo sets the type of an attachment from its content,
+    # so a text file quoting a PDF header gets the PDF type.
+    by_name = mimetypes.guess_type(name or "")[0]
+    if by_name and by_name not in ("application/pdf", "application/octet-stream"):
+        return False
+    mimetype = (mimetype or "").split(";")[0].strip().lower()
+    if by_name == "application/pdf" or mimetype == "application/pdf":
+        return True
+    if mimetype not in ("", "application/octet-stream"):
+        return False
+    return b"%PDF-" in content[:1024]
+
+
+def _open(content):
+    """A pyHanko reader of ``content``, its root parsed, or ``None``."""
+    from pyhanko.pdf_utils.reader import PdfFileReader
+
+    try:
+        reader = PdfFileReader(io.BytesIO(content), strict=False)
+        reader.root  # noqa: B018 (parses the document catalogue)
+        return reader
+    except Exception:
+        return None
+
+
+def rewritten(content):
+    """``content`` rewritten by PyPDF2 (lenient), for the PDFs readers open
+    but pyHanko refuses or cannot copy (bytes before the header, a shifted
+    xref table or object), or ``None``. The whole document is cloned
+    (bookmarks, embedded files, form); page by page when that fails."""
+    from odoo.tools import pdf as otools_pdf
+
+    try:
+        reader = otools_pdf.PdfReader(io.BytesIO(content), strict=False)
+        if reader.is_encrypted:
+            return None
+        writer = otools_pdf.PdfWriter()
+        try:
+            writer.clone_document_from_reader(reader)
+        except Exception:
+            writer = otools_pdf.PdfWriter()
+            for page in reader.pages:
+                writer.add_page(page)
+        out = io.BytesIO()
+        writer.write(out)
+        return out.getvalue()
+    except Exception:
+        return None
+
+
+def _has_intact_signature(reader):
+    """True when one signature of the PDF is intact and cryptographically
+    valid (trusted or not). A signature dictionary that does not verify is
+    not a reason to leave the PDF in clear."""
+    try:
+        from pyhanko.sign.validation import validate_pdf_signature
+        from pyhanko.sign.validation.status import SignatureCoverageLevel
+        from pyhanko_certvalidator import ValidationContext
+
+        signatures = reader.embedded_signatures
+    except Exception:
+        return False
+    seen = set()
+    for signature in signatures:
+        try:
+            value = signature.sig_object
+            key = (
+                str(value.get("/ByteRange")),
+                hashlib.sha256(bytes(value.get("/Contents") or b"")).digest(),
+            )
+            if key in seen:
+                continue
+            seen.add(key)
+            if len(seen) > _MAX_SIGNATURES:
+                return False
+            # Only a signature over the whole file: anything added after
+            # signing is not covered by it, and would leave in clear.
+            if signature.evaluate_signature_coverage() != SignatureCoverageLevel.ENTIRE_FILE:
+                continue
+            # Integrity, not trust: the signer's own certificate is the trust
+            # root, so no chain is built (an untrusted chain would log a
+            # traceback on every e-mail) and nothing is fetched online.
+            context = ValidationContext(
+                trust_roots=[signature.signer_cert], allow_fetching=False
+            )
+            status = validate_pdf_signature(
+                signature, signer_validation_context=context, skip_diff=True
+            )
+            if status.intact and status.valid:
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def pdf_state(content, name="", mimetype=""):
+    """What an attached file is, for the protection of e-mail attachments, as
+    ``(state, content)``:
+
+    - ``"not_pdf"``: left as it is;
+    - ``"encrypted"``: opens only with a password or a key (a report
+      protected at printing, a PDF someone else locked): left as it is;
+    - ``"signed"``: a signature covers the whole file, intact and valid;
+      encrypting would break it, left as it is;
+    - ``"pdf"``: to protect, ``content`` being the bytes to lock: decrypted
+      when the PDF opened without a password (restrictions only), rewritten
+      when only a lenient reader could open it;
+    - ``"unreadable"``: a PDF that cannot be read: the caller refuses it.
+    """
+    if not _is_pdf_candidate(content, name, mimetype):
+        return "not_pdf", content
+    try:
+        from pyhanko.pdf_utils.writer import copy_into_new_writer
+    except ImportError:
+        # lock_pdf says what is missing.
+        return "pdf", content
+    reader = _open(content)
+    if reader is None:
+        content = rewritten(content)
+        reader = content and _open(content)
+        if reader is None:
+            return "unreadable", None
+    if reader.encrypted:
+        try:
+            handler = str(reader.encrypt_dict.get("/Filter"))
+        except Exception:
+            handler = ""
+        if handler != "/Standard":
+            # Encrypted for certificates (/Adobe.PubSec): it opens only with
+            # a key, like a PDF that needs a password.
+            return "encrypted", content
+        try:
+            if reader.decrypt("").status.name == "FAILED":
+                return "encrypted", content
+            # An owner password only: anyone opens it. Locked again, with
+            # the mandate's password.
+            out = io.BytesIO()
+            copy_into_new_writer(reader).write(out)
+            return "pdf", out.getvalue()
+        except Exception:
+            return "unreadable", None
+    if _has_intact_signature(reader):
+        return "signed", content
+    return "pdf", content

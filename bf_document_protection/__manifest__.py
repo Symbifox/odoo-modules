@@ -5,7 +5,11 @@
     #   watermark, restrictions) applied under the report engine.
     # 18.0.2.0.0: model renamed bf.document.protection.type.
     # 18.0.2.1.0: Show displays the mandate's passwords, with a note.
-    "version": "18.0.2.1.0",
+    # 18.0.2.2.0: the PDFs an e-mail of a project or a task carries
+    #   (attached or turned into download links): a type « E-mail attachment »,
+    #   password only; files that are not PDFs, and signed PDFs, leave as they
+    #   are with a note on the record.
+    "version": "18.0.2.2.0",
     "category": "Productivity",
     "summary": "Password, watermark and restrictions on the PDFs of a "
     "mandate, by document type",
@@ -27,6 +31,12 @@ each client and typing it on every file does not last.
   type lists it, and then follows the mandate of its project.
 - **Applied under the report engine**: print buttons, portal, and the PDFs
   an e-mail template attaches. AES-256 (PDF 2.0).
+- **And to the PDFs an e-mail carries**, when it leaves a project or a task
+  of a protected mandate: files attached by hand, PDFs already in the
+  chatter, and the links of the body that serve a file (they serve a
+  protected copy). They follow the « E-mail attachment » type: the password,
+  no watermark. A file that is not a PDF, or a PDF with an intact signature,
+  leaves as it is, and a note on the record names it.
 - **Never in clear by mistake**: when the protection cannot be applied,
   printing stops with an error.
 - **Nothing changes on install**: protection is off on every project until a

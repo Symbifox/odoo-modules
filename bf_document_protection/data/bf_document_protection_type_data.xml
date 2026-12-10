@@ -10,4 +10,18 @@
         <field name="allow_copy" eval="True"/>
         <field name="allow_modify" eval="False"/>
     </record>
+    <!-- The PDFs attached to an e-mail of a protected
+         mandate. A password, no watermark (it rebuilds the PDF, losing its
+         bookmarks and embedded files, and would name the sender as the one
+         who printed it), nothing restricted. -->
+    <record id="document_type_mail_attachment" model="bf.document.protection.type">
+        <field name="name">E-mail attachment</field>
+        <field name="sequence">110</field>
+        <field name="mail_attachments" eval="True"/>
+        <field name="encrypt" eval="True"/>
+        <field name="watermark" eval="False"/>
+        <field name="allow_print" eval="True"/>
+        <field name="allow_copy" eval="True"/>
+        <field name="allow_modify" eval="True"/>
+    </record>
 </odoo>

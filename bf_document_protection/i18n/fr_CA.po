@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 04:20+0000\n"
+"POT-Creation-Date: 2026-12-10 09:30+0000\n"
 "PO-Revision-Date: 2026-12-10 04:20+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -15,6 +15,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: bf_document_protection
+#. odoo-python
+#: code:addons/bf_document_protection/models/mail_mail.py:0
+msgid "%(file)s (not a PDF)"
+msgstr "%(file)s (pas un PDF)"
+
+#. module: bf_document_protection
+#. odoo-python
+#: code:addons/bf_document_protection/models/mail_mail.py:0
+msgid "%(file)s (signed PDF)"
+msgstr "%(file)s (PDF signé)"
 
 #. module: bf_document_protection
 #. odoo-python
@@ -147,6 +159,16 @@ msgid "Documents already sent keep the old password. Draw a new one?"
 msgstr "Les documents déjà envoyés gardent l'ancien mot de passe. En tirer un nouveau ?"
 
 #. module: bf_document_protection
+#: model:bf.document.protection.type,name:bf_document_protection.document_type_mail_attachment
+msgid "E-mail attachment"
+msgstr "Pièce jointe de courriel"
+
+#. module: bf_document_protection
+#: model:ir.model.fields,field_description:bf_document_protection.field_bf_document_protection_type__mail_attachments
+msgid "E-mail attachments"
+msgstr "Pièces jointes de courriel"
+
+#. module: bf_document_protection
 #: model_terms:ir.actions.act_window,help:bf_document_protection.bf_document_protection_type_action
 msgid ""
 "Each type has its protection profile: password, watermark,\n"
@@ -213,6 +235,11 @@ msgid "Mandate password for a document type"
 msgstr "Mot de passe du mandat pour un type de document"
 
 #. module: bf_document_protection
+#: model:ir.model,name:bf_document_protection.model_mail_message
+msgid "Message"
+msgstr "Message"
+
+#. module: bf_document_protection
 #: model:ir.model.fields,field_description:bf_document_protection.field_bf_document_protection_type__allow_modify
 msgid "Modifying allowed"
 msgstr "Modification permise"
@@ -245,6 +272,12 @@ msgstr "Un seul type de document peut être le type par défaut."
 
 #. module: bf_document_protection
 #. odoo-python
+#: code:addons/bf_document_protection/models/bf_document_protection_type.py:0
+msgid "Only one document type can protect e-mail attachments."
+msgstr "Un seul type de document peut protéger les pièces jointes des courriels."
+
+#. module: bf_document_protection
+#. odoo-python
 #: code:addons/bf_document_protection/models/project_project.py:0
 msgid "Only project managers can see a mandate's passwords."
 msgstr "Seules les personnes gestionnaires de projet peuvent voir les mots de passe d'un mandat."
@@ -255,6 +288,11 @@ msgid ""
 "Opens the mandate's PDFs, unless a document type has its own password below."
 " Drawn at random when protection is turned on; can be typed by hand."
 msgstr "Ouvre les PDF du mandat, sauf pour un type de document qui a son propre mot de passe ci-dessous. Tiré au hasard quand la protection s'allume ; peut être saisi à la main."
+
+#. module: bf_document_protection
+#: model:ir.model,name:bf_document_protection.model_mail_mail
+msgid "Outgoing Mails"
+msgstr "Courriels sortants"
 
 #. module: bf_document_protection
 #: model:ir.model.fields,field_description:bf_document_protection.field_bf_document_protection_type__report_ids
@@ -305,6 +343,13 @@ msgid "Protection"
 msgstr "Protection"
 
 #. module: bf_document_protection
+#: model:ir.model.fields,help:bf_document_protection.field_bf_document_protection_type__mail_attachments
+msgid ""
+"Protects the PDFs attached to an e-mail sent from a project or a task of a "
+"protected mandate. Without such a type, the default type protects them."
+msgstr "Protège les PDF joints à un courriel envoyé depuis un projet ou une tâche d'un mandat protégé. Sans un tel type, c'est le type par défaut qui les protège."
+
+#. module: bf_document_protection
 #: model_terms:ir.ui.view,arch_db:bf_document_protection.project_project_view_form_bf_doc
 msgid "Renew"
 msgstr "Renouveler"
@@ -332,6 +377,12 @@ msgid ""
 msgstr "Sélectionner et copier le texte. Quand la case est décochée, les lecteurs PDF conformes le refusent ; les autres ignorent la restriction."
 
 #. module: bf_document_protection
+#. odoo-python
+#: code:addons/bf_document_protection/models/mail_mail.py:0
+msgid "Sent without protection with the e-mail “%(subject)s”: %(files)s."
+msgstr "Envoyés sans protection avec le courriel « %(subject)s » : %(files)s."
+
+#. module: bf_document_protection
 #: model:ir.model.fields,field_description:bf_document_protection.field_bf_document_protection_type__sequence
 msgid "Sequence"
 msgstr "Séquence"
@@ -345,6 +396,12 @@ msgstr "Afficher"
 #: model:ir.model.fields,help:bf_document_protection.field_bf_document_protection_type__encrypt
 msgid "The PDF opens only with the mandate's password for this type."
 msgstr "Le PDF ne s'ouvre qu'avec le mot de passe du mandat pour ce type."
+
+#. module: bf_document_protection
+#. odoo-python
+#: code:addons/bf_document_protection/models/mail_mail.py:0
+msgid "The PDF “%(file)s” could not be protected. The e-mail was not sent."
+msgstr "Le PDF « %(file)s » n'a pas pu être protégé. Le courriel n'est pas parti."
 
 #. module: bf_document_protection
 #. odoo-python
@@ -408,6 +465,12 @@ msgid ""
 "This server cannot encrypt PDFs (the pyHanko library is missing): a document"
 " password cannot be set."
 msgstr "Ce serveur ne sait pas chiffrer les PDF (la bibliothèque pyHanko manque) : impossible de poser un mot de passe de document."
+
+#. module: bf_document_protection
+#: model:ir.model.fields,field_description:bf_document_protection.field_mail_mail__bf_doc_unprotected_noted
+#: model:ir.model.fields,field_description:bf_document_protection.field_mail_message__bf_doc_unprotected_noted
+msgid "Unprotected files noted"
+msgstr "Fichiers non protégés notés"
 
 #. module: bf_document_protection
 #: model:ir.model.fields,field_description:bf_document_protection.field_bf_document_protection_type__watermark

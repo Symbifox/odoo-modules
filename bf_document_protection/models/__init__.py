@@ -5,3 +5,4 @@ from . import res_company
 from . import res_config_settings
 from . import bf_document_protection
 from . import ir_actions_report
+from . import mail_mail

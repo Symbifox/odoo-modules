@@ -33,6 +33,13 @@ class BfDocumentProtectionType(models.Model):
         domain=[("report_type", "=", "qweb-pdf")],
         help="Reports that produce documents of this type.",
     )
+    mail_attachments = fields.Boolean(
+        string="E-mail attachments",
+        copy=False,
+        help="Protects the PDFs attached to an e-mail sent from a project or a "
+        "task of a protected mandate. Without such a type, the default type "
+        "protects them.",
+    )
     encrypt = fields.Boolean(
         string="Password",
         default=True,
@@ -64,6 +71,14 @@ class BfDocumentProtectionType(models.Model):
                 self.env._("Only one document type can be the default.")
             )
 
+    @api.constrains("mail_attachments", "active")
+    def _check_one_mail_attachments_type(self):
+        types = self.with_context(active_test=True)
+        if types.search_count([("mail_attachments", "=", True)]) > 1:
+            raise ValidationError(
+                self.env._("Only one document type can protect e-mail attachments.")
+            )
+
     @api.constrains("report_ids", "active")
     def _check_report_in_one_type(self):
         types = self.with_context(active_test=True)
@@ -91,6 +106,16 @@ class BfDocumentProtectionType(models.Model):
         if doc_type or report.model not in MANDATE_MODELS:
             return doc_type
         return types.search([("is_default", "=", True)], limit=1)
+
+    @api.model
+    def _for_mail_attachments(self):
+        """The active type of the PDFs attached to an e-mail of a mandate: the
+        one marked for them, else the default type. Empty when none is left
+        (the caller refuses rather than send in clear)."""
+        types = self.with_context(active_test=True)
+        return types.search([("mail_attachments", "=", True)], limit=1) or types.search(
+            [("is_default", "=", True)], limit=1
+        )
 
     def _needs_protection(self):
         self.ensure_one()
