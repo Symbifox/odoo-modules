@@ -1911,9 +1911,14 @@ class ResourceBooking(models.Model):
         ferait lever le rendu et le demandeur ne recevrait AUCUNE
         confirmation. Un repli vide est la seule forme sûre.
 
-        ⚠️ Ce qui sort d'ici part à TOUS les participants — la description de
-        l'événement n'en porte qu'une, et l'``.ics`` non plus. Un satellite ne
-        doit donc y mettre que ce qui les regarde tous.
+        ⚠️ Ce qui sort d'ici part à TOUS les participants (la description de
+        l'événement n'en porte qu'une), SAUF un lien marqué ``booker_only``
+        (18.0.3.3.1) : celui-là ne sort que sur les surfaces du demandeur (page,
+        courriels, son ``.ics``), jamais dans la description de l'événement ni
+        dans l'``.ics`` d'un invité. Un lien qui porte le jeton de la
+        réservation est traité de même, marqué ou non (`_bf_lien_du_demandeur`) :
+        un satellite qui reconstruirait les dictionnaires sans la clé ne le
+        rouvrirait pas à tous.
 
         ``help`` est facultatif : une ligne d'explication sous le bouton, que
         seules les surfaces HTML rendent.
@@ -1932,6 +1937,11 @@ class ResourceBooking(models.Model):
         return [{
             "label": _("Déplacer ce rendez-vous"),
             "url": url,
+            # 18.0.3.3.1 : porte le jeton du demandeur. Il ne sort que sur ses
+            # surfaces à lui (page, courriels, son .ics), jamais dans la
+            # description de l'événement d'agenda ni dans le .ics d'un invité,
+            # que tous les participants reçoivent.
+            "booker_only": True,
             # 18.0.3.3.0 : facultative, lue par la page du rendez-vous.
             # Les courriels et l'.ics ne l'affichent pas.
             "icon": "fa-calendar",
@@ -2161,6 +2171,32 @@ class ResourceBooking(models.Model):
             purposes.append(("marketing", typ.newsletter_notice_id))
         return purposes
 
+    @api.depends("partner_ids", "guest_ids.partner_id")
+    def _compute_partner_id(self):
+        """Le demandeur, jamais un invité additionnel (18.0.3.3.1).
+
+        Le cœur (`bf_booking`) prend ``partner_ids[:1]``, qui suit l'ordre de
+        `res.partner` (nom, puis id), pas l'ordre d'ajout. Un invité confirmé
+        entre dans ``partner_ids`` : s'il trie avant la personne qui a réservé,
+        il devenait « le demandeur » et recevait ses courriels (confirmation,
+        rappels, annulation) avec ses liens à jeton et son ``.ics``. On retire
+        donc les invités ; s'il ne reste personne, on garde le calcul du cœur.
+
+        ⚠️ Ce repli rend alors un invité : il n'arrive que si quelqu'un retire
+        la personne qui a réservé de ``partner_ids`` au back-office. Un contact
+        ajouté à la main (hors invités) garde la règle du cœur, et
+        `_search_partner_id` (cœur) cherche toujours dans tout ``partner_ids``.
+        """
+        super()._compute_partner_id()
+        for reservation in self:
+            # `sudo` : `resource.booking.guest` n'est lisible qu'aux usagers
+            # internes, et ce champ non stocké se calcule avec les droits de
+            # qui le lit (un usager du portail lèverait une AccessError).
+            hors_invites = (reservation.partner_ids
+                            - reservation.sudo().guest_ids.partner_id)
+            if hors_invites:
+                reservation.partner_id = hors_invites[:1]
+
     def _bf_consent_booker(self):
         """La personne qui a réservé, quand elle est SANS AMBIGUÏTÉ ; sinon rien.
 
@@ -2362,11 +2398,31 @@ class ResourceBooking(models.Model):
                 envoyes += 1
         return envoyes
 
-    def _bf_extra_links_text(self):
-        """Les mêmes liens en lignes de texte, pour la description d'un .ics."""
+    def _bf_lien_du_demandeur(self, link):
+        """Ce lien est-il réservé à la personne qui réserve ?
+
+        Marqué ``booker_only``, ou portant le jeton de la réservation : un lien
+        à jeton donne la main sur le rendez-vous (voir, déplacer, annuler), il
+        ne doit pas sortir vers un invité ni dans la description de
+        l'événement, même si le satellite qui l'a posé a oublié la clé.
+        """
+        if link.get("booker_only"):
+            return True
+        jeton = self.access_token
+        return bool(jeton and jeton in (link.get("url") or ""))
+
+    def _bf_extra_links_text(self, audience="booker"):
+        """Les mêmes liens en lignes de texte, pour la description d'un .ics.
+
+        ``audience="guest"`` écarte les liens ``booker_only`` (à jeton du
+        demandeur) : le .ics d'un invité ne doit pas lui donner la main sur le
+        rendez-vous d'un autre.
+        """
         self.ensure_one()
         lignes = []
         for link in self.bf_extra_links():
+            if audience != "booker" and self._bf_lien_du_demandeur(link):
+                continue
             url = (link.get("url") or "").strip()
             label = (link.get("label") or "").strip()
             if url and label:
@@ -2385,6 +2441,11 @@ class ResourceBooking(models.Model):
         self.ensure_one()
         parts = []
         for link in self.bf_extra_links():
+            # 18.0.3.3.1 : la description de l'événement part à TOUS les
+            # participants (avis de changement, .ics, agenda synchronisé) : un
+            # lien à jeton du demandeur n'y a pas sa place.
+            if self._bf_lien_du_demandeur(link):
+                continue
             url = (link.get("url") or "").strip()
             label = (link.get("label") or "").strip()
             if not url or not label:
@@ -2497,8 +2558,14 @@ class ResourceBooking(models.Model):
 
     # ---- ICS Generation ----
 
-    def _generate_ics_data(self):
+    def _generate_ics_data(self, audience="booker"):
         """Generate ICS calendar data for this booking.
+
+        ``audience="guest"`` (18.0.3.3.1) : le fichier d'un invité additionnel.
+        Sans les liens à jeton du demandeur (voir, déplacer, annuler : ils
+        donneraient à l'invité la main sur la réservation d'un autre), et sans
+        les réponses du formulaire sauf si le type les partage
+        (``guests_see_intake``), même règle que la description de l'événement.
 
         Une réservation annulée rend le même fichier en `METHOD:CANCEL` et
         `STATUS:CANCELLED`, sur le créneau perdu (`cancelled_start`), sous le
@@ -2559,22 +2626,27 @@ class ResourceBooking(models.Model):
         if self.location:
             desc_parts.append(_("Lieu : %s") % self.location)
         # Intake form answers
-        if self.intake_answer_ids:
+        pour_invite = audience != "booker"
+        if self.intake_answer_ids and (not pour_invite or self.type_id.guests_see_intake):
             desc_parts.append("")
             for answer in self.intake_answer_ids:
                 desc_parts.append(
                     f"{answer.field_name} : {answer.value}"
                 )
-        desc_parts.append("")
-        desc_parts.append(_("Voir mon rendez-vous : %s") % booking_url)
-        desc_parts.append(_("Modifier l'horaire : %s") % schedule_url)
-        desc_parts.append(_("Annuler : %s") % cancel_url)
+        if not pour_invite:
+            desc_parts.append("")
+            desc_parts.append(_("Voir mon rendez-vous : %s") % booking_url)
+            desc_parts.append(_("Modifier l'horaire : %s") % schedule_url)
+            desc_parts.append(_("Annuler : %s") % cancel_url)
         # Les liens posés par un satellite (l'ordre du jour, par exemple).
         # ⚠️ Un .ics ne part qu'une fois : ce qui n'existe pas à cette
         # seconde-là n'apparaîtra jamais dans l'agenda du destinataire, et le
         # renvoyer exige une SEQUENCE incrémentée (RFC 5545 §3.8.7.4). Le
         # satellite doit donc avoir fini son travail AVANT l'envoi.
-        desc_parts.extend(self._bf_extra_links_text())
+        liens = self._bf_extra_links_text(audience=audience)
+        if pour_invite and liens:
+            desc_parts.append("")
+        desc_parts.extend(liens)
         description = "\n".join(desc_parts)
         # Location
         location = self.videocall_location or self.location or ""
@@ -2759,10 +2831,13 @@ class ResourceBooking(models.Model):
         self.ensure_one()
         return self._get_booker_display_tz()
 
-    def _get_ics_attachment(self):
-        """Return an ir.attachment record with the ICS file for email attachment."""
+    def _get_ics_attachment(self, audience="booker"):
+        """Return an ir.attachment record with the ICS file for email attachment.
+
+        ``audience="guest"`` : voir `_generate_ics_data`.
+        """
         self.ensure_one()
-        ics_data = self._generate_ics_data()
+        ics_data = self._generate_ics_data(audience=audience)
         if not ics_data:
             return self.env["ir.attachment"]
         attachment = self.env["ir.attachment"].create({
@@ -3701,7 +3776,9 @@ class ResourceBooking(models.Model):
         encore ici.
         """
         self.ensure_one()
-        return self.partner_ids[:1]
+        # 18.0.3.3.1 : `partner_id`, qui écarte les invités ; `partner_ids[:1]`
+        # suivait l'ordre alphabétique et pouvait rendre un invité.
+        return self.partner_id
 
     def _bf_required_consents(self):
         """Les consentements que ce type de rendez-vous exige, en une liste.
@@ -3820,7 +3897,7 @@ class ResourceBooking(models.Model):
         connus = {}
         ids = []
         for booking in self.sudo().search(domaine):
-            cle = (booking.partner_ids[:1].id, booking.type_id.id)
+            cle = (booking.partner_id.id, booking.type_id.id)
             if cle not in connus:
                 connus[cle] = booking.bf_consent_state
             if (connus[cle] in cibles) != negatif:

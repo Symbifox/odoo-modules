@@ -738,3 +738,26 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   service to third parties, whether hosted, managed or resold.
 - **Change Date**: on 2030-12-07, this version converts automatically to
   **LGPL-3.0-or-later**.
+
+## A guest's calendar file (18.0.3.3.1)
+
+An additional guest used to receive the booker's `.ics`: the booker's token links
+("View my appointment", "Change the time", "Cancel") and the booker's form answers. The
+"Reschedule this appointment" link also went into the calendar event's description, which
+every participant receives. A guest could therefore move or cancel someone else's
+appointment.
+
+* `_generate_ics_data(audience="guest")` and `_get_ics_attachment(audience="guest")`:
+  the guest's file, without those links, and without the answers unless the type shares
+  them (`guests_see_intake`). A guest's invitation and cancellation use it. Every other
+  caller keeps the booker's file (the default).
+* A `bf_extra_links()` entry marked `booker_only` only appears on the booker's own
+  surfaces: never in the event's description, never in a guest's `.ics`. A link that
+  carries the booking's token is treated the same way, marked or not.
+* `partner_id` (the booker) leaves confirmed guests out. The core took `partner_ids[:1]`,
+  in alphabetical order: a guest whose name sorted before the booker's received the
+  booker's emails (confirmation, reminders, cancellation) with their links.
+* Poll participants (`bf_appointment_poll`) are all bookers of the booking: their `.ics`
+  does not change.
+* No migration: when this version was released, no upcoming event carried a booking
+  token link in its description, and no booking had a guest first in `partner_ids`.

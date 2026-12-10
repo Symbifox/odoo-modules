@@ -222,7 +222,9 @@ class ResourceBookingGuest(models.Model):
         for invite in self:
             reservation = invite.booking_id.sudo()
             langue = gabarit.sudo()._render_lang(invite.ids).get(invite.id) or False
-            piece = reservation.with_context(lang=langue)._get_ics_attachment()
+            # 18.0.3.3.1 : le fichier de l'INVITÉ, sans les liens à jeton du
+            # demandeur ni ses réponses au formulaire.
+            piece = reservation.with_context(lang=langue)._get_ics_attachment(audience="guest")
             mail_id = gabarit.sudo().send_mail(invite.id, force_send=False)
             if piece and mail_id:
                 self.env["mail.mail"].sudo().browse(mail_id).write(

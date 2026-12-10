@@ -604,7 +604,7 @@
     #   ses seuls courriels. Les autres détenteurs du lien voient « Envoyer le lien », qui
     #   part à l'adresse au dossier, au plus 3 fois par 24 heures. `bf_extra_cta_html`
     #   devient `@api.private`. Essais : `tests/test_finitions_et_consentements.py`.
-    "version": "18.0.3.3.0",
+    "version": "18.0.3.3.1",
     "category": "Appointments",
     "summary": "Public self-service booking pages extending the Symbifox booking core",
     'author': 'Les services de consultation Blue Fox, Inc.',

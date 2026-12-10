@@ -177,6 +177,10 @@ class TestConsentementsDeLaRencontre(_Socle, TransactionCase):
         invite_p = self.env["res.partner"].create({
             "name": "Aaa invité essai", "email": "aaa_essai@essai.invalid"})
         self._accorde(invite_p)
+        # 18.0.3.3.1 : la personne qui réserve a aussi le sien. Sans lui, la
+        # branche « demandeur » ci-dessous n'avait rien à montrer, et elle n'était
+        # jamais prise tant que l'invité devenait `partner_id`.
+        self._accorde()
         resa = self._reservation()
         self.env["resource.booking.guest"].create({
             "booking_id": resa.id, "email": invite_p.email, "partner_id": invite_p.id,
@@ -188,12 +192,11 @@ class TestConsentementsDeLaRencontre(_Socle, TransactionCase):
         lignes = resa.bf_meeting_consents()
         self.assertNotIn(consent_invite.id, [ligne["id"] for ligne in lignes])
         self.assertNotIn(consent_invite.access_token, str(resa.bf_extra_cta_html()))
-        # Rien, ou ceux de la personne qui a réservé : selon que le cœur la garde
-        # en `partner_id` (premier de `partner_ids`), jamais ceux de l'invité.
-        if resa.partner_id == self.partner:
-            self.assertTrue(lignes, "la personne qui réserve doit encore voir les siens")
-        else:
-            self.assertEqual(lignes, [])
+        # 18.0.3.3.1 : `partner_id` écarte les invités, la personne qui a réservé
+        # reste le demandeur et voit les siens, jamais ceux de l'invité.
+        self.assertEqual(resa.partner_ids[:1], invite_p, "l'invité doit trier en tête")
+        self.assertEqual(resa.partner_id, self.partner)
+        self.assertTrue(lignes, "la personne qui réserve doit encore voir les siens")
 
     def test_a_plusieurs_rien_ne_s_affiche(self):
         self._accorde()
