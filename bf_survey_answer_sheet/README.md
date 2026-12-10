@@ -77,6 +77,16 @@ request:
   minutes. A Nextcloud outage delays a sheet; it never breaks a submission.
   Each attempt is counted, each failure written in full on the response, and
   after five the response waits for a person instead of knocking forever.
+- **Signed like the form (18.0.1.3.0).** When `bf_survey_sign` is installed,
+  a Signature question prints the signature as it was drawn, typed or
+  uploaded, with the signer's name and the time of signing, as *Export
+  answers (PDF)* prints it. An image that no longer matches the fingerprint
+  taken when it was given is not printed. A warning under the header says when
+  the answers were changed after the response was signed and sealed, when the
+  image is no longer the one given or cannot be found, and when a mandatory
+  signature is missing: the copy that travels must not look signed when it is
+  not. Read only when that module is installed; this one does not depend on
+  it.
 - **The list of responses says who answered (18.0.1.2.0).** A response made
   through the public link has no contact, and Odoo's list showed only its
   email. The *Respondent* column shows the linked contact, or else what the

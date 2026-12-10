@@ -449,6 +449,7 @@ class SurveyUserInput(models.Model):
             "completed_on": format_date(self.env, when.date(), lang_code=lang,
                                         date_format="long"),
             "sections": self._bf_sheet_sections(),
+            "notices": self._bf_sheet_notices(),
         }
 
     def _bf_sheet_sections(self):
@@ -512,6 +513,10 @@ class SurveyUserInput(models.Model):
         if not answered:
             return {"kind": "none", "text": "", "items": [], "pairs": [], "comment": ""}
 
+        signed = [line for line in answered if line.answer_type == "bf_signature"]
+        if signed and question.question_type == "bf_signature":
+            return self._bf_sheet_signature(signed[0])
+
         comment = ""
         items = []
         pairs = []
@@ -571,6 +576,80 @@ class SurveyUserInput(models.Model):
         if not text:
             return {"kind": "none", "text": "", "items": [], "pairs": [], "comment": ""}
         return {"kind": "text", "text": text, "items": [], "pairs": [], "comment": comment}
+
+    # ------------------------------------------------------------------ #
+    # Signatures (bf_survey_sign), read only when that module is installed
+    # ------------------------------------------------------------------ #
+    def _bf_sheet_signature(self, line):
+        """A Signature question of bf_survey_sign: the image as it was signed,
+        the name and the time of signing, as `Export answers (PDF)` prints them
+        through bf_survey_export_sign.
+
+        Only the fields of bf_survey_sign are read, and only when they exist:
+        this module does not depend on it. The image is inlined (wkhtmltopdf
+        fetches nothing) and printed only while it is still the one that was
+        signed: an image that no longer matches its fingerprint, or that is
+        gone, is left out, and the notice above the answers says why.
+        """
+        empty = {"text": "", "items": [], "pairs": [], "comment": ""}
+        fields_ = line._fields
+        image = False
+        if "bf_signature_data_uri" in fields_ and self._bf_sheet_signature_state(line) == "intact":
+            image = line.bf_signature_data_uri or False
+        return dict(
+            empty,
+            kind="signature",
+            image=image,
+            name=line.value_char_box or "",
+            signed_at=(line.bf_signed_at_display or "") if "bf_signed_at_display" in fields_ else "",
+        )
+
+    @staticmethod
+    def _bf_sheet_signature_state(line):
+        """``intact``, ``changed`` or ``lost`` (erased, or its file unreadable),
+        as bf_survey_sign compares the image with the fingerprint taken when
+        it was given."""
+        if not hasattr(line, "_bf_image_state"):
+            return "intact"
+        state = line._bf_image_state()
+        if state in ("erased", "unreadable"):
+            return "lost"
+        return state
+
+    def _bf_sheet_notices(self):
+        """Warnings printed under the header, when the sheet would otherwise
+        show a signature that does not vouch for what is above it: the
+        answers changed after the response was signed and sealed, the image
+        is no longer the one given or cannot be found, or a mandatory
+        signature is missing. Empty without bf_survey_sign.
+
+        The filed sheet is the copy that travels to the client and to the
+        programme: it must not look signed when it is not.
+        """
+        self.ensure_one()
+        if not hasattr(self, "_bf_answers_changed"):
+            return []
+        _ = self.env._
+        notices = []
+        if self._bf_answers_changed():
+            notices.append(_(
+                "The answers of this response were changed after it was signed "
+                "and submitted: they are not the answers that were signed."
+            ))
+        signatures = self.user_input_line_ids.filtered(
+            lambda line: line.answer_type == "bf_signature" and not line.skipped
+        )
+        states = {self._bf_sheet_signature_state(line) for line in signatures}
+        if "changed" in states:
+            notices.append(_(
+                "The recorded signature no longer matches the one that was "
+                "given: it is not printed."
+            ))
+        if "lost" in states:
+            notices.append(_("The image of the signature cannot be found: it is not printed."))
+        if self.state == "done" and self._bf_missing_signatures():
+            notices.append(_("A mandatory signature is missing from this response."))
+        return notices
 
     def _bf_sheet_number(self, value):
         """40.0 -> "40", 12.5 -> "12,5" in the reader's language."""

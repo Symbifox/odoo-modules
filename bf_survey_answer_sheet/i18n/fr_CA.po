@@ -336,3 +336,42 @@ msgstr "Qui a répondu"
 #: model:ir.model.fields,help:bf_survey_answer_sheet.field_survey_user_input__bf_respondent
 msgid "The linked contact; on an anonymous response, the name or the email the respondent typed."
 msgstr "Le contact lié ; pour une réponse anonyme, le nom ou le courriel saisi dans le questionnaire."
+
+#. module: bf_survey_answer_sheet
+#. odoo-python
+#: code:addons/bf_survey_answer_sheet/models/survey_user_input.py:0
+msgid "A mandatory signature is missing from this response."
+msgstr "Il manque une signature obligatoire à cette participation."
+
+#. module: bf_survey_answer_sheet
+#: model_terms:ir.ui.view,arch_db:bf_survey_answer_sheet.report_answer_sheet
+msgid "Signature"
+msgstr "Signature"
+
+#. module: bf_survey_answer_sheet
+#: model_terms:ir.ui.view,arch_db:bf_survey_answer_sheet.report_answer_sheet
+msgid "Signature image unavailable"
+msgstr "Image de la signature indisponible"
+
+#. module: bf_survey_answer_sheet
+#: model_terms:ir.ui.view,arch_db:bf_survey_answer_sheet.report_answer_sheet
+msgid "Signed on"
+msgstr "Signé le"
+
+#. module: bf_survey_answer_sheet
+#. odoo-python
+#: code:addons/bf_survey_answer_sheet/models/survey_user_input.py:0
+msgid "The answers of this response were changed after it was signed and submitted: they are not the answers that were signed."
+msgstr "Les réponses de cette participation ont été modifiées après sa signature et son envoi : ce ne sont pas celles qui ont été signées."
+
+#. module: bf_survey_answer_sheet
+#. odoo-python
+#: code:addons/bf_survey_answer_sheet/models/survey_user_input.py:0
+msgid "The image of the signature cannot be found: it is not printed."
+msgstr "L'image de la signature est introuvable : elle n'est pas imprimée."
+
+#. module: bf_survey_answer_sheet
+#. odoo-python
+#: code:addons/bf_survey_answer_sheet/models/survey_user_input.py:0
+msgid "The recorded signature no longer matches the one that was given: it is not printed."
+msgstr "La signature enregistrée ne correspond plus à celle qui a été donnée : elle n'est pas imprimée."

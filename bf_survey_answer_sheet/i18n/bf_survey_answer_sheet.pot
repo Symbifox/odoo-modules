@@ -413,3 +413,42 @@ msgid ""
 "The linked contact; on an anonymous response, the name or the email the "
 "respondent typed."
 msgstr ""
+
+#. module: bf_survey_answer_sheet
+#. odoo-python
+#: code:addons/bf_survey_answer_sheet/models/survey_user_input.py:0
+msgid "A mandatory signature is missing from this response."
+msgstr ""
+
+#. module: bf_survey_answer_sheet
+#: model_terms:ir.ui.view,arch_db:bf_survey_answer_sheet.report_answer_sheet
+msgid "Signature"
+msgstr ""
+
+#. module: bf_survey_answer_sheet
+#: model_terms:ir.ui.view,arch_db:bf_survey_answer_sheet.report_answer_sheet
+msgid "Signature image unavailable"
+msgstr ""
+
+#. module: bf_survey_answer_sheet
+#: model_terms:ir.ui.view,arch_db:bf_survey_answer_sheet.report_answer_sheet
+msgid "Signed on"
+msgstr ""
+
+#. module: bf_survey_answer_sheet
+#. odoo-python
+#: code:addons/bf_survey_answer_sheet/models/survey_user_input.py:0
+msgid "The answers of this response were changed after it was signed and submitted: they are not the answers that were signed."
+msgstr ""
+
+#. module: bf_survey_answer_sheet
+#. odoo-python
+#: code:addons/bf_survey_answer_sheet/models/survey_user_input.py:0
+msgid "The image of the signature cannot be found: it is not printed."
+msgstr ""
+
+#. module: bf_survey_answer_sheet
+#. odoo-python
+#: code:addons/bf_survey_answer_sheet/models/survey_user_input.py:0
+msgid "The recorded signature no longer matches the one that was given: it is not printed."
+msgstr ""

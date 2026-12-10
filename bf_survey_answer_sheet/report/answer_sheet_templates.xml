@@ -64,6 +64,15 @@
                         </tr>
                     </table>
 
+                    <!-- bf_survey_sign: what the signature below does not vouch for. -->
+                    <table t-foreach="vals['notices']" t-as="notice"
+                           class="o_ignore_layout_styling" style="width:100%;border-collapse:separate;border-spacing:0;margin:0 0 10px 0;page-break-inside:avoid;">
+                        <tr>
+                            <td style="border-style:none;border-left:4px solid #B42318;padding:7px 10px;background:#FDECEA;font-size:11px;font-weight:600;color:#7A1A12;"
+                                t-out="notice"/>
+                        </tr>
+                    </table>
+
                     <t t-foreach="vals['sections']" t-as="section">
                         <t t-foreach="section['questions']" t-as="question">
                             <!-- The section's title travels INSIDE the table of
@@ -106,6 +115,15 @@
                                                     </tr>
                                                 </t>
                                             </table>
+                                        </t>
+                                        <t t-elif="answer['kind'] == 'signature'">
+                                            <img t-if="answer['image']" t-att-src="answer['image']" alt="Signature"
+                                                 style="display:block;max-height:22mm;max-width:70mm;"/>
+                                            <span t-else="" style="color:#9CA3AF;font-style:italic;">Signature image unavailable</span>
+                                            <div style="border-top:1px solid #6B7280;width:70mm;margin-top:3px;padding-top:3px;">
+                                                <div t-if="answer['name']" style="font-weight:600;" t-out="answer['name']"/>
+                                                <div t-if="answer['signed_at']" style="font-size:9.5px;color:#6B7280;">Signed on <t t-out="answer['signed_at']"/></div>
+                                            </div>
                                         </t>
                                         <t t-else="">
                                             <span style="color:#9CA3AF;font-style:italic;">No answer</span>

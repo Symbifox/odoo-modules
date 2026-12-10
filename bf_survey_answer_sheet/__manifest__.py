@@ -34,7 +34,14 @@
     #   dont le sondage porte un mot de passe des PDF : la feuille se rend en
     #   clair par sa porte Python (rendering_open), puis se chiffre ici avec
     #   son propre mot de passe, comme avant.
-    "version": "18.0.1.2.1",
+    # 18.0.1.3.0: une question Signature de bf_survey_sign imprime la
+    #   signature dessinée, le nom et l'heure de signature, comme le bouton
+    #   « Exporter les réponses (PDF) » par bf_survey_export_sign ; la feuille
+    #   déposée n'en montrait que le nom. Avertissement sous l'en-tête quand
+    #   les réponses ont changé après la signature, que l'image n'est plus
+    #   celle donnée ou qu'une signature obligatoire manque. Lu seulement si
+    #   bf_survey_sign est installé, sans dépendance.
+    "version": "18.0.1.3.0",
     "category": "Marketing/Surveys",
     "summary": "Each completed response filed by itself: a branded PDF of the "
                "answers, password-protected, in the respondent's own folder",
