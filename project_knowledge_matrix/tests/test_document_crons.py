@@ -8,8 +8,12 @@ doivent plus étouffer les alertes d'expiration.
 from datetime import timedelta
 from unittest.mock import patch
 
+from lxml import etree
+
 from odoo import fields
+from odoo.modules.module import get_manifest
 from odoo.tests import TransactionCase
+from odoo.tools.misc import file_open
 
 
 class DocumentCronCase(TransactionCase):
@@ -236,8 +240,34 @@ class TestCronInventory(TransactionCase):
             'project_knowledge_matrix.ir_cron_document_daily_maintenance',
             raise_if_not_found=False)
         self.assertTrue(entretien, "La tâche d'entretien quotidien est absente")
-        self.assertTrue(entretien.active)
-        self.assertEqual((entretien.interval_number, entretien.interval_type), (1, 'days'))
+        # Ce que le module LIVRE se lit dans son fichier de données, pas dans la
+        # base : l'enregistrement est en noupdate, donc une montée ne réécrit ni
+        # `active` ni l'intervalle. En base, ils disent ce qu'un administrateur (ou
+        # un environnement d'essai, qui éteint toutes les tâches planifiées) en a
+        # fait depuis.
+        # Une seule déclaration dans TOUT le module : une reprise ailleurs (autre
+        # fichier, <function name="write">) l'éteindrait sans que ce fichier-ci bouge.
+        manifeste = get_manifest('project_knowledge_matrix')
+        declarations = []
+        for chemin in manifeste['data']:
+            if not chemin.endswith('.xml'):
+                continue
+            with file_open('project_knowledge_matrix/' + chemin, 'rb') as fichier:
+                arbre = etree.parse(fichier)
+            for noeud in arbre.iter(etree.Element):
+                if 'ir_cron_document_daily_maintenance' in (noeud.get('id') or '') + (
+                        noeud.get('ref') or '') + (noeud.get('eval') or ''):
+                    declarations.append((chemin, noeud))
+        self.assertEqual([c for c, _n in declarations], ['data/document_cron.xml'],
+                         "Tâche d'entretien : une déclaration, aucune reprise")
+        livre = declarations[0][1]
+        self.assertEqual(livre.tag, 'record')
+        champs = {champ.get('name'): (champ.get('eval') or champ.text or '').strip()
+                  for champ in livre.iter('field')}
+        # Sans champ `active`, le défaut d'ir.cron est vrai.
+        self.assertIn(champs.get('active', 'True'), ('True', '1'), "livrée éteinte")
+        self.assertEqual(
+            (champs.get('interval_number'), champs.get('interval_type')), ('1', 'days'))
 
         for ancienne in ('ir_cron_document_pending_acknowledgments',
                          'ir_cron_document_review_expiration',

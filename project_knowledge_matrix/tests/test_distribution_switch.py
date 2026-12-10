@@ -14,10 +14,27 @@ Ce que ce filet doit tenir, dans les deux sens :
   quatre distributions serait une suppression déguisée en réglage.
 """
 
+import contextlib
 from unittest.mock import patch
 
 from odoo import fields
 from odoo.tests import TransactionCase, tagged
+
+
+def _sans_validation_distante():
+    """Enregistrer les paramètres passe par le ``set_values`` de TOUS les modules.
+
+    Celui d'``onlyoffice_odoo`` interroge son serveur de documents à chaque
+    enregistrement, sans condition. Les essais bloquent les requêtes sortantes : chez
+    un locataire qui porte ce module, l'enregistrement levait avant d'atteindre la
+    case essayée ici. On coupe cette validation-là, rien d'autre ; ailleurs, rien.
+    """
+    try:
+        from odoo.addons.onlyoffice_odoo.utils import validation_utils
+    except ImportError:
+        return contextlib.nullcontext()
+    return patch.object(validation_utils, 'settings_validation',
+                        lambda *args, **kwargs: None)
 
 
 class DistributionSwitchCase(TransactionCase):
@@ -59,12 +76,14 @@ class TestTheSwitchItself(DistributionSwitchCase):
         """
         Parametres = self.env['res.config.settings']
 
-        Parametres.create({'group_document_distribution': True}).execute()
+        with _sans_validation_distante():
+            Parametres.create({'group_document_distribution': True}).execute()
         self.assertTrue(self.Distribution._est_active())
         self.assertTrue(Parametres.default_get(
             ['group_document_distribution'])['group_document_distribution'])
 
-        Parametres.create({'group_document_distribution': False}).execute()
+        with _sans_validation_distante():
+            Parametres.create({'group_document_distribution': False}).execute()
         self.assertFalse(self.Distribution._est_active())
         self.assertFalse(Parametres.default_get(
             ['group_document_distribution'])['group_document_distribution'])

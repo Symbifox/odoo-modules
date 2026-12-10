@@ -19,6 +19,7 @@ from PIL import Image
 
 from odoo import Command
 from odoo.tests import TransactionCase, tagged
+from odoo.tools import email_normalize
 
 SESSION = {"primary": "#0A64A0", "dark": "#0B1F33"}
 MATRICE = {"primary": "#E17A4B", "dark": "#2A1F1D"}
@@ -131,7 +132,14 @@ class TestMarqueDeLaSociete(TransactionCase):
         domaine = self.env["mail.alias.domain"].create({"name": "matrice.example"})
         self.autre.alias_domain_id = domaine
         courriel = self._par_le_bouton()
-        self.assertEqual(courriel.email_from, self.env.user.email_formatted)
+        # L'ADRESSE, pas le nom affiché : un autre module peut renommer
+        # l'expéditeur (bf_mail_company_voice, par exemple, fait parler la société
+        # quand un automate écrit depuis son adresse). Ce qui ne doit jamais
+        # apparaître, c'est la société de la matrice.
+        self.assertTrue(email_normalize(courriel.email_from), "expéditeur sans adresse")
+        self.assertEqual(email_normalize(courriel.email_from),
+                         email_normalize(self.env.user.email_formatted))
+        self.assertNotIn("Société de la matrice", courriel.email_from)
         self.assertNotIn("matrice.example", courriel.reply_to or "")
 
     def test_la_regle_de_repli(self):

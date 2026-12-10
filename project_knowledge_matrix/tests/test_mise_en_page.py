@@ -24,8 +24,19 @@ GABARITS = {
     "mail_template_document_dashboard_report": "Rapport documentaire",
 }
 COMMUNE = "bf_onboarding_base.bf_mail_layout"
-# La carte de la mise en page commune (copie de secours et originale) : une, pas deux.
-CARTE = "box-shadow:0 4px 24px"
+# La carte : le tableau de 600 px à fond blanc. Une, pas deux : l'ancienne coquille en
+# apportait une deuxième. On ne la reconnaît pas à son ombre : la forme du cadre se
+# règle par société (bluefox_branding), et un habillage peut remplacer la carte
+# entière (bordure seule, sans ombre).
+_CARTE = re.compile(
+    r'<table\b(?=[^>]*\bwidth="600")(?=[^>]*background-color:\s*#fff(?:fff)?\b)[^>]*>',
+    re.IGNORECASE)
+
+
+def _cartes(corps):
+    return len(_CARTE.findall(corps or ""))
+
+
 # Ce que seule l'ancienne coquille portait.
 TRACES = ('width="600"', "website/1/logo/", "border-radius:12px 12px 0 0",
           "Solutions éthiques et souveraines")
@@ -117,7 +128,7 @@ class TestMiseEnPage(TransactionCase):
         courriel = self._envoyer("mail_template_document_distribution")
         self.assertEqual(len(courriel), 1)
         corps = courriel.body_html
-        self.assertEqual(corps.count(CARTE), 1, "une carte, la commune")
+        self.assertEqual(_cartes(corps), 1, "une carte, la commune")
         for trace in TRACES_ENVOI:
             self.assertNotIn(trace, corps)
         self.assertNotIn("utm_medium=email", corps)
@@ -134,7 +145,7 @@ class TestMiseEnPage(TransactionCase):
         from odoo.addons.project_knowledge_matrix.wizard.matrix_send_wizard import render_branded_body
         matrice = self.env["project.knowledge.matrix"].create({"name": "Matrice essai"})
         corps = str(render_branded_body(self.societe, "<p>Contenu</p>", record=matrice))
-        self.assertEqual(corps.count(CARTE), 1)
+        self.assertEqual(_cartes(corps), 1)
         self.assertIn(">Matrice de connaissances</p>", corps)
         self.assertIn("<p>Contenu</p>", corps)
         self.assertNotIn(">Matrice de connaissances</td>", corps, "l'ancien en-tête titré")

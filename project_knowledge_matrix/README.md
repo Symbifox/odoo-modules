@@ -553,6 +553,10 @@ This module follows Odoo 18 best practices:
 
 ## Changelog
 
+### 18.0.13.6.7
+
+- **Tests only, no change to the module's behaviour.** Four tests failed on a populated database for reasons outside the module. The daily maintenance cron is now checked in the data file that ships it, and declared there only (the record is `noupdate`, so the database only says what was done with it since). The sender is compared by address rather than display name, since another module may rename it. The mail card is recognised whatever the company's frame or skin. With `onlyoffice_odoo` installed, saving the settings no longer trips its network check.
+
 ### 18.0.13.6.6
 
 - **Fix**: the list actions « Démarrer (En cours) », « Marquer complété » and « Marquer S/O » no longer take a decision out of its flow. They used to move a pending or in-progress decision to an information state without it ever being accepted and without a decision date. They now leave decisions as they are and show a notice that counts them; the other items of the selection change as before. « Réinitialiser (En attente) » follows the guards of the form button: an accepted or superseded decision is left as it is.
@@ -811,7 +815,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-04, this version converts automatically to
+- **Change Date**: on 2030-12-10, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Credits
