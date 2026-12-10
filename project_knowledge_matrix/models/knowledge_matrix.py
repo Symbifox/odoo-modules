@@ -349,7 +349,16 @@ class KnowledgeMatrix(models.Model):
             body_html = render_branded_body(company, inner_html, record=matrix)
 
             subject = "Rapport de matrice \u2014 %s" % label
-            sender = self.env.user.email_formatted
+            # ⚠️ Pas `self.env.user` : ce rapport part AUX CLIENTS, et sous le cron
+            # l'usager courant est `__system__` (uid 1), archivé, que des installations
+            # renomment et dont l'adresse n'est pas faite pour écrire à un client. Un
+            # `From:` vivant, sinon l'administrateur, sinon la société : un en-tête
+            # d'expéditeur vide ferait tomber l'envoi, donc on ne rend jamais rien.
+            expediteur = self.env.user
+            if not expediteur.active:
+                expediteur = self.env.ref("base.user_admin", raise_if_not_found=False) or expediteur
+            sender = (expediteur.email_formatted if expediteur.active else False) \
+                or company.partner_id.email_formatted
 
             for partner in recipients:
                 mail_values = {

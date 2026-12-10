@@ -299,3 +299,42 @@ class TestCronInventory(TransactionCase):
             if modele is None or not hasattr(modele, methode):
                 fautifs.append(f'{cron.cron_name} → {cron.model_id.model}.{methode}')
         self.assertFalse(fautifs, 'Tâches pointant une méthode absente : %s' % fautifs)
+
+
+class TestAssigneVivantDesRappels(DocumentCronCase):
+    """Le rappel ne s'adresse jamais à un compte archivé.
+
+    L'entretien quotidien tourne sous ``__system__`` (uid 1), archivé dans toute base :
+    le repli ``doc.owner_id or doc.author_id or self.env.user`` posait les rappels sur
+    ce compte, que personne n'ouvre.
+    """
+
+    def test_un_auteur_archive_ne_recoit_pas_le_rappel_de_revision(self):
+        archive = self.env['res.users'].create({
+            'name': 'Auteur archivé', 'login': 'auteur.archive.essai',
+        })
+        doc = self._document('TEST-VIVANT-ARCH', owner_id=False, author_id=archive.id,
+                             review_date=self.aujourdhui + timedelta(days=90))
+        archive.active = False
+
+        self.env['project.document']._cron_check_document_reviews()
+
+        activites = self.env['mail.activity'].search([
+            ('res_model', '=', 'project.document'), ('res_id', '=', doc.id)])
+        self.assertTrue(activites, 'le rappel à 90 jours doit exister')
+        self.assertTrue(all(activites.mapped('user_id.active')),
+                        'aucun rappel ne doit viser un compte archivé')
+
+    def test_un_proprietaire_vivant_garde_la_priorite(self):
+        """La garde ne change pas l'ordre : propriétaire d'abord, auteur ensuite."""
+        autre = self.env['res.users'].create({
+            'name': 'Auteur second', 'login': 'auteur.second.essai',
+        })
+        doc = self._document('TEST-VIVANT-PRIO', author_id=autre.id,
+                             review_date=self.aujourdhui + timedelta(days=90))
+
+        self.env['project.document']._cron_check_document_reviews()
+
+        activites = self.env['mail.activity'].search([
+            ('res_model', '=', 'project.document'), ('res_id', '=', doc.id)])
+        self.assertEqual(activites.mapped('user_id'), self.proprietaire)

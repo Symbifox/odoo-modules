@@ -405,7 +405,12 @@ class ProjectDocumentDistribution(models.Model):
         # Group by document owner and send digest
         owners = {}
         for dist in pending_distributions:
-            owner = dist.document_id.owner_id or dist.document_id.author_id
+            # ⚠️ Un repli vivant, pas un filtre : écarter un propriétaire archivé
+            # sans rien mettre à sa place SUPPRIMERAIT l'activité de suivi au lieu de
+            # la réadresser, et la perte deviendrait invisible. Sans document, on ne
+            # planifie rien, comme avant.
+            doc = dist.document_id
+            owner = doc._assignee_vivant() if doc else self.env["res.users"]
             if owner:
                 if owner.id not in owners:
                     owners[owner.id] = {

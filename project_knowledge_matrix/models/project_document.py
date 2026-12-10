@@ -186,7 +186,7 @@ class ProjectDocument(models.Model):
     author_id = fields.Many2one(
         'res.users',
         string='Auteur',
-        default=lambda self: self.env.user,
+        default=lambda self: self._auteur_par_defaut(),
         tracking=True,
     )
     owner_id = fields.Many2one(
@@ -535,6 +535,46 @@ class ProjectDocument(models.Model):
                 )
 
     @api.model
+    def _auteur_par_defaut(self):
+        """L'auteur d'un document : jamais un compte archivé.
+
+        Sous un cron ou un import, ``self.env.user`` est ``__system__`` (uid 1),
+        archivé. Le gabarit imprime ``owner_id.name or author_id.name`` sous
+        « Responsable » : un document créé ainsi nommait ce robot dans les guides
+        remis aux clients, et ses rappels visaient un compte que personne n'ouvre.
+        """
+        user = self.env.user
+        if user.active:
+            return user
+        admin = self.env.ref("base.user_admin", raise_if_not_found=False)
+        return admin if admin and admin.active else user
+
+    def _assignee_vivant(self):
+        """Qui reçoit le rappel : le propriétaire, l'auteur, puis l'usager courant, VIVANTS.
+
+        ⚠️ L'entretien quotidien tourne sous ``__system__`` (uid 1), que Odoo garde
+        archivé dans toute base : un repli nu sur ``self.env.user`` pose l'activité sur
+        un compte que personne n'ouvrira jamais. Un many2one vers un compte archivé se
+        lit sans erreur, donc c'est ``active`` qu'on juge, pas la présence de la valeur.
+
+        Dernier recours, l'administrateur : s'il est archivé lui aussi, on rend
+        l'usager courant plutôt que rien, parce qu'une activité mal adressée se
+        réassigne alors qu'une exception perd le rappel.
+        """
+        # Tolérant au recordset vide : `document_id` est un related STOCKÉ et non
+        # requis, donc la passe « documentation obsolète » peut arriver ici sans
+        # document. Un `ensure_one()` y lèverait là où le repli d'avant rendait
+        # simplement l'usager courant.
+        doc = self[:1]
+        for user in (doc.owner_id, doc.author_id, self.env.user):
+            # `not user.share` : un rappel n'atterrit jamais sur un compte portail,
+            # parce que `mail.activity.write` abonne l'assigné à l'enregistrement.
+            if user and user.active and not user.share:
+                return user
+        admin = self.env.ref("base.user_admin", raise_if_not_found=False)
+        return admin if admin and admin.active else self.env.user
+
+    @api.model
     def _cron_check_document_reviews(self):
         """Rappels de révision et alertes d'expiration, à quatre paliers.
 
@@ -577,7 +617,7 @@ class ProjectDocument(models.Model):
                     continue
 
                 for doc in documents:
-                    user = doc.owner_id or doc.author_id or self.env.user
+                    user = doc._assignee_vivant()
                     echeance = doc[champ_date]
                     doc.activity_schedule(
                         'mail.mail_activity_data_todo',
@@ -609,7 +649,7 @@ class ProjectDocument(models.Model):
 
         for dist in outdated_distributions:
             doc = dist.document_id
-            user = doc.owner_id or doc.author_id or self.env.user
+            user = doc._assignee_vivant()
             recipient_name = dist.recipient_name or 'Client inconnu'
 
             dist.activity_schedule(

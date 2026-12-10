@@ -553,6 +553,12 @@ This module follows Odoo 18 best practices:
 
 ## Changelog
 
+### 18.0.13.6.8
+
+- **Reminders never go to an archived account.** The daily maintenance runs as the system user, which Odoo keeps archived, and a document without a live owner or author had its review reminders, expiry alerts and distribution follow-ups placed on that account, where nobody would see them. They now go to the owner, the author or the current user, whichever is active and not a portal user, and to the administrator as a last resort.
+- **A document created by a scheduled action or an import no longer names the system user as its author**, which the PDF printed under "Responsible". The administrator takes its place.
+- **The scheduled matrix report** is sent from a live account (the current user, else the administrator, else the company), never from the archived system user.
+
 ### 18.0.13.6.7
 
 - **Tests only, no change to the module's behaviour.** Four tests failed on a populated database for reasons outside the module. The daily maintenance cron is now checked in the data file that ships it, and declared there only (the record is `noupdate`, so the database only says what was done with it since). The sender is compared by address rather than display name, since another module may rename it. The mail card is recognised whatever the company's frame or skin. With `onlyoffice_odoo` installed, saving the settings no longer trips its network check.
