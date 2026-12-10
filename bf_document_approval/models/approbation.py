@@ -379,6 +379,17 @@ class ProjectDocumentVersionApprobation(models.Model):
         self._exiger_approbation(_("Approve this version"))
         return super().action_approve()
 
+    def write(self, vals):
+        # 1.3.0 : les boutons ne sont pas le seul chemin. Écrire l'état
+        # directement (RPC, import, autre module) passait le tour de table;
+        # hors sudo, il passe par le même verrou que les boutons.
+        if not self.env.su:
+            if vals.get("state") == "approved":
+                self._exiger_approbation(_("Approve this version"))
+            elif vals.get("state") == "released":
+                self._exiger_approbation(_("Publish this version"))
+        return super().write(vals)
+
     def action_release(self):
         # ⚠️ `action_release` du module hôte approuve d'office quand personne
         # ne l'a fait. Une politique pouvait donc être publiée d'un clic sans

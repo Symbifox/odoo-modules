@@ -222,6 +222,30 @@ class TestDroitsApprobation(TransactionCase):
             [("version_id", "=", self.version.id)]), ligne)
 
     # ---------------------------------------- le verrou, de bout en bout
+    def test_ecrire_l_etat_directement_ne_passe_pas_le_verrou(self):
+        """1.3.0 : `write({'state': ...})` passe par le verrou,
+        comme les boutons, pour tout le monde hors sudo."""
+        self._ligne(self.tremblay)
+        for qui in (self.intrus, self.responsable, self.gestionnaire):
+            for etat in ("approved", "released"):
+                with self.assertRaises(UserError) as prise:
+                    self.version.with_user(qui).write({"state": etat})
+                # Le verrou, pas un refus de droits (`AccessError` hérite de
+                # `UserError`).
+                self.assertIs(type(prise.exception), UserError)
+                self.assertIn("M. Tremblay", str(prise.exception))
+        self.assertEqual(self.version.state, "draft")
+        # Les autres états ne sont pas visés : la remettre en révision passe.
+        self.version.with_user(self.responsable).write({"state": "review"})
+        self.assertEqual(self.version.state, "review")
+        # Le système (migration, reprise de données) garde la main, comme pour
+        # les autres gardes du module.
+        # (avec sa date : project_knowledge_matrix exige une date de
+        # publication à l'état publié.)
+        self.version.sudo().write({"state": "released",
+                                   "release_date": "2026-12-09"})
+        self.assertEqual(self.version.state, "released")
+
     def test_la_publication_reste_verrouillee_de_bout_en_bout(self):
         a = self._ligne(self.tremblay)
         b = self._ligne(self.couture)

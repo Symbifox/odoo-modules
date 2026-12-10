@@ -197,7 +197,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_default_all_companies` | BF Default All Companies | 18.0.1.0.0 | LGPL-3 | Pre-selects every allowed company in the multi-company switcher on first login |
 | `bf_desktop_pairing` | Symbifox Desktop Pairing | 18.0.1.0.0 | LGPL-3 | Device pairing for Blue Fox OS desktop widgets |
 | `bf_devices` | Symbifox Appareils | 18.0.1.3.0 | BUSL-1.1 | Every device paired to a person, across modules, on one portal page, and the gesture that revokes them all |
-| `bf_document_approval` | Documents — Approbation à plusieurs | 18.0.1.2.0 | BUSL-1.1 | A policy is published only once everyone who had to weigh in has done so, and its distribution follows the RACI recorded in the knowledge matrix |
+| `bf_document_approval` | Documents — Approbation à plusieurs | 18.0.1.3.1 | BUSL-1.1 | A policy is published only once everyone who had to weigh in has done so, and its distribution follows the RACI recorded in the knowledge matrix |
 | `bf_document_export` | Policies & Procedures Export | 18.0.1.1.4 | BUSL-1.1 | Reproduce the policy and procedure registry as a folder tree: ZIP export with best-practice templates, classification plans, master list and manifest |
 | `bf_document_export_nextcloud` | Policies & Procedures Export - Nextcloud | 18.0.1.2.2 | BUSL-1.1 | Deposit the exported registry in a Nextcloud folder (only what changed, never overwriting, never deleting) and read the Nextcloud files behind external documents |
 | `bf_document_nextcloud_sync` | Document Nextcloud Sync | 18.0.1.7.1 | LGPL-3 | Document sync between Odoo and Nextcloud via WebDAV |

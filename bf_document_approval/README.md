@@ -26,7 +26,8 @@ the guard sits on **both** entry points.
   verdict, a timestamp and a reason. An approver can be marked *not required*:
   their opinion is sought, but it does not block.
 - **The lock**: while a required verdict is missing, the version can be neither
-  approved nor released, and the refusal names who is still expected. A
+  approved nor released, whether through the buttons or by writing its status
+  directly, and the refusal names who is still expected. A
   rejection blocks and shows its reason. A rejection *without* a reason is
   itself rejected — a rejection nobody can act on helps nobody.
 - **No named approver means nothing changes.** An organisation with no round
@@ -79,7 +80,7 @@ conclude before a policy goes out — does not call for a tier engine.
 
 `odoo -d <db> -u bf_document_approval --test-enable --test-tags /bf_document_approval`
 
-24 tests covering the lock on both entry points, non-required opinions,
+Tests covering the lock on both entry points, non-required opinions,
 rejection with and without a reason, the RACI distribution, and who may give,
 write, compose and see a verdict, played as the users concerned.
 
@@ -88,6 +89,18 @@ write, compose and see a verdict, played as the users concerned.
 Labels and messages are written in English in the source; the French ships in `i18n/fr_CA.po`. Before this version they read in French for every user, including users set to English. The lines the module writes in a document's chatter are written in the language of the person acting: the removal of an approver, and the wording used when a refusal comes without a reason (the language of whoever publishes). The approvers tab and the round table read in the user's language.
 
 ## Changelog
+
+### 18.0.1.3.1
+
+- The module gets its icon (the one of the Approvals app, `bf_approval`).
+
+### 18.0.1.3.0
+
+- Approving or releasing a version by writing its status directly (RPC,
+  import, another module) is refused like the buttons while a required verdict
+  is missing. Before, only the buttons held the lock.
+- Works alongside `bf_approval_document`, which brings the general approval
+  rounds of `bf_approval` (outside guests included) to document versions.
 
 ### 18.0.1.2.0
 
@@ -112,4 +125,4 @@ Labels and messages are written in English in the source; the French ships in `i
 Business Source License 1.1 — see [LICENSE](LICENSE). You may run it for your
 own internal business operations; providing it to third parties as a hosted,
 managed or resold service requires a written agreement. This version converts
-to LGPL-3.0-or-later on 2030-10-12.
+to LGPL-3.0-or-later on 2030-12-10.

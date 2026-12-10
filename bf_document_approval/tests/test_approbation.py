@@ -12,12 +12,14 @@ class TestApprobation(TransactionCase):
         self.projet = self.env["project.project"].create({"name": "Essai doc"})
         self.matrice = self.env["project.knowledge.matrix"].create({
             "name": "Matrice d'essai", "project_id": self.projet.id})
+        # Un code improbable : une base peut déjà avoir « S01 », et tout
+        # l'essai tomberait à la mise en place.
         self.section = self.env["project.knowledge.section"].create({
-            "name": "Politiques", "code": "S01"})
+            "name": "Politiques", "code": "S01-T1"})
         self.type_doc = self.env["project.document.type"].create({
-            "name": "Politique", "code": "POL"})
+            "name": "Politique", "code": "POL-T1"})
         self.doc = self.env["project.document"].create({
-            "name": "Politique de sécurité des postes", "code": "POL-001",
+            "name": "Politique de sécurité des postes", "code": "POL-001-T1",
             "matrix_id": self.matrice.id,
             "type_id": self.type_doc.id, "project_id": self.projet.id})
         self.version = self.env["project.document.version"].create({

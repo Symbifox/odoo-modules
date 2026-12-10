@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Documents — Approbation à plusieurs",
+    # 18.0.1.3.1 : première icône du module (celle de bf_approval).
+    # 18.0.1.3.0 : approuver ou publier par une écriture directe de
+    #   l'état (`write({'state': 'released'})`, RPC ou import) passait le
+    #   tour de table : seuls les boutons le gardaient. `write` le garde aussi.
     # 18.0.1.2.0: les libellés sont écrits en anglais dans la source, et
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.2.0",
+    "version": "18.0.1.3.1",
     "category": "Services/Project",
     "summary": "Une politique n'est publiée que lorsque tous ceux qui devaient"
                " se prononcer l'ont fait, et sa diffusion suit le RACI",
@@ -46,6 +50,9 @@ Qui peut quoi (1.1.0)
   remplacement, avis rendu facultatif) s'écrit au fil du document.
 * Les lignes suivent la visibilité des versions : société, membres du projet,
   gestionnaires. La personne nommée voit toujours la sienne.
+* **Le verrou tient hors des boutons (1.3.0).** Écrire directement
+  l'état « approuvé » ou « publié » d'une version (RPC, import) est refusé
+  de la même façon que les boutons « Approuver » et « Publier ».
 
 Avant 1.1.0, tout utilisateur interne pouvait approuver à la place d'un
 autre (le fil disait alors que l'autre avait approuvé), écrire l'avis par RPC
