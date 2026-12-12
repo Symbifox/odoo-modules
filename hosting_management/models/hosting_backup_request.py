@@ -2,7 +2,7 @@
 """Demander une sauvegarde maintenant, sans qu'Odoo n'exécute quoi que ce soit.
 
 POURQUOI CE MODÈLE EXISTE PLUTÔT QU'UN APPEL DIRECT
-Les scripts de `ops/backup/` tournent en `livv` sur l'hôte : ils lisent les mots de passe
+Les scripts de sauvegarde tournent sur l'hôte, sous le compte d'exploitation : ils lisent les mots de passe
 des conteneurs, dumpent toutes les bases, touchent les clés privées du proxy inverse et
 écrivent dans S3. Aujourd'hui l'hôte parle à Odoo, jamais l'inverse, et aucun conteneur
 Odoo ne voit `/var/run/docker.sock`. Un webhook sur l'hôte ferait de n'importe quelle

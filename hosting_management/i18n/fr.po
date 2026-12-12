@@ -13813,6 +13813,7 @@ msgid "Agent detail"
 msgstr "Détail de l'agent"
 
 #. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_health_check__agent_report_at
 #: model:ir.model.fields,field_description:hosting_management.field_hosting_service__agent_report_at
 msgid "Agent reading"
 msgstr "Relevé de l'agent"
@@ -14110,3 +14111,226 @@ msgstr "Poussée silencieuse"
 #: model:ir.model.fields.selection,name:hosting_management.selection__hosting_service__health_ntfy_priority__none
 msgid "No push (email only)"
 msgstr "Aucune poussée (courriel seul)"
+
+#. module: hosting_management
+#: model:ir.model.fields,help:hosting_management.field_hosting_service__health_kind
+msgid ""
+"\"HTTP request\" queries the URL and judges by the status code. \"Softphone "
+"push wake-up\" tests the wake-up chain end to end (switch, registered "
+"devices, token and ntfy server) without ringing any phone. \"Appointment "
+"change notice\" checks every day that everything due to go out to guests did"
+" go out, on both sides: the Odoo register and the copy in the remote "
+"calendar. \"Docker container state\" judges the facts the host agent reports"
+" about the container, for a service with nothing to query over HTTP. "
+"\"Container agent freshness\" is the canary of that agent: it watches the "
+"age of the readings instead of a service. \"Published image freshness\" "
+"reads what each published image says about itself in its registry, and "
+"judges the age of the OLDEST of them: it watches the artefact a publishing "
+"chain produces, not the chain."
+msgstr "« Requête HTTP » interroge l'adresse et juge sur le code de statut. « Réveil push du softphone » éprouve la chaîne de réveil de bout en bout (interrupteur, appareils inscrits, jeton et serveur ntfy) sans faire sonner un seul appareil. « Avis de modification de rendez-vous » contrôle chaque jour que tout ce qui devait partir aux invités est bien parti, des deux côtés : le registre d'Odoo et la copie dans l'agenda distant. « État du conteneur Docker » juge les faits que l'agent de l'hôte rapporte du conteneur, pour un service qui n'a rien à interroger en HTTP. « Fraîcheur de l'agent de conteneurs » est le canari de cet agent : elle surveille l'âge des relevés plutôt qu'un service. « Fraîcheur des images publiées » lit ce que chaque image publiée dit d'elle-même dans son registre et juge l'âge de la PLUS ANCIENNE d'entre elles : elle surveille l'artefact qu'une chaîne de publication produit, et non la chaîne."
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid "%(image)s: built %(date)s UTC, %(age)s days ago, revision %(revision)s"
+msgstr "%(image)s : construite le %(date)s UTC, il y a %(age)s jours, révision %(revision)s"
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid ""
+"An image declares a build date in the FUTURE, so its age cannot be trusted: "
+"%(images)s"
+msgstr "Une image annonce une date de construction dans l'AVENIR : son âge ne veut rien dire. %(images)s"
+
+#. module: hosting_management
+#: model:ir.model.fields,help:hosting_management.field_hosting_service__oci_last_built_at
+msgid ""
+"Build date of the oldest image on the list, as of that read. The check falls"
+" back on it when NOTHING can be read, so an unreachable registry never reads"
+" as good news."
+msgstr "Date de construction de l'image la plus ancienne de la liste, au moment de cette lecture. Le contrôle s'y replie quand RIEN ne peut être lu : un registre injoignable ne se lit donc jamais comme une bonne nouvelle."
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid "Image check finished"
+msgstr "Contrôle des images terminé"
+
+#. module: hosting_management
+#: model:ir.model.fields,help:hosting_management.field_hosting_service__oci_last_read_at
+msgid ""
+"Last time EVERY image on the list could be read. A partial read does not "
+"count: the age of the oldest image cannot be known from a list read halfway."
+msgstr "Dernière fois où TOUTES les images de la liste ont pu être lues. Une lecture partielle ne compte pas : l'âge de l'image la plus ancienne ne se déduit pas d'une liste lue à moitié."
+
+#. module: hosting_management
+#: model:ir.model.fields,help:hosting_management.field_hosting_service__oci_last_attempt_at
+msgid ""
+"Last time this check actually went out to the registry, whether it could "
+"read everything, part of it, or nothing. This is the clock of its own pace: "
+"hanging that pace on a SUCCESS would leave it brakeless in exactly the "
+"states the check exists to see."
+msgstr "Dernière fois où ce contrôle est réellement sorti vers le registre, qu'il ait pu tout lire, une partie, ou rien. C'est l'horloge de sa propre cadence : l'accrocher à un SUCCÈS la laisserait sans frein dans les seuls états que le contrôle existe pour voir."
+
+#. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_service__oci_max_age_days
+msgid "Max image age (days)"
+msgstr "Âge maximal d'une image (jours)"
+
+#. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_service__oci_last_built_at
+msgid "Oldest image built"
+msgstr "Construction de l'image la plus ancienne"
+
+#. module: hosting_management
+#: model:ir.model.fields,help:hosting_management.field_hosting_service__oci_image_refs
+msgid ""
+"One image reference per line, for instance ghcr.io/owner/name:latest. The "
+"check reads what each image says about itself in the registry; it never "
+"pulls one. A line starting with # is skipped, which is how an image is set "
+"aside without losing the note of why."
+msgstr "Une référence d'image par ligne, par exemple ghcr.io/proprietaire/nom:latest. Le contrôle lit ce que chaque image dit d'elle-même dans le registre ; il n'en tire jamais aucune. Une ligne commençant par # est sautée : c'est ainsi qu'on met une image de côté sans perdre la note de pourquoi."
+
+#. module: hosting_management
+#: model:ir.model.fields,help:hosting_management.field_hosting_service__oci_detail
+msgid "One line per image: build date in UTC, age and revision."
+msgstr "Une ligne par image : date de construction en UTC, âge et révision."
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid ""
+"Part of the list cannot be read, so the publishing chain cannot be vouched "
+"for: %(griefs)s"
+msgstr "Une partie de la liste ne se lit pas : on ne peut pas répondre de la chaîne de publication. %(griefs)s"
+
+#. module: hosting_management
+#: model:ir.model.fields,help:hosting_management.field_hosting_service__oci_max_age_days
+msgid ""
+"Past this age the publishing chain counts as broken. Set it above the "
+"republishing period and below the blindness you are willing to live with. "
+"Left empty, the check refuses to conclude rather than invent a limit."
+msgstr "Passé cet âge, la chaîne de publication est tenue pour cassée. À régler au-dessus de la période de republication, et en dessous de l'aveuglement qu'on accepte de subir. Laissé vide, le contrôle refuse de conclure plutôt que d'inventer un plafond."
+
+#. module: hosting_management
+#: model:ir.model.fields.selection,name:hosting_management.selection__hosting_service__health_kind__oci_image
+msgid "Published image freshness"
+msgstr "Fraîcheur des images publiées"
+
+#. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_service__oci_image_refs
+#: model_terms:ir.ui.view,arch_db:hosting_management.hosting_service_view_form
+msgid "Published images"
+msgstr "Images publiées"
+
+#. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_service__oci_last_attempt_at
+msgid "Registry last attempt"
+msgstr "Dernière tentative de lecture"
+
+#. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_service__oci_last_read_at
+msgid "Registry last read"
+msgstr "Dernière lecture du registre"
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid "State: %(state)s - the registry was read, no image was pulled."
+msgstr "État : %(state)s — le registre a été lu, aucune image n'a été tirée."
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid "The publishing chain is late (limit %(limit)s days): %(stale)s"
+msgstr "La chaîne de publication est en retard (plafond %(limit)s jours) : %(stale)s"
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid ""
+"The registry cannot be read right now, so nothing new is known: %(griefs)s"
+msgstr "Le registre est illisible en ce moment : on n'apprend rien de neuf. %(griefs)s"
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid ""
+"The registry cannot be read, and the OLDEST build we know of is %(age)s days"
+" old (limit %(limit)s): %(griefs)s"
+msgstr "Le registre est illisible, et la construction la PLUS ANCIENNE qu'on connaisse a %(age)s jours (plafond %(limit)s) : %(griefs)s"
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid ""
+"The registry has never been read for this check, so nothing is known about "
+"the publishing chain: %(griefs)s"
+msgstr "Le registre n'a jamais été lu pour ce contrôle : on ne sait rien de la chaîne de publication. %(griefs)s"
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid ""
+"The registry has not been fully read for %(hours)s hours, so nothing recent "
+"is known about the publishing chain: %(griefs)s"
+msgstr "Le registre n'a pas été lu en entier depuis %(hours)s heures : on ne sait rien de récent de la chaîne de publication. %(griefs)s"
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid ""
+"This check has no age limit set: nothing can be concluded about the "
+"publishing chain."
+msgstr "Ce contrôle n'a aucun plafond d'âge : rien ne peut être conclu de la chaîne de publication."
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid ""
+"This check has no image to measure: nothing is known about the publishing "
+"chain."
+msgstr "Ce contrôle n'a aucune image à mesurer : on ne sait rien de la chaîne de publication."
+
+#. module: hosting_management
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_service__oci_detail
+msgid "What the registry says"
+msgstr "Ce que dit le registre"
+
+#. module: hosting_management
+#: model_terms:ir.ui.view,arch_db:hosting_management.hosting_service_view_form
+msgid "ghcr.io/owner/name:latest"
+msgstr "ghcr.io/proprietaire/nom:latest"
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid "unread: %(griefs)s"
+msgstr "non lue : %(griefs)s"
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid "ALERT: %(count)s hosting service(s) degraded"
+msgstr "ALERTE : %(count)s service(s) d'hébergement dégradé(s)"
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_service.py:0
+msgid ""
+"The following <strong>%(count)s</strong> service(s) are running but "
+"<strong>DEGRADED</strong>:"
+msgstr ""
+"Les <strong>%(count)s</strong> service(s) suivant(s) tournent, mais sont "
+"<strong>DÉGRADÉS</strong> :"
+
+
+#. module: hosting_management
+#: model:ir.model.fields,help:hosting_management.field_hosting_health_check__agent_report_at
+msgid ""
+"For a probe that reads the host agent's deposit: the time of the agent "
+"reading this check was judged on. Empty for every other probe."
+msgstr ""
+"Pour une sonde qui lit le dépôt de l'agent de l'hôte : l'heure du relevé de "
+"l'agent sur lequel ce contrôle a été jugé. Vide pour toute autre sonde."

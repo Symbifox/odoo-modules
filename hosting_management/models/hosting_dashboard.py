@@ -85,6 +85,11 @@ class HostingDashboard(models.AbstractModel):
         services_to_check = Service.search([
             ("state", "=", "active"),
             ("server_url", "!=", False),
+            # 🔴 Une fiche d'une autre nature ne se sonde PAS par un GET, même
+            # si elle porte une URL : le relevé « up » qui en sortirait
+            # deviendrait son dernier état et l'ancre de cadence de sa vraie
+            # sonde.
+            ("health_kind", "=", "http"),
         ])
 
         try:
@@ -198,6 +203,11 @@ class HostingDashboard(models.AbstractModel):
         services_to_check = Service.search([
             ("state", "=", "active"),
             ("server_url", "!=", False),
+            # 🔴 Une fiche d'une autre nature ne se sonde PAS par un GET, même
+            # si elle porte une URL : le relevé « up » qui en sortirait
+            # deviendrait son dernier état et l'ancre de cadence de sa vraie
+            # sonde.
+            ("health_kind", "=", "http"),
         ])
 
         if not services_to_check:

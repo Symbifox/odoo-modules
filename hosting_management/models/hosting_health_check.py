@@ -53,6 +53,20 @@ class HostingHealthCheck(models.Model):
     error_message = fields.Text(
         string="Error message",
     )
+    # 🔴 Une sonde par dépôt ne MESURE rien : elle relit le dernier relevé de
+    # l'agent de l'hôte, qui arrive aux cinq minutes, alors que le cron bat à la
+    # minute. Cinq contrôles de suite peuvent donc relire le MÊME relevé, et
+    # l'amortissement des battements, qui comptait des contrôles, « confirmait »
+    # une panne d'un seul relevé (un relevé « unhealthy », trois contrôles,
+    # une alerte). Ce champ dit de
+    # quel relevé vient le contrôle, pour compter des relevés distincts.
+    agent_report_at = fields.Datetime(
+        string="Agent reading",
+        readonly=True,
+        help="For a probe that reads the host agent's deposit: the time of the "
+             "agent reading this check was judged on. Empty for every other "
+             "probe.",
+    )
     excluded_from_stats = fields.Boolean(
         string="Excluded from statistics",
         default=False,

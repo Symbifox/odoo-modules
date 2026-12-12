@@ -59,7 +59,33 @@
     # 18.0.2.68.10: le lien au contrat (champ, bouton, ligne d'export) sort
     #   dans le pont hosting_management_contract : la gestion d'hébergement
     #   ne dépend plus de `contract` (OCA, AGPL-3). Même champ, même colonne.
-    "version": "18.0.2.68.10",
+    # 18.0.2.69.0: témoin de la fraîcheur des images publiées (`health_kind`
+    #   « oci_image »). Une chaîne de publication d'images peut rester gelée des
+    #   semaines sans que rien ne le dise : `systemctl show` rend « succès » d'une
+    #   unité déchargée, `is-enabled` rend « enabled » d'une minuterie arrêtée. La
+    #   sonde ne juge donc pas la chaîne : elle lit l'ARTEFACT qu'elle produit, l'âge
+    #   de construction que chaque image déclare dans son registre, sans en tirer
+    #   aucune. Aucune voie ne rend « en ligne » faute de mesure, et un registre
+    #   illisible se replie sur le dernier relevé complet. Une sonde qui lève ne
+    #   tue plus la passe de santé : le service est porté à « on ne sait pas ».
+    # 18.0.2.69.1: `oci_last_attempt_at` entre dans la vue : l'horloge qui explique
+    #   la cadence de la sonde n'était lisible nulle part.
+    # 18.0.2.69.2: l'anti-battement d'une sonde par dépôt compte des RELEVÉS
+    #   distincts de l'agent, et non des contrôles : un seul relevé malade relu par
+    #   trois contrôles faisait partir une alerte. Une alerte faite de services
+    #   seulement dégradés ne dit plus « hors ligne ».
+    # 18.0.2.69.3: une ligne de sauvegarde PARTIELLE ne compte plus comme une
+    #   réussite. L'exécution passe en 'partial' (et non plus 'warning', titré
+    #   « tous les backups réussis »), ce qui déclenche aussi l'alerte ntfy.
+    # 18.0.2.69.4: l'alerte ntfy d'une exécution partielle NOMME le service et son
+    #   erreur.
+    # 18.0.2.69.5: tirets cadratins retirés de commentaires. Aucun changement de
+    #   comportement.
+    # 18.0.2.69.6: les assistants ne se lisent que par leur auteur (règles de
+    #   propriétaire, publiées seules en 18.0.2.68.9).
+    # 18.0.2.70.0: rejoint la lignée des installations. La sortie du contrat,
+    #   publiée seule en 18.0.2.68.10, y est déjà ; s'y ajoutent les 18.0.2.69.x.
+    "version": "18.0.2.70.0",
     "category": "Services",
     'website': 'https://symbifox.com',
     "author": "Les services de consultation Blue Fox, Inc.",

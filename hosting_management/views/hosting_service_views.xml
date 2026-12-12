@@ -243,6 +243,14 @@
                                     <field name="agent_restart_count"/>
                                     <field name="agent_detail"/>
                                 </group>
+                                <group string="Published images" invisible="health_kind != 'oci_image'">
+                                    <field name="oci_image_refs" placeholder="ghcr.io/owner/name:latest"/>
+                                    <field name="oci_max_age_days"/>
+                                    <field name="oci_last_attempt_at"/>
+                                    <field name="oci_last_read_at"/>
+                                    <field name="oci_last_built_at"/>
+                                    <field name="oci_detail"/>
+                                </group>
                                 <group string="Actions">
                                     <button name="action_run_health_check" type="object"
                                             string="Check now" class="btn-primary"

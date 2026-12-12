@@ -175,13 +175,21 @@ class HostingBackupRun(models.Model):
     def _compute_counts(self):
         for run in self:
             run.total_count = len(run.line_ids)
-            # Une ligne 'partial' avec ≥1 snapshot = data captée → compte comme succès (avec avertissement).
+            # 🔴 Une ligne 'partial'
+            # comptait ici comme une RÉUSSITE dès qu'elle portait un instantané.
+            # Un service qui ne rendait qu'une partie des instantanés attendus
+            # (plusieurs bases sans sauvegarde) laissait donc l'exécution
+            # s'afficher sans aucun échec, en vert, sous le titre « TOUS LES BACKUPS
+            # RÉUSSIS (avec avertissements) ».
+            # UNE ligne peut couvrir plusieurs sous-cibles : « au moins
+            # un instantané » ne dit rien de ce qui manque. Une ligne partielle ne
+            # compte donc plus comme un succès. Elle reste comptée dans
+            # `warning_count`, qui garde la nuance « partielle AVEC des données »,
+            # et c'est `_compute_state` qui en tire un état 'partial' plutôt qu'un
+            # 'warning' silencieux.
             # Une ligne 'partial' sans snapshot = vraie perte → compte comme échec.
             run.success_count = len(
-                run.line_ids.filtered(
-                    lambda l: l.status == "success"
-                    or (l.status == "partial" and l.snapshot_count > 0)
-                )
+                run.line_ids.filtered(lambda l: l.status == "success")
             )
             run.warning_count = len(
                 run.line_ids.filtered(
@@ -204,15 +212,31 @@ class HostingBackupRun(models.Model):
             if not run.line_ids:
                 run.state = False
             elif run.failed_count > 0:
-                run.state = "failed" if run.success_count == 0 else "partial"
+                # `warning_count` entre dans le test : sans lui,
+                # une exécution faite d'une ligne en échec et d'une ligne
+                # partielle AVEC données tomberait en 'failed', alors qu'une
+                # partie a bien été captée. 'failed' reste réservé au cas où
+                # RIEN n'a été sauvegardé.
+                run.state = (
+                    "failed"
+                    if run.success_count == 0 and run.warning_count == 0
+                    else "partial"
+                )
+            elif run.warning_count > 0:
+                # 🔴 Ces lignes rendaient l'état 'warning', dont le
+                # gabarit de courriel titre « TOUS LES BACKUPS RÉUSSIS (avec
+                # avertissements) » sur fond bleu, et que `_maybe_send_ntfy_alert`
+                # ne pousse pas. Une ligne partielle veut dire qu'au moins une
+                # sous-cible n'a AUCUNE sauvegarde : l'exécution est partielle,
+                # pas réussie. 'partial' donne le sujet [PARTIAL], la bannière
+                # « PARTIAL SUCCESS: MISSING DATA » et l'alerte ntfy.
+                # L'état 'warning' n'est donc plus produit ; il reste dans la
+                # sélection et dans le gabarit pour les exécutions déjà en base.
+                run.state = "partial"
             elif run.report_type == "restic":
-                # Restic : si toutes les lignes ont produit ≥1 snapshot, la sauvegarde est
-                # complète. Les lignes 'partial' (sous-cible secondaire ignorée mais data
-                # captée) déclenchent l'état 'warning' plutôt que 'partial'.
-                if run.warning_count > 0:
-                    run.state = "warning"
-                else:
-                    run.state = "success"
+                # Restic : chaque ligne a produit ≥1 instantané et aucune n'est
+                # partielle : la sauvegarde est complète.
+                run.state = "success"
             else:
                 # Legacy : vérifier uniquement si toutes les sauvegardes réussies sont vérifiées
                 has_unverified = any(
@@ -243,7 +267,18 @@ class HostingBackupRun(models.Model):
         # Lu par l'équipe d'hébergement : langue de la société de l'exécution
         # (appelé par l'API de dépôt ou le travail planifié, sans usager).
         env = reader_env(self.env, company=self.company_id)
-        failed_lines = self.line_ids.filtered(lambda l: l.status == "failed")
+        # 🔴 `partial` n'entrait dans AUCUNE des listes citées plus
+        # bas. Depuis que `_compute_state` rend 'partial' au lieu de 'warning',
+        # cette alerte PART pour une exécution partielle, et elle aurait dit
+        # « BACKUP PARTIAL » puis « Warn.: 1 » sans jamais nommer le service ni
+        # son erreur. Un cri sans adresse refait, en plus petit, la faute
+        # corrigée plus haut : du bruit qui n'envoie nulle part. Les lignes
+        # partielles sont donc citées comme les lignes en échec, avec leur
+        # première ligne d'erreur : un service partiel a bien échoué sur au
+        # moins une de ses sous-cibles, le libellé reste juste.
+        failed_lines = self.line_ids.filtered(
+            lambda l: l.status in ("failed", "partial")
+        )
         unverified_lines = self.line_ids.filtered(
             lambda l: l.status == "success" and l.file_ids and not l.all_verified
         )

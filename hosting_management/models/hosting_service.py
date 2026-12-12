@@ -24,6 +24,22 @@ _logger = logging.getLogger(__name__)
 # rien confirmer puisqu'elle relit les mêmes octets.
 SONDES_PAR_DEPOT = ("docker", "container_agent")
 
+# Combien de contrôles relire, au plus, pour compter les relevés d'une série non
+# verte d'une sonde par dépôt : la fenêtre est d'une heure et le cron bat à la
+# minute, donc soixante suffisent ; le double laisse du jeu.
+SERIE_DEPOT_MAX = 120
+
+# Les sondes qu'une reprise rapprochee ne peut pas confirmer. Les sondes par
+# depot y sont parce qu'elles relisent les memes octets. `oci_image` y est
+# pour deux raisons mesurees : a l'echelle d'un age en jours, dix secondes ne
+# changent rien, et sa cadence d'une heure fait que neuf passes sur dix
+# relisent sa mesure en cache — 400 s de sommeil par heure dans un cron qui
+# bat a la minute. Elle reprend elle-meme,
+# et seulement les lectures qui ont echoue.
+# ⚠️ Tuple SEPARE de SONDES_PAR_DEPOT, qui sert aussi a `_est_lent` : celle-ci
+# mesure bien une latence, et sa lenteur merite d'etre dite.
+SONDES_SANS_REPRISE = SONDES_PAR_DEPOT + ("oci_image",)
+
 # Intervalle minimal entre deux VRAIES mesures de la sonde du réveil softphone.
 # Le cron de santé bat à la minute ; cette sonde-là n'a pas besoin de ce rythme
 # et sortirait 1 440 fois par jour vers l'extérieur. Voir _do_softphone_wake_check.
@@ -31,6 +47,17 @@ CADENCE_REVEIL_S = 15 * 60
 # Le contrôle des avis de rendez-vous sort vers Nextcloud et juge une question
 # qui se pose à la journée : la mesurer 1 440 fois par jour ne la précise pas.
 CADENCE_AVIS_S = 24 * 60 * 60
+# La sonde des images publiees sort vers un registre public et juge une
+# question qui se compte en JOURS : une chaine gelee peut le rester des
+# semaines. Une mesure a l'heure la voit avec neuf jours d'avance sur le
+# plafond, et laisse le registre tranquille. Voir _do_oci_image_check.
+CADENCE_IMAGE_S = 60 * 60
+# Au-dela de ce silence du registre, « on ne sait pas » devient un constat.
+# Six fois la cadence : passe ce delai, ce n'est plus un hoquet. Sans ce
+# second plafond, un registre muet se lisait `unknown` — qui n'alerte pas et
+# ne compte pas dans la disponibilite — jusqu'a ce que l'age de CONSTRUCTION
+# franchisse le sien, soit pres de huit jours de silence.
+AGE_MAX_LECTURE_H = 6
 # Tentatives d'écriture d'une mesure heurtée par une écriture concurrente sur la
 # fiche du service. Voir _sante_enregistrer_avec_reprise.
 SANTE_TENTATIVES = 3
@@ -198,6 +225,7 @@ class HostingService(models.Model):
             ("calendar_notices", "Appointment change notice"),
             ("docker", "Docker container state"),
             ("container_agent", "Container agent freshness"),
+            ("oci_image", "Published image freshness"),
         ],
         string="Check type",
         default="http",
@@ -212,7 +240,11 @@ class HostingService(models.Model):
              "the facts the host agent reports about the container, for a "
              "service with nothing to query over HTTP. \"Container agent "
              "freshness\" is the canary of that agent: it watches the age of "
-             "the readings instead of a service.",
+             "the readings instead of a service. \"Published image freshness\" "
+             "reads what each published image says about itself in its "
+             "registry, and judges the age of the OLDEST of them: it "
+             "watches the artefact a publishing chain produces, not the "
+             "chain.",
     )
     domain_id = fields.Many2one(
         comodel_name="hosting.domain",
@@ -1829,8 +1861,9 @@ class HostingService(models.Model):
         # dernière ligne. Le cron écrit une ligne pour chaque répétition, avec
         # sa propre date : ancrée sur la dernière ligne, la cadence n'atteignait
         # jamais quinze minutes et la sonde répétait indéfiniment la même
-        # mesure (le 2026-09-25 : 1 019 lignes en 24 h pour DEUX mesures, et un
-        # rouge figé deux heures sur un ntfy revenu). Une vraie mesure porte
+        # mesure (constaté en production : des centaines de lignes par jour pour
+        # quelques vraies mesures, et un rouge figé longtemps après le retour du
+        # service). Une vraie mesure porte
         # toujours un temps de réponse ; une répétition n'en porte aucun, ce
         # qui la distingue ici et la tient hors des moyennes du tableau de bord.
         derniere = self.env["hosting.health.check"].search(
@@ -1868,6 +1901,353 @@ class HostingService(models.Model):
 
         ms = ms or int((_t.monotonic() - debut) * 1000)
         return (etat, ms, None, detail if etat != "up" else None)
+
+    # ------------------------------------------------------------
+    # La fraîcheur des images publiées
+    # ------------------------------------------------------------
+
+    oci_image_refs = fields.Text(
+        string="Published images",
+        help="One image reference per line, for instance "
+             "ghcr.io/owner/name:latest. The check reads what each image says "
+             "about itself in the registry; it never pulls one. A line "
+             "starting with # is skipped, which is how an image is set aside "
+             "without losing the note of why.",
+    )
+    oci_max_age_days = fields.Integer(
+        string="Max image age (days)",
+        default=10,
+        help="Past this age the publishing chain counts as broken. Set it "
+             "above the republishing period and below the blindness you are "
+             "willing to live with. Left empty, the check refuses to conclude "
+             "rather than invent a limit.",
+    )
+    oci_last_attempt_at = fields.Datetime(
+        string="Registry last attempt",
+        readonly=True,
+        help="Last time this check actually went out to the registry, whether "
+             "it could read everything, part of it, or nothing. This is the "
+             "clock of its own pace: hanging that pace on a SUCCESS would "
+             "leave it brakeless in exactly the states the check exists to "
+             "see.",
+    )
+    oci_last_read_at = fields.Datetime(
+        string="Registry last read",
+        readonly=True,
+        help="Last time EVERY image on the list could be read. A partial read "
+             "does not count: the age of the oldest image cannot be known "
+             "from a list read halfway.",
+    )
+    oci_last_built_at = fields.Datetime(
+        string="Oldest image built",
+        readonly=True,
+        help="Build date of the oldest image on the list, as of that read. "
+             "The check falls back on it when NOTHING can be read, so an "
+             "unreachable registry never reads as good news.",
+    )
+    oci_detail = fields.Text(
+        string="What the registry says",
+        readonly=True,
+        help="One line per image: build date in UTC, age and revision.",
+    )
+
+    def _do_oci_image_check(self, force=False):
+        """La chaîne de publication publie-t-elle encore ?
+
+        Même contrat de retour que ``_do_health_check`` : (statut, ms, code
+        HTTP, message d'erreur).
+
+        🔴 **Pourquoi l'artefact, et pas le service qui le produit.** Une chaîne
+        d'images peut rester gelée des semaines : ses republications échouent,
+        et rien ne le dit. Les deux juges qu'on aurait interrogés mentent tous les deux —
+        ``systemctl show`` rend ``Result=success`` dès que l'unité est
+        déchargée, et ``is-enabled`` rend ``enabled`` d'une minuterie arrêtée
+        sans prochain tir. Une sonde qui aurait lu l'un ou l'autre aurait
+        déclaré la chaîne saine pendant toute la panne.
+
+        Donc on ne mesure pas la minuterie : on mesure **ce qu'elle a produit**,
+        depuis une machine qui ne lui doit rien. Le registre dit la date de
+        construction de chaque image dans son blob de configuration, quelques
+        kilo-octets, sans tirer l'image.
+
+        ⚠️ **Le silence n'est jamais vert, et il ne dure pas.** Cinq voies mènent
+        à « on ne sait pas », et aucune ne rend ``up`` : aucune image à mesurer,
+        aucun plafond posé, registre jamais lu, liste lue à moitié, registre
+        muet. Les deux dernières s'aggravent avec le temps plutôt que de se
+        taire — l'ignorance qui DURE est jugée comme la panne qu'elle cache.
+
+        ⚠️ **Les reprises sont faites ICI, par référence.** Le cron sait en
+        reprendre une sonde entière, mais à l'échelle d'un âge en jours une
+        reprise à dix secondes ne confirme rien, et neuf fois sur dix elle
+        relirait la mesure en cache de la cadence : des minutes de sommeil par
+        heure. Seule une lecture qui a ÉCHOUÉ mérite d'être
+        rejouée, et elle seule l'est. D'où ``oci_image`` dans
+        ``SONDES_SANS_REPRISE``.
+
+        ⚠️ **Cadence d'une heure**, le cron de santé battant à la minute. Entre
+        deux vraies mesures on répète la dernière, ce qui laisse intact
+        l'amortissement des battements. ``force`` court-circuite, et le bouton
+        s'en sert : un bouton « vérifier maintenant » qui rend la mesure d'il y
+        a cinquante minutes mentirait à qui le presse.
+        """
+        self.ensure_one()
+        import time as _t  # noqa: PLC0415
+
+        from . import oci_registre  # noqa: PLC0415
+
+        # 🔴 **Le frein tient sur son horloge à lui.** Il l'a d'abord tenue sur
+        # `oci_last_read_at`, qui ne se remplit que sur un relevé COMPLET : dans
+        # exactement les états que cette sonde existe pour voir — une référence
+        # mal tapée à la pose, un paquet passé en privé, un registre qui
+        # étrangle — il n'y avait donc plus de frein du tout, et la sonde
+        # remesurait à la minute : des centaines de requêtes par heure au lieu
+        # de quelques-unes, et la boucle se nourrit elle-même, puisque
+        # l'étranglement qu'elle provoque fait échouer les lectures suivantes.
+        # `oci_last_attempt_at` est écrit à chaque sortie vers le registre, quel
+        # qu'en soit le résultat : le frein ne peut plus dépendre d'un succès.
+        #
+        # ⚠️ L'horloge freine, mais c'est la dernière VRAIE mesure qui est
+        # répétée (elle porte un temps de réponse ; une répétition n'en porte
+        # aucun). Ancrée sur la dernière ligne, la cadence n'atteindrait jamais
+        # une heure et la sonde répéterait indéfiniment — c'est le défaut qui a
+        # figé un rouge longtemps sur la sonde du réveil.
+        if not force and self.oci_last_attempt_at:
+            attente = (fields.Datetime.now()
+                       - self.oci_last_attempt_at).total_seconds()
+            if 0 <= attente < CADENCE_IMAGE_S:
+                derniere = self.env["hosting.health.check"].search(
+                    [("service_id", "=", self.id), ("response_time_ms", ">", 0)],
+                    order="check_date desc, id desc", limit=1)
+                if derniere and derniere.check_date:
+                    return (derniere.status, None, None,
+                            derniere.error_message or None)
+
+        # Constats stockés sur la mesure et repris dans les alertes : langue des
+        # opérateurs (société), pas celle de qui presse le bouton.
+        ops = self._hosting_ops_env()
+        # ⚠️ Une ligne commencant par `#` est SAUTÉE. Sans ça, les deux gestes
+        # naturels pour mettre une image de côté — la commenter, ou l'épingler
+        # par digest — étaient des pièges : les deux rendaient un constat
+        # permanent. Retirer la ligne reste possible ; la commenter garde la
+        # trace de ce qu'on a écarté, et pourquoi.
+        references = [ligne.strip()
+                      for ligne in (self.oci_image_refs or "").splitlines()
+                      if ligne.strip() and not ligne.strip().startswith("#")]
+        if not references:
+            # 🔴 Rien à mesurer n'est pas une bonne nouvelle. Un contrôle qui
+            # rend « en ligne » faute de matière est exactement le vert faux
+            # d'un service jamais sondé, et il se pose ici en une ligne vide.
+            return ("degraded", None, None, ops._(
+                "This check has no image to measure: nothing is known about "
+                "the publishing chain."))
+        if int(self.oci_max_age_days or 0) < 1:
+            # ⚠️ Pas de plafond, pas de verdict. La version d'avant retombait
+            # sur UN jour, et une chaîne hebdomadaire parfaitement saine se
+            # lisait « en retard » dès qu'un opérateur vidait le champ.
+            return ("degraded", None, None, ops._(
+                "This check has no age limit set: nothing can be concluded "
+                "about the publishing chain."))
+
+        maintenant = fields.Datetime.now()
+        age_max = int(self.oci_max_age_days)
+        import requests  # noqa: PLC0415
+
+        lues, griefs, latences = [], [], []
+        for reference in references:
+            depart = _t.monotonic()
+            lue, grief = None, None
+            # ⚠️ Une référence mal écrite est refusée AVANT le réseau, et elle
+            # ne se rejoue pas : trois tentatives et une seconde de sommeil ne
+            # feront jamais d'une ligne non-`ghcr.io` une adresse lisible.
+            try:
+                oci_registre.decouper_reference(reference)
+            except oci_registre.ImageIllisible as exc:
+                griefs.append("%s : %s" % (reference, exc))
+                latences.append(int((_t.monotonic() - depart) * 1000))
+                continue
+            # ⚠️ Trois tentatives par référence, et seulement sur celles qui
+            # ÉCHOUENT : un hoquet du registre ne vaut pas un constat, et une
+            # référence qui tombe trois fois en une seconde n'est pas un hoquet.
+            for tentative in range(3):
+                if tentative:
+                    _t.sleep(0.5)
+                try:
+                    lue = oci_registre.lire_image_publiee(requests, reference)
+                    grief = None
+                    break
+                except oci_registre.ImageIllisible as exc:
+                    grief = "%s : %s" % (reference, exc)
+                except requests.RequestException as exc:
+                    grief = "%s : %s" % (reference, str(exc)[:200])
+                except Exception as exc:  # noqa: BLE001 — une sonde ne casse pas le cron
+                    _logger.exception(
+                        "Sonde d'image publiée : levée inattendue sur %s", reference)
+                    grief = "%s : %s — %s" % (
+                        reference, type(exc).__name__, str(exc)[:200])
+            if lue is not None:
+                lues.append(lue)
+            if grief:
+                griefs.append(grief)
+            latences.append(int((_t.monotonic() - depart) * 1000))
+
+        # 🔴 La latence rapportée est celle de la lecture la PLUS LENTE, jamais
+        # leur somme. `_est_lent` compare ce champ au seuil du module (5 s par
+        # défaut) : une somme de douze requêtes le franchirait sans qu'aucune
+        # lecture soit lente, et le courriel « service lent » partirait pour
+        # rien. C'est le même défaut que celui qui a été corrigé
+        # sur le canari de l'agent, qui mettait l'ÂGE de son relevé dans ce
+        # champ : un courriel par passe du cron.
+        #
+        # ⚠️ Jamais zéro : l'ancre de la cadence cherche un temps de réponse
+        # STRICTEMENT positif, et une mesure arrondie à 0 ms ne serait plus
+        # jamais retrouvée — la sonde répéterait pour toujours.
+        ms = max(latences or [0]) or 1
+
+        lignes, retards, avenir = [], [], []
+        for lue in lues:
+            cree = lue["created"]
+            lue["age"] = (maintenant - cree).total_seconds() / 86400.0
+            lignes.append(ops._(
+                "%(image)s: built %(date)s UTC, %(age)s days ago, revision "
+                "%(revision)s",
+                image=lue["reference"], date=cree.strftime("%Y-%m-%d %H:%M"),
+                age=round(lue["age"], 1),
+                revision=(lue["revision"] or "?")[:12]))
+            if lue["age"] < 0:
+                # ⚠️ Une date de construction dans l'avenir ne se lit NI comme
+                # fraîche (une image morte le resterait jusqu'à ce que l'horloge
+                # rattrape) NI comme « en retard » : « il y a -0,0 jours, la
+                # chaîne est en retard » est une phrase absurde, et un opérateur
+                # qui la lit cherche au mauvais endroit.
+                avenir.append(lignes[-1])
+            elif lue["age"] > age_max:
+                # ⚠️ La ligne de CETTE image, pas une recherche de son dict dans
+                # une liste : deux images identiquement datées se compareraient
+                # égales et la plus ancienne serait nommée deux fois.
+                retards.append(lignes[-1])
+
+        # 🔴 La TENTATIVE se consigne même quand rien n'a pu être lu : c'est
+        # elle qui freine la cadence, et un frein accroché au succès laisse la
+        # sonde marteler le registre dans les seuls états qu'elle sert à voir.
+        vals = {"oci_last_attempt_at": maintenant}
+        if lues or griefs:
+            # ⚠️ Ce qu'on a pu lire s'écrit TOUJOURS, même si la liste n'a été
+            # lue qu'à moitié : sans ça, une seule référence devenue illisible
+            # — renommée, passée en privé, épinglée par digest — laissait
+            # `oci_detail` vide pour toujours et l'opérateur sans rien à lire.
+            vals["oci_detail"] = "\n".join(
+                lignes + [ops._("unread: %(griefs)s", griefs=g) for g in griefs])
+        if lues:
+            if not griefs:
+                # ⚠️ Les deux dates de repli ne viennent que d'un relevé
+                # COMPLET : le minimum d'un sous-ensemble est plus RÉCENT que
+                # celui de la liste, donc un repli nourri d'une lecture
+                # partielle se lirait plus frais que la réalité.
+                vals["oci_last_read_at"] = maintenant
+                vals["oci_last_built_at"] = min(lue["created"] for lue in lues)
+        self._oci_consigner(vals)
+
+        if retards:
+            # ⚠️ Le plafond est annoncé AVANT la liste : le constat est tronqué
+            # à 500 caractères, et au-delà de cinq images en retard la queue
+            # « (limit 8 days) » tombait — or c'est elle qui donne la mesure.
+            return ("down", ms, None, ops._(
+                "The publishing chain is late (limit %(limit)s days): "
+                "%(stale)s", limit=age_max, stale="; ".join(retards))[:500])
+        if avenir:
+            return ("down", ms, None, ops._(
+                "An image declares a build date in the FUTURE, so its age "
+                "cannot be trusted: %(images)s",
+                images="; ".join(avenir))[:500])
+        if griefs:
+            return self._verdict_registre_illisible(
+                griefs, bool(lues), maintenant, age_max, ms, ops)
+        return ("up", ms, None, False)
+
+    def _oci_consigner(self, vals):
+        """Écrire ce que le registre a dit, sans pouvoir tuer la passe.
+
+        🔴 C'est la première écriture d'une sonde sur sa propre ligne
+        `hosting.service` à l'intérieur de la passe de santé. Une écriture
+        concurrente commitée sur la même fiche — le bouton « Vérifier
+        maintenant » pressé pendant la passe, le silence posé au début et levé à
+        la fin de chaque mise à jour — lèverait une erreur de sérialisation ICI, hors
+        du filet de `_sante_enregistrer_avec_reprise` : la passe ENTIÈRE
+        mourrait, pour toutes les fiches du parc. C'est la famille des passes
+        perdues par dizaines au rythme des mises à jour.
+
+        ⚠️ Un point de sauvegarde, et non un simple `except` : une erreur
+        Postgres laisse la transaction AVORTÉE, et tout ce qui suivrait
+        échouerait aussi. Le point de sauvegarde la ramène à l'état d'avant
+        l'écriture, et la mesure, elle, s'écrit quand même.
+        """
+        self.ensure_one()
+        try:
+            with self.env.cr.savepoint():
+                self.sudo().write(vals)
+        except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY as exc:
+            _logger.warning(
+                "Sonde d'image publiée : relevé non consigné sur %s "
+                "(écriture concurrente) : %s", self.name, exc)
+
+    def _verdict_registre_illisible(self, griefs, partielle, maintenant,
+                                    age_max, ms, ops):
+        """Que dire quand le registre ne se lit pas ?
+
+        🔴 Les voies de cette méthode décident si un silence se lit vert. Aucune
+        ne rend ``up``, et deux choses s'y jouent.
+
+        **Une liste lue à moitié ne se juge pas sur une valeur gelée.** La
+        version d'avant se repliait sur le dernier relevé complet même quand
+        deux images venaient d'être lues et étaient fraîches : une référence
+        devenue illisible pour de bon faisait donc partir une alerte « chaîne en
+        retard » sur une chaîne qui publiait, puis laissait la fiche rouge
+        indéfiniment. C'est le désarmement du témoin, et c'est pire que son
+        absence. Ce qu'on a lu est donc jugé d'abord (plus haut), et ici une
+        lecture partielle vaut ``degraded`` : on ne peut pas répondre de la
+        liste, et une référence qui ne se lit jamais est un vrai défaut de
+        configuration — pas une bonne nouvelle, pas une panne de la chaîne.
+
+        **L'ignorance TOTALE est chronométrée deux fois.** Sur l'âge de la
+        construction qu'on connaît, et sur l'âge de cette connaissance : sans la
+        seconde, un registre muet une semaine se lisait « on ne sait pas »
+        pendant toute cette semaine, un statut qui n'alerte pas et ne compte pas
+        dans la disponibilité. L'angle mort aurait changé de place.
+        """
+        self.ensure_one()
+        motifs = " ; ".join(griefs)
+        if partielle:
+            return ("degraded", ms, None, ops._(
+                "Part of the list cannot be read, so the publishing chain "
+                "cannot be vouched for: %(griefs)s", griefs=motifs)[:500])
+        if not self.oci_last_read_at or not self.oci_last_built_at:
+            # Jamais lu une seule fois : aucun relevé sur quoi se replier. Un
+            # témoin qui n'a jamais rien mesuré doit crier, pas se taire en
+            # attendant d'y arriver.
+            return ("degraded", ms, None, ops._(
+                "The registry has never been read for this check, so nothing "
+                "is known about the publishing chain: %(griefs)s",
+                griefs=motifs)[:500])
+        age_connu = (maintenant - self.oci_last_built_at).total_seconds() / 86400.0
+        if not 0 <= age_connu <= age_max:
+            return ("down", ms, None, ops._(
+                "The registry cannot be read, and the OLDEST build we know of "
+                "is %(age)s days old (limit %(limit)s): %(griefs)s",
+                age=round(age_connu, 1), limit=age_max, griefs=motifs)[:500])
+        heures_muet = (maintenant - self.oci_last_read_at).total_seconds() / 3600.0
+        if not 0 <= heures_muet <= AGE_MAX_LECTURE_H:
+            return ("degraded", ms, None, ops._(
+                "The registry has not been fully read for %(hours)s hours, so "
+                "nothing recent is known about the publishing chain: "
+                "%(griefs)s", hours=round(heures_muet, 1), griefs=motifs)[:500])
+        # Le registre bafouille et ce qu'on détient est encore frais : on ne
+        # sait rien de neuf. ``unknown`` n'alerte pas et ne compte pas dans la
+        # disponibilité — un hoquet du registre ne vaut pas une panne de la
+        # chaîne, et il ne dure pas : au-delà du plafond de lecture, la voie
+        # précédente crie.
+        return ("unknown", ms, None, ops._(
+            "The registry cannot be read right now, so nothing new is known: "
+            "%(griefs)s", griefs=motifs)[:500])
 
     # ------------------------------------------------------------
     # Le contrôle quotidien des avis de modification de rendez-vous
@@ -2132,7 +2512,7 @@ class HostingService(models.Model):
 
         🔴 `int()` sur un paramètre système saisi à la main peut lever, et la
         passe de santé n'entoure PAS la sonde d'un try : une faute de frappe
-        dans l'ICP aurait tué la passe ENTIÈRE, pour les quatre-vingt-dix
+        dans l'ICP aurait tué la passe ENTIÈRE, pour tous les
         services. Une valeur illisible retombe donc sur le défaut.
         """
         brut = self.env["ir.config_parameter"].sudo().get_param(
@@ -2162,8 +2542,8 @@ class HostingService(models.Model):
         ⚠️ **Un dépôt périmé n'est pas une panne du service.** L'agent peut
         être mort, le cron de l'hôte arrêté, le réseau coupé : on ne sait plus
         rien, et « on ne sait pas » n'est ni vert ni rouge. Le statut est alors
-        ``unknown`` — il n'alerte pas (une panne d'agent paierait dix-huit fois
-        pour une seule cause) et il ne compte pas dans la disponibilité. C'est
+        ``unknown`` — il n'alerte pas (une panne d'agent paierait une fois par
+        conteneur pour une seule cause) et il ne compte pas dans la disponibilité. C'est
         la fiche canari ``container_agent`` qui crie, une fois.
 
         ⚠️ **« Le conteneur tourne » n'est pas « le service répond ».** Quand
@@ -2356,6 +2736,38 @@ class HostingService(models.Model):
         ops = self._hosting_ops_env()
 
         def _sonder(service):
+            """Éprouver CE service, sans jamais pouvoir emporter la passe.
+
+            🔴 **Pourquoi ce filet.** Une sonde qui lève fait mourir la passe
+            ENTIÈRE : aucun relevé n'est plus écrit pour aucun des
+            services, `ir.cron` avance son `nextcall` dans un
+            curseur séparé, et la minute suivante rejoue le même échec. Rien
+            n'alerte avant que la couverture ne tombe à « sans relevé », trente
+            jours plus tard. Autrement dit, le défaut d'UNE sonde rétablit
+            l'angle mort des services sans relevé pour tout le parc. Un
+            `created` mal formé dans un blob de registre que nous ne contrôlons
+            pas suffisait à le déclencher.
+
+            ⚠️ Ce qu'il attrape et ce qu'il n'attrape pas : toute levée de
+            logique (une valeur d'un tiers mal typée, une clé absente, un
+            calcul impossible) devient un relevé « on ne sait pas » et la passe
+            continue. Une erreur **Postgres**, elle, laisse la transaction
+            avortée et le `_sante_valider()` qui suit échouera quand même : une
+            sonde qui écrit en base doit se protéger par un point de sauvegarde
+            chez elle, comme le fait `_oci_consigner`.
+            """
+            try:
+                return _aiguiller(service)
+            except Exception as exc:  # noqa: BLE001 — une sonde ne casse pas la passe
+                _logger.exception(
+                    "Sonde de %s (%s) : levée inattendue, service porté à "
+                    "« on ne sait pas »", service.name, service.health_kind)
+                return ("unknown", None, None,
+                        ops._("The probe itself raised: %(type)s — %(error)s",
+                              type=type(exc).__name__,
+                              error=str(exc))[:500])
+
+        def _aiguiller(service):
             """Aiguiller vers le contrôle qui convient à CE service.
 
             ⚠️ Défini une fois et réutilisé par la reprise plus bas : deux
@@ -2371,6 +2783,8 @@ class HostingService(models.Model):
                 return service._do_docker_check()
             if service.health_kind == "container_agent":
                 return service._do_container_agent_check()
+            if service.health_kind == "oci_image":
+                return service._do_oci_image_check()
             codes = set(service.accepted_http_code_ids.mapped("code"))
             return self._do_health_check(
                 requests, service.server_url, codes or None, env=ops,
@@ -2385,7 +2799,7 @@ class HostingService(models.Model):
             # elle coûte 6,7 s par fiche. Dix-sept conteneurs arrêtés =
             # ~113 s de sommeil dans un cron qui bat à la minute.
             if (status in ("down", "timeout", "degraded")
-                    and service.health_kind not in SONDES_PAR_DEPOT):
+                    and service.health_kind not in SONDES_SANS_REPRISE):
                 confirmed_down = True
                 for attempt in range(1, retry_count):
                     time.sleep(retry_delay)
@@ -2409,11 +2823,11 @@ class HostingService(models.Model):
             # 🔴 Une transaction PAR SERVICE, plus une seule pour la passe.
             # La passe dure près d'une minute et Odoo travaille en REPEATABLE
             # READ : l'instantané date de la première requête. Toute écriture
-            # commitée entre-temps sur une fiche de service (silence_sonde.py au
-            # début et à la fin de chaque pose, surtout) faisait échouer l'UPDATE
+            # commitée entre-temps sur une fiche de service (le silence posé au
+            # début et levé à la fin de chaque mise à jour, surtout) faisait échouer l'UPDATE
             # final de last_health_check, et la passe ENTIÈRE était annulée.
-            # Le 2 oct. : 18 passes perdues entre 05 h et 09 h UTC, au rythme des
-            # poses, avec leurs constats « hors ligne ».
+            # Mesuré en production : des passes perdues par dizaines au rythme des
+            # mises à jour, avec leurs constats « hors ligne ».
             # On clôt d'abord la transaction de la sonde (une tâche de veille
             # qu'elle aurait ouverte est gardée), puis la mesure s'écrit dans une
             # transaction de quelques millisecondes, rejouée si elle est heurtée.
@@ -2497,6 +2911,14 @@ class HostingService(models.Model):
             check_vals["http_status_code"] = http_code
         if error_message:
             check_vals["error_message"] = error_message
+        # Une sonde par dépôt dit de quel relevé de l'agent vient son verdict :
+        # c'est ce qui permet, plus bas, de compter des relevés et non des
+        # contrôles. Sans relevé (le canari, un dépôt jamais reçu),
+        # rien à dire : la fenêtre compte alors des contrôles, comme avant.
+        releve = (service.health_kind in SONDES_PAR_DEPOT
+                  and service.agent_report_at) or False
+        if releve:
+            check_vals["agent_report_at"] = releve
         self.env["hosting.health.check"].create(check_vals)
 
         # Alert logic — flap dampening across cron cycles. Only raise an
@@ -2522,22 +2944,46 @@ class HostingService(models.Model):
                 # laissait un `degraded` d'il y a trois semaines « confirmer »
                 # le premier défaut qui suit un long silence de l'agent. Le
                 # cron bat à la minute : une heure est large.
-                recent = self.env["hosting.health.check"].search(
-                    [("service_id", "=", service.id),
-                     ("status", "!=", "unknown"),
-                     # ⚠️ Une heure borne large pour un cron à la MINUTE
-                     # (ir_cron 86 en base, pas les 30 min du XML) : jusqu'à
-                     # soixante relevés dans la fenêtre. Si ce cron repassait
-                     # un jour aux 30 minutes, cette borne ferait taire les
-                     # alertes — elle se relit avec la cadence.
-                     ("check_date", ">=", fields.Datetime.now() - timedelta(hours=1))],
-                    order="check_date desc, id desc",
-                    limit=min_consecutive,
-                )
-                sustained = (
-                    len(recent) >= min_consecutive
-                    and all(r.status != "up" for r in recent)
-                )
+                domaine = [
+                    ("service_id", "=", service.id),
+                    ("status", "!=", "unknown"),
+                    # ⚠️ Une heure borne large pour un cron à la MINUTE
+                    # (le cron en base, pas les 30 min du XML) : jusqu'à
+                    # soixante relevés dans la fenêtre. Si ce cron repassait
+                    # un jour aux 30 minutes, cette borne ferait taire les
+                    # alertes — elle se relit avec la cadence.
+                    ("check_date", ">=", fields.Datetime.now() - timedelta(hours=1)),
+                ]
+                if releve:
+                    # 🔴 Compter des RELEVÉS, pas des contrôles. L'agent relève
+                    # aux cinq minutes, le cron juge à la minute : deux
+                    # contrôles de suite relisent le plus souvent le même
+                    # relevé, et « deux contrôles non verts » ne confirmait
+                    # rien. Un seul relevé « unhealthy », sain au relevé
+                    # suivant, pouvait être relu par trois contrôles et faire
+                    # partir une alerte.
+                    # On remonte la série non verte jusqu'au dernier vert, et on
+                    # y compte les relevés distincts. Les contrôles d'avant ce
+                    # champ (vides) ne comptent pas et ne coupent pas la série.
+                    serie = self.env["hosting.health.check"].search(
+                        domaine, order="check_date desc, id desc",
+                        limit=SERIE_DEPOT_MAX)
+                    releves = set()
+                    for r in serie:
+                        if r.status == "up":
+                            break
+                        if r.agent_report_at:
+                            releves.add(r.agent_report_at)
+                    sustained = len(releves) >= min_consecutive
+                else:
+                    recent = self.env["hosting.health.check"].search(
+                        domaine, order="check_date desc, id desc",
+                        limit=min_consecutive,
+                    )
+                    sustained = (
+                        len(recent) >= min_consecutive
+                        and all(r.status != "up" for r in recent)
+                    )
                 if sustained:
                     service.write({"health_alert_active": True})
                     return "down"
@@ -2684,7 +3130,22 @@ class HostingService(models.Model):
         # (elles traduisent leur pied par `company.env`).
         ops = self._hosting_ops_env()
         n = len(services_list)
-        if alert_type == "down":
+        if alert_type == "down" and all(
+                (item.get("status") or "down").lower() == "degraded"
+                for item in services_list):
+            # ⚠️ Un service qui tourne mais se dit mal en point n'est pas
+            # « hors ligne ». Le titre le disait quand même, et un service
+            # « DÉGRADÉ » arrivait sous « ALERTE : 1 service(s) d'hébergement
+            # hors ligne ». Un seul vrai hors ligne dans la liste
+            # garde le titre fort.
+            subject = ops._("ALERT: %(count)s hosting service(s) degraded", count=n)
+            title = ops._("Service alert")
+            description = ops._(
+                "The following <strong>%(count)s</strong> service(s) are running "
+                "but <strong>DEGRADED</strong>:", count=n)
+            headers = [ops._("Service"), ops._("Client"), ops._("URL"),
+                       ops._("State"), ops._("Error")]
+        elif alert_type == "down":
             subject = ops._("ALERT: %(count)s hosting service(s) offline", count=n)
             title = ops._("Service alert")
             description = ops._(
@@ -2734,7 +3195,10 @@ class HostingService(models.Model):
                 status_badge = email_tpl.get_status_badge(
                     status, "small", company=societe, label=libelle)
                 error = item.get("error") or sans_erreur
-                safe_error = _esc(error[:50]) + ("..." if len(error) > 50 else "")
+                # 160 et non plus 50 : à 50, le constat d'une sonde par dépôt
+                # s'arrêtait au milieu de sa première phrase (« etat=running.
+                # Le conteneur ... tourn... »), juste avant ce qui disait quoi regarder.
+                safe_error = _esc(error[:160]) + ("..." if len(error) > 160 else "")
                 row = [
                     svc_cell,
                     partner_cell,
@@ -2799,6 +3263,30 @@ class HostingService(models.Model):
             "context": {"default_service_id": self.id},
         }
 
+    def _notifier_controle(self, statut, ms, erreur, titre, dit):
+        """Consigner un relevé pris à la main et le dire à qui a pressé.
+
+        ⚠️ ``ms`` peut être absent : une mesure répétée n'en porte aucun, et
+        écrire 0 ms la ferait entrer dans les moyennes du tableau de bord comme
+        une réponse instantanée.
+        """
+        self.ensure_one()
+        vals = {"service_id": self.id, "status": statut}
+        if ms is not None:
+            vals["response_time_ms"] = ms
+        if erreur:
+            vals["error_message"] = erreur
+        self.env["hosting.health.check"].create(vals)
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": titre,
+                "message": erreur or dit,
+                "type": "success" if statut == "up" else "warning",
+            },
+        }
+
     def action_run_health_check(self):
         """Exécuter manuellement la vérification de santé pour ce service."""
         self.ensure_one()
@@ -2848,6 +3336,13 @@ class HostingService(models.Model):
                     "type": "success" if statut == "up" else "warning",
                 },
             }
+        if self.health_kind == "oci_image":
+            statut, ms, _code, erreur = self._do_oci_image_check(force=True)
+            return self._notifier_controle(
+                statut, ms, erreur, self.env._("Image check finished"),
+                self.env._("State: %(state)s - the registry was read, no image "
+                           "was pulled.",
+                           state=(etats.get(statut) or statut).upper()))
         if self.health_kind in ("docker", "container_agent"):
             statut, ms, code, erreur = (
                 self._do_docker_check() if self.health_kind == "docker"

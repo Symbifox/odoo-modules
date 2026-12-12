@@ -2,7 +2,9 @@
 
 import json
 from datetime import datetime, timedelta
+from unittest.mock import patch
 
+from odoo import Command, fields
 from odoo.tests import HttpCase, tagged
 
 
@@ -139,13 +141,17 @@ class TestBackupResticAPI(HttpCase):
         snap = run.line_ids[0].snapshot_ids
         self.assertFalse(snap.repository_id)
 
-    def test_restic_partial_line_with_snapshot_is_warning(self):
-        """A partial line that still produced a snapshot is a warning, not a success.
+    def test_restic_partial_line_with_snapshot_is_partial_run(self):
+        """A partial line that still produced a snapshot makes the RUN partial.
 
         The agent never reports `success` with a non-zero exit: it sends `partial`
-        (some containers skipped, main data captured). This test used to post
-        `success` + exit 1 and expect `partial`, a payload no agent sends and a
-        state the restic branch of `_compute_state` never gives.
+        (at least one sub-target got no snapshot at all, the rest was captured).
+
+        This used to expect `warning`, a state whose template reads
+        « TOUS LES BACKUPS RÉUSSIS (avec avertissements) » and which raises no
+        ntfy alert. A line covering several databases could carry only part of
+        the expected snapshots and the run was still shown green. A partial
+        line no longer counts as a success.
         """
         payload = {
             "report_type": "restic",
@@ -171,7 +177,108 @@ class TestBackupResticAPI(HttpCase):
         self.assertEqual(resp.status_code, 200)
         body = resp.json()
         run = self.env["hosting.backup.run"].browse(body["backup_run_id"])
-        self.assertEqual(run.state, "warning")
+        self.assertEqual(run.state, "partial")
+        self.assertEqual(
+            run.success_count, 0, "une ligne partielle n'est pas un succes")
+        self.assertEqual(run.warning_count, 1)
+
+    def test_restic_partial_line_among_successes_is_partial_run(self):
+        """Quinze services verts, un partiel.
+
+        Une execution de quinze lignes 'success' et d'une seule 'partial' (un
+        service qui n'a rendu qu'une partie de ses instantanes) s'affichait
+        tout en reussite, en vert. Ici :
+        15 reussis, 1 avertissement, 0 echec, et l'execution est 'partial'.
+        """
+        results = [
+            {
+                "service": f"Service {i}",
+                "status": "success",
+                "duration": "1s",
+                "exit_code": 0,
+                "snapshots": [{
+                    "destination": "Test Org/Test Repo",
+                    "snapshot_id": f"ok{i}",
+                    "container": f"c{i}",
+                }],
+            }
+            for i in range(15)
+        ]
+        results.append({
+            "service": "Odoo",
+            "status": "partial",
+            "duration": "700s",
+            "exit_code": 1,
+            "snapshots": [{
+                "destination": "Test Org/Test Repo",
+                "snapshot_id": f"odoo{i}",
+                "container": f"t{i}-odoo",
+            } for i in range(4)],
+        })
+        resp = self._post_report({
+            "report_type": "restic",
+            "timestamp": "2026-04-30 04:02:31",
+            "hostname": "test-host",
+            "results": results,
+        })
+        self.assertEqual(resp.status_code, 200)
+        run = self.env["hosting.backup.run"].browse(resp.json()["backup_run_id"])
+        self.assertEqual(run.success_count, 15)
+        self.assertEqual(run.warning_count, 1)
+        self.assertEqual(run.failed_count, 0)
+        self.assertEqual(
+            run.state, "partial",
+            "une ligne partielle n'est pas une reussite")
+
+    def test_restic_alerte_partielle_nomme_le_service_et_son_erreur(self):
+        """L'alerte ntfy d'une execution partielle doit NOMMER la ligne fautive.
+
+        Depuis que `_compute_state` rend 'partial', cette alerte part
+        et la liste des services cites ne regardait que `status == 'failed'`,
+        qu'une execution partielle n'a pas. Elle aurait dit « BACKUP PARTIAL »
+        puis « Warn.: 1 » sans jamais dire QUEL service, ni pourquoi : un cri
+        sans adresse, qui refait en plus petit la faute corrigee plus haut.
+        """
+        run = self.env["hosting.backup.run"].create({
+            "hostname": "hote-essai",
+            "report_type": "restic",
+            "line_ids": [
+                Command.create({
+                    "service_name": "Service vert", "status": "success",
+                    "snapshot_ids": [Command.create({
+                        "snapshot_id": "aaaa1111",
+                        "snapshot_date": fields.Datetime.now(),
+                    })],
+                }),
+                Command.create({
+                    "service_name": "Odoo", "status": "partial",
+                    "error_message": "ERROR: restic backup failed for "
+                                     "client-a/client-a",
+                    "snapshot_ids": [Command.create({
+                        "snapshot_id": f"bbbb000{i}",
+                        "snapshot_date": fields.Datetime.now(),
+                    }) for i in range(4)],
+                }),
+            ],
+        })
+        self.assertEqual(run.state, "partial")
+        envois = []
+
+        def faux_send(self_, title, body, priority="default", tags=None,
+                      click=None, topic=None):
+            envois.append({"title": title, "body": body})
+            return True
+
+        with patch.object(type(self.env["hosting.ntfy"]), "send", faux_send):
+            run._send_backup_ntfy_alert()
+        self.assertEqual(len(envois), 1, envois)
+        corps = envois[0]["body"]
+        self.assertIn(f"BACKUP PARTIAL: {run.name}", envois[0]["title"])
+        self.assertIn("Odoo", corps, "l'alerte doit nommer le service fautif")
+        self.assertIn("restic backup failed", corps,
+                      "l'alerte doit porter la premiere ligne d'erreur")
+        self.assertNotIn("Service vert", corps,
+                         "un service vert n'a rien a faire dans la liste")
 
     def test_restic_multi_snapshot_per_line(self):
         """Multiple snapshots in a single line (Nextcloud app+db+tenant pattern)."""

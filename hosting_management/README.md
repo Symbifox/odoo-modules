@@ -112,6 +112,64 @@ For the same reason, the liveness-only green no longer asserts that "nothing is 
 what it serves". The image declares no probe of its own, so the reading is whatever the
 agent said, and it is now quoted rather than dismissed.
 
+### Published Image Freshness (18.0.2.69.0)
+
+A publishing chain (a timer that rebuilds and republishes container or system images) can
+stay frozen for weeks without anything saying so: `systemctl show` reports `Result=success`
+for an unloaded unit, and `is-enabled` reports `enabled` for a stopped timer. The new
+`health_kind` **Published image freshness** (`oci_image`) therefore does not ask the chain
+how it is doing. It reads the **artefact** the chain produces: the build date each image
+declares about itself in its registry.
+
+- `oci_image_refs`: one image reference per line (`ghcr.io/owner/name:latest`). Only
+  `ghcr.io` is read, public packages only, with an anonymous pull token: the check fetches
+  the tag's manifest and its few-kilobyte configuration blob, and **never pulls an image**.
+  A line starting with `#` is skipped, which is how an image is set aside without losing the
+  note of why. A digest reference (`@sha256:…`) is refused: a pinned image says nothing about
+  what the chain publishes today.
+- `oci_max_age_days` (default 10): past this age the chain counts as broken and the service
+  goes **offline**, naming the late images and their age. Left empty, the check refuses to
+  conclude rather than invent a limit.
+- `oci_detail` shows one line per image (build date in UTC, age, revision label), and
+  `oci_last_attempt_at`, `oci_last_read_at` and `oci_last_built_at` show when the registry was
+  last tried, last fully read, and how old the oldest image was at that read.
+
+Silence is never green, and it does not last. No image to measure, no age limit, a registry
+never read, a list read halfway and a registry that stays unreadable all end in **degraded**
+or **unknown**, never **online**. An unreadable registry falls back on the last complete
+reading: if the oldest build known is already past the limit the service is offline, and
+if the registry has not been fully read for six hours the service is degraded. A build date
+in the future is reported as such rather than read as fresh.
+
+The check runs at most **once an hour** (the health cron beats every minute; in between, the
+last real measurement is repeated), retries a failing reference itself, and is exempt from
+the cron's rapid retry. The **Check now** button always measures. The reported response time
+is that of the slowest read, not their sum, so the "slow service" email compares like with
+like. Outbound traffic: HTTPS to `ghcr.io` (image blobs are served through its redirect to
+`pkg-containers.githubusercontent.com`), a few requests per image per hour.
+
+**A probe that raises no longer kills the health pass.** Any unexpected error inside one
+probe (database errors excepted, since they abort the transaction) turns that service into
+**unknown**, with the error as its finding, and the pass goes on to the next service. Before, one failing probe left every service of the pass without a
+reading, minute after minute.
+
+### Counting Readings, Not Checks (18.0.2.69.2)
+
+A probe that reads the container agent's deposit (**Docker container state**, **container
+agent freshness**) does not measure anything itself: it re-reads the agent's last reading,
+which arrives every five minutes while the health cron judges every minute. The anti-flapping
+rule ("N non-green checks in a row") could therefore be satisfied by one sick reading re-read
+three times, and send an offline alert for a container that was healthy at the next reading.
+Each health check now records which agent reading it was judged on (`agent_report_at`), and
+for Docker container state probes the rule counts **distinct readings** in the non-green
+streak. The agent freshness canary, which has no reading of its own, and HTTP probes, which
+do measure, keep counting checks.
+
+An alert made only of services that are running but **degraded** is now titled "ALERT: N
+hosting service(s) degraded" instead of "offline"; a single real outage in the list keeps the
+strong title. The error column of the alert email shows 160 characters instead of 50, so a
+finding is no longer cut before the part that says what to look at.
+
 ### Storage Monitoring
 - **Quota Tracking**: Set storage quotas and monitor usage for each service
 - **Storage Alerts**: Automatic alerts when usage exceeds configurable thresholds
@@ -152,6 +210,19 @@ agent said, and it is now quoted rather than dismissed.
 - **Email Notifications**: Automatic email reports with corporate styling when backups complete
 - **Status Overview**: Visual indicators for success, partial success, and failed backups
 - **File Verification Tracking**: Track SHA256 checksums and verification status for each backup file
+
+### Partial Backups Are Not Successes (18.0.2.69.3)
+
+One backup line can cover several sub-targets (one service, several databases). A
+`partial` line that still produced a snapshot used to count as a **success**, and a run made
+of such lines was shown as "warning", titled "all backups succeeded (with warnings)", with no
+push alert: a run where several databases had no backup at all read as green. A partial line
+now counts as a warning and never as a success, and any run that holds one is **partial**:
+the email subject reads `[PARTIAL]`, the banner says that data is missing, and the ntfy alert
+fires. `failed` stays reserved for a run where nothing at all was saved. Since 18.0.2.69.4
+the push alert names each partial service with the first line of its error, as it already
+did for failed ones. The `warning` state is no longer produced; it stays in the selection and
+the email template for runs already in the database.
 
 ### Backup Coverage (18.0.2.66.0)
 
@@ -799,6 +870,29 @@ Labels and messages are written in English in the source; the French ships in `i
 
 ## Changelog
 
+### Version 18.0.2.70.0
+This version joins the line installed in production; 18.0.2.68.9 and 18.0.2.68.10 had
+published the owner rules and the contract split on their own. It brings the 18.0.2.69.x
+work that had not been published:
+- New (18.0.2.69.0): `health_kind` **Published image freshness** (`oci_image`), which dates
+  the images a publishing chain produces from their registry, without pulling them. A probe
+  that raises now leaves its service **unknown** instead of killing the whole health pass.
+  HTTP checks from the dashboard only run on services whose `health_kind` is HTTP. On upgrade,
+  the French help of `health_kind` is completed where the database already held a translation.
+  See the "Published Image Freshness" section.
+- Change (18.0.2.69.1): `oci_last_attempt_at` is shown on the service form.
+- Fix (18.0.2.69.2): probes that read the agent's deposit count distinct agent readings, not
+  checks, before alerting (`agent_report_at` on each health check); an alert of degraded
+  services only is titled "degraded", not "offline"; the alert email shows 160 characters of
+  each error. See the "Counting Readings, Not Checks" section.
+- Fix (18.0.2.69.3): a partial backup line no longer counts as a success, and a run holding
+  one is `partial`, which raises the push alert. See the "Partial Backups Are Not Successes"
+  section.
+- Fix (18.0.2.69.4): the push alert of a partial run names each partial service and its
+  first error line.
+- 18.0.2.69.5 and 18.0.2.69.6: comment clean-up, and the owner rules already published as
+  18.0.2.68.9.
+
 ### Version 18.0.2.68.10
 - Change: `contract` (OCA, AGPL-3) is no longer a dependency. The `contract_id` field, the Contract button and the contract column of the full export move to the `hosting_management_contract` bridge, under the same field name and database column. The upgrade refuses to run when services are linked to a contract and the bridge is neither installed nor being installed: `-u hosting_management -i hosting_management_contract`.
 
@@ -1155,7 +1249,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-02, this version converts automatically to
+- **Change Date**: on 2030-12-12, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Support

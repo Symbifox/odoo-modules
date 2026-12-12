@@ -19,8 +19,10 @@ from . import test_destinataires
 from . import test_backup_coverage
 from . import test_backup_request
 from . import test_sondes_conteneurs
+from . import test_amortissement_releves
 from . import test_route_agent
 from . import test_ntfy_priorite
 from . import test_assignee_vivant
 from . import test_avis_responsable_archive
+from . import test_sonde_image_oci
 from . import test_wizard_owner
