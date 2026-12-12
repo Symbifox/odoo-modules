@@ -133,3 +133,17 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_activity_calendar_link.field_mail_activity_schedule__calendar_event_sync_source
 msgid "Sync source"
 msgstr "Source sync"
+
+#. module: bf_activity_calendar_link
+#: model:ir.model.fields,field_description:bf_activity_calendar_link.field_mail_activity_schedule__calendar_event_day
+msgid "Event day filled in"
+msgstr "Jour rempli depuis l'événement"
+
+#. module: bf_activity_calendar_link
+#: model:ir.model.fields,help:bf_activity_calendar_link.field_mail_activity_schedule__calendar_event_day
+msgid ""
+"Technical: the deadline last filled in from the event, so that changing the"
+" assignee recomputes it without touching a date chosen by hand."
+msgstr ""
+"Technique : la dernière échéance remplie depuis l'événement, pour qu'un"
+" changement de personne assignée la recalcule sans toucher une date choisie à la main."

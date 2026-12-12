@@ -16,6 +16,7 @@
                 <div class="alert alert-info mb-2" role="status"
                      invisible="not calendar_event_id">
                     <field name="calendar_event_start" invisible="1"/>
+                    <field name="calendar_event_day" invisible="1"/>
                     <field name="calendar_event_stop" invisible="1"/>
                     <field name="calendar_event_location" invisible="1"/>
                     <field name="calendar_event_sync_source" invisible="1"/>

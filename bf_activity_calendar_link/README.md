@@ -21,6 +21,27 @@ This module lets the activity point at the event that already exists.
   against a phantom one.
 - The link is optional: an activity with no event behaves exactly as before.
 
+## Deadline on the assignee's day (v18.0.1.3.0)
+
+An activity linked to an event is due on the day the event starts **in the
+assignee's time zone**. Odoo uses the time zone of whoever creates or moves the
+event: a 2 p.m. session in Montréal used to be due the day before for an
+assignee in Tokyo, where it is already the next day. The rule applies when
+the event is created and when it is moved. When the organiser changes, only the
+activities that followed the event's day are realigned: a deadline set by hand
+(« prepare the agenda » three days before) stays where it is. The scheduling
+wizard fills in the assignee's day instead of the date the activity type
+proposes, and recomputes it when the assignee or the type changes, as long as
+the date was not chosen by hand. The « Schedule an activity » button proposes
+the day of the signed-in user. All-day events and users without a time zone
+keep Odoo's rule.
+
+Known limits: at creation, a deadline set on purpose that happens to fall on the
+event's day in the writer's time zone cannot be told apart from the one Odoo
+computes, and it is realigned. Activities of a booking (`bf_booking`) still
+follow the booking's own rule. Nothing realigns activities created before
+18.0.1.3.0: they follow the new rule the next time their event moves.
+
 ## Requirements
 
 Odoo 18 Community, `calendar`, and `calendar_nextcloud_sync` (published in this
