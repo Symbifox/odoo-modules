@@ -1,8 +1,10 @@
 # Inscription publique à une liste d'envoi
 
 Une route qui accepte un formulaire HTML ordinaire et inscrit l'adresse à une
-`mailing.list`, à double consentement, sans reCaptcha, sans script et sans
-ressource tierce.
+`mailing.list`, à double consentement, sans reCaptcha et sans ressource
+tierce. Depuis la 18.0.1.4.0, l'envoi exige un défi par preuve de travail
+résolu par un petit script servi par le site appelant (voir « Défi
+anti-robots »).
 
 ## Pourquoi pas le formulaire d'Odoo
 
@@ -53,6 +55,7 @@ cron. Un lien plus vieux ne confirme plus, il faut refaire une demande.
 
 | Méthode | Route | Effet |
 |---|---|---|
+| GET | `/infolettre/defi` | Rend un défi signé au format ALTCHA (JSON, `Cache-Control: no-store`), valable 10 minutes. Au-delà de 30 demandes par heure et par IP : 429. |
 | POST | `/infolettre` | Crée l'inscription désactivée et envoie le lien. Redirige vers la page de remerciement, sauf deux cas : plafond GLOBAL atteint (page « occupé ») et `Origin` étranger (403). |
 | GET | `/infolettre/confirmer?e=&j=&lang=` | Si le jeton vaut, rend une page à un bouton « Confirmer mon inscription » ; n'active RIEN. Sinon renvoie au formulaire. |
 | POST | `/infolettre/confirmer` (`e`, `j`, `lang`) | Le bouton : lève l'`opt_out` si le jeton vaut. Sinon renvoie au formulaire. |
@@ -60,7 +63,7 @@ cron. Un lien plus vieux ne confirme plus, il faut refaire une demande.
 | POST | `/infolettre/desabonner` (`e`, `l`, `j`, `lang`) | Le bouton, ou le désabonnement en un clic d'un client de messagerie (RFC 8058, corps `List-Unsubscribe=One-Click`) : pose l'`opt_out` si le jeton vaut. Répond 200 avec la page « Vous êtes désabonné ». |
 
 ⚠️ Le POST rend la **même** réponse quoi qu'il arrive à une ADRESSE : adresse
-connue, adresse refusée, pot de miel rempli, seau ou plafond de la boîte atteint.
+connue, adresse refusée, pot de miel rempli, défi absent ou invalide, seau ou plafond de la boîte atteint.
 Une réponse qui varierait ferait de la route un oracle : on saurait, en essayant
 une adresse, si elle est sur la liste. La page « occupé » ne dit qu'un état
 d'ensemble (le plafond global), le 403 qu'une origine étrangère.
@@ -112,6 +115,31 @@ en une AUTRE adresse chez le serveur).
 | `courriel` | l'adresse. `type="email" required` côté navigateur suffit à écarter les fautes de frappe sans une ligne de script. |
 | `lang` | `fr` ou `en`, choisit la langue du courriel et les pages de retour. |
 | `site_web` | **pot de miel**. Sorti de l'écran par la feuille de style, `tabindex="-1"`, `aria-hidden`. Rempli, l'envoi est jeté en silence. |
+| `defi_defi`, `defi_sel`, `defi_signature`, `defi_nombre` | le défi résolu, ajoutés par le script du site. Absents ou faux, l'envoi est jeté en silence. |
+
+## Défi anti-robots
+
+Un robot lent peut passer le pot de miel en restant sous les plafonds, et
+chaque demande envoie alors une confirmation à une adresse qu'il a choisie.
+Le défi s'y oppose sans tiers : le site appelle `GET /infolettre/defi`, cherche le nombre `n` tel
+que `sha256(sel + n)` vaut le défi, puis envoie le formulaire avec la réponse.
+
+* Le défi est signé par HMAC avec le secret du module et porte son expiration
+  dans le sel : rien n'est stocké avant l'envoi.
+* La signature inclut le nom de la base : un défi tiré d'une copie de la prod
+  (même secret, autre base) est refusé en prod. `GET /infolettre/defi` et
+  `POST /infolettre` ne posent aucun témoin de session (`save_session=False`).
+* Une réponse ne sert qu'une fois : sa signature est consommée en base
+  (`bf.mailing.signup.defi`, contrainte d'unicité) dans la même transaction que
+  la demande, et le ménage quotidien efface les défis expirés.
+* La difficulté se règle par `bf_mailing_signup.defi_max` (100 000 par défaut,
+  une à deux secondes dans un navigateur courant).
+* JavaScript devient nécessaire pour s'inscrire : la page affiche un
+  `<noscript>` qui le dit. Le protocole est public : un robot écrit
+  pour ce formulaire peut résoudre le défi, même sans navigateur. Le défi
+  arrête les robots de formulaire génériques et fait payer chaque envoi en
+  calcul aux autres ; les plafonds restent en place derrière (leurs compteurs
+  vivent dans chaque processus d'Odoo, ils valent donc par processus).
 
 ## Le courriel porte la marque
 
@@ -187,8 +215,8 @@ inscription, ni attendre. Un essai le vérifie en le faisant échouer exprès.
 Le site est servi en statique. Deux réglages sont nécessaires sur l'hôte, et le
 formulaire échoue en silence sans eux :
 
-1. un renvoi étroit de `/infolettre`, de `/infolettre/confirmer` et, pour la séquence
-   d'accueil, de `/infolettre/desabonner` vers Odoo (trois blocs à correspondance
+1. un renvoi étroit de `/infolettre`, de `/infolettre/defi` (GET), de `/infolettre/confirmer` et, pour la séquence
+   d'accueil, de `/infolettre/desabonner` vers Odoo (quatre blocs à correspondance
    EXACTE), sur le modèle des blocs `/r/` et `/m/` déjà présents ;
 2. `form-action 'self'` dans la CSP — elle dit `'none'` par défaut, et un
    navigateur bloque alors l'envoi **sans rien afficher**.
@@ -354,6 +382,8 @@ statique. Les étapes se posent après, avec la tâche planifiée à l'œil : el
 rien tant qu'aucune inscription n'a de date de confirmation.
 
 ## Journal
+
+- **18.0.1.4.0** : défi anti-robots par preuve de travail (`GET /infolettre/defi`, vérification avant tout envoi, non-rejeu en base, modèle `bf.mailing.signup.defi`). ⚠️ Poser AVANT le module le renvoi de `/infolettre/defi` sur le proxy, la CSP et le script du site : sinon chaque inscription est jetée en silence.
 
 - **18.0.1.3.2** : sans `bf_mailing_signup.base_url` (ou sans `http`/`https`), le formulaire n'inscrit plus personne et n'envoie aucune confirmation, avec un avertissement au journal, y compris pour un vrai navigateur (le refus passe avant le contrôle d'origine). Avant, le lien retombait sur symbifox.com et y envoyait l'adresse de l'abonné et son jeton. La séquence d'accueil refuse aussi une valeur sans `http`/`https` (son lien de désabonnement aurait été relatif). La preuve du consentement nomme le site réglé, ou « site non réglé », au lieu de symbifox.com. ⚠️ Régler `base_url` AVANT la pose : sans lui, le formulaire s'éteint.
 - **18.0.1.3.1** : le titre de la page de désabonnement ne s'accorde plus au genre de la personne

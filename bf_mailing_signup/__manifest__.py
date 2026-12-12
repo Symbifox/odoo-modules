@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Inscription publique à une liste d'envoi",
-    "version": "18.0.1.3.2",
+    "version": "18.0.1.4.0",
     "category": "Marketing",
     "summary": "Formulaire d'infolettre en HTML pur, à double consentement, "
-               "sans reCaptcha ni ressource tierce",
+               "sans reCaptcha ni ressource tierce, avec défi anti-robots",
     "description": """
 Inscription publique à une liste d'envoi
 ========================================
@@ -62,8 +62,9 @@ chaque courriel et dans ``List-Unsubscribe`` (désabonnement en un clic). Sans
 Ce que le module ne fait pas
 ----------------------------
 
-* Il n'ajoute aucun script, aucun style et aucune vue au site : le formulaire
-  vit dans la page appelante, en HTML ordinaire. Le seul HTML qu'il produise
+* Il n'ajoute aucun style ni aucune vue au site : le formulaire vit dans la
+  page appelante, en HTML ordinaire, avec le petit script du défi anti-robots
+  servi par le site lui-même (aucune ressource tierce). Le seul HTML qu'il produise
   est celui du courriel de confirmation, qui porte la marque parce qu'un
   premier courriel en texte nu ne se fait pas reconnaitre.
 * Son lien de désabonnement (à jeton, dont le GET n'écrit rien) retire la personne de LA

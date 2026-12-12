@@ -13,6 +13,7 @@
 import email.generator
 import io
 import re
+import secrets
 import time
 from datetime import timedelta
 from email.header import decode_header, make_header
@@ -35,6 +36,11 @@ class TestSequenceAccueil(HttpCase):
 
     def setUp(self):
         super().setUp()
+        # Défi anti-robots contourné ici (éprouvé dans test_defi.py).
+        patcher = patch.object(ctl, "_defi_valide", side_effect=lambda env, post: (
+            secrets.token_hex(32), int(time.time()) + 600))
+        patcher.start()
+        self.addCleanup(patcher.stop)
         ctl._bucket_data.clear()
         # 🔴 Le SMTP est coupé dans le `setUp` (voir test_signup.py) : un envoi qui
         # partirait pour de vrai ne se rappelle pas.

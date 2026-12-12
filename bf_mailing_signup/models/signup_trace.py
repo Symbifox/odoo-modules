@@ -84,10 +84,12 @@ class BfMailingSignupTracking(models.Model):
 
     @api.model
     def _cron_purger(self):
-        """Traces de plus de 48 heures, relevés et contacts en attente de plus de sept jours."""
+        """Traces de plus de 48 heures, défis expirés, relevés et contacts en attente de plus de sept jours."""
         maintenant = fields.Datetime.now()
         self.env["bf.mailing.signup.trace"].sudo().search(
             [("create_date", "<", maintenant - timedelta(hours=TRACE_HEURES))]).unlink()
+        # Les défis anti-robots consommés, une fois expirés.
+        self.env["bf.mailing.signup.defi"]._elaguer(maintenant)
         vieux = self.sudo().search(
             [("create_date", "<", maintenant - timedelta(days=SUIVI_JOURS))])
         if vieux and "mail.tracking.email" in self.env:

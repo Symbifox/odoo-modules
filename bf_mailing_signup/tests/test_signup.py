@@ -12,6 +12,8 @@
 
 import json
 import re
+import secrets
+import time
 from datetime import date, timedelta
 from email.header import decode_header, make_header
 from unittest.mock import patch
@@ -30,6 +32,12 @@ class TestMailingSignup(HttpCase):
 
     def setUp(self):
         super().setUp()
+        # Le défi anti-robots est éprouvé dans test_defi.py ; ici, chaque
+        # envoi passe avec une signature neuve (le non-rejeu reste actif).
+        patcher = patch.object(ctl, "_defi_valide", side_effect=lambda env, post: (
+            secrets.token_hex(32), int(time.time()) + 600))
+        patcher.start()
+        self.addCleanup(patcher.stop)
         # Le seau de limitation est un état de MODULE : sans ce ménage, le
         # quatrième essai de la classe échoue pour une raison qui n'a rien à
         # voir avec ce qu'il vérifie.

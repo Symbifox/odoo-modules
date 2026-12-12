@@ -10,12 +10,14 @@ la personne qui relève l'adresse peut la confirmer.
 
 import hmac
 import html
+import json
 import logging
 import re
+import secrets
 import threading
 import time
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 
 import psycopg2.errors
@@ -408,6 +410,75 @@ def _list_id(env):
     except (TypeError, ValueError):
         return 0
 
+
+
+# --------------------------------------------------------------- défi anti-robots
+
+# Le pot de miel et les plafonds n'arrêtaient pas tous les robots : le
+# formulaire exige maintenant une preuve de travail (protocole
+# compatible ALTCHA, implémentation maison, AUCUN tiers). `GET /infolettre/defi`
+# rend un défi signé ; le script du site cherche le nombre secret par SHA-256 et
+# le joint au formulaire ; `POST /infolettre` vérifie AVANT tout envoi, et ne
+# laisse servir chaque défi qu'une fois (`bf.mailing.signup.defi`).
+ICP_DEFI_MAX = "bf_mailing_signup.defi_max"
+_DEFI_MAX_DEFAUT = 100000
+_DEFI_DUREE = 600  # secondes
+# Le GET est bon marché pour nous mais nourrit les robots en défis : borné par IP.
+_DEFI_SEAU_MAX, _DEFI_SEAU_FENETRE = 30, 3600
+_HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+_SEL_RE = re.compile(r"^[0-9a-f]{32}\?expires=([0-9]{1,12})$")
+
+
+def _defi_max(env):
+    raw = env["ir.config_parameter"].sudo().get_param(ICP_DEFI_MAX)
+    try:
+        n = int(raw)
+    except (TypeError, ValueError):
+        return _DEFI_MAX_DEFAUT
+    return n if 1000 <= n <= 10_000_000 else _DEFI_MAX_DEFAUT
+
+
+def _signer_defi(env, defi):
+    """HMAC du défi, dans un espace propre : aucun autre jeton du module ne s'y confond.
+
+    Le nom de la base est signé avec le défi : une copie de la prod (même
+    `database.secret`, autre base) ne peut pas fabriquer de défis valables en prod.
+    """
+    return hmac.new(_secret(env), f"bf_mailing_signup:defi:{env.cr.dbname}:{defi}".encode(),
+                    sha256).hexdigest()
+
+
+def _nouveau_defi(env):
+    maxnumber = _defi_max(env)
+    sel = f"{secrets.token_hex(16)}?expires={int(time.time()) + _DEFI_DUREE}"
+    nombre = secrets.randbelow(maxnumber + 1)
+    defi = sha256(f"{sel}{nombre}".encode()).hexdigest()
+    return {"algorithm": "SHA-256", "challenge": defi, "salt": sel,
+            "signature": _signer_defi(env, defi), "maxnumber": maxnumber}
+
+
+def _defi_valide(env, post):
+    """Rend `(signature, échéance epoch)` d'un défi résolu et intact, ou None.
+
+    ⚠️ Formats vérifiés AVANT `hmac.compare_digest`, qui lève sur du non-ASCII
+    (même raison que `_JETON_RE`). Le non-rejeu se fait ensuite, en base.
+    """
+    sel = _texte(post.get("defi_sel")).strip()
+    signature = _texte(post.get("defi_signature")).strip().lower()
+    nombre = _texte(post.get("defi_nombre")).strip()
+    defi = _texte(post.get("defi_defi")).strip().lower()
+    m = _SEL_RE.match(sel)
+    if (not m or not _HEX64_RE.match(signature) or not _HEX64_RE.match(defi)
+            or not (nombre.isascii() and nombre.isdigit() and len(nombre) <= 8)):
+        return None
+    if not hmac.compare_digest(_signer_defi(env, defi), signature):
+        return None
+    if not hmac.compare_digest(sha256(f"{sel}{int(nombre)}".encode()).hexdigest(), defi):
+        return None
+    expire = int(m.group(1))
+    if expire <= time.time() or expire > time.time() + _DEFI_DUREE + 60:
+        return None
+    return signature, expire
 
 
 # ---------------------------------------------------------------- habillage
@@ -899,7 +970,8 @@ class BfMailingSignup(http.Controller):
     # consentement — un envoi non sollicité n'inscrit personne, il fait partir
     # un seul courriel vers l'adresse saisie — plus le pot de miel et le seau.
     @http.route("/infolettre", type="http", auth="public", methods=["POST"],
-                csrf=False, website=False, sitemap=False, max_content_length=MAX_CORPS)
+                csrf=False, website=False, sitemap=False, max_content_length=MAX_CORPS,
+                save_session=False)
     def signup(self, **post):
         lang = _lang(post.get("lang"))
         pages = PAGES[lang]
@@ -930,6 +1002,13 @@ class BfMailingSignup(http.Controller):
             return merci
         if not _rate_ok("signup", _SIGNUP_MAX, _SIGNUP_WINDOW):
             return merci
+        # La preuve de travail, AVANT tout le reste : un échec rend la même page
+        # que le pot de miel (pas d'oracle), et le journal ne nomme pas l'adresse.
+        defi_ok = _defi_valide(request.env, post)
+        if defi_ok is None:
+            _logger.warning("bf_mailing_signup : défi anti-robots absent ou invalide, "
+                            "envoi refusé (%s)", _client_ip())
+            return merci
 
         email = _texte(post.get("courriel")).strip().lower()
         if not email or len(email) > _EMAIL_MAX or not _EMAIL_RE.match(email):
@@ -943,6 +1022,14 @@ class BfMailingSignup(http.Controller):
 
         try:
             with env.cr.savepoint():
+                # Non-rejeu : le défi est consommé dans la MÊME transaction que la
+                # demande. Un second usage lève `UniqueViolation`, attrapée plus bas.
+                with mute_logger("odoo.sql_db"):
+                    env["bf.mailing.signup.defi"].sudo().create({
+                        "signature": defi_ok[0],
+                        "expires": datetime.fromtimestamp(
+                            defi_ok[1], timezone.utc).replace(tzinfo=None),
+                    }).flush_recordset()
                 plafond = self._plafonds(env, email)
                 if plafond:
                     return werkzeug.utils.redirect(pages["occupe"], 303)
@@ -953,13 +1040,26 @@ class BfMailingSignup(http.Controller):
         except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY:
             raise                       # Odoo rejoue la requête
         except psycopg2.errors.UniqueViolation:
-            # Le perdant d'une course sur le plafond par boîte : la contrainte a
-            # levé avant tout envoi. Rien n'est écrit.
-            _logger.warning("bf_mailing_signup : plafond par boîte atteint en concurrence, "
-                            "envoi refusé")
+            # Le perdant d'une course sur le plafond par boîte, ou un défi déjà
+            # servi (rejeu) : la contrainte a levé avant tout envoi. Rien n'est écrit.
+            _logger.warning("bf_mailing_signup : défi rejoué ou plafond par boîte atteint "
+                            "en concurrence, envoi refusé")
         except Exception:               # noqa: BLE001 — la page ne doit jamais 500
             _logger.exception("bf_mailing_signup : échec d'inscription")
         return merci
+
+    # Le défi anti-robots. Lu par le script du site en `fetch`
+    # même origine (CSP `default-src 'self'`) : aucune ressource tierce.
+    @http.route("/infolettre/defi", type="http", auth="public", methods=["GET"],
+                csrf=False, website=False, sitemap=False, save_session=False)
+    def defi(self, **kw):
+        entetes = [("Content-Type", "application/json; charset=utf-8"),
+                   ("Cache-Control", "no-store"), ("X-Robots-Tag", "noindex")]
+        if not _rate_ok("defi", _DEFI_SEAU_MAX, _DEFI_SEAU_FENETRE):
+            return request.make_response(json.dumps({"erreur": "occupe"}), status=429,
+                                         headers=entetes)
+        return request.make_response(json.dumps(_nouveau_defi(request.env)),
+                                     headers=entetes)
 
     # 🔴 Ouvrir le lien ne confirme RIEN. Les passerelles de
     # courriel (Safe Links, Proofpoint, Mimecast…) et les aperçus ouvrent chaque
