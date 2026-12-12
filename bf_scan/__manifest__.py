@@ -7,7 +7,10 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.4.0",
+    # 18.0.1.4.1 : le cache du service worker passe à v5, pour que le
+    #   scan.js corrigé de bf_contact_enrichment 18.0.2.6.5 atteigne les
+    #   téléphones qui gardaient l'ancien.
+    "version": "18.0.1.4.1",
     "category": "Productivity",
     "summary": "Photographier une carte d'affaires, une facture ou un document "
                "depuis le téléphone, et les ranger dans Odoo",

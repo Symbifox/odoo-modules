@@ -384,7 +384,8 @@ class EssaiScan(HttpCase):
 
     def test_agent_de_service_couvre_les_deux_modules(self):
         source = self.url_open("/scan/sw.js").text
-        self.assertIn("bf-scan-v4", source)
+        # v5 : le scan.js corrigé du parent doit atteindre les téléphones.
+        self.assertIn("'bf-scan-v5'", source)
         self.assertIn("/bf_scan/static/src/scan/facture.js", source)
         self.assertIn("/bf_contact_enrichment/static/", source)
         self.assertIn("/bf_scan/static/", source)

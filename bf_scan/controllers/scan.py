@@ -594,10 +594,11 @@ class ScanEtendu(BfContactScanPortal):
     def scan_service_worker(self, **kw):
         """L'agent de service du parent, plus les fichiers de ce module.
 
-        Le nom du cache change avec le contenu (``v4`` : textes des scripts passés à la page) : un agent qui garde
-        l'ancien nom servirait la coquille d'hier à une page qui n'existe plus.
+        Le nom du cache change avec le contenu (``v4`` : textes des scripts passés à la page ; ``v5`` :
+        ``scan.js`` du parent qui envoyait « update » pour toute carte nouvelle) : un agent qui
+        garde l'ancien nom servirait la coquille d'hier à une page qui n'existe plus.
         """
-        source = SERVICE_WORKER.replace("'bf-scan-v2'", "'bf-scan-v4'")
+        source = SERVICE_WORKER.replace("'bf-scan-v2'", "'bf-scan-v5'")
         source = source.replace(
             "  OFFLINE,\n];",
             "  OFFLINE,\n"
