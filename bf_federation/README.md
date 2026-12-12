@@ -43,13 +43,14 @@ pair, avec le nom annoncé en préfixe.
 Champ **Fédérée avec** sur la tâche, ou action de masse **Fédérer avec…**. Fédérer,
 retirer ou changer le pair demande le rôle de gestionnaire de projet, par quelque porte
 que ce soit. Seuls les projets qui nomment un pair (*Paramètres › Pairs de fédération*)
-proposent le champ. Le miroir naît chez le pair dans un projet fermé « *Pair* (fédéré) »
-(visibilité abonnés, sans partenaire, trois étapes), chez la personne que le receveur
-choisit (voir la section suivante).
+proposent le champ. Le miroir naît chez le pair dans le projet que le pair a apparié
+au projet de la tâche, sinon dans un projet fermé « *Pair* (fédéré) » (visibilité
+abonnés, sans partenaire, trois étapes), chez la personne que le receveur choisit
+(voir les deux sections suivantes).
 
 | Voyage | Ne voyage jamais |
 |---|---|
-| nom, description réduite en texte (puces et liens conservés) | heures, feuilles de temps |
+| nom, description réduite en texte (puces et liens conservés), projet d'origine (numéro et nom) | heures, feuilles de temps |
 | jour d'échéance (dans le fuseau de l'émetteur) | partenaire, étiquettes |
 | priorité, état (retourné) | notes internes, sauf si le pair l'a choisi pour son côté |
 | messages « Envoyer un message », pièces jointes sous le plafond | pièces jointes au-dessus du plafond (nommées) |
@@ -65,6 +66,48 @@ détache son miroir ne touche jamais la tâche d'origine : elle est avertie par 
 cesse d'être fédérée. Un miroir ne peut pas être fédéré vers un troisième pair. Glisser
 le miroir dans « Terminé » termine la part du receveur et ramène la tâche d'origine
 « En cours » ; un changement de colonne qui recalcule l'état part aussi.
+
+## Dans quel projet, chez le pair
+
+Par défaut, tout ce qu'un pair partage naît dans **un** projet, celui des tâches
+reçues. Pour fédérer plusieurs projets, chaque côté apparie les projets du pair aux
+siens : onglet *Projets appariés* de la fiche du pair.
+
+- La carte d'une tâche porte le **numéro et le nom** de son projet d'origine. Un
+  projet du pair apparaît dans l'onglet dès qu'une de ses tâches arrive ; on peut
+  aussi l'ajouter à la main, avec le numéro que le pair lit dans l'adresse de son
+  projet (`…/odoo/project/<numéro>`).
+- Le receveur choisit le *Projet ici*. C'est sa table, comme celle des personnes :
+  le pair dit d'où vient la tâche, jamais où elle atterrit. Seul le numéro apparie ;
+  le nom est une étiquette, rafraîchie par chaque carte.
+- **Bilatéral** : apparier un projet ajoute le pair à ses *Pairs de fédération*, donc
+  ses propres tâches peuvent repartir chez le pair, tâche par tâche. En appariant
+  des deux côtés (A « Comptabilité » ↔ B « Comptabilité »), chacun reçoit les tâches
+  de l'autre dans le projet où il travaille déjà.
+- Le projet apparié garde **sa** visibilité, ses abonnés et son client : une tâche
+  reçue y est vue par qui voit ce projet, alors que le projet des tâches reçues est
+  fermé (abonnés). Apparier un projet ouvert au portail, c'est montrer au portail
+  ce que le pair partage.
+- Le projet apparié doit pouvoir recevoir : actif, de la société du pair, et nommant
+  encore le pair. Sinon, et sans ligne ou sans *Projet ici*, la tâche naît dans le
+  projet des tâches reçues, comme avant.
+- **Un miroir déjà né ne déménage jamais**, même si l'appariement change après coup :
+  seules les tâches suivantes le suivent. Les anciennes se déplacent à la main.
+- **Désapparier ne referme rien** : le projet garde le pair dans ses *Pairs de
+  fédération*, et ses tâches restent fédérables vers lui. Pour refermer, retirer le
+  pair du projet (les miroirs déjà nés ne sont pas touchés).
+- L'adresse d'une tâche qui traverse ne nomme plus son projet
+  (`…/odoo/project.task/<numéro>`) : le pair n'apprend pas dans quel projet d'ici sa
+  tâche est rangée.
+
+Le projet des tâches reçues a trois étapes nommées par le module. Un projet apparié
+garde ses colonnes, et seul l'état voyage. Une tâche déjà dans le bon genre de colonne
+(repliée si elle est terminée, dépliée sinon) **y reste** : le receveur range ses
+miroirs comme il veut. Sinon, l'étape du même nom (*À faire*, *En attente de …*,
+*Terminé*) si le projet en porte une, et à défaut la première colonne du bon genre.
+Glisser un miroir dans une colonne repliée d'un projet apparié termine la part
+du receveur, comme *Terminé* dans le projet des tâches reçues, **quelle que soit la
+colonne** : une colonne repliée « Annulé » vaut aussi « terminé » pour le pair.
 
 ## À qui, chez le pair
 
@@ -219,6 +262,11 @@ elle-même. Sans `bf_task_waiting_states`, une tâche qui attend l'autre reste �
   fuseau de qui écrit, ici le superutilisateur de la réception (UTC). Le fuseau voulu
   passe maintenant dans le contexte (`tz`) de l'écriture ; la relecture qui corrige
   d'un jour reste en place. Un essai couvre une société à Auckland.
+- **18.0.1.6.0** : plusieurs projets fédérés, dans les deux sens. La carte d'une tâche
+  nomme son projet d'origine ; le receveur apparie ce projet à l'un des siens (onglet
+  *Projets appariés* de la fiche du pair, administrateurs seulement) et la tâche y naît.
+  Sans appariement, elle naît comme avant dans le projet des tâches reçues. Seul l'état
+  voyage : la colonne choisie par le receveur est gardée.
 
 ## Languages (v18.0.1.5.4)
 

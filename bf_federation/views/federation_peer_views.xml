@@ -79,6 +79,19 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Paired projects" name="projects" groups="base.group_system">
+                            <div class="text-muted mb-2">Which of your projects receives the tasks of each of the peer's projects. This table is yours too: the peer says which project a task comes from, it never chooses where it lands here.
+                                <br/>A project appears here as soon as the peer sends a task from it. With no project here, its tasks are born in the project for received tasks. Only the next tasks follow the pairing: a task already received does not move.
+                                <br/>Pairing a project also lets its own tasks be federated back to this peer, task by task, as in any project that names the peer.</div>
+                            <field name="project_ids">
+                                <list editable="bottom">
+                                    <field name="remote_name"/>
+                                    <field name="remote_ref"/>
+                                    <field name="local_project_id" options="{'no_create': True}"/>
+                                    <field name="company_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Technical" name="technical" groups="base.group_system">
                             <group>
                                 <field name="uuid"/>

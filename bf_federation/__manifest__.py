@@ -4,7 +4,10 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.5.6",
+    # 18.0.1.6.0: les projets s'apparient d'un pair à l'autre. La carte
+    #   nomme le projet d'origine ; le receveur range la tâche dans le projet
+    #   qu'il a apparié, sinon dans le projet des tâches reçues.
+    "version": "18.0.1.6.0",
     "category": "Project",
     "summary": "Fédérer deux instances : partager un objet d'un Symbifox à l'autre, avec "
                "les messages et les pièces jointes qui suivent. Le socle porte la tâche ; "
@@ -30,6 +33,11 @@ qui remplissent le contrat de `federation.federable`.
   assignation : le receveur la résout avec sa propre table des personnes
   appariées, retombe sur son repli quand il ne la reconnaît pas, et garde le
   dernier mot. Aucun annuaire ne traverse, dans aucun des deux sens.
+* **Plusieurs projets, dans les deux sens** : la tâche dit de quel projet elle
+  vient, et le receveur la range dans le projet qu'il a apparié à celui-là
+  (onglet *Projets appariés* du pair), sinon dans le projet des tâches reçues.
+  Apparier un projet le fédère aussi avec le pair, pour que ses tâches puissent
+  repartir. Un miroir déjà né ne déménage jamais.
 * **Le pair annonce ce qu'il sait recevoir** : le jumelage et le contact rendent
   la liste des genres acceptés, et un genre que l'autre côté ne connaît pas est
   refusé plutôt que traduit de travers.

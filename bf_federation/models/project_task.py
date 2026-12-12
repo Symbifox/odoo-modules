@@ -159,8 +159,16 @@ class ProjectTask(models.Model):
             "name": self.name, "description_text": transport.html_to_text(self.description),
             "day": transport.day_in_zone(self.date_deadline, tz), "tz": tz,
             "priority": self.priority or "0", "state": self.state,
-            "url": f"{base}/odoo/project/{self.project_id.id}/tasks/{self.id}" if base else False,
+            # Sans le numéro du projet : la réponse au partage rend l'adresse du miroir, et
+            # le pair apprendrait sinon dans quel projet d'ici sa tâche est rangée.
+            "url": f"{base}/odoo/project.task/{self.id}" if base else False,
         }
+        # Le projet d'où vient la tâche : le receveur s'en sert pour la ranger dans le
+        # projet qu'il a apparié (`federation.peer.project`). Hors de l'empreinte, comme
+        # l'adresse : sinon chaque lien vivant ferait repartir sa carte après la montée.
+        projet = self.sudo().project_id
+        if projet:
+            card["project"] = {"ref": str(projet.id), "name": projet.name}
         # ⚠️ La clé n'est posée que s'il y a un destinataire. L'empreinte de carte
         # hache toutes les clés sauf `state`, `day`, `url` et `tz` : une clé toujours
         # présente changerait l'empreinte de tous les liens vivants et ferait repartir
@@ -183,7 +191,7 @@ class ProjectTask(models.Model):
         comptes. Sinon, le repli, et une note qui dit à qui c'était adressé, pour
         que l'appariement manquant se répare en une ligne au lieu de se deviner.
         """
-        project = peer._ensure_mirror_project()
+        project = peer._project_for(card)
         state = self._federation_available_state(
             STATE_OWNER_TO_MIRROR.get(card.get("state"), "01_in_progress"))
         nom_propose, courriel_propose = peer._proposed_assignee(card)
@@ -198,7 +206,7 @@ class ProjectTask(models.Model):
         }
         if "time_of_day_id" in self._fields:
             vals["time_of_day_id"] = False
-        stage = peer._stage_for(state)
+        stage = peer._stage_for(state, project=project)
         if stage:
             vals["stage_id"] = stage.id
         task = self.create(vals)
@@ -264,13 +272,16 @@ class ProjectTask(models.Model):
                 "priority": card.get("priority") if card.get("priority") in ("0", "1") else "0"}
         if link.origin == "remote":
             vals["description"] = self._federation_mirror_description(link.peer_id, card)
+            # La ligne du projet s'apprend aussi d'une carte rafraîchie ; le miroir déjà
+            # né, lui, ne change jamais de projet.
+            link.peer_id._remote_project(card)
         self._federation_silent().write(vals)
         # Le partage complet réapplique aussi l'état et le jour : le miroir réactivé
         # doit être à jour d'un coup, sans attendre le prochain changement.
         if link.origin == "remote":
             state = self._federation_available_state(
                 STATE_OWNER_TO_MIRROR.get(card.get("state"), "01_in_progress"))
-            stage = link.peer_id._stage_for(state)
+            stage = link.peer_id._stage_for(state, project=self.project_id, current=self.stage_id)
             task = self._federation_silent()
             task.write({"state": state, **({"stage_id": stage.id} if stage else {})})
             day = transport.valid_day(card.get("day"))
@@ -301,7 +312,8 @@ class ProjectTask(models.Model):
         self.sudo().with_context(federation_inbound=True).message_post(
             body=_("Task federated with %s: the mirror will appear on "
                    "their side at the next send. What travels: name, "
-                   "description as text, deadline day, priority, state, "
+                   "description as text, project name, deadline day, "
+                   "priority, state, "
                    "messages and attachments under the cap. What stays "
                    "here: internal notes, hours, timesheets.") % peer.name,
             message_type="comment", subtype_xmlid="mail.mt_note")
@@ -324,7 +336,7 @@ class ProjectTask(models.Model):
         new_state = self._federation_available_state(table.get(remote_state, "01_in_progress"))
         task = self._federation_silent()
         if link.origin == "remote":
-            stage = link.peer_id._stage_for(new_state)
+            stage = link.peer_id._stage_for(new_state, project=task.project_id, current=task.stage_id)
             if stage and task.stage_id != stage:
                 task.write({"stage_id": stage.id})
         if task.state != new_state:
@@ -413,7 +425,8 @@ class ProjectTask(models.Model):
         tz = self.env["federation.peer"]._our_tz()
         # Chez le receveur, glisser le miroir dans « Terminé » termine sa part.
         if link.origin == "remote" and "stage_id" in vals and before.get("stage") != self.stage_id.id:
-            done_stage = peer._done_stage()
+            done_stage = peer._stage_for("1_done", project=self.project_id, current=self.stage_id) \
+                if self.project_id else peer._done_stage()
             if done_stage and self.stage_id == done_stage and self.state not in ("1_done", "1_canceled"):
                 self.write({"state": "1_done"})
                 return

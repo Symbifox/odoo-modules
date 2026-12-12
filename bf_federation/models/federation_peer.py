@@ -502,16 +502,38 @@ class FederationPeer(models.Model):
         self.ensure_one()
         return [("todo", _("To do")), ("waiting", _("Waiting on %s") % self.name), ("done", _("Done"))]
 
-    def _stage_for(self, state):
+    def _stage_for(self, state, project=None, current=None):
+        """L'étape qui dit cet état, dans le projet de la tâche (le projet miroir par défaut).
+
+        Le projet miroir porte les trois étapes nommées par le module. Un projet apparié
+        (ou un miroir déplacé à la main) a ses colonnes à lui : une tâche déjà dans le
+        bon genre de colonne (repliée si terminée, dépliée sinon) y reste ; sinon l'étape
+        du même nom s'il en a une ; sinon la première colonne du bon genre.
+
+        🔴 Avant, l'étape venait toujours du projet miroir : un miroir déplacé dans un
+        autre projet recevait une étape de ce projet-là, qui n'était pas la sienne.
+        """
         self.ensure_one()
-        project = self._ensure_mirror_project()
+        project = project or self._ensure_mirror_project()
         names = dict(self._stage_names())
         key = "todo"
         if state in ("1_done", "1_canceled"):
             key = "done"
         elif state in ("04_waiting_normal", "05_waiting_client", "06_waiting_external"):
             key = "waiting"
-        return project.type_ids.filtered(lambda s: s.name == names[key])[:1]
+        stage = project.type_ids.filtered(lambda s: s.name == names[key])[:1]
+        if project == self.mirror_project_id:
+            return stage
+        # ⚠️ La colonne où le receveur a rangé la tâche passe AVANT le nom : dans un
+        # projet aux colonnes usuelles (« À faire / En cours / Terminé »), une carte
+        # rafraîchie ramenait sinon dans « À faire » un miroir glissé dans « En cours ».
+        etapes = project.type_ids.sorted(lambda s: (s.sequence, s.id))
+        repliee = key == "done"
+        if current and current in etapes and bool(current.fold) == repliee:
+            return current
+        if stage:
+            return stage
+        return etapes.filtered(lambda s: bool(s.fold) == repliee)[:1]
 
     def _done_stage(self):
         self.ensure_one()

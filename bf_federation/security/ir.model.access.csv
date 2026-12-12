@@ -2,6 +2,7 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_federation_peer_user,federation.peer user,model_federation_peer,base.group_user,1,0,0,0
 access_federation_peer_admin,federation.peer admin,model_federation_peer,base.group_system,1,1,1,1
 access_federation_peer_identity_admin,federation.peer.identity admin,model_federation_peer_identity,base.group_system,1,1,1,1
+access_federation_peer_project_admin,federation.peer.project admin,model_federation_peer_project,base.group_system,1,1,1,1
 access_federation_link_user,federation.link user,model_federation_link,base.group_user,1,0,0,0
 access_federation_link_manager,federation.link manager,model_federation_link,project.group_project_manager,1,1,1,0
 access_federation_link_admin,federation.link admin,model_federation_link,base.group_system,1,1,1,1

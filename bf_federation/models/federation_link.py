@@ -86,8 +86,9 @@ class FederationLink(models.Model):
     @api.model
     def _card_fingerprint(self, card):
         """L'empreinte ne porte que ce qui décrit l'objet, jamais son état ni sa date :
-        ceux-là ont leurs propres verbes et ne doivent pas faire repartir la carte."""
-        stable = {k: v for k, v in sorted((card or {}).items()) if k not in ("state", "day", "url", "tz")}
+        ceux-là ont leurs propres verbes et ne doivent pas faire repartir la carte.
+        Ni son projet : il ne sert qu'à la naissance du miroir, qui ne déménage pas."""
+        stable = {k: v for k, v in sorted((card or {}).items()) if k not in ("state", "day", "url", "tz", "project")}
         return transport.fingerprint(*(f"{k}={v}" for k, v in stable.items()))
 
     @api.model

@@ -3,7 +3,7 @@
 # the French that users of fr_CA read.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_federation 18.0.1.5.4\n"
+"Project-Id-Version: bf_federation 18.0.1.6.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 23:09+0000\n"
 "PO-Revision-Date: 2026-11-20 23:09+0000\n"
@@ -327,6 +327,15 @@ msgstr "Un objet reçu d'un pair ne peut pas être fédéré avec un autre pair.
 #: model_terms:ir.ui.view,arch_db:bf_federation.view_federation_link_search
 msgid "Archived"
 msgstr "Archivées"
+
+#. module: bf_federation
+#: model:ir.model.fields,help:bf_federation.field_federation_peer_project__remote_name
+msgid ""
+"As the peer names it, refreshed by each task it sends. A label only: the "
+"pairing follows the number."
+msgstr ""
+"Tel que le pair le nomme, rafraîchi par chaque tâche qu'il envoie. Une "
+"étiquette seulement : l'appariement suit le numéro."
 
 #. module: bf_federation
 #: model:ir.model.fields,field_description:bf_federation.field_federation_accept_wizard__mirror_user_id
@@ -995,6 +1004,12 @@ msgid "Outbox"
 msgstr "Boîte de sortie"
 
 #. module: bf_federation
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer__project_ids
+#: model_terms:ir.ui.view,arch_db:bf_federation.view_federation_peer_form
+msgid "Paired projects"
+msgstr "Projets appariés"
+
+#. module: bf_federation
 #. odoo-python
 #: code:addons/bf_federation/models/federation_peer.py:0
 msgid "Pairing accepted by %s."
@@ -1082,6 +1097,14 @@ msgstr "Personne appariée entre deux pairs"
 
 #. module: bf_federation
 #. odoo-python
+#: code:addons/bf_federation/models/federation_peer_project.py:0
+msgid "Project \"%(projet)s\" belongs to another company than peer %(pair)s."
+msgstr ""
+"Le projet « %(projet)s » appartient à une autre société que le pair "
+"%(pair)s."
+
+#. module: bf_federation
+#. odoo-python
 #: code:addons/bf_federation/models/project_task.py:0
 msgid ""
 "Project \"%s\" does not federate with %s: add this peer to the project "
@@ -1093,6 +1116,26 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer__mirror_project_id
 msgid "Project for received tasks"
 msgstr "Projet des tâches reçues"
+
+#. module: bf_federation
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer_project__local_project_id
+msgid "Project here"
+msgstr "Projet ici"
+
+#. module: bf_federation
+#: model:ir.model,name:bf_federation.model_federation_peer_project
+msgid "Project matched between two peers"
+msgstr "Projet apparié entre deux pairs"
+
+#. module: bf_federation
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer_project__remote_ref
+msgid "Project number on the peer"
+msgstr "Numéro du projet chez le pair"
+
+#. module: bf_federation
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer_project__remote_name
+msgid "Project on the peer"
+msgstr "Projet chez le pair"
 
 #. module: bf_federation
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer__rating_ids
@@ -1258,14 +1301,14 @@ msgstr "Carte de la tâche"
 #: code:addons/bf_federation/models/project_task.py:0
 msgid ""
 "Task federated with %s: the mirror will appear on their side at the next "
-"send. What travels: name, description as text, deadline day, priority, "
-"state, messages and attachments under the cap. What stays here: internal "
-"notes, hours, timesheets."
+"send. What travels: name, description as text, project name, deadline day, "
+"priority, state, messages and attachments under the cap. What stays here: "
+"internal notes, hours, timesheets."
 msgstr ""
 "Tâche fédérée avec %s : le miroir apparaîtra chez lui au prochain envoi. Ce "
-"qui part : nom, description en texte, jour d'échéance, priorité, état, "
-"messages et pièces jointes sous le plafond. Ce qui reste ici : les notes "
-"internes, les heures, les feuilles de temps."
+"qui part : nom, description en texte, nom du projet, jour d'échéance, "
+"priorité, état, messages et pièces jointes sous le plafond. Ce qui reste ici"
+" : les notes internes, les heures, les feuilles de temps."
 
 #. module: bf_federation
 #: model:ir.model.fields,field_description:bf_federation.field_federation_share_wizard__task_ids
@@ -1299,6 +1342,15 @@ msgid ""
 msgstr ""
 "Le dernier courriel que le pair a inscrit sur sa carte. Gardé pour ne pas "
 "redire deux fois la même proposition à chaque carte qui passe."
+
+#. module: bf_federation
+#: model:ir.model.fields,help:bf_federation.field_federation_peer_project__remote_ref
+msgid ""
+"The number of the project at the peer's, as its tasks carry it. The peer "
+"reads it in the address of the project: …/odoo/project/<number>."
+msgstr ""
+"Le numéro du projet chez le pair, tel que ses tâches le portent. Le pair le "
+"lit dans l'adresse du projet : …/odoo/project/<numéro>."
 
 #. module: bf_federation
 #: model_terms:ir.ui.view,arch_db:bf_federation.view_federation_accept_wizard_form
@@ -1391,6 +1443,11 @@ msgid "This peer is already active; suspend it first to pair it again."
 msgstr "Ce pair est déjà actif ; suspendez-le d'abord pour le rejumeler."
 
 #. module: bf_federation
+#: model:ir.model.constraint,message:bf_federation.constraint_federation_peer_project_peer_ref_unique
+msgid "This peer's project is already listed."
+msgstr "Ce projet du pair est déjà dans la liste."
+
+#. module: bf_federation
 #. odoo-python
 #: code:addons/bf_federation/models/federation_peer.py:0
 msgid "To do"
@@ -1452,6 +1509,30 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer__inbound_policy
 msgid "What this peer may send me"
 msgstr "Ce que ce pair peut m'envoyer"
+
+#. module: bf_federation
+#: model:ir.model.fields,help:bf_federation.field_federation_peer_project__local_project_id
+msgid ""
+"Where this project's next tasks are born here. Empty: in the project for "
+"received tasks. Tasks already received do not move. Pairing a project also "
+"lets its own tasks be federated back to this peer; unpairing it does not "
+"withdraw that: remove the peer from the project."
+msgstr ""
+"Où naissent ici les prochaines tâches de ce projet. Vide : dans le projet "
+"des tâches reçues. Les tâches déjà reçues ne déménagent pas. Apparier un "
+"projet permet aussi d'en fédérer les tâches vers ce pair ; désapparier ne le"
+" retire pas : retirez le pair du projet."
+
+#. module: bf_federation
+#: model_terms:ir.ui.view,arch_db:bf_federation.view_federation_peer_form
+msgid ""
+"Which of your projects receives the tasks of each of the peer's projects. This table is yours too: the peer says which project a task comes from, it never chooses where it lands here.\n"
+"                                <br/>A project appears here as soon as the peer sends a task from it. With no project here, its tasks are born in the project for received tasks. Only the next tasks follow the pairing: a task already received does not move.\n"
+"                                <br/>Pairing a project also lets its own tasks be federated back to this peer, task by task, as in any project that names the peer."
+msgstr ""
+"Le projet d'ici qui reçoit les tâches de chacun des projets du pair. Cette table est à vous : le pair dit de quel projet vient une tâche, il ne choisit jamais où elle atterrit ici.\n"
+"<br/>Un projet apparaît ici dès que le pair envoie une de ses tâches. Sans projet ici, ses tâches naissent dans le projet des tâches reçues. Seules les tâches suivantes suivent l'appariement : une tâche déjà reçue ne déménage pas.\n"
+"<br/>Apparier un projet permet aussi d'en fédérer les tâches vers ce pair, tâche par tâche, comme dans tout projet qui nomme le pair."
 
 #. module: bf_federation
 #: model_terms:ir.ui.view,arch_db:bf_federation.view_federation_peer_form

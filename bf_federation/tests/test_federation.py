@@ -52,7 +52,11 @@ class TestFederation(HttpCase):
     def _flush(self):
         sent = self.Outbox._cron_send()
         self.env.invalidate_all()  # le pair (l'instance elle-même) a écrit dans une autre transaction
-        pending = self.Outbox.search([("state", "=", "pending")])
+        # Les seuls pairs de l'essai : une base restaurée d'une instance réelle porte
+        # ses propres envois en attente (vers un pair suspendu), qui ne partiront jamais
+        # d'ici et feraient rougir des essais sans rapport avec eux.
+        pending = self.Outbox.search([("state", "=", "pending"),
+                                      ("peer_id", "in", (self.peer_a | self.peer_b).ids)])
         self.assertFalse(pending, "boîte de sortie non vidée : %s" % [(p.kind, p.last_error) for p in pending])
         return sent
 
@@ -163,7 +167,7 @@ class TestFederation(HttpCase):
         inbox = self.env["mail.notification"].search([("mail_message_id", "=", notes.id)])
         self.assertTrue(inbox and all(n.notification_type == "inbox" for n in inbox))
         # et rien ne repart en boucle
-        self.assertFalse(self.Outbox.search([("state", "=", "pending")]))
+        self.assertFalse(self.Outbox.search([("state", "=", "pending"), ("peer_id", "in", (self.peer_a | self.peer_b).ids)]))
 
     def test_05_messages_notes_private_attachments(self):
         task = self._share()

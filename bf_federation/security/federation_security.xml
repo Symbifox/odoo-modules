@@ -10,6 +10,11 @@
         <field name="model_id" ref="model_federation_peer_identity"/>
         <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
+    <record id="rule_federation_peer_project_company" model="ir.rule">
+        <field name="name">Paired projects: company</field>
+        <field name="model_id" ref="model_federation_peer_project"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
     <record id="rule_federation_link_company" model="ir.rule">
         <field name="name">Federated links: company</field>
         <field name="model_id" ref="model_federation_link"/>

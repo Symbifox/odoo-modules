@@ -2,7 +2,7 @@
 # The module's source strings are written in English.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_federation 18.0.1.5.4\n"
+"Project-Id-Version: bf_federation 18.0.1.6.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-20 23:09+0000\n"
 "PO-Revision-Date: 2026-11-20 23:09+0000\n"
@@ -292,6 +292,13 @@ msgid "Archived"
 msgstr ""
 
 #. module: bf_federation
+#: model:ir.model.fields,help:bf_federation.field_federation_peer_project__remote_name
+msgid ""
+"As the peer names it, refreshed by each task it sends. A label only: the "
+"pairing follows the number."
+msgstr ""
+
+#. module: bf_federation
 #: model:ir.model.fields,field_description:bf_federation.field_federation_accept_wizard__mirror_user_id
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer__mirror_user_id
 msgid "Assign received tasks to"
@@ -338,6 +345,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_federation.field_federation_link__company_id
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer__company_id
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer_identity__company_id
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer_project__company_id
 msgid "Company"
 msgstr ""
 
@@ -372,6 +380,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_federation.field_federation_outbox__create_uid
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer__create_uid
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer_identity__create_uid
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer_project__create_uid
 #: model:ir.model.fields,field_description:bf_federation.field_federation_share_wizard__create_uid
 msgid "Created by"
 msgstr ""
@@ -384,6 +393,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_federation.field_federation_outbox__create_date
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer__create_date
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer_identity__create_date
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer_project__create_date
 #: model:ir.model.fields,field_description:bf_federation.field_federation_share_wizard__create_date
 msgid "Created on"
 msgstr ""
@@ -411,6 +421,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_federation.field_federation_outbox__display_name
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer__display_name
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer_identity__display_name
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer_project__display_name
 #: model:ir.model.fields,field_description:bf_federation.field_federation_share_wizard__display_name
 msgid "Display Name"
 msgstr ""
@@ -607,6 +618,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_federation.field_federation_outbox__id
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer__id
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer_identity__id
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer_project__id
 #: model:ir.model.fields,field_description:bf_federation.field_federation_share_wizard__id
 msgid "ID"
 msgstr ""
@@ -713,6 +725,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_federation.field_federation_outbox__write_uid
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer__write_uid
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer_identity__write_uid
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer_project__write_uid
 #: model:ir.model.fields,field_description:bf_federation.field_federation_share_wizard__write_uid
 msgid "Last Updated by"
 msgstr ""
@@ -725,6 +738,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_federation.field_federation_outbox__write_date
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer__write_date
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer_identity__write_date
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer_project__write_date
 #: model:ir.model.fields,field_description:bf_federation.field_federation_share_wizard__write_date
 msgid "Last Updated on"
 msgstr ""
@@ -950,6 +964,12 @@ msgid "Outbox"
 msgstr ""
 
 #. module: bf_federation
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer__project_ids
+#: model_terms:ir.ui.view,arch_db:bf_federation.view_federation_peer_form
+msgid "Paired projects"
+msgstr ""
+
+#. module: bf_federation
 #. odoo-python
 #: code:addons/bf_federation/models/federation_peer.py:0
 msgid "Pairing accepted by %s."
@@ -979,6 +999,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_federation.field_federation_nonce__peer_id
 #: model:ir.model.fields,field_description:bf_federation.field_federation_outbox__peer_id
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer_identity__peer_id
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer_project__peer_id
 #: model:ir.model.fields,field_description:bf_federation.field_federation_share_wizard__peer_id
 #: model_terms:ir.ui.view,arch_db:bf_federation.view_federation_link_search
 msgid "Peer"
@@ -1034,6 +1055,17 @@ msgid "Person matched between two peers"
 msgstr ""
 
 #. module: bf_federation
+#: model:ir.model,name:bf_federation.model_project_project
+msgid "Project"
+msgstr ""
+
+#. module: bf_federation
+#. odoo-python
+#: code:addons/bf_federation/models/federation_peer_project.py:0
+msgid "Project \"%(projet)s\" belongs to another company than peer %(pair)s."
+msgstr ""
+
+#. module: bf_federation
 #. odoo-python
 #: code:addons/bf_federation/models/project_task.py:0
 msgid ""
@@ -1044,6 +1076,26 @@ msgstr ""
 #. module: bf_federation
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer__mirror_project_id
 msgid "Project for received tasks"
+msgstr ""
+
+#. module: bf_federation
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer_project__local_project_id
+msgid "Project here"
+msgstr ""
+
+#. module: bf_federation
+#: model:ir.model,name:bf_federation.model_federation_peer_project
+msgid "Project matched between two peers"
+msgstr ""
+
+#. module: bf_federation
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer_project__remote_ref
+msgid "Project number on the peer"
+msgstr ""
+
+#. module: bf_federation
+#: model:ir.model.fields,field_description:bf_federation.field_federation_peer_project__remote_name
+msgid "Project on the peer"
 msgstr ""
 
 #. module: bf_federation
@@ -1209,9 +1261,9 @@ msgstr ""
 #: code:addons/bf_federation/models/project_task.py:0
 msgid ""
 "Task federated with %s: the mirror will appear on their side at the next "
-"send. What travels: name, description as text, deadline day, priority, "
-"state, messages and attachments under the cap. What stays here: internal "
-"notes, hours, timesheets."
+"send. What travels: name, description as text, project name, deadline day, "
+"priority, state, messages and attachments under the cap. What stays here: "
+"internal notes, hours, timesheets."
 msgstr ""
 
 #. module: bf_federation
@@ -1241,6 +1293,13 @@ msgstr ""
 msgid ""
 "The last email the peer wrote on its card. Kept so the same proposal is not "
 "said twice on every card that passes."
+msgstr ""
+
+#. module: bf_federation
+#: model:ir.model.fields,help:bf_federation.field_federation_peer_project__remote_ref
+msgid ""
+"The number of the project at the peer's, as its tasks carry it. The peer "
+"reads it in the address of the project: …/odoo/project/<number>."
 msgstr ""
 
 #. module: bf_federation
@@ -1326,6 +1385,11 @@ msgid "This peer is already active; suspend it first to pair it again."
 msgstr ""
 
 #. module: bf_federation
+#: model:ir.model.constraint,message:bf_federation.constraint_federation_peer_project_peer_ref_unique
+msgid "This peer's project is already listed."
+msgstr ""
+
+#. module: bf_federation
 #. odoo-python
 #: code:addons/bf_federation/models/federation_peer.py:0
 msgid "To do"
@@ -1382,6 +1446,23 @@ msgstr ""
 #. module: bf_federation
 #: model:ir.model.fields,field_description:bf_federation.field_federation_peer__inbound_policy
 msgid "What this peer may send me"
+msgstr ""
+
+#. module: bf_federation
+#: model:ir.model.fields,help:bf_federation.field_federation_peer_project__local_project_id
+msgid ""
+"Where this project's next tasks are born here. Empty: in the project for "
+"received tasks. Tasks already received do not move. Pairing a project also "
+"lets its own tasks be federated back to this peer; unpairing it does not "
+"withdraw that: remove the peer from the project."
+msgstr ""
+
+#. module: bf_federation
+#: model_terms:ir.ui.view,arch_db:bf_federation.view_federation_peer_form
+msgid ""
+"Which of your projects receives the tasks of each of the peer's projects. This table is yours too: the peer says which project a task comes from, it never chooses where it lands here.\n"
+"                                <br/>A project appears here as soon as the peer sends a task from it. With no project here, its tasks are born in the project for received tasks. Only the next tasks follow the pairing: a task already received does not move.\n"
+"                                <br/>Pairing a project also lets its own tasks be federated back to this peer, task by task, as in any project that names the peer."
 msgstr ""
 
 #. module: bf_federation
