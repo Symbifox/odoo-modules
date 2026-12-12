@@ -187,6 +187,18 @@ self.addEventListener('fetch', (e) => {
 
 class BfContactScanPortal(http.Controller):
 
+    @staticmethod
+    def _refus(route, message):
+        """Réponse d'erreur gérée, toujours journalisée.
+
+        Sans cette ligne, un refus sort en HTTP 200 et ne laisse aucune trace :
+        des enregistrements refusés n'ont été retrouvés qu'à la taille des
+        réponses dans le journal du proxy.
+        """
+        _logger.warning("%s refusé pour %s : %s", route,
+                        request.env.user.login, message)
+        return {"error": message}
+
     # ── Helpers ─────────────────────────────────────────────────────
 
     @staticmethod
@@ -256,7 +268,7 @@ class BfContactScanPortal(http.Controller):
         self._check_group()
         image_b64 = (image_b64 or "").strip()
         if not image_b64:
-            return {"error": _("No image received.")}
+            return self._refus("/scan/extract", _("No image received."))
 
         wiz = request.env["bf.contact.card.wizard"].create({
             "image": image_b64,
@@ -267,9 +279,8 @@ class BfContactScanPortal(http.Controller):
         except UserError as exc:
             # The wizard already phrases these for a human (unreadable card,
             # bridge down, unsupported file); pass them through as-is.
-            return {"error": exc.args[0] if exc.args else _("Could not "
-                                                            "read the "
-                                                            "card.")}
+            return self._refus("/scan/extract", exc.args[0] if exc.args
+                               else _("Could not read the card."))
         except Exception:  # noqa: BLE001 — never leak a traceback to a phone
             _logger.exception("Card scan failed for user %s", request.env.user.login)
             return {"error": _("Reading failed. Try again with a sharper "
@@ -297,26 +308,38 @@ class BfContactScanPortal(http.Controller):
         try:
             wiz = self._wizard(wizard_id)
         except UserError as exc:
-            return {"error": exc.args[0]}
+            return self._refus("/scan/save", exc.args[0])
 
         edited = fields or {}
         vals = {f: (edited.get(f) or False) for f in CARD_FIELDS if f in edited}
+        if mode == "update" and not wiz.matched_partner_id:
+            if wiz.match_mode == "create":
+                # Aucun contact détecté à la lecture : l'usager n'a vu aucun
+                # choix, on crée. Jusqu'en 18.0.2.6.4, la page envoyait
+                # « update » pour toute carte nouvelle (bouton caché coché
+                # d'office) et un téléphone peut garder ce script en cache.
+                mode = "create"
+            else:
+                # Un contact avait été détecté et l'usager a choisi de le mettre
+                # à jour, mais il a disparu depuis (fusion, suppression) :
+                # créer ferait un doublon qu'il n'a pas demandé.
+                return self._refus("/scan/save", _(
+                    "No existing contact to update."))
         if mode in ("create", "update"):
             vals["match_mode"] = mode
-        if mode == "update" and not wiz.matched_partner_id:
-            return {"error": _("No existing contact to update.")}
         if vals:
             wiz.write(vals)
 
         try:
             action = wiz.action_apply()
         except UserError as exc:
-            return {"error": exc.args[0] if exc.args else _("Saving refused.")}
+            return self._refus("/scan/save",
+                               exc.args[0] if exc.args else _("Saving refused."))
         except AccessError:
             # A record rule can still refuse this particular contact even when
             # the model-level right is held — multi-company, most often.
-            return {"error": _("Your account is not allowed to edit this "
-                               "contact.")}
+            return self._refus("/scan/save", _(
+                "Your account is not allowed to edit this contact."))
         except Exception:  # noqa: BLE001
             _logger.exception("Card save failed for user %s", request.env.user.login)
             return {"error": _("Saving failed.")}
@@ -325,8 +348,8 @@ class BfContactScanPortal(http.Controller):
         # act_window; read it from there rather than guessing at the last id.
         partner_id = (action or {}).get("res_id")
         if not partner_id:
-            return {"error": _("Contact saved, but it could not be found "
-                               "afterwards.")}
+            return self._refus("/scan/save", _(
+                "Contact saved, but it could not be found afterwards."))
         partner = request.env["res.partner"].browse(partner_id)
         return {
             "partner_id": partner.id,

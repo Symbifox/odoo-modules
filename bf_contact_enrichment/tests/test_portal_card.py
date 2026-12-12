@@ -494,6 +494,61 @@ class TestPortalCard(HttpCase):
         self.assertIn("error", payload)
         self.assertEqual(self.Partner.search_count([]), before)
 
+    def test_a_new_card_sent_as_an_update_is_created(self):
+        """Jusqu'en 18.0.2.6.4, la page envoyait « update » pour
+        toute carte nouvelle : le bouton « mettre à jour » restait coché dans le
+        bloc caché. Le serveur refusait (« Aucun contact existant à mettre à
+        jour. ») et rien n'était créé. Les essais envoyaient le mode proposé par
+        le serveur, jamais celui de la page. Un téléphone peut garder l'ancien
+        script en cache : le serveur doit créer.
+        """
+        self.authenticate("scan.member@test.invalid", "scan.member@test.invalid")
+        scan = self._extract()
+        self.assertIsNone(scan["match"])
+        before = self.Partner.search_count([])
+        saved = self._ok(self._rpc("/scan/save", {
+            "wizard_id": scan["wizard_id"], "fields": scan["fields"],
+            "mode": "update",
+        }))
+        self.assertFalse(saved.get("updated"))
+        self.assertEqual(self.Partner.search_count([]), before + 1)
+        self.assertEqual(self.Partner.browse(saved["partner_id"]).name,
+                         "Maude Fortier")
+
+    def test_a_detected_contact_gone_before_saving_is_not_duplicated(self):
+        """Le contact proposé disparaît entre la lecture et l'enregistrement
+        (fusion) : « mettre à jour » ne doit pas devenir une création."""
+        existing = self.Partner.create({"name": "Maude Fortier",
+                                        "email": CARD["email"]})
+        self.authenticate("scan.member@test.invalid", "scan.member@test.invalid")
+        scan = self._extract()
+        self.assertEqual(scan["mode"], "update")
+        existing.unlink()
+        before = self.Partner.search_count([])
+        payload = self._rpc("/scan/save", {
+            "wizard_id": scan["wizard_id"], "fields": scan["fields"],
+            "mode": "update",
+        })
+        self.assertIn("error", payload["result"])
+        self.assertEqual(self.Partner.search_count([]), before)
+
+    def test_a_refused_save_leaves_a_trace_in_the_log(self):
+        """Un refus sort en HTTP 200 : sans journal, il ne laisse aucune trace."""
+        self.authenticate("scan.member@test.invalid", "scan.member@test.invalid")
+        with self.assertLogs(portal_card._logger, level="WARNING") as logs:
+            self._rpc("/scan/save", {
+                "wizard_id": 999999999, "fields": {}, "mode": "create",
+            })
+        self.assertTrue(any("/scan/save" in line and "scan.member" in line
+                            for line in logs.output), logs.output)
+
+    def test_the_page_script_ignores_the_hidden_update_choice(self):
+        """Le script lui-même : sans contact détecté, il envoie « create »."""
+        script = self.url_open(
+            "/bf_contact_enrichment/static/src/scan/scan.js").text
+        self.assertIn("state.match &&", script)
+        self.assertIn('picked ? picked.value : "create"', script)
+
     def test_an_expired_scan_asks_for_a_new_photo(self):
         self.authenticate("scan.member@test.invalid", "scan.member@test.invalid")
         payload = self._rpc("/scan/save", {

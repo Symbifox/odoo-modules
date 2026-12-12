@@ -34,7 +34,13 @@
     #   un usager de PORTAIL ne doit pas exempter la garde d'identité, un poste
     #   téléphonique collé au numéro sans mot, et une raison sociale à un mot
     #   près. Aucun changement de comportement.
-    "version": "18.0.2.6.4",
+    # 18.0.2.6.5 : sur /scan, une carte NOUVELLE partait en « mise à jour »
+    #   (bouton coché d'office dans le bloc caché « Contact déjà connu ») et
+    #   le serveur répondait « Aucun contact existant à mettre à jour. » en
+    #   HTTP 200, sans rien créer. La page envoie « create » sans contact
+    #   détecté, le serveur crée si rien n'avait été détecté à la lecture,
+    #   et tout refus géré est journalisé.
+    "version": "18.0.2.6.5",
     "category": "Contacts",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

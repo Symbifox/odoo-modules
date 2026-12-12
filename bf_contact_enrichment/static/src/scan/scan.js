@@ -17,7 +17,7 @@
     var JPEG_QUALITY = 0.85;
     var TIMEOUT_MS = 150000; // the server side may take up to ~100 s
 
-    var state = {wizardId: null, mode: "create", filename: "card.jpg"};
+    var state = {wizardId: null, mode: "create", match: false, filename: "card.jpg"};
 
     function $(id) { return document.getElementById(id); }
 
@@ -171,6 +171,7 @@
 
     function fillReview(result) {
         state.wizardId = result.wizard_id;
+        state.match = !!result.match;
         state.mode = result.mode || "create";
 
         var form = $("review-form");
@@ -204,8 +205,12 @@
         Array.prototype.forEach.call(form.elements, function (el) {
             if (el.name) { fields[el.name] = el.value.trim(); }
         });
-        var picked = document.querySelector('input[name="mode"]:checked');
-        var mode = picked ? picked.value : state.mode;
+        // Le choix n'existe que si un contact a été détecté. Sans lui, le
+        // bouton « mettre à jour » reste coché dans un bloc caché et ne doit
+        // pas compter : toute carte nouvelle était refusée.
+        var picked = state.match &&
+            document.querySelector('input[name="mode"]:checked');
+        var mode = picked ? picked.value : "create";
 
         var button = $("save");
         var label = button.textContent;

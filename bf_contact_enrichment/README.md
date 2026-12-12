@@ -186,6 +186,16 @@ mobile number.
 
 ## Changelog
 
+- **18.0.2.6.5** — On `/scan`, a NEW card was sent as an update: the
+  « update the existing contact » choice stayed checked inside the hidden
+  « contact already known » block, and the server answered « No existing
+  contact to update. » with HTTP 200 and saved nothing. The page now sends
+  « create » when no contact was detected, the server creates when nothing
+  was detected at reading time (a phone may keep the old script in its
+  cache), refuses rather than duplicates when a detected contact disappeared
+  before saving, and every handled refusal is logged with the route and the
+  user. Requires `bf_scan` 18.0.1.4.1 or later where `bf_scan` is installed,
+  so the installed app picks up the corrected script.
 - **18.0.2.6.4** — Each wizard is readable by its author only (see « Wizards are owner-scoped »).
 - **18.0.2.6.1** — Three more tests, each one written because a mutant had
   survived: a **portal** user must not exempt the identity guard (the branch
