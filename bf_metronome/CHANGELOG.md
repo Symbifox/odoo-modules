@@ -1,5 +1,18 @@
 # Changelog
 
+## 18.0.1.1.0 (2026-12-08)
+
+- Routines: a third time zone choice, « A time zone I choose », for a person
+  who keeps the hours of another place (living in one time zone, working
+  on another's hours). Changes of hour follow that zone.
+- A change of the routine (posting time, time zone, days, end of block) no
+  longer posts a block that has already begun; one not begun yet is still
+  posted. The routine says so in its last result.
+- Known limits: after a change of time zone, a date the old zone already handled
+  is not posted again, and a block already posted keeps the old zone's hours.
+  A time zone changed in the person's or the organization's preferences is not
+  guarded; a routine in « A time zone I choose » does not depend on them.
+
 ## 18.0.1.0.1 (2026-12-02)
 
 - Pomodoro: a new day starts with focus. After a focus session the day before,

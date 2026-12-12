@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 from odoo import fields
@@ -211,3 +211,94 @@ class TestRoutine(MetronomeCase):
         plain = self.routine(preset="daily_focus", name="Plain")
         plain.with_user(self.alice).unlink()
         self.assertFalse(plain.exists())
+
+    def test_a_chosen_time_zone_keeps_its_hours(self):
+        # A person living in Auckland who keeps the hours of Montreal.
+        self.alice.tz = "Pacific/Auckland"
+        self.alice.company_id.partner_id.tz = "Pacific/Auckland"
+        mine = self.routine(preset="protected_morning", name="Mine")
+        self.assertEqual(mine.tz, "Pacific/Auckland")
+        routine = self.routine(preset="protected_morning", tz_mode="chosen",
+                               tz_chosen="America/Toronto", run_time=23 + 59 / 60.0)
+        self.assertEqual(routine.tz, "America/Toronto")
+        self.meeting(mtl(10), 60, [self.alice.partner_id, self.bob.partner_id])
+        # At 23:58 in Montreal (17:58 the next day in Auckland), Thursday is not due yet.
+        self.assertFalse(routine._bf_post(mtl(23, 58, d=9)))
+        self.assertEqual(routine.last_target_date, DAY - timedelta(days=1))
+        block = routine._bf_post(NIGHT)
+        self.assertEqual((block.start, block.stop), (mtl(8), mtl(10)))
+        self.assertEqual(block.bf_metronome_date, DAY)
+        self.assertIn("08:00 to 10:00", routine.last_result)
+
+    def test_a_chosen_time_zone_follows_the_change_of_hour(self):
+        self.alice.tz = "Pacific/Auckland"
+        routine = self.routine(preset="daily_focus", tz_mode="chosen", tz_chosen="America/Toronto")
+        # Monday 13 July 2026: Montreal is UTC-4 in summer, 9:00 there is 13:00 UTC.
+        block = routine._bf_post(datetime(2026, 7, 13, 4, 0))
+        self.assertEqual(block.start, datetime(2026, 7, 13, 13, 0))
+
+    def test_a_chosen_time_zone_is_required(self):
+        with self.assertRaises(ValidationError):
+            self.routine(preset="daily_focus", tz_mode="chosen")
+
+    def test_an_unknown_chosen_time_zone_falls_back_on_the_person(self):
+        routine = self.routine(preset="daily_focus", tz_mode="chosen", tz_chosen="America/Toronto")
+        self.env.cr.execute("UPDATE bf_metronome_routine SET tz_chosen = 'Mars/Olympus' WHERE id = %s",
+                            [routine.id])
+        routine.invalidate_recordset()
+        self.assertEqual(routine._bf_tz_name(), "America/Montreal")
+        self.assertEqual(routine._bf_post(NIGHT).start, mtl(9))
+
+    def test_a_change_skips_a_day_under_way(self):
+        routine = self.routine(preset="daily_focus")  # 9:00 to 11:00
+        now = mtl(10, d=9)  # Wednesday, 10:00 in Montreal: Wednesday's block has begun
+        with patch.object(fields.Datetime, "now", return_value=now):
+            routine.with_user(self.alice).write({"end_time": 11.5})
+        self.assertEqual(routine.last_target_date, DAY - timedelta(days=1))
+        self.assertFalse(routine._bf_post(now), "the day under way is left alone")
+
+    def test_a_change_of_time_zone_skips_a_day_under_way(self):
+        routine = self.routine(preset="daily_focus")
+        # Wednesday 21:00 UTC is Thursday 10:00 in Auckland: the 9:00-11:00 block is under way.
+        now = mtl(16, d=9)
+        with patch.object(fields.Datetime, "now", return_value=now):
+            routine.with_user(self.alice).write({"tz_mode": "chosen", "tz_chosen": "Pacific/Auckland"})
+        self.assertFalse(routine._bf_post(now))
+        self.assertFalse(self.blocks(routine))
+
+    def test_a_change_keeps_a_day_not_begun(self):
+        routine = self.routine(preset="daily_focus")
+        routine.sudo().last_target_date = DAY - timedelta(days=1)  # Wednesday's block was posted
+        now = mtl(21, d=9)  # Wednesday 21:00: the posting moves to 20:00, for Thursday
+        with patch.object(fields.Datetime, "now", return_value=now):
+            routine.with_user(self.alice).write({"run_time": 20.0})
+        self.assertEqual(routine.last_target_date, DAY - timedelta(days=1))
+        self.assertEqual(routine._bf_post(now).start, mtl(9))
+
+    def test_a_change_of_day_skips_a_whole_day_under_way(self):
+        routine = self.routine(preset="no_meeting_day", wed=False, fri=True)
+        now = mtl(10, d=10)  # Thursday, 10:00
+        with patch.object(fields.Datetime, "now", return_value=now):
+            routine.with_user(self.alice).write({"thu": True})
+        self.assertFalse(routine._bf_post(now))
+        self.assertFalse(self.blocks(routine))
+        self.assertIn("had begun", routine.last_result)
+
+    def test_a_change_of_day_keeps_a_whole_day_not_begun(self):
+        routine = self.routine(preset="no_meeting_day", wed=False, fri=True)
+        now = mtl(23, 57, d=9)  # Wednesday 23:57: Thursday has not begun
+        with patch.object(fields.Datetime, "now", return_value=now):
+            routine.with_user(self.alice).write({"thu": True})
+        self.assertFalse(routine.last_target_date)
+        self.assertEqual(routine._bf_post(now).start_date, DAY)
+
+    def test_a_change_of_name_skips_nothing(self):
+        routine = self.routine(preset="daily_focus")
+        with patch.object(fields.Datetime, "now", return_value=mtl(10, d=9)):
+            routine.with_user(self.alice).write({"name": "Renamed"})
+        self.assertFalse(routine.last_target_date)
+
+    def test_an_empty_chosen_time_zone_is_refused(self):
+        routine = self.routine(preset="daily_focus")
+        with self.assertRaises(ValidationError):
+            routine.with_user(self.alice).write({"tz_mode": "chosen"})

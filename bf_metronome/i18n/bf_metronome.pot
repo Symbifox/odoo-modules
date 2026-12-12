@@ -1120,3 +1120,35 @@ msgstr ""
 #: code:addons/bf_metronome/static/src/xml/pomodoro_systray.xml:0
 msgid "protected,"
 msgstr ""
+
+#. module: bf_metronome
+#: model:ir.model.fields.selection,name:bf_metronome.selection__bf_metronome_routine__tz_mode__chosen
+msgid "A time zone I choose"
+msgstr ""
+
+#. module: bf_metronome
+#: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_routine__tz_chosen
+msgid "Chosen time zone"
+msgstr ""
+
+#. module: bf_metronome
+#: model:ir.model.fields,help:bf_metronome.field_bf_metronome_routine__tz_chosen
+msgid ""
+"The routine keeps the hours of this time zone, whatever yours is: posting "
+"time, start and end of the block, changes of hour included. A whole-day "
+"block is posted on the date, as any all-day event."
+msgstr ""
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+msgid "Choose the time zone of the routine."
+msgstr ""
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/routine.py:0
+msgid ""
+"%(day)s: the block had begun when the routine changed; the routine starts "
+"again with the next posting."
+msgstr ""

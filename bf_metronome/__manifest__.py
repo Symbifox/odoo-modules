@@ -16,7 +16,10 @@
     #   administrator. "Do not disturb" lives in the bf_metronome_dnd bridge.
     # 18.0.1.0.1: Pomodoro, a new day starts with focus (the first session of the
     #   morning offered a long break after a focus session the day before).
-    "version": "18.0.1.0.1",
+    # 18.0.1.1.0: a routine can keep the hours of a time zone chosen by name (a
+    #   person who lives in one time zone and keeps the hours of another); a change of the routine
+    #   no longer posts a block that has already begun.
+    "version": "18.0.1.1.0",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

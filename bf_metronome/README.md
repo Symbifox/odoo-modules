@@ -29,7 +29,8 @@ calendar; a block marked *Busy* does. The other systems (Eisenhower matrix,
 
 - The block is posted **over** what is already there: nothing is moved,
   declined or deleted, and a colleague can still invite the person.
-- The **time zone** is chosen per routine: the person's, or the organization's.
+- The **time zone** is chosen per routine: the person's, the organization's, or one
+  chosen by name (for a person who keeps the hours of another place).
   An empty one falls back on the other, never on UTC while a zone is known.
 - A routine starts with its **next** posting: created (or reactivated) in the
   middle of a day, it never blocks the day under way.

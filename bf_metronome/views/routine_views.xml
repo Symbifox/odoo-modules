@@ -50,6 +50,8 @@
                             <field name="tz_mode" widget="radio"/>
                             <field name="company_id" invisible="tz_mode != 'organization'"
                                    options="{'no_create': True}" groups="base.group_multi_company"/>
+                            <field name="tz_chosen" invisible="tz_mode != 'chosen'"
+                                   required="tz_mode == 'chosen'"/>
                             <field name="tz"/>
                         </group>
                     </group>

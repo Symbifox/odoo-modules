@@ -7,7 +7,8 @@ fixed hour. The first meeting is read at posting time, not days ahead, which
 is why the block is posted the night before rather than as a recurring event.
 
 Design choices:
-- the time zone is chosen per routine (the person's or the organization's);
+- the time zone is chosen per routine: the person's, the organization's, or a
+  named one (a person who lives in one time zone and keeps the hours of another);
 - the block is posted over whatever is already there: nothing is moved,
   declined or deleted, and the calendar shows the overlap.
 """
@@ -21,10 +22,15 @@ from markupsafe import Markup
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
+from odoo.addons.base.models.res_partner import _tz_get
+
 _logger = logging.getLogger(__name__)
 
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 DEFAULT_RUN_TIME = 23 + 55 / 60.0
+# A change of these fields can make a day due at once: it is skipped when under way.
+TIMING_FIELDS = ("run_time", "start_time", "end_mode", "end_time", "tz_mode", "tz_chosen",
+                 "company_id", *WEEKDAYS)
 
 
 def float_to_time(value):
@@ -88,7 +94,13 @@ class MetronomeRoutine(models.Model):
     tz_mode = fields.Selection([
         ("person", "My time zone"),
         ("organization", "The organization's time zone"),
+        ("chosen", "A time zone I choose"),
     ], string="Time zone", default="person", required=True)
+    tz_chosen = fields.Selection(
+        _tz_get, string="Chosen time zone",
+        help="The routine keeps the hours of this time zone, whatever yours is: posting "
+             "time, start and end of the block, changes of hour included. A whole-day "
+             "block is posted on the date, as any all-day event.")
     tz = fields.Char(string="Time zone used", compute="_compute_tz")
     run_time = fields.Float(
         string="Posted at", default=DEFAULT_RUN_TIME, required=True,
@@ -124,7 +136,7 @@ class MetronomeRoutine(models.Model):
 
     # ------------------------------------------------------------------ fields
 
-    @api.depends("tz_mode", "company_id", "user_id")
+    @api.depends("tz_mode", "tz_chosen", "company_id", "user_id")
     def _compute_tz(self):
         for routine in self:
             routine.tz = routine._bf_tz_name()
@@ -154,6 +166,16 @@ class MetronomeRoutine(models.Model):
                     raise ValidationError(_("Times are between 00:00 and 23:59."))
             if routine.end_mode != "whole_day" and routine.end_time <= routine.start_time:
                 raise ValidationError(_("The block must end after it starts."))
+
+    @api.constrains("tz_mode", "tz_chosen")
+    def _check_tz_chosen(self):
+        for routine in self:
+            if routine.tz_mode != "chosen":
+                continue
+            try:
+                ZoneInfo(routine.tz_chosen or "")
+            except (KeyError, ValueError):
+                raise ValidationError(_("Choose the time zone of the routine.")) from None
 
     @api.constrains("block_type_id")
     def _check_block_type(self):
@@ -229,9 +251,14 @@ class MetronomeRoutine(models.Model):
             raise AccessError(_("A routine belongs to the person whose calendar it protects."))
         reactivated = self.filtered(lambda r: not r.active) if vals.get("active") else self.browse()
         # A changed rule applies from the next posting: a day already handled is not
-        # handled again (its block may have been deleted on purpose).
+        # handled again (its block may have been deleted on purpose). A new posting time,
+        # time zone or day could otherwise make due at once a block that has begun; a
+        # block not begun yet is still posted. (A time zone changed in the person's or the
+        # organization's preferences is not seen here: the chosen mode is immune to it.)
+        retimed = self if any(f in vals for f in TIMING_FIELDS) else self.browse()
         result = super().write(vals)
         reactivated._bf_skip_current_posting()
+        (retimed - reactivated)._bf_skip_current_posting(started_only=True)
         return result
 
     def unlink(self):
@@ -242,20 +269,43 @@ class MetronomeRoutine(models.Model):
             team.write({"active": False})
         return super(MetronomeRoutine, self - team).unlink()
 
-    def _bf_skip_current_posting(self, now=None):
+    def _bf_skip_current_posting(self, now=None, started_only=False):
         """A new (or reactivated) routine starts with the NEXT posting. The posting
         already due may be for today, or yesterday: posting it now would close a day
-        under way, over the person's meetings, a few minutes after the routine appeared."""
+        under way, over the person's meetings, a few minutes after the routine appeared.
+
+        ``started_only``: a changed rule skips the day due only once it has begun (its
+        block would start in the past); a day still ahead is posted as usual."""
         now = now or fields.Datetime.now()
         for routine in self.sudo():
             _run, day = routine._bf_due(now)
-            if not routine.last_target_date or routine.last_target_date < day:
-                routine.last_target_date = day
+            if routine.last_target_date and routine.last_target_date >= day:
+                continue
+            if started_only and not routine._bf_day_started(day, now):
+                continue
+            routine.last_target_date = day
+            if started_only:
+                routine.with_context(lang=routine.user_id.lang or self.env.lang).last_result = _(
+                    "%(day)s: the block had begun when the routine changed; "
+                    "the routine starts again with the next posting.", day=day)
+
+    def _bf_day_started(self, day, now):
+        """Has the block of ``day`` (or, all day, the day itself) begun at ``now``?"""
+        self.ensure_one()
+        if self.end_mode == "whole_day":
+            return day <= now.replace(tzinfo=timezone.utc).astimezone(self._bf_zone()).date()
+        return local_to_utc(day, self.start_time, self._bf_zone()) <= now
 
     # ------------------------------------------------------------------ time
 
     def _bf_tz_name(self):
         self.ensure_one()
+        if self.tz_mode == "chosen" and self.tz_chosen:
+            try:
+                ZoneInfo(self.tz_chosen)
+                return self.tz_chosen
+            except (KeyError, ValueError):
+                pass  # an unknown name: the usual fallbacks below, never UTC
         organization = [self.company_id.sudo().partner_id.tz,
                         self.env["ir.config_parameter"].sudo().get_param("bf_timezone.default_tz")]
         person = [self.user_id.sudo().tz]
