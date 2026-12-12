@@ -44,6 +44,11 @@ class TestSecretsConfig(TransactionCase):
         })
         cls.employe = new_test_user(
             cls.env, login="employe_essai", groups="base.group_user")
+        # La poussée CalDAV est un réglage d'instance, qu'un environnement
+        # d'essai peut mettre à 0 : l'essai le pose, sinon il mesure le
+        # chemin du webhook n8n et échoue sans rien dire du sujet.
+        cls.env["ir.config_parameter"].sudo().set_param(
+            "calendar_nextcloud_sync.push_via_caldav", "1")
 
     def test_usager_ordinaire_ne_lit_pas_les_secrets(self):
         Config = self.env["nextcloud.calendar.sync.config"].with_user(

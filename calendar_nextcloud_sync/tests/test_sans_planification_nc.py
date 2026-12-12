@@ -53,6 +53,11 @@ class TestSansPlanificationNextcloud(TransactionCase):
             "name": "Invitée essai",
             "email": "invitee.essai@example.invalid",
         })
+        # La poussée CalDAV est un réglage d'instance, qu'un environnement
+        # d'essai peut mettre à 0 : l'essai le pose, sinon il mesure le
+        # chemin du webhook n8n et échoue sans rien dire du sujet.
+        cls.env["ir.config_parameter"].sudo().set_param(
+            "calendar_nextcloud_sync.push_via_caldav", "1")
 
     def _event(self):
         now = fields.Datetime.now()

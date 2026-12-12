@@ -13,7 +13,7 @@ Le second test est celui qui compte : il échoue sur la 2.15.0.
 from odoo.tests import TransactionCase, tagged
 
 
-@tagged("calendar_nextcloud_sync", "caldav_etag")
+@tagged("calendar_nextcloud_sync", "caldav_etag", "post_install", "-at_install")
 class TestNormalisationEtag(TransactionCase):
 
     @classmethod

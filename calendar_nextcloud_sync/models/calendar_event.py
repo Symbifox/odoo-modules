@@ -3,6 +3,7 @@
 import hashlib
 import json
 import logging
+import re
 import unicodedata
 import uuid
 from datetime import timedelta
@@ -128,6 +129,275 @@ class CalendarEvent(models.Model):
             and self.resource_booking_ids
         )
 
+    @staticmethod
+    def _bf_echapper_like(valeur):
+        """``valeur`` échappée pour un `like` SQL : `\\`, `%` et `_` littéraux.
+
+        Odoo passe la valeur d'un `like`/`ilike` telle quelle à PostgreSQL, où
+        `%` et `_` sont des jokers. L'échappement `\\` est celui d'ILIKE par
+        défaut.
+        """
+        motif = valeur or ""
+        for car in ("\\", "%", "_"):
+            motif = motif.replace(car, "\\" + car)
+        return motif
+
+    @api.model
+    def _bf_partenaire_par_courriel(self, courriel, existant=None, avertir=True):
+        """La fiche de contact d'une adresse lue chez le fournisseur d'agenda.
+
+        Un courriel peut être porté par plusieurs fiches. Le `limit=1`
+        d'avant laissait
+        l'ordre d'affichage de `res.partner` (`complete_name`) trancher : la
+        fiche retenue changeait quand un nom changeait, et la liste des
+        participants bougeait d'une passe à l'autre sans que personne n'y
+        touche. L'ordre est maintenant explicite :
+
+          1. une seule fiche porte l'adresse : c'est elle ;
+          2. plusieurs, et l'une est DÉJÀ invitée à cet événement : celle-là.
+             C'est le choix d'une personne, et une lecture ne le défait pas ;
+          3. plusieurs, aucune invitée : la plus ancienne (plus petit id), pour
+             que deux passes rendent la même, et un avertissement au journal.
+             Ne rien rendre ferait tomber l'invité de l'événement.
+
+        ``existant`` : l'événement déjà en base, quand la lecture l'a trouvé.
+        ``avertir`` : à faux quand l'appelant ne se sert du résultat que comme
+        d'un booléen (« Odoo sait-il dire cette adresse ? »), pour ne pas
+        remplir le journal à chaque poussée.
+        """
+        Partner = self.env["res.partner"]
+        if not courriel or not courriel.strip():
+            return Partner.browse()
+        # 🔴 `=ilike` passe la valeur à ILIKE : `%` et `_` y sont des JOKERS.
+        # Constaté en production : bien des fiches portent un `_` dans leur
+        # courriel, et deux personnes DIFFÉRENTES se répondent, par exemple
+        # `garderie-soleil@example.com` et `garderie_soleil@example.com`. Le
+        # motif de la seconde ramenait les deux fiches, et la règle du doublon
+        # tranchait entre deux adresses qui ne sont pas la même. L'échappement
+        # `\\` est celui d'ILIKE par défaut en PostgreSQL.
+        candidates = Partner.search(
+            [("email", "=ilike", self._bf_echapper_like(courriel.strip()))],
+            order="id",
+        )
+        if len(candidates) <= 1:
+            return candidates
+        if existant:
+            deja = candidates & existant.partner_ids
+            if deja:
+                return deja[:1]
+        if avertir:
+            _logger.warning(
+                "Courriel %s porté par %d fiches de contact et aucune n'est "
+                "déjà invitée : la plus ancienne (id %s) est retenue.",
+                courriel, len(candidates), candidates[:1].id,
+            )
+        return candidates[:1]
+
+    @api.model
+    def _bf_commandes_participants(self, existant, partner_ids):
+        """Les commandes `partner_ids` d'une lecture entrante (NC comme Google).
+
+        🔴 L'aller-retour était ASYMÉTRIQUE. `_get_sync_payload` pousse
+        volontairement les événements de réservation SANS participants (sinon
+        le greffon de planification de Nextcloud émet une seconde invitation
+        iMIP, en concurrence avec notre confirmation brandée — voir son
+        commentaire). La copie distante n'en porte donc jamais, et un
+        `(6, 0, …)` au retour ne peut que les PERDRE : l'événement se réduit au
+        propriétaire du calendrier.
+
+        Mesuré en production sur une réservation : sept lignes
+        `calendar.attendee` créées puis détruites, un seul participant
+        survivant. L'agenda ne disait plus qui était attendu, et le bouton
+        d'invitation d'Odoo ne s'adressait à personne.
+
+        Pour ces événements l'ingestion est donc ADDITIVE : elle complète, elle
+        ne remplace pas. Retirer quelqu'un se fait dans Odoo, qui est la source
+        pour eux. Partout ailleurs, l'agenda distant reste la source et le
+        remplacement est le bon comportement.
+
+        Une seule copie de la règle pour les deux passes : la
+        version Google remplaçait encore, et sur un rendez-vous l'invité
+        pouvait tomber. Deux copies du même test finissent toujours par
+        diverger.
+        """
+        if existant and existant._bf_odoo_owns_attendees():
+            nouveaux = set(partner_ids) - set(existant.partner_ids.ids)
+            return [(4, pid, 0) for pid in nouveaux]
+        return [(6, 0, list(partner_ids))]
+
+    def _bf_lieu_sortant(self):
+        """LOCATION du VEVENT / `location` de Google.
+
+        CalDAV n'a pas de champ « lien de visioconférence » et Google range le
+        sien ailleurs : les rendez-vous pris via bf_appointment laissent
+        `location` vide et mettent le lien de la salle dans
+        `videocall_location`. Sans ce repli, l'événement arrive sans aucun
+        moyen de rejoindre la rencontre.
+        """
+        self.ensure_one()
+        return self.location or self.videocall_location or ""
+
+    def _bf_description_sortante(self):
+        """DESCRIPTION du VEVENT / `description` de Google, en texte brut.
+
+        RFC 5545 §3.8.1.5 : du texte. Pousser le champ Html tel quel envoyait
+        des `<p>…</p>` littéraux dans tous les clients d'agenda.
+        """
+        self.ensure_one()
+        return html2plaintext(self.description or "").strip()
+
+    # --- Le lien vers l'ordre du jour dans la copie Google -----------------
+    #
+    # Google n'a pas d'équivalent de la propriété URL d'un VEVENT (RFC 5545
+    # §3.8.4.6), que portent le .ics et la copie Nextcloud depuis la 2.30. Le
+    # lien part donc en DERNIÈRE LIGNE de la description, et seulement là.
+    #
+    # ⚠️ La porte est « tous les invités sont internes » (`_bf_agenda_link()`
+    # SANS partenaire), PAS celle du propriétaire de l'agenda qu'emploie la
+    # copie Nextcloud. Une copie Nextcloud n'est jamais réémise aux invités
+    # (`x-nc-scheduling: false`) ; un événement Google, lui, apparaît dans
+    # l'agenda de chaque invité qui utilise Google, même poussé en
+    # `sendUpdates="none"`, et la description est la même pour tous.
+    #
+    # 🔴 Cette porte-ci ne voit que les participants d'ODOO, et la passe
+    # entrante n'y met que les adresses qui ont une fiche de contact : un
+    # client invité directement chez Google, sans fiche, lui est invisible.
+    # Le backend refait donc la porte sur la copie de GOOGLE avant chaque
+    # écriture (`_bf_ligne_odj_permise`).
+    #
+    # 🔴 La ligne ne revient JAMAIS dans Odoo : la passe entrante la retire
+    # (`_bf_sans_ligne_odj`) avant de comparer à l'écho et d'écrire. Sinon le
+    # lien s'ajouterait à la description de la fiche à chaque passe, puis
+    # partirait, SANS porte, dans les invitations et la copie Nextcloud. Le
+    # retrait vaut où que soit la ligne (du texte peut s'ajouter après elle
+    # sur un mobile), et aussi dans le HTML qu'écrit Google Agenda web.
+    # Le libellé est sensible à la casse et ancré en début de ligne (ou après
+    # une balise) : « voir l'Agenda : <lien> » au milieu d'une phrase reste
+    # tel quel. Google Agenda web peut
+    # remplacer les espaces autour du deux-points par des insécables.
+    _BF_ODJ_LIGNE_RE = re.compile(
+        r"[ \t]*(?:Ordre du jour|Agenda)(?: |\xa0):(?: |\xa0)"
+        r"https?://\S+/odoo/meeting\.agenda/\d+[ \t]*")
+    _BF_ODJ_HTML_RE = re.compile(
+        r"(?:\s|(?i:<br\s*/?>))*(?:^|(?<=[>\n]))(?i:<(?:b|i|u|span)\b[^>]*>)*"
+        r"(?:Ordre du jour|Agenda)(?: |\xa0|&nbsp;):(?: |\xa0|&nbsp;)(?:<[^>]+>)*"
+        r"https?://[^\s<>\"]+/odoo/meeting\.agenda/\d+(?i:</(?:a|b|i|u|span)>)*"
+        r"(?=\s*(?:(?i:<br\s*/?>)|(?i:</?(?:p|div|li)\b)|$))")
+    _BF_HTML_RE = re.compile(r"<(?:br|a|p|div|b|i|u|span|ul|ol|li)\b", re.IGNORECASE)
+
+    def _bf_ligne_odj_google(self, lang=None):
+        """« Ordre du jour : <lien> », ou "" s'il n'y a rien à montrer.
+
+        sudo : la porte ne dépend pas de qui déclenche la poussée. Un collègue
+        sans les Rencontres qui déplace la rencontre ne doit pas retirer le lien
+        de l'agenda Google des autres (la copie Google est la même pour tous ;
+        ce n'est pas un courriel rédigé pour lui). Qui ouvre le lien sans droit
+        de lecture sur l'OdJ voit un refus d'Odoo, rien de plus : le lien
+        interne ne dit qu'une chose, que la rencontre a un OdJ.
+
+        Lien MOU vers bf_meeting (`hasattr`), comme `build_ics`.
+        """
+        self.ensure_one()
+        if not hasattr(self, "_bf_agenda_link"):
+            return ""
+        try:
+            lien = self.sudo()._bf_agenda_link()
+        except Exception as e:  # noqa: BLE001 - la poussée part sans la ligne
+            _logger.warning(
+                "Lien d'OdJ incalculable pour l'événement %s : la copie Google "
+                "part sans lui (%s)", self.id, e)
+            return ""
+        if not lien:
+            return ""
+        libelle = "Agenda" if (lang or "").startswith("en") else "Ordre du jour"
+        return "%s : %s" % (libelle, lien)
+
+    def _bf_description_google(self, lang=None):
+        """La description poussée chez Google : celle d'Odoo, plus le lien d'OdJ."""
+        self.ensure_one()
+        texte = self._bf_description_sortante()
+        ligne = self._bf_ligne_odj_google(lang)
+        if not ligne:
+            return texte
+        return "%s\n\n%s" % (texte, ligne) if texte else ligne
+
+    @api.model
+    def _bf_sans_ligne_odj(self, texte):
+        """Retire la ou les lignes d'OdJ qu'Odoo a lui-même ajoutées.
+
+        Rend le texte INTACT quand il n'en porte aucune. Sinon : chaque ligne
+        qui n'est QUE « Ordre du jour : <…>/odoo/meeting.agenda/<n> » part, où
+        qu'elle soit, avec la ligne vide qui la précédait ; le reste n'est pas
+        touché, à part les blancs de fin.
+        """
+        texte = texte or ""
+        if "meeting.agenda/" not in texte:
+            return texte
+        if self._BF_HTML_RE.search(texte):
+            sans = self._BF_ODJ_HTML_RE.sub("", texte)
+            if sans != texte:
+                return sans.rstrip()
+            # Rien en HTML : un texte brut peut porter un faux air de balise
+            # (« x <b y ») ; on retente ligne à ligne.
+        lignes = texte.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+        gardees, retiree = [], False
+        for i, ligne in enumerate(lignes):
+            if self._BF_ODJ_LIGNE_RE.fullmatch(ligne):
+                retiree = True
+                suivante = lignes[i + 1] if i + 1 < len(lignes) else ""
+                if gardees and not gardees[-1].strip() and not suivante.strip():
+                    gardees.pop()
+                continue
+            gardees.append(ligne)
+        if not retiree:
+            return texte
+        return "\n".join(gardees).rstrip()
+
+    def _bf_google_pousser_odj(self):
+        """Ajuste la seule ligne d'OdJ de la copie Google, sans rien d'autre.
+
+        Lire puis réécrire la description CHEZ GOOGLE, et non celle d'Odoo : un
+        événement venu de Google (`x_sync_source = google`) ne repart jamais
+        d'Odoo (anti-boucle de `_trigger_google_sync`), et sa description peut
+        avoir changé là-bas depuis la dernière passe. Le patch ne porte que
+        `description`, et ne part que si la ligne change vraiment.
+
+        Les séries nées dans Odoo sont laissées de côté, comme partout dans la
+        poussée vers Google. ⚠️ Une série née chez GOOGLE arrive, elle, en
+        instances autonomes (`singleEvents`) : la ligne va sur l'instance, ce
+        qui en fait une exception chez Google, et la porte se juge sur elle.
+
+        ⚠️ Le patch part pendant la transaction de l'ordre du jour. Si elle
+        est annulée, Google garde l'état poussé ; la passe entrante suivante le
+        recalcule (`_bf_soigner_ligne_odj`) dès que la ligne est là.
+
+        Ne lève jamais : un OdJ s'enregistre même quand Google ne répond pas.
+        """
+        Backend = self.env["calendar.google.backend"]
+        for event in self:
+            config = event.x_nc_calendar_id.sudo()
+            if (not config or config.backend_type != "google" or not config.active
+                    or config.sync_direction == "nc_to_odoo"):
+                continue
+            if not event.x_nc_uid or event.recurrence_id or event.recurrency:
+                continue
+            # Pas de statut « success » : il effacerait l'erreur d'une passe
+            # entrante. Un point de sauvegarde par événement : une écriture
+            # refusée (ligne de config verrouillée par une passe concurrente)
+            # n'avorte pas la transaction de l'ordre du jour.
+            try:
+                with self.env.cr.savepoint():
+                    Backend.push_ligne_odj(config, event)
+            except Exception as e:  # noqa: BLE001 - journalisé, jamais bloquant
+                _logger.error(
+                    "Lien d'OdJ non poussé vers Google pour l'événement %s : %s",
+                    event.id, e)
+                try:
+                    with self.env.cr.savepoint():
+                        config.update_sync_status("error", f"Google OdJ: {e}")
+                except Exception:  # noqa: BLE001
+                    _logger.exception("Statut de synchro non écrit")
+
     def _get_sync_payload(self, action):
         """Prepare payload for n8n webhook.
 
@@ -192,17 +462,11 @@ class CalendarEvent(models.Model):
                 "start": self.start.isoformat() if self.start else None,
                 "stop": self.stop.isoformat() if self.stop else None,
                 "allday": self.allday,
-                # CalDAV n'a pas de champ « lien de visioconférence » : le
-                # VEVENT ne porte que LOCATION. Les rendez-vous pris via
-                # bf_appointment laissent `location` vide et rangent le lien
-                # de la salle dans `videocall_location`, qui n'était jamais
-                # poussé — l'événement arrivait donc dans Nextcloud sans
-                # aucun moyen de rejoindre la rencontre.
-                "location": self.location or self.videocall_location or "",
-                # DESCRIPTION est du texte brut en RFC 5545 : pousser le champ
-                # Html tel quel envoyait des `<p>…</p>` littéraux dans tous les
-                # clients d'agenda.
-                "description": html2plaintext(self.description or "").strip(),
+                # Lieu et description : mêmes aides que la poussée Google et
+                # que les retouches, pour qu'un seul endroit décide
+                # du repli `videocall_location` et de la mise en texte brut.
+                "location": self._bf_lieu_sortant(),
+                "description": self._bf_description_sortante(),
                 "privacy": self.privacy,
                 "show_as": self.show_as,
                 # CATEGORIES du VEVENT (RFC 5545 §3.8.1.2) : les étiquettes
@@ -377,7 +641,7 @@ class CalendarEvent(models.Model):
                 )
                 config.update_sync_status("error", str(e))
 
-    def _trigger_google_sync(self, action):
+    def _trigger_google_sync(self, action, champs=None):
         """Push event change directly to Google Calendar API.
 
         Called from create/write/unlink when the event's config uses
@@ -386,6 +650,9 @@ class CalendarEvent(models.Model):
 
         Args:
             action: 'create', 'update', or 'delete'
+            champs: les champs qu'Odoo vient d'écrire, quand on les connaît.
+                Sert à ne pas réécrire chez Google ce qu'Odoo n'a pas touché :
+                voir `push_update`.
         """
         GoogleBackend = self.env["calendar.google.backend"]
         for event in self:
@@ -426,7 +693,8 @@ class CalendarEvent(models.Model):
                         "success", f"Google create: {event.name}"
                     )
                 elif action == "update":
-                    gid, etag = GoogleBackend.push_update(config, event)
+                    gid, etag = GoogleBackend.push_update(
+                        config, event, champs=champs)
                     event.with_context(
                         skip_nc_sync=True,
                         skip_google_sync=True,
@@ -509,6 +777,58 @@ class CalendarEvent(models.Model):
                     owner_cal_cache[organizer_uid] = default_cfg.id
             return owner_cal_cache[organizer_uid]
 
+        agenda_propre_cache = {}
+
+        def _agenda_propre_de(organizer_uid):
+            """L'agenda Google de l'organisateur LUI-MÊME, s'il n'en a qu'un.
+
+            Sans agenda par défaut global, aucun événement créé dans Odoo
+            n'atteignait jamais Google, parce que le routage ne s'essayait
+            qu'avec un défaut réglé. Le cas typique : chaque personne a sa
+            configuration sur son propre agenda Google `primary`, et rien
+            d'autre.
+
+            🔴 Sans défaut, on ne peut PAS se replier sur « la seule
+            configuration active de l'organisateur » : une personne peut n'en
+            détenir qu'une, qui reflète l'agenda d'une autre organisation.
+            C'est le défaut corrigé en 18.0.2.28.0 — ses événements
+            personnels partaient chez un client.
+
+            🔴 Et « un agenda `primary` est celui de son détenteur » ne suffit
+            pas : `primary` se résout contre le JETON OAuth. Un compte de
+            service peut avoir autorisé l'agenda personnel d'un tiers, donc
+            un `primary` qui n'est pas celui de son détenteur. Le repli exige
+            donc AUSSI que le compte autorisé soit une adresse du détenteur
+            (`_bf_google_compte_est_le_sien`).
+            """
+            if organizer_uid not in agenda_propre_cache:
+                primaires = cfg_model.search(
+                    [
+                        ("active", "=", True),
+                        ("calendar_owner_id", "=", organizer_uid),
+                        ("backend_type", "=", "google"),
+                    ]
+                ).filtered(
+                    lambda c: (c.google_calendar_id or "primary") == "primary"
+                )
+                propres = primaires.filtered(
+                    lambda c: c.calendar_owner_id._bf_google_compte_est_le_sien()
+                )
+                if primaires and not propres:
+                    # Sur une base sans agenda par défaut, ce repli est le
+                    # SEUL chemin de routage : un rejet muet laisserait tout ce
+                    # qu'on crée dans Odoo rester local sans une trace.
+                    _logger.info(
+                        "Routage : l'agenda Google de %s n'est pas retenu, le "
+                        "compte autorisé n'est pas une de ses adresses. Ce "
+                        "qu'il crée dans Odoo reste local.",
+                        primaires[:1].calendar_owner_id.login,
+                    )
+                agenda_propre_cache[organizer_uid] = (
+                    propres.id if len(propres) == 1 else False
+                )
+            return agenda_propre_cache[organizer_uid]
+
         # A calendar given by the context (the « Events » screen of a config)
         # is an explicit choice, like one in vals: taken before the routing,
         # so the event is stamped below. Left to super().create(), it landed
@@ -517,13 +837,13 @@ class CalendarEvent(models.Model):
         for vals in vals_list:
             if ctx_cal_id and "x_nc_calendar_id" not in vals:
                 vals["x_nc_calendar_id"] = ctx_cal_id
-            if (
-                default_cfg
-                and not vals.get("x_nc_calendar_id")
-                and not vals.get("x_sync_source")
-            ):
+            if not vals.get("x_nc_calendar_id") and not vals.get("x_sync_source"):
                 organizer_uid = vals.get("user_id") or self.env.uid
-                cal_id = _calendar_for_organizer(organizer_uid)
+                cal_id = (
+                    _calendar_for_organizer(organizer_uid)
+                    if default_cfg
+                    else _agenda_propre_de(organizer_uid)
+                )
                 if cal_id:
                     vals["x_nc_calendar_id"] = cal_id
 
@@ -701,7 +1021,8 @@ class CalendarEvent(models.Model):
                 backend = record.x_nc_calendar_id.backend_type
                 if backend == "google":
                     if not self.env.context.get("skip_google_sync"):
-                        record._trigger_google_sync("update")
+                        record._trigger_google_sync(
+                            "update", champs=set(vals))
                 else:
                     record._trigger_sync_webhook("update")
 
@@ -995,7 +1316,9 @@ class CalendarEvent(models.Model):
             owner_partner = config.calendar_owner_id.partner_id
         elif config.nextcloud_user:
             owner_user = self.env["res.users"].search(
-                [("login", "=like", config.nextcloud_user + "%")], limit=1
+                [("login", "=like",
+                  self._bf_echapper_like(config.nextcloud_user) + "%")],
+                limit=1,
             )
             if owner_user:
                 owner_partner = owner_user.partner_id
@@ -1006,9 +1329,7 @@ class CalendarEvent(models.Model):
 
         attendee_emails = data.get("attendees", [])
         for email in attendee_emails:
-            partner = self.env["res.partner"].search(
-                [("email", "=ilike", email)], limit=1
-            )
+            partner = self._bf_partenaire_par_courriel(email, existing)
             if partner:
                 partner_ids.add(partner.id)
             else:
@@ -1016,29 +1337,12 @@ class CalendarEvent(models.Model):
                     "Attendee email %s not found in Odoo partners", email
                 )
         if partner_ids:
-            # 🔴 L'aller-retour était ASYMÉTRIQUE. `_get_sync_payload` pousse
-            # volontairement les événements de réservation SANS participants
-            # (sinon le greffon de planification de Nextcloud émet une seconde
-            # invitation iMIP, en concurrence avec notre confirmation brandée —
-            # voir son commentaire). La copie Nextcloud n'en porte donc jamais,
-            # et un `(6, 0, …)` au retour ne peut que les PERDRE : l'événement
-            # se réduit au propriétaire du calendrier.
-            #
-            # Mesuré en production sur une réservation : sept lignes
-            # `calendar.attendee` créées puis détruites, un seul participant
-            # survivant. L'agenda ne disait plus qui était attendu, et le
-            # bouton d'invitation d'Odoo ne s'adressait à personne.
-            #
-            # Pour ces événements l'ingestion est donc ADDITIVE : elle complète,
-            # elle ne remplace pas. Retirer quelqu'un se fait dans Odoo, qui est
-            # la source pour eux. Partout ailleurs, Nextcloud reste la source et
-            # le remplacement est le bon comportement.
-            if existing and existing._bf_odoo_owns_attendees():
-                nouveaux = set(partner_ids) - set(existing.partner_ids.ids)
-                if nouveaux:
-                    vals["partner_ids"] = [(4, pid, 0) for pid in nouveaux]
-            else:
-                vals["partner_ids"] = [(6, 0, list(partner_ids))]
+            # Remplacement, ou complément quand Odoo est la source des
+            # participants : la règle est dans `_bf_commandes_participants`,
+            # partagée avec la passe Google.
+            commandes = self._bf_commandes_participants(existing, partner_ids)
+            if commandes:
+                vals["partner_ids"] = commandes
 
         # Statut de la rencontre (STATUS du VEVENT). Écrit seulement quand le
         # .ics en porte un ET que le champ existe dans cette base : un .ics
@@ -1299,6 +1603,13 @@ class CalendarEvent(models.Model):
         # événement venu de Nextcloud n'y changeait rien : il restait lisible
         # par tous ceux avec qui l'agenda est partagé.
         "privacy": "CLASS", "categ_ids": "CATEGORIES",
+        # Jusqu'à la 2.28, un lieu ou une description changés dans
+        # Odoo sur un événement passé par la lecture ne rejoignaient jamais
+        # Nextcloud : ni la poussée (source `nextcloud`), ni les retouches, qui
+        # ne les portaient pas. Le lien de visio voyage dans LOCATION, d'où
+        # `videocall_location` : une salle créée après l'événement y arrive.
+        "location": "LOCATION", "videocall_location": "LOCATION",
+        "description": "DESCRIPTION",
     }
 
     def _bf_nc_porteur(self):
@@ -1469,6 +1780,57 @@ class CalendarEvent(models.Model):
                 _logger.error("Retouche CalDAV de l'événement %s en échec : %s", event.id, e)
                 config.update_sync_status("error", f"CalDAV update: {e}")
                 event._bf_nc_avertir_echec()
+
+    def _bf_nc_pousser_url(self):
+        """Repousse vers Nextcloud la seule propriété ``URL`` (lien vers l'OdJ).
+
+        🔴 **Sans ce point d'entrée, rien ne partirait jamais.** Lier un ordre
+        du jour à une rencontre n'écrit AUCUN champ de ``calendar.event`` : le
+        lien vit sur ``meeting.agenda.calendar_event_id``, et son inverse est
+        un ``One2many``. Ni ``write()``, ni ``_bf_nc_retouches_a_faire`` ne
+        voient donc passer quoi que ce soit, et la copie Nextcloud garderait
+        pour toujours sa version sans lien. ``bf_meeting`` appelle ici quand un
+        ordre du jour se lie, se délie, s'archive ou s'annule.
+
+        Le partage est exactement celui de ``write()``, pour la même raison :
+        une copie venue de Nextcloud (et toute occurrence de série) se
+        **retouche** propriété par propriété, afin de ne pas écraser ce qui a
+        changé là-bas depuis la dernière lecture ; un événement né dans Odoo se
+        **repousse en entier**, ce que fait déjà n'importe quel changement de
+        titre ou d'heure.
+        """
+        if self.env.context.get("skip_nc_sync"):
+            return
+        retouches = []
+        plein = self.browse()
+        google = self.browse()
+        for event in self:
+            if not event.x_nc_calendar_id:
+                continue
+            if event.x_nc_calendar_id.sudo().backend_type == "google":
+                # Google n'a pas de propriété URL : le lien part en dernière
+                # ligne de la description.
+                google |= event
+                continue
+            if event.recurrence_id:
+                porteur = event._bf_nc_porteur()
+                if not porteur or not porteur._bf_nc_config_pousse():
+                    continue  # série jamais vue dans Nextcloud
+                avant = event.start if event.follow_recurrence else None
+                retouches.append(
+                    (event, event._bf_nc_origine(avant=avant), {"URL"}, None))
+            elif event.x_sync_source in ("nextcloud", "google"):
+                if event.x_sync_source == "nextcloud" and event.x_caldav_href \
+                        and event._bf_nc_config_pousse():
+                    retouches.append((event, None, {"URL"}, None))
+            elif not event.recurrency:
+                plein |= event
+        if google:
+            google._bf_google_pousser_odj()
+        if retouches:
+            self._bf_nc_pousser_retouches(retouches)
+        if plein:
+            plein._trigger_sync_webhook("update")
 
     def _bf_nc_exclusions_a_faire(self):
         """``[(config, url, heure d'origine, journée, titre)]`` des occurrences supprimées seules."""

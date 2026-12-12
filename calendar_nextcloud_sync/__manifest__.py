@@ -151,7 +151,47 @@
     #   tournait, par un autre chemin, il déposait le secret EN CLAIR dans la
     #   page. Le secret, lui, n'a jamais été en danger : l'`inverse` ignore le
     #   vide. Il ignore maintenant aussi le masque et les blancs.
-    "version": "18.0.2.28.1",
+    # 18.0.2.29.0 : la passe entrante Google ne reprend plus ce qui est né
+    #   dans Odoo. Elle posait `x_sync_source = "google"` sur TOUT événement
+    #   relu : comme `write` ne repousse plus un événement marqué `google`, un
+    #   déplacement, un renommage ou un changement de lieu fait dans Odoo
+    #   n'atteignait plus l'agenda Google de l'organisateur. Un événement né
+    #   dans Odoo garde sa source ; une source vide reste marquée `google`. Les
+    #   participants sont appariés APRÈS le rapprochement : une seule règle
+    #   pour les deux passes (`_bf_commandes_participants`, additive quand
+    #   Odoo est la source des participants), et un courriel porté par
+    #   plusieurs fiches ne décide plus seul (la fiche déjà invitée d'abord,
+    #   sinon la plus ancienne). Garde « rencontre commune à deux comptes
+    #   Google » (seulement si l'autre configuration est ACTIVE et appartient
+    #   à un AUTRE compte) ; routage sans agenda par défaut global, limité à
+    #   l'agenda Google `primary` de l'organisateur et seulement si le compte
+    #   autorisé est le sien. Les retouches portent LOCATION (lien de visio en
+    #   repli) et DESCRIPTION (texte brut, X-ALT-DESC retirée avec elle). Une
+    #   poussée Google n'envoie la liste d'invités que si Odoo a écrit ses
+    #   participants, fusionnée avec ceux que Google porte et qu'Odoo ne peut
+    #   pas représenter ; le retrait du dernier invité part enfin. Les portées
+    #   OAuth sont une méthode (`res.users._google_oauth_scopes`), qu'un module
+    #   peut étendre. L'appariement par courriel échappe `%` et `_`. La lecture
+    #   Google ne réécrit plus la description ni le lieu quand la valeur
+    #   entrante est l'écho de ce qu'Odoo vient de pousser. Les classes
+    #   d'essais restées `at_install` passent en `post_install`.
+    # 18.0.2.30.0 : la copie Nextcloud d'une rencontre porte le lien vers son
+    #   ordre du jour (`URL:` du VEVENT, RFC 5545 §3.8.4.6). `bf_meeting`
+    #   appelle `_bf_nc_pousser_url()` quand un ordre du jour se lie, se
+    #   délie, s'archive ou s'annule ; la propriété est RETIRÉE quand Odoo n'a
+    #   plus de lien à dire. La porte est celle du PROPRIÉTAIRE de l'agenda
+    #   Nextcloud : la copie atterrit dans l'agenda d'UNE personne, et toute
+    #   écriture d'ici porte `x-nc-scheduling: false`. Lien MOU vers
+    #   `bf_meeting` (hasattr), dans les deux sens.
+    # 18.0.2.32.0 : le lien vers l'ordre du jour rejoint la copie Google, en
+    #   dernière ligne de la description, puisque l'API n'a pas d'équivalent
+    #   de la propriété URL. Porte « tous les invités internes », relue sur la
+    #   copie de GOOGLE avant chaque écriture (agenda principal, détenteur
+    #   organisateur, invités tous internes) ; retrait de la ligne à la lecture
+    #   entrante (texte brut, CRLF, HTML de Google Agenda web) ; patch de la
+    #   SEULE description quand un OdJ se lie, se délie ou s'annule.
+    #   Occurrences de série laissées de côté. Comprend la 18.0.2.28.1.
+    "version": "18.0.2.32.0",
     "category": "Calendar",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

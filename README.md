@@ -530,7 +530,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bluefox_branding` | Symbifox Branding | 18.0.3.35.1 | BUSL-1.1 | Per-company brand color + email layout overrides driven by the company brand fields of `bf_onboarding_base` (CSS variables injected via QWeb layout — no SCSS recompile) |
 | `bluefox_branding_contract` | Branding: Contract Emails | 18.0.1.0.0 | AGPL-3 | Rebrands the two contract emails (contract sent, contract changed) of the OCA contract module |
 | `bluefox_branding_helpdesk` | Branding: Helpdesk Emails | 18.0.1.0.0 | AGPL-3 | Rebrands the three ticket emails (assignment, stage change, closing) of the OCA helpdesk_mgmt module |
-| `calendar_nextcloud_sync` | Calendar Nextcloud Sync | 18.0.2.28.1 | LGPL-3 | Bidirectional calendar synchronization between Odoo and Nextcloud over CalDAV, and Google Calendar (API v3/OAuth2) |
+| `calendar_nextcloud_sync` | Calendar Nextcloud Sync | 18.0.2.32.0 | LGPL-3 | Bidirectional calendar synchronization between Odoo and Nextcloud over CalDAV, and Google Calendar (API v3/OAuth2) |
 | `contacts_nextcloud_sync` | Contacts Nextcloud Sync | 18.0.1.3.0 | LGPL-3 | Sync Odoo contacts with a Nextcloud address book via CardDAV |
 | `daily_todo_digest` | Daily To-Do Digest | 18.0.3.0.0 | LGPL-3 | Daily email digest with activities, overdue tasks, and a week-ahead view |
 | `hosting_management` | Gestion d'hébergement | 18.0.2.68.10 | BUSL-1.1 | Manage hosting services, client computer parks (endpoints, BitLocker, Action1 sync) and software license pools |

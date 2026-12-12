@@ -14,3 +14,7 @@ from . import test_retouche
 from . import test_classe_categories
 from . import test_routage_defaut
 from . import test_facade_reglages
+from . import test_google_source
+from . import test_lieu_description
+from . import test_url_odj
+from . import test_odj_google

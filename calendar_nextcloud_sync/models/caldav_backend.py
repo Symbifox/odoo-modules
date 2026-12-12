@@ -72,9 +72,16 @@ _VTIMEZONE_CACHE = {}
 
 # Ce qu'une retouche réécrit dans un VEVENT. DURATION y est parce qu'un DTEND
 # posé à côté d'un DURATION resté en place rendrait le VEVENT invalide
-# (RFC 5545 §3.6.1 : l'un OU l'autre).
+# (RFC 5545 §3.6.1 : l'un OU l'autre). X-ALT-DESC y est parce qu'un client qui
+# la porte l'affiche AU LIEU de DESCRIPTION : laissée en place, elle montrerait
+# l'ancien texte. X-APPLE-STRUCTURED-LOCATION, de même, pour le lieu.
+# ⚠️ Documentaire : la liste EFFECTIVE est calculée par `_a_retirer` à partir
+# des lignes neuves et des `props` visées. Personne ne lit cette constante.
 RETOUCHE_PROPS = ("DTSTART", "DTEND", "DURATION", "SUMMARY", "STATUS",
-                  "TRANSP", "SEQUENCE", "DTSTAMP", "LAST-MODIFIED")
+                  "TRANSP", "LOCATION", "DESCRIPTION", "X-ALT-DESC",
+                  "X-APPLE-STRUCTURED-LOCATION", "CLASS", "CATEGORIES",
+                  "URL",
+                  "SEQUENCE", "DTSTAMP", "LAST-MODIFIED")
 
 # Ce qu'une exception ne recopie pas de sa série : une instance surchargée n'a
 # pas de règle (RFC 5545 §3.8.5.3), et son RECURRENCE-ID est le sien.
@@ -234,13 +241,56 @@ class RessourceInattendue(Exception):
     """
 
 
-def garder_params(bloc, nouvelles, noms=("SUMMARY",)):
+# Propriétés dont un ALTREP ne doit PAS suivre une valeur réécrite : il pointe
+# une autre représentation de CETTE valeur. ⚠️ Pas SUMMARY : un
+# `SUMMARY;ALTREP="…"` renommé garde son paramètre depuis la 2.25, et un essai
+# le tient (`test_deux_points_dans_un_parametre_entre_guillemets`).
+ALTREP_NE_SUIT_PAS = ("DESCRIPTION", "LOCATION")
+
+
+def sans_altrep(params):
+    """``params`` sans son paramètre ALTREP (voir `garder_params`).
+
+    Le découpage respecte les guillemets : une valeur de paramètre peut porter
+    un `;` ou un `:` (RFC 5545 §3.1.1), et couper dessus mutilerait la ligne —
+    le défaut déjà corrigé dans le lecteur.
+    """
+    if not params or "ALTREP" not in params.upper():
+        return params
+    morceaux, courant, entre_guillemets = [], [], False
+    for car in params.lstrip(";"):
+        if car == '"':
+            entre_guillemets = not entre_guillemets
+            courant.append(car)
+        elif car == ";" and not entre_guillemets:
+            morceaux.append("".join(courant))
+            courant = []
+        else:
+            courant.append(car)
+    morceaux.append("".join(courant))
+    garde = [m for m in morceaux
+             if m.strip() and not m.strip().upper().startswith("ALTREP")]
+    return (";" + ";".join(garde)) if garde else ""
+
+
+def garder_params(bloc, nouvelles, noms=("SUMMARY", "LOCATION", "DESCRIPTION")):
     """Reporte sur les lignes neuves les paramètres des lignes qu'elles remplacent.
 
     Un SUMMARY;LANGUAGE=fr-CA réécrit sans son paramètre perdait sa langue.
+    LOCATION et DESCRIPTION en portent aussi (LANGUAGE).
+
+    ⚠️ Sauf ALTREP sur LOCATION et DESCRIPTION (`ALTREP_NE_SUIT_PAS`) : il
+    pointe une autre représentation de la valeur — la jumelle en Html d'une
+    description — qu'un client comme Outlook affiche À LA PLACE du texte.
+    Reporté sur un texte neuf, il ferait afficher l'ancienne version.
     """
-    anciens = {nom_prop(ligne): params_prop(ligne) for _i, ligne in props_de_tete(bloc)
-               if nom_prop(ligne) in noms}
+    anciens = {}
+    for _i, ligne in props_de_tete(bloc):
+        nom = nom_prop(ligne)
+        if nom not in noms:
+            continue
+        params = params_prop(ligne)
+        anciens[nom] = sans_altrep(params) if nom in ALTREP_NE_SUIT_PAS else params
     sortie = []
     for ligne in nouvelles:
         nom = nom_prop(ligne)
@@ -459,7 +509,46 @@ class CalDavBackend(models.AbstractModel):
         return list(lines or [])
 
     @api.model
-    def build_ics(self, event, payload=None):
+    @api.model
+    def _bf_agenda_url(self, event, config=None):
+        """Lien vers l'ordre du jour de la rencontre, ou ``False``.
+
+        🔴 **Lien MOU** vers ``bf_meeting`` (``hasattr``, aucun import, aucune
+        dépendance) : ce module tourne aussi sur des bases qui n'ont pas
+        d'ordre du jour. Même décision que ``bf_ics_sequence`` et
+        ``bf_event_status``.
+
+        ⚠️ **La porte n'est pas celle du ``.ics`` des courriels**, et c'est
+        voulu. Le ``.ics`` d'un courriel part en UN SEUL exemplaire à tout le
+        monde, invités externes compris : il exige donc que tous les invités
+        soient internes (``_bf_agenda_link()`` sans partenaire). Cette
+        copie-ci atterrit dans l'agenda d'UNE personne, le propriétaire de la
+        configuration, et toute écriture CalDAV d'ici porte
+        ``x-nc-scheduling: false`` (voir ``NO_SCHEDULING_HEADERS``), donc
+        Nextcloud ne la réémet à personne. La porte est celle de ce
+        propriétaire-là, comme ``calendar.attendee.bf_agenda_url`` pour
+        l'invitation que le cœur envoie invité par invité.
+
+        Sans configuration (les essais, un appelant à venir), on retombe sur
+        la porte stricte : mieux vaut taire le lien que l'écrire pour
+        quelqu'un dont on ne sait rien.
+        """
+        if not hasattr(event, "_bf_agenda_link"):
+            return False
+        partenaire = None
+        if config is not None:
+            proprietaire = getattr(config, "calendar_owner_id", False)
+            if proprietaire:
+                partenaire = proprietaire.partner_id
+        try:
+            return event._bf_agenda_link(partner=partenaire)
+        except Exception:  # noqa: BLE001 - un lien absent ne doit jamais empêcher une poussée
+            _logger.warning(
+                "Lien d'ordre du jour illisible pour l'événement %s, "
+                "la copie Nextcloud part sans URL", event.id)
+            return False
+
+    def build_ics(self, event, payload=None, config=None):
         """VEVENT complet d'un événement non récurrent.
 
         ⚠️ Les données viennent de ``_get_sync_payload`` et NON des champs du
@@ -569,6 +658,17 @@ class CalDavBackend(models.AbstractModel):
         if data.get("status") in ("TENTATIVE", "CONFIRMED", "CANCELLED"):
             lines.append("STATUS:%s" % data["status"])
 
+        # RFC 5545 §3.8.4.6 : l'URL d'un VEVENT pointe une ressource qui le
+        # décrit. Chez nous, l'ordre du jour de la rencontre. Valeur de type
+        # URI : elle ne s'échappe PAS comme un TEXT (une virgule ou un
+        # point-virgule échappés casseraient le lien), elle se plie seulement,
+        # ce que fait `_fold` sur toutes les lignes à la sortie.
+        # ⚠️ Et elle ne fait PAS monter SEQUENCE : un lien qui apparaît n'est
+        # pas un déplacement de la rencontre.
+        agenda_url = self._bf_agenda_url(event, config)
+        if agenda_url:
+            lines.append("URL:%s" % agenda_url)
+
         organizer = data.get("organizer") or {}
         if organizer.get("email"):
             lines.append(
@@ -663,7 +763,7 @@ class CalDavBackend(models.AbstractModel):
                 % (config.display_name, event.id)
             )
 
-        body = self.build_ics(event, payload=payload)
+        body = self.build_ics(event, payload=payload, config=config)
         response = requests.put(
             url,
             data=body.encode("utf-8"),
@@ -824,10 +924,12 @@ class CalDavBackend(models.AbstractModel):
         return "%s:%s" % (prop, valeur.strftime("%Y%m%dT%H%M%SZ"))
 
     @api.model
-    def _lignes_retouche(self, event, params_serie, vtimezones, sequence, props):
+    def _lignes_retouche(self, event, params_serie, vtimezones, sequence,
+                         props, config=None):
         """Les propriétés que l'écriture d'Odoo a touchées, et elles seules.
 
-        ``props`` ⊂ {"DATES", "SUMMARY", "STATUS", "TRANSP", "CLASS", "CATEGORIES"} : ce que les champs
+        ``props`` ⊂ {"DATES", "SUMMARY", "STATUS", "TRANSP", "CLASS",
+        "CATEGORIES", "LOCATION", "DESCRIPTION"} : ce que les champs
         écrits disent. Réécrire aussi ce qu'on n'a pas touché ramènerait dans
         Nextcloud la vue d'Odoo, peut-être périmée : une annulation faite au
         téléphone depuis la dernière lecture serait défaite par un simple
@@ -866,6 +968,29 @@ class CalDavBackend(models.AbstractModel):
             lignes.append("CLASS:%s" % CLASSE_DE_CONFIDENTIALITE[event.privacy])
         if "CATEGORIES" in props and event.categ_ids:
             lignes.append(self._ligne_categories(event.categ_ids.mapped("name")))
+        # LOCATION et DESCRIPTION, même règle que CLASS et CATEGORIES : vides
+        # dans Odoo, la propriété est RETIRÉE (voir `_a_retirer`), sinon un lieu
+        # effacé dans Odoo restait dans Nextcloud et y revenait à la lecture
+        # suivante. Les deux passent par les aides de `calendar.event`, celles
+        # de la poussée complète : le lien de visio sert de lieu de repli, et la
+        # description part en texte brut.
+        if "LOCATION" in props:
+            lieu = event._bf_lieu_sortant()
+            if lieu:
+                lignes.append("LOCATION:%s" % self._escape_ics(lieu))
+        if "DESCRIPTION" in props:
+            texte = event._bf_description_sortante()
+            if texte:
+                lignes.append("DESCRIPTION:%s" % self._escape_ics(texte))
+        # URL : la propriete est RETIREE quand Odoo n'a plus de lien a dire
+        # (voir `_a_retirer`), sinon l'ordre du jour d'une rencontre dont l'OdJ
+        # a ete annule ou detache resterait atteignable depuis Nextcloud, et y
+        # reviendrait a la lecture suivante. Meme regle que CLASS, CATEGORIES,
+        # LOCATION et DESCRIPTION.
+        if "URL" in props:
+            lien = self._bf_agenda_url(event, config)
+            if lien:
+                lignes.append("URL:%s" % lien)
         sequence = (sequence or 0) + 1
         if "bf_ics_sequence" in event._fields:
             sequence = max(sequence, event.bf_ics_sequence or 0)
@@ -880,15 +1005,29 @@ class CalDavBackend(models.AbstractModel):
     def _a_retirer(nouvelles, props=()):
         """Les propriétés remplacées : celles qu'on écrit, plus DURATION avec DTEND.
 
-        Plus CLASS et CATEGORIES dès qu'Odoo les a touchées, même sans ligne
-        neuve : c'est ainsi qu'une confidentialité ou une étiquette retirée
-        dans Odoo disparaît aussi de Nextcloud. Toutes les lignes CATEGORIES
-        partent (RFC 5545 en permet plusieurs), pour n'en garder qu'une.
+        Plus CLASS, CATEGORIES, LOCATION et DESCRIPTION dès qu'Odoo les a
+        touchées, même sans ligne neuve : c'est ainsi qu'une confidentialité,
+        une étiquette, un lieu ou une description retirés dans Odoo
+        disparaissent aussi de Nextcloud. Toutes les lignes CATEGORIES partent
+        (RFC 5545 en permet plusieurs), pour n'en garder qu'une. Avec
+        DESCRIPTION part X-ALT-DESC, la jumelle en Html que certains clients
+        affichent à sa place.
         """
         noms = {nom_prop(ligne) for ligne in nouvelles}
         if "DTEND" in noms:
             noms.add("DURATION")
-        noms |= set(props) & {"CLASS", "CATEGORIES"}
+        noms |= set(props) & {"CLASS", "CATEGORIES", "LOCATION",
+                              "DESCRIPTION", "URL"}
+        if "DESCRIPTION" in props:
+            noms.add("X-ALT-DESC")
+        # Même raison pour le lieu : Apple Calendar écrit
+        # `X-APPLE-STRUCTURED-LOCATION` à côté de LOCATION et la PRÉFÈRE pour
+        # l'affichage et l'itinéraire. Laissée en place, l'iPhone router
+        # encore vers l'ancienne adresse. ⚠️ Raisonnement par analogie avec
+        # X-ALT-DESC : la présence de cette propriété dans les .ics réels n'a
+        # pas été mesurée.
+        if "LOCATION" in props:
+            noms.add("X-APPLE-STRUCTURED-LOCATION")
         return noms
 
     def _ligne_categories(self, noms):
@@ -965,7 +1104,8 @@ class CalDavBackend(models.AbstractModel):
             params = next((params_prop(ligne) for _i, ligne in tete
                            if nom_prop(ligne) == "DTSTART"), "")
             nouvelles = garder_params(bloc, self._lignes_retouche(
-                event, params, sync_config._ics_vtimezones(texte), self._sequence(bloc), props))
+                event, params, sync_config._ics_vtimezones(texte), self._sequence(bloc),
+                props, config=config))
             neuf = retoucher_bloc(bloc, nouvelles, self._a_retirer(nouvelles, props))
             if self._equivalents(bloc, neuf):
                 return None
@@ -1017,7 +1157,7 @@ class CalDavBackend(models.AbstractModel):
                 if self._meme_instant(rid, origine, serie_en_jours, vtz):
                     bloc = lignes[debut:fin + 1]
                     nouvelles = public_explicite(garder_params(bloc, self._lignes_retouche(
-                        event, params, vtz, self._sequence(bloc), props)))
+                        event, params, vtz, self._sequence(bloc), props, config=config)))
                     neuf = retoucher_bloc(bloc, nouvelles, self._a_retirer(nouvelles, props))
                     if self._equivalents(bloc, neuf):
                         return None
@@ -1027,7 +1167,8 @@ class CalDavBackend(models.AbstractModel):
             # Une exception neuve porte toujours SA date : celle copiée du
             # maître serait la première de la série.
             nouvelles = public_explicite(garder_params(m_bloc, self._lignes_retouche(
-                event, params, vtz, self._sequence(m_bloc), set(props) | {"DATES"})))
+                event, params, vtz, self._sequence(m_bloc), set(props) | {"DATES"},
+                config=config)))
             neuf = retoucher_bloc(copie, nouvelles, self._a_retirer(nouvelles, props))
             dernier = max([m_fin] + [fin for _d, fin, _r in exceptions])
             return self._assembler(lignes[:dernier + 1] + neuf + lignes[dernier + 1:])
@@ -1061,7 +1202,8 @@ class CalDavBackend(models.AbstractModel):
                 bloc = sortie[debut:fin + 1]
                 params = next((params_prop(ligne) for _i, ligne in props_de_tete(bloc)
                                if nom_prop(ligne) == "DTSTART"), "")
-                nouvelles = self._lignes_retouche(event, params, vtz, self._sequence(bloc), props)
+                nouvelles = self._lignes_retouche(event, params, vtz, self._sequence(bloc),
+                                                  props, config=config)
                 neuf = retoucher_bloc(bloc, nouvelles, self._a_retirer(nouvelles, props))
                 if not self._equivalents(bloc, neuf):
                     sortie[debut:fin + 1] = neuf

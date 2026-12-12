@@ -13,7 +13,7 @@ from odoo import Command
 from odoo.tests import TransactionCase, tagged
 
 
-@tagged("calendar_nextcloud_sync", "caldav_ics")
+@tagged("calendar_nextcloud_sync", "caldav_ics", "post_install", "-at_install")
 class TestCalDavIcsTimezone(TransactionCase):
 
     @classmethod

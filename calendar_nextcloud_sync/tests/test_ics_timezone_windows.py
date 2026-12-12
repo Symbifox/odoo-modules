@@ -53,7 +53,7 @@ def _ics(vtimezone, dtstart, dtend, tzid="New Zealand Standard Time"):
     )
 
 
-@tagged("calendar_nextcloud_sync", "caldav_ics")
+@tagged("calendar_nextcloud_sync", "caldav_ics", "post_install", "-at_install")
 class TestIcsTimezoneWindows(TransactionCase):
 
     @classmethod

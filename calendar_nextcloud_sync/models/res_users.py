@@ -244,6 +244,35 @@ class ResUsers(models.Model):
             _add(token)
         return result
 
+    def _bf_google_compte_est_le_sien(self):
+        """Le compte Google autorisé par cette personne est-il le SIEN ?
+
+        🔴 `primary` se résout contre le JETON OAuth, pas contre l'identité
+        Odoo : un compte de service peut avoir autorisé l'agenda de quelqu'un
+        d'autre. « Un agenda `primary` est, par construction, celui de son
+        détenteur » est donc faux, et c'est ce que le routage sans agenda par
+        défaut global supposait : archiver la config par défaut aurait
+        envoyé les événements créés dans Odoo vers l'agenda personnel d'un
+        tiers, le défaut de la 18.0.2.28.0 par la voie Google.
+
+        Vrai seulement si l'adresse du compte autorisé est une des siennes :
+        identifiant, courriel, courriel de sa fiche, ou alias qu'elle a
+        elle-même déclarés.
+        """
+        self.ensure_one()
+        autorise = (self.sudo().x_google_email or "").strip().lower()
+        if not autorise:
+            return False
+        siennes = set()
+        for valeur in (self.login, self.email,
+                       self.partner_id.email if self.partner_id else None):
+            if valeur and valeur.strip():
+                siennes.add(valeur.strip().lower())
+        for alias in self._split_google_self_addresses(
+                self.sudo().x_google_self_addresses):
+            siennes.add(alias)
+        return autorise in siennes
+
     def _google_encrypt(self, value):
         """Reuse the sync config's Fernet helpers (same ICP key)."""
         if not value:
@@ -318,7 +347,9 @@ class ResUsers(models.Model):
                 "Go to Settings > Calendar > Google Calendar to set them."
             ))
 
-        scopes = (sudo.x_google_oauth_scope or " ".join(GOOGLE_SCOPES)).split()
+        scopes = (
+            sudo.x_google_oauth_scope or " ".join(self._google_oauth_scopes())
+        ).split()
         # Pass the stored expiry so google-auth can detect an expired token
         # and refresh it proactively. Without it, creds.expiry is None,
         # creds.expired is always False, creds.valid is always True, and the
@@ -391,6 +422,25 @@ class ResUsers(models.Model):
 
         return creds
 
+    @api.model
+    def _google_oauth_scopes(self):
+        """Portées demandées à Google au consentement.
+
+        Un seul jeton par usager sert tous les modules qui parlent à Google :
+        un module qui en a besoin d'une autre (les contacts, par exemple)
+        hérite de cette méthode et l'ajoute. Google ne rend un jeton de
+        rafraîchissement couvrant la nouvelle portée qu'après un nouveau
+        consentement, d'où l'intérêt de tout demander d'un coup.
+
+        ⚠️ Une méthode et non la constante du module : lue partout en
+        constante, elle ne pourrait pas être étendue, et un module qui en
+        hérite (les contacts Google, par exemple) la perdrait.
+        Son `super()` serait tombé en AttributeError, et le consentement suivant
+        n'aurait plus demandé que l'agenda — la portée des contacts n'étant plus
+        demandée, se reconnecter ne l'aurait pas réparé.
+        """
+        return list(GOOGLE_SCOPES)
+
     def _store_google_tokens(self, credentials, email=None):
         """Persist tokens returned by the OAuth callback.
 
@@ -404,7 +454,9 @@ class ResUsers(models.Model):
                 credentials.token
             ),
             "x_google_oauth_expiry": credentials.expiry,
-            "x_google_oauth_scope": " ".join(credentials.scopes or GOOGLE_SCOPES),
+            "x_google_oauth_scope": " ".join(
+                credentials.scopes or self._google_oauth_scopes()
+            ),
             "x_google_oauth_state": False,
         }
         if credentials.refresh_token:

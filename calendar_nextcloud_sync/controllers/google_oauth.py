@@ -161,8 +161,12 @@ def _build_flow():
             "redirect_uris": [_redirect_uri()],
         }
     }
+    # Les portées viennent de res.users : un module qui partage le jeton
+    # (les contacts Google, par exemple) y ajoute la sienne sans toucher à ce
+    # contrôleur.
+    scopes = request.env["res.users"].sudo()._google_oauth_scopes()
     flow = Flow.from_client_config(
-        client_config, scopes=GOOGLE_SCOPES, redirect_uri=_redirect_uri()
+        client_config, scopes=scopes, redirect_uri=_redirect_uri()
     )
     return flow
 
