@@ -30,6 +30,28 @@ LIBELLES = {
     "touche": "Touché", "possible": "Possible", "corrige": "Corrigé",
     "retire": "Retiré", "hors_pile": "Hors pile",
 }
+# Des avis Microsoft (Exchange, IIS), absents de notre pile, ont
+# été notés 88 à 93 « touche directement les logiciels hébergés » : faute
+# d'exposition, Gen devinait notre pile. Mais l'inventaire Hébergement ne recense
+# pas tout (Docker, OpenSSH, le noyau de l'hôte) : « hors pile » ne prouve pas
+# qu'on ne s'en sert pas, et la consigne de la liste prime.
+# Mesuré : « note-le sur son mérite […] comme un logiciel dont
+# notre usage est inconnu » faisait SOUS-noter glibc (52 → 37) et OpenSSH (49 → 40),
+# urgence perdue : la règle vise la raison, jamais la note.
+SYSTEME_PILE = """
+
+Certains éléments portent "exposition_a_notre_pile" : elle est calculée avant \
+toi, en Python, en croisant l'élément avec notre inventaire Hébergement. Un \
+élément sans ce champ, ou au niveau « Hors pile », est un élément où ce \
+rapprochement n'a rien trouvé ; ce n'est PAS une preuve que nous ne \
+l'utilisons pas, car l'inventaire ne recense pas tout (Docker, OpenSSH, glibc, \
+le noyau des hôtes). Cette règle porte sur ta raison, jamais sur ta note : \
+n'écris pas qu'un élément touche nos logiciels ou services hébergés si ni la \
+consigne de la liste ni l'exposition ne le disent, mais note-le comme tu \
+l'aurais fait sans ce champ, sur son mérite et selon la consigne de la liste. \
+Ne baisse ni sa note ni son urgence parce que la liste ne nomme pas le \
+logiciel ou que l'inventaire ne le recense pas. Si la consigne de la liste \
+nomme le logiciel (Docker, par exemple), c'est la consigne qui compte."""
 
 
 class HostingSoftware(models.Model):
@@ -374,6 +396,10 @@ class FluxRetenue(models.Model):
         # En sudo : la règle d'accès garde l'affichage ; le tri, lui, lit tout.
         self.sudo().filtered(lambda r: not r.exposition)._flux_evaluer_exposition()
         return super()._flux_juger()
+
+    def _flux_systeme(self, liste):
+        # Ce que l'exposition dit, et ce que son absence ne dit pas.
+        return super()._flux_systeme(liste) + SYSTEME_PILE
 
     def _flux_donnees_ia(self, chapeau=None):
         donnees = super()._flux_donnees_ia(**({"chapeau": chapeau} if chapeau else {}))

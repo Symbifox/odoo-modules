@@ -22,7 +22,9 @@ installed version with what the text says is affected.
 - **Five levels:** affected, possible (cannot tell), fixed, removed (no running
   service left), off-stack. The detail line says which versions on how many services.
 - **The AI judge reads it.** Exposure is set before the AI judgement and sent
-  with the item.
+  with the item. Without an exposure, the judge does not assume the item hits
+  our stack: the inventory does not list everything, and the list's own
+  instructions prevail (Docker, for example).
 - **Re-read at delivery.** A delivery category that uses the stack re-reads the
   exposure of what it sends.
 

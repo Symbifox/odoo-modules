@@ -4,7 +4,7 @@
     "summary": "Chaque avis de veille croisé avec les logiciels d'Hébergement et "
                "les services qui tournent : version installée contre version "
                "touchée ; Threat Matrix, bulletin de la pile, vue par client",
-    "version": "18.0.1.2.1",
+    "version": "18.0.1.3.0",
     "category": "Productivity",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -52,7 +52,9 @@ module fait ce tri, en Python et sans modèle :
   retiré (le logiciel n'a plus de service actif), hors pile. Le détail dit
   quelles versions sur combien de services.
 * **Gen le lit.** L'exposition est posée avant le jugement par IA et entre
-  dans ce que le modèle lit de l'élément.
+  dans ce que le modèle lit de l'élément. Sans exposition, Gen ne présume pas
+  que l'élément touche notre pile : l'inventaire ne recense pas tout, et la
+  consigne de la liste prime (Docker, par exemple).
 * **Elle se relit à l'envoi.** La pile change : une livraison qui s'en sert
   relit l'exposition des éléments qu'elle livre.
 * **Les composants ont leur version.** Un avis qui nomme ce qu'un service
