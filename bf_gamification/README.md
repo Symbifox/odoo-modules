@@ -770,6 +770,13 @@ bf_gamification/
 
 ## Changelog
 
+### v3.3.1 — The badge pin stays on the badge cards
+
+- The pin button style of the badge cards is scoped to `.bf-achievement-card`. Declared bare, it
+  also applied to the pin stars of the "Recent tasks" list in the timer menu
+  (`bf_timesheet_timer`): they all stacked in the top-right corner of the menu, over the
+  "Stop all" button, and left their rows. Style only, no data change.
+
 ### v3.3.0 — The helpdesk moves to a bridge
 
 - Everything that extends the helpdesk (`helpdesk_mgmt`, OCA, AGPL-3) now lives in the bridge
@@ -983,7 +990,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-02, this version converts automatically to
+- **Change Date**: on 2030-12-13, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ---

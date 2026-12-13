@@ -179,8 +179,9 @@
     }
 }
 
-// Pin button
-.bf-pin-btn {
+// Pin button of a badge card. Scoped to the card: a bare `.bf-pin-btn` also styled the
+// pin stars of the timer menu (bf_timesheet_timer), stacking them all in its top-right corner.
+.bf-achievement-card .bf-pin-btn {
     position: absolute;
     top: 8px;
     right: 8px;

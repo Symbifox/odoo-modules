@@ -55,7 +55,10 @@
     #   for bridges: `_bf_allowed_condition_models` and `_bf_backfill_more`. The backfill
     #   deduplicates on every reference in the journal, whatever its date. The XP badge
     #   in the top bar is centred and its progress track is visible on a dark bar.
-    "version": "18.0.3.3.0",
+    # 18.0.3.3.1: the badge card pin style is scoped to `.bf-achievement-card`. Declared bare, it
+    #   also positioned the pin stars of the "Recent tasks" list in the timer menu
+    #   (bf_timesheet_timer): they stacked in the menu's top-right corner. Style only.
+    "version": "18.0.3.3.1",
     "category": "Human Resources",
     'website': 'https://symbifox.com',
     "author": "Les services de consultation Blue Fox, Inc.",
