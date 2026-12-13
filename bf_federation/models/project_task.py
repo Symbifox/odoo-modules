@@ -21,7 +21,10 @@ from . import transport
 STATE_OWNER_TO_MIRROR = {
     "05_waiting_client": "01_in_progress",      # « à toi de jouer »
     "01_in_progress": "06_waiting_external",    # l'émetteur y travaille
-    "04_waiting_normal": "04_waiting_normal",
+    # « En attente » d'Odoo dit qu'une AUTRE tâche de l'émetteur bloque celle-ci. Ses
+    # dépendances ne voyagent pas : chez le receveur, rien ne tiendrait cet état, qu'Odoo
+    # remet « En cours » au premier recalcul. Pour le receveur, c'est l'émetteur qu'on attend.
+    "04_waiting_normal": "06_waiting_external",
     "06_waiting_external": "06_waiting_external",
     "02_changes_requested": "02_changes_requested",
     "03_approved": "03_approved",
@@ -33,14 +36,19 @@ STATE_MIRROR_TO_OWNER = {
     "01_in_progress": "05_waiting_client",
     "05_waiting_client": "01_in_progress",
     "06_waiting_external": "01_in_progress",
-    "04_waiting_normal": "04_waiting_normal",
+    # Le miroir bloqué par une tâche du receveur : l'émetteur attend son client.
+    "04_waiting_normal": "05_waiting_client",
     "02_changes_requested": "02_changes_requested",
     "03_approved": "03_approved",
     "1_done": "01_in_progress",                 # sa part est finie : la tâche revient
     "1_canceled": "01_in_progress",
 }
+# `depend_on_ids` ne voyage pas, mais l'écrire change l'état : une dépendance bloque ou
+# débloque. Changer de projet garde l'état : voir `_federation_keep_state`.
 WATCHED = ("name", "description", "priority", "state", "stage_id", "date_deadline", "active",
-           "federation_peer_id", "federation_assignee_id")
+           "federation_peer_id", "federation_assignee_id", "depend_on_ids")
+# Écrire ces champs d'une tâche recalcule l'état des tâches qu'elle bloque, sans les écrire.
+BLOCKER_FIELDS = ("state", "stage_id", "dependent_ids")
 
 
 def _as_id(value):
@@ -370,6 +378,10 @@ class ProjectTask(models.Model):
             self._federation_check_writer(vals)
         tasks = super().create(vals_list)
         tasks._federation_hook_create()
+        if any("dependent_ids" in vals for vals in vals_list):
+            # Une tâche créée qui en bloque déjà une autre (un import, une copie).
+            bloquees = {t.id: None for t in tasks.sudo().with_context(active_test=False).dependent_ids - tasks}
+            tasks._federation_blocked_after(bloquees)
         return tasks
 
     def write(self, vals):
@@ -388,13 +400,94 @@ class ProjectTask(models.Model):
             if changent:
                 vals = dict(vals, federation_assignee_id=False)
         links, before = self._federation_hook_before_write(vals)
+        bloquees = self._federation_blocked_before(vals)
+        garder = self._federation_keep_state(vals)
+        # L'« En cours » qu'Odoo pose ici passe par le cache avant l'écriture : le crochet
+        # le lit déjà dans son instantané d'avant et n'envoie rien. On le retire en silence.
         res = super().write(vals)
+        for tache in self:
+            if tache.id in garder and tache.state == "01_in_progress":
+                super(ProjectTask, tache).write({"state": garder[tache.id]})
         self._federation_hook_after_write(vals, links, before)
+        if "dependent_ids" in vals:
+            # Une tâche que celle-ci se met à bloquer n'était pas dans l'instantané : elle
+            # n'a pu que passer « En attente » (voir `_federation_blocked_after`).
+            for tache in self.sudo().with_context(active_test=False).dependent_ids - self:
+                bloquees.setdefault(tache.id, None)
+        self._federation_blocked_after(bloquees)
         return res
 
     def unlink(self):
-        self._federation_hook_unlink()
-        return super().unlink()
+        # Odoo supprime aussi les sous-tâches : le pair doit l'apprendre pour elles aussi,
+        # et celles qui bloquent comptent.
+        toutes = self | self._get_all_subtasks()
+        toutes._federation_hook_unlink()
+        bloquees = toutes._federation_blocked_before()
+        res = super().unlink()
+        self._federation_blocked_after(bloquees)
+        return res
+
+    def _federation_keep_state(self, vals):
+        """Les tâches fédérées dont un changement de projet garderait l'état.
+
+        Odoo remet « En cours » une tâche ouverte qu'on change de projet. Pour une tâche
+        fédérée, l'état dit qui a la main d'un pair à l'autre : ranger la tâche ailleurs
+        (ce que l'appariement des projets rend courant) ne doit pas la passer à l'autre.
+        """
+        if "project_id" not in vals or "state" in vals:
+            return {}
+        links = self._federation_links_for(self)
+        return {t.id: t.state for t in self if t.id in links
+                and t.state not in ("01_in_progress", "04_waiting_normal", "1_done", "1_canceled")}
+
+    # --- Les tâches que celle-ci bloque ------------------------------------------------
+    # 🔴 Fermer une tâche débloque celles qui en dépendent : Odoo recalcule leur état
+    # (« En attente » ↔ « En cours ») sans les écrire. Le crochet d'écriture ne les voyait
+    # pas, et le pair gardait l'état d'avant, une tâche « En cours » ici restait « En
+    # attente » là-bas. On compare donc, autour de l'écriture de la tâche qui bloque,
+    # l'état des tâches fédérées qu'elle bloque.
+    def _federation_blocked_before(self, vals=None):
+        """Les tâches fédérées que ces tâches bloquent, et leur état avant l'écriture.
+
+        🔴 Rien sous une écriture entrante : la tâche débloquée ici par l'état reçu du
+        pair est débloquée là-bas aussi, et son état y arrive par sa propre carte. Un
+        envoi d'ici partirait figé derrière elle, et les deux côtés finiraient chacun
+        en attente de l'autre.
+        """
+        if self.env.context.get("federation_inbound"):
+            return {}
+        if vals is not None and not any(f in vals for f in BLOCKER_FIELDS):
+            return {}
+        bloquees = self.sudo().with_context(active_test=False).dependent_ids - self
+        if not bloquees:
+            return {}
+        links = self._federation_links_for(bloquees)
+        return {tache.id: tache.state for tache in bloquees if tache.id in links}
+
+    def _federation_blocked_after(self, avant):
+        """Envoie l'état des tâches bloquées que l'écriture a fait changer.
+
+        Les tâches écrites elles-mêmes sont exclues d'avance : leur état, c'est leur
+        propre crochet qui l'envoie, ou une opération entrante qui le pose (et qui ne
+        doit pas repartir en écho).
+        """
+        if not avant or self.env.context.get("federation_inbound"):
+            return
+        taches = self.env["project.task"].sudo().browse(list(avant)).exists()
+        links = self._federation_links_for(taches)
+        for tache in taches:
+            link = links.get(tache.id)
+            if not link:
+                continue
+            if avant[tache.id] is None:
+                # Inconnu (une dépendance neuve) : ajouter une dépendance ne fait que bloquer.
+                # `last_state_sent` ne suit pas les états reçus, et ne peut pas servir ici.
+                change = tache.state == "04_waiting_normal"
+            else:
+                change = tache.state != avant[tache.id]
+            if change and tache.state != link.last_state_sent:
+                link.last_state_sent = tache.state
+                link.peer_id._enqueue("task.state", {"state": tache.state}, link)
 
     @api.constrains("federation_peer_id", "project_id")
     def _check_federation_peer_allowed(self):

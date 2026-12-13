@@ -84,7 +84,8 @@ class TestFederationProjects(base.TestFederation):
         mirror = self._mirror_of(task)
         self.assertEqual(mirror.project_id, self.compta)
         self.assertEqual(mirror.user_ids, self.receveur)
-        self.assertEqual(mirror.state, "04_waiting_normal")
+        # « En attente » chez l'émetteur : le receveur attend l'émetteur.
+        self.assertEqual(mirror.state, self.env["project.task"]._federation_available_state("06_waiting_external"))
         self.assertEqual(mirror.stage_id, self.col_attente, "une tâche ouverte va dans la première colonne dépliée")
         self.assertEqual(ligne.local_project_id, self.compta)
         # Le receveur range le miroir où il veut ; une carte rafraîchie ne le déplace pas.

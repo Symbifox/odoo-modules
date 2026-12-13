@@ -2,6 +2,8 @@ import json
 import logging
 from datetime import timedelta
 
+import psycopg2
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -97,6 +99,7 @@ class FederationOutbox(models.Model):
         if status == 200 and data.get("ok"):
             self.write({"state": "sent", "sent_at": fields.Datetime.now(), "response": json.dumps(data, ensure_ascii=False)[:2000],
                         "last_error": False})
+            self._clear_peer_error()
             link = self.link_id
             if link and self.kind.endswith(".share") and data.get("ref"):
                 link.sudo().write({"remote_ref": str(data["ref"])[:64], "remote_url": self.env["federation.link"]._safe_url(data.get("url"))})
@@ -121,6 +124,34 @@ class FederationOutbox(models.Model):
         self.write(vals)
         self.peer_id.sudo().write({"last_error": vals["last_error"]})
         return False, status
+
+    def _clear_peer_error(self):
+        """Le pair répond : l'erreur affichée sur sa fiche est d'avant.
+
+        Seul un test de contact l'effaçait, et la fiche montrait des semaines une panne
+        finie. Un envoi abandonné depuis moins d'un jour la garde : c'est le seul signal
+        visible d'une perte. ⚠️ Dans un point de sauvegarde, sans l'ORM : la ligne du pair
+        peut être écrite au même moment par un test de contact, et une erreur de
+        sérialisation ferait rejouer un envoi déjà parti.
+        """
+        self.ensure_one()
+        peer = self.peer_id
+        if not peer.last_error:
+            return
+        # ⚠️ Le ménage réécrit la charge des vieux envois abandonnés, et leur `write_date`.
+        if self.sudo().search_count([("peer_id", "=", peer.id), ("state", "=", "failed"),
+                                     ("payload", "!=", PAYLOAD_RETIREE),
+                                     ("write_date", ">=", fields.Datetime.now() - timedelta(days=1))]):
+            return
+        try:
+            with self.env.cr.savepoint(flush=False):
+                self.env.cr.execute("UPDATE federation_peer SET last_error = NULL "
+                                    "WHERE id = %s AND last_error IS NOT NULL", [peer.id],
+                                    log_exceptions=False)
+        except psycopg2.Error:
+            _logger.info("federation: peer %s error not cleared (row busy)", peer.id)
+            return
+        peer.invalidate_recordset(["last_error"])
 
     def action_retry(self):
         vides = self.filtered(lambda e: e.payload == PAYLOAD_RETIREE)

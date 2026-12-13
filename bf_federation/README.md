@@ -267,6 +267,17 @@ elle-même. Sans `bf_task_waiting_states`, une tâche qui attend l'autre reste �
   *Projets appariés* de la fiche du pair, administrateurs seulement) et la tâche y naît.
   Sans appariement, elle naît comme avant dans le projet des tâches reçues. Seul l'état
   voyage : la colonne choisie par le receveur est gardée.
+- **18.0.1.6.1** : une tâche bloquée par une autre tâche de l'émetteur arrive chez le
+  receveur « en attente » de l'émetteur, plutôt que dans un état « En attente » que rien
+  ne tenait de son côté ; un miroir bloqué chez le receveur met l'émetteur « en attente
+  du client ». Fermer, rouvrir, supprimer ou créer la tâche qui bloque renvoie l'état
+  des tâches partagées qu'elle bloque : Odoo le recalculait sans écriture, et le pair
+  gardait l'état d'avant. Une tâche partagée rangée dans un autre projet garde son état
+  (Odoo la remettait « En cours », ce qui passait la main à l'autre côté). Supprimer une
+  tâche prévient aussi le pair de ses sous-tâches partagées. L'erreur affichée sur la
+  fiche du pair s'efface au premier envoi réussi, sauf si un envoi a été abandonné
+  dans la journée. À la montée, une tâche partagée restée « En attente » sans
+  dépendance ouverte est corrigée sur place, sans rien renvoyer.
 
 ## Languages (v18.0.1.5.4)
 

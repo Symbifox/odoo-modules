@@ -7,7 +7,11 @@
     # 18.0.1.6.0: les projets s'apparient d'un pair à l'autre. La carte
     #   nomme le projet d'origine ; le receveur range la tâche dans le projet
     #   qu'il a apparié, sinon dans le projet des tâches reçues.
-    "version": "18.0.1.6.0",
+    # 18.0.1.6.1: « En attente » (bloquée par une autre tâche) arrive chez le
+    #   receveur en attente de l'émetteur ; un blocage qui se lève ou se pose
+    #   sans écriture part quand même chez le pair ; une tâche partagée changée
+    #   de projet garde son état.
+    "version": "18.0.1.6.1",
     "category": "Project",
     "summary": "Fédérer deux instances : partager un objet d'un Symbifox à l'autre, avec "
                "les messages et les pièces jointes qui suivent. Le socle porte la tâche ; "
