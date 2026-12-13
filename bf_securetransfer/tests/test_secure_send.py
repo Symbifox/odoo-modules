@@ -11,6 +11,9 @@ from unittest.mock import patch
 from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.bf_securetransfer.models import sms as sms_mod
+from odoo.addons.bf_securetransfer.models import zk
+
+from .zk_helpers import as_browser
 
 from .common import BaseNeuve
 
@@ -152,20 +155,27 @@ class TestSecureSend(BaseNeuve, TransactionCase):
         partner = self.env["res.partner"].create({
             "name": "Wiz Dest", "email": "wiz-dest@example.com",
             "mobile": "514 555 9876"})
-        wiz = self.env["secure.transfer.send.wizard"].create({
+        # Depuis 18.0.1.28.0, un message seul arrive chiffré (zk_helpers).
+        model, vals = as_browser(self.env["secure.transfer.send.wizard"], {
             "brand_id": self.brand.id,
             "partner_ids": [(6, 0, partner.ids)],
             "message": "TOP-SECRET-123",
             "otp_channel": "email",
             "sender_email": "me@example.com", "sender_name": "Me",
         })
+        wiz = model.create(vals)
         res = wiz.action_send()
         transfer = self.env["secure.transfer"].browse(res["res_id"])
         self.assertEqual(transfer.state, "active")
         self.assertTrue(transfer.force_recipient_otp)
         self.assertTrue(transfer._recipient_otp_required())
         self.assertIn("wiz-dest@example.com", transfer.recipient_emails)
-        self.assertEqual(transfer.message, "TOP-SECRET-123")
+        # Odoo ne garde que le chiffré ; la clé n'est que dans le contexte.
+        self.assertFalse(transfer.message)
+        self.assertEqual(
+            zk.open_ciphertext(transfer.message_ciphertext,
+                               model.env.context["st_zk_key"]),
+            "TOP-SECRET-123")
         # The mobile is captured for the sms map even when channel is email.
         self.assertIn("5145559876", transfer.recipient_sms_map or "")
         # The recipient notification must carry the LINK ONLY — never the body.
@@ -184,12 +194,13 @@ class TestSecureSend(BaseNeuve, TransactionCase):
         partner = self.env["res.partner"].create({
             "name": "Wiz Dest2", "email": "wiz-dest2@example.com",
             "mobile": "514 555 0000"})
-        wiz = self.env["secure.transfer.send.wizard"].create({
+        model, vals = as_browser(self.env["secure.transfer.send.wizard"], {
             "brand_id": self.brand.id,
             "partner_ids": [(6, 0, partner.ids)],
             "message": "hello", "otp_channel": "sms",
             "sender_email": "me@example.com",
         })
+        wiz = model.create(vals)
         from odoo.exceptions import UserError
         with patch(SMS_MOD + ".configured", return_value=False):
             with self.assertRaises(UserError):

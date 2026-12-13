@@ -127,6 +127,22 @@
 
                             <div id="st-mode-message" hidden="hidden">
                                 <p class="st-subtitle">Send a secure message with no file (a password, for instance). It opens through the same time-limited link.</p>
+                                <!-- Connaissance nulle. -->
+                                <p class="st-field-hint">The message is encrypted in your browser before it leaves: we keep only the encrypted text, and the key travels in the link (after the #).</p>
+                                <div class="st-field st-check">
+                                    <label>
+                                        <input type="checkbox" id="st-read-once" checked="checked"/>
+                                        Opens only once
+                                    </label>
+                                    <div class="st-field-hint">The message is destroyed the first time it is shown.</div>
+                                </div>
+                                <div t-if="not drop_mode" class="st-field st-check">
+                                    <label>
+                                        <input type="checkbox" id="st-zk-manual"/>
+                                        I will hand the link over myself
+                                    </label>
+                                    <div class="st-field-hint">No email to the recipients: you get the full link and pass it on by the channel of your choice. The key never reaches our server. Without this box, we email the full link to the recipients: the key passes through our server for the send, and is never stored.</div>
+                                </div>
                             </div>
 
                             <div class="st-options">
@@ -145,6 +161,12 @@
                                 <div class="st-field">
                                     <label for="st-message" id="st-message-label">Message (optional)</label>
                                     <textarea id="st-message" maxlength="2000" rows="3"></textarea>
+                                    <!-- Le même champ sert aux deux onglets ;
+                                         avec des fichiers, il part en clair. -->
+                                    <div class="st-field-hint" id="st-message-clear-hint">With files,
+                                        this message travels in clear, as a note to the files. For a
+                                        password, use the "Message only" tab instead: it is encrypted
+                                        in your browser.</div>
                                 </div>
                                 <div class="st-options-grid">
                                     <div class="st-field">
@@ -268,6 +290,7 @@
                             </div>
                             <p id="st-expiry-note" class="st-expiry-note"
                                t-att-data-template="st_txt['expires_on']"></p>
+                            <p id="st-zk-success-note" class="st-after-note" hidden="hidden">This link carries the key of your message: whoever holds it can read the message (after confirming their address, if a code is required). We do not keep the key: this page is the last place it is shown.</p>
                         </t>
                     </section>
 
@@ -283,6 +306,7 @@
                      Non-executable JSON block (t-out of a server-built Markup
                      whose '</' sequences are escaped by the controller). -->
                 <script type="application/json" id="st-config"><t t-out="st_config_json"/></script>
+                <script src="/bf_securetransfer/static/src/js/st_zk_crypto.js"></script>
                 <script src="/bf_securetransfer/static/src/js/st_upload.js"></script>
             </body>
         </html>
@@ -435,7 +459,28 @@
                                 <t t-if="transfer.sender_name">
                                     (<t t-esc="transfer.sender_email"/>)</t>
                             </p>
-                            <p t-if="transfer.message" class="st-download-message"
+                            <!-- Message chiffré dans le navigateur de l'expéditeur :
+                                 le serveur ne sert que le
+                                 chiffré, au clic ; la clé est dans l'ancre du
+                                 lien. Rien n'est demandé au serveur sans elle. -->
+                            <div t-if="transfer.message_zk" id="st-zk" class="st-zk"
+                                 t-att-data-reveal-url="'/s/%s/zk' % token"
+                                 t-att-data-csrf="request.csrf_token()">
+                                <p class="st-field-hint">This message was encrypted in the sender's browser. It is decrypted here, with the key carried by your link: the server never sees it.</p>
+                                <p t-if="transfer.read_once" class="st-notice">This message opens only once: copy it before leaving the page.</p>
+                                <noscript>
+                                    <div class="st-error">JavaScript is required to decrypt this message.</div>
+                                </noscript>
+                                <p id="st-zk-err-nokey" class="st-error" hidden="hidden">The link is incomplete: the key (the part after #) is missing. Open the link exactly as you received it.</p>
+                                <p id="st-zk-err-crypto" class="st-error" hidden="hidden">This browser cannot decrypt the message. Open the link in an up-to-date browser.</p>
+                                <p id="st-zk-err-key" class="st-error" hidden="hidden">The message could not be decrypted with the key of this link. Check that the link was copied in full.</p>
+                                <p id="st-zk-err-gone" class="st-error" hidden="hidden">This message is no longer available, or your access has expired. Open the link again.</p>
+                                <p id="st-zk-err-network" class="st-error" hidden="hidden">The message could not be fetched. Check your connection and try again.</p>
+                                <button type="button" id="st-zk-reveal" class="st-btn st-btn-primary">Show the message</button>
+                                <p id="st-zk-message" class="st-download-message" hidden="hidden"></p>
+                                <p id="st-zk-done" class="st-field-hint" hidden="hidden">The key was removed from the address bar.</p>
+                            </div>
+                            <p t-elif="transfer.message" class="st-download-message"
                                t-esc="transfer.message"/>
                             <!-- Audience ouverte : le visiteur doit voir sous quelle
                                  identité il est entré (c'est elle qui sera estampée
@@ -488,6 +533,7 @@
                             Powered by <t t-esc="visuals['powered_by_name']"/></span>
                     </footer>
                 </main>
+                <script src="/bf_securetransfer/static/src/js/st_zk_crypto.js"></script>
                 <script src="/bf_securetransfer/static/src/js/st_download.js"></script>
             </body>
         </html>

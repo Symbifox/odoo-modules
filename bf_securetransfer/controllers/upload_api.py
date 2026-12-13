@@ -22,6 +22,7 @@ from odoo.http import Controller, request, route
 from odoo.tools import email_normalize
 
 from ..models import s3
+from ..models import zk
 from .main import (
     HONEYPOT_FIELD,
     _UPLOAD_OPS_MAX,
@@ -255,18 +256,27 @@ class SecureTransferUploadApi(Controller):
         recipients, error = _clean_recipients(params.get("recipient_emails"))
         if error:
             recipients = ""
-        message, error = _clean_message(params.get("message"))
-        if error:
-            message = ""
         subject, error = _clean_subject(params.get("subject"))
         if error:
             subject = ""
+        # « Message seul » à connaissance nulle : un chiffré
+        # mal formé est simplement écarté ici, comme le reste ; finalize, qui
+        # fait foi, le refuse.
+        ciphertext = params.get("message_ciphertext")
+        if not zk.valid_ciphertext(ciphertext):
+            ciphertext = False
         vals = {
             "sender_name": _clean_sender_name(params.get("sender_name")),
             "sender_email": sender_email,
             "recipient_emails": recipients,
             "subject": subject,
-            "message": message,
+            # 🔴 Jamais le texte à la création : une page chargée avant la
+            # 18.0.1.28.0 envoie encore le « message seul » en clair, et le
+            # brouillon le garderait. Le message arrive avec la finalisation,
+            # qui le valide (et refuse un message seul en clair).
+            "message": "",
+            "message_ciphertext": ciphertext,
+            "zk_manual": bool(params.get("zk_manual")),
             "retention_days": _clean_retention(params.get("retention_days"), limits),
             "max_downloads": 0,
         }
@@ -526,6 +536,23 @@ class SecureTransferUploadApi(Controller):
             if error:
                 return error
             updates["message"] = message
+        if "message_ciphertext" in params:
+            ciphertext = params.get("message_ciphertext")
+            if ciphertext and not zk.valid_ciphertext(ciphertext):
+                return _err("invalid_message",
+                            _("The encrypted message is malformed."))
+            updates.update({
+                "message_ciphertext": ciphertext or False,
+                "message_zk": bool(ciphertext),
+                "zk_delivery": (("manual" if params.get("zk_manual") else "email")
+                                if ciphertext else False),
+            })
+            if ciphertext:
+                updates["message"] = ""
+            # « Ne s'ouvre qu'une fois » : un choix de l'expéditeur sur SON
+            # message, offert partout (la destruction après téléchargement des
+            # fichiers reste, elle, une option de la marque).
+            updates["read_once"] = bool(ciphertext and params.get("read_once"))
         if "retention_days" in params:
             updates["retention_days"] = _clean_retention(
                 params.get("retention_days"), limits)
@@ -558,6 +585,21 @@ class SecureTransferUploadApi(Controller):
             updates["notify_on_download"] = bool(params.get("notify_on_download"))
         if updates:
             transfer.write(updates)
+        # 🔴 Un message sans fichier ne part plus en clair de cette page : il
+        # est chiffré dans le navigateur. Une page chargée avant la mise à jour
+        # enverrait encore le texte ; on refuse plutôt que de le stocker.
+        # UserError, pas un retour d'erreur : le point de sauvegarde de
+        # `_api_guard` défait alors l'écriture du texte ci-dessus.
+        if not transfer.file_ids and (transfer.message or "").strip():
+            raise UserError(_(
+                "This page is out of date: a message sent without files is "
+                "now encrypted in your browser. Reload the page and send it "
+                "again."))
+        zk_key = params.get("zk_key")
+        if zk_key and not zk.valid_key(zk_key):
+            return _err("invalid_message", _("The encrypted message is malformed."))
+        if zk_key:
+            transfer = transfer.with_context(st_zk_key=zk_key)
         password = params.get("password")
         password = password.strip() if isinstance(password, str) else None
         if password and not limits.get("allow_password"):
@@ -582,6 +624,9 @@ class SecureTransferUploadApi(Controller):
         if not _finalize_limiter.consume(ip, _rate_create_max(request.env)):
             return _err("rate_limited",
                         _("Too many requests. Try again later."))
+        zk_key = params.get("zk_key")
+        if zk_key and zk.valid_key(zk_key):
+            transfer = transfer.with_context(st_zk_key=zk_key)
         try:
             return transfer.confirm_sender_otp(params.get("code") or "")
         except UserError as e:

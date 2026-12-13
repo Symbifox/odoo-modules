@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="bf_securetransfer.ZkMessageField">
+        <div class="o_st_zk_message w-100">
+            <textarea class="o_input w-100" rows="4" maxlength="2000"
+                      t-att-placeholder="props.placeholder"
+                      t-att-readonly="props.readonly"
+                      t-model="state.text" t-on-input="onInput"/>
+            <div t-if="state.error" class="alert alert-danger mt-2 mb-0" role="alert" t-esc="state.error"/>
+            <div t-elif="hasFiles and state.text.trim()" class="alert alert-warning mt-2 mb-0" role="status">
+                With files, this message is no longer encrypted: it leaves in clear, as a note to the files. For a password, send it without files.
+            </div>
+            <div t-elif="!hasFiles" class="text-muted small mt-1">
+                Without files, this message is encrypted in your browser: Odoo keeps only the encrypted text, and the key travels in the link.
+            </div>
+        </div>
+    </t>
+</templates>

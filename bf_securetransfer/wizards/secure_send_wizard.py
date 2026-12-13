@@ -32,6 +32,7 @@ from odoo.tools import email_normalize
 
 from ..models import s3
 from ..models import sms
+from ..models import zk
 from ..models.secure_transfer import MAX_SUBJECT_LEN
 
 _logger = logging.getLogger(__name__)
@@ -74,6 +75,24 @@ class SecureSendWizard(models.TransientModel):
         string="Secure message",
         help="Content withheld until the code is validated. Plain text, "
              "rendered escaped, never interpreted as HTML.",
+    )
+    # -- Message seul à connaissance nulle ------------------
+    # Sans fichier, le message est chiffré dans le navigateur par le widget
+    # `st_zk_message` : `message` reste vide, seul `zk_ciphertext` arrive ici.
+    # La clé reste dans la mémoire de l'onglet ; le bouton Envoyer l'ajoute au
+    # contexte de l'appel quand Odoo doit envoyer le lien complet. Elle n'est
+    # écrite dans aucun champ, pas même de ce transitoire.
+    zk_ciphertext = fields.Text(string="Encrypted message")
+    zk_ref = fields.Char(string="Browser reference")
+    zk_manual = fields.Boolean(
+        string="I will hand the link over myself",
+        help="No email to the recipients: the full link (with its key) is "
+             "shown to you alone, once. Odoo never sees the key.",
+    )
+    read_once = fields.Boolean(
+        string="Opens only once",
+        default=True,
+        help="The message is destroyed the first time it is shown.",
     )
     attachment_ids = fields.Many2many(
         "ir.attachment",
@@ -596,8 +615,40 @@ class SecureSendWizard(models.TransientModel):
                     brand=brand.display_name, bad=", ".join(bad)))
 
         files = self._collect_attachments()
-        if not files and not (self.message or "").strip():
-            raise UserError(_("Add at least one file or a message."))
+        # « Message seul » : chiffré dans le navigateur, jamais en clair ici.
+        # Avec des fichiers, le message reste le mot d'accompagnement d'avant.
+        zk_ciphertext = False
+        zk_delivery = False
+        if not files:
+            if (self.message or "").strip():
+                raise UserError(_(
+                    "A message sent without files is encrypted in your "
+                    "browser, and this one arrived in clear: reload the page "
+                    "and write it again."))
+            zk_ciphertext = (self.zk_ciphertext or "").strip()
+            if not zk_ciphertext:
+                raise UserError(_("Add at least one file or a message."))
+            if not zk.valid_ciphertext(zk_ciphertext):
+                raise UserError(_("The encrypted message is missing or malformed."))
+            if self.one_per_recipient:
+                raise UserError(_(
+                    "\"One send per recipient\" does not apply to a message "
+                    "encrypted in the browser: Odoo does not keep its key, so "
+                    "it could not hand it to each link."))
+            if keep_draft:
+                raise UserError(_(
+                    "A message encrypted in the browser cannot wait as a "
+                    "draft: its key lives only in this page, and would be "
+                    "gone by the time the draft is sent."))
+            # Audience ouverte : le lien ne nomme personne, il revient à
+            # l'expéditeur, qui le diffuse. Il lui est donc montré complet.
+            zk_delivery = "manual" if (self.zk_manual or open_audience) else "email"
+            if zk_delivery == "email" and not zk.valid_key(
+                    self.env.context.get("st_zk_key")):
+                raise UserError(_(
+                    "This message was encrypted in the sender's browser, and "
+                    "Odoo does not keep its key: the full link can only "
+                    "leave with the send itself. Send the message again."))
 
         limits = brand._effective_limits()
         retention = self.retention_days or 7
@@ -623,7 +674,11 @@ class SecureSendWizard(models.TransientModel):
             "sender_email": sender_email,
             "recipient_emails": ", ".join(emails),
             "subject": Transfer._clean_line(self.subject, MAX_SUBJECT_LEN),
-            "message": (self.message or "").strip(),
+            "message": (self.message or "").strip() if files else "",
+            "message_zk": bool(zk_ciphertext),
+            "message_ciphertext": zk_ciphertext,
+            "zk_delivery": zk_delivery,
+            "read_once": bool(zk_ciphertext and self.read_once),
             "retention_days": retention,
             "force_recipient_otp": True,
             "recipient_otp_channel": self.otp_channel,
@@ -724,6 +779,20 @@ class SecureSendWizard(models.TransientModel):
         # backups — which is the exact thing this module exists to avoid.
         self._drop_attachments()
 
+        if zk_delivery == "manual":
+            # Le lien complet ne se montre qu'une fois, dans cet onglet : le
+            # navigateur y ajoute la clé qu'il est seul à connaître.
+            return {
+                "type": "ir.actions.client",
+                "tag": "bf_securetransfer.zk_link",
+                "context": {"st_zk_key": False},
+                "params": {
+                    "url": transfer._share_url(),
+                    "ref": self.zk_ref or "",
+                    "transfer_id": transfer.id,
+                    "name": transfer.name,
+                },
+            }
         return {
             "type": "ir.actions.act_window",
             "name": _("Secure transfer"),
@@ -731,6 +800,10 @@ class SecureSendWizard(models.TransientModel):
             "res_id": transfer.id,
             "view_mode": "form",
             "target": "current",
+            # Le client web fusionne le contexte du bouton dans celui de
+            # l'action suivante : sans cette clé à False, la clé du message
+            # suivrait l'usager d'écran en écran.
+            "context": {"st_zk_key": False},
         }
 
     def _drop_attachments(self):

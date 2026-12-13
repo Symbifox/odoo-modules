@@ -1,0 +1,63 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_document_protection_gantt
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 02:07+0000\n"
+"PO-Revision-Date: 2026-12-11 02:07+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_document_protection_gantt
+#: model:ir.model,name:bf_document_protection_gantt.model_bf_document_protection_type
+msgid "Document type (protection profile)"
+msgstr ""
+
+#. module: bf_document_protection_gantt
+#. odoo-python
+#: code:addons/bf_document_protection_gantt/models/bf_document_protection_type.py:0
+msgid "Only one document type can protect timelines."
+msgstr ""
+
+#. module: bf_document_protection_gantt
+#: model:ir.model,name:bf_document_protection_gantt.model_mail_mail
+msgid "Outgoing Mails"
+msgstr ""
+
+#. module: bf_document_protection_gantt
+#: model:ir.model.fields,help:bf_document_protection_gantt.field_bf_document_protection_type__timelines
+msgid ""
+"Protects the PDF of a protected mandate's timeline (the Gantt of a project, "
+"or of a standalone plan referencing it): download, attachment, portal. "
+"Without such a type, the default type protects it."
+msgstr ""
+
+#. module: bf_document_protection_gantt
+#. odoo-python
+#: code:addons/bf_document_protection_gantt/models/bf_gantt_export.py:0
+msgid ""
+"This timeline does not say which project or plan it comes from, and some "
+"mandates are protected: its PDF was not produced."
+msgstr ""
+
+#. module: bf_document_protection_gantt
+#: model:bf.document.protection.type,name:bf_document_protection_gantt.document_type_timeline
+msgid "Timeline"
+msgstr ""
+
+#. module: bf_document_protection_gantt
+#: model:ir.model,name:bf_document_protection_gantt.model_bf_gantt_export
+msgid "Timeline file outputs"
+msgstr ""
+
+#. module: bf_document_protection_gantt
+#: model:ir.model.fields,field_description:bf_document_protection_gantt.field_bf_document_protection_type__timelines
+msgid "Timelines"
+msgstr ""

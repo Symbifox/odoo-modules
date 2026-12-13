@@ -481,6 +481,7 @@ _UI_STRINGS = {
         "message_label_required": "Message *",
         "message_label_optional": "Message (optionnel)",
         "otp_resent": "Un nouveau code vous a été envoyé.",
+        "zk_unavailable": "Cette page ne peut pas chiffrer le message (navigateur trop ancien ou connexion non sécurisée).",
     },
     "en_CA": {
         "units": ["B", "KB", "MB", "GB", "TB"],
@@ -523,6 +524,7 @@ _UI_STRINGS = {
         "message_label_required": "Message *",
         "message_label_optional": "Message (optional)",
         "otp_resent": "A new code has been sent to you.",
+        "zk_unavailable": "This page cannot encrypt the message (outdated browser or insecure connection).",
     },
 }
 
@@ -1085,6 +1087,53 @@ class SecureTransferController(Controller):
                 ("X-Content-Type-Options", "nosniff"),
             ])
         return request.redirect(url, code=302, local=False)
+
+    # ── Message à connaissance nulle ───────────────────────
+    # Le navigateur du destinataire demande le chiffré, puis le déchiffre avec la
+    # clé de l'ancre du lien, que le serveur ne voit jamais. Mêmes portes que la
+    # page et le téléchargement, rejouées ici : cette route sert le contenu.
+    # POST + jeton CSRF : une simple visite (aperçu de lien, robot) ne consomme
+    # pas un message qui ne s'ouvre qu'une fois ; seul le bouton de la page le
+    # fait, et seulement si la clé est dans l'ancre.
+    @route("/s/<string:token>/zk", type="http", auth="public",
+           methods=["POST"], sitemap=False)
+    def st_zk_reveal(self, token, **kw):
+        _apply_locale()
+
+        def answer(payload, status=200):
+            response = request.make_json_response(payload, status=status)
+            response.headers["Cache-Control"] = "no-store"
+            return _apply_security_headers(response)
+
+        transfer = _resolve_transfer_by_token(token)
+        if transfer is None or transfer.state in ("draft", "cancelled") \
+                or not transfer.message_zk:
+            return answer({"error": "unavailable"}, 404)
+        ip, ua = _client_ip(), _user_agent()
+        available, reason = transfer._is_available()
+        if not available:
+            transfer._log("expired_hit", ip=ip, ua=ua, note=reason)
+            return answer({"error": "unavailable"}, 410)
+        if transfer.has_password \
+                and not request.session.get("st_unlock_%d" % transfer.id):
+            return answer({"error": "gate"}, 403)
+        if transfer._recipient_otp_required() \
+                and not request.session.get("st_otp_ok_%d" % transfer.id):
+            return answer({"error": "gate"}, 403)
+        member = _session_member(transfer)
+        if transfer._recipient_otp_required() and not member:
+            return answer({"error": "gate"}, 403)
+        if member and member.state == "blocked":
+            transfer._log("expired_hit", ip=ip, ua=ua,
+                          actor=member.display_identity, note="blocked")
+            return answer({"error": "unavailable"}, 410)
+        if transfer._extra_access_gate(member, token):
+            return answer({"error": "gate"}, 403)
+        ciphertext = transfer._zk_reveal(
+            ip=ip, ua=ua, actor=member.display_identity if member else None)
+        if not ciphertext:
+            return answer({"error": "unavailable"}, 410)
+        return answer({"ciphertext": ciphertext})
 
     # ── Abuse report ──────────────────────────────────────────────────────────
     # csrf=False is safe here: the route requires the 128-bit link token, is

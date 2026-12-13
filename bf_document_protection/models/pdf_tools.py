@@ -248,7 +248,12 @@ def rewritten(content):
 def _has_intact_signature(reader):
     """True when one signature of the PDF is intact and cryptographically
     valid (trusted or not). A signature dictionary that does not verify is
-    not a reason to leave the PDF in clear."""
+    not a reason to leave the PDF in clear.
+
+    ``reader`` must be readable: an encrypted PDF is decrypted first (pyHanko
+    lists no signature before), and its values are then proxies that
+    ``bytes()`` refuses: the signature is identified by pyHanko's own
+    accessors."""
     try:
         from pyhanko.sign.validation import validate_pdf_signature
         from pyhanko.sign.validation.status import SignatureCoverageLevel
@@ -260,10 +265,9 @@ def _has_intact_signature(reader):
     seen = set()
     for signature in signatures:
         try:
-            value = signature.sig_object
             key = (
-                str(value.get("/ByteRange")),
-                hashlib.sha256(bytes(value.get("/Contents") or b"")).digest(),
+                tuple(signature.byte_range),
+                hashlib.sha256(bytes(signature.pkcs7_content or b"")).digest(),
             )
             if key in seen:
                 continue
@@ -298,7 +302,8 @@ def pdf_state(content, name="", mimetype=""):
     - ``"encrypted"``: opens only with a password or a key (a report
       protected at printing, a PDF someone else locked): left as it is;
     - ``"signed"``: a signature covers the whole file, intact and valid;
-      encrypting would break it, left as it is;
+      encrypting would break it, left as it is (an owner password only
+      included: it was rewritten, and its signature broken, before 2.3.0);
     - ``"pdf"``: to protect, ``content`` being the bytes to lock: decrypted
       when the PDF opened without a password (restrictions only), rewritten
       when only a lenient reader could open it;
@@ -327,10 +332,21 @@ def pdf_state(content, name="", mimetype=""):
             # a key, like a PDF that needs a password.
             return "encrypted", content
         try:
-            if reader.decrypt("").status.name == "FAILED":
+            result = reader.decrypt("")
+            if result.status.name == "FAILED":
+                mac = getattr(result, "mac_status", None)
+                if mac is not None and mac.name == "FAILED":
+                    # The empty password opens it, but its integrity code
+                    # (PDF 2.0 MAC) no longer matches: changed since it was
+                    # written. pyHanko refuses it, most readers open it
+                    # without a password: never in clear by mistake.
+                    return "unreadable", None
                 return "encrypted", content
-            # An owner password only: anyone opens it. Locked again, with
-            # the mandate's password.
+            # An owner password only: anyone opens it. Its signature, when
+            # one covers the whole file, is kept like an unencrypted one;
+            # otherwise it is locked again, with the mandate's password.
+            if _has_intact_signature(reader):
+                return "signed", content
             out = io.BytesIO()
             copy_into_new_writer(reader).write(out)
             return "pdf", out.getvalue()

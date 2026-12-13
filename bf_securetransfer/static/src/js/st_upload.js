@@ -64,6 +64,13 @@
         finalized: false,
         rpcId: 1,
         mode: "files",   // "files" (default) or "message" (message-only)
+        // « Message seul » à connaissance nulle : la clé vit
+        // dans cette variable seulement (ni localStorage, ni champ, ni cookie).
+        zkKey: null,
+        // Figé à la finalisation : la case peut encore bouger pendant que le
+        // code de l'expéditeur est attendu, le serveur, lui, a déjà tranché.
+        zkManual: false,
+        zkCiphertext: null,
     };
 
     // ── Small utilities ───────────────────────────────────────────────────────
@@ -265,14 +272,18 @@
         }
         // No e-mail required to create the draft — it is validated at send.
         // This lets a file be dropped before the e-mail is typed.
+        // ⚠ Jamais le message ici : il repart, validé, avec la finalisation.
+        // Sans fichier, il n'en part que le chiffré.
         var params = {
             sender_name: fieldValue("st-sender-name"),
             sender_email: fieldValue("st-sender-email"),
             recipient_emails: fieldValue("st-recipients"),
             subject: fieldValue("st-subject"),
-            message: fieldValue("st-message"),
             retention_days: expiryValue(),
         };
+        if (state.mode === "message" && state.zkCiphertext) {
+            params.message_ciphertext = state.zkCiphertext;
+        }
         params[cfg.honeypot_field || "website_url"] = honeypotValue();
         // Personal drop page: bind the draft to the drop brand (fixed
         // recipient). The server forces the destination — the client value is
@@ -968,6 +979,8 @@
         var tm = el("st-tab-message");
         if (tf) { tf.classList.toggle("st-tab-active", mode === "files"); }
         if (tm) { tm.classList.toggle("st-tab-active", mode === "message"); }
+        var clearHint = el("st-message-clear-hint");
+        if (clearHint) { clearHint.hidden = mode !== "files"; }
         var label = el("st-message-label");
         if (label) {
             // Through S like every other string: hardcoding these turned an
@@ -1030,6 +1043,27 @@
         if (subject === null) {
             return;
         }
+        // « Message seul » : chiffré ici, avant tout appel au serveur. Seul le
+        // chiffré part ; la clé ne part que si Odoo doit envoyer le lien
+        // complet aux destinataires (case « Je transmets le lien moi-même »
+        // décochée), et n'est écrite nulle part.
+        var zkManualBox = el("st-zk-manual");
+        var zkManual = !!(zkManualBox && zkManualBox.checked);
+        if (state.mode === "message") {
+            if (!window.stZk || !window.stZk.available()) {
+                showError(S.zk_unavailable || "This page cannot encrypt the message.");
+                return;
+            }
+            if (!state.zkKey) {
+                state.zkKey = window.stZk.newKey();
+            }
+            try {
+                state.zkCiphertext = await window.stZk.seal(message, state.zkKey);
+            } catch (error) {
+                showError(S.zk_unavailable || "This page cannot encrypt the message.");
+                return;
+            }
+        }
         // Message-only mode never dropped a file, so the draft may not exist
         // yet — create it now (idempotent in files mode).
         try {
@@ -1043,9 +1077,19 @@
             sender_name: fieldValue("st-sender-name"),
             recipient_emails: recipients,
             subject: subject,
-            message: message,
+            message: state.mode === "message" ? "" : message,
             retention_days: expiryValue(),
         };
+        if (state.mode === "message") {
+            params.message_ciphertext = state.zkCiphertext;
+            params.zk_manual = zkManual;
+            state.zkManual = zkManual;
+            var readOnce = el("st-read-once");
+            params.read_once = !!(readOnce && readOnce.checked);
+            if (!zkManual) {
+                params.zk_key = state.zkKey;
+            }
+        }
         var password = LIMITS.allow_password ? fieldValue("st-password") : "";
         if (password) {
             params.password = password;
@@ -1083,7 +1127,7 @@
             }
             state.finalized = true;
             clearResume();
-            showSuccess(result.share_url, result.expiry_date);
+            showSuccess(zkLink(result.share_url), result.expiry_date);
         } catch (error) {
             showError(error.message);
             if (button) {
@@ -1138,16 +1182,31 @@
         clearError();
         var input = el("st-otp-code");
         var code = input ? input.value.trim() : "";
+        var confirmParams = { code: code };
+        if (state.mode === "message" && state.zkKey && !state.zkManual) {
+            confirmParams.zk_key = state.zkKey;
+        }
         try {
-            var result = await rpc(turl("confirm"), { code: code });
+            var result = await rpc(turl("confirm"), confirmParams);
             state.finalized = true;
             clearResume();
             var otp = el("st-otp");
             if (otp) { otp.hidden = true; }
-            showSuccess(result.share_url, result.expiry_date);
+            showSuccess(zkLink(result.share_url), result.expiry_date);
         } catch (error) {
             showError(error.message);
         }
+    }
+
+    // Le lien complet d'un message chiffré : l'adresse rendue par le serveur,
+    // plus la clé que ce navigateur est seul à connaître.
+    function zkLink(shareUrl) {
+        if (state.mode !== "message" || !state.zkKey || !shareUrl) {
+            return shareUrl;
+        }
+        var note = el("st-zk-success-note");
+        if (note) { note.hidden = false; }
+        return shareUrl + "#" + state.zkKey;
     }
 
     function showSuccess(shareUrl, expiryDate) {

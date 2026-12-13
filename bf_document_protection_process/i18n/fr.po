@@ -1,0 +1,82 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_document_protection_process
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 02:34+0000\n"
+"PO-Revision-Date: 2026-12-11 02:34+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_document_protection_process
+#: model:ir.model,name:bf_document_protection_process.model_bf_document_protection
+msgid "Document protection"
+msgstr "Protection des documents"
+
+#. module: bf_document_protection_process
+#: model:ir.model,name:bf_document_protection_process.model_bf_document_protection_type
+msgid "Document type (protection profile)"
+msgstr "Type de document (profil de protection)"
+
+#. module: bf_document_protection_process
+#. odoo-python
+#: code:addons/bf_document_protection_process/models/bf_document_protection_type.py:0
+msgid "Only one document type can protect process maps."
+msgstr "Un seul type de document peut protéger les cartes de processus."
+
+#. module: bf_document_protection_process
+#: model:ir.model,name:bf_document_protection_process.model_mail_mail
+msgid "Outgoing Mails"
+msgstr "Courriels sortants"
+
+#. module: bf_document_protection_process
+#: model:bf.document.protection.type,name:bf_document_protection_process.document_type_process_map
+msgid "Process map"
+msgstr "Carte de processus"
+
+#. module: bf_document_protection_process
+#: model:ir.model,name:bf_document_protection_process.model_bf_process
+msgid "Process mapping"
+msgstr "Cartographie des processus"
+
+#. module: bf_document_protection_process
+#: model:ir.model.fields,field_description:bf_document_protection_process.field_bf_document_protection_type__process_maps
+msgid "Process maps"
+msgstr "Cartes de processus"
+
+#. module: bf_document_protection_process
+#: model:ir.model.fields,help:bf_document_protection_process.field_bf_document_protection_type__process_maps
+msgid ""
+"Protects the PDFs of a protected mandate's process maps: the map, one level,"
+" the workshop print, the delta view, the deliverable, and the files of its "
+"steps on the QR pages. Without such a type, the default type protects them."
+msgstr "Protège les PDF des cartes de processus d'un mandat protégé : la carte, un niveau, le tirage d'atelier, la vue delta, le livrable, et les fichiers de ses étapes sur les pages à code QR. Sans un tel type, le type par défaut les protège."
+
+#. module: bf_document_protection_process
+#. odoo-python
+#: code:addons/bf_document_protection_process/models/bf_process.py:0
+msgid ""
+"Some mandates are protected: a process map PDF is drawn from its own levels "
+"only."
+msgstr "Des mandats sont protégés : le PDF d'une carte de processus ne se dessine qu'à partir de ses propres niveaux."
+
+#. module: bf_document_protection_process
+#: model:ir.model,name:bf_document_protection_process.model_bf_process_node_resource
+msgid "Step resource"
+msgstr "Ressource d'une étape"
+
+#. module: bf_document_protection_process
+#. odoo-python
+#: code:addons/bf_document_protection_process/models/bf_document_protection.py:0
+msgid ""
+"“%(file)s” belongs to a protected mandate but cannot be read as a PDF. It "
+"was not served."
+msgstr "« %(file)s » relève d'un mandat protégé, mais ne se lit pas comme un PDF. Il n'a pas été servi."

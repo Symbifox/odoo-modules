@@ -8,8 +8,8 @@ artefact), **automatic purging**, **multi-brand** resolution by hostname,
 **personal drop pages** (`/to/<slug>`), **anti-piggyback allowlists** and
 **automatic suspension on abuse reports**.
 
-- **Version**: `18.0.1.27.0`.
-- **Licence**: **BUSL-1.1** — production use allowed for your own internal business operations; providing the module as a product or service to third parties (hosted, managed or resold) requires a written agreement. Converts to **LGPL-3.0-or-later** on **2030-11-30**. See [`LICENSE`](LICENSE).
+- **Version**: `18.0.1.28.0`.
+- **Licence**: **BUSL-1.1** — production use allowed for your own internal business operations; providing the module as a product or service to third parties (hosted, managed or resold) requires a written agreement. Converts to **LGPL-3.0-or-later** on **2030-12-13**. See [`LICENSE`](LICENSE).
 - **Threat model & non-guarantees**: see [`SECURITY.md`](SECURITY.md).
 - **Multiple tiers**: the multi-brand system supports a limited free tier
   (default brand, optional "Powered by" mention) and a paid white-label tier on
@@ -116,6 +116,12 @@ artefact), **automatic purging**, **multi-brand** resolution by hostname,
 - **Hardened headers** plus a strict **CSP** (connect-src limited to the S3
   endpoint, on the send page only), `X-Frame-Options: DENY`, nosniff,
   Referrer-Policy.
+
+**Zero-knowledge message (v18.0.1.28.0)**
+
+- A message **without files** is encrypted in the sender's browser before it
+  leaves; Odoo keeps only the ciphertext and the key travels in the link's
+  anchor (`/s/<token>#<key>`). See "Zero-knowledge message" below.
 
 **Emails & Law 25**
 
@@ -246,6 +252,101 @@ artefact), **automatic purging**, **multi-brand** resolution by hostname,
 - The menu list opens on **active and draft** transfers (the two filters
   combine): a kept draft that does not show is a lost draft.
 
+## Zero-knowledge message (18.0.1.28.0)
+
+A message **without files** (the "Message only" tab of the public page, or the
+send wizard with no attachment) is **encrypted in the sender's browser** before
+it leaves: AES-GCM 256 (WebCrypto), a 12-byte IV, associated data
+`bf_securetransfer:zk:v1`, ciphertext stored as `v1.<iv>.<ciphertext>` in
+base64url. The key (32 bytes, 43 characters) travels in the link's **anchor**,
+`/s/<token>#<key>`, which browsers never send to the server. Odoo keeps only the
+ciphertext (`message_ciphertext`, `message_zk` true, `message` empty).
+
+A message sent with files stays the covering note **in clear**, as before.
+Clear-text messages already sent remain readable, and so does a transfer created
+by code (`create`, API) with a clear `message`.
+
+**Two deliveries, chosen by the sender:**
+
+- **By default, Odoo emails the full link** to each recipient. The key travels
+  with the send request (the call's context, never a field); the email is
+  created **held** (scheduled in 2999, out of the queue) with a body **without**
+  the key; right after the transaction commits, a post-commit callback opens a
+  fresh cursor and sends it, and `mail.mail._prepare_outgoing_list` appends
+  `#key` to **the body that leaves, and only that one**. The key is therefore
+  written neither to the database, nor to the chatter, nor to the access log,
+  nor to the stored email body. It **transits** through the Odoo process's
+  memory and the mail server, and it **rests in the recipient's mailbox**.
+  - Without a key, that email does not leave (fail closed, including through an
+    administrator's "Send" button on the email).
+  - A send failure: the email is cancelled, a `zk_link_failed` entry goes to the
+    access log, an activity to the operator, and a red banner to the transfer.
+    Odoo cannot retry: the key no longer exists. The verdict is read on the email
+    **kept** for the duration of the send (`auto_delete` suspended, then deleted
+    once it left): "sent" requires the `sent` state, a Message-Id returned by the
+    server and, with `mail_tracking`, no tracking in error (that module swallows
+    the SMTP exception and lets the core write `sent`).
+  - ⚠ A sender on the **public page** has no Odoo activity: an undelivered link
+    only shows in the log and on the transfer's banner, on the manager's side.
+    They are not warned by email.
+  - A process killed between the commit and the send leaves a held email with no
+    key: the hourly scheduled job "Secure transfer: undelivered links of encrypted messages"
+    cancels it after 60 minutes and reports it the same way.
+  - The **sender's receipt** carries the link **without** the key.
+- **"I will hand the link over myself"**: no link email. The full link is shown
+  **once** to the sender (the public success page, or the
+  `bf_securetransfer.zk_link` screen in Odoo, which appends the key kept in the
+  tab's memory). The key never leaves their browser: strict zero knowledge. An
+  open audience is always delivered this way.
+
+**"Opens only once"** (ticked by default): on the first reveal, the ciphertext
+is erased under the row lock and the transfer expires; two simultaneous openings
+serve only one.
+
+**Reveal.** The page never contains the ciphertext. The "Show the message"
+button makes a CSRF-protected `POST /s/<token>/zk` (a robot that follows the
+link consumes nothing); the route replays the gates (password, recipient code,
+blocked visitor, the signature bridge's agreement) and returns the ciphertext as
+JSON, `no-store`. Without a key in the anchor, the script asks the server for
+**nothing**. The gates go through forms followed by a 303 redirect: the script
+appends the anchor to their action and the browser carries it across the
+redirect. Once the message is shown, the key is removed from the address bar.
+To cross the gates that do not carry the anchor (the confidentiality agreement
+of `bf_securetransfer_sign`, which goes through `bf_sign`), the key is also kept
+in the tab's `sessionStorage` from the first page that sees it; it never goes
+from there to the server and is erased when the message is shown (or when the
+tab closes).
+⚠ A recipient whose code is already validated in their session and who opens
+the link in a new tab is sent by the server to the agreement before the page
+sees the key: after signing, they read "incomplete link" and must reopen the
+link from the email (nothing is consumed).
+
+**What cannot be done** with an encrypted message, for lack of a key: resending
+the emails, reminding those who never came, "one send per recipient", keeping a
+draft. Each is refused with a message that says why.
+
+**No message-only send in clear**: the wizard refuses it, the public page never
+transmits the text, and activation refuses a kept draft whose last file was
+removed (its covering note is in clear).
+⚠ A wizard tab opened BEFORE the upgrade still saves the text into the wizard's
+transient record (`web_save`) before the send refuses it: it stays there until
+the transient clean-up runs. Reload open tabs after the upgrade.
+
+**What zero knowledge protects, and what it does not.**
+
+| Threat | Protected? |
+|---|---|
+| A copy of the database, a backup, an export, administrator access AFTER the send | **Yes**: there is only the ciphertext, the key is nowhere on the server… |
+| … unless the full link arrives in a mailbox **this same database reads** (a mailbox followed by `bf_email_management`, an Odoo mail alias) | **No**: the received email, `#key` included, is then stored in Odoo. Typical case: a `/to/<slug>` drop page towards an employee whose mailbox is read. For that recipient, use "I will hand the link over myself" (not offered on drop pages). |
+| Odoo's and the reverse proxy's logs | **Yes**: the anchor is not transmitted; the calls that carry the key are RPCs whose parameters are not logged at the default log level (⚠ `--log-level=debug_rpc` would log them, and the "Debugging" box of an outgoing mail server writes the SMTP conversation, full link included). |
+| An administrator or malicious code present DURING the email send | **No**: the key goes through the process's memory. "I will hand the link over myself" closes this case. |
+| The recipient's mailbox (default mode) | **No**: the full link rests there. The recipient code (forced in the wizard) is the second factor; by SMS it comes through another channel than the key, by email it lands in the same mailbox. |
+| The server that serves the decryption page | **No**: a compromised server could serve a script that reads the anchor. This is the limit of any encryption done by a web page. |
+| The message's length | **No**: the ciphertext's length gives away the text's (no padding). |
+| A truncated link opened with "Opens only once" | **No**: the server does not know the key and cannot tell it is wrong; the reading is consumed, and the recipient sees "cannot be decrypted". |
+| An error-tracking module (Sentry with `include_local_variables`) | **No** if enabled: an exception during the send would carry away the local variables, the key among them. Weigh it before enabling one. |
+| A message Odoo composed itself (delivering a mandate's password, bridge `bf_document_protection_securetransfer`) | **Partly**: Odoo knew the text at send time; it does not keep it afterwards. |
+
 ## Flow overview
 
 A visitor opens the public send page (`/secrets`, or `/to/<slug>` for a personal
@@ -290,11 +391,13 @@ bf_securetransfer/
 ├── controllers/main.py        # public pages (/secrets, /to/<slug>, /s/<token>…)
 ├── controllers/upload_api.py  # upload JSON API (create/presign/multipart/finalize/confirm)
 ├── models/s3.py               # the ONLY boto3 file (lazy): client, presign, head, multipart, CORS
+├── models/zk.py               # zero-knowledge message: ciphertext format, held link email
 ├── models/secure_transfer.py  / _file.py / _brand.py / _access_log.py / res_config_settings.py
 ├── wizards/reveal_link_wizard.py
 ├── security/  data/  views/   # ACLs + groups; sequence, default brand, crons, 3 templates; backend views + public QWeb
 ├── static/src/js/st_upload.js # plain JS: drag-drop, XHR PUT progress, chunking, resume, tabs, drop mode
 ├── static/src/{js/st_download.js, css/st_public.css}
+├── static/src/js/st_zk_crypto.js, static/src/zk/  # browser encryption (public page, wizard)
 ├── migrations/18.0.1.1.0/post-migrate.py
 ├── i18n/ (pot + fr_CA + en_CA)
 └── tests/ (lifecycle, access_log, host_resolution)   # 63 tests, S3 fully mocked
@@ -317,6 +420,7 @@ bf_securetransfer/
 | `POST /s/<token>/otp-request` and `/otp-verify` | http | Recipient OTP gate. |
 | `GET /s/<token>/dl/<file_id>` | http | ETag re-check → 302 to a presigned GET. |
 | `POST /s/<token>/report` | http | Abuse report → automatic suspension + emails + activity. |
+| `POST /s/<token>/zk` | http | Zero-knowledge message: replays the gates, returns the ciphertext (CSRF, `no-store`). |
 
 ---
 
@@ -510,7 +614,7 @@ on request, or **automatic recurring** billing through `sale.subscription`
 routes, email/i18n, wizards, crons, operator actions, ACL surface, brand
 provisioning, download gates, chatter link retention, one send per recipient,
 kept drafts and their owner gate, "Powered by", wizard owner rules, the bucket
-lifecycle net). Run on a fresh database: `tests/common.py` (`BaseNeuve`)
+lifecycle net, the zero-knowledge message). Run on a fresh database: `tests/common.py` (`BaseNeuve`)
 activates the two Canadian languages and an outgoing mail domain. **Every** S3 interaction
 is mocked on
 `odoo.addons.bf_securetransfer.models.s3`: the suite runs without boto3 and
@@ -558,6 +662,7 @@ defensible; "beyond the reach of any foreign access" is not, until Phase 3
 
 | Version | Highlights |
 |---|---|
+| `18.0.1.28.0` | **Zero-knowledge message.** A message without files is encrypted in the browser (AES-GCM 256); Odoo keeps only the ciphertext, the key travels in the link's anchor. By default the full link is emailed right after the commit, the key appended to the body that leaves and nowhere else; "I will hand the link over myself" sends no link email and shows the link once. "Opens only once", reveal through `POST /s/<token>/zk` (CSRF, gates replayed), a scheduled job for undelivered links. New Python dependency: `cryptography`. See "Zero-knowledge message". **Upgrade (`-u`) required** (new fields, scheduled job, assets). |
 | `18.0.1.26.0` | **The bucket net follows the longest retention.** The lifecycle rule `st-expire-orphans-<prefix>` kept the value of the day "Configure the S3 bucket" was last run: raising a brand's retention did not post it again, and a kept draft's form announced the old date. Raising a brand's `max_retention_days` or a tier default now **triggers** the new scheduled job `cron_st_sync_lifecycle`, which posts the rule again and records the delay; the draft form follows with no manual step. Nothing is sent to the provider inside the screen's transaction (a slow bucket would make saving a brand fail). **Ratchet**: neither the job nor the manual action lowers the net any more, because a brand brought down from 90 to 30 days still has sends granted for 90; the ratchet also reads the rule **back from the bucket**, not only the recorded value, and the daily pass restores our rule when a neighbour rewrote the shared configuration lower. Unknown net, no storage, or a provider refusal: nothing is posted or recorded, and the job does not raise. `s3.apply_lifecycle()` comes out of the action to be shared. **Upgrade (`-u`) required** (new scheduled job). |
 | `18.0.1.25.1` | **Wizards are scoped to their owner.** Each wizard carries a global record rule on its creator, so an internal user can no longer read a colleague's wizard rows before the autovacuum clears them (see "Wizards are owner-scoped" below). |
 | `18.0.1.25.0` | **"Powered by" names Symbifox, on all three surfaces.** The public page and the four emails read the public name of the company **served**, and the access certificate its **legal** name: a client could end up crediting itself, and one brand printed two different names on the page and on the certificate. New per-brand field `powered_by_name` ("Credited name", default "Symbifox"), the single source of the three surfaces through `_powered_by_label()`. The `pre-migrate` migration creates the column itself so it can **log** every brand that switches, with what it displayed before; a name already chosen is left alone. **Upgrade (`-u`) required** (new column, certificate). |
@@ -617,5 +722,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-11-30, this version converts automatically to
+- **Change Date**: on 2030-12-13, this version converts automatically to
   **LGPL-3.0-or-later**.

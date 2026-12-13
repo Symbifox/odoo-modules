@@ -55,7 +55,8 @@ file.
   password (its original restrictions give way to the type's). A file that
   is not a PDF (its name decides: an archive or a text file holding a PDF
   stays what it is), or a PDF whose signature covers the whole file and
-  verifies (encrypting it would break the signature), leaves as it is; once
+  verifies (encrypting it would break the signature; one restricted by an
+  owner password only included), leaves as it is; once
   the e-mail has left, one internal note per message names those attached
   files, in the author's language. It notifies nobody. The copy kept in
   the chatter stays in clear. E-mails of other records (quotes, purchase
@@ -103,18 +104,18 @@ context the browser sends.
 
 ## Not covered yet
 
-- **Signing.** bf_sign refuses an encrypted PDF: do not list a report that is
-  sent for signature in a protected type until the signing bridge (sign in
-  clear, then encrypt the signed PDF) exists.
-- PDFs drawn **outside the report engine**: process diagrams (bf_process),
-  Gantt exports (bf_gantt), project document versions served at the portal
-  or exported to Nextcloud.
+- Covered by bridges since 18.0.2.3.0 (installed on their own with their
+  target module): signing (`bf_document_protection_sign`), the portal
+  (`bf_document_protection_portal`, `bf_document_protection_document_portal`),
+  secure transfer (`bf_document_protection_securetransfer`), process maps
+  (`bf_document_protection_process`, `bf_document_protection_process_portal`),
+  Gantt charts (`bf_document_protection_gantt`), Nextcloud
+  (`bf_document_protection_nextcloud`,
+  `bf_document_protection_nextcloud_browser`) and exports
+  (`bf_document_protection_export_nextcloud`).
 - Files that are not PDFs, attached to an e-mail of a mandate (named in a
   note, not protected).
 - `/report/html/...` renders the HTML version of a report, without password.
-- The **portal**: when a project is shared on the portal, the e-mail's
-  "View task" button leads whoever holds the e-mail to the task's discussion,
-  which serves the chatter's files in clear.
 - Invoices carry no mandate and stay unprotected.
 
 ## Rules worth knowing
@@ -177,6 +178,14 @@ LGPL-3. See `LICENSE`.
 
 ## Changelog
 
+- **18.0.2.3.0**: a PDF whose signature covers the whole file and verifies,
+  and restricted by an owner password only, is a signed PDF: it leaves as it
+  is, with a note, like an unencrypted one. It was rewritten with the
+  mandate's password, and its signature broken (the signature of an
+  encrypted PDF was never read). A PDF of that kind whose integrity code
+  (PDF 2.0 MAC) no longer matches is refused like an unreadable one: it was
+  taken for a PDF that needs a password and left in clear, while most
+  readers open it without one.
 - **18.0.2.2.0**: the PDFs an e-mail of a project or a task carries,
   attached or reached through a link of the body, are protected by a new
   shipped type, "E-mail attachment" (password only). Files that are not

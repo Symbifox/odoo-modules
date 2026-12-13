@@ -105,6 +105,11 @@ after the archive is built: a target that is down leaves the archive intact, and
 export records separately what the delivery became (delivered, delivered with files left
 untouched, or failed), with its own log.
 
+The manifest handed to the bridges (not the one inside the ZIP) names, for each file,
+the document that produced it (`owners`: path → document id; indexes have none), so a
+bridge can treat one document's files apart: `bf_document_protection_export_nextcloud`
+deposits those of a protected mandate locked (18.0.1.1.5).
+
 ## Requirements
 
 * Odoo 18

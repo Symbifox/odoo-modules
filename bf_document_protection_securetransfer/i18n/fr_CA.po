@@ -1,0 +1,457 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_document_protection_securetransfer
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 03:22+0000\n"
+"PO-Revision-Date: 2026-12-11 03:22+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_document_protection_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_document_protection_securetransfer.project_project_view_form_bf_doc_st
+msgid ""
+"<span>A password delivery for the client contact is ready: nothing has left yet.</span>\n"
+"                    <span>It will go to</span>"
+msgstr "<span>Une remise du mot de passe au contact client est prête : rien n'est encore parti.</span>\n                    <span>Elle partira à :</span>"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid "A password delivery carries a message only, never a file."
+msgstr "Une remise de mot de passe ne porte qu'un message, jamais de fichier."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/project.py:0
+msgid ""
+"A password delivery for %(partner)s is ready (%(transfer)s). Nothing was "
+"sent: send it from the Document protection tab."
+msgstr "Une remise du mot de passe pour %(partner)s est prête (%(transfer)s). Rien n'est parti : envoyez-la depuis l'onglet Protection des documents."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/project.py:0
+msgid "Action restricted to secure transfer users."
+msgstr "Action réservée aux utilisateurs du transfert sécurisé."
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields.selection,name:bf_document_protection_securetransfer.selection__secure_transfer_file__bf_doc_state__encrypted
+msgid "Already encrypted (left as it is)"
+msgstr "Déjà chiffré (laissé tel quel)"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,field_description:bf_document_protection_securetransfer.field_secure_transfer_send_wizard__bf_doc_origin_project_id
+msgid "Bf Doc Origin Project"
+msgstr "Mandat d'origine"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,field_description:bf_document_protection_securetransfer.field_secure_transfer_file__bf_doc_password_digest
+msgid "Bf Doc Password Digest"
+msgstr "Empreinte du mot de passe"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,field_description:bf_document_protection_securetransfer.field_secure_transfer_send_wizard__bf_doc_protected
+msgid "Bf Doc Protected"
+msgstr "Mandat protégé"
+
+#. module: bf_document_protection_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_document_protection_securetransfer.secure_transfer_view_form_bf_doc
+msgid "Cancel the delivery"
+msgstr "Annuler la remise"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid "Canceled by %(login)s"
+msgstr "Annulée par %(login)s"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/project.py:0
+msgid "Canceled: the mandate is no longer protected."
+msgstr "Annulée : le mandat n'est plus protégé."
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,field_description:bf_document_protection_securetransfer.field_secure_transfer_file__bf_doc_state
+msgid "Document protection"
+msgstr "Protection des documents"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model,name:bf_document_protection_securetransfer.model_bf_document_protection_type
+msgid "Document type (protection profile)"
+msgstr "Type de document (profil de protection)"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/project.py:0
+msgid "For the documents of type “%(type)s”:"
+msgstr "Pour les documents de type « %(type)s » :"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/project.py:0
+msgid ""
+"Here is the password that opens the PDF documents of the mandate "
+"“%(mandate)s” we send you:"
+msgstr "Voici le mot de passe qui ouvre les documents PDF du mandat « %(mandate)s » que nous vous transmettons :"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid "Information for your file"
+msgstr "Renseignement pour votre dossier"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/project.py:0
+msgid "Keep it in a safe place: this message opens only once."
+msgstr "Conservez-le en lieu sûr : ce message ne s'ouvre qu'une seule fois."
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,field_description:bf_document_protection_securetransfer.field_secure_transfer__bf_doc_project_id
+#: model:ir.model.fields,field_description:bf_document_protection_securetransfer.field_secure_transfer_send_wizard__bf_doc_project_id
+msgid "Mandate"
+msgstr "Mandat"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model,name:bf_document_protection_securetransfer.model_bf_document_password
+msgid "Mandate password for a document type"
+msgstr "Mot de passe du mandat pour un type de document"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid "No brand of secure transfer can send this message."
+msgstr "Aucune marque de transfert sécurisé ne peut envoyer ce message."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/project.py:0
+msgid "No password delivery is waiting for this mandate."
+msgstr "Aucune remise de mot de passe n'attend pour ce mandat."
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields.selection,name:bf_document_protection_securetransfer.selection__secure_transfer_file__bf_doc_state__not_pdf
+msgid "Not a PDF (left as it is)"
+msgstr "Pas un PDF (laissé tel quel)"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields.selection,name:bf_document_protection_securetransfer.selection__secure_transfer_file__bf_doc_state__not_required
+msgid "Not protected (the document type asks for nothing)"
+msgstr "Non protégé (le type de document ne demande rien)"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/bf_document_protection_type.py:0
+msgid "Only one document type can protect secure transfers."
+msgstr "Un seul type de document peut protéger les transferts sécurisés."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/project.py:0
+msgid "Only project managers can prepare a password delivery."
+msgstr "Seuls les gestionnaires de projet peuvent préparer une remise de mot de passe."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid ""
+"Only project managers who use secure transfers can send or cancel a "
+"mandate's password delivery."
+msgstr "Seuls les gestionnaires de projet qui utilisent le transfert sécurisé peuvent envoyer ou annuler la remise du mot de passe d'un mandat."
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,field_description:bf_document_protection_securetransfer.field_secure_transfer__bf_doc_password_delivery
+msgid "Password delivery"
+msgstr "Remise du mot de passe"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/project.py:0
+msgid ""
+"Password delivery of a protected mandate prepared by %(login)s; nothing was "
+"sent"
+msgstr "Remise du mot de passe d'un mandat protégé préparée par %(login)s ; rien n'est parti"
+
+#. module: bf_document_protection_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_document_protection_securetransfer.secure_transfer_view_form_bf_doc
+msgid ""
+"Password delivery prepared by Odoo for the client of the mandate. It leaves "
+"only when you send it; its text, with the mandate's current password, is "
+"written and encrypted at that moment."
+msgstr "Remise du mot de passe préparée par Odoo pour le client du mandat. Elle ne part que lorsque vous l'envoyez ; son texte, avec le mot de passe courant du mandat, est rédigé et chiffré à ce moment-là."
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,field_description:bf_document_protection_securetransfer.field_project_project__bf_doc_password_delivery_to
+msgid "Password delivery to"
+msgstr "Remise du mot de passe à"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,field_description:bf_document_protection_securetransfer.field_project_project__bf_doc_password_delivery_id
+msgid "Password delivery to send"
+msgstr "Remise du mot de passe à envoyer"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid ""
+"Password of the mandate sent securely to %(email)s by %(user)s "
+"(%(transfer)s): the message opens once, after a code sent %(channel)s."
+msgstr "Mot de passe du mandat envoyé de façon sécurisée à %(email)s par %(user)s (%(transfer)s) : le message s'ouvre une fois, après un code envoyé %(channel)s."
+
+#. module: bf_document_protection_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_document_protection_securetransfer.project_project_view_form_bf_doc_st
+msgid "Prepare a password delivery"
+msgstr "Préparer une remise du mot de passe"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,help:bf_document_protection_securetransfer.field_secure_transfer__bf_doc_password_delivery
+msgid ""
+"Prepared by Odoo when the mandate was protected or its password renewed: "
+"carries the password to the client, in a message that opens once. It leaves "
+"only when someone sends it."
+msgstr "Préparée par Odoo quand le mandat a été protégé ou son mot de passe renouvelé : porte le mot de passe au client, dans un message qui ne s'ouvre qu'une fois. Elle ne part que lorsque quelqu'un l'envoie."
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model,name:bf_document_protection_securetransfer.model_project_project
+msgid "Project"
+msgstr "Projet"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,field_description:bf_document_protection_securetransfer.field_secure_transfer_file__bf_doc_type_id
+msgid "Protected as"
+msgstr "Protégé comme"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,field_description:bf_document_protection_securetransfer.field_secure_transfer__bf_doc_protected
+msgid "Protected mandate"
+msgstr "Mandat protégé"
+
+#. module: bf_document_protection_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_document_protection_securetransfer.secure_send_wizard_view_form_bf_doc
+msgid ""
+"Protected mandate: the PDFs of this send leave encrypted with the mandate's "
+"password."
+msgstr "Mandat protégé : les PDF de cet envoi partent chiffrés au mot de passe du mandat."
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,field_description:bf_document_protection_securetransfer.field_secure_transfer_file__bf_doc_project_id
+msgid "Protected under the mandate"
+msgstr "Protégé sous le mandat"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields.selection,name:bf_document_protection_securetransfer.selection__secure_transfer_file__bf_doc_state__protected
+msgid "Protected with the mandate's password"
+msgstr "Protégé au mot de passe du mandat"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,help:bf_document_protection_securetransfer.field_bf_document_protection_type__secure_transfers
+msgid ""
+"Protects the PDFs of a secure transfer sent under a protected mandate. "
+"Without such a type, the default type protects them."
+msgstr "Protège les PDF d'un transfert sécurisé envoyé sous un mandat protégé. Sans un tel type, le type par défaut les protège."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+#: model:bf.document.protection.type,name:bf_document_protection_securetransfer.document_type_secure_transfer
+#: model:ir.model,name:bf_document_protection_securetransfer.model_secure_transfer
+msgid "Secure transfer"
+msgstr "Transfert sécurisé"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model,name:bf_document_protection_securetransfer.model_secure_transfer_file
+msgid "Secure transfer: file"
+msgstr "Transfert sécurisé : fichier"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,field_description:bf_document_protection_securetransfer.field_bf_document_protection_type__secure_transfers
+msgid "Secure transfers"
+msgstr "Transferts sécurisés"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model,name:bf_document_protection_securetransfer.model_secure_transfer_send_wizard
+msgid "Send a secure message or files (recipient code)"
+msgstr "Envoyer un message ou des fichiers sécurisés (code du destinataire)"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/project.py:0
+#: model_terms:ir.ui.view,arch_db:bf_document_protection_securetransfer.project_project_view_form_bf_doc_st
+#: model_terms:ir.ui.view,arch_db:bf_document_protection_securetransfer.project_task_view_form_bf_doc_st
+msgid "Send securely"
+msgstr "Envoyer de façon sécurisée"
+
+#. module: bf_document_protection_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_document_protection_securetransfer.project_project_view_form_bf_doc_st
+msgid "Send the password to the client"
+msgstr "Envoyer le mot de passe au client"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields.selection,name:bf_document_protection_securetransfer.selection__secure_transfer_file__bf_doc_state__signed
+msgid "Signed PDF (left as it is)"
+msgstr "PDF signé (laissé tel quel)"
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model,name:bf_document_protection_securetransfer.model_project_task
+msgid "Task"
+msgstr "Tâche"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid ""
+"The PDF “%(file)s” could not be protected with the mandate's password. It "
+"was not added to the transfer."
+msgstr "Le PDF « %(file)s » n'a pas pu être protégé au mot de passe du mandat. Il n'a pas été ajouté au transfert."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid ""
+"The client contact of “%(mandate)s” changed address since this delivery was "
+"prepared (%(old)s, now %(new)s): cancel it and prepare a new one."
+msgstr "Le contact client de « %(mandate)s » a changé d'adresse depuis la préparation de cette remise (%(old)s, maintenant %(new)s) : annulez-la et préparez-en une nouvelle."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid "The client contact of “%s” has no valid email address."
+msgstr "Le contact client de « %s » n'a pas d'adresse courriel valide."
+
+#. module: bf_document_protection_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_document_protection_securetransfer.project_project_view_form_bf_doc_st
+msgid ""
+"The client will receive a link by email, and a code to open it. The message "
+"opens only once. Send it now?"
+msgstr "Le client recevra un lien par courriel, et un code pour l'ouvrir. Le message ne s'ouvre qu'une seule fois. L'envoyer maintenant?"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/project.py:0
+msgid "The documents of this mandate are not protected."
+msgstr "Les documents de ce mandat ne sont pas protégés."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/project.py:0
+msgid ""
+"The documents of this mandate are protected, but its client contact has no "
+"email address: no password delivery was prepared. Give the password to the "
+"client another way."
+msgstr "Les documents de ce mandat sont protégés, mais son contact client n'a pas d'adresse courriel : aucune remise du mot de passe n'a été préparée. Donnez le mot de passe au client autrement."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/project.py:0
+msgid ""
+"The documents of this mandate are protected, but no secure transfer brand "
+"can send the password: no delivery was prepared."
+msgstr "Les documents de ce mandat sont protégés, mais aucune marque de transfert sécurisé ne peut envoyer le mot de passe : aucune remise n'a été préparée."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid ""
+"The file “%(file)s” was not protected with the current password of the "
+"mandate “%(mandate)s” (the password or the document type changed since, or "
+"the file came in another way). Remove it and attach it again."
+msgstr "Le fichier « %(file)s » n'a pas été protégé au mot de passe courant du mandat « %(mandate)s » (le mot de passe ou le type de document a changé depuis, ou le fichier est entré par un autre chemin). Retirez-le et joignez-le de nouveau."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid ""
+"The file “%s” is a PDF under another name: under a protected mandate, it "
+"would leave in clear. Rename it with a .pdf extension, so that it leaves "
+"protected."
+msgstr "Le fichier « %s » est un PDF sous un autre nom : sous un mandat protégé, il partirait en clair. Renommez-le avec l'extension .pdf, pour qu'il parte protégé."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid "The mandate “%s” is no longer protected."
+msgstr "Le mandat « %s » n'est plus protégé."
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,help:bf_document_protection_securetransfer.field_secure_transfer_send_wizard__bf_doc_project_id
+msgid ""
+"The project this transfer is sent for. When its documents are protected, the"
+" PDFs leave encrypted with its password."
+msgstr "Le projet pour lequel ce transfert est envoyé. Quand ses documents sont protégés, les PDF partent chiffrés à son mot de passe."
+
+#. module: bf_document_protection_securetransfer
+#: model:ir.model.fields,help:bf_document_protection_securetransfer.field_secure_transfer__bf_doc_project_id
+msgid ""
+"The project this transfer is sent for. When its documents are protected, the"
+" PDFs of the transfer leave encrypted with its password."
+msgstr "Le projet pour lequel ce transfert est envoyé. Quand ses documents sont protégés, les PDF du transfert partent chiffrés à son mot de passe."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/wizards/secure_send_wizard.py:0
+msgid ""
+"These files do not all belong to the mandate of this send. Send them one "
+"mandate at a time."
+msgstr "Ces fichiers n'appartiennent pas tous au mandat de cet envoi. Envoyez-les un mandat à la fois."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid "This password delivery has lost its mandate."
+msgstr "Cette remise de mot de passe a perdu son mandat."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid "This password delivery was already sent or canceled."
+msgstr "Cette remise de mot de passe a déjà été envoyée ou annulée."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/wizards/secure_send_wizard.py:0
+msgid ""
+"This send comes from the protected mandate “%s”: choose its mandate, so that"
+" its PDFs leave protected."
+msgstr "Cet envoi vient du mandat protégé « %s » : choisissez son mandat, pour que ses PDF partent protégés."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid ""
+"Your account has no email address, so a secure transfer cannot be sent in "
+"your name."
+msgstr "Votre compte n'a pas d'adresse courriel : un transfert sécurisé ne peut donc pas être envoyé en votre nom."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid "by SMS"
+msgstr "par texto"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid "by email"
+msgstr "par courriel"
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid "“%(brand)s” does not allow sending to %(email)s."
+msgstr "« %(brand)s » n'autorise pas les envois à %(email)s."
+
+#. module: bf_document_protection_securetransfer
+#. odoo-python
+#: code:addons/bf_document_protection_securetransfer/models/secure_transfer.py:0
+msgid "“%(brand)s” does not allow sends from %(email)s."
+msgstr "« %(brand)s » n'autorise pas les envois de %(email)s."

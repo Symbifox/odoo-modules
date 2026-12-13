@@ -194,6 +194,43 @@ of the code plus its expiry), never on the record. Consequences:
   objects. For stronger isolation, a bucket plus a scoped key per tenant remain
   possible.
 
+### Zero-knowledge message (18.0.1.28.0)
+
+- Encrypted in the browser, AES-GCM 256; the server stores only the
+  ciphertext, capped at 12,000 characters and validated by a strict
+  expression. The key is in the link's anchor and is never a field, not even
+  in the wizard's transient record.
+- Email delivery (default): the key is a parameter of the send call, kept in
+  `cr.postcommit.data` then in the callback's closure, and appended to the
+  outgoing body by `_prepare_outgoing_list`. The email is held (2999) out of
+  the queue: a send without a key fails closed. The stored body, the chatter
+  and the access log do not carry it (tests in `tests/test_zk.py`).
+- ⚠ The `debug_rpc` log level writes the parameters of RPC calls, hence the
+  key of an email send from the wizard or the public page. Do not enable it in
+  production.
+- Reveal: `POST` with CSRF; gates replayed on the route, not only on the page;
+  `no-store`; single reading under a row lock.
+- The decrypted text is set through `textContent` (never interpreted as HTML).
+- Public pages keep `script-src 'self'`: the encryption lives in the module's
+  static scripts.
+- No message-only send in clear: refused in the wizard and the API, and when a
+  kept draft emptied of its files is activated. ⚠ A tab opened before the
+  upgrade still writes the text into the wizard's transient record before the
+  refusal: reload tabs after the upgrade.
+- Link-send verdict read on the kept email (`auto_delete` suspended for the
+  time of the verdict): `sent`, a Message-Id returned, no `mail_tracking`
+  tracking in error. Otherwise "Not delivered", and an Odoo sender is warned.
+- The key is kept in the tab's `sessionStorage` while crossing the gates (the
+  confidentiality agreement); never sent to the server, erased when the
+  message is shown.
+- ⚠ Sentry with `include_local_variables` would carry away the key of a send
+  that raises: weigh it before enabling such a module.
+- ⚠ A mailbox read by the database itself (`bf_email_management`, an alias)
+  stores the received email, key included: zero knowledge does not hold for
+  that recipient (see the README).
+- ⚠ The "Debugging" box of an outgoing mail server logs the SMTP
+  conversation, full link included.
+
 ## Non-guarantees
 
 - The log's hash chain is **secretless**: it detects tampering but does not
@@ -207,5 +244,8 @@ of the code plus its expiry), never on the record. Consequences:
 - The `/s/<token>` link is a **capability**: anyone holding it (a forwarded
   email, someone looking over a shoulder, browser history) reaches the files,
   subject to the password. The optional password is the mitigation on offer.
-- Encryption in transit (TLS) and at rest on the provider's side; **no
-  zero-knowledge encryption** at MVP.
+- Encryption in transit (TLS) and at rest on the provider's side. **Files**
+  are not end-to-end encrypted. Since 18.0.1.28.0 the **message only** is (see
+  above); it does not protect against a server compromised at the time of the
+  send or of the reading, nor against the recipient's mailbox when Odoo emails
+  the full link (README, "What zero knowledge protects").

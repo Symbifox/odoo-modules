@@ -36,6 +36,22 @@
             <field name="active" eval="True"/>
         </record>
 
+        <!-- Un courriel qui porte le lien complet d'un
+             message à connaissance nulle part de la mémoire, juste après la
+             validation. S'il est resté en attente (processus tué entre les
+             deux), sa clé n'existe plus : on l'annule et on le dit à
+             l'expéditeur, plutôt que de le laisser attendre l'an 2999. -->
+        <record id="cron_st_zk_release_stale" model="ir.cron">
+            <field name="name">Secure transfer: undelivered links of encrypted messages</field>
+            <field name="model_id" ref="model_secure_transfer"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_zk_release_stale()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="nextcall" eval="(DateTime.now() + timedelta(hours=1)).strftime('%Y-%m-%d %H:47:00')"/>
+            <field name="active" eval="True"/>
+        </record>
+
         <!-- Hourly chatter sweep: blot the share token out of the e-mail
              bodies the transfer retains, unless a recipient code gates the
              link. Safety net behind the post-send hook — it catches mail that

@@ -22,14 +22,16 @@ from datetime import datetime, timedelta, timezone
 from passlib.context import CryptContext
 from werkzeug.utils import secure_filename
 
-from odoo import _, api, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.modules.registry import Registry
 from odoo.tools import email_normalize, email_split, formataddr, html_escape
 from odoo.tools import hmac as odoo_hmac  # aliased: `hmac` above is the stdlib one
 
 from . import pdf_watermark
 from . import s3
 from . import sms
+from . import zk
 from .secure_transfer_file import DENY_EXTENSIONS
 
 _logger = logging.getLogger(__name__)
@@ -78,6 +80,12 @@ MPU_SWEEP_GRACE_HOURS = 48
 # THAT a link was sent and that it was masked, and clicking it lands on the
 # neutral "no longer available" page instead of the files.
 SHARE_TOKEN_MASK = "jeton-masque"
+# Un courriel qui porte le lien complet d'un message à connaissance nulle ne doit
+# JAMAIS partir par la file : la clé n'existe que dans la mémoire du processus qui
+# a reçu l'envoi. La date le met hors d'atteinte du cron de la file
+# (`process_email_queue` ne prend que `scheduled_date <= maintenant`) ; il part
+# juste après la validation, depuis la mémoire (`_zk_deliver`).
+ZK_MAIL_HOLD_DATE = datetime(2999, 1, 1)
 
 
 class SecureTransfer(models.Model):
@@ -220,6 +228,53 @@ class SecureTransfer(models.Model):
         string="Message",
         help="Sender's message (plain text, rendered escaped, never "
              "interpreted as HTML).",
+    )
+    # -- Message à connaissance nulle -----------------------
+    # Un message sans fichier est chiffré dans le navigateur de l'expéditeur ;
+    # Odoo ne garde que le chiffré, la clé voyage dans l'ancre du lien. Le champ
+    # `message` reste vide. Les messages en clair d'avant restent lisibles.
+    message_zk = fields.Boolean(
+        string="Encrypted in the browser",
+        readonly=True,
+        copy=False,
+        help="The message was encrypted in the sender's browser. Odoo keeps "
+             "only the encrypted text; the key travels in the link (after "
+             "the #) and is never stored.",
+    )
+    message_ciphertext = fields.Text(
+        string="Encrypted message", readonly=True, copy=False,
+    )
+    zk_delivery = fields.Selection(
+        selection=[
+            ("email", "Odoo emails the full link"),
+            ("manual", "The sender hands the link over"),
+        ],
+        string="Full link",
+        readonly=True,
+        copy=False,
+        help="How the link that carries the key reaches the recipient. "
+             "Either way, Odoo does not keep the key.",
+    )
+    zk_link_state = fields.Selection(
+        selection=[
+            ("pending", "Waiting to leave"),
+            ("sent", "Handed to the mail server"),
+            ("failed", "Not delivered"),
+            ("shown", "Shown to the sender"),
+        ],
+        string="Full link status",
+        readonly=True,
+        copy=False,
+    )
+    read_once = fields.Boolean(
+        string="Opens only once",
+        readonly=True,
+        copy=False,
+        help="The message is destroyed the first time it is shown: the "
+             "encrypted text is erased and the link stops working.",
+    )
+    message_read_at = fields.Datetime(
+        string="Message opened on", readonly=True, copy=False,
     )
     locale = fields.Selection(
         selection=[("fr_CA", "French (Canada)"), ("en_CA", "English (Canada)")],
@@ -488,6 +543,23 @@ class SecureTransfer(models.Model):
     purge_error_count = fields.Integer(
         string="Purge failures", default=0, copy=False,
     )
+
+    @api.constrains("message_zk", "message", "message_ciphertext", "state")
+    def _check_zk_message(self):
+        """Un message chiffré ne porte rien en clair, et son chiffré est bien
+        formé tant que le lien peut encore le servir. Après une lecture unique
+        ou une purge, le chiffré est effacé : c'est voulu."""
+        for rec in self:
+            if not rec.message_zk:
+                continue
+            if (rec.message or "").strip():
+                raise ValidationError(_(
+                    "A message encrypted in the browser cannot also carry a "
+                    "message in clear."))
+            if rec.state in ("draft", "active") and not rec.message_read_at \
+                    and not zk.valid_ciphertext(rec.message_ciphertext):
+                raise ValidationError(_(
+                    "The encrypted message is missing or malformed."))
 
     _sql_constraints = [
         ("token_uniq", "unique(token)", "This share token already exists."),
@@ -947,6 +1019,13 @@ class SecureTransfer(models.Model):
             raise UserError(_(
                 "The message is limited to %s characters.", MAX_MESSAGE_LEN,
             ))
+        # « Message seul » à connaissance nulle : le navigateur n'envoie que le
+        # chiffré. Jamais les deux à la fois.
+        ciphertext = vals.get("message_ciphertext") or False
+        if ciphertext and not zk.valid_ciphertext(ciphertext):
+            raise UserError(_("The encrypted message is missing or malformed."))
+        if ciphertext:
+            message = ""
         # _clean_line, not a bare strip: the subject ends up in a mail header,
         # where a CR/LF would let a sender inject headers of their own.
         subject = self._clean_line(vals.get("subject"), MAX_SUBJECT_LEN)
@@ -1003,6 +1082,10 @@ class SecureTransfer(models.Model):
             "recipient_emails": ", ".join(recipients),
             "subject": subject,
             "message": message,
+            "message_zk": bool(ciphertext),
+            "message_ciphertext": ciphertext,
+            "zk_delivery": (("manual" if vals.get("zk_manual") else "email")
+                            if ciphertext else False),
             "retention_days": retention,
             "max_downloads": max_downloads,
             # Inherit the brand's download-notification policy at creation.
@@ -1220,7 +1303,7 @@ class SecureTransfer(models.Model):
                 self.recipient_emails = forced
         # A transfer must carry SOMETHING: files, or a message (message-only
         # mode — a secure note, e.g. a password).
-        if not self.file_ids and not (self.message or "").strip():
+        if not self.file_ids and not self._has_message():
             raise UserError(_("Add at least one file or a message."))
         for f in self.file_ids:
             if f.s3_upload_id:
@@ -1253,6 +1336,9 @@ class SecureTransfer(models.Model):
         expiry, send the branded emails. Shared by the direct finalize and the
         sender-OTP confirmation path."""
         self.ensure_one()
+        # Avant toute écriture : un message chiffré qui ne pourrait pas
+        # atteindre son destinataire (clé absente) ne doit pas devenir un lien.
+        self._zk_check_ready()
         now = fields.Datetime.now()
         expiry = now + timedelta(days=self.retention_days or 7)
         self.write({
@@ -1281,6 +1367,7 @@ class SecureTransfer(models.Model):
             # `recipients_only` : le reçu de l'expéditeur part une seule fois,
             # avec le premier envoi, et il nomme déjà tout le lot.
             child._send_link_emails(recipients_only=True)
+        self._zk_after_activation()
         return {
             "share_url": self._share_url(),
             "expiry_date": fields.Datetime.to_string(expiry),
@@ -2469,11 +2556,23 @@ class SecureTransfer(models.Model):
                     raise UserError(_(
                         "This transfer does not serve that address: the "
                         "link cannot be sent to it."))
-            message_only = not rec.file_ids and bool((rec.message or "").strip())
+            message_only = not rec.file_ids and rec._has_message()
             use_secure = (rec._recipient_otp_required() or message_only) and secure_tmpl
             tmpl = secure_tmpl if use_secure else link_tmpl
             reply_to = rec._reply_to_sender()
             contexte, mise_en_page = rec._mise_en_page_commune(tmpl) if tmpl else ({}, False)
+            # Message à connaissance nulle : le lien des destinataires porte la
+            # clé, qu'Odoo ne garde pas. « Je transmets le lien moi-même » :
+            # aucun courriel de lien. Sinon, la clé vient de la requête d'envoi
+            # (contexte) et chaque courriel attend hors de la file, pour partir
+            # de la mémoire juste après la validation (`_zk_deliver`).
+            zk_key = None
+            if rec.message_zk:
+                if rec.zk_delivery == "manual":
+                    tmpl = False
+                elif recipients:
+                    zk_key = rec._zk_key_from_context()
+            zk_mail_ids = []
             if tmpl:
                 # One email per recipient so each renders in their own language.
                 for r in recipients:
@@ -2485,9 +2584,18 @@ class SecureTransfer(models.Model):
                         "secure" if use_secure else "link")
                     if subject:
                         values["subject"] = subject
-                    tmpl.sudo().with_context(lang=lang, **contexte).send_mail(
+                    if zk_key:
+                        values.update({
+                            "st_zk_transfer_id": rec.id,
+                            "scheduled_date": ZK_MAIL_HOLD_DATE,
+                        })
+                    mail_id = tmpl.sudo().with_context(lang=lang, **contexte).send_mail(
                         rec.id, force_send=False, email_values=values,
                         email_layout_xmlid=mise_en_page)
+                    if zk_key:
+                        zk_mail_ids.append(mail_id)
+            if zk_mail_ids:
+                rec._zk_schedule_delivery(zk_mail_ids, zk_key)
             if receipt_tmpl and not recipients_only:
                 lang = rec._lang_for_email(rec.sender_email)
                 subject = rec.with_context(lang=lang)._email_subject_line("receipt")
@@ -2519,16 +2627,305 @@ class SecureTransfer(models.Model):
                 # affirmé que le lien est parti aux N personnes alors
                 # qu'il n'est parti qu'à une. Le journal est une preuve.
                 servis = ", ".join(recipients)
-                rec._log(
-                    "emailed",
-                    actor=actor,
-                    note=(log_env._("Link manually re-sent to: %s")
-                          % servis) if actor else
-                    (log_env._("Link sent to: %s; receipt to: %s")
-                     % (servis or log_env._("(none, link-only mode)"),
-                        rec.sender_email)),
-                )
+                if rec.message_zk:
+                    # Rien n'est encore parti vers les destinataires : leur
+                    # courriel attend la validation (`_zk_deliver` journalise
+                    # la remise). Le journal dit ce qui a été fait, pas plus.
+                    note = (log_env._(
+                        "Full link (with its key) to leave for: %s; the key is "
+                        "not kept; receipt to: %s")
+                        % (servis, rec.sender_email)) \
+                        if rec.zk_delivery == "email" and servis else \
+                        (log_env._("No link email (the sender hands the link "
+                                   "over); receipt to: %s") % rec.sender_email)
+                    rec._log("emailed", actor=actor, note=note)
+                else:
+                    rec._log(
+                        "emailed",
+                        actor=actor,
+                        note=(log_env._("Link manually re-sent to: %s")
+                              % servis) if actor else
+                        (log_env._("Link sent to: %s; receipt to: %s")
+                         % (servis or log_env._("(none, link-only mode)"),
+                            rec.sender_email)),
+                    )
         self._wake_mail_queue()
+
+    # ------------------------------------------------------- connaissance nulle
+    # Règle : un « message seul »
+    # est chiffré dans le navigateur de l'expéditeur, la clé voyage dans l'ancre
+    # du lien. Par défaut Odoo envoie le lien complet par courriel : la clé
+    # transite par le serveur le temps de l'envoi, sans être écrite nulle part
+    # (ni en base, ni au journal, ni au fil). « Je transmets le lien moi-même » :
+    # aucun courriel de lien, la clé ne quitte jamais le navigateur.
+    def _has_message(self):
+        """Le transfert porte un message : en clair (d'avant), ou chiffré."""
+        self.ensure_one()
+        return bool((self.message or "").strip()) or bool(
+            self.message_zk and self.message_ciphertext)
+
+    def _zk_key_from_context(self):
+        """La clé que la requête d'envoi a apportée, ou un refus : sans elle, le
+        lien envoyé n'ouvrirait rien."""
+        key = self.env.context.get("st_zk_key")
+        if not zk.valid_key(key):
+            raise UserError(_(
+                "This message was encrypted in the sender's browser, and Odoo "
+                "does not keep its key: the full link can only leave with the "
+                "send itself. Send the message again."))
+        return key
+
+    def _zk_check_ready(self):
+        """Refuser, avant que le lien n'existe, ce qu'un message chiffré ne
+        peut pas être."""
+        self.ensure_one()
+        if not self.message_zk:
+            # Un brouillon gardé dont on a retiré le dernier fichier garde son
+            # mot d'accompagnement en clair : il deviendrait un message seul
+            # stocké en clair. (Un transfert créé par code avec un message en
+            # clair, comme avant la 1.28, n'est pas visé.)
+            if self.draft_kept and not self.file_ids \
+                    and (self.message or "").strip():
+                raise UserError(_(
+                    "This transfer has no file left, and its message is stored "
+                    "in clear: a message sent without files is encrypted in the "
+                    "browser. Add a file, or send the message again in a new "
+                    "transfer."))
+            return
+        if self.file_ids:
+            raise UserError(_(
+                "A message encrypted in the browser travels alone: remove the "
+                "files, or send them in another transfer."))
+        if self.fanout_pending or self.fanout_parent_id:
+            raise UserError(_(
+                "\"One send per recipient\" does not apply to a message "
+                "encrypted in the browser: Odoo does not keep its key, so it "
+                "could not hand it to each link."))
+        if not zk.valid_ciphertext(self.message_ciphertext):
+            raise UserError(_("The encrypted message is missing or malformed."))
+        if self.zk_delivery != "manual" and self.audience_mode != "open" \
+                and self._recipient_list():
+            self._zk_key_from_context()
+            # Sans gabarit, aucun courriel ne partirait et personne ne verrait
+            # le lien : la clé serait perdue sans un mot.
+            if not self.env.ref("bf_securetransfer.mail_template_secure_message",
+                                raise_if_not_found=False):
+                raise UserError(_(
+                    "The email template of secure messages is missing: the "
+                    "link could not be sent. Tick \"I will hand the link over "
+                    "myself\", or ask an administrator to restore the template."))
+
+    def _zk_after_activation(self):
+        """Le lien complet que personne n'envoie par courriel est montré à
+        l'expéditeur : « Je transmets le lien moi-même », ou aucun destinataire
+        nommé (page publique sans adresse, audience ouverte). La clé ne quitte
+        alors jamais son navigateur ; le journal dit que le lien lui a été
+        rendu."""
+        self.ensure_one()
+        if not self.message_zk or self.zk_link_state:
+            return
+        if self.zk_delivery == "manual" or self.audience_mode == "open" \
+                or not self._recipient_list():
+            self.zk_link_state = "shown"
+            self._log("zk_link_shown", actor=self.env.user.login
+                      if not self.env.user._is_public() else None,
+                      note=self._log_env()._(
+                          "Link returned to the sender, who adds the key and "
+                          "hands it over; the key never reached the server"))
+
+    def _zk_refuse_resend(self):
+        for rec in self:
+            if rec.message_zk:
+                raise UserError(_(
+                    "This message was encrypted in the sender's browser, and "
+                    "Odoo does not keep its key: the link cannot be sent "
+                    "again. Send the message again in a new transfer."))
+
+    def _zk_schedule_delivery(self, mail_ids, key):
+        """Faire partir ces courriels juste APRÈS la validation, depuis la
+        mémoire de ce processus.
+
+        La clé n'est écrite nulle part : elle vit dans le dictionnaire des
+        rappels d'après-validation du curseur, puis dans la fermeture qui les
+        envoie. Un retour en arrière vide ces rappels : rien ne part pour un
+        envoi qui n'existe pas. Un processus tué entre les deux laisse un
+        courriel en attente, sans clé, que `_cron_zk_release_stale` annule."""
+        self.ensure_one()
+        self.zk_link_state = "pending"
+        cr = self.env.cr
+        pending = cr.postcommit.data.setdefault("bf_securetransfer.zk", {})
+        first = not pending
+        for mail_id in mail_ids:
+            pending[mail_id] = key
+        if not first:
+            return
+        dbname = cr.dbname
+
+        @cr.postcommit.add
+        def _zk_deliver_after_commit():
+            todo = dict(pending)
+            pending.clear()
+            try:
+                with Registry(dbname).cursor() as new_cr:
+                    env = api.Environment(new_cr, SUPERUSER_ID, {})
+                    env["secure.transfer"]._zk_deliver(todo)
+            except Exception:  # noqa: BLE001 — after the commit, nothing to undo
+                _logger.exception(
+                    "bf_securetransfer: remise de %s lien(s) à connaissance "
+                    "nulle en échec", len(todo))
+
+    @api.model
+    def _zk_deliver(self, keys_by_mail):
+        """Envoyer, depuis la mémoire, les courriels qui portent le lien complet.
+
+        ``keys_by_mail`` : {id de mail.mail: clé}. Un courriel qui ne part pas
+        est annulé (la clé est perdue avec ce processus, il ne doit jamais
+        repartir sans elle) et son transfert passe à « Non remis ».
+        Rend le nombre de courriels remis au serveur de courriel."""
+        Mail = self.env["mail.mail"].sudo()
+        mails = Mail.browse(sorted(keys_by_mail)).exists().filtered(
+            lambda m: m.st_zk_transfer_id and m.state == "outgoing")
+        if not mails:
+            return 0
+        owner = {m.id: m.st_zk_transfer_id for m in mails}
+        recipient = {m.id: m.email_to for m in mails}
+        # 🔴 Le verdict se lit sur un courriel qui existe encore. Avec
+        # `auto_delete`, le noyau efface aussi un courriel à l'adresse invalide,
+        # et `mail_tracking` avale l'échec SMTP puis laisse le noyau écrire
+        # « sent » (sans Message-Id) : un courriel disparu ou « sent » ne
+        # prouvait rien. On garde donc les courriels le temps du verdict, et
+        # on efface ensuite nous-mêmes ceux qui sont vraiment partis.
+        auto_delete = mails.filtered("auto_delete")
+        mails.write({"auto_delete": False})
+        try:
+            mails.with_context(
+                st_zk_keys={m.id: keys_by_mail[m.id] for m in mails},
+            ).send(raise_exception=False)
+        except Exception:  # noqa: BLE001 — judged per mail just below
+            _logger.exception(
+                "bf_securetransfer: envoi des liens à connaissance nulle "
+                "interrompu")
+        tracked_errors = set()
+        if "mail.tracking.email" in self.env:
+            tracked_errors = set(self.env["mail.tracking.email"].sudo().search([
+                ("mail_id", "in", list(owner)), ("state", "=", "error"),
+            ]).mapped("mail_id").ids)
+        done, delivered, gone = {}, 0, Mail
+        for mail_id, transfer in owner.items():
+            mail = Mail.browse(mail_id).exists()
+            ok = bool(mail) and mail.state == "sent" and bool(mail.message_id) \
+                and mail_id not in tracked_errors
+            if not ok:
+                if mail:
+                    mail.write({"state": "cancel"})
+            else:
+                delivered += 1
+                gone |= mail & auto_delete
+            done.setdefault(transfer, []).append((recipient[mail_id], ok))
+        # Ce qui est parti est parti : l'état des courriels (envoyés, annulés)
+        # ne doit pas tomber avec une erreur de la consignation. Sinon le
+        # courriel redevient « à partir » et le cron des liens périmés dirait
+        # « non remis » un lien que le destinataire a bien reçu.
+        for transfer, results in done.items():
+            try:
+                with self.env.cr.savepoint():
+                    transfer._zk_record_delivery(results)
+            except Exception:  # noqa: BLE001 — l'envoi, lui, a eu lieu
+                _logger.exception(
+                    "bf_securetransfer: consignation de la remise du lien "
+                    "du transfert %s en échec", transfer.id)
+        try:
+            with self.env.cr.savepoint():
+                gone.unlink()
+        except Exception:  # noqa: BLE001 — corps sans clé, effaçable plus tard
+            _logger.exception("bf_securetransfer: effacement des courriels de lien en échec")
+        return delivered
+
+    def _zk_record_delivery(self, results):
+        """Écrire ce qui est parti, et ce qui n'est pas parti."""
+        self.ensure_one()
+        log_env = self._log_env()
+        sent = [r for r, ok in results if ok]
+        lost = [r for r, ok in results if not ok]
+        if sent:
+            self._log("emailed", actor="system", note=log_env._(
+                "Full link handed to the mail server for: %s") % ", ".join(sent))
+        if lost:
+            self._log("zk_link_failed", actor="system", note=log_env._(
+                "Full link NOT delivered to: %s. Odoo does not keep the key: "
+                "expire this transfer and send the message again.")
+                % ", ".join(lost))
+            if self.operator_id:
+                this = self.with_context(lang=active_lang(
+                    self.env, self.operator_id.lang))
+                this.activity_schedule(
+                    "mail.mail_activity_data_todo",
+                    user_id=self.operator_id.id,
+                    summary=this.env._("Encrypted message not delivered: %s", self.name),
+                    note=this.env._(
+                        "The link of this message could not leave for: %s. "
+                        "Odoo does not keep its key, so it cannot try again: "
+                        "expire the transfer and send the message again.",
+                        ", ".join(lost)),
+                )
+        self.zk_link_state = "failed" if lost else "sent"
+
+    @api.model
+    def _cron_zk_release_stale(self, minutes=60):
+        """Le filet : un courriel de lien complet resté en attente (processus
+        tué entre la validation et l'envoi) ne partira jamais, puisque sa clé
+        n'existe plus. On l'annule et on le dit, au lieu de le laisser attendre
+        l'an 2999."""
+        cutoff = fields.Datetime.now() - timedelta(minutes=minutes)
+        stale = self.env["mail.mail"].sudo().search([
+            ("st_zk_transfer_id", "!=", False),
+            ("state", "=", "outgoing"),
+            ("create_date", "<", cutoff),
+        ])
+        if not stale:
+            return 0
+        owner = {m.id: (m.st_zk_transfer_id, m.email_to) for m in stale}
+        stale.write({"state": "cancel"})
+        done = {}
+        for transfer, email in owner.values():
+            done.setdefault(transfer, []).append((email, False))
+        for transfer, results in done.items():
+            transfer._zk_record_delivery(results)
+        _logger.info(
+            "bf_securetransfer: %s lien(s) à connaissance nulle jamais partis, "
+            "annulés", len(stale))
+        return len(stale)
+
+    def _zk_reveal(self, ip=None, ua=None, actor=None):
+        """Le chiffré du message, pour le navigateur du destinataire, ou None.
+
+        Le serveur ne sert que le chiffré : la clé est dans l'ancre du lien,
+        qu'il ne voit jamais. « Ne s'ouvre qu'une fois » : le chiffré est
+        effacé dans la même transaction, sous le verrou de la ligne, et le lien
+        expire ; deux ouvertures simultanées n'en servent qu'une."""
+        self.ensure_one()
+        self._lock_row()
+        if self.state != "active" or not self.message_zk \
+                or not self.message_ciphertext:
+            return None
+        available, _reason = self._is_available()
+        if not available:
+            return None
+        ciphertext = self.message_ciphertext
+        log_env = self._log_env()
+        self._log("message_revealed", ip=ip, ua=ua, actor=actor,
+                  note=log_env._("Encrypted message served; its key never "
+                                 "reaches the server"))
+        if self.read_once:
+            self.write({
+                "message_ciphertext": False,
+                "message_read_at": fields.Datetime.now(),
+                "state": "expired",
+            })
+            self._log("expired", ip=ip, ua=ua, actor=actor,
+                      note=log_env._("Opened once: the encrypted message is "
+                                     "erased"))
+        return ciphertext
 
     def _wake_mail_queue(self):
         """Run the mail queue now rather than at its next tick.
@@ -2672,7 +3069,7 @@ class SecureTransfer(models.Model):
         """
         self.ensure_one()
         self._assert_draft_editable()
-        if not self.file_ids and not (self.message or "").strip():
+        if not self.file_ids and not self._has_message():
             raise UserError(_("Add at least one file or a message."))
         self.sudo().action_finalize()
         return {
@@ -2856,6 +3253,7 @@ class SecureTransfer(models.Model):
                 raise UserError(_(
                     "Emails can only be resent for an active transfer."
                 ))
+            rec._zk_refuse_resend()
             if not rec._recipient_list():
                 raise UserError(_(
                     "This transfer has no recorded recipient (\"link "
@@ -3402,6 +3800,9 @@ class SecureTransfer(models.Model):
         self.write({
             "state": "cancelled" if was_draft else "deleted",
             "purged_at": fields.Datetime.now(),
+            # Un message chiffré ne survit pas à la purge : sans lui, la clé
+            # qui traîne dans une boîte de courriel n'ouvre plus rien.
+            "message_ciphertext": False,
         })
         log_env = self._log_env()
         self._log(
@@ -3436,6 +3837,9 @@ class SecureTransfer(models.Model):
                 ("identity_kind", "=", "email"),
                 ("email", "!=", False),
                 ("transfer_id.state", "=", "active"),
+                # Un message à connaissance nulle ne se relance pas : Odoo
+                # n'a plus la clé, le lien renvoyé ne s'ouvrirait pas.
+                ("transfer_id.message_zk", "=", False),
                 ("transfer_id.brand_id.st_absentee_reminder_enabled", "=", True),
             ],
             # 🔴 `reminder_count` D'ABORD. Le domaine ne peut pas comparer

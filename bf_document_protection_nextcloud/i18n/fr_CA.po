@@ -1,0 +1,202 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_document_protection_nextcloud
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 01:22+0000\n"
+"PO-Revision-Date: 2026-12-11 01:22+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection.py:0
+msgid "%(file)s (not a PDF)"
+msgstr "%(file)s (pas un PDF)"
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection.py:0
+msgid "%(file)s (signed PDF)"
+msgstr "%(file)s (PDF signé)"
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection.py:0
+msgid "Deposited on Nextcloud without protection: %(files)s."
+msgstr "Déposé sur Nextcloud sans protection : %(files)s."
+
+#. module: bf_document_protection_nextcloud
+#: model:ir.model,name:bf_document_protection_nextcloud.model_bf_document_protection
+msgid "Document protection"
+msgstr "Protection des documents"
+
+#. module: bf_document_protection_nextcloud
+#: model:ir.model,name:bf_document_protection_nextcloud.model_bf_document_protection_type
+msgid "Document type (protection profile)"
+msgstr "Type de document (profil de protection)"
+
+#. module: bf_document_protection_nextcloud
+#: model:bf.document.protection.type,name:bf_document_protection_nextcloud.document_type_nextcloud_deposit
+msgid "Nextcloud deposit"
+msgstr "Dépôt Nextcloud"
+
+#. module: bf_document_protection_nextcloud
+#: model:ir.model.fields,field_description:bf_document_protection_nextcloud.field_bf_document_protection_type__nextcloud_deposits
+msgid "Nextcloud deposits"
+msgstr "Dépôts Nextcloud"
+
+#. module: bf_document_protection_nextcloud
+#: model:ir.model,name:bf_document_protection_nextcloud.model_nextcloud_document_config
+msgid "Nextcloud document sync configuration"
+msgstr "Configuration de synchronisation documents Nextcloud"
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection_type.py:0
+msgid "Only one document type can protect Nextcloud deposits."
+msgstr "Un seul type de document peut protéger les dépôts Nextcloud."
+
+#. module: bf_document_protection_nextcloud
+#: model:ir.model.fields,help:bf_document_protection_nextcloud.field_bf_document_protection_type__nextcloud_deposits
+msgid ""
+"Protects the PDFs Odoo deposits on Nextcloud for a protected mandate: "
+"registry export, file browser, new version of a project document. Without "
+"such a type, the default type protects them."
+msgstr ""
+"Protège les PDF qu'Odoo dépose sur Nextcloud pour un mandat protégé : export"
+" du registre, navigateur de fichiers, nouvelle version d'un document de "
+"projet. Sans un tel type, le type par défaut les protège."
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection.py:0
+msgid ""
+"The PDF “%(file)s” could not be protected. It was not deposited on "
+"Nextcloud."
+msgstr ""
+"Le PDF « %(file)s » n'a pas pu être protégé. Il n'a pas été déposé sur "
+"Nextcloud."
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection.py:0
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection_gen.py:0
+msgid "The database has no secret: nothing is deposited on Nextcloud."
+msgstr ""
+"La base de données n'a pas de secret : rien n'est déposé sur Nextcloud."
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection.py:0
+msgid ""
+"This Nextcloud folder belongs to several protected mandates with different "
+"passwords. Nothing was sent: deposit the file from the project itself, or "
+"give each mandate its own subfolder."
+msgstr ""
+"Ce dossier Nextcloud appartient à plusieurs mandats protégés aux mots de "
+"passe différents. Rien n'a été envoyé : déposez le fichier depuis le projet "
+"lui-même, ou donnez à chaque mandat son propre sous-dossier."
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection.py:0
+msgid ""
+"This document belongs to two protected mandates (its project and its "
+"matrix's). Nothing was deposited on Nextcloud."
+msgstr ""
+"Ce document appartient à deux mandats protégés (son projet et celui de sa "
+"matrice). Rien n'a été déposé sur Nextcloud."
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/wizard/document_nc_upload_wizard.py:0
+msgid "Unexpected deposit on Nextcloud (%(path)s): nothing was sent."
+msgstr "Dépôt inattendu sur Nextcloud (%(path)s) : rien n'a été envoyé."
+
+#. module: bf_document_protection_nextcloud
+#: model:ir.model,name:bf_document_protection_nextcloud.model_document_nc_upload_wizard
+msgid "Upload a document version to Nextcloud"
+msgstr "Téléverser une version de document sur Nextcloud"
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection_gen.py:0
+msgid "Invalid deposit note."
+msgstr "Note de dépôt invalide."
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection_gen.py:0
+msgid "No file name to deposit on Nextcloud."
+msgstr "Aucun nom de fichier à déposer sur Nextcloud."
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection_gen.py:0
+msgid "Only internal users can deposit files on Nextcloud."
+msgstr ""
+"Seuls les utilisateurs internes peuvent déposer des fichiers sur Nextcloud."
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection_gen.py:0
+msgid "The file could not be read: nothing was deposited."
+msgstr "Le fichier n'a pas pu être lu : rien n'a été déposé."
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection_gen.py:0
+msgid "This deposit was refused: nothing was deposited on Nextcloud."
+msgstr "Ce dépôt a été refusé : rien n'a été déposé sur Nextcloud."
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection_gen.py:0
+msgid "Unknown source record: nothing was deposited."
+msgstr "Fiche d'origine inconnue : rien n'a été déposé."
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection_gen.py:0
+msgid ""
+"“%(file)s” is a text rendering of a protected mandate's document: it is not "
+"deposited on Nextcloud. Deposit the PDF instead."
+msgstr ""
+"« %(file)s » est un rendu texte d'un document d'un mandat protégé : il n'est"
+" pas déposé sur Nextcloud. Déposez plutôt le PDF."
+
+#. module: bf_document_protection_nextcloud
+#. odoo-python
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection_gen.py:0
+msgid ""
+"“%(file)s” is too large to be protected. It was not deposited on Nextcloud."
+msgstr ""
+"« %(file)s » est trop volumineux pour être protégé. Il n'a pas été déposé "
+"sur Nextcloud."
+
+#. module: bf_document_protection_nextcloud
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection_gen.py:0
+msgid ""
+"This file belongs to a protected mandate, but this Nextcloud folder belongs "
+"to another one. Nothing was deposited."
+msgstr ""
+"Ce fichier relève d'un mandat protégé, mais ce dossier Nextcloud relève d'un"
+" autre mandat. Rien n'a été déposé."
+
+#. module: bf_document_protection_nextcloud
+#: code:addons/bf_document_protection_nextcloud/models/bf_document_protection.py:0
+msgid ""
+"This matrix is the text of documents of several protected mandates. Nothing "
+"was deposited on Nextcloud."
+msgstr ""
+"Cette matrice est le texte de documents de plusieurs mandats protégés. Rien "
+"n'a été déposé sur Nextcloud."

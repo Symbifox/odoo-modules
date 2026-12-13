@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="bf_securetransfer.ZkLinkAction">
+        <div class="o_action o_st_zk_link container py-4" style="max-width: 760px;">
+            <h2>Full link of the message <t t-esc="params.name or ''"/></h2>
+            <t t-if="url">
+                <div class="alert alert-warning" role="alert">
+                    This link is shown only once. Odoo does not keep its key (the part after #): copy it now and hand it to the recipient by the channel of your choice. They will still have to confirm their address with a code.
+                </div>
+                <div class="input-group mb-3">
+                    <input type="text" class="form-control o_st_zk_url" readonly="readonly"
+                           t-att-value="url" t-on-focus="selectAll"/>
+                    <button type="button" class="btn btn-primary o_st_zk_copy" t-on-click="copy">Copy</button>
+                </div>
+                <p t-if="state.copied" class="text-success">Link copied.</p>
+            </t>
+            <div t-else="" class="alert alert-danger" role="alert">
+                The key of this message is no longer in this page (was it reloaded?): the link could not be opened. Expire the transfer and send the message again.
+            </div>
+            <button type="button" class="btn btn-secondary o_st_zk_open" t-on-click="openTransfer">Open the transfer</button>
+        </div>
+    </t>
+</templates>

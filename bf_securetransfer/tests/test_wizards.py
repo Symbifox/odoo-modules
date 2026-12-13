@@ -21,6 +21,8 @@ from odoo.tests import TransactionCase, tagged
 
 from .common import BaseNeuve
 
+from .zk_helpers import as_browser
+
 S3_MOD = "odoo.addons.bf_securetransfer.models.s3"
 SMS_MOD = "odoo.addons.bf_securetransfer.models.sms"
 MAIL_SEND = "odoo.addons.mail.models.mail_mail.MailMail.send"
@@ -118,6 +120,8 @@ class TestWizards(BaseNeuve, TransactionCase):
         model = self.env["secure.transfer.send.wizard"]
         if user:
             model = model.with_user(user)
+        # Depuis 18.0.1.28.0, un message seul arrive chiffré (zk_helpers).
+        model, vals = as_browser(model, vals)
         return model.create(vals)
 
     def _brand(self, **overrides):

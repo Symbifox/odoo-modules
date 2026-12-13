@@ -253,11 +253,22 @@
                             <field name="company_id" groups="base.group_multi_company" readonly="1"/>
                         </group>
                     </group>
+                    <!-- Message à connaissance nulle : Odoo n'en
+                         garde que le chiffré, il n'y a rien à lire ici. -->
+                    <div class="alert alert-danger" role="alert"
+                         invisible="zk_link_state != 'failed'">
+                        The full link of this message could not leave. Odoo does not keep its key, so it cannot try again: expire this transfer and send the message again.
+                    </div>
                     <group string="Subject and message"
-                           invisible="not subject and not message">
+                           invisible="not subject and not message and not message_zk">
                         <field name="subject" readonly="1" invisible="not subject"/>
                         <field name="message" nolabel="1" readonly="1"
                                invisible="not message"/>
+                        <field name="message_zk" readonly="1" invisible="not message_zk"/>
+                        <field name="zk_delivery" readonly="1" invisible="not message_zk"/>
+                        <field name="zk_link_state" readonly="1" invisible="not zk_link_state"/>
+                        <field name="read_once" readonly="1" invisible="not message_zk"/>
+                        <field name="message_read_at" readonly="1" invisible="not message_read_at"/>
                     </group>
                     <notebook>
                         <page string="Files" name="page_files">

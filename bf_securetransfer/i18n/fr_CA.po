@@ -7440,3 +7440,491 @@ msgstr ""
 "Ce brouillon a été préparé par quelqu'un d'autre : seule la personne qui l'a"
 " composé, ou un gestionnaire du transfert sécurisé, peut le modifier ou "
 "l'envoyer."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+#: code:addons/bf_securetransfer/wizards/secure_send_wizard.py:0
+msgid ""
+"\"One send per recipient\" does not apply to a message encrypted in the "
+"browser: Odoo does not keep its key, so it could not hand it to each link."
+msgstr "« Un envoi par destinataire » ne s'applique pas à un message chiffré dans le navigateur : Odoo n'en garde pas la clé, il ne pourrait donc pas la remettre à chaque lien."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid ""
+"A message encrypted in the browser cannot also carry a message in clear."
+msgstr "Un message chiffré dans le navigateur ne peut pas porter aussi un message en clair."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/wizards/secure_send_wizard.py:0
+msgid ""
+"A message encrypted in the browser cannot wait as a draft: its key lives "
+"only in this page, and would be gone by the time the draft is sent."
+msgstr "Un message chiffré dans le navigateur ne peut pas attendre en brouillon : sa clé n'existe que dans cette page, et elle aurait disparu au moment d'envoyer le brouillon."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid ""
+"A message encrypted in the browser travels alone: remove the files, or send "
+"them in another transfer."
+msgstr "Un message chiffré dans le navigateur voyage seul : retirez les fichiers, ou envoyez-les dans un autre transfert."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/wizards/secure_send_wizard.py:0
+msgid ""
+"A message sent without files is encrypted in your browser, and this one "
+"arrived in clear: reload the page and write it again."
+msgstr "Un message envoyé sans fichier est chiffré dans votre navigateur, et celui-ci est arrivé en clair : rechargez la page et écrivez-le de nouveau."
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer_send_wizard__zk_ref
+msgid "Browser reference"
+msgstr "Référence du navigateur"
+
+#. module: bf_securetransfer
+#. odoo-javascript
+#: code:addons/bf_securetransfer/static/src/zk/zk_link_action.xml:0
+msgid "Copy"
+msgstr "Copier"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer__message_zk
+msgid "Encrypted in the browser"
+msgstr "Chiffré dans le navigateur"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer__message_ciphertext
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer_send_wizard__zk_ciphertext
+msgid "Encrypted message"
+msgstr "Message chiffré"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_mail_mail__st_zk_transfer_id
+msgid "Encrypted message (full link)"
+msgstr "Message chiffré (lien complet)"
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid "Encrypted message not delivered: %s"
+msgstr "Message chiffré non remis : %s"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields.selection,name:bf_securetransfer.selection__secure_transfer_access_log__action__message_revealed
+msgid "Encrypted message served"
+msgstr "Message chiffré servi"
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid "Encrypted message served; its key never reaches the server"
+msgstr "Message chiffré servi ; sa clé n'atteint jamais le serveur"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer__zk_delivery
+msgid "Full link"
+msgstr "Lien complet"
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid ""
+"Full link (with its key) to leave for: %s; the key is not kept; receipt to: "
+"%s"
+msgstr "Lien complet (avec sa clé) à remettre à : %s ; la clé n'est pas gardée ; reçu à : %s"
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid ""
+"Full link NOT delivered to: %s. Odoo does not keep the key: expire this "
+"transfer and send the message again."
+msgstr "Lien complet NON remis à : %s. Odoo ne garde pas la clé : faites expirer ce transfert et envoyez le message de nouveau."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid "Full link handed to the mail server for: %s"
+msgstr "Lien complet remis au serveur de courriel pour : %s"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields.selection,name:bf_securetransfer.selection__secure_transfer_access_log__action__zk_link_failed
+msgid "Full link not delivered"
+msgstr "Lien complet non remis"
+
+#. module: bf_securetransfer
+#. odoo-javascript
+#: code:addons/bf_securetransfer/static/src/zk/zk_link_action.xml:0
+msgid "Full link of the message"
+msgstr "Lien complet du message"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields.selection,name:bf_securetransfer.selection__secure_transfer_access_log__action__zk_link_shown
+msgid "Full link shown to the sender"
+msgstr "Lien complet montré à l'expéditeur"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer__zk_link_state
+msgid "Full link status"
+msgstr "État du lien complet"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields.selection,name:bf_securetransfer.selection__secure_transfer__zk_link_state__sent
+msgid "Handed to the mail server"
+msgstr "Remis au serveur de courriel"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,help:bf_securetransfer.field_secure_transfer__zk_delivery
+msgid ""
+"How the link that carries the key reaches the recipient. Either way, Odoo "
+"does not keep the key."
+msgstr "Comment le lien qui porte la clé parvient au destinataire. Dans les deux cas, Odoo ne garde pas la clé."
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer_send_wizard__zk_manual
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_upload
+msgid "I will hand the link over myself"
+msgstr "Je transmets le lien moi-même"
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_download
+msgid "JavaScript is required to decrypt this message."
+msgstr "JavaScript est nécessaire pour déchiffrer ce message."
+
+#. module: bf_securetransfer
+#. odoo-javascript
+#: code:addons/bf_securetransfer/static/src/zk/zk_link_action.xml:0
+msgid "Link copied."
+msgstr "Lien copié."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid ""
+"Link returned to the sender, who adds the key and hands it over; the key "
+"never reached the server"
+msgstr "Lien rendu à l'expéditeur, qui y ajoute la clé et le transmet ; la clé n'a jamais atteint le serveur"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer__message_read_at
+msgid "Message opened on"
+msgstr "Message ouvert le"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,help:bf_securetransfer.field_secure_transfer_send_wizard__zk_manual
+msgid ""
+"No email to the recipients: the full link (with its key) is shown to you "
+"alone, once. Odoo never sees the key."
+msgstr "Aucun courriel aux destinataires : le lien complet (avec sa clé) vous est montré à vous seul, une fois. Odoo ne voit jamais la clé."
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_upload
+msgid ""
+"No email to the recipients: you get the full link and pass it on by the "
+"channel of your choice. The key never reaches our server. Without this box, "
+"we email the full link to the recipients: the key passes through our server "
+"for the send, and is never stored."
+msgstr "Aucun courriel aux destinataires : vous recevez le lien complet et le transmettez par le moyen de votre choix. La clé n'atteint jamais notre serveur. Sans cette case, nous envoyons le lien complet aux destinataires par courriel : la clé passe par notre serveur le temps de l'envoi, et n'est jamais conservée."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid "No link email (the sender hands the link over); receipt to: %s"
+msgstr "Aucun courriel de lien (l'expéditeur transmet le lien) ; reçu à : %s"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields.selection,name:bf_securetransfer.selection__secure_transfer__zk_link_state__failed
+msgid "Not delivered"
+msgstr "Non remis"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields.selection,name:bf_securetransfer.selection__secure_transfer__zk_delivery__email
+msgid "Odoo emails the full link"
+msgstr "Odoo envoie le lien complet par courriel"
+
+#. module: bf_securetransfer
+#. odoo-javascript
+#: code:addons/bf_securetransfer/static/src/zk/zk_link_action.xml:0
+msgid "Open the transfer"
+msgstr "Ouvrir le transfert"
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid "Opened once: the encrypted message is erased"
+msgstr "Ouvert une fois : le message chiffré est effacé"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer__read_once
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer_send_wizard__read_once
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_upload
+msgid "Opens only once"
+msgstr "Ne s'ouvre qu'une fois"
+
+#. module: bf_securetransfer
+#: model:ir.model,name:bf_securetransfer.model_mail_mail
+msgid "Outgoing Mails"
+msgstr "Courriels sortants"
+
+#. module: bf_securetransfer
+#: model:ir.actions.server,name:bf_securetransfer.cron_st_zk_release_stale_ir_actions_server
+msgid "Secure transfer: undelivered links of encrypted messages"
+msgstr "Transfert sécurisé : liens non remis des messages chiffrés"
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_download
+msgid "Show the message"
+msgstr "Afficher le message"
+
+#. module: bf_securetransfer
+#: model:ir.model.fields.selection,name:bf_securetransfer.selection__secure_transfer__zk_link_state__shown
+msgid "Shown to the sender"
+msgstr "Montré à l'expéditeur"
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid ""
+"The email template of secure messages is missing: the link could not be "
+"sent. Tick \"I will hand the link over myself\", or ask an administrator to "
+"restore the template."
+msgstr "Le gabarit de courriel des messages sécurisés est absent : le lien ne pourrait pas être envoyé. Cochez « Je transmets le lien moi-même », ou demandez à un administrateur de rétablir le gabarit."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/controllers/upload_api.py:0
+msgid "The encrypted message is malformed."
+msgstr "Le message chiffré est mal formé."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+#: code:addons/bf_securetransfer/wizards/secure_send_wizard.py:0
+msgid "The encrypted message is missing or malformed."
+msgstr "Le message chiffré est absent ou mal formé."
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.secure_transfer_view_form
+msgid ""
+"The full link of this message could not leave. Odoo does not keep its key, "
+"so it cannot try again: expire this transfer and send the message again."
+msgstr "Le lien complet de ce message n'a pas pu partir. Odoo n'en garde pas la clé et ne peut donc pas réessayer : faites expirer ce transfert et envoyez le message de nouveau."
+
+#. module: bf_securetransfer
+#. odoo-javascript
+#: code:addons/bf_securetransfer/static/src/zk/zk_link_action.xml:0
+msgid ""
+"The key of this message is no longer in this page (was it reloaded?): the "
+"link could not be opened. Expire the transfer and send the message again."
+msgstr "La clé de ce message n'est plus dans cette page (a-t-elle été rechargée?) : le lien n'a pas pu être affiché. Faites expirer le transfert et envoyez le message de nouveau."
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_download
+msgid "The key was removed from the address bar."
+msgstr "La clé a été retirée de la barre d'adresse."
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_download
+msgid ""
+"The link is incomplete: the key (the part after #) is missing. Open the link"
+" exactly as you received it."
+msgstr "Le lien est incomplet : la clé (la partie après #) manque. Ouvrez le lien exactement tel que vous l'avez reçu."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid ""
+"The link of this message could not leave for: %s. Odoo does not keep its "
+"key, so it cannot try again: expire the transfer and send the message again."
+msgstr "Le lien de ce message n'a pas pu partir pour : %s. Odoo n'en garde pas la clé et ne peut donc pas réessayer : faites expirer le transfert et envoyez le message de nouveau."
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_download
+msgid ""
+"The message could not be decrypted with the key of this link. Check that the"
+" link was copied in full."
+msgstr "Le message n'a pas pu être déchiffré avec la clé de ce lien. Vérifiez que le lien a été copié en entier."
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_download
+msgid "The message could not be fetched. Check your connection and try again."
+msgstr "Le message n'a pas pu être récupéré. Vérifiez votre connexion et réessayez."
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,help:bf_securetransfer.field_secure_transfer_send_wizard__read_once
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_upload
+msgid "The message is destroyed the first time it is shown."
+msgstr "Le message est détruit la première fois qu'il est affiché."
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,help:bf_securetransfer.field_secure_transfer__read_once
+msgid ""
+"The message is destroyed the first time it is shown: the encrypted text is "
+"erased and the link stops working."
+msgstr "Le message est détruit la première fois qu'il est affiché : le texte chiffré est effacé et le lien cesse de fonctionner."
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_upload
+msgid ""
+"The message is encrypted in your browser before it leaves: we keep only the "
+"encrypted text, and the key travels in the link (after the #)."
+msgstr "Le message est chiffré dans votre navigateur avant de partir : nous ne gardons que le texte chiffré, et la clé voyage dans le lien (après le #)."
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,help:bf_securetransfer.field_secure_transfer__message_zk
+msgid ""
+"The message was encrypted in the sender's browser. Odoo keeps only the "
+"encrypted text; the key travels in the link (after the #) and is never "
+"stored."
+msgstr "Le message a été chiffré dans le navigateur de l'expéditeur. Odoo n'en garde que le texte chiffré ; la clé voyage dans le lien (après le #) et n'est jamais conservée."
+
+#. module: bf_securetransfer
+#: model:ir.model.fields.selection,name:bf_securetransfer.selection__secure_transfer__zk_delivery__manual
+msgid "The sender hands the link over"
+msgstr "L'expéditeur transmet le lien"
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_download
+msgid ""
+"This browser cannot decrypt the message. Open the link in an up-to-date "
+"browser."
+msgstr "Ce navigateur ne peut pas déchiffrer le message. Ouvrez le lien dans un navigateur à jour."
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,help:bf_securetransfer.field_mail_mail__st_zk_transfer_id
+msgid ""
+"This email carries the full link of a message encrypted in the browser. Its "
+"key is added only as the email leaves, and is never stored: without it, the "
+"email does not leave."
+msgstr "Ce courriel porte le lien complet d'un message chiffré dans le navigateur. Sa clé n'est ajoutée qu'au départ du courriel et n'est jamais conservée : sans elle, le courriel ne part pas."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/mail_mail.py:0
+msgid ""
+"This email carries the link of a message encrypted in the browser, and its "
+"key is gone: it cannot leave."
+msgstr "Ce courriel porte le lien d'un message chiffré dans le navigateur, et sa clé a disparu : il ne peut pas partir."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/mail_mail.py:0
+msgid ""
+"This email should carry the link of an encrypted message, but the link is "
+"not in it: it does not leave."
+msgstr "Ce courriel devrait porter le lien d'un message chiffré, mais le lien n'y est pas : il ne part pas."
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_upload
+msgid ""
+"This link carries the key of your message: whoever holds it can read the "
+"message (after confirming their address, if a code is required). We do not "
+"keep the key: this page is the last place it is shown."
+msgstr "Ce lien porte la clé de votre message : quiconque le détient peut lire le message (après avoir confirmé son adresse, si un code est exigé). Nous ne gardons pas la clé : cette page est le dernier endroit où elle est montrée."
+
+#. module: bf_securetransfer
+#. odoo-javascript
+#: code:addons/bf_securetransfer/static/src/zk/zk_link_action.xml:0
+msgid ""
+"This link is shown only once. Odoo does not keep its key (the part after #):"
+" copy it now and hand it to the recipient by the channel of your choice. "
+"They will still have to confirm their address with a code."
+msgstr "Ce lien n'est montré qu'une seule fois. Odoo n'en garde pas la clé (la partie après #) : copiez-le maintenant et remettez-le au destinataire par le moyen de votre choix. Il devra quand même confirmer son adresse avec un code."
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_download
+msgid ""
+"This message is no longer available, or your access has expired. Open the "
+"link again."
+msgstr "Ce message n'est plus disponible, ou votre accès a expiré. Ouvrez le lien de nouveau."
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_download
+msgid "This message opens only once: copy it before leaving the page."
+msgstr "Ce message ne s'ouvre qu'une seule fois : copiez-le avant de quitter la page."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+#: code:addons/bf_securetransfer/wizards/secure_send_wizard.py:0
+msgid ""
+"This message was encrypted in the sender's browser, and Odoo does not keep "
+"its key: the full link can only leave with the send itself. Send the message"
+" again."
+msgstr "Ce message a été chiffré dans le navigateur de l'expéditeur, et Odoo n'en garde pas la clé : le lien complet ne peut partir qu'avec l'envoi lui-même. Envoyez le message de nouveau."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid ""
+"This message was encrypted in the sender's browser, and Odoo does not keep "
+"its key: the link cannot be sent again. Send the message again in a new "
+"transfer."
+msgstr "Ce message a été chiffré dans le navigateur de l'expéditeur, et Odoo n'en garde pas la clé : le lien ne peut pas être renvoyé. Envoyez le message de nouveau dans un nouveau transfert."
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_download
+msgid ""
+"This message was encrypted in the sender's browser. It is decrypted here, "
+"with the key carried by your link: the server never sees it."
+msgstr "Ce message a été chiffré dans le navigateur de l'expéditeur. Il est déchiffré ici, avec la clé que porte votre lien : le serveur ne la voit jamais."
+
+#. module: bf_securetransfer
+#. odoo-javascript
+#: code:addons/bf_securetransfer/static/src/zk/zk_message_field.js:0
+msgid ""
+"This page cannot encrypt the message (it is not served over a secure "
+"connection). Attach a file, or open Odoo over HTTPS."
+msgstr "Cette page ne peut pas chiffrer le message (elle n'est pas servie par une connexion sécurisée). Joignez un fichier, ou ouvrez Odoo en HTTPS."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/controllers/upload_api.py:0
+msgid ""
+"This page is out of date: a message sent without files is now encrypted in "
+"your browser. Reload the page and send it again."
+msgstr "Cette page n'est plus à jour : un message envoyé sans fichier est désormais chiffré dans votre navigateur. Rechargez la page et envoyez-le de nouveau."
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid ""
+"This transfer has no file left, and its message is stored in clear: a "
+"message sent without files is encrypted in the browser. Add a file, or send "
+"the message again in a new transfer."
+msgstr "Ce transfert n'a plus aucun fichier, et son message est conservé en clair : un message envoyé sans fichier est chiffré dans le navigateur. Ajoutez un fichier, ou envoyez le message de nouveau dans un nouveau transfert."
+
+#. module: bf_securetransfer
+#: model:ir.model.fields.selection,name:bf_securetransfer.selection__secure_transfer__zk_link_state__pending
+msgid "Waiting to leave"
+msgstr "En attente de départ"
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_upload
+msgid ""
+"With files,\n"
+"                                        this message travels in clear, as a note to the files. For a\n"
+"                                        password, use the \"Message only\" tab instead: it is encrypted\n"
+"                                        in your browser."
+msgstr "Avec des fichiers,\n                                        ce message voyage en clair, comme mot d'accompagnement. Pour un\n                                        mot de passe, utilisez plutôt l'onglet « Message seul » : il est chiffré\n                                        dans votre navigateur."
+
+#. module: bf_securetransfer
+#. odoo-javascript
+#: code:addons/bf_securetransfer/static/src/zk/zk_message_field.xml:0
+msgid ""
+"With files, this message is no longer encrypted: it leaves in clear, as a "
+"note to the files. For a password, send it without files."
+msgstr "Avec des fichiers, ce message n'est plus chiffré : il part en clair, comme mot d'accompagnement. Pour un mot de passe, envoyez-le sans fichier."
+
+#. module: bf_securetransfer
+#. odoo-javascript
+#: code:addons/bf_securetransfer/static/src/zk/zk_message_field.xml:0
+msgid ""
+"Without files, this message is encrypted in your browser: Odoo keeps only "
+"the encrypted text, and the key travels in the link."
+msgstr "Sans fichier, ce message est chiffré dans votre navigateur : Odoo n'en garde que le texte chiffré, et la clé voyage dans le lien."

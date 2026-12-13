@@ -1,0 +1,184 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_document_protection_sign
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 08:13+0000\n"
+"PO-Revision-Date: 2026-12-11 08:13+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_document_protection_sign
+#: model:ir.model,name:bf_document_protection_sign.model_ir_attachment
+msgid "Attachment"
+msgstr ""
+
+#. module: bf_document_protection_sign
+#: model:ir.model,name:bf_document_protection_sign.model_bf_sign_request
+msgid "Demande de signature électronique"
+msgstr ""
+
+#. module: bf_document_protection_sign
+#. odoo-python
+#: code:addons/bf_document_protection_sign/models/bf_sign_seal.py:0
+msgid "Digitally sealed"
+msgstr ""
+
+#. module: bf_document_protection_sign
+#: model:ir.model,name:bf_document_protection_sign.model_bf_document_protection
+msgid "Document protection"
+msgstr ""
+
+#. module: bf_document_protection_sign
+#: model:ir.model,name:bf_document_protection_sign.model_bf_document_protection_type
+msgid "Document type (protection profile)"
+msgstr ""
+
+#. module: bf_document_protection_sign
+#: model:ir.model,name:bf_document_protection_sign.model_bf_sign_mixin
+msgid "Envoyer pour signature (mixin)"
+msgstr ""
+
+#. module: bf_document_protection_sign
+#. odoo-python
+#: code:addons/bf_document_protection_sign/models/bf_sign_seal.py:0
+msgid "No sealing certificate is configured."
+msgstr ""
+
+#. module: bf_document_protection_sign
+#. odoo-python
+#: code:addons/bf_document_protection_sign/models/bf_document_protection_type.py:0
+msgid "Only one document type can protect signed documents."
+msgstr ""
+
+#. module: bf_document_protection_sign
+#: model:ir.model.fields,help:bf_document_protection_sign.field_bf_document_protection_type__signed_documents
+msgid ""
+"Protects the document an electronic signature request of a project or a task"
+" of a protected mandate produces, once signed. A signed document never gets "
+"a watermark. A request whose document is a report follows the type that "
+"lists the report instead. Without such a type, the default type protects "
+"them."
+msgstr ""
+
+#. module: bf_document_protection_sign
+#: model:ir.model,name:bf_document_protection_sign.model_ir_actions_report
+msgid "Report Action"
+msgstr ""
+
+#. module: bf_document_protection_sign
+#: model:ir.model.fields,field_description:bf_document_protection_sign.field_bf_sign_request__bf_doc_report_id
+msgid "Report signed"
+msgstr ""
+
+#. module: bf_document_protection_sign
+#: model:ir.model,name:bf_document_protection_sign.model_bf_sign_seal
+msgid "Sceau numérique PAdES — certificat et signature PDF (pyHanko)"
+msgstr ""
+
+#. module: bf_document_protection_sign
+#: model:bf.document.protection.type,name:bf_document_protection_sign.document_type_signed
+msgid "Signed document"
+msgstr ""
+
+#. module: bf_document_protection_sign
+#: model:ir.model.fields,field_description:bf_document_protection_sign.field_bf_document_protection_type__signed_documents
+msgid "Signed documents"
+msgstr ""
+
+#. module: bf_document_protection_sign
+#. odoo-python
+#: code:addons/bf_document_protection_sign/models/bf_sign_request.py:0
+msgid "The report a signature request was prepared from is not edited."
+msgstr ""
+
+#. module: bf_document_protection_sign
+#: model:ir.model.fields,help:bf_document_protection_sign.field_bf_sign_request__bf_doc_report_id
+msgid ""
+"The report rendered as the document to sign, when it is one: a document type"
+" that lists it protects the signed document."
+msgstr ""
+
+#. module: bf_document_protection_sign
+#. odoo-python
+#: code:addons/bf_document_protection_sign/models/bf_sign_request.py:0
+msgid ""
+"The signed document of a protected mandate could not be locked: it was not "
+"sealed. Ask the sender to contact their administrator."
+msgstr ""
+
+#. module: bf_document_protection_sign
+#. odoo-python
+#: code:addons/bf_document_protection_sign/models/bf_sign_request.py:0
+msgid ""
+"This document belongs to a protected mandate that has no password: it cannot"
+" be signed. Ask a project manager."
+msgstr ""
+
+#. module: bf_document_protection_sign
+#. odoo-python
+#: code:addons/bf_document_protection_sign/models/bf_sign_request.py:0
+msgid ""
+"This document belongs to a protected mandate, but the server cannot encrypt "
+"PDFs (the pyHanko library is missing): it cannot be signed. Ask your "
+"administrator."
+msgstr ""
+
+#. module: bf_document_protection_sign
+#. odoo-python
+#: code:addons/bf_document_protection_sign/models/bf_document_protection.py:0
+msgid ""
+"This signed document must be locked with its mandate's password, but the "
+"mandate has none. It was not sealed."
+msgstr ""
+
+#. module: bf_document_protection_sign
+#. odoo-python
+#: code:addons/bf_document_protection_sign/models/bf_document_protection.py:0
+msgid ""
+"This signed document must be locked, but it could not be encrypted. It was "
+"not sealed."
+msgstr ""
+
+#. module: bf_document_protection_sign
+#. odoo-python
+#: code:addons/bf_document_protection_sign/models/bf_document_protection.py:0
+msgid ""
+"This signed document must be locked, but there is no secret to derive its "
+"owner password from. Ask your administrator."
+msgstr ""
+
+#. module: bf_document_protection_sign
+#: model:ir.model.fields,field_description:bf_document_protection_sign.field_bf_sign_request__bf_doc_protected_sent
+msgid "Sent under a protected mandate"
+msgstr ""
+
+#. module: bf_document_protection_sign
+#: model:ir.model.fields,help:bf_document_protection_sign.field_bf_sign_request__bf_doc_protected_sent
+msgid ""
+"Set when the request was sent with its document to be locked: if its source "
+"record disappears before the last signature, nothing is sealed in clear."
+msgstr ""
+
+#. module: bf_document_protection_sign
+#: code:addons/bf_document_protection_sign/models/bf_sign_request.py:0
+msgid ""
+"This document was sent under a protected mandate, but the record it was made"
+" from no longer exists: it cannot be signed nor sealed. Ask the sender."
+msgstr ""
+
+#. module: bf_document_protection_sign
+#: code:addons/bf_document_protection_sign/models/bf_sign_request.py:0
+#, python-format
+msgid ""
+"This document belongs to a protected mandate: each signer receives it locked"
+" with the password of the mandate's client. Only employees and contacts of "
+"that client can sign it. Not allowed: %(signers)s."
+msgstr ""

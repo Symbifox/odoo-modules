@@ -30,7 +30,17 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    'version': '18.0.1.27.0',
+    # 18.0.1.28.0: « Message seul » à connaissance nulle. Un message sans
+    #   fichier est chiffré dans le navigateur (AES-GCM 256), sur la page
+    #   publique comme dans l'assistant ; Odoo ne garde que le chiffré et la clé
+    #   voyage dans l'ancre du lien. Par défaut, Odoo envoie le lien complet par
+    #   courriel : la clé transite le temps de l'envoi (courriel tenu hors de la
+    #   file, parti de la mémoire juste après la validation), sans être écrite
+    #   en base, au journal ni au fil. « Je transmets le lien moi-même » : aucun
+    #   courriel de lien, le lien complet est montré une fois à l'expéditeur.
+    #   Option « Ne s'ouvre qu'une fois ». Les messages en clair d'avant restent
+    #   lisibles.
+    'version': '18.0.1.28.0',
     'category': 'Website',
     'summary': "Transfert de fichiers sécurisé : téléversement direct navigateur → S3, "
                "liens tokenisés avec expiration et mot de passe, journal d'accès "
@@ -103,7 +113,7 @@ en base de données.
     # through odoo.tools.pdf, which is core. All four tenant images carry
     # reportlab (4.1.0), so this gate costs nothing and catches an image without.
     'external_dependencies': {
-        'python': ['boto3', 'reportlab'],
+        'python': ['boto3', 'cryptography', 'reportlab'],
     },
     'data': [
         'security/secure_transfer_security.xml',
@@ -129,6 +139,11 @@ en base de données.
         'views/menu_views.xml',
         'report/secure_transfer_certificate.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'bf_securetransfer/static/src/zk/**/*',
+        ],
+    },
     'installable': True,
     'application': True,
     'auto_install': False,

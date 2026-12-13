@@ -3,7 +3,10 @@
     "summary": "Reproduce the policy and procedure registry as a folder tree: "
                "ZIP export with best-practice templates, classification plans, "
                "master list and manifest",
-    "version": "18.0.1.1.4",
+    # 18.0.1.1.5: the manifest handed to the target bridges names the
+    #   document behind each file (« owners »), for the Nextcloud deposit of a
+    #   protected mandate's documents. The ZIP is unchanged.
+    "version": "18.0.1.1.5",
     "description": """
 Export du registre en fichiers
 ==============================

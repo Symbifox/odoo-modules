@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- noupdate : une fois posé, le profil appartient à l'administrateur.
+         Mot de passe du mandat, sans filigrane ni restriction : le
+         destinataire d'un transfert est le client, qui doit pouvoir imprimer
+         et copier ses documents (même choix que les pièces jointes des courriels). -->
+    <data noupdate="1">
+        <record id="document_type_secure_transfer" model="bf.document.protection.type">
+            <field name="name">Secure transfer</field>
+            <field name="sequence">30</field>
+            <field name="secure_transfers" eval="True"/>
+            <field name="encrypt" eval="True"/>
+            <field name="watermark" eval="False"/>
+            <field name="allow_print" eval="True"/>
+            <field name="allow_copy" eval="True"/>
+            <field name="allow_modify" eval="True"/>
+        </record>
+    </data>
+</odoo>

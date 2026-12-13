@@ -9,7 +9,13 @@
     #   (attached or turned into download links): a type « E-mail attachment »,
     #   password only; files that are not PDFs, and signed PDFs, leave as they
     #   are with a note on the record.
-    "version": "18.0.2.2.0",
+    # 18.0.2.3.0: a PDF signed over the whole file AND restricted by
+    #   an owner password only is a signed PDF (left as it is, with a note):
+    #   it was rewritten, and its signature broken (pdf_tools read no
+    #   signature of an encrypted PDF). Such a PDF whose integrity code
+    #   (PDF 2.0 MAC) no longer matches is unreadable (refused): it was taken
+    #   for one that needs a password, and left in clear.
+    "version": "18.0.2.3.0",
     "category": "Productivity",
     "summary": "Password, watermark and restrictions on the PDFs of a "
     "mandate, by document type",

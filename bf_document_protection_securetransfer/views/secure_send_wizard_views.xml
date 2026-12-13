@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="secure_send_wizard_view_form_bf_doc" model="ir.ui.view">
+        <field name="name">secure.transfer.send.wizard.form.bf_document_protection</field>
+        <field name="model">secure.transfer.send.wizard</field>
+        <field name="inherit_id" ref="bf_securetransfer.secure_send_wizard_view_form"/>
+        <field name="arch" type="xml">
+            <field name="brand_id" position="after">
+                <field name="bf_doc_origin_project_id" invisible="1"/>
+                <field name="bf_doc_protected" invisible="1"/>
+                <field name="bf_doc_project_id" options="{'no_create': True}"/>
+                <div colspan="2" class="text-muted small"
+                     invisible="not bf_doc_protected">
+                    Protected mandate: the PDFs of this send leave encrypted with the mandate's password.
+                </div>
+            </field>
+        </field>
+    </record>
+</odoo>

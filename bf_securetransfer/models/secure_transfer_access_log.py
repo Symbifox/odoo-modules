@@ -73,6 +73,12 @@ class SecureTransferAccessLog(models.Model):
             ("draft_kept", "Draft kept"),
             ("draft_file_added", "File added to the draft"),
             ("draft_file_removed", "File removed from the draft"),
+            # Message à connaissance nulle : le serveur ne
+            # sert que le chiffré ; le lien complet (avec sa clé) est remis
+            # par courriel ou montré à l'expéditeur, jamais gardé.
+            ("message_revealed", "Encrypted message served"),
+            ("zk_link_shown", "Full link shown to the sender"),
+            ("zk_link_failed", "Full link not delivered"),
             # ⚠ Écrites par le module pont `bf_securetransfer_sign`, jamais
             # par le socle — qui ne connaît pas bf_sign et ne doit pas le
             # connaître. Elles sont déclarées ICI quand même, et c'est

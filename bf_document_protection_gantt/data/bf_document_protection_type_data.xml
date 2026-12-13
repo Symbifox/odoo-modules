@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- The timeline PDF bf_gantt draws for a protected
+         mandate. A printed document: the profile of the default type
+         (password, watermark, printing and copying allowed, no modifying). -->
+    <record id="document_type_timeline" model="bf.document.protection.type">
+        <field name="name">Timeline</field>
+        <field name="sequence">140</field>
+        <field name="timelines" eval="True"/>
+        <field name="encrypt" eval="True"/>
+        <field name="watermark" eval="True"/>
+        <field name="allow_print" eval="True"/>
+        <field name="allow_copy" eval="True"/>
+        <field name="allow_modify" eval="False"/>
+    </record>
+</odoo>

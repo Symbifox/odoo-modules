@@ -5,7 +5,10 @@
         <field name="name">secure.transfer.send.wizard.form</field>
         <field name="model">secure.transfer.send.wizard</field>
         <field name="arch" type="xml">
-            <form string="Secure transfer">
+            <!-- `st_zk_send_form` : le bouton Envoyer attend le chiffrement du
+                 message, puis ajoute la clé au contexte de l'appel quand Odoo
+                 doit envoyer le lien complet. -->
+            <form string="Secure transfer" js_class="st_zk_send_form">
                 <div class="alert alert-info" role="alert">
                     The content is <strong>held back</strong>: the recipient gets a
                     link, and neither the message nor the files appear until
@@ -69,8 +72,17 @@
                 <group>
                     <field name="subject" placeholder="E.g. Portal access: credentials"/>
                 </group>
+                <!-- Sans fichier, le widget chiffre le message dans le navigateur
+                     et ne remplit que `zk_ciphertext` ; avec des fichiers, le
+                     message reste un mot d'accompagnement, comme avant. -->
+                <field name="zk_ref" invisible="1"/>
+                <field name="zk_ciphertext" invisible="1"/>
                 <field name="message" placeholder="Your secure message…"
-                       nolabel="1"/>
+                       nolabel="1" widget="st_zk_message"/>
+                <group invisible="attachment_ids">
+                    <field name="zk_manual"/>
+                    <field name="read_once"/>
+                </group>
                 <group string="Files">
                     <field name="attachment_ids" widget="many2many_binary"
                            nolabel="1" colspan="2"/>
@@ -96,6 +108,7 @@
                          réindentation du fichier. -->
                     <button string="Keep as a draft" name="action_save_draft"
                             type="object" class="btn-secondary"
+                            invisible="not attachment_ids"
                             help="Prepare the transfer now and send it later: the files go to storage, nothing goes out, and no link exists yet. Add the missing piece when it arrives, then send."/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>

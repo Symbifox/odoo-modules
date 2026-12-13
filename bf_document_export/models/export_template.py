@@ -417,6 +417,10 @@ class BfDocumentExportTemplate(models.Model):
         # Type and classification names in the tree's language, not in the
         # language of whoever runs the export (the cron's user is in English).
         documents = documents.with_context(lang=self.lang or self.env.lang)
+        # path -> id of the document that produced the file, for the target
+        # bridges that treat a document's files apart (a protected mandate's
+        # PDFs are deposited locked). Indexes belong to no document.
+        owners = {}
         for document in documents.sorted(lambda d: (d.code or "", d.id)):
             written = set(builder.files)
             try:
@@ -430,7 +434,12 @@ class BfDocumentExportTemplate(models.Model):
                     del builder.files[path]
                 builder.unread.append(document.code or document.name)  # no withdrawal either
                 builder.warn(document, self.env._("not exported: %s", str(error)))
-        return builder.finish()
+                continue
+            for path in set(builder.files) - written:
+                owners[path] = document.id
+        content, manifest = builder.finish()
+        manifest["owners"] = owners
+        return content, manifest
 
 
 class BfDocumentExportFolder(models.Model):

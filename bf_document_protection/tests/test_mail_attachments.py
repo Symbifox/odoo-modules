@@ -25,8 +25,47 @@ def _plain_pdf(text="Body"):
     return buf.getvalue()
 
 
-def _signed_pdf():
-    """A PDF carrying one signature, by a throwaway self-signed certificate."""
+def _restricted_pdf(content, owner="owner-secret"):
+    """``content`` restricted by an owner password only: anyone opens it."""
+    from pyhanko.pdf_utils.reader import PdfFileReader
+    from pyhanko.pdf_utils.writer import copy_into_new_writer
+
+    writer = copy_into_new_writer(PdfFileReader(io.BytesIO(content)))
+    writer.encrypt(owner, "")
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+def _signature_holds(pdf, password=""):
+    """pyHanko's verdict on the first signature of ``pdf``: intact, valid,
+    over the whole file."""
+    from pyhanko.pdf_utils.reader import PdfFileReader
+    from pyhanko.sign.validation import validate_pdf_signature
+    from pyhanko.sign.validation.status import SignatureCoverageLevel
+    from pyhanko_certvalidator import ValidationContext
+
+    reader = PdfFileReader(io.BytesIO(pdf))
+    if reader.encrypted:
+        reader.decrypt(password)
+    signature = reader.embedded_signatures[0]
+    status = validate_pdf_signature(
+        signature,
+        signer_validation_context=ValidationContext(
+            trust_roots=[signature.signer_cert], allow_fetching=False
+        ),
+    )
+    coverage = signature.evaluate_signature_coverage()
+    return (
+        status.intact
+        and status.valid
+        and coverage == SignatureCoverageLevel.ENTIRE_FILE
+    )
+
+
+def _signed_pdf(base=None, owner=None):
+    """A PDF carrying one signature, by a throwaway self-signed certificate:
+    ``base`` signed, authenticated with ``owner`` when it is restricted."""
     from asn1crypto import keys as akeys
     from asn1crypto import x509 as ax509
     from cryptography import x509
@@ -60,10 +99,16 @@ def _signed_pdf():
         ),
         cert_registry=None,
     )
+    incremental = IncrementalPdfFileWriter(io.BytesIO(base or _plain_pdf("Signed")))
+    if owner:
+        incremental.encrypt(owner)
     out = signers.sign_pdf(
-        IncrementalPdfFileWriter(io.BytesIO(_plain_pdf("Signed"))),
+        incremental,
         signers.PdfSignatureMetadata(field_name="Sig1"),
         signer=signer,
+        # An encrypted signature dictionary needs more room than pyHanko's
+        # estimate.
+        bytes_reserved=8192,
     )
     return out.getvalue()
 
@@ -569,7 +614,9 @@ class MailAttachmentCase(TransactionCase):
 
     def test_one_signature_pointed_at_by_many_fields_is_read_once(self):
         class Signature:
-            sig_object = {"/ByteRange": [0, 1, 2, 3], "/Contents": b"same"}
+            # pyHanko's accessors (2.3.0): readable on a decrypted PDF too.
+            byte_range = [0, 1, 2, 3]
+            pkcs7_content = b"same"
             signer_cert = None
 
             def evaluate_signature_coverage(self):
@@ -763,3 +810,71 @@ class MailAttachmentCase(TransactionCase):
         copy = self._copies().sorted("id")[-1]
         self.assertIn(f'href="{base}/web/content/{copy.id}?download=1', out)
         self.assertNotIn(f"{base}{base}", out)
+
+    # -- a signed PDF behind an owner password only ----------------------------
+
+    def test_signed_pdf_behind_an_owner_password_leaves_as_it_is(self):
+        signed = _signed_pdf(_restricted_pdf(self.pdf), owner="owner-secret")
+        self.assertTrue(_signature_holds(signed))
+        self.assertEqual(
+            pdf_tools.pdf_state(signed, "contract.pdf"), ("signed", signed)
+        )
+        attachment = self._file(self.task, "contract.pdf", signed)
+        mail = self._mail(self.task, attachment)
+        sent = self._sent_files(mail)["contract.pdf"]
+        # Byte for byte: the signature still verifies on what leaves.
+        self.assertEqual(sent, signed)
+        self.assertTrue(_signature_holds(sent))
+        self._send(mail)
+        self.assertRegex(
+            self._notes(self.task).body, r"contract\.pdf \((signed PDF|PDF signé)\)"
+        )
+
+    def test_signature_of_a_decrypted_pdf_is_read(self):
+        from pyhanko.pdf_utils.reader import PdfFileReader
+
+        signed = _signed_pdf(_restricted_pdf(self.pdf), owner="owner-secret")
+        reader = PdfFileReader(io.BytesIO(signed), strict=False)
+        # pyHanko lists no signature of an encrypted PDF before decryption.
+        self.assertFalse(pdf_tools._has_intact_signature(reader))
+        reader.decrypt("")
+        self.assertTrue(pdf_tools._has_intact_signature(reader))
+
+    def test_restricted_pdf_signed_then_changed_is_locked(self):
+        from pyhanko.pdf_utils import generic
+        from pyhanko.pdf_utils.incremental_writer import IncrementalPdfFileWriter
+
+        writer = IncrementalPdfFileWriter(
+            io.BytesIO(_signed_pdf(_restricted_pdf(self.pdf), owner="owner-secret"))
+        )
+        writer.encrypt("owner-secret")
+        writer.set_info(
+            generic.DictionaryObject(
+                {
+                    generic.NameObject("/Title"): generic.TextStringObject(
+                        "changed after signing"
+                    )
+                }
+            )
+        )
+        out = io.BytesIO()
+        writer.write(out)
+        attachment = self._file(self.task, "contract.pdf", out.getvalue())
+        sent = self._sent_files(self._mail(self.task, attachment))["contract.pdf"]
+        self.assertTrue(_opens_with(sent, self.protected.bf_doc_password))
+        self.assertFalse(_opens_with(sent, ""))
+
+    def test_restricted_pdf_changed_behind_its_integrity_code_is_refused(self):
+        signed = bytearray(
+            _signed_pdf(_restricted_pdf(self.pdf), owner="owner-secret")
+        )
+        # A byte of the first revision: covered by the signature and by the
+        # PDF 2.0 integrity code (MAC) pyHanko writes with AES-256. Readers
+        # that ignore the code open it without a password.
+        signed[signed.index(b"\n", 10) - 1] ^= 1
+        self.assertEqual(
+            pdf_tools.pdf_state(bytes(signed), "contract.pdf"), ("unreadable", None)
+        )
+        attachment = self._file(self.task, "contract.pdf", bytes(signed))
+        with self.assertRaises(UserError):
+            self._mail(self.task, attachment)._prepare_outgoing_list()

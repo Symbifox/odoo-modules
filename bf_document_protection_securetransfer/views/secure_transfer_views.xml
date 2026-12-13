@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="secure_transfer_view_form_bf_doc" model="ir.ui.view">
+        <field name="name">secure.transfer.form.bf_document_protection</field>
+        <field name="model">secure.transfer</field>
+        <field name="inherit_id" ref="bf_securetransfer.secure_transfer_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-info mb-0" role="status"
+                     invisible="not bf_doc_password_delivery or state != 'draft'">
+                    Password delivery prepared by Odoo for the client of the mandate. It leaves only when you send it; its text, with the mandate's current password, is written and encrypted at that moment.
+                </div>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <button name="action_bf_doc_cancel_password_delivery" type="object"
+                        string="Cancel the delivery"
+                        invisible="not bf_doc_password_delivery or state != 'draft'"
+                        groups="project.group_project_manager"/>
+            </xpath>
+            <field name="brand_id" position="after">
+                <field name="bf_doc_project_id" invisible="not bf_doc_project_id"/>
+                <field name="bf_doc_protected" invisible="not bf_doc_project_id"/>
+                <field name="bf_doc_password_delivery" invisible="not bf_doc_password_delivery"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="secure_transfer_file_view_list_bf_doc" model="ir.ui.view">
+        <field name="name">secure.transfer.form.files.bf_document_protection</field>
+        <field name="model">secure.transfer</field>
+        <field name="inherit_id" ref="bf_securetransfer.secure_transfer_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='file_ids']/list/field[@name='filename']" position="after">
+                <field name="bf_doc_state" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

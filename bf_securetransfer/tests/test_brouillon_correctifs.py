@@ -45,6 +45,8 @@ from odoo.addons.bf_securetransfer.models import s3
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from .zk_helpers import as_browser
+
 S3_MOD = "odoo.addons.bf_securetransfer.models.s3"
 SMS_MOD = "odoo.addons.bf_securetransfer.models.sms"
 MAIL_SEND = "odoo.addons.mail.models.mail_mail.MailMail.send"
@@ -154,13 +156,18 @@ class TestBrouillonCorrectifs(TransactionCase):
         }
         vals.setdefault("extra_emails", self._addr())
         vals.update(overrides)
-        return self.env["secure.transfer.send.wizard"].with_user(user).create(vals)
+        # Depuis 18.0.1.28.0, un message seul arrive chiffré (zk_helpers).
+        model, vals = as_browser(
+            self.env["secure.transfer.send.wizard"].with_user(user), vals)
+        return model.create(vals)
 
     def _kept_draft(self, user=None, **overrides):
         """Le brouillon de Morgane : les preuves téléversées, la signature pas
         encore là."""
+        # La pièce dès la création : avec un fichier, le message reste le mot
+        # d'accompagnement en clair (zk_helpers ne le chiffre pas).
+        overrides.setdefault("attachment_ids", [(6, 0, [self._attachment().id])])
         wiz = self._wizard(user or self.proprietaire, **overrides)
-        wiz.attachment_ids = [(6, 0, [self._attachment().id])]
         with self._offline():
             res = wiz.action_save_draft()
         return self.env["secure.transfer"].browse(res["res_id"])
@@ -267,18 +274,36 @@ class TestBrouillonCorrectifs(TransactionCase):
         """L'autre moitié de l'arbitrage : un Gestionnaire agit sur tous les
         brouillons. Sans cela, un brouillon dont l'opérateur a quitté
         l'organisation serait inenvoyable et invidable."""
-        t = self._kept_draft(self.proprietaire, message="Bonjour")
+        # Deux pièces : depuis 18.0.1.28.0, un message seul ne part plus
+        # en clair (voir l'essai suivant) ; le gestionnaire en retire une.
+        t = self._kept_draft(self.proprietaire, message="Bonjour", attachment_ids=[
+            (6, 0, [self._attachment().id, self._attachment().id])])
         action = t.with_user(self.gestionnaire).action_add_file()
         self.assertEqual(action["res_model"], "secure.transfer.add.file.wizard")
+        with self._offline():
+            t.file_ids[:1].with_user(self.gestionnaire).action_remove_from_draft()
+        t.invalidate_recordset()
+        self.assertEqual(len(t.file_ids), 1)
+        with self._offline():
+            t.with_user(self.gestionnaire).action_send_now()
+        t.invalidate_recordset()
+        self.assertEqual(t.state, "active")
+
+    def test_un_brouillon_vide_de_ses_fichiers_ne_part_pas_en_clair(self):
+        """Le mot d'accompagnement d'un brouillon est en
+        clair ; sans plus aucun fichier, il deviendrait un message seul stocké
+        en clair. Refusé à l'activation, rien ne part."""
+        t = self._kept_draft(self.proprietaire, message="Le NIP est 4417")
         with self._offline():
             t.file_ids.with_user(self.gestionnaire).action_remove_from_draft()
         t.invalidate_recordset()
         self.assertFalse(t.file_ids)
         with self._offline():
-            t.with_user(self.gestionnaire).action_send_now()
+            exc = self._refused(
+                t.with_user(self.gestionnaire).with_context(lang="en_US").action_send_now)
+        self.assertIn("stored in clear", str(exc))
         t.invalidate_recordset()
-        self.assertEqual(t.state, "active",
-                         "un message seul suffit à l'envoi")
+        self.assertEqual(t.state, "draft")
 
     def test_un_compte_sans_le_groupe_ne_touche_a_rien(self):
         """Le contrôle de groupe reste le premier, et AVANT toute lecture de

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- The document a signature request of a protected
+         mandate produces. A signed document cannot carry a watermark (it would
+         change what the signers signed): the password, printing and copying
+         allowed, no modifying (a modified signed document is a broken one). -->
+    <record id="document_type_signed" model="bf.document.protection.type">
+        <field name="name">Signed document</field>
+        <field name="sequence">150</field>
+        <field name="signed_documents" eval="True"/>
+        <field name="encrypt" eval="True"/>
+        <field name="watermark" eval="False"/>
+        <field name="allow_print" eval="True"/>
+        <field name="allow_copy" eval="True"/>
+        <field name="allow_modify" eval="False"/>
+    </record>
+</odoo>

@@ -207,6 +207,35 @@ class TestRegistryExport(TransactionCase):
         self.assertEqual([v["number"] for v in record["versions"]], ["1.0", "2.0"])
         self.assertTrue(all(n.startswith(root) for n in archive.namelist()))
 
+    def test_manifest_names_the_document_behind_each_file(self):
+        # A target bridge treats one document's files apart.
+        template = self.env.ref("bf_document_export.template_mirror").copy(
+            {"code": "T_MIRROR_OWN", "name": "Miroir des propriétaires", "lang": "en_US"}
+        )
+        first = self._internal_doc("PRO-907", "Procédure A", self.type_proc, versions=("1.0", "2.0"))
+        second = self._internal_doc("PRO-908", "Procédure B", self.type_proc)
+        content, manifest = template._build_archive(first | second)
+        files = set(zipfile.ZipFile(io.BytesIO(content)).namelist())
+        owners = manifest["owners"]
+        self.assertTrue(set(owners) <= files)
+        mine = {p for p, d in owners.items() if d == first.id}
+        self.assertTrue(any(p.endswith("/fiche.json") for p in mine), mine)
+        self.assertTrue(any("/sections/" in p for p in mine), mine)
+        self.assertEqual(len([p for p in mine if "/versions/" in p]), 2, mine)
+        self.assertTrue(all("PRO-907" in p for p in mine), mine)
+        self.assertTrue(all("PRO-908" in p for p, d in owners.items() if d == second.id))
+        root = template.root_name
+        for index in ("manifest.json", "index.html"):
+            self.assertNotIn(f"{root}/{index}", owners, "an index belongs to no document")
+
+    def test_a_broken_document_owns_no_file(self):
+        broken = self.env["project.document"].create({
+            "name": "Sans fichier", "code": "PRO-911", "type_id": self.type_proc.id,
+            "body_source": "external", "state": "active",
+        })
+        _content, manifest = self.template._build_archive(self.proc | broken)
+        self.assertEqual(set(manifest["owners"].values()), {self.proc.id})
+
     def test_tree_speaks_the_templates_language(self):
         # The cron runs in English: type names must still come in the tree's language.
         # A fresh database (the CI) has only en_US: the tree's language must be active

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- The PDFs Odoo deposits on Nextcloud for a protected
+         mandate. A password, no watermark (it rebuilds the PDF, losing its
+         bookmarks and embedded files, and a deposit is a copy, not a print),
+         nothing restricted. -->
+    <record id="document_type_nextcloud_deposit" model="bf.document.protection.type">
+        <field name="name">Nextcloud deposit</field>
+        <field name="sequence">120</field>
+        <field name="nextcloud_deposits" eval="True"/>
+        <field name="encrypt" eval="True"/>
+        <field name="watermark" eval="False"/>
+        <field name="allow_print" eval="True"/>
+        <field name="allow_copy" eval="True"/>
+        <field name="allow_modify" eval="True"/>
+    </record>
+</odoo>

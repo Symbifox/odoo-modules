@@ -357,6 +357,7 @@ class SecureTransferAudience(models.Model):
         if self.state == "blocked":
             raise UserError(_(
                 "This visitor is blocked: unblock them first."))
+        transfer._zk_refuse_resend()
         transfer.with_context(
             st_resend_actor=self.env.user.login if reason == "manual" else None,
             st_resend_kind=reason,

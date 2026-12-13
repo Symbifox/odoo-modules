@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="bf_document_protection_type_view_list_process" model="ir.ui.view">
+        <field name="name">bf.document.protection.type.list.process</field>
+        <field name="model">bf.document.protection.type</field>
+        <field name="inherit_id" ref="bf_document_protection.bf_document_protection_type_view_list"/>
+        <field name="arch" type="xml">
+            <field name="mail_attachments" position="after">
+                <field name="process_maps"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="bf_document_protection_type_view_form_process" model="ir.ui.view">
+        <field name="name">bf.document.protection.type.form.process</field>
+        <field name="model">bf.document.protection.type</field>
+        <field name="inherit_id" ref="bf_document_protection.bf_document_protection_type_view_form"/>
+        <field name="arch" type="xml">
+            <field name="mail_attachments" position="after">
+                <field name="process_maps"/>
+            </field>
+        </field>
+    </record>
+</odoo>
