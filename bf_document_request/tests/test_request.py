@@ -2474,6 +2474,27 @@ class TestLineFields(BfDocumentEmailCommon):
         self.assertIn("no receipt to the client", emailed.note)
         self.assertNotIn("receipt to: %s" % client, emailed.note)
 
+    def test_a_targeted_resend_reaches_the_base(self):
+        """The base re-sends the link to ONE address (``only=``) when a
+        manager re-sends it to one person or when the reminder runs. The
+        override must hand that address on: it used to refuse the keyword
+        (TypeError), and dropping it would send the link to everyone."""
+        req = self._sent([self.doc_short])
+        self._upload(req, req.line_ids)
+        self._submit(req)
+        transfer = req.transfer_id.sudo()
+        Mail = self.env["mail.mail"].sudo()
+        to_requester = Mail.search_count([("email_to", "ilike", self.employee.email)])
+        transfer._send_link_emails(recipients_only=True, only=[self.employee.email])
+        self.assertEqual(
+            Mail.search_count([("email_to", "ilike", self.employee.email)]),
+            to_requester + 1, "the requester receives the link again")
+        # An address the transfer does not serve is refused by the base:
+        # proof that ``only`` reached it.
+        with self.assertRaises(UserError):
+            transfer._send_link_emails(
+                recipients_only=True, only=["stranger@example.com"])
+
     def test_a_received_document_cannot_be_removed(self):
         """Its upload is in the transfer's chained log: removing the line
         would leave the log naming a document the request no longer has. A

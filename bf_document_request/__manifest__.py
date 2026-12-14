@@ -25,7 +25,7 @@
     #   and text messages the client's.
     # 18.0.1.1.1: the two delivered policies take durations the base offers
     #   (24 h and 30 days; 30 days requires a brand whose ceiling reaches 30).
-    "version": "18.0.1.2.3",
+    "version": "18.0.1.2.4",
     "summary": "Request documents from a client by email or text message, "
                "which they photograph or attach from their phone or "
                "computer: catalogue, deadline, per-document retention, "

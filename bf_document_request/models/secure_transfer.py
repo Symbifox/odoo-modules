@@ -131,7 +131,7 @@ class SecureTransfer(models.Model):
         for rec in self:
             rec.bf_document_request_id = rec.bf_document_request_ids[:1]
 
-    def _send_link_emails(self, recipients_only=False):
+    def _send_link_emails(self, recipients_only=False, only=None):
         """No receipt to the client of a document request.
 
         The base sends its "sender" a receipt carrying the download link of
@@ -143,10 +143,11 @@ class SecureTransfer(models.Model):
         others = self - requested
         if others:
             super(SecureTransfer, others)._send_link_emails(
-                recipients_only=recipients_only)
+                recipients_only=recipients_only, only=only)
         if requested:
             super(SecureTransfer, requested.with_context(
-                bf_document_no_receipt=True))._send_link_emails(recipients_only=True)
+                bf_document_no_receipt=True))._send_link_emails(
+                    recipients_only=True, only=only)
 
     def _log(self, action, file=None, ip=None, ua=None, actor=None, note=None):
         # The base's note says "receipt to: <client>" whenever the sending is

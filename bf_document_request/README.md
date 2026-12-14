@@ -11,7 +11,7 @@ Built on [Secure Transfer](../bf_securetransfer) (`bf_securetransfer`) for Odoo
 18 Community: storage, presigned uploads, quotas, the hash-chained access log,
 watermarking and purge on expiry all come from it.
 
-- **Version**: `18.0.1.2.2`.
+- **Version**: `18.0.1.2.4`.
 - **Licence**: **BUSL-1.1**: production use allowed for your own internal
   business operations; providing the module as a product or service to third
   parties (hosted, managed or resold) requires a written agreement. Converts to
