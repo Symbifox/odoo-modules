@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**340 modules are BUSL-1.1.** The source is published and auditable, and **you
+**341 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -473,6 +473,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_sign_purchase` | Symbifox — Signature pour les achats | 18.0.1.2.0 | BUSL-1.1 | Send a purchase order for electronic signature (bf_sign). |
 | `bf_sign_sale` | Symbifox — Signature pour les ventes | 18.0.2.2.0 | BUSL-1.1 | Send a quotation / sales order for electronic signature (bf_sign). |
 | `bf_sms_archive` | SMS & Calls | 18.0.5.34.1 | BUSL-1.1 | Two-way live SMS/MMS messaging via VOIP.ms (chat workspace + systray) plus Android SMS/call-log archiving, search, PDF/CSV export and task linking |
+| `bf_sms_dav` | SMS & Calls — address book bridge | 18.0.1.0.1 | BUSL-1.1 | A text message thread takes its name from the owner's personal address books, live |
 | `bf_sms_privacy` | SMS et appels — pont Vie privée (Loi 25) | 18.0.1.1.1 | BUSL-1.1 | Rétention et destruction des messages SMS/MMS et des journaux d'appels, adossées au calendrier de conservation, avec inscription au registre |
 | `bf_softphone` | Symbifox — Téléphone SIP | 18.0.2.12.1 | LGPL-3 | WebRTC softphone (JsSIP) in the web client, backed by an Asterisk PBX, with PBX-dialled calls for clients without a SIP stack and a push wake for a phone whose app is closed |
 | `bf_statement_import_desjardins` | Symbifox: Desjardins OFX import (new platform) | 18.0.1.1.1 | AGPL-3 | Recognise the OFX files of Desjardins' new credit card platform and import them right |
@@ -601,7 +602,7 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **340 modules: BUSL-1.1.** Production use for your own internal business
+- **341 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later four years after its release**.

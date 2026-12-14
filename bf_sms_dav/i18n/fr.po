@@ -1,0 +1,165 @@
+# Translation of SMS & Calls — address book bridge - French.
+# The module's source strings are written in English: this catalogue carries
+# the French that users of French (fr, fr_BE, fr_CH) read. Same strings and
+# same French as fr_CA.po, which users of fr_CA read on top of this one.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_sms_dav 18.0.1.0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 15:53+0000\n"
+"PO-Revision-Date: 2026-12-09 15:30+0000\n"
+"Last-Translator: \n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.js:0
+msgid "%(book)s (%(owner)s)"
+msgstr "%(book)s (%(owner)s)"
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.xml:0
+msgid "Add"
+msgstr "Ajouter"
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.xml:0
+msgid "Add to an address book"
+msgstr "Ajouter à un carnet d'adresses"
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.js:0
+msgid "Added to the address book"
+msgstr "Ajoutée au carnet d'adresses"
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.js:0
+msgid ""
+"Added to the address book, but another card gives this number a different "
+"name: the conversation does not take this one."
+msgstr ""
+"Ajoutée au carnet d'adresses, mais une autre fiche donne un autre nom à ce "
+"numéro : la conversation ne prend pas celui-ci."
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.xml:0
+msgid "Address book"
+msgstr "Carnet d'adresses"
+
+#. module: bf_sms_dav
+#: model:ir.model,name:bf_sms_dav.model_bf_dav_addressbook_share
+msgid "Address book shared with a colleague"
+msgstr "Carnet d'adresses partagé avec un collègue"
+
+#. module: bf_sms_dav
+#: model:ir.model,name:bf_sms_dav.model_bf_dav_addressbook
+msgid "CardDAV address book"
+msgstr "Carnet d'adresses CardDAV"
+
+#. module: bf_sms_dav
+#: model:ir.model,name:bf_sms_dav.model_bf_dav_card
+msgid "CardDAV card"
+msgstr "Fiche CardDAV"
+
+#. module: bf_sms_dav
+#. odoo-python
+#: code:addons/bf_sms_dav/models/sms_thread.py:0
+msgid ""
+"Colleagues read this conversation through a shared line: an address book "
+"card does not name it. Link it to an Odoo contact instead."
+msgstr ""
+"Des collègues lisent cette conversation par une ligne partagée : une fiche "
+"de carnet ne la nomme pas. Liez-la plutôt à un contact Odoo."
+
+#. module: bf_sms_dav
+#. odoo-python
+#: code:addons/bf_sms_dav/models/sms_thread.py:0
+msgid "Invalid request."
+msgstr "Requête invalide."
+
+#. module: bf_sms_dav
+#: model:ir.model.fields,field_description:bf_sms_dav.field_sms_archive_thread__dav_contact_name
+msgid "Name given by an address book"
+msgstr "Nom donné par un carnet d'adresses"
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.xml:0
+msgid "Name on the card…"
+msgstr "Nom sur la fiche…"
+
+#. module: bf_sms_dav
+#: model:ir.model,name:bf_sms_dav.model_sms_archive_thread
+msgid "SMS conversation thread"
+msgstr "Fil de conversation SMS"
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.xml:0
+msgid ""
+"The conversation takes this name, then follows the card: renamed or removed on a\n"
+"                    phone or in Odoo, it changes here too."
+msgstr ""
+"La conversation prend ce nom, puis suit la fiche : renommée ou retirée sur "
+"un téléphone ou dans Odoo, elle change ici aussi."
+
+#. module: bf_sms_dav
+#: model:ir.model.fields,help:bf_sms_dav.field_sms_archive_thread__dav_contact_name
+msgid ""
+"The name the owner's personal address books gave this conversation. While "
+"the contact name is equal to it, the name follows the card; any other name "
+"is never changed."
+msgstr ""
+"Le nom que les carnets personnels de la personne propriétaire ont donné à "
+"cette conversation. Tant que le nom du contact lui est égal, il suit la "
+"fiche ; un autre nom n'est jamais changé."
+
+#. module: bf_sms_dav
+#. odoo-python
+#: code:addons/bf_sms_dav/models/sms_thread.py:0
+msgid ""
+"This conversation already takes its name from an address book card. Edit "
+"that card instead of adding a second one."
+msgstr ""
+"Cette conversation prend déjà son nom d'une fiche de carnet. Modifiez cette "
+"fiche plutôt que d'en ajouter une deuxième."
+
+#. module: bf_sms_dav
+#. odoo-python
+#: code:addons/bf_sms_dav/models/sms_thread.py:0
+msgid ""
+"This conversation is linked to an Odoo contact: it takes its name from "
+"there."
+msgstr "Cette conversation est liée à un contact Odoo : elle en prend le nom."
+
+#. module: bf_sms_dav
+#. odoo-python
+#: code:addons/bf_sms_dav/models/sms_thread.py:0
+msgid "This conversation or this address book is not available to you."
+msgstr ""
+"Cette conversation ou ce carnet d'adresses ne vous est pas accessible."
+
+#. module: bf_sms_dav
+#. odoo-python
+#: code:addons/bf_sms_dav/models/sms_thread.py:0
+msgid ""
+"This number has fewer than 10 digits (a short code): an address book card "
+"would not name this conversation."
+msgstr ""
+"Ce numéro compte moins de 10 chiffres (un code court) : une fiche de "
+"carnet ne nommerait pas cette conversation."
+
+#. module: bf_sms_dav
+#: model:ir.model,name:bf_sms_dav.model_sms_archive_line
+msgid "VOIP.ms SMS/MMS line"
+msgstr "Ligne SMS/MMS VOIP.ms"

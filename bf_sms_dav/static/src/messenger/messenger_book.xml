@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="bf_sms_dav.Messenger" t-inherit="bf_sms_archive.Messenger" t-inherit-mode="extension">
+        <!-- Mode avancé : un bouton à côté de « Lier à un contact Odoo ». -->
+        <xpath expr="//button[@t-on-click='toggleLinkMode']" position="after">
+            <button t-if="canAddToBook" class="btn btn-sm btn-light me-1 o_sms_book_btn"
+                    t-att-class="{ active: bookBoxOpen }"
+                    t-on-click="toggleBookMode" title="Add to an address book">
+                <i class="fa fa-address-book-o"/>
+            </button>
+        </xpath>
+        <!-- Mode simple : une entrée du menu, sous « Lier à un contact Odoo ». -->
+        <xpath expr="//DropdownItem[@onSelected.bind='toggleLinkMode']" position="after">
+            <DropdownItem t-if="canAddToBook" onSelected.bind="toggleBookMode">
+                <i class="fa fa-address-book-o fa-fw me-2"/>Add to an address book
+            </DropdownItem>
+        </xpath>
+        <!-- La boîte : le nom de la carte et, s'il y en a plusieurs, le carnet. -->
+        <xpath expr="//div[@class='o_sms_link_box']" position="after">
+            <div t-if="bookBoxOpen" class="o_sms_link_box o_sms_book_box">
+                <input type="text" class="form-control form-control-sm o_sms_book_name"
+                       placeholder="Name on the card…" autocomplete="off"
+                       t-att-value="bookState.name" t-on-input="onBookNameInput"
+                       t-on-keydown="onBookKeydown"/>
+                <div class="d-flex align-items-center gap-2 mt-1">
+                    <select t-if="bookState.books.length > 1"
+                            class="form-select form-select-sm o_sms_book_select"
+                            title="Address book" t-on-change="onBookChange">
+                        <t t-foreach="bookState.books" t-as="book" t-key="book.id">
+                            <option t-att-value="book.id" t-att-selected="book.id === bookState.bookId"
+                                    t-esc="bookLabel(book)"/>
+                        </t>
+                    </select>
+                    <small t-else="" class="text-muted text-truncate flex-grow-1">
+                        <i class="fa fa-address-book-o me-1"/><t t-esc="bookLabel(bookState.books[0])"/>
+                    </small>
+                    <button class="btn btn-sm btn-primary text-nowrap o_sms_book_add"
+                            t-att-disabled="bookState.busy or !bookState.name.trim() or !bookState.bookId"
+                            t-on-click="addToBook">
+                        <i class="fa me-1" t-att-class="bookState.busy ? 'fa-spin fa-circle-o-notch' : 'fa-plus'"/>Add
+                    </button>
+                </div>
+                <small class="text-muted d-block mt-1">
+                    The conversation takes this name, then follows the card: renamed or removed on a
+                    phone or in Odoo, it changes here too.
+                </small>
+            </div>
+        </xpath>
+    </t>
+
+</templates>

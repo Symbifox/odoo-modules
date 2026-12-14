@@ -1,0 +1,150 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_sms_dav
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 15:53+0000\n"
+"PO-Revision-Date: 2026-12-06 15:53+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.js:0
+msgid "%(book)s (%(owner)s)"
+msgstr ""
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.xml:0
+msgid "Add"
+msgstr ""
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.xml:0
+msgid "Add to an address book"
+msgstr ""
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.js:0
+msgid "Added to the address book"
+msgstr ""
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.js:0
+msgid ""
+"Added to the address book, but another card gives this number a different "
+"name: the conversation does not take this one."
+msgstr ""
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.xml:0
+msgid "Address book"
+msgstr ""
+
+#. module: bf_sms_dav
+#: model:ir.model,name:bf_sms_dav.model_bf_dav_addressbook_share
+msgid "Address book shared with a colleague"
+msgstr ""
+
+#. module: bf_sms_dav
+#: model:ir.model,name:bf_sms_dav.model_bf_dav_addressbook
+msgid "CardDAV address book"
+msgstr ""
+
+#. module: bf_sms_dav
+#: model:ir.model,name:bf_sms_dav.model_bf_dav_card
+msgid "CardDAV card"
+msgstr ""
+
+#. module: bf_sms_dav
+#. odoo-python
+#: code:addons/bf_sms_dav/models/sms_thread.py:0
+msgid ""
+"Colleagues read this conversation through a shared line: an address book "
+"card does not name it. Link it to an Odoo contact instead."
+msgstr ""
+
+#. module: bf_sms_dav
+#. odoo-python
+#: code:addons/bf_sms_dav/models/sms_thread.py:0
+msgid "Invalid request."
+msgstr ""
+
+#. module: bf_sms_dav
+#: model:ir.model.fields,field_description:bf_sms_dav.field_sms_archive_thread__dav_contact_name
+msgid "Name given by an address book"
+msgstr ""
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.xml:0
+msgid "Name on the card…"
+msgstr ""
+
+#. module: bf_sms_dav
+#: model:ir.model,name:bf_sms_dav.model_sms_archive_thread
+msgid "SMS conversation thread"
+msgstr ""
+
+#. module: bf_sms_dav
+#. odoo-javascript
+#: code:addons/bf_sms_dav/static/src/messenger/messenger_book.xml:0
+msgid ""
+"The conversation takes this name, then follows the card: renamed or removed on a\n"
+"                    phone or in Odoo, it changes here too."
+msgstr ""
+
+#. module: bf_sms_dav
+#: model:ir.model.fields,help:bf_sms_dav.field_sms_archive_thread__dav_contact_name
+msgid ""
+"The name the owner's personal address books gave this conversation. While "
+"the contact name is equal to it, the name follows the card; any other name "
+"is never changed."
+msgstr ""
+
+#. module: bf_sms_dav
+#. odoo-python
+#: code:addons/bf_sms_dav/models/sms_thread.py:0
+msgid ""
+"This conversation already takes its name from an address book card. Edit "
+"that card instead of adding a second one."
+msgstr ""
+
+#. module: bf_sms_dav
+#. odoo-python
+#: code:addons/bf_sms_dav/models/sms_thread.py:0
+msgid ""
+"This conversation is linked to an Odoo contact: it takes its name from "
+"there."
+msgstr ""
+
+#. module: bf_sms_dav
+#. odoo-python
+#: code:addons/bf_sms_dav/models/sms_thread.py:0
+msgid "This conversation or this address book is not available to you."
+msgstr ""
+
+#. module: bf_sms_dav
+#. odoo-python
+#: code:addons/bf_sms_dav/models/sms_thread.py:0
+msgid ""
+"This number has fewer than 10 digits (a short code): an address book card "
+"would not name this conversation."
+msgstr ""
+
+#. module: bf_sms_dav
+#: model:ir.model,name:bf_sms_dav.model_sms_archive_line
+msgid "VOIP.ms SMS/MMS line"
+msgstr ""
