@@ -286,6 +286,16 @@ class PrivacyConsent(models.Model):
         help="The new consent created at renewal",
     )
 
+    # Expiry warning: the 30-day warning is given ONCE per expiry date. Without this
+    # memory, a completed to-do came back the next morning, every morning until expiry.
+    expiry_warning_for = fields.Datetime(
+        string="Expiry warning issued for",
+        readonly=True,
+        copy=False,
+        help="Expiry date for which the 30-day warning was already issued. "
+             "The warning is not repeated for that date.",
+    )
+
     # -------------------------------------------------------------------------
     # CRUD Methods
     # -------------------------------------------------------------------------
@@ -554,26 +564,45 @@ class PrivacyConsent(models.Model):
         langue = self.env["privacy.destruction.register"]._langue_du_registre()
         if self.env.lang != langue:
             return self.with_context(lang=langue).cron_check_expiring_consents()
-        warning_date = fields.Datetime.now() + timedelta(days=30)
+        now = fields.Datetime.now()
+        warning_date = now + timedelta(days=30)
         expiring = self.search([
             ("status", "=", "granted"),
             ("expires_at", "<=", warning_date),
-            ("expires_at", ">", fields.Datetime.now()),
+            ("expires_at", ">", now),
         ])
+        todo = self.env.ref("mail.mail_activity_data_todo")
         for consent in expiring:
-            # Check if activity already exists
+            # Renewed AND the renewal granted: the successor carries on, nothing to warn.
+            # A renewal still in draft or pending, refused, expired or archived does not.
+            successor = consent.renewed_to_id
+            if successor.active and successor.status == "granted":
+                continue
+            # Warned once for this expiry date: a to-do marked done must not come back.
+            # A new expiry date (consent extended, then nearing its end again) warns anew.
+            if consent.expiry_warning_for == consent.expires_at:
+                continue
             existing = self.env["mail.activity"].search([
                 ("res_model", "=", "privacy.consent"),
                 ("res_id", "=", consent.id),
-                ("activity_type_id", "=", self.env.ref("mail.mail_activity_data_todo").id),
+                ("activity_type_id", "=", todo.id),
             ])
-            if not existing:
-                consent.activity_schedule(
-                    "mail.mail_activity_data_todo",
-                    note=f"Consentement expirant le {consent.expires_at.strftime('%Y-%m-%d')}",
-                    user_id=consent.create_uid.id or self.env.user.id,
-                    date_deadline=consent.expires_at.date() - timedelta(days=7),
-                )
+            if existing:
+                # An open To-Do (ours for an older date, or one planned by hand) holds the warning
+                # back, as before; it is NOT remembered, so it comes once that to-do is done.
+                continue
+            user = consent.create_uid or self.env.user
+            # The assignee's today, not the server's: under the root cron it is the UTC date,
+            # already yesterday for someone ahead of UTC.
+            today = fields.Date.context_today(self.with_context(tz=user.tz or "UTC"))
+            consent.activity_schedule(
+                "mail.mail_activity_data_todo",
+                note=f"Consentement expirant le {consent.expires_at.strftime('%Y-%m-%d')}",
+                user_id=user.id,
+                # Never born overdue: inside the last week, the deadline is today.
+                date_deadline=max(today, consent.expires_at.date() - timedelta(days=7)),
+            )
+            consent.expiry_warning_for = consent.expires_at
 
     @api.model
     def cron_mark_expired_consents(self):

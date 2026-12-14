@@ -1,7 +1,9 @@
 {
     "name": "Suivi des consentements (Loi 25)",
     # 18.0.6.1.0: Source in English; French moved to i18n/fr_CA.po.
-    "version": "18.0.6.1.1",
+    # 18.0.6.2.0: the expiry warning is given once per expiry date, never for a
+    #   renewed consent, and never born overdue.
+    "version": "18.0.6.2.0",
     "category": "Privacy/Compliance",
     "summary": "Vie privée, consentements et destruction documentaire (Loi 25)",
     "description": """

@@ -11756,3 +11756,13 @@ msgstr "Échec de la création de la demande de signature LibreSign : %(error)s"
 #: code:addons/privacy_consent/wizards/privacy_libresign_send_wizard.py:0
 msgid "LibreSign returned no file UUID."
 msgstr "LibreSign n'a pas retourné d'UUID de fichier."
+
+#. module: privacy_consent
+#: model:ir.model.fields,field_description:privacy_consent.field_privacy_consent__expiry_warning_for
+msgid "Expiry warning issued for"
+msgstr "Avis d'expiration donné pour"
+
+#. module: privacy_consent
+#: model:ir.model.fields,help:privacy_consent.field_privacy_consent__expiry_warning_for
+msgid "Expiry date for which the 30-day warning was already issued. The warning is not repeated for that date."
+msgstr "Date d'expiration pour laquelle l'avis de 30 jours a déjà été donné. L'avis ne se répète pas pour cette date."
