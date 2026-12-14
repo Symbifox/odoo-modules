@@ -47,6 +47,33 @@
                             </div>
                         </setting>
                     </block>
+                    <!-- Le bouton SMS de la barre système, réglé comme
+                         celui des courriels (bf_email_systray). -->
+                    <block title="Systray button" id="bf_sms_systray_block">
+                        <setting id="bf_sms_systray_mode_setting"
+                                 string="Systray button"
+                                 help="What the SMS icon in the top bar does. The panel opens over the current screen and leaves it in place; full page replaces it, like the menu. Everyone can choose differently from the button's menu, and their choice prevails over this one.">
+                            <field name="bf_sms_systray_mode" widget="radio"/>
+                            <div class="content-group"
+                                 invisible="bf_sms_systray_mode != 'panneau'">
+                                <div class="row mt16">
+                                    <label for="bf_sms_systray_width_pct"
+                                           class="col-lg-4 o_light_label"/>
+                                    <field name="bf_sms_systray_width_pct"
+                                           class="col-lg-2"/>
+                                </div>
+                                <div class="row">
+                                    <label for="bf_sms_systray_height_pct"
+                                           class="col-lg-4 o_light_label"/>
+                                    <field name="bf_sms_systray_height_pct"
+                                           class="col-lg-2"/>
+                                </div>
+                                <div class="text-muted mt8">
+                                    Starting size, between 40 and 100%. The panel's handle lets you resize it, and that size is remembered by the browser.
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
                 </app>
             </xpath>
         </field>

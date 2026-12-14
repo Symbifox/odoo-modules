@@ -165,6 +165,58 @@
         <field name="groups" eval="[(4, ref('group_sms_manager'))]"/>
     </record>
 
+    <!-- Règles multi-sociétés GLOBALES (sans groupe). Une règle
+         globale s'ajoute (ET) à celles des groupes : le gestionnaire SMS, dont
+         la règle est [(1, '=', 1)], ne voit plus que les sociétés cochées, comme
+         partout ailleurs dans Odoo. Sans contexte de sociétés (appli mobile,
+         XML-RPC), company_ids = toutes les sociétés de l'usager. « Sans
+         société » (fil importé sans ligne, message sans ligne, sa pièce et son
+         rattachement, rattachement d'un appel) reste visible quelle que soit la
+         société cochée, sous les règles de propriétaire. Le mode sudo (webhook, ingestion, envoi) ignore
+         les règles. Le journal d'appels n'est pas touché. -->
+    <record id="sms_line_rule_company" model="ir.rule">
+        <field name="name">SMS line: multi-company</field>
+        <field name="model_id" ref="model_sms_archive_line"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Un fil est aussi visible sous une
+         société cochée dont il porte au moins un message (fil croisé : un fil de
+         la ligne 1 où le même correspondant a écrit à la ligne 2). Les messages
+         SANS société (archive importée) ne rendent pas, à eux seuls, visible le
+         fil d'une société décochée. Dans le fil, chacun ne voit que les messages
+         que sa règle lui ouvre. Sous-requête sur sms_archive_message.company_id
+         (index sms_archive_message_company_thread_idx, posé par la montée).
+         18.0.5.34.0 : même règle, la feuille passe par le champ
+         non stocké message_company_ids. Écrite 'message_ids.company_id', elle
+         s'évaluait en Python, message par message, à chaque LECTURE d'un fil
+         (_check_access) : de quelques dixièmes de seconde à plusieurs secondes
+         par page de liste sur de gros volumes. Sa recherche rend la feuille d'avant (même SQL),
+         son calcul une seule requête par lot de fils (sms_thread.py). -->
+    <record id="sms_thread_rule_company" model="ir.rule">
+        <field name="name">SMS thread: multi-company</field>
+        <field name="model_id" ref="model_sms_archive_thread"/>
+        <field name="domain_force">['|', '|', ('company_id', '=', False), ('company_id', 'in', company_ids), ('message_company_ids', 'in', company_ids)]</field>
+    </record>
+
+    <record id="sms_message_rule_company" model="ir.rule">
+        <field name="name">SMS message: multi-company</field>
+        <field name="model_id" ref="model_sms_archive_message"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="sms_mms_part_rule_company" model="ir.rule">
+        <field name="name">MMS part: multi-company</field>
+        <field name="model_id" ref="model_sms_archive_mms_part"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="sms_link_rule_company" model="ir.rule">
+        <field name="name">SMS link: multi-company</field>
+        <field name="model_id" ref="model_sms_archive_link"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
     <!-- Record Rule: Push subscription (utilisateur ne voit que les siennes) -->
     <record id="sms_push_sub_rule_user" model="ir.rule">
         <field name="name">Push subscription: owner only</field>

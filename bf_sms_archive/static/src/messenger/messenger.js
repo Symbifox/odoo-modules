@@ -23,7 +23,11 @@ const GSM7_EXT = new Set("^{}\\[~]|€");
 const SMS_GSM7_LEN = 160;
 const SMS_UCS2_LEN = 70;
 
-class SmsMessenger extends Component {
+// Exporté pour le panneau du systray (static/src/systray/sms_panel.js),
+// qui le monte tel quel avec `inPanel`. Pas de `static props` : l'action
+// cliente lui passe celles du gestionnaire d'actions, qu'il faudrait toutes
+// déclarer.
+export class SmsMessenger extends Component {
     static template = "bf_sms_archive.Messenger";
     static components = { Dropdown, DropdownItem };
 
@@ -103,6 +107,7 @@ class SmsMessenger extends Component {
         this._scrollPending = false;
 
         onWillStart(async () => {
+            this._purgeUnscopedDrafts();
             const cfg = await this.orm.call(MODEL, "get_messenger_config", []);
             this.tz = cfg.tz || false;
             this._vapidKey = cfg.vapid_public_key || "";
@@ -120,6 +125,10 @@ class SmsMessenger extends Component {
         onWillUnmount(() => {
             this.busService.unsubscribe("sms.archive/new", this._busCb);
             this.busService.unsubscribe("sms.archive/read", this._readCb);
+            // Le panneau monte et démonte la messagerie à chaque
+            // ouverture ; un contexte audio non fermé s'ajouterait à chaque fois.
+            this._audioCtx?.close?.().catch?.(() => {});
+            this._audioCtx = null;
         });
 
         // Scroll the open conversation to the latest message AFTER the DOM has
@@ -883,8 +892,28 @@ class SmsMessenger extends Component {
 
     // ── Drafts (persisted per thread) ──────────────────────────
 
+    // Le brouillon porte l'usager.
+    // Sans lui, sur un poste partagé, la personne suivante lisait le texto non
+    // envoyé d'un fil commun (ligne partagée).
     _draftKey(id) {
-        return "bf_sms_draft_" + id;
+        return `bf_sms_draft_${user.userId}_${id}`;
+    }
+
+    /** Les brouillons d'avant 18.0.5.31.0 (`bf_sms_draft_<fil>`) ne disent pas à
+     *  qui ils sont : ils sont retirés plutôt que montrés à n'importe qui. */
+    _purgeUnscopedDrafts() {
+        try {
+            const vieux = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (/^bf_sms_draft_\d+$/.test(k || "")) {
+                    vieux.push(k);
+                }
+            }
+            vieux.forEach((k) => localStorage.removeItem(k));
+        } catch {
+            // stockage indisponible : rien à retirer
+        }
     }
 
     _saveDraft(id, text) {
@@ -915,8 +944,20 @@ class SmsMessenger extends Component {
     }
 
     onComposeInput(ev) {
-        // t-model met déjà à jour state.composeBody ; ici on persiste le brouillon.
-        this._saveDraft(this.state.activeThreadId, ev.target.value);
+        // Cette méthode existait en DOUBLE dans la classe, et la seconde
+        // (plus bas, qui ne faisait que recopier le texte) écrasait celle-ci. Le
+        // brouillon ne se gardait qu'en changeant de fil (openThread) : fermer la
+        // page, ou le panneau, perdait ce qu'on tapait. Une seule méthode, qui
+        // fait les deux.
+        this.state.composeBody = ev.target.value;
+        // Pendant qu'un autre fil se charge, `activeThreadId` est déjà le
+        // nouveau mais le composeur montre encore le texte de l'ancien : rien
+        // n'est gardé, sinon le brouillon de l'un passerait dans l'autre. Le
+        // brouillon se range sous le fil AFFICHÉ.
+        if (this.state.loadingConv) {
+            return;
+        }
+        this._saveDraft(this.state.activeThread?.id, ev.target.value);
     }
 
     // ── Sound ──────────────────────────────────────────────────
@@ -974,31 +1015,37 @@ class SmsMessenger extends Component {
         this.state.attachments = [];
     }
 
-    onComposeInput(ev) {
-        this.state.composeBody = ev.target.value;
-    }
-
     async onNewConvInput(ev) {
         const term = ev.target.value;
         this.state.newConvPhone = term;
         this.state.newConvPartnerId = false;  // typing clears any prior pick
+        // Une réponse en retard (frappe plus ancienne) ne doit ni écraser la
+        // bonne ni rouvrir la liste après un choix.
+        const seq = (this._newConvSeq = (this._newConvSeq || 0) + 1);
         if (!term || term.trim().length < 2) {
             this.state.newConvResults = [];
             return;
         }
-        const t = term.trim();
-        const rows = await this.orm.searchRead(
-            "res.partner",
-            ["|", "|", ["name", "ilike", t], ["phone", "ilike", t], ["mobile", "ilike", t]],
-            ["name", "phone", "mobile"],
-            { limit: 8 }
-        );
+        // Fiches Odoo ET carnets personnels de l'usager : id 0
+        // = une carte de carnet, rien à rattacher au fil.
+        const rows = await this.orm.call(MODEL, "messenger_contact_suggestions", [
+            term.trim(),
+        ], { limit: 8 });
+        if (seq !== this._newConvSeq || !this.state.newConvMode) {
+            return;
+        }
         this.state.newConvResults = rows
-            .map((r) => ({ id: r.id, name: r.name, phone: r.mobile || r.phone || "" }))
+            .map((r, i) => ({
+                id: r.id || false,
+                key: `${r.id || "c"}-${i}`,
+                name: r.name,
+                phone: r.mobile || r.phone || "",
+            }))
             .filter((r) => r.phone);  // SMS needs a number
     }
 
     pickNewConvContact(r) {
+        this._newConvSeq = (this._newConvSeq || 0) + 1;  // jette les réponses en vol
         this.state.newConvPhone = r.phone;
         this.state.newConvPartnerId = r.id;
         this.state.newConvResults = [];
@@ -1119,7 +1166,8 @@ class SmsMessenger extends Component {
                 await this.openThread(threadId);
             }
         } catch (e) {
-            this.notification.add(_t("Sending failed: %s", e.message || e), { type: "danger" });
+            // Le motif d'un refus (pièce trop lourde, ligne sans SMS…) est dans e.data.message.
+            this.notification.add(_t("Sending failed: %s", this._rpcError(e)), { type: "danger" });
         } finally {
             this.state.sending = false;
         }
@@ -1135,6 +1183,12 @@ class SmsMessenger extends Component {
     // ── Real-time ──────────────────────────────────────────────
 
     async _onBusMessage(payload) {
+        // Un message d'une société décochée ne sonne ni ne s'annonce
+        // ici ; la liste et le compteur, relus sous les sociétés cochées, l'ignorent.
+        const cochees = user.context.allowed_company_ids || [];
+        if (payload.company_id && cochees.length && !cochees.includes(payload.company_id)) {
+            return;
+        }
         if (payload.kind === "new") {
             this._beep();
         }

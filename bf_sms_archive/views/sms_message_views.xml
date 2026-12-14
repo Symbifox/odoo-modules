@@ -43,6 +43,7 @@
                             <field name="date_sent" string="Date" readonly="1"/>
                             <field name="contact_name" string="Contact"/>
                             <field name="line_id" string="Line" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
                             <field name="sent_by_id" string="Sent by" readonly="1"
                                    invisible="direction != 'out'"/>
                         </group>

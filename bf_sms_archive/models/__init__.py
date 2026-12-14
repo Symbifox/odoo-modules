@@ -1,6 +1,7 @@
 from . import ir_http
 from . import voipms_transport
 from . import sms_thread
+from . import sms_systray
 from . import sms_message
 from . import sms_push_subscription
 from . import sms_mobile_device

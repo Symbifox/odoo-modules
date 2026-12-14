@@ -24,6 +24,8 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from .sms_societe import refuser_la_societe
+
 _logger = logging.getLogger(__name__)
 
 
@@ -104,6 +106,14 @@ class SmsArchiveLink(models.Model):
         related="thread_id.owner_id",
         store=True,
         index=True,
+    )
+    # La société : celle du message rattaché ; un rattachement d'APPEL n'en a pas
+    # (le journal d'appels n'est pas touché), comme un fil sans ligne.
+    company_id = fields.Many2one(
+        related="message_id.company_id",
+        store=True,
+        index=True,
+        string="Company",
     )
     user_id = fields.Many2one(
         comodel_name="res.users",
@@ -188,6 +198,17 @@ class SmsArchiveLink(models.Model):
         for link in self:
             item = link.message_id.display_name or link.call_id.display_name or ""
             link.display_name = f"{item} → {link.res_name}" if item else link.res_name
+
+    # La société suit le message (sa ligne) ; elle ne s'écrit
+    # pas à la main hors mode sudo.
+    @api.model_create_multi
+    def create(self, vals_list):
+        refuser_la_societe(self, vals_list)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        refuser_la_societe(self, [vals])
+        return super().write(vals)
 
     # ── Enregistrement ─────────────────────────────────────────────
 

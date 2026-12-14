@@ -17,8 +17,23 @@ class SmsDashboard(models.AbstractModel):
 
         Volontairement aveugle aux lignes partagées : le trafic d'un numéro
         appartient à son propriétaire, et un lecteur partagé n'a pas à en
-        déduire des volumes sur des messages qu'il ne peut pas lire."""
+        déduire des volumes sur des messages qu'il ne peut pas lire.
+
+        Il suit les sociétés
+        cochées, comme la Messagerie. Les messages comptés sont ceux que la règle
+        multi-sociétés montre (sans société, ou d'une société cochée) ; les fils
+        (compte, dix contacts les plus actifs) ceux qu'elle montre (sans société,
+        d'une société cochée, ou portant un message d'une société cochée). Les
+        appels n'ont pas de société : ils restent tous comptés.
+
+        Un message n'est compté (tuiles,
+        graphique mensuel) que dans un fil visible, comme le compte de fils, les
+        dix contacts, la Messagerie et le systray. Une archive SANS société d'un
+        fil caché par le sélecteur ne compte donc pas, bien que la règle du
+        message seule la montre."""
         uid = self.env.uid
+        # Lectures SQL : les sociétés calculées (stockées à la vidange) d'abord.
+        self.env.flush_all()
 
         return {
             "kpis": self._get_kpis(uid, date_from, date_to),
@@ -27,6 +42,19 @@ class SmsDashboard(models.AbstractModel):
             "top_contacts": self._get_top_contacts(uid, date_from, date_to),
             "call_stats": self._get_call_stats(uid, date_from, date_to),
         }
+
+    def _societes(self):
+        """Les sociétés cochées (sans contexte : toutes celles de l'usager)."""
+        return list(self.env.companies.ids)
+
+    # Miroirs SQL des règles sms_message_rule_company et sms_thread_rule_company
+    # (lectures agrégées en SQL, hors ORM). Paramètre : la liste des sociétés.
+    _MSG_VISIBLE = "(m.company_id IS NULL OR m.company_id = ANY(%s))"
+    _FIL_VISIBLE = (
+        "(t.company_id IS NULL OR t.company_id = ANY(%s) OR EXISTS ("
+        "SELECT 1 FROM sms_archive_message mx WHERE mx.thread_id = t.id "
+        "AND mx.company_id = ANY(%s)))"
+    )
 
     @staticmethod
     def _date_clause(alias, date_field, date_from, date_to):
@@ -52,8 +80,9 @@ class SmsDashboard(models.AbstractModel):
                 COUNT(*) FILTER (WHERE m.is_mms = TRUE) AS mms
             FROM sms_archive_message m
             JOIN sms_archive_thread t ON m.thread_id = t.id
-            WHERE t.owner_id = %s {msg_where}
-        """, [uid] + msg_params)
+            WHERE t.owner_id = %s AND {self._MSG_VISIBLE}
+              AND {self._FIL_VISIBLE} {msg_where}
+        """, [uid] + [self._societes()] * 3 + msg_params)
         msg = self.env.cr.dictfetchone()
 
         # Call counts
@@ -72,14 +101,14 @@ class SmsDashboard(models.AbstractModel):
         calls = self.env.cr.dictfetchone()
 
         # Thread counts (not date-filtered — threads are permanent)
-        self.env.cr.execute("""
+        self.env.cr.execute(f"""
             SELECT
                 COUNT(*) AS total,
-                COUNT(*) FILTER (WHERE partner_id IS NOT NULL) AS matched,
-                COUNT(*) FILTER (WHERE partner_id IS NULL) AS unmatched
-            FROM sms_archive_thread
-            WHERE owner_id = %s AND active = TRUE
-        """, (uid,))
+                COUNT(*) FILTER (WHERE t.partner_id IS NOT NULL) AS matched,
+                COUNT(*) FILTER (WHERE t.partner_id IS NULL) AS unmatched
+            FROM sms_archive_thread t
+            WHERE t.owner_id = %s AND t.active = TRUE AND {self._FIL_VISIBLE}
+        """, (uid, self._societes(), self._societes()))
         threads = self.env.cr.dictfetchone()
 
         return {
@@ -98,10 +127,11 @@ class SmsDashboard(models.AbstractModel):
                 COUNT(*) FILTER (WHERE m.direction = 'out') AS sent
             FROM sms_archive_message m
             JOIN sms_archive_thread t ON m.thread_id = t.id
-            WHERE t.owner_id = %s {date_where}
+            WHERE t.owner_id = %s AND {self._MSG_VISIBLE}
+              AND {self._FIL_VISIBLE} {date_where}
             GROUP BY TO_CHAR(m.date_sent, 'YYYY-MM')
             ORDER BY month ASC
-        """, [uid] + params)
+        """, [uid] + [self._societes()] * 3 + params)
         return self.env.cr.dictfetchall()
 
     def _get_monthly_calls(self, uid, date_from, date_to):
@@ -143,7 +173,7 @@ class SmsDashboard(models.AbstractModel):
             LEFT JOIN (
                 SELECT m.thread_id, COUNT(*) AS msg_count
                 FROM sms_archive_message m
-                WHERE 1=1 {msg_where}
+                WHERE {self._MSG_VISIBLE} {msg_where}
                 GROUP BY m.thread_id
             ) mc ON mc.thread_id = t.id
             LEFT JOIN (
@@ -155,10 +185,12 @@ class SmsDashboard(models.AbstractModel):
             WHERE t.owner_id = %s
               AND t.active = TRUE
               AND t.is_hidden = FALSE
+              AND {self._FIL_VISIBLE}
               AND (COALESCE(mc.msg_count, 0) + COALESCE(cc.call_count, 0)) > 0
             ORDER BY total_interactions DESC
             LIMIT 10
-        """, msg_params + call_params + [uid])
+        """, [self._societes()] + msg_params + call_params
+             + [uid, self._societes(), self._societes()])
         return self.env.cr.dictfetchall()
 
     def _get_call_stats(self, uid, date_from, date_to):

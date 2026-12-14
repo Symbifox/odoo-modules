@@ -78,6 +78,52 @@ A two-way SMS/MMS messaging and archiving module for Odoo 18. Send and receive l
 - **Chips and undo (5.13+)** -- Every bubble in the messenger names the records it has already been posted to, with an inline picker to add another. Removing a link removes its chatter note too, but only when no other link still points at that note: a consolidated note covering five messages survives until the fifth is detached.
 - **MCP tools** -- 9 tools for searching, browsing, and linking SMS and call data programmatically
 
+
+### Names from personal address books (18.0.5.28.0+)
+- **Unnamed threads take a name** -- With `bf_dav_server` installed, a thread that has no Odoo contact and no name takes the name its **owner's** personal address books (CardDAV: the books they own, then the ones shared with them) give to the number. Read at thread creation, again at the next message while the thread is still unnamed, and once for the existing threads when the module is upgraded. Nothing is copied into `res.partner`. An Odoo contact always wins, a name already on the thread is never replaced (the `(Unknown)` placeholder of a phone backup is not a name), and a number that two cards file under two different names names nobody. Without `bf_dav_server` nothing changes.
+- **New-message suggestions (18.0.5.30.2+)** -- The "To:" field of a new message (web Messenger and the mobile `/contacts` route) suggests Odoo contacts that carry a number **and** the cards of the user's own and shared personal address books, each number once. Numbers are always strings: a contact without a number no longer showed "false" in the mobile app.
+
+### Local delivery between two lines of the instance (18.0.5.29.0+)
+- **Why** -- VoIP.ms answers `success`, with an id, to a text sent between two DIDs of the **same account**, and never delivers it: nothing reaches the recipient DID, no webhook fires, `getSMS` stays empty on the receiving side. The sender saw a message marked *sent*.
+- **What happens now** -- When the recipient's number is the DID of an **active** line of the instance (normalized numbers are compared, not what was typed), VoIP.ms is not called. The outgoing message is archived as before, and the same body is delivered as **one** incoming message on the recipient's line through the ingestion path the VoIP.ms webhook uses: thread, unread count, bus, mobile push and contact matching behave as for a text really received. MMS parts follow.
+- **What local delivery does not do** -- The recipient receives nothing in the VoIP.ms app and nothing through VoIP.ms's e-mail copy: only in Odoo and in the mobile app.
+- **Refusals** -- A recipient line that is not enabled for SMS (or for MMS, for a message with media) makes the message `failed`, with a reason, and nothing is sent anywhere. If the local delivery itself breaks, nothing incoming remains and the outgoing message is `failed`: never a *sent* without its incoming twin. The error shown to the sender says nothing about the recipient's thread.
+- **Attachment limits (18.0.5.30.1+)** -- A locally delivered MMS follows the limits of the mobile app: at most 3 attachments, 1 MB each, 2 MB in total, none empty or unreadable. Anything else is refused with a message before anything is archived, on either side. Messages to recipients outside the instance keep VoIP.ms's own limits.
+- **One number, one line (18.0.5.30.1+)** -- Two lines can no longer carry the same number written differently (`5145550150` and `15145550150`): the normalized number is unique, archived lines included. **Sync lines from VoIP.ms** finds an existing line by that normalized number, archived lines included, instead of the exact text typed. A database that already holds two lines with the same normalized number does not get the constraint (Odoo logs that it could not add it): merge or renumber those lines, then upgrade again.
+- **Refusal reasons in the web Messenger (18.0.5.30.1+)** -- A refused send shows its reason (for instance *Attachment too large (max 1 MB).*) instead of *Odoo Server Error*.
+- **Unchanged** -- A recipient outside the instance, or an archived line, goes through VoIP.ms exactly as before. Locally delivered messages carry a `local-...` identifier that cannot collide with a VoIP.ms id, so the `getSMS` poller never touches them.
+
+### VoIP.ms webhook: answer in time, ignore an unfilled `{MEDIA}` (18.0.5.30.0+)
+- **Why** -- VoIP.ms drops the callback after 5 seconds, counts it as failed and replays it in a batch later that evening, with `media={MEDIA}` left unreplaced. The webhook ingested the message at once, then pushed it to every device of the line's owner before answering; with a few dozen Web Push subscriptions served one after the other, that took longer than 5 seconds.
+- **Push after commit, outside the request** -- Device pushes (UnifiedPush first, then Web Push) now leave after the transaction is committed, in a thread of their own with its own cursor. The webhook answers `ok` without waiting for them; the Odoo bus (web interface) stays immediate. One push per message, none for a transaction that was rolled back. If the process dies between the commit and the send, that push is lost, as it already was. Local delivery goes through the same path.
+- **Unfilled template token** -- A media value of the form `{UPPERCASE}` announces nothing and is ignored: the replayed text is a plain SMS, not a "Media" message with an empty part. Any other value that is not a downloadable public URL is still kept as a text part, on purpose, so that an announced media is never lost silently.
+- **Repair** -- The upgrade turns back into SMS the messages already ingested that way (webhook batch, flagged MMS, a single text part without file whose text is exactly `{MEDIA}`): the part is removed, `is_mms` reset, nothing else.
+- **Not addressed here** -- Stale Web Push subscriptions still pile up per user and are still served one by one; they no longer delay the answer, only the last browsers of the list. Set `bf_sms_archive.public_base_url` to the final host (a redirect costs a round trip inside the 5 seconds), then run "Configure webhook" on each line again: VoIP.ms keeps the address it was given.
+
+### Messaging in a panel from the systray (18.0.5.31.0+)
+- **What changes** -- The SMS button of the top bar opens messaging in a panel over the current screen, which stays in place, like the Emails button of [`bf_email_systray`](../bf_email_systray). The panel is anchored top right, sized in percent of the window (40 to 100), resized by its bottom-left handle, and remembers its size per browser. Its header offers "Open full page" and, once resized, "Reset to the default size".
+- **Choosing** -- The small arrow next to the button opens a menu: open in a panel, open full page, and "Always in a panel" / "Always full page". That choice, like the panel size, is kept in the browser per user (on a shared computer, the next person does not inherit it) and prevails over the database default, set in SMS settings > Systray button (mode and starting size, bounded to 40-100 % when saved; an emptied size falls back to 85). After the upgrade the button opens a panel on every database by default.
+- **Escape** -- In a field (message being typed, search), the first Escape leaves the field and the second closes the panel: a new conversation's text, attachments and searches are not kept anywhere. The "Post to a record" dialog closes first; the pickers built into the messenger (task picker, link to a contact, attach a bubble) are not dialogs, so once the field is left, Escape closes the whole panel.
+- **Where it does not open** -- On a phone-sized screen the button opens full page, as before; the SMS PWA keeps its own entry. When the Messaging page is already on screen, the button does nothing in panel mode (a second messenger over it would beep and notify twice). Opening a contact or a task from the panel navigates and closes the panel.
+- **Drafts saved as you type** -- A thread's draft is saved on each keystroke and comes back when the thread is reopened, in the panel or full page. Until now it was saved only when switching to another thread: the messenger defined `onComposeInput` twice, and the second definition (copying the text only) replaced the one that saved it, so leaving the page lost what was being typed. Nothing is saved while another thread is loading, so a draft never moves from one thread to another. Drafts live in the browser, per user: on a shared computer, the next person does not see an unsent text of a shared line. Drafts saved before this version did not say whose they were; they are removed when the messenger opens.
+- **Narrow panel** -- Under about 760 px of panel width, the thread column narrows (240 px, then 190 px under 560 px) so the conversation keeps room.
+- **Not shared** -- The frame is a copy of `bf_email_systray`'s, on purpose: `bf_sms_archive` still installs without `bf_email_management`.
+
+### Companies (18.0.5.33.0+)
+- **A line belongs to a company** -- New lines take their owner's main company (in the web client, when that company is not selected, the first selected company the owner has; otherwise the form says which company to select); an SMS manager can change it on the line form. Conversations take the company of their origin line; messages take the company of the line they travelled on, MMS attachments and message links that of their message. All follow the line when it changes company. A local delivery between two lines carries the company of the line it reaches. The company of a conversation, message, attachment or link cannot be written directly outside sudo mode (code running with `sudo()`, such as the webhook, ingestion and sending, is not checked): it is changed on the line.
+- **Messages without a line stay without a company** -- An imported Android archive has no line: its messages have no company and show whatever company is selected, still under the owner rules, even inside a conversation opened on a line. A conversation imported without a line gets a company when its first live text gives it a line; its older messages keep none.
+- **The company switcher filters SMS like the rest of Odoo** -- Multi-company rules are global: an SMS manager, whose own rule is unrestricted, only sees the selected companies too. A conversation shows when it has no company, when its company is selected, or when one of its messages belongs to a selected company (the same contact texting two numbers of two companies); messages without a company never make a conversation of an unselected company show by themselves. Inside a conversation, each person only sees the messages they may read. Messaging, its badges, previews, hidden message notes, the systray summary, "Mark as read" and "Mark all as read" only count and touch what is visible, for the owner as for a shared user; Messaging does not list a conversation in which the reader can read nothing under the current selection, and nobody, SMS managers included, opens or marks as read by its id a conversation that the selection hides. The sending lines and the SMS dashboard follow the selection too: the dashboard counts a message only inside a visible conversation, like its conversation count and top contacts (calls carry no company and stay counted). A message arriving for an unselected company neither beeps nor pops up in Messaging (the real-time payload carries its company).
+- **Sync from VoIP.ms (18.0.5.34.1+)** -- Looks for existing lines across all companies. A line of a company the manager does not see is left as it is, neither recreated nor changed, and the log counts it; before, the sync tried to recreate it and stopped on the unique number.
+- **Importing a backup** -- Runs under all the companies of the user, whatever is selected: existing conversations and duplicates are found across companies.
+- **Mobile app and XML-RPC** -- They send no company selection, so they see all the companies of the user, as before.
+- **Who can use a line** -- The owner and the shared users must have the line's company (the form only offers them, and a constraint refuses the others); nobody sends from a line of a company they do not have, managers included. Outside sudo mode, a conversation can only be put on a line its owner can use (its company follows the line), and its line cannot be removed. Creating a line in a company the user does not have says so; a company the user has but has not selected says to select it.
+- **What does not follow the switcher** -- Web Push and mobile app notifications, modules that watch SMS on the server side, the automatic relay of a conversation to a task, and the "Linked SMS" counter of a task stay global. Removing a company from a user is not guarded (the constraint lives on the line): the conversations of that company's lines then disappear from their view. The call log, which carries no line, is not touched.
+- **Upgrade** -- A pre-migration fills the companies in SQL: owner's main company on every line, then conversations, messages (their line's only), attachments and links.
+- **Management views follow the switcher (18.0.5.34.0+)** -- In the conversation list and form, "Unread" and "Messages" (the columns, the bold rows, the "Unread" filter and the "Messages" button) count only the messages you can read under the selected companies, like Messaging. They are computed when displayed, so these two columns no longer sort; the stored totals of the whole conversation (`unread_count`, `message_count`) remain for the code, labelled "(whole thread)".
+
+### Recipient suggestions (18.0.5.34.1+)
+- **Accents do not push a name to the end** -- When typing in "To:", contacts and address book cards are sorted without accents before the list is cut: "Éric" ranks with the E, even on a database in the C collation. Each source reads at most 500 matches, in the database's order, before sorting: past 500 matches, type a few more letters.
+
 ## Installation
 
 ### Dependencies
@@ -87,6 +133,7 @@ A two-way SMS/MMS messaging and archiving module for Odoo 18. Send and receive l
 - Python: `pillow-heif` (optional, for HEIC image conversion in MMS)
 - Odoo modules: `base`, `mail`, `project`, `bf_onboarding_base`, `bf_chatter_target`
 - Optional: `bf_lexend` -- Provides Lexend font and brand colour settings. Without it, reports use system-ui font and default Odoo colours.
+- Optional: [`bf_dav_server`](../bf_dav_server) -- Unnamed threads take their name from the owner's personal address books, and new-message suggestions include their cards (no manifest dependency: detected at run time). With it, the bridge [`bf_sms_dav`](../bf_sms_dav) installs by itself: names follow the cards live, and "Add to an address book" joins Messaging; [`bf_softphone_dav`](../bf_softphone_dav) does the same for the phone keypad of [`bf_softphone`](../bf_softphone).
 
 ### Install via CLI
 
@@ -288,6 +335,8 @@ For the user group:
 
 Message access is deliberately scoped by the **message's** line rather than the thread's. Scoping by thread would hand a colleague the owner's whole imported history the moment an archived contact texted the shared number. `sms.archive.thread.write()` additionally refuses `owner_id`, `line_id` and `is_hidden` changes from anyone but the owner (or a manager), so a shared reader cannot promote themselves. Manager group has `[(1, '=', 1)]` (unrestricted).
 
+Since 18.0.5.33.0, a **global** multi-company rule (`company_id` empty or in the selected companies) applies on top of these to lines, conversations, messages, MMS attachments and message links, for every group, managers included. The conversation rule also opens a conversation that holds a message of a selected company; a partial index on `sms_archive_message (company_id, thread_id)` serves that sub-query. Since 18.0.5.34.0 the rule reads that through `message_company_ids`, a non-stored field (system group only) whose search is the former `message_ids.company_id` sub-query and whose value is one query per batch of conversations: written on `message_ids.company_id`, Odoo evaluated the rule in Python, message by message, each time a conversation was read (from tenths of a second to several seconds per list page on large volumes). Same meaning, nothing stored, nothing to keep in sync.
+
 ### Privacy Considerations
 
 - All data is scoped per-user via `owner_id`; the only cross-user path is a line share, which is deliberate, visible on the line form and limited to non-confidential threads
@@ -299,6 +348,7 @@ Message access is deliberately scoped by the **message's** line rather than the 
   redacted from any error message; the method whitelist blocks anything outside
   read + messaging + callback-config calls
 - Data is included in standard Odoo backups (DB + filestore)
+- Names from personal address books: a personal book is only ever read for the thread's **owner** (their own books and the ones shared with them), and the name is only written on a thread that its owner alone reads. A thread that the co-users of a shared line can read is left unnamed (a confidential thread stays hidden from them, so it is named), opening a conversation on someone else's line never triggers the lookup, and neither does creating a thread on someone else's behalf: otherwise a colleague could read another person's address book one number at a time. Residual boundary: the name is stored on the thread, so an SMS manager, who reads every thread, reads it too, and it stays on the thread if the line is shared later (sharing a line shares its history, names included). The same holds when a thread named while only its owner read it becomes readable by others: a thread imported without a line that a first incoming text puts on a shared line, or a confidential thread whose owner clears the flag; its co-users then read the name, never the messages of the owner's other lines (the name taken from a phone backup already behaved this way)
 
 ### Public HTTP endpoints
 
@@ -506,10 +556,86 @@ The web app manifest (`/bf_sms_archive/manifest.webmanifest`) gives its name, de
 
 ## Changelog
 
+### Version 18.0.5.34.1
+
+- Recipient suggestions are cut after their accent-insensitive sort, contacts and address book
+  cards alike: on a database in the C collation, "Éric" was cut after "Zoé". The VoIP.ms line
+  sync looks for lines outside the record rules and leaves a line of a company the manager does
+  not see as it is, instead of stopping on `UNIQUE(did)`. A thread name taken from address books
+  no longer depends on the physical order of the table.
+
+### Version 18.0.5.34.0
+
+- "Unread" and "Messages" in the conversation list and form follow the company switcher, like
+  Messaging; these two columns no longer sort. The conversation multi-company rule keeps its
+  meaning and reads `message_company_ids` instead of `message_ids.company_id`, which Odoo
+  evaluated in Python message by message on every read. The upgrade installs the optional
+  softphone address-book bridge [`bf_softphone_dav`](../bf_softphone_dav) where `bf_softphone`
+  and `bf_dav_server` are installed and the addons path carries the bridge; when both are
+  installed and the bridge is missing, a warning says so once.
+
+### Version 18.0.5.33.0
+
+- **Companies.** A line belongs to a company, and its conversations, messages, MMS attachments and
+  message links follow it; global multi-company rules make the company switcher filter Messaging,
+  the dashboard and the systray, SMS managers included. Messages without a line (imported archives)
+  stay without a company. A pre-migration fills the companies in SQL. See the "Companies" section.
+
+### Version 18.0.5.32.0
+
+- The upgrade installs the optional address-book bridge [`bf_sms_dav`](../bf_sms_dav) where
+  `bf_dav_server` is installed and the addons path carries the bridge. Without it, nothing
+  happens.
+
+### Version 18.0.5.31.0
+
+- The SMS button of the systray opens messaging in a resizable panel (or full page, per user and
+  per browser; database default in SMS settings). A thread's draft is saved as you type, per user;
+  drafts saved before, which did not say whose they were, are removed. See "Messaging in a panel
+  from the systray".
+
+### Version 18.0.5.30.2
+
+- New-message suggestions include the cards of the user's personal address books, each number
+  once, and contacts without a number no longer take the place of those that have one; the mobile
+  `/contacts` route always returns numbers as strings.
+
+### Version 18.0.5.30.1
+
+- A locally delivered MMS follows the mobile app's attachment limits and is refused before
+  anything is archived; two lines can no longer carry the same normalized number, and "Sync lines
+  from VoIP.ms" finds lines by that number; the web Messenger shows why a send was refused.
+
+### Version 18.0.5.30.0
+
+- The VoIP.ms webhook answers without waiting for device pushes, which leave after the commit in a
+  thread of their own; an unfilled `{MEDIA}` token is no longer taken for a media, and the upgrade
+  repairs the messages already ingested that way. See "VoIP.ms webhook".
+
+### Version 18.0.5.29.0
+
+- A text between two lines of the instance is delivered locally instead of through VoIP.ms, which
+  answered `success` and never delivered it. See "Local delivery between two lines of the instance".
+
+### Version 18.0.5.28.0
+
+- Threads without a contact take their name from the owner's personal address books
+  (`bf_dav_server`, optional). See "Names from personal address books".
+
 ### Version 18.0.5.27.9
 
 - **Change:** each wizard is readable by its author only. See the
   "Wizards are owner-scoped" section.
+
+### Version 18.0.5.27.6
+
+- Importing MMS works again for a SMS user who is not a SMS manager. Since Odoo 18.0.20261124 the
+  core checks write access on the target record when only an attachment's `res_id` changes; the
+  wizard pointed each MMS attachment at its part after creating both, and that step was refused
+  and swallowed, leaving the image detached. The wizard now attaches it with elevated rights, on
+  a part the user has just created with their own; it grants no write access on MMS parts.
+- An MMS part that fails no longer leaves an orphan attachment behind, and the import summary
+  counts it as not imported.
 
 ### Version 18.0.5.27.3
 
@@ -946,7 +1072,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-02, this version converts automatically to
+- **Change Date**: on 2030-12-14, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ---

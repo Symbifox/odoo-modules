@@ -29,3 +29,153 @@
         line-height: 1;
     }
 }
+
+// ── Chevron du menu et panneau ─────────────────────────────────
+// Copie du cadre de bf_email_systray (bf_email_systray.scss), sous des noms
+// propres : les deux panneaux peuvent coexister sur une même base.
+
+// Le chevron n'existe que pour le menu : il ne doit pas peser autant que
+// l'icône, qui porte le geste courant.
+.o_sms_systray .o_sms_systray_caret {
+    opacity: 0.65;
+    color: inherit;
+    &:hover,
+    &:focus {
+        opacity: 1;
+    }
+    .fa {
+        font-size: 0.75em;
+    }
+}
+
+// Le bouton reste allumé tant que le panneau est ouvert.
+.o_sms_systray .o_sms_systray_btn.o_sms_systray_active {
+    color: var(--brand-primary, #29ABE2);
+}
+
+.o_sms_panel_root {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+// Voile transparent : il ne masque rien, il ne sert qu'à fermer au clic à côté.
+.o_sms_panel_scrim {
+    position: fixed;
+    inset: 0;
+    pointer-events: auto;
+    background: color-mix(in srgb, var(--brand-dark, #2E3132) 12%, transparent);
+}
+
+.o_sms_panel {
+    position: fixed;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--o-view-background-color, #fff);
+    border: 1px solid var(--border-color, #dee2e6);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px color-mix(in srgb, var(--brand-dark, #2E3132) 28%, transparent);
+    overflow: hidden;
+    animation: o_sms_panel_in 0.16s ease-out;
+
+    .o_sms_panel_header {
+        flex: 0 0 auto;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border-color, #dee2e6);
+        background: color-mix(in srgb, var(--brand-primary, #29ABE2) 8%, transparent);
+        color: var(--brand-dark, #2E3132);
+        font-family: "Lexend", var(--bs-body-font-family, sans-serif);
+    }
+
+    .o_sms_panel_title {
+        font-weight: 500;
+    }
+
+    // La taille courante n'apparaît que quand le pointeur est sur le panneau.
+    .o_sms_panel_size {
+        opacity: 0;
+        transition: opacity 0.12s;
+    }
+    &:hover .o_sms_panel_size {
+        opacity: 1;
+    }
+
+    .o_sms_panel_close {
+        color: var(--brand-dark, #2E3132);
+    }
+
+    // Le corps est un conteneur nommé : la messagerie n'a aucune règle de
+    // mise en page étroite, et sa colonne des fils (340 px) laisserait à
+    // peine 200 px à la conversation dans un panneau à 40 %.
+    .o_sms_panel_body {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        // Deux propriétés et non le raccourci `container: nom / type` : la
+        // barre oblique se lirait comme une division dans le compilateur SCSS.
+        container-name: o_sms_panel;
+        container-type: inline-size;
+    }
+
+    .o_sms_panel_loading {
+        flex: 1 1 auto;
+        font-size: 1.5rem;
+    }
+
+    // La messagerie remplit le cadre : en pleine page, c'est l'action cliente
+    // qui lui donne sa hauteur ; ici, le panneau.
+    .o_sms_messenger {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .o_sms_panel_grip {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 16px;
+        height: 16px;
+        cursor: nesw-resize;
+        touch-action: none;
+        z-index: 1;
+        background: linear-gradient(
+            45deg,
+            transparent 0 40%,
+            var(--bf-accent, #29ABE2) 40% 55%,
+            transparent 55% 70%,
+            var(--bf-accent, #29ABE2) 70% 85%,
+            transparent 85%
+        );
+        opacity: 0.55;
+        &:hover {
+            opacity: 1;
+        }
+    }
+}
+
+@container o_sms_panel (max-width: 760px) {
+    .o_sms_messenger.o_sms_messenger_in_panel .o_sms_sidebar {
+        width: 240px;
+        min-width: 200px;
+    }
+}
+
+@container o_sms_panel (max-width: 560px) {
+    .o_sms_messenger.o_sms_messenger_in_panel .o_sms_sidebar {
+        width: 190px;
+        min-width: 170px;
+    }
+}
+
+@keyframes o_sms_panel_in {
+    from {
+        opacity: 0;
+        transform: translate(8px, -8px) scale(0.99);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}

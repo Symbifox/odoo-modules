@@ -136,6 +136,17 @@ class SmsMobileDevice(models.Model):
             self.sudo().write({"push_p256dh": False, "push_auth": False})
         return res
 
+    def _ecrire_suivi(self, resultat, valeur=None):
+        """Suivi d'une poussée UnifiedPush (voir ``push_transport.suivre``).
+
+        « endpoint_mort » : l'endpoint ``valeur`` a été refusé ou n'est pas
+        public, il s'efface. Sauf si l'appareil en a remis un autre entre
+        l'envoi et cette écriture : le fil de poussée écrit son suivi après
+        coup, et ne doit pas effacer l'endpoint tout neuf."""
+        for dev in self:
+            if resultat == "endpoint_mort" and dev.push_endpoint == valeur:
+                dev.write({"push_endpoint": False})
+
     @staticmethod
     def _hash_token(raw):
         """Empreinte SHA-256 (hex) d'un jeton porteur. Sans sel : le jeton

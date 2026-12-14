@@ -1,13 +1,23 @@
+import base64
+import binascii
 import hashlib
 import logging
 import re
+import threading
+import time
 import unicodedata
+import uuid
 from datetime import datetime, timezone
 
 import markupsafe
 
-from odoo import _, api, fields, models
+from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import AccessError, UserError
+from odoo.modules.registry import Registry
+from odoo.tools.sql import create_index
+
+from .push_transport import SUIVI_CTX, Suivi
+from .sms_societe import refuser_la_societe
 
 _logger = logging.getLogger(__name__)
 
@@ -41,6 +51,121 @@ _DIRECTION_LABELS = {
 # Couleurs de la note postée au chatter d'une tâche (cf. _render_task_post_body) ; les
 # libellés viennent de la sélection `direction`, traduits dans la langue de la note.
 _POST_DIRECTION_COLORS = {"in": "#0a7d3a", "out": "#0f4960", "draft": "#999"}
+
+
+#: Verrou consultatif Postgres du SUIVI des abonnements : un seul
+#: fil écrit ce suivi à la fois pour une base, tous processus confondus. Il ne
+#: couvre aucun envoi réseau, seulement une transaction de quelques écritures.
+_PUSH_LOCK = "bf_sms_archive.push"
+#: Attente du verrou au plus, en secondes. Il ne se tient que le temps
+#: d'écrire le suivi d'un message (quelques millisecondes pour des
+#: dizaines d'abonnements) : 30 s, c'est des milliers de tours d'avance. Au-delà, le suivi
+#: de ce message n'est pas écrit (les avis, eux, sont partis), et le dit.
+_PUSH_LOCK_TIMEOUT = 30.0
+#: Pause entre deux essais du verrou, en secondes.
+_PUSH_LOCK_PAUSE = 0.05
+
+
+def _prendre_le_verrou(cr):
+    """Vrai quand ``cr`` tient le verrou du suivi ; faux au bout de
+    ``_PUSH_LOCK_TIMEOUT`` secondes.
+
+    Un essai sans attente, en boucle bornée : un verrou jamais obtenu ne laisse
+    pas d'erreur SQL au journal, et la transaction est défaite entre deux
+    essais, pour ne pas rester « idle in transaction » pendant l'attente."""
+    fin = time.monotonic() + _PUSH_LOCK_TIMEOUT
+    while True:
+        cr.execute("SELECT pg_try_advisory_xact_lock(hashtext(%s))", (_PUSH_LOCK,))
+        if cr.fetchone()[0]:
+            return True
+        cr.rollback()
+        if time.monotonic() >= fin:
+            return False
+        time.sleep(_PUSH_LOCK_PAUSE)
+
+
+def _ecrire_le_suivi(registre, suivi):
+    """Écrit, verrou tenu, le suivi noté pendant l'envoi d'un message :
+    ``(modèle, id, résultat, valeur)``, voir ``push_transport.suivre``. Rend
+    faux si le verrou n'a pas été obtenu à temps.
+
+    Le verrou se prend sur un curseur à part, AVANT d'ouvrir celui des
+    écritures : en REPEATABLE READ, la photo de la base se prend à la première
+    requête, et elle doit voir ce que le fil précédent vient d'écrire. Le
+    curseur des écritures valide avant que celui du verrou ne le lâche. Verrou
+    de transaction : il tombe avec son curseur (fin, exception, processus
+    tué), jamais il ne reste dans le pool de connexions."""
+    with registre.cursor() as verrou:
+        if not _prendre_le_verrou(verrou):
+            return False
+        with registre.cursor() as cr:
+            env = api.Environment(cr, SUPERUSER_ID, {})
+            for modele, rid, resultat, valeur in suivi:
+                env[modele].browse(rid).exists()._ecrire_suivi(resultat, valeur)
+    return True
+
+
+def _push_in_thread(dbname, ids):
+    """Corps du fil de poussée : SES curseurs, jamais celui de la
+    requête, qui est déjà rendu. Ne lève jamais.
+
+    Pour chaque message, les envois d'abord, sans verrou : le téléphone
+    (UnifiedPush) puis les navigateurs (Web Push). Les transports y NOTENT leur
+    suivi (``last_push``, ``fail_count``, ``active``, ``push_endpoint``) au lieu
+    de l'écrire. Ce suivi s'écrit ensuite sous un verrou consultatif, dans une
+    transaction courte (``_ecrire_le_suivi``). Deux textos reçus à quelques
+    secondes d'écart partent dans deux fils (deux workers) : ils envoient en
+    même temps, et seules leurs écritures sur les mêmes abonnements passent
+    l'une après l'autre. Sans verrou, la seconde tombait en conflit de
+    sérialisation et perdait la désactivation des abonnements morts ; avec un
+    verrou tenu pendant les envois, le téléphone du second texto attendait tous
+    les Web Push du premier.
+
+    Un commit par message, et un message qui échoue est défait seul : les
+    suivants partent quand même."""
+    threading.current_thread().dbname = dbname
+    try:
+        registre = Registry(dbname)
+        with registre.cursor() as cr:
+            env = api.Environment(cr, SUPERUSER_ID, {})
+            for msg in env["sms.archive.message"].browse(ids).exists():
+                suivi = Suivi()
+                try:
+                    msg.with_context(**{SUIVI_CTX: suivi})._push_now()
+                    cr.commit()
+                except Exception:
+                    cr.rollback()
+                    _logger.warning("Poussée du message %s échouée.", msg.id,
+                                    exc_info=True)
+                if not suivi.notes:
+                    continue
+                try:
+                    ecrit = _ecrire_le_suivi(registre, suivi.notes)
+                except Exception:
+                    _logger.warning("Suivi de la poussée du message %s non écrit.",
+                                    msg.id, exc_info=True)
+                    continue
+                if not ecrit:
+                    _logger.warning(
+                        "Suivi de la poussée du message %s non écrit : verrou %s "
+                        "non obtenu en %s s (les avis sont partis).",
+                        msg.id, _PUSH_LOCK, _PUSH_LOCK_TIMEOUT)
+    except Exception:
+        _logger.warning("Poussée différée de %s message(s) abandonnée.", len(ids),
+                        exc_info=True)
+
+
+def _start_push_thread(dbname, ids):
+    """Lance la poussée de ``ids`` dans un fil, sans l'attendre.
+
+    Pas un fil démon : un worker recyclé (mémoire, nombre de requêtes) sort
+    par ``sys.exit``, qui attend les fils non démons. Un fil démon y était tué
+    en plein envoi, sans une ligne au journal."""
+    fil = threading.Thread(
+        target=_push_in_thread, args=(dbname, list(ids)),
+        name="bf_sms_archive.push", daemon=False)
+    fil.start()
+    return fil
 
 
 class SmsArchiveMessage(models.Model):
@@ -116,6 +241,24 @@ class SmsArchiveMessage(models.Model):
         ondelete="set null",
         help="VOIP.ms line (DID) used for this live message.",
     )
+    # La société de la ligne sur laquelle le message a voyagé (une
+    # livraison locale porte celle de la ligne VISÉE), et elle seule. Un
+    # message sans ligne (archive Android
+    # importée, même dans un fil ouvert sur une ligne) reste SANS société, visible
+    # quelle que soit la société cochée, sous les règles de propriétaire ; il ne
+    # prend jamais celle de son fil, ni quand ce fil reçoit une ligne au premier
+    # texto. Suit la ligne quand sa société change. Ne s'écrit pas à la main
+    # (hors mode sudo) : voir sms_societe.py.
+    company_id = fields.Many2one(
+        comodel_name="res.company",
+        string="Company",
+        compute="_compute_company_id",
+        store=True,
+        index=True,
+        help="Company of the line this message travelled on. Empty for a "
+             "message without a line (imported archive): it shows whatever "
+             "company is selected, to the people who may read it.",
+    )
     error = fields.Text(
         string="Sending error",
     )
@@ -172,6 +315,20 @@ class SmsArchiveMessage(models.Model):
             "This message already exists (duplicate hash).",
         ),
     ]
+
+    def init(self):
+        # La règle multi-sociétés du FIL cherche les fils qui
+        # portent un message d'une société cochée (sous-requête sur cette table).
+        # Celui-ci la sert en parcours d'index seul, nettement plus vite que
+        # l'index de company_id seul sur une table où une société porte
+        # l'essentiel des messages.
+        create_index(self.env.cr, "sms_archive_message_company_thread_idx", self._table,
+                     ["company_id", "thread_id"], where="company_id IS NOT NULL")
+
+    @api.depends("line_id.company_id")
+    def _compute_company_id(self):
+        for msg in self:
+            msg.company_id = msg.line_id.company_id
 
     @api.depends("link_ids")
     def _compute_link_count(self):
@@ -371,7 +528,8 @@ class SmsArchiveMessage(models.Model):
     @api.model
     def _ingest_one(self, *, phone_raw, owner_id, direction, body, date_ms,
                     contact_name=None, is_mms=False, parts=None, batch_id=None,
-                    voipms_id=None, delivery_state=None, line_id=None, is_read=None):
+                    voipms_id=None, delivery_state=None, line_id=None, is_read=None,
+                    hash_salt=None):
         """Single-message ingestion with dedup. Returns (record, created: bool).
 
         ``parts`` is an optional list of {content_type, filename, data_b64, text}
@@ -379,6 +537,10 @@ class SmsArchiveMessage(models.Model):
 
         Live-specific optional kwargs (webhook / poller): ``voipms_id`` (preferred
         dedup key when present), ``delivery_state``, ``line_id`` and ``is_read``.
+
+        ``hash_salt`` (livraison locale) entre dans l'empreinte : deux
+        textos identiques partis à la même seconde restent deux messages. Le
+        webhook et le sondeur ne le passent pas, leur empreinte est inchangée.
         """
         Thread = self.env["sms.archive.thread"].sudo()
         phone_norm = Thread.normalize_phone(phone_raw)
@@ -390,9 +552,10 @@ class SmsArchiveMessage(models.Model):
             if existing:
                 return existing, False
 
-        msg_hash = hashlib.sha256(
-            f"{phone_norm}|{date_ms}|{body_text}".encode("utf-8")
-        ).hexdigest()
+        a_hacher = f"{phone_norm}|{date_ms}|{body_text}"
+        if hash_salt:
+            a_hacher += f"|{hash_salt}"
+        msg_hash = hashlib.sha256(a_hacher.encode("utf-8")).hexdigest()
 
         # Le fil de CE propriétaire, lu sans le créer ni le désarchiver : un
         # doublon rejoué ne doit rien changer.
@@ -667,6 +830,11 @@ class SmsArchiveMessage(models.Model):
         dst_norm = Thread.normalize_phone(dst)
         if not dst_norm:
             raise UserError(self.env._("Invalid recipient number."))
+        # Le destinataire est une ligne de l'instance → livraison
+        # locale, VOIP.ms n'est pas appelé (il avale ces textos en silence).
+        cible = self._local_line_for(dst_norm)
+        # Avant tout archivage : un MMS refusé ici ne laisse rien derrière lui.
+        self._check_local_media(media if cible else None)
         if line.owner_id.id != self.env.uid and not self.env.su:
             # Même règle que `start_conversation` : un collègue
             # n'atteint, ne désarchive ni ne rattache jamais le fil d'autrui.
@@ -709,7 +877,13 @@ class SmsArchiveMessage(models.Model):
         error = False
         voipms_id = ""
         try:
-            if is_mms:
+            if cible:
+                # L'identifiant d'abord : un refus local le porte aussi, sinon
+                # deux refus identiques à la même seconde auraient la même
+                # empreinte (UNIQUE(thread_id, message_hash)).
+                voipms_id = self._LOCAL_ID_PREFIX + uuid.uuid4().hex
+                self._check_local_delivery(line, cible, is_mms)
+            elif is_mms:
                 if not line.mms_enabled:
                     raise UserError(self.env._("Line not enabled for MMS."))
                 medias = [self._media_to_datauri(m) for m in media][:3]
@@ -762,7 +936,7 @@ class SmsArchiveMessage(models.Model):
             "voipms_id": voipms_id or False,
             "delivery_state": delivery_state,
             "error": error or False,
-            "import_batch_id": "voipms-live",
+            "import_batch_id": "local-delivery" if cible else "voipms-live",
         })
         if is_mms and media:
             parts = [{
@@ -771,9 +945,156 @@ class SmsArchiveMessage(models.Model):
                 "data_b64": m.get("data_b64"),
             } for m in media]
             self.env["sms.archive.mms.part"].sudo()._ingest_parts(rec.id, parts)
+        rec._deliver_locally(line, cible, media)
         rec._notify_bus(kind="out")
         rec._auto_post_to_task()
         return rec.id
+
+    # ── Livraison locale entre deux lignes de l'instance ──
+
+    #: Préfixe de l'identifiant d'un message livré en local, rangé dans
+    #: ``voipms_id``. Un id VOIP.ms n'est fait que de chiffres (et de virgules
+    #: quand un envoi segmenté en réunit plusieurs) : aucune collision possible,
+    #: et le sondeur (getSMS), qui dédoublonne sur l'id exact, ne les voit pas.
+    _LOCAL_ID_PREFIX = "local-"
+
+    @api.model
+    def _local_line_for(self, dst_norm):
+        """La ligne ACTIVE de l'instance dont le DID est ``dst_norm``, ou rien.
+
+        VOIP.ms répond « success », avec un id, à un texto entre deux DID du
+        même compte, et ne le livre jamais (SMS comme MMS : aucun webhook,
+        getSMS vide côté destinataire).
+        Toutes les lignes d'une instance sont du même compte (un seul jeu de
+        clés d'API) : un tel texto se livre donc ici. Comparaison sur le numéro
+        normalisé (``did_normalized``), jamais sur la saisie. « Active » est
+        écrit dans le domaine : un appel RPC peut porter active_test=False."""
+        Line = self.env["sms.archive.line"].sudo()
+        if not dst_norm:
+            return Line.browse()
+        return Line.search(
+            [("did_normalized", "=", dst_norm), ("active", "=", True)],
+            order="id", limit=1)
+
+    #: Plafonds d'un MMS livré en local : ceux de l'appli (``_parse_media`` de
+    #: ``controllers/mobile_api.py``), que la Messagerie web n'applique pas.
+    #: Sans eux, une pièce de 50 Mo s'archivait deux fois (sortant et entrant)
+    #: et une pièce vide donnait un MMS vide des deux côtés.
+    _LOCAL_MMS_MAX_PARTS = 3
+    _LOCAL_MMS_MAX_PART_BYTES = 1_000_000
+    _LOCAL_MMS_MAX_TOTAL_BYTES = 2_000_000
+
+    @api.model
+    def _check_local_media(self, media):
+        """Refuse, par une erreur montrée à l'expéditeur, les pièces qu'un MMS
+        livré en local ne doit pas porter : plus de trois, une vide ou illisible,
+        plus de 1 Mo pour une pièce, plus de 2 Mo en tout. Mêmes messages que
+        l'appli, déjà traduits. Le chemin VOIP.ms n'est pas touché : c'est
+        VOIP.ms qui y fixe la limite. Sans pièce (un SMS), rien à contrôler."""
+        if not media:
+            return
+        if not isinstance(media, (list, tuple)):
+            raise UserError(self.env._("Invalid attachments."))
+        if len(media) > self._LOCAL_MMS_MAX_PARTS:
+            raise UserError(self.env._(
+                "Maximum %s attachments.", self._LOCAL_MMS_MAX_PARTS))
+        total = 0
+        for item in media:
+            if not isinstance(item, dict):
+                raise UserError(self.env._("Invalid attachment."))
+            data_b64 = item.get("data_b64") or ""
+            if not isinstance(data_b64, str):
+                raise UserError(self.env._("Invalid attachment."))
+            data_b64 = data_b64.strip()
+            try:
+                size = len(base64.b64decode(data_b64, validate=True))
+            except (ValueError, binascii.Error):
+                raise UserError(self.env._("Unreadable attachment.")) from None
+            if not size:
+                raise UserError(self.env._("Empty attachment."))
+            if size > self._LOCAL_MMS_MAX_PART_BYTES:
+                raise UserError(self.env._("Attachment too large (max 1 MB)."))
+            total += size
+            if total > self._LOCAL_MMS_MAX_TOTAL_BYTES:
+                raise UserError(self.env._(
+                    "Attachments too large (max 2 MB in total)."))
+
+    @api.model
+    def _check_local_delivery(self, line, cible, is_mms):
+        """Refuse ce qu'un vrai envoi aurait refusé ou perdu : la ligne de départ
+        puis la ligne visée doivent être activées pour ce type de message."""
+        if is_mms:
+            if not line.mms_enabled:
+                raise UserError(self.env._("Line not enabled for MMS."))
+            if not cible.mms_enabled:
+                raise UserError(self.env._(
+                    "The recipient's line is not enabled for MMS."))
+        else:
+            if not line.sms_enabled:
+                raise UserError(self.env._("Line not enabled for SMS."))
+            if not cible.sms_enabled:
+                raise UserError(self.env._(
+                    "The recipient's line is not enabled for SMS."))
+
+    def _deliver_locally(self, line, cible, media=None):
+        """Livre CE message sortant, en entrant, sur la ligne ``cible``.
+
+        Même chemin que le webhook VOIP.ms (``_ingest_one``, sous l'identité du
+        propriétaire de la ligne visée) : fil, non-lu, rattachement du contact
+        se font comme pour un texto reçu. Le corps livré est le corps archivé
+        côté sortant, en UN message. Rend le message entrant (vide s'il n'y a
+        rien à livrer : destinataire hors de l'instance, envoi déjà refusé).
+
+        Sous un point de reprise : si la livraison casse, rien d'entrant ne
+        reste et le sortant passe à « failed ». Jamais un « sent » sans entrant.
+        L'erreur montrée à l'expéditeur est générique : elle ne dit rien du fil
+        du destinataire."""
+        self.ensure_one()
+        if not cible or self.delivery_state == "failed":
+            return self.browse()
+        parts = None
+        if media and self.is_mms:
+            parts = [{
+                "content_type": m.get("content_type"),
+                "filename": m.get("filename"),
+                "data_b64": m.get("data_b64"),
+            } for m in media]
+        try:
+            with self.env.cr.savepoint():
+                entrant, created = self.sudo()._ingest_one(
+                    phone_raw=line.did_normalized or line.did,
+                    owner_id=cible.owner_id.id,
+                    direction="in",
+                    body=self.body,
+                    date_ms=int(self.date_sent_ms),
+                    is_mms=bool(parts),
+                    parts=parts,
+                    batch_id="local-delivery",
+                    voipms_id=f"{self.voipms_id}:in",
+                    line_id=cible.id,
+                    is_read=False,
+                    hash_salt=self.voipms_id,
+                )
+                if not created:
+                    raise RuntimeError("livraison locale dédoublonnée")
+        except Exception as e:
+            # État honnête plutôt qu'une interface cassée.
+            # Ni numéro ni corps au journal : renseignements personnels (Loi 25).
+            # Le texte d'une erreur SQL peut citer la rangée : le type seulement.
+            _logger.warning(
+                "Livraison locale échouée (ligne %s vers ligne %s) : %s",
+                line.id, cible.id, type(e).__name__)
+            _logger.debug("détail", exc_info=True)
+            self.sudo().write({
+                "delivery_state": "failed",
+                "error": self.env._("Local delivery failed."),
+            })
+            return self.browse()
+        # Comme le webhook après une ingestion réussie, et seulement une fois
+        # le point de reprise relâché : pas de poussée pour un message défait.
+        entrant._notify_bus(kind="new")
+        entrant._auto_post_to_task()
+        return entrant
 
     def _messenger_dict(self, link_map=None):
         """Sérialisation d'un message pour la SPA « Messagerie ».
@@ -834,6 +1155,7 @@ class SmsArchiveMessage(models.Model):
         et sur une ligne qu'on peut LIRE. La règle de création ne regarde que
         la ligne du message, pas son fil. Superutilisateur (ingestion, envoi) :
         inchangé."""
+        refuser_la_societe(self, vals_list)
         if not self.env.su:
             for vals in vals_list:
                 if vals.get("thread_id"):
@@ -862,6 +1184,7 @@ class SmsArchiveMessage(models.Model):
         Contrôler le fil d'arrivée ne suffit pas : une commande `(4, id)`
         passée depuis son propre fil y rattacherait le message d'un autre fil.
         Aucun chemin du module ne déplace un message."""
+        refuser_la_societe(self, [vals])
         if not self.env.su and _CONTENU_FIGE.intersection(vals):
             raise AccessError(_("The content of an archived SMS cannot be "
                                 "changed."))
@@ -924,25 +1247,109 @@ class SmsArchiveMessage(models.Model):
                 "contact": thread.contact_name or thread.phone_normalized or "",
                 "preview": (msg.body or "")[:120],
                 "date_ms": msg.date_sent_ms or "",
+                # La Messagerie ne sonne ni n'annonce un message
+                # d'une société que l'onglet n'a pas cochée.
+                "company_id": msg.company_id.id or False,
             }
             for user in recipients:
                 if user.partner_id:
                     self.env["bus.bus"]._sendone(
                         user.partner_id, "sms.archive/new", payload,
                     )
-            # Web Push hors bus : réveille le téléphone même navigateur fermé.
-            # Uniquement pour un entrant non lu ; jamais bloquant pour l'ingestion.
+            # Poussée hors bus (réveille le téléphone, navigateur fermé), pour un
+            # entrant seulement. Elle ne retient plus la réponse.
             if kind == "new" and msg.direction == "in":
-                try:
-                    self.env["sms.archive.push.subscription"]._notify_new_message(msg)
-                except Exception:
-                    _logger.warning(
-                        "Web Push non envoyé (fil %s).", thread.id, exc_info=True,
-                    )
-                # Push UnifiedPush/ntfy vers l'app Android native (sans Google).
-                try:
-                    self.env["sms.archive.unifiedpush"]._notify_new_message(msg)
-                except Exception:
-                    _logger.warning(
-                        "Push UnifiedPush non envoyé (fil %s).", thread.id, exc_info=True,
-                    )
+                msg._push_later()
+
+    # ── Poussée hors de la requête ─────────────────────────────────
+    #
+    # Un propriétaire de ligne peut avoir des dizaines d'abonnements Web Push
+    # actifs, servis l'un après l'autre (une fraction de seconde chacun). Le
+    # webhook répondait alors en plusieurs secondes ; VOIP.ms coupe à 5 s, tient
+    # l'appel pour un échec et le rejoue le soir. La poussée part donc APRÈS le
+    # commit, dans un fil à elle, avec SON curseur. Le bus, lui, reste immédiat.
+
+    #: Clé des messages à pousser, dans ``cr.postcommit.data``.
+    _PUSH_KEY = "bf_sms_archive.push_ids"
+
+    def _push_now(self):
+        """Pousse ces messages entrants vers les appareils. Ne lève jamais.
+
+        L'appli mobile d'abord (quelques appareils), les navigateurs ensuite
+        (des dizaines d'abonnements) : le téléphone n'attend plus les autres."""
+        for msg in self:
+            fil = msg.thread_id.id
+            try:
+                self.env["sms.archive.unifiedpush"]._notify_new_message(msg)
+            except Exception:
+                _logger.warning(
+                    "Push UnifiedPush non envoyé (fil %s).", fil, exc_info=True)
+            try:
+                self.env["sms.archive.push.subscription"]._notify_new_message(msg)
+            except Exception:
+                _logger.warning("Web Push non envoyé (fil %s).", fil, exc_info=True)
+
+    @api.model
+    def _push_deferred(self):
+        """Vrai hors essais. Sous essai, le curseur d'essai ignore les crochets
+        d'après commit et un second fil ne verrait pas ses données : la poussée
+        y reste dans la requête, comme avant."""
+        en_essai = getattr(threading.current_thread(), "testing", False)
+        return not (en_essai or self.env.registry.in_test_mode())
+
+    def _push_later(self):
+        """Inscrit la poussée de ce message pour après le commit.
+
+        Une seule inscription par message et un seul fil par transaction : pas
+        d'avis en double. Une transaction défaite vide ses crochets : pas d'avis
+        pour un message qui n'existe pas. Un worker qui se recycle attend le
+        fil avant de sortir ; seul un processus tué net (SIGKILL, plafond dur
+        de mémoire) perd l'avis en vol. Sans fil (sous essai), la poussée et
+        son suivi s'écrivent dans la requête, comme avant."""
+        self.ensure_one()
+        if not self._push_deferred():
+            self._push_now()
+            return
+        crochets = self.env.cr.postcommit
+        ids = crochets.data.setdefault(self._PUSH_KEY, [])
+        if not ids:
+            dbname = self.env.cr.dbname
+            crochets.add(lambda: _start_push_thread(dbname, ids))
+        if self.id not in ids:
+            ids.append(self.id)
+
+    # ── Réparation : « {MEDIA} » pris pour un média ────
+
+    @api.model
+    def _repair_unfilled_media_token(self):
+        """Rend SMS les textos que le rejeu de VOIP.ms a fait passer pour des MMS.
+
+        Motif exact, rien d'autre : message du webhook, marqué MMS, avec UNE
+        seule pièce, en texte, sans fichier, dont le texte est « {MEDIA} ». La
+        pièce est supprimée et ``is_mms`` remis à faux, en SQL pour ne rien
+        toucher d'autre (ni date d'écriture ni calcul). Sans effet au second
+        passage. Rend le nombre de messages réparés."""
+        self.env["sms.archive.mms.part"].flush_model()
+        self.flush_model()
+        cr = self.env.cr
+        cr.execute("""
+            SELECT m.id
+              FROM sms_archive_message m
+              JOIN sms_archive_mms_part p ON p.message_id = m.id
+             WHERE m.is_mms
+               AND m.import_batch_id = 'voipms-webhook'
+          GROUP BY m.id
+            HAVING count(*) = 1
+               AND bool_and(p.content_type = 'text/plain'
+                            AND p.attachment_id IS NULL
+                            AND p.text_content = '{MEDIA}')
+        """)
+        ids = [r[0] for r in cr.fetchall()]
+        if ids:
+            cr.execute(
+                "DELETE FROM sms_archive_mms_part WHERE message_id = ANY(%s)", (ids,))
+            cr.execute(
+                "UPDATE sms_archive_message SET is_mms = FALSE WHERE id = ANY(%s)",
+                (ids,))
+            self.env.invalidate_all()
+        return len(ids)

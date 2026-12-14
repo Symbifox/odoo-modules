@@ -56,6 +56,38 @@ def _truthy(valeur, defaut=False):
     return str(valeur).strip().lower() in ("1", "true", "vrai", "yes", "oui", "on", "t", "y")
 
 
+#: Clé de contexte du fil de poussée : le collecteur (``Suivi``)
+#: où les transports NOTENT le suivi d'un envoi (``last_push``, ``fail_count``,
+#: ``active``, ``push_endpoint``) au lieu de l'écrire. Le fil l'écrit ensuite,
+#: sous le verrou du suivi et dans une transaction courte, jamais pendant un
+#: envoi.
+SUIVI_CTX = "bf_sms_archive_suivi_poussee"
+
+
+class Suivi:
+    """Collecteur du suivi d'UN message, que seul le fil de poussée crée.
+
+    Sans ``__eq__`` : il ne se compare que par identité. Odoo réutilise un
+    environnement existant quand le nouveau contexte est ÉGAL au sien
+    (``api.Environment.__new__``) ; deux listes vides le sont, et le suivi
+    d'un message tomberait dans la liste d'un message précédent."""
+
+    def __init__(self):
+        self.notes = []
+
+
+def suivre(rec, resultat, valeur=None):
+    """Le suivi d'un envoi vers ``rec`` (abonnement Web Push ou appareil) :
+    écrit tout de suite par ``rec._ecrire_suivi``, ou noté pour le fil de
+    poussée quand il a mis son ``Suivi`` au contexte. Toute autre
+    valeur sous cette clé (un appel RPC peut la passer) est ignorée."""
+    suivi = rec.env.context.get(SUIVI_CTX)
+    if not isinstance(suivi, Suivi):
+        rec._ecrire_suivi(resultat, valeur)
+    else:
+        suivi.notes.append((rec._name, rec.id, resultat, valeur))
+
+
 
 NTFY_TOKEN_PARAM = "bf_sms_archive.ntfy_publish_token"
 NTFY_BASE_PARAM = "bf_sms_archive.ntfy_base_url"
@@ -326,7 +358,7 @@ class SmsUnifiedPush(models.AbstractModel):
             if not safe_push_endpoint(dev.push_endpoint):
                 _logger.warning("UnifiedPush : endpoint non public sur l'appareil %s, purgé.",
                                 dev.id)
-                dev.write({"push_endpoint": False})
+                suivre(dev, "endpoint_mort", dev.push_endpoint)
                 continue
             try:
                 # ⚠️ Un appareil qui a remis ses clés ne reçoit JAMAIS de clair :
@@ -335,7 +367,7 @@ class SmsUnifiedPush(models.AbstractModel):
                 resp = self._post(dev.push_endpoint, payload,
                                   dev.push_p256dh, dev.push_auth)
                 if resp.status_code in (403, 404, 410):
-                    dev.write({"push_endpoint": False})
+                    suivre(dev, "endpoint_mort", dev.push_endpoint)
                     _logger.info("UnifiedPush endpoint mort (device %s, HTTP %s) purgé.",
                                  dev.id, resp.status_code)
                 elif resp.status_code >= 400:

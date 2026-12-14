@@ -10,6 +10,7 @@
                 <field name="label"/>
                 <field name="did"/>
                 <field name="owner_id"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
                 <field name="user_ids" widget="many2many_tags" string="Shared with"
                        optional="show"/>
                 <field name="is_default" widget="boolean_toggle"/>
@@ -46,9 +47,14 @@
                         <group string="Number">
                             <field name="did" placeholder="5145551234"/>
                             <field name="did_normalized" readonly="1"/>
-                            <field name="owner_id" options="{'no_create': True}"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   options="{'no_create': True}"/>
+                            <field name="company_id" groups="!base.group_multi_company" invisible="1"/>
+                            <field name="owner_id" options="{'no_create': True}"
+                                   domain="[('company_ids', 'in', company_id)]"/>
                             <field name="user_ids" widget="many2many_tags"
                                    options="{'no_create': True}"
+                                   domain="[('company_ids', 'in', company_id)]"
                                    placeholder="Colleagues allowed on this line…"/>
                             <field name="voipms_subaccount" readonly="1"/>
                         </group>
@@ -72,6 +78,12 @@
                         read the conversations held on it, including those
                         opened before the sharing. A thread marked
                         <em>Confidential</em> stays with the owner only.
+                    </div>
+                    <div class="alert alert-info" role="alert" groups="base.group_multi_company">
+                        The conversations of this line belong to its
+                        <strong>Company</strong>: they show only when that
+                        company is selected. The owner and the shared users must
+                        have access to it.
                     </div>
                     <div class="alert alert-info" role="alert">
                         Set "Public URL" in

@@ -2,7 +2,9 @@ import base64
 import csv
 import io
 import logging
+import operator
 import re
+import unicodedata
 from datetime import timezone
 from xml.etree.ElementTree import Element, SubElement, tostring
 
@@ -10,6 +12,8 @@ from markupsafe import Markup
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
+
+from .sms_societe import refuser_la_societe
 
 _logger = logging.getLogger(__name__)
 
@@ -53,6 +57,51 @@ class SmsArchiveThread(models.Model):
         help="Line (DID) on which this conversation was opened. It "
              "decides the sharing: users of this line see the thread, "
              "unless it is marked \"Confidential\".",
+    )
+    # La société de la ligne d'origine, suivie quand elle change
+    # (champ lié stocké, index pour la règle multi-sociétés). Vide pour un fil
+    # sans ligne (archive Android importée) : visible quelle que soit la société
+    # cochée, toujours sous les règles de propriétaire. Un fil importé qui reçoit
+    # une ligne au premier texto prend sa société ; ses vieux messages, eux,
+    # restent sans société. Un fil est aussi visible sous une société cochée
+    # dont il porte au moins un message (règle sms_thread_rule_company).
+    company_id = fields.Many2one(
+        related="line_id.company_id",
+        store=True,
+        index=True,
+        string="Company",
+        help="Company of the origin line. Empty for a conversation without a "
+             "line (imported archive): it shows whatever company is selected. "
+             "A conversation also shows under a selected company that one of "
+             "its messages belongs to.",
+    )
+    # La feuille de la
+    # règle du fil « un de ses messages est d'une société cochée ». Elle était
+    # écrite ('message_ids.company_id', 'in', company_ids) : la recherche la
+    # traduit en une sous-requête SQL, mais la LECTURE d'un fil
+    # (``_check_access`` d'Odoo, appelé par ``fetch``) l'évalue en Python par
+    # ``filtered_domain`` : tous les messages des fils lus sont chargés, puis
+    # leur société, un par un (de quelques dixièmes de seconde à plusieurs
+    # secondes par page de liste quand les fils portent des dizaines de
+    # milliers de messages, la feuille presque à elle seule). Même sens, autre forme : ce champ NON stocké rend
+    # les sociétés des messages du fil, toutes lignes confondues, sans les
+    # règles de qui lit (comme ``filtered_domain``, qui tourne en sudo), en UNE
+    # requête par lot de fils ; sa recherche rend le domaine d'avant, donc la
+    # même sous-requête SQL. Non stocké, il n'a rien à tenir à jour : il se
+    # relit de la table à chaque transaction, et l'ORM l'invalide dans la
+    # transaction quand un message est créé, déplacé, supprimé ou change de
+    # société (dépendance ``message_ids.company_id``).
+    message_company_ids = fields.Many2many(
+        comodel_name="res.company",
+        string="Companies of its messages",
+        compute="_compute_message_company_ids",
+        search="_search_message_company_ids",
+        # Il ne sert qu'à la règle (évaluée en mode sudo, que les groupes d'un
+        # champ n'arrêtent pas) : un usager n'a pas à lire par RPC les sociétés
+        # de messages qu'il ne lit pas.
+        groups="base.group_system",
+        help="Companies of the messages of this conversation, whatever their line "
+             "(the conversation also shows under these companies).",
     )
     active = fields.Boolean(
         string="Active",
@@ -109,8 +158,11 @@ class SmsArchiveThread(models.Model):
              "which record.",
     )
 
+    # Agrégat stocké de TOUT le fil (toutes lignes, toutes
+    # sociétés). Il sert au code (liste de la Messagerie, messages cachés), plus
+    # aux vues de gestion, qui lisent visible_message_count.
     message_count = fields.Integer(
-        string="Number of messages",
+        string="Number of messages (whole thread)",
         compute="_compute_message_stats",
         store=True,
     )
@@ -138,9 +190,37 @@ class SmsArchiveThread(models.Model):
         store=True,
     )
     unread_count = fields.Integer(
-        string="Unread",
+        string="Unread (whole thread)",
         compute="_compute_unread_count",
         store=True,
+    )
+    # Ce que les vues de
+    # gestion affichent (colonnes « Non lus » et « Messages », lignes en gras,
+    # filtre « Non lus », bouton « Messages » de la fiche) suit le sélecteur de
+    # société, avec la frontière de la Messagerie et du tableau de bord : les
+    # règles de qui lit, un message prend la société de SA ligne, un message
+    # sans société se voit partout. Les agrégats stockés ci-dessus comptaient
+    # tout le fil, messages d'une société décochée compris. Un champ stocké ne
+    # peut pas dépendre du contexte : calcul NON stocké (deux agrégats SQL par
+    # page de liste) et recherche par méthode (filtre « Non lus »). Non stockés,
+    # ils ne se trient pas : la liste garde son ordre (dernier message).
+    # Libellés distincts de ``message_ids`` (« Messages ») : Odoo avertit à
+    # chaque chargement de deux champs au même libellé. Les colonnes et le
+    # bouton gardent « Messages » et « Non lus » par l'attribut ``string`` des vues.
+    visible_message_count = fields.Integer(
+        string="Visible messages",
+        compute="_compute_visible_counts",
+        search="_search_visible_message_count",
+        compute_sudo=False,
+        help="Messages of this conversation you can read under the selected companies.",
+    )
+    visible_unread_count = fields.Integer(
+        string="Visible unread",
+        compute="_compute_visible_counts",
+        search="_search_visible_unread_count",
+        compute_sudo=False,
+        help="Unread incoming messages of this conversation you can read under the "
+             "selected companies.",
     )
 
     display_name = fields.Char(
@@ -163,7 +243,8 @@ class SmsArchiveThread(models.Model):
             thread.last_message_date = messages[0].date_sent if messages else False
 
     @api.depends("message_ids", "message_ids.body")
-    @api.depends_context("uid")
+    # Les sociétés cochées décident aussi de ce qu'on lit.
+    @api.depends_context("uid", "allowed_company_ids")
     def _compute_last_message_preview(self):
         """Le dernier message que la personne courante peut LIRE (ses règles)."""
         reels = self.filtered("id")
@@ -185,6 +266,88 @@ class SmsArchiveThread(models.Model):
                 lambda m: m.direction == "in" and not m.is_read
             ))
 
+    # Tout ce que lit la règle des messages (propriétaire, collègues de la
+    # ligne, fil confidentiel, société) : sans ces dépendances, un compte relu
+    # dans la même transaction après un changement de partage restait l'ancien.
+    @api.depends("message_ids", "message_ids.is_read", "message_ids.direction",
+                 "message_ids.company_id", "message_ids.owner_id",
+                 "message_ids.line_id.user_ids", "is_hidden")
+    @api.depends_context("uid", "allowed_company_ids")
+    def _compute_visible_counts(self):
+        """Comptes LISIBLES par qui lit, sous ses règles et ses sociétés cochées."""
+        reels = self.filtered("id")
+        comptes = self._comptes_visibles(reels) if reels else {}
+        for thread in self:
+            visibles, non_lus = comptes.get(thread.id, (0, 0))
+            thread.visible_message_count = visibles
+            thread.visible_unread_count = non_lus
+
+    @api.depends("message_ids.company_id")
+    def _compute_message_company_ids(self):
+        """Sociétés des messages de chaque fil, lues en une requête (sans règles)."""
+        reels = self.filtered("id")
+        par_fil = {}
+        if reels:
+            # La société d'un message est un calcul stocké (sa ligne) : ce qui
+            # attend encore d'être calculé ou écrit doit être en base avant la
+            # requête.
+            self.env["sms.archive.message"].flush_model(["thread_id", "company_id"])
+            self.env.cr.execute(
+                "SELECT thread_id, array_agg(DISTINCT company_id) FROM sms_archive_message"
+                " WHERE thread_id = ANY(%s) AND company_id IS NOT NULL GROUP BY thread_id",
+                [reels.ids])
+            par_fil = dict(self.env.cr.fetchall())
+        for thread in self:
+            thread.message_company_ids = [(6, 0, par_fil.get(thread.id) or [])]
+
+    def _search_message_company_ids(self, operateur, valeur):
+        """La feuille de la règle, telle qu'elle était : même sous-requête SQL.
+        Seuls « in » et « = » (une société ou une liste) ont le même sens en SQL
+        et en Python ; les autres sont refusés plutôt que traduits à moitié."""
+        if operateur not in ("in", "=") or isinstance(valeur, bool) or valeur is None:
+            raise UserError(self.env._(
+                'The companies of the messages of a conversation can only be searched '
+                'with "in" or "=" and a company.'))
+        # Écrite « message_ids.company_id » dans la règle, la feuille faisait
+        # vider par Odoo (``_flush_search``) les sociétés de messages en
+        # attente avant la requête ; un champ non stocké ne le déclenche pas.
+        # Sans ce vidage, un texto tout juste reçu (société pas encore écrite)
+        # ne rendait pas son fil visible dans la même transaction.
+        self.env["sms.archive.message"].flush_model(["thread_id", "company_id"])
+        return [("message_ids.company_id", operateur, valeur)]
+
+    _COMPARER_UN_COMPTE = {
+        "=": operator.eq, "!=": operator.ne, "<": operator.lt,
+        "<=": operator.le, ">": operator.gt, ">=": operator.ge,
+    }
+
+    def _search_visible_message_count(self, operateur, valeur):
+        return self._domaine_par_compte_visible(operateur, valeur, non_lus=False)
+
+    def _search_visible_unread_count(self, operateur, valeur):
+        return self._domaine_par_compte_visible(operateur, valeur, non_lus=True)
+
+    def _domaine_par_compte_visible(self, operateur, valeur, non_lus):
+        """Domaine sur ``id`` des fils dont le compte LISIBLE vérifie la
+        comparaison. Un agrégat des messages lisibles (règles et sociétés
+        cochées de qui cherche) ; un fil absent de l'agrégat compte 0, d'où
+        « id not in » quand 0 répond lui-même (« = 0 », « < 3 »)."""
+        comparer = self._COMPARER_UN_COMPTE.get(operateur)
+        if comparer is None or isinstance(valeur, bool) \
+                or not isinstance(valeur, (int, float)):
+            raise UserError(self.env._(
+                "This count can only be compared with a number (=, !=, <, <=, >, >=)."))
+        domaine = [("thread_id", "!=", False)]
+        if non_lus:
+            domaine += [("direction", "=", "in"), ("is_read", "=", False)]
+        comptes = {
+            fil.id: n for fil, n in self.env["sms.archive.message"]._read_group(
+                domaine, ["thread_id"], ["__count"])
+        }
+        if comparer(0, valeur):
+            return [("id", "not in", [i for i, n in comptes.items() if not comparer(n, valeur)])]
+        return [("id", "in", [i for i, n in comptes.items() if comparer(n, valeur)])]
+
     @api.depends("contact_name", "partner_id", "phone_normalized")
     def _compute_display_name(self):
         for thread in self:
@@ -202,8 +365,71 @@ class SmsArchiveThread(models.Model):
     # propriétaire et hériter de tout l'historique.
     _OWNER_ONLY_FIELDS = ("owner_id", "line_id", "is_hidden")
 
+    def _verifier_la_ligne(self, vals_list, creation=False):
+        """Hors mode sudo, la ligne
+        d'un fil n'est qu'une ligne que son PROPRIÉTAIRE peut employer
+        (``_is_usable_by`` : la sienne, une ligne qui lui est partagée, ou toute
+        ligne d'une société qu'il a s'il est gestionnaire). La société du fil
+        est celle de sa ligne (champ lié) : le propriétaire, par RPC, posait son
+        fil sur la ligne d'un autre usager ou d'une autre société, et le fil en
+        prenait la société. Retirer la ligne d'un fil qui en a une change aussi
+        sa société : refusé de même. Réécrire la ligne qu'un fil porte déjà ne
+        change rien : permis.
+
+        À la création, le propriétaire est celui des valeurs, sinon le défaut ;
+        à l'écriture, celui des valeurs s'il change avec la ligne, sinon celui
+        de chaque fil. Webhook, ingestion, envoi, livraison locale et
+        ``_get_or_create`` passent en sudo après avoir jugé la ligne pour
+        l'appelant ; l'import crée ses fils sans ligne."""
+        if self.env.su:
+            return
+        Line = self.env["sms.archive.line"].sudo()
+        Users = self.env["res.users"].sudo()
+        for vals in vals_list:
+            if "line_id" not in vals:
+                continue
+            ligne = Line.browse(vals["line_id"] or ()).exists()
+            if creation:
+                if not vals["line_id"]:
+                    continue  # un fil sans ligne (import) : sans société
+                owner = vals.get("owner_id") or self.default_get(["owner_id"]).get("owner_id")
+                proprietaires = Users.browse(owner or self.env.uid)
+            else:
+                fils = self.sudo().filtered(lambda f, ligne=ligne: f.line_id != ligne)
+                if not fils:
+                    continue  # la ligne ne change pas
+                proprietaires = (Users.browse(vals["owner_id"]) if vals.get("owner_id")
+                                 else fils.owner_id)
+            if not ligne or any(not ligne._is_usable_by(u) for u in proprietaires):
+                raise AccessError(self.env._(
+                    "A conversation can only be held on a line its owner can use: "
+                    "the conversation takes the company of its line."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        refuser_la_societe(self, vals_list)
+        # Les défauts du contexte (default_line_id, ir.default) ne sont
+        # pas dans vals_list ; la garde les lit (sans rien écrire).
+        defauts = {} if self.env.su else self.default_get(["line_id"])
+        self._verifier_la_ligne(
+            [vals if "line_id" in vals else {**vals, **defauts} for vals in vals_list],
+            creation=True)
+        threads = super().create(vals_list)
+        # Un fil neuf sans fiche ni nom prend celui que lui donnent les carnets
+        # personnels de son propriétaire (bf_dav_server), s'il en a. Ici et non
+        # dans _get_or_create : l'import XML crée ses fils directement.
+        # Seul le propriétaire, ou le serveur (ingestion, en sudo), fait lire SES
+        # carnets : qui crée un fil au nom d'un autre n'y lit pas son carnet.
+        a_nommer = threads
+        if not self.env.su:
+            a_nommer = threads.filtered(lambda t: t.owner_id == self.env.user)
+        a_nommer._fill_name_from_dav_books()
+        return threads
+
     def write(self, vals):
         """Auto-update contact_name when partner_id is set."""
+        refuser_la_societe(self, [vals])
+        self._verifier_la_ligne([vals])
         locked = [f for f in self._OWNER_ONLY_FIELDS if f in vals]
         if locked and not self.env.su:
             uid = self.env.uid
@@ -375,6 +601,330 @@ class SmsArchiveThread(models.Model):
         if not partners:
             return Partner
         return Partner.with_context(active_test=True).search([("id", "in", partners.ids)])
+
+    # ── Nom tiré des carnets personnels (bf_dav_server, facultatif) ──
+
+    #: Noms qui n'en sont pas : l'export XML du téléphone écrit « (Unknown) »
+    #: pour un numéro absent de ses contacts.
+    _PLACEHOLDER_NAMES = ("(Unknown)",)
+
+    def _has_real_name(self):
+        """Vrai si le fil porte un nom, et pas le bouche-trou de l'export XML."""
+        self.ensure_one()
+        nom = (self.contact_name or "").strip()
+        return bool(nom) and nom not in self._PLACEHOLDER_NAMES
+
+    def _dav_name_allowed(self):
+        """Vrai si le fil n'est lu que par son propriétaire (et les gestionnaires).
+
+        Le nom vient d'un carnet PERSONNEL. Il ne s'écrit donc pas sur un fil
+        que lisent les collègues d'une ligne partagée (même lecteurs que la règle
+        d'enregistrement : le propriétaire du fil, plus ``line_id.user_ids`` tant
+        que le fil n'est pas confidentiel) : ils liraient, un numéro à la fois,
+        le carnet d'un autre. ``bf_sms_sans_carnets`` : posé quand c'est un
+        autre que le propriétaire qui ouvre le fil (_fil_sur_la_ligne_d_autrui)."""
+        self.ensure_one()
+        if not self.owner_id or self.env.context.get("bf_sms_sans_carnets"):
+            return False
+        autres = self.line_id.user_ids - self.owner_id
+        return bool(self.is_hidden or not autres)
+
+    @api.model
+    def _dav_books_available(self):
+        """Vrai si les carnets d'adresses de bf_dav_server sont installés.
+
+        Pas de dépendance au manifeste : bf_sms_archive est posé chez des
+        locataires qui n'ont pas bf_dav_server. Sans lui, rien ne change."""
+        return "bf.dav.card" in self.env and "bf.dav.addressbook" in self.env
+
+    @staticmethod
+    def _vcard_phone_keys(vcard):
+        """Les clés (10 derniers chiffres) des lignes TEL d'une vCard.
+
+        Lecture minimale, sans le parseur de bf_dav_server : déplier les lignes
+        repliées, garder les propriétés TEL (avec ou sans groupe « item1. »),
+        réduire la valeur à ses chiffres. Ni le nom ni le reste de la carte.
+
+        La valeur est coupée au poste (« x12 », « ext. 12 », « poste 12 »,
+        « ;ext=12 », « ,12 », « #12 ») : sinon ses chiffres décaleraient la clé
+        et le numéro ne serait jamais reconnu."""
+        keys = set()
+        texte = re.sub(r"\r?\n[ \t]", "", vcard or "")
+        for ligne in texte.splitlines():
+            tete, sep, valeur = ligne.partition(":")
+            if not sep:
+                continue
+            nom = tete.split(";", 1)[0].rsplit(".", 1)[-1].strip().upper()
+            if nom != "TEL":
+                continue
+            valeur = valeur.strip()
+            if valeur[:4].lower() == "tel:":
+                valeur = valeur[4:]
+            valeur = re.split(r"[^\W\d_]|[;,#]", valeur, maxsplit=1)[0]
+            chiffres = re.sub(r"\D", "", valeur)
+            if len(chiffres) >= 10:
+                keys.add(chiffres[-10:])
+        return keys
+
+    @api.model
+    def _dav_books_of(self, owner):
+        """(carnets à soi, carnets partagés avec soi) : personnels et actifs.
+
+        Seuls ceux-là sont lus pour nommer un fil de ``owner`` : jamais le carnet
+        d'un collègue qui ne le lui a pas partagé, ni le carnet de l'entreprise
+        (ses fiches sont des res.partner, que _match_partner trouve déjà).
+
+        « Actif » est écrit dans le domaine : la montée appelle ce chemin avec
+        active_test=False, qui rendrait sinon les carnets archivés. Le partage
+        est celui que bf_dav_server sert aux appareils (_bf_dav_shared_for),
+        pas une seconde définition tenue ici."""
+        Book = self.env["bf.dav.addressbook"].sudo()
+        own = Book.search([
+            ("kind", "=", "personal"), ("owner_id", "=", owner.id),
+            ("active", "=", True),
+        ])
+        shared = Book.browse()
+        if hasattr(Book, "_bf_dav_shared_for"):
+            partages = Book._bf_dav_shared_for(owner)
+            shared = Book.browse([book.id for book, _niveau in partages]) - own
+        return own, shared
+
+    @api.model
+    def _name_from_dav_books(self, phone, owner):
+        """Le nom que les carnets personnels de ``owner`` donnent à ``phone``.
+
+        Ses propres carnets d'abord, puis ceux qu'on lui partage. Un nom n'est
+        rendu que s'il est UNIQUE dans le premier groupe qui connaît le numéro :
+        deux cartes au même numéro sous deux noms différents ne désignent
+        personne (même règle que _match_partner). Rien trouvé : chaîne vide.
+
+        La réponse est gardée le temps du curseur (un import de milliers de
+        messages redemande le même numéro à chaque message), et jetée dès que
+        les cartes de ces carnets changent : compte, dernier id et somme des
+        etags (l'etag est le sha1 de la vCard ; write_date ne suffirait pas, il
+        ne bouge pas entre deux écritures d'une même transaction)."""
+        if not owner or not self._dav_books_available():
+            return ""
+        key = self._phone_key(phone)
+        if len(key) < 10:
+            return ""
+        owner_id = owner.id if hasattr(owner, "id") else owner
+        owner = self.env["res.users"].sudo().browse(owner_id)
+        own, shared = self._dav_books_of(owner)
+        if not (own or shared):
+            return ""
+        cr = self.env.cr
+        self.env["bf.dav.card"].flush_model()
+        cr.execute(
+            "SELECT count(*), coalesce(max(id), 0),"
+            " coalesce(sum(hashtext(etag)::bigint), 0)"
+            " FROM bf_dav_card WHERE book_id = ANY(%s)",
+            ((own | shared).ids,),
+        )
+        empreinte = (tuple(own.ids), tuple(shared.ids)) + tuple(cr.fetchone())
+        memo = cr.cache.setdefault("bf_sms_archive.dav_names", {})
+        connu = memo.get((owner.id, key))
+        if connu and connu[0] == empreinte:
+            return connu[1]
+        nom = self._dav_lookup(key, own, shared)
+        memo[(owner.id, key)] = (empreinte, nom)
+        return nom
+
+    @api.model
+    def _dav_lookup(self, key, own, shared):
+        """Cherche ``key`` dans les cartes : ``own`` d'abord, ``shared`` ensuite.
+
+        Présélection en SQL sur les quatre derniers chiffres, séparés d'au plus
+        trois caractères qui ne sont ni chiffre ni lettre (« 01 01 », « 01-01 »,
+        une ligne repliée) : un carnet peut porter des milliers de cartes avec
+        photo, et les rapatrier toutes à chaque message coûterait trop. Les
+        cartes retenues sont ensuite vérifiées ligne TEL par ligne TEL, donc
+        des chiffres trouvés dans une photo ou une note ne comptent pas."""
+        motif = "[^0-9A-Za-z]{0,3}".join(key[-4:])
+        for books in (own, shared):
+            if not books:
+                continue
+            self.env.cr.execute(
+                # ORDER BY id : deux cartes d'un même nom à la
+                # casse près, la plus ancienne donne sa graphie. Sans ordre,
+                # l'ordre physique de la table décidait.
+                "SELECT name, vcard FROM bf_dav_card"
+                " WHERE book_id = ANY(%s) AND vcard ~ %s ORDER BY id",
+                (books.ids, motif),
+            )
+            noms = {}
+            for nom, vcard in self.env.cr.fetchall():
+                nom = (nom or "").strip()
+                if nom and key in self._vcard_phone_keys(vcard):
+                    noms.setdefault(nom.casefold(), nom)
+            if len(noms) == 1:
+                return next(iter(noms.values()))
+            if noms:
+                return ""  # ambigu : on ne choisit pas
+        return ""
+
+    def _fill_name_from_dav_books(self):
+        """Nomme, depuis les carnets de leur propriétaire, les fils qui n'ont ni
+        contact Odoo ni nom (« (Unknown) » de l'export XML n'en est pas un).
+        Rend le nombre de fils nommés. Ne touche jamais un nom déjà connu ni un
+        fil rattaché à une fiche, ni un fil que d'autres que son propriétaire
+        lisent (_dav_name_allowed).
+
+        La lecture des carnets se fait sous un point de reprise : une erreur SQL
+        y laisserait sinon la transaction de l'ingestion en échec, et le message
+        en cours serait perdu pour un nom qu'on n'a pas su lire."""
+        nommes = 0
+        if not self._dav_books_available():
+            return nommes
+        for thread in self.sudo():
+            if thread.partner_id or thread._has_real_name():
+                continue
+            if not thread._dav_name_allowed():
+                continue
+            try:
+                with self.env.cr.savepoint():
+                    nom = self._name_from_dav_books(
+                        thread.phone_normalized, thread.owner_id)
+            except Exception:
+                # Un carnet illisible ne bloque pas l'ingestion. Ni le numéro ni
+                # le nom au journal : renseignements personnels (Loi 25).
+                _logger.warning(
+                    "bf_sms_archive : carnets illisibles pour le fil %s", thread.id)
+                _logger.debug("détail", exc_info=True)
+                continue
+            if nom:
+                thread.contact_name = nom
+                nommes += 1
+        return nommes
+
+    # ── Suggestions de destinataires (nouveau message) ──────────
+
+    # Lecture maximale d'une source de suggestions avant le tri sans accents.
+    _SUGGESTIONS_PLAFOND = 500
+
+    @api.model
+    def messenger_contact_suggestions(self, term, limit=20):
+        """Les destinataires proposés quand on tape ``term`` dans « À : ».
+
+        Rend une liste de ``{"id", "name", "phone", "mobile"}`` où ``phone`` et
+        ``mobile`` sont TOUJOURS des chaînes (jamais ``False`` : Symbifox Mobile
+        affichait « false » sous chaque contact sans numéro, et le choisir en
+        faisait le destinataire). ``id`` est la fiche res.partner,
+        0 pour une carte de carnet.
+
+        Deux sources, sans rien verser de l'une dans l'autre :
+        - les fiches res.partner que l'usager peut lire, qui ont un numéro ;
+        - ses carnets personnels (bf_dav_server, s'il est posé) : les siens,
+          puis ceux qu'on lui partage (_dav_books_of, la même frontière que le
+          nom des fils). Une carte rend une suggestion par numéro.
+        Un même numéro (10 derniers chiffres) n'est proposé qu'une fois : la
+        fiche Odoo d'abord, puis ses carnets, puis les carnets partagés."""
+        term = (term or "").strip()
+        limit = max(1, min(int(limit or 20), 50))
+        if len(term) < 2:
+            return []
+        digits = re.sub(r"\D", "", term)
+        out, seen = [], set()
+
+        def ajouter(pid, name, phone, mobile):
+            phone, mobile = self._numero_sans_poste(phone), self._numero_sans_poste(mobile)
+            numero = mobile or phone
+            key = self._phone_key(numero)
+            if not numero or (key and key in seen):
+                return
+            if key:
+                seen.add(key)
+            out.append({"id": pid, "name": name or "", "phone": phone or "",
+                        "mobile": mobile or ""})
+
+        domain = ["|", "|", ("name", "ilike", term),
+                  ("phone", "ilike", term), ("mobile", "ilike", term)]
+        a_un_numero = ["|", ("phone", "!=", False), ("mobile", "!=", False)]
+        domain = ["&", *a_un_numero, *domain]
+        # La coupe se fait APRÈS le tri sans accents. Coupé en SQL
+        # (« order=name », limit), l'ordre est celui de la collation de la
+        # base : en collation C, « Éric » passe après « Zoé » et c'est lui que
+        # la limite retirait. Le plafond borne la lecture, pas le résultat.
+        fiches = self.env["res.partner"].search_read(
+            domain, ["name", "phone", "mobile"],
+            limit=self._SUGGESTIONS_PLAFOND, order="name, id")
+        fiches.sort(key=lambda p: (self._cle_de_tri(p["name"]), p["id"]))
+        for p in fiches:
+            ajouter(p["id"], p["name"], p["phone"], p["mobile"])
+
+        if self._dav_books_available():
+            try:
+                with self.env.cr.savepoint():
+                    cartes = self._dav_card_suggestions(term, digits, limit)
+            except Exception:
+                # Un carnet illisible ne prive pas des fiches Odoo. Ni le terme
+                # ni un nom au journal : renseignements personnels (Loi 25).
+                _logger.warning(
+                    "bf_sms_archive : carnets illisibles pour la recherche")
+                _logger.debug("détail", exc_info=True)
+                cartes = []
+            for name, numero in cartes:
+                ajouter(0, name, "", numero)
+
+        out.sort(key=lambda c: (self._cle_de_tri(c["name"]),
+                                c["mobile"] or c["phone"]))
+        return out[:limit]
+
+    @staticmethod
+    def _numero_sans_poste(valeur):
+        """Le numéro sans son poste (« x22 », « poste 22 », « ;ext=22 »,
+        « ,22 », « #22 »), ou "" s'il lui reste moins de 7 chiffres.
+
+        Sans cette coupe, normalize_phone collait les chiffres du poste au
+        numéro et le texto partait vers un numéro étranger (« (514) 555-0121
+        poste 22 » devenait +514555012122). Même coupe que _vcard_phone_keys."""
+        valeur = (valeur or "").strip()
+        if valeur[:4].lower() == "tel:":
+            valeur = valeur[4:]
+        valeur = re.split(r"[^\W\d_]|[;,#]", valeur, maxsplit=1)[0].strip()
+        return valeur if len(re.sub(r"\D", "", valeur)) >= 7 else ""
+
+    @staticmethod
+    def _cle_de_tri(nom):
+        """Clé de tri sans accents : « Éric » se range avec les E, pas après Z
+        (et n'est donc pas le premier coupé par la limite)."""
+        nom = unicodedata.normalize("NFKD", (nom or "").casefold())
+        return "".join(c for c in nom if not unicodedata.combining(c))
+
+    @api.model
+    def _dav_card_suggestions(self, term, digits, limit):
+        """(nom, numéro) des cartes des carnets de l'usager qui répondent à
+        ``term`` par le nom ou, avec trois chiffres et plus, par le numéro.
+        Ses carnets d'abord, puis ceux qu'on lui partage ; jamais ceux d'un
+        collègue qui ne les lui a pas partagés, ni le carnet de l'entreprise
+        (ses fiches sont les res.partner déjà lus)."""
+        own, shared = self._dav_books_of(self.env.user)
+        Card = self.env["bf.dav.card"].sudo()
+        rendus = []
+        for books in (own, shared):
+            if not books:
+                continue
+            domain = [("book_id", "in", books.ids), ("phones", "!=", False)]
+            if len(digits) >= 3:
+                # « +1 514 555-0121 » : les clés des cartes n'ont pas toujours
+                # l'indicatif, les 10 derniers chiffres suffisent (même règle
+                # que la recherche de bf_dav_server).
+                cle = digits[-10:] if len(digits) > 10 else digits
+                domain += ["|", ("name", "ilike", term),
+                           ("phone_keys", "like", cle)]
+            else:
+                domain += [("name", "ilike", term)]
+            # Même coupe qu'aux fiches : après le tri sans accents.
+            cartes = Card.search_read(
+                domain, ["name", "phones"],
+                limit=self._SUGGESTIONS_PLAFOND, order="name, id")
+            cartes.sort(key=lambda c: (self._cle_de_tri(c["name"]), c["id"]))
+            for card in cartes[:limit]:
+                for numero in (card["phones"] or "").split(" ; "):
+                    numero = numero.strip()
+                    if numero:
+                        rendus.append(((card["name"] or "").strip(), numero))
+        return rendus
 
     # ── Exports ────────────────────────────────────────────────
 
@@ -814,6 +1364,10 @@ class SmsArchiveThread(models.Model):
                 vals["line_id"] = line_id
             if vals:
                 thread.sudo().write(vals)
+            if not thread.partner_id and not thread._has_real_name():
+                # Une carte ajoutée depuis l'ouverture du fil le nomme au
+                # message suivant.
+                thread._fill_name_from_dav_books()
             return thread
         thread = self.sudo().create({
             "phone_normalized": phone_normalized,
@@ -858,7 +1412,29 @@ class SmsArchiveThread(models.Model):
 
     def _check_messenger_access(self):
         """Limite l'accès au propriétaire, aux utilisateurs de la ligne partagée
-        (hors fils confidentiels) et aux gestionnaires."""
+        (hors fils confidentiels) et aux gestionnaires.
+
+        D'abord les règles du fil,
+        sociétés cochées comprises, GESTIONNAIRE COMPRIS. Il sortait tôt sans
+        rien lire du fil, et un fil que le sélecteur lui cache s'ouvrait et se
+        marquait lu par son id (l'en-tête se lit par un cache rempli en sudo).
+        Tous les points d'entrée de la Messagerie qui prennent un fil par id
+        passent par ici (web, appli, pont optionnel des carnets). En mode sudo, rien
+        n'est contrôlé.
+
+        Les règles se lisent par leur requête SQL (comme la lecture d'un
+        champ), puis ``check_access("read")`` lève l'AccessError d'Odoo sur les
+        seuls fils refusés : appelé sur tout le fil, ``check_access`` évalue la
+        règle du fil en Python sur TOUS ses messages (sur un fil de quelques
+        milliers de messages : plus de cent millisecondes par geste, contre
+        environ une milliseconde en SQL)."""
+        if not self.env.su:
+            refuses = self - self.with_context(active_test=False).search([("id", "in", self.ids)])
+            if refuses:
+                refuses.check_access("read")
+                # Si l'évaluation Python de la règle laissait passer ce que le
+                # SQL refuse, on refuse quand même.
+                raise AccessError(self.env._("Access to this conversation denied."))
         is_manager = self.env.user.has_group("bf_sms_archive.group_sms_manager")
         if is_manager:
             return
@@ -938,35 +1514,56 @@ class SmsArchiveThread(models.Model):
         Les agrégats stockés sur le fil (``last_message_preview``,
         ``unread_count``) comptent tout l'historique du propriétaire. Pour un
         lecteur partagé, ils diraient donc quelque chose des messages qu'il n'a
-        pas le droit de lire. On les recalcule ici sous ses propres règles."""
-        stats = {t.id: {"preview": "", "unread": 0, "hidden": 0} for t in threads}
+        pas le droit de lire. On les recalcule ici sous ses propres règles.
+
+        Sous ses règles ET sous les sociétés cochées, pour le
+        propriétaire aussi (un fil croisé porte des messages d'une autre
+        société) : la Messagerie ne compte jamais un non-lu qu'on ne peut pas
+        ouvrir. Trois agrégats SQL plutôt que la lecture de tous les messages
+        des fils listés (jusqu'à 200 fils, des milliers de corps)."""
+        stats = {t.id: {"preview": "", "unread": 0, "hidden": 0, "visible": 0} for t in threads}
         if not threads:
             return stats
         Msg = self.env["sms.archive.message"]
-        rows = Msg.search_read(
-            [("thread_id", "in", threads.ids)],
-            ["thread_id", "body", "direction", "is_read"],
-            order="id desc",
-        )
-        for row in rows:
-            tid = row["thread_id"][0]
-            entry = stats[tid]
-            if not entry["preview"] and row.get("body"):
-                entry["preview"] = (row["body"] or "")[:100]
-            if row["direction"] == "in" and not row["is_read"]:
-                entry["unread"] += 1
-        visible = {}
-        for row in rows:
-            tid = row["thread_id"][0]
-            visible[tid] = visible.get(tid, 0) + 1
+        base = [("thread_id", "in", threads.ids)]
+        comptes = self._comptes_visibles(threads)
+        visible = {tid: n for tid, (n, _non_lus) in comptes.items()}
+        for tid, (n, non_lus) in comptes.items():
+            stats[tid]["visible"] = n
+            stats[tid]["unread"] = non_lus
+        # Le dernier message lisible qui a un corps (« != False » exclut aussi le
+        # corps vide), comme le premier corps non vide en ordre décroissant d'id.
+        derniers = Msg._read_group(
+            base + [("body", "!=", False)], ["thread_id"], ["id:max"])
+        corps = {row["id"]: row["body"] for row in Msg.search_read(
+            [("id", "in", [ident for _fil, ident in derniers])], ["body"])}
+        for fil, ident in derniers:
+            stats[fil.id]["preview"] = (corps.get(ident) or "")[:100]
         for thread in threads.sudo():
             stats[thread.id]["hidden"] = max(
                 0, thread.message_count - visible.get(thread.id, 0),
             )
         return stats
 
+    def _comptes_visibles(self, threads):
+        """{id du fil: (messages lisibles, entrants non lus lisibles)} pour qui
+        lit (``self.env``) : ses règles et ses sociétés cochées, comme la
+        Messagerie. Deux agrégats SQL, quel que soit le nombre de fils."""
+        Msg = self.env["sms.archive.message"]
+        base = [("thread_id", "in", threads.ids)]
+        visibles = {fil.id: n for fil, n in Msg._read_group(base, ["thread_id"], ["__count"])}
+        non_lus = {fil.id: n for fil, n in Msg._read_group(
+            base + [("direction", "=", "in"), ("is_read", "=", False)],
+            ["thread_id"], ["__count"])}
+        return {tid: (visibles.get(tid, 0), non_lus.get(tid, 0)) for tid in threads.ids}
+
     def _messenger_thread_dict(self, line_label=None, scoped=None):
         self.ensure_one()
+        # Non-lus, aperçu et messages cachés toujours comptés
+        # sous les règles et les sociétés cochées de qui lit, propriétaire
+        # compris ; jamais les agrégats stockés, qui comptent tout le fil.
+        if scoped is None:
+            scoped = self._scoped_thread_stats(self).get(self.id)
         if line_label is None:
             last = self.env["sms.archive.message"].search(
                 [("thread_id", "=", self.id), ("line_id", "!=", False)],
@@ -981,13 +1578,16 @@ class SmsArchiveThread(models.Model):
             "partner_id": self.partner_id.id or False,
             "partner_name": self.partner_id.name or "",
             "last_message_date": self._dt_to_ms(self.last_message_date),
-            "last_preview": (scoped["preview"] if scoped
-                             else self.last_message_preview or ""),
-            "unread_count": (scoped["unread"] if scoped else self.unread_count),
+            "last_preview": scoped["preview"],
+            "unread_count": scoped["unread"],
             # Messages du fil que ce lecteur ne peut pas voir (historique tenu
-            # sur une autre ligne, ou archive importée) : la Messagerie le dit
-            # plutôt que de laisser croire à une conversation complète.
-            "hidden_count": (scoped["hidden"] if scoped else 0),
+            # sur une autre ligne, archive importée, ou société décochée) : la
+            # Messagerie le dit plutôt que de laisser croire à une conversation
+            # complète.
+            "hidden_count": scoped["hidden"],
+            # Pour le propriétaire, un message caché ne l'est que
+            # par le sélecteur de société ; la Messagerie le dit autrement.
+            "is_mine": self.owner_id.id == self.env.uid,
             "active": self.active,
             "is_hidden": self.is_hidden,
             "is_pinned": self.is_pinned,
@@ -1046,6 +1646,10 @@ class SmsArchiveThread(models.Model):
         lines = Line._lines_for_user(user)
         if not lines and user.has_group("bf_sms_archive.group_sms_manager"):
             lines = Line.sudo().search([])
+        # Les lignes des sociétés cochées seulement (lues en sudo,
+        # elles échappent à la règle). Sans contexte de sociétés (appli mobile,
+        # XML-RPC), env.companies = toutes celles de l'usager.
+        lines = lines.filtered(lambda line: line.company_id in self.env.companies)
         return [{
             "id": line.id,
             "label": line.label,
@@ -1092,8 +1696,17 @@ class SmsArchiveThread(models.Model):
                 tid = r["thread_id"][0]
                 if tid not in label_map:
                     label_map[tid] = r["line_id"][1]
-        foreign = threads.filtered(lambda t: t.owner_id.id != self.env.uid)
-        scoped_map = self._scoped_thread_stats(foreign) if foreign else {}
+        # Tous les fils, les siens compris (sociétés cochées).
+        scoped_map = self._scoped_thread_stats(threads)
+        # « Un fil est visible si l'un de ses messages l'est », pour CE lecteur. La
+        # règle du fil l'ouvre dès qu'il porte un message d'une société cochée,
+        # même un message que ce lecteur ne lit pas (co-usager : un message de la
+        # ligne privée du propriétaire, dans un fil de la ligne partagée) ; la
+        # Messagerie ne liste pas ce fil-là, vide pour lui sous cette sélection.
+        cochees = self.env.companies
+        threads = threads.filtered(
+            lambda t: not t.company_id or t.company_id in cochees
+            or scoped_map[t.id]["visible"])
         return [
             t._messenger_thread_dict(
                 line_label=label_map.get(t.id, ""), scoped=scoped_map.get(t.id),
@@ -1121,11 +1734,8 @@ class SmsArchiveThread(models.Model):
             unread.write({"is_read": True})
             self._ping_unread(thread._notify_users())
             self._up_clear(thread.owner_id, thread.id)
-        scoped = None
-        if thread.owner_id.id != self.env.uid:
-            scoped = self._scoped_thread_stats(thread).get(thread.id)
         return {
-            "thread": thread._messenger_thread_dict(scoped=scoped),
+            "thread": thread._messenger_thread_dict(),
             "messages": messages,
             "has_more": len(found) == limit,
         }
@@ -1142,13 +1752,19 @@ class SmsArchiveThread(models.Model):
         except Exception:  # noqa: BLE001
             pass
 
+    def _visible_inbound(self, thread, unread=False):
+        """Les entrants du fil que la personne courante peut lire (ses règles et
+        les sociétés cochées) ; ``unread`` : les non lus seuls."""
+        domain = [("thread_id", "=", thread.id), ("direction", "=", "in")]
+        if unread:
+            domain.append(("is_read", "=", False))
+        return self.env["sms.archive.message"].search(domain, order="id")
+
     @api.model
     def mark_thread_read(self, thread_id):
         thread = self.with_context(active_test=False).browse(int(thread_id))
         thread._check_messenger_access()
-        thread.message_ids.filtered(
-            lambda m: m.direction == "in" and not m.is_read
-        ).write({"is_read": True})
+        self._visible_inbound(thread, unread=True).write({"is_read": True})
         self._ping_unread(thread._notify_users())
         self._up_clear(thread.owner_id, thread.id)
         return self.get_unread_summary()
@@ -1393,12 +2009,19 @@ class SmsArchiveThread(models.Model):
     @api.model
     def mark_all_read(self):
         """Marque tous les SMS entrants non lus de l'utilisateur comme lus."""
-        unread = self.env["sms.archive.message"].sudo().search(
+        # Lu en sudo, donc hors de la règle multi-sociétés : la
+        # portée des sociétés cochées s'écrit ici, sinon « tout marquer lu »
+        # viderait le compteur d'une société cachée.
+        # Seulement les messages lisibles (règles, donc sociétés cochées) des
+        # fils lisibles : une archive sans société dans le fil d'une société
+        # décochée ne se marque pas lue d'ici. Écrits en sudo, comme avant.
+        unread = self.env["sms.archive.message"].search(
             self._accessible_message_domain() + [
                 ("direction", "=", "in"),
                 ("is_read", "=", False),
+                ("thread_id", "in", self._visible_thread_query()),
             ]
-        )
+        ).sudo()
         touched = unread.thread_id
         unread.write({"is_read": True})
         # « Lu » est un état de fil, pas de personne : sur une ligne partagée, le
@@ -1413,11 +2036,9 @@ class SmsArchiveThread(models.Model):
         thread = self.with_context(active_test=False).browse(int(thread_id))
         thread._check_messenger_access()
         if read:
-            thread.message_ids.filtered(
-                lambda m: m.direction == "in" and not m.is_read
-            ).write({"is_read": True})
+            self._visible_inbound(thread, unread=True).write({"is_read": True})
         else:
-            inbound = thread.message_ids.filtered(lambda m: m.direction == "in").sorted("id")
+            inbound = self._visible_inbound(thread)
             if inbound:
                 inbound[-1].is_read = False
         self._ping_unread(thread._notify_users())
@@ -1463,28 +2084,44 @@ class SmsArchiveThread(models.Model):
             ("phone_normalized", "=", phone_norm), ("owner_id", "=", owner),
         ], limit=1)
         if not existant:
-            return self._get_or_create(phone_norm, owner, phone, contact_name, line_id=line.id)
+            # Ouvrir un fil au nom du propriétaire ne fait pas lire SON carnet
+            # personnel à l'appelant : le fil se nommera, s'il y a
+            # lieu, au premier message reçu.
+            fil = self.with_context(bf_sms_sans_carnets=True)._get_or_create(
+                phone_norm, owner, phone, contact_name, line_id=line.id)
+            return fil.with_context(self.env.context)
         lisible = self.with_context(active_test=False).search([("id", "=", existant.id)])
         if lisible and existant.line_id == line and not existant.is_hidden:
             return existant
         return self._get_or_create(phone_norm, self.env.uid, phone, contact_name, line_id=line.id)
 
     @api.model
+    def _visible_thread_query(self):
+        """Sous-requête des fils lisibles par la personne courante (règles du fil,
+        donc sociétés cochées), archivés compris."""
+        return self.with_context(active_test=False)._search([])
+
+    @api.model
     def get_unread_summary(self):
         """Total + ventilation par fil des entrants non lus (compteur systray)."""
         Msg = self.env["sms.archive.message"]
+        # Les messages lisibles (règles, sociétés cochées) des
+        # fils lisibles ; le résumé ne liste jamais un fil qu'on ne peut ouvrir.
         domain = self._accessible_message_domain() + [
             ("direction", "=", "in"),
             ("is_read", "=", False),
+            ("thread_id", "in", self._visible_thread_query()),
         ]
         total = Msg.search_count(domain)
         groups = Msg.read_group(domain, ["thread_id"], ["thread_id"], limit=20)
+        # Un seul jeu : l'aperçu (calculé sous les règles) se lit pour tous en un lot.
+        lot = self.browse([g["thread_id"][0] for g in groups if g.get("thread_id")])
         threads = []
         for g in groups:
             if not g.get("thread_id"):
                 continue
             tid = g["thread_id"][0]
-            thread = self.browse(tid)
+            thread = lot.browse(tid).with_prefetch(lot._prefetch_ids)
             threads.append({
                 "id": tid,
                 "contact": thread.contact_name or thread.phone_normalized or "",

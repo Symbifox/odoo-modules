@@ -3,12 +3,75 @@
 
     <t t-name="bf_sms_archive.Systray">
         <div t-if="state.visible" class="o_sms_systray o_mail_systray_item">
-            <button class="btn o_sms_systray_btn" t-on-click="openMessenger"
-                    title="SMS messaging">
+            <button class="btn o_sms_systray_btn" t-on-click="onOpen"
+                    t-att-title="buttonTitle"
+                    t-att-class="{ 'o_sms_systray_active': state.open }">
                 <i class="fa fa-mobile"/>
                 <span t-if="state.total > 0" class="o_sms_systray_badge badge rounded-pill bg-danger"
                       t-esc="state.total > 99 ? '99+' : state.total"/>
             </button>
+            <Dropdown>
+                <button class="btn px-1 o_sms_systray_caret"
+                        title="How to open SMS messaging">
+                    <i class="fa fa-caret-down"/>
+                </button>
+                <t t-set-slot="content">
+                    <DropdownItem onSelected="() => this.togglePanel()">
+                        <i class="fa fa-columns fa-fw me-2"/>Open in a panel
+                    </DropdownItem>
+                    <DropdownItem onSelected="() => this.openFullPage()">
+                        <i class="fa fa-expand fa-fw me-2"/>Open full page
+                    </DropdownItem>
+                    <div role="separator" class="dropdown-divider"/>
+                    <DropdownItem onSelected="() => this.setMode('panneau')">
+                        <i t-att-class="isPanelMode ? 'fa fa-check fa-fw me-2' : 'fa fa-fw me-2'"/>
+                        Always in a panel
+                    </DropdownItem>
+                    <DropdownItem onSelected="() => this.setMode('page')">
+                        <i t-att-class="!isPanelMode ? 'fa fa-check fa-fw me-2' : 'fa fa-fw me-2'"/>
+                        Always full page
+                    </DropdownItem>
+                </t>
+            </Dropdown>
+        </div>
+    </t>
+
+    <t t-name="bf_sms_archive.SmsPanel">
+        <div class="o_sms_panel_root">
+            <div class="o_sms_panel_scrim" t-on-click="() => props.close()"/>
+            <section class="o_sms_panel" t-att-style="panelStyle"
+                     role="dialog" aria-label="SMS messaging">
+                <header class="o_sms_panel_header d-flex align-items-center gap-2">
+                    <i class="fa fa-mobile"/>
+                    <span class="o_sms_panel_title text-truncate">SMS messaging</span>
+                    <span class="o_sms_panel_size text-muted small" t-esc="sizeLabel"/>
+                    <div class="ms-auto d-flex align-items-center">
+                        <button t-if="!isDefaultSize" class="btn btn-sm btn-link o_sms_panel_reset"
+                                t-on-click="resetSize" title="Reset to the default size">
+                            <i class="fa fa-compress"/>
+                        </button>
+                        <button class="btn btn-sm btn-link o_sms_panel_full" t-on-click="openFullPage"
+                                title="Open full page">
+                            <i class="fa fa-expand"/>
+                        </button>
+                        <button class="btn btn-sm btn-link o_sms_panel_close"
+                                t-on-click="() => props.close()" title="Close the panel (Esc)">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </div>
+                </header>
+                <div class="o_sms_panel_body">
+                    <SmsMessenger t-if="state.ready" inPanel="true"/>
+                    <div t-else="" class="o_sms_panel_loading d-flex align-items-center justify-content-center text-muted">
+                        <i class="fa fa-circle-o-notch fa-spin"/>
+                    </div>
+                </div>
+                <div class="o_sms_panel_grip" title="Resize"
+                     t-on-pointerdown="startResize"
+                     t-on-pointermove="onResizeMove"
+                     t-on-pointerup="stopResize"
+                     t-on-pointercancel="stopResize"/>
+            </section>
         </div>
     </t>
 

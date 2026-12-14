@@ -212,6 +212,14 @@ msgstr ""
 
 #. module: bf_sms_archive
 #. odoo-python
+#: code:addons/bf_sms_archive/models/sms_thread.py:0
+msgid ""
+"A conversation can only be held on a line its owner can use: the "
+"conversation takes the company of its line."
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-python
 #: code:addons/bf_sms_archive/models/sms_mobile_device.py:0
 msgid "A device can only be created by pairing from the app."
 msgstr ""
@@ -482,12 +490,14 @@ msgstr ""
 #. module: bf_sms_archive
 #. odoo-python
 #: code:addons/bf_sms_archive/controllers/mobile_api.py:0
+#: code:addons/bf_sms_archive/models/sms_message.py:0
 msgid "Attachment too large (max 1 MB)."
 msgstr ""
 
 #. module: bf_sms_archive
 #. odoo-python
 #: code:addons/bf_sms_archive/controllers/mobile_api.py:0
+#: code:addons/bf_sms_archive/models/sms_message.py:0
 msgid "Attachments too large (max 2 MB in total)."
 msgstr ""
 
@@ -1023,6 +1033,7 @@ msgstr ""
 #. module: bf_sms_archive
 #. odoo-python
 #: code:addons/bf_sms_archive/controllers/mobile_api.py:0
+#: code:addons/bf_sms_archive/models/sms_message.py:0
 msgid "Empty attachment."
 msgstr ""
 
@@ -1319,12 +1330,14 @@ msgstr ""
 #. module: bf_sms_archive
 #. odoo-python
 #: code:addons/bf_sms_archive/controllers/mobile_api.py:0
+#: code:addons/bf_sms_archive/models/sms_message.py:0
 msgid "Invalid attachment."
 msgstr ""
 
 #. module: bf_sms_archive
 #. odoo-python
 #: code:addons/bf_sms_archive/controllers/mobile_api.py:0
+#: code:addons/bf_sms_archive/models/sms_message.py:0
 msgid "Invalid attachments."
 msgstr ""
 
@@ -1630,6 +1643,12 @@ msgid "MMS attachments: %(count)s"
 msgstr ""
 
 #. module: bf_sms_archive
+#. odoo-python
+#: code:addons/bf_sms_archive/wizard/import_wizard.py:0
+msgid "MMS attachments not imported: %(count)s"
+msgstr ""
+
+#. module: bf_sms_archive
 #: model:ir.model.fields,field_description:bf_sms_archive.field_sms_archive_line__mms_enabled
 msgid "MMS enabled"
 msgstr ""
@@ -1657,6 +1676,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_sms_archive/controllers/mobile_api.py:0
 #: code:addons/bf_sms_archive/static/src/messenger/messenger.js:0
+#: code:addons/bf_sms_archive/models/sms_message.py:0
 msgid "Maximum %s attachments."
 msgstr ""
 
@@ -1969,7 +1989,7 @@ msgstr ""
 
 #. module: bf_sms_archive
 #: model:ir.model.fields,field_description:bf_sms_archive.field_sms_archive_thread__message_count
-msgid "Number of messages"
+msgid "Number of messages (whole thread)"
 msgstr ""
 
 #. module: bf_sms_archive
@@ -2925,6 +2945,14 @@ msgid ""
 msgstr ""
 
 #. module: bf_sms_archive
+#. odoo-python
+#: code:addons/bf_sms_archive/models/sms_line.py:0
+msgid ""
+"The line would belong to the company %(company)s, which you do not have "
+"access to: choose another company for the line."
+msgstr ""
+
+#. module: bf_sms_archive
 #. odoo-javascript
 #: code:addons/bf_sms_archive/static/src/messenger/messenger.js:0
 msgid "The next messages will also go to \"%s\""
@@ -2975,6 +3003,11 @@ msgstr ""
 #. module: bf_sms_archive
 #: model:ir.model.constraint,message:bf_sms_archive.constraint_sms_archive_mobile_device_device_token_uniq
 msgid "This device token already exists."
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.constraint,message:bf_sms_archive.constraint_sms_archive_line_did_normalized_uniq
+msgid "Another line already uses this number."
 msgstr ""
 
 #. module: bf_sms_archive
@@ -3202,7 +3235,6 @@ msgid "Unpin"
 msgstr ""
 
 #. module: bf_sms_archive
-#: model:ir.model.fields,field_description:bf_sms_archive.field_sms_archive_thread__unread_count
 #: model_terms:ir.ui.view,arch_db:bf_sms_archive.sms_thread_view_search
 #: model_terms:ir.ui.view,arch_db:bf_sms_archive.sms_thread_view_tree
 msgid "Unread"
@@ -3211,6 +3243,7 @@ msgstr ""
 #. module: bf_sms_archive
 #. odoo-python
 #: code:addons/bf_sms_archive/controllers/mobile_api.py:0
+#: code:addons/bf_sms_archive/models/sms_message.py:0
 msgid "Unreadable attachment."
 msgstr ""
 
@@ -3313,6 +3346,16 @@ msgstr ""
 #. module: bf_sms_archive
 #: model_terms:ir.ui.view,arch_db:bf_sms_archive.sms_thread_view_search
 msgid "Visible"
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,field_description:bf_sms_archive.field_sms_archive_thread__visible_message_count
+msgid "Visible messages"
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,field_description:bf_sms_archive.field_sms_archive_thread__visible_unread_count
+msgid "Visible unread"
 msgstr ""
 
 #. module: bf_sms_archive
@@ -3536,4 +3579,269 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_sms_archive/models/voipms_transport.py:0
 msgid "getSMS: status %s"
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-python
+#: code:addons/bf_sms_archive/models/sms_message.py:0
+msgid "The recipient's line is not enabled for SMS."
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-python
+#: code:addons/bf_sms_archive/models/sms_message.py:0
+msgid "The recipient's line is not enabled for MMS."
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-python
+#: code:addons/bf_sms_archive/models/sms_message.py:0
+msgid "Local delivery failed."
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,help:bf_sms_archive.field_res_config_settings__bf_sms_systray_mode
+msgid ""
+"**In a panel**: SMS messaging opens over the current screen, which stays in place.\n"
+"\n"
+"**Full page**: the button opens messaging like the menu does, replacing the current screen.\n"
+"\n"
+"This is the database default. Everyone can change it from the button's menu, and their choice prevails."
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-javascript
+#: code:addons/bf_sms_archive/static/src/systray/sms_systray.xml:0
+msgid "Always full page"
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-javascript
+#: code:addons/bf_sms_archive/static/src/systray/sms_systray.xml:0
+msgid "Always in a panel"
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-javascript
+#: code:addons/bf_sms_archive/static/src/systray/sms_systray.xml:0
+msgid "Close the panel (Esc)"
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields.selection,name:bf_sms_archive.selection__res_config_settings__bf_sms_systray_mode__page
+msgid "Full page"
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-javascript
+#: code:addons/bf_sms_archive/static/src/systray/sms_systray.xml:0
+msgid "How to open SMS messaging"
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields.selection,name:bf_sms_archive.selection__res_config_settings__bf_sms_systray_mode__panneau
+msgid "In a panel, without leaving the screen"
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-javascript
+#: code:addons/bf_sms_archive/static/src/systray/sms_systray.xml:0
+msgid "Open full page"
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-javascript
+#: code:addons/bf_sms_archive/static/src/systray/sms_systray.xml:0
+msgid "Open in a panel"
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,field_description:bf_sms_archive.field_res_config_settings__bf_sms_systray_height_pct
+msgid "Panel height (%)"
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,field_description:bf_sms_archive.field_res_config_settings__bf_sms_systray_width_pct
+msgid "Panel width (%)"
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-javascript
+#: code:addons/bf_sms_archive/static/src/systray/sms_systray.xml:0
+msgid "Reset to the default size"
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-javascript
+#: code:addons/bf_sms_archive/static/src/systray/sms_systray.xml:0
+msgid "Resize"
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-javascript
+#: code:addons/bf_sms_archive/static/src/systray/sms_systray.js:0
+msgid "SMS messaging: opens a panel"
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-javascript
+#: code:addons/bf_sms_archive/static/src/systray/sms_systray.js:0
+msgid "SMS messaging: opens full page"
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,help:bf_sms_archive.field_res_config_settings__bf_sms_systray_height_pct
+msgid "Starting height, as a percentage of the window. Between 40 and 100."
+msgstr ""
+
+#. module: bf_sms_archive
+#: model_terms:ir.ui.view,arch_db:bf_sms_archive.res_config_settings_view_form
+msgid ""
+"Starting size, between 40 and 100%. The panel's handle lets you resize it, "
+"and that size is remembered by the browser."
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,help:bf_sms_archive.field_res_config_settings__bf_sms_systray_width_pct
+msgid ""
+"Starting width, as a percentage of the window. Between 40 and 100. The "
+"panel's handle then lets you resize it, and that size is remembered by the "
+"browser."
+msgstr ""
+
+#. module: bf_sms_archive
+#: model_terms:ir.ui.view,arch_db:bf_sms_archive.res_config_settings_view_form
+msgid "Systray button"
+msgstr ""
+
+#. module: bf_sms_archive
+#: model_terms:ir.ui.view,arch_db:bf_sms_archive.res_config_settings_view_form
+msgid ""
+"What the SMS icon in the top bar does. The panel opens over the current "
+"screen and leaves it in place; full page replaces it, like the menu. "
+"Everyone can choose differently from the button's menu, and their choice "
+"prevails over this one."
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,field_description:bf_sms_archive.field_res_config_settings__bf_sms_systray_mode
+msgid "What the systray button does"
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,field_description:bf_sms_archive.field_sms_archive_line__company_id
+#: model:ir.model.fields,field_description:bf_sms_archive.field_sms_archive_link__company_id
+#: model:ir.model.fields,field_description:bf_sms_archive.field_sms_archive_message__company_id
+#: model:ir.model.fields,field_description:bf_sms_archive.field_sms_archive_mms_part__company_id
+#: model:ir.model.fields,field_description:bf_sms_archive.field_sms_archive_thread__company_id
+msgid "Company"
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,help:bf_sms_archive.field_sms_archive_link__company_id
+#: model:ir.model.fields,help:bf_sms_archive.field_sms_archive_message__company_id
+#: model:ir.model.fields,help:bf_sms_archive.field_sms_archive_mms_part__company_id
+msgid ""
+"Company of the line this message travelled on. Empty for a message without a "
+"line (imported archive): it shows whatever company is selected, to the "
+"people who may read it."
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,help:bf_sms_archive.field_sms_archive_thread__company_id
+msgid ""
+"Company of the origin line. Empty for a conversation without a line "
+"(imported archive): it shows whatever company is selected. A conversation "
+"also shows under a selected company that one of its messages belongs to."
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,help:bf_sms_archive.field_sms_archive_line__company_id
+msgid ""
+"Conversations, messages and MMS attachments held on this line belong to this"
+" company: the company switcher shows or hides them like any other record. "
+"The owner and the shared users must have access to it."
+msgstr ""
+
+#. module: bf_sms_archive
+#: model_terms:ir.ui.view,arch_db:bf_sms_archive.sms_line_view_form
+msgid ""
+"The conversations of this line belong to its\n"
+"                        <strong>Company</strong>: they show only when that\n"
+"                        company is selected. The owner and the shared users must\n"
+"                        have access to it."
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-python
+#: code:addons/bf_sms_archive/models/sms_line.py:0
+msgid ""
+"The line \"%(line)s\" belongs to the company %(company)s: these users do not"
+" have access to it: %(users)s."
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-python
+#: code:addons/bf_sms_archive/models/sms_societe.py:0
+msgid ""
+"The company of a conversation, a message, an MMS attachment or a link "
+"follows its line: change the company on the line."
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-python
+#: code:addons/bf_sms_archive/models/sms_line.py:0
+msgid ""
+"The line would belong to the company %(company)s, which is not selected in "
+"the company switcher: select it, or choose another company for the line."
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-javascript
+#: code:addons/bf_sms_archive/static/src/messenger/messenger.xml:0
+msgid ""
+"message(s) in this conversation\n"
+"                            belong to a company that is not selected in the "
+"company switcher."
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,field_description:bf_sms_archive.field_sms_archive_thread__unread_count
+msgid "Unread (whole thread)"
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,help:bf_sms_archive.field_sms_archive_thread__visible_message_count
+msgid ""
+"Messages of this conversation you can read under the selected companies."
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,help:bf_sms_archive.field_sms_archive_thread__visible_unread_count
+msgid ""
+"Unread incoming messages of this conversation you can read under the "
+"selected companies."
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-python
+#: code:addons/bf_sms_archive/models/sms_thread.py:0
+msgid "This count can only be compared with a number (=, !=, <, <=, >, >=)."
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,field_description:bf_sms_archive.field_sms_archive_thread__message_company_ids
+msgid "Companies of its messages"
+msgstr ""
+
+#. module: bf_sms_archive
+#: model:ir.model.fields,help:bf_sms_archive.field_sms_archive_thread__message_company_ids
+msgid ""
+"Companies of the messages of this conversation, whatever their line (the conversation also shows under these companies)."
+msgstr ""
+
+#. module: bf_sms_archive
+#. odoo-python
+#: code:addons/bf_sms_archive/models/sms_thread.py:0
+msgid "The companies of the messages of a conversation can only be searched with \"in\" or \"=\" and a company."
 msgstr ""

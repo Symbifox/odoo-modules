@@ -17,6 +17,8 @@ import logging
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 
+from .push_transport import suivre
+
 _logger = logging.getLogger(__name__)
 
 VAPID_PRIVATE_PARAM = "bf_sms_archive.vapid_private_key"
@@ -71,6 +73,20 @@ class SmsPushSubscription(models.Model):
             raise AccessError(_("A push subscription cannot be given to "
                                 "someone else."))
         return super().write(vals)
+
+    def _ecrire_suivi(self, resultat, valeur=None):
+        """Suivi d'un envoi Web Push (voir ``push_transport.suivre``) : « ok »
+        (``valeur`` = l'heure de l'envoi), « mort » (404 ou 410, l'abonnement
+        se désactive) ou « echec » (un échec de plus, compté sur la valeur lue
+        ICI : sous le verrou du fil de poussée, c'est la dernière écrite)."""
+        for sub in self:
+            if resultat == "ok":
+                sub.write({"last_push": valeur or fields.Datetime.now(),
+                           "fail_count": 0})
+            elif resultat == "mort":
+                sub.write({"active": False})
+            else:
+                sub.write({"fail_count": sub.fail_count + 1})
 
     # ── Gestion des clés VAPID ────────────────────────────────────────
     @api.model
@@ -191,17 +207,15 @@ class SmsPushSubscription(models.Model):
                     vapid_claims={"sub": subject},
                     timeout=PUSH_TIMEOUT,
                 )
-                sub.sudo().write({
-                    "last_push": fields.Datetime.now(), "fail_count": 0,
-                })
+                suivre(sub.sudo(), "ok", fields.Datetime.now())
             except WebPushException as exc:
                 status = getattr(getattr(exc, "response", None), "status_code", None)
                 if status in (404, 410):
                     # Endpoint mort (app désinstallée / abonnement expiré).
-                    sub.sudo().write({"active": False})
+                    suivre(sub.sudo(), "mort")
                     _logger.info("Abonnement push %s désactivé (HTTP %s).", sub.id, status)
                 else:
-                    sub.sudo().write({"fail_count": sub.fail_count + 1})
+                    suivre(sub.sudo(), "echec")
                     _logger.warning("Web Push échec (HTTP %s) : %s", status, exc)
             except Exception:
                 _logger.warning("Web Push : erreur inattendue.", exc_info=True)

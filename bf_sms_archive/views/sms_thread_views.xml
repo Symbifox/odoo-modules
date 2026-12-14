@@ -6,13 +6,15 @@
         <field name="name">sms.archive.thread.tree</field>
         <field name="model">sms.archive.thread</field>
         <field name="arch" type="xml">
-            <list decoration-muted="is_hidden or not active" decoration-bf="unread_count &gt; 0">
+            <list decoration-muted="is_hidden or not active" decoration-bf="visible_unread_count &gt; 0">
+                <!-- Non-lus et messages comptés pour qui lit, sous les
+                     sociétés cochées (champs non stockés : ces colonnes ne se trient pas). -->
                 <field name="active" column_invisible="1"/>
                 <field name="contact_name" string="Contact"/>
                 <field name="phone_normalized" string="Phone"/>
                 <field name="partner_id" string="Odoo contact"/>
-                <field name="unread_count" string="Unread" optional="show"/>
-                <field name="message_count" string="Messages"/>
+                <field name="visible_unread_count" string="Unread" optional="show"/>
+                <field name="visible_message_count" string="Messages"/>
                 <field name="call_count" string="Calls" optional="hide"/>
                 <field name="last_message_date" string="Last message"/>
                 <field name="last_call_date" string="Last call" optional="hide"/>
@@ -55,7 +57,7 @@
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_messages" type="object"
                                 class="oe_stat_button" icon="fa-comments">
-                            <field name="message_count" widget="statinfo" string="Messages"/>
+                            <field name="visible_message_count" widget="statinfo" string="Messages"/>
                         </button>
                         <button name="action_view_calls" type="object"
                                 class="oe_stat_button" icon="fa-phone">
@@ -77,6 +79,7 @@
                             <field name="partner_id" string="Odoo contact"/>
                             <field name="owner_id" string="Owner" readonly="1"/>
                             <field name="line_id" string="Origin line" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
                         </group>
                         <group string="Settings">
                             <field name="is_hidden" string="Confidential"/>
@@ -192,7 +195,7 @@
                         domain="[('partner_id', '=', False)]"/>
                 <separator/>
                 <filter name="filter_unread" string="Unread"
-                        domain="[('unread_count', '&gt;', 0)]"/>
+                        domain="[('visible_unread_count', '&gt;', 0)]"/>
                 <filter name="filter_active" string="Active (inbox)"
                         domain="[('active', '=', True)]"/>
                 <filter name="filter_archived" string="Archived threads"

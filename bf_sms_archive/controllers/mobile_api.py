@@ -818,15 +818,11 @@ class BfSmsMobileApi(http.Controller):
                 methods=["GET"], csrf=False, save_session=False)
     @_authed
     def contacts(self, device, **kw):
-        """Recherche de contacts pour composer un nouveau SMS."""
-        term = (kw.get("q") or "").strip()
-        if len(term) < 2:
-            return _json({"contacts": []})
-        partners = request.env["res.partner"].search_read(
-            ["|", "|", ("name", "ilike", term),
-             ("phone", "ilike", term), ("mobile", "ilike", term)],
-            ["name", "phone", "mobile"], limit=20, order="name")
-        return _json({"contacts": partners})
+        """Recherche de contacts pour composer un nouveau SMS : fiches Odoo
+        ET carnets personnels de l'usager, numéros toujours en chaîne (un
+        ``false`` JSON s'affichait « false » dans l'appli)."""
+        return _json({"contacts": request.env[
+            "sms.archive.thread"].messenger_contact_suggestions(kw.get("q"), limit=20)})
 
     # ── Push FCM ──────────────────────────────────────────────────────
     @http.route(f"{BASE}/register_push", type="http", auth="public", methods=["POST"],

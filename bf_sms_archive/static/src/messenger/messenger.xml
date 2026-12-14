@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
     <t t-name="bf_sms_archive.Messenger">
-        <div class="o_sms_messenger d-flex">
+        <div class="o_sms_messenger d-flex" t-att-class="{ o_sms_messenger_in_panel: props.inPanel }">
 
             <!-- ───────────── Left pane: thread list ───────────── -->
             <div class="o_sms_sidebar d-flex flex-column">
@@ -297,10 +297,12 @@
                     <!-- New-conversation contact suggestions (typeahead) -->
                     <div t-if="state.newConvMode and state.newConvResults.length"
                          class="o_sms_newconv_results">
-                        <div t-foreach="state.newConvResults" t-as="r" t-key="r.id"
+                        <div t-foreach="state.newConvResults" t-as="r" t-key="r.key"
                              class="o_sms_newconv_item d-flex align-items-center"
                              t-on-click="() => this.pickNewConvContact(r)">
-                            <img t-att-src="'/web/image/res.partner/' + r.id + '/avatar_128'"
+                            <img t-if="r.id" t-att-src="'/web/image/res.partner/' + r.id + '/avatar_128'"
+                                 class="o_sms_avatar_sm me-2" alt="" loading="lazy"/>
+                            <img t-else="" src="/base/static/img/avatar_grey.png"
                                  class="o_sms_avatar_sm me-2" alt="" loading="lazy"/>
                             <div class="flex-grow-1 o_sms_minw0">
                                 <div class="text-truncate" t-esc="r.name"/>
@@ -400,11 +402,16 @@
 
                     <!-- Messages -->
                     <div class="o_sms_messages flex-grow-1" t-ref="messages">
-                        <div t-if="hiddenHistoryCount" class="o_sms_scopednote">
+                        <div t-if="hiddenHistoryCount and !state.activeThread.is_mine" class="o_sms_scopednote">
                             <i class="fa fa-lock me-1"/>
                             <t t-esc="hiddenHistoryCount"/> message(s) in this conversation
                             took place on other lines and remain with
                             <t t-esc="state.activeThread.owner_name"/>.
+                        </div>
+                        <div t-if="hiddenHistoryCount and state.activeThread.is_mine" class="o_sms_scopednote">
+                            <i class="fa fa-building-o me-1"/>
+                            <t t-esc="hiddenHistoryCount"/> message(s) in this conversation
+                            belong to a company that is not selected in the company switcher.
                         </div>
                         <div t-if="state.loadingConv" class="text-center text-muted p-3">
                             <i class="fa fa-spin fa-circle-o-notch"/>

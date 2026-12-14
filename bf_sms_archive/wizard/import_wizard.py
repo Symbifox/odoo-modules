@@ -163,6 +163,10 @@ class SmsArchiveImportWizard(models.TransientModel):
             lines.append("  " + self.env._("Conversation threads: %(count)s", count=sms["threads"]))
             lines.append("  " + self.env._("Odoo contacts linked: %(count)s", count=sms["partners_matched"]))
             lines.append("  " + self.env._("MMS attachments: %(count)s", count=sms["attachments"]))
+            if sms.get("attachments_failed"):
+                lines.append("  " + self.env._(
+                    "MMS attachments not imported: %(count)s",
+                    count=sms["attachments_failed"]))
         if all_call_stats:
             calls = self._merge_stats(all_call_stats)
             lines.append("\n  --- %s ---" % self.env._("Calls"))
@@ -257,12 +261,23 @@ class SmsArchiveImportWizard(models.TransientModel):
 
         return "\n".join(texts), binary_parts
 
+    def _sous_toutes_ses_societes(self):
+        """Un import se fait sous TOUTES les
+        sociétés de l'usager, quelle que soit celle cochée. Sous une seule, la
+        règle multi-sociétés cachait les fils et les empreintes d'une autre :
+        l'import ratait le fil existant, voulait le recréer, et tombait en entier
+        sur UNIQUE(phone_normalized, owner_id) (le journal citant le numéro).
+        Les dédoublonnages et la recherche des fils portent sur tout ce qui est à
+        l'usager, comme l'appli mobile et XML-RPC."""
+        return self.with_context(allowed_company_ids=self.env.user.company_ids.ids)
+
     def _parse_and_import(self, stream):
         """Stream-parse XML and import SMS + MMS messages.
 
         `stream` is any file-like object (BytesIO for in-memory paths,
         or an open file handle for disk-based imports of huge XMLs).
         """
+        self = self._sous_toutes_ses_societes()  # noqa: PLW0642
         Thread = self.env["sms.archive.thread"]
         Message = self.env["sms.archive.message"]
         normalize = Thread.normalize_phone
@@ -291,6 +306,7 @@ class SmsArchiveImportWizard(models.TransientModel):
             "threads": 0,
             "partners_matched": 0,
             "attachments": 0,
+            "attachments_failed": 0,
         }
 
         batch = []
@@ -374,22 +390,24 @@ class SmsArchiveImportWizard(models.TransientModel):
             })
 
             if len(batch) >= _BATCH_SIZE:
-                created, atts = self._flush_batch(
+                created, atts, failed = self._flush_batch(
                     batch, new_threads, existing_threads, owner_id,
                 )
                 stats["created"] += created
                 stats["attachments"] += atts
+                stats["attachments_failed"] += failed
                 batch = []
 
             elem.clear()
 
         # Flush remaining
         if batch:
-            created, atts = self._flush_batch(
+            created, atts, failed = self._flush_batch(
                 batch, new_threads, existing_threads, owner_id,
             )
             stats["created"] += created
             stats["attachments"] += atts
+            stats["attachments_failed"] += failed
 
         stats["threads"] = len(existing_threads)
 
@@ -400,7 +418,10 @@ class SmsArchiveImportWizard(models.TransientModel):
         return stats
 
     def _flush_batch(self, batch, new_threads, existing_threads, owner_id):
-        """Create threads and messages for a batch. Returns (created, attachments)."""
+        """Create threads and messages for a batch.
+
+        Returns (created, attachments, attachments_failed).
+        """
         Thread = self.env["sms.archive.thread"]
         Message = self.env["sms.archive.message"]
         MmsPart = self.env["sms.archive.mms.part"]
@@ -424,6 +445,7 @@ class SmsArchiveImportWizard(models.TransientModel):
         # Create messages one by one (need IDs for MMS parts)
         created = 0
         att_count = 0
+        att_failed = 0
         for m in batch:
             thread_id = existing_threads.get(m["phone_norm"])
             if not thread_id:
@@ -443,6 +465,7 @@ class SmsArchiveImportWizard(models.TransientModel):
 
             # Create MMS parts (attachments)
             for part_data in m.get("mms_parts", []):
+                att = mms_part = None
                 try:
                     att = Attachment.create({
                         "name": part_data["filename"],
@@ -459,16 +482,29 @@ class SmsArchiveImportWizard(models.TransientModel):
                         "attachment_id": att.id,
                         "sequence": part_data.get("sequence", 0),
                     })
-                    att.write({"res_id": mms_part.id})
+                    # sudo() only to point the attachment at the part: the
+                    # user has just created both with their own rights, and the
+                    # part is theirs. Since Odoo 18.0.20261124,
+                    # ir.attachment.write checks WRITE on the target when only
+                    # res_id changes, and a SMS User has read and create on MMS
+                    # parts, not write.
+                    att.sudo().write({"res_id": mms_part.id})
                     att_count += 1
                 except Exception:
+                    # A part whose creation fails takes its attachment with it:
+                    # no orphan (res_id 0, readable by its creator alone). No
+                    # savepoint per part: each one would flush and recompute
+                    # the thread's stored fields, for every MMS of the import.
+                    if mms_part is None and att is not None:
+                        att.sudo().unlink()
+                    att_failed += 1
                     _logger.warning(
                         "Failed to import MMS part %s for message %s",
                         part_data.get("filename"), msg.id,
                         exc_info=True,
                     )
 
-        return created, att_count
+        return created, att_count, att_failed
 
     def _match_partners(self, thread_map, owner_id):
         """Match threads to Odoo contacts by phone number."""
@@ -503,6 +539,7 @@ class SmsArchiveImportWizard(models.TransientModel):
 
         `stream` is any file-like object.
         """
+        self = self._sous_toutes_ses_societes()  # noqa: PLW0642
         Thread = self.env["sms.archive.thread"]
         Call = self.env["call.archive.call"]
         normalize = Thread.normalize_phone

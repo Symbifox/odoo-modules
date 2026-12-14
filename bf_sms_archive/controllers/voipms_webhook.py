@@ -10,6 +10,7 @@ L'endpoint DOIT répondre le texte brut ``ok`` ; sinon VOIP.ms ré-essaie aux 30
 import base64
 import ipaddress
 import logging
+import re
 import socket
 from urllib.parse import urlparse
 
@@ -27,6 +28,11 @@ _MEDIA_TIMEOUT = 15
 _MEDIA_CONNECT_TIMEOUT = 5
 _MEDIA_MAX_BYTES = 10 * 1024 * 1024  # 10 MB
 _MAX_MEDIA_TOKENS = 3
+# Jeton de gabarit que VOIP.ms n'a pas remplacé. Quand il REJOUE en lot les rappels
+# qu'il tient pour échoués, l'adresse arrive telle qu'on la lui a donnée, avec
+# « media={MEDIA} » (constaté plusieurs soirs de suite). Ce n'est pas un
+# média : sans cette règle, le texto s'affichait « Média », avec une pièce vide.
+_UNFILLED_TOKEN_RE = re.compile(r"\{[A-Z][A-Z0-9_]*\}")
 
 
 def _text(body, status=200):
@@ -162,14 +168,18 @@ def _fetch_media(raw_media):
     Le format exact de {MEDIA} (URL vs base64) varie. On télécharge uniquement les
     URL http(s) vers des hôtes PUBLICS (anti-SSRF), taille plafonnée et sans suivre
     les redirections. Toute autre valeur (ou un téléchargement raté) est conservée
-    en clair pour ne rien perdre. Ne lève jamais : un média raté n'empêche pas
-    l'ingestion du message texte.
+    en clair pour ne rien perdre : c'est voulu, l'usager voit qu'un média était
+    annoncé et son adresse. Seule exception, un jeton de gabarit non remplacé
+    (« {MEDIA} ») : il n'annonce rien, il est écarté. Ne lève jamais :
+    un média raté n'empêche pas l'ingestion du message texte.
     """
     parts = []
     if not raw_media:
         return parts
     tokens = [t.strip() for t in raw_media.replace(",", " ").split() if t.strip()]
     for idx, token in enumerate(tokens[:_MAX_MEDIA_TOKENS]):
+        if _UNFILLED_TOKEN_RE.fullmatch(token):
+            continue
         is_url = token.lower().startswith(("http://", "https://"))
         if is_url and _safe_media_url(token):
             try:

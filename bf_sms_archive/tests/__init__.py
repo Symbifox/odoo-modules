@@ -23,3 +23,13 @@ from . import test_langue
 from . import test_langue_lecteur
 from . import test_appels_fiche_contact
 from . import test_wizard_owner
+from . import test_import_mms_sms_user
+from . import test_nom_depuis_carnets
+from . import test_livraison_locale
+from . import test_webhook_media
+from . import test_suggestions_contacts
+from . import test_systray_panneau
+from . import test_societe
+from . import test_colonnes_societe
+from . import test_regle_du_fil
+from . import test_tri_et_synchro
