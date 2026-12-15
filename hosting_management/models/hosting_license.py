@@ -96,6 +96,18 @@ class HostingLicense(models.Model):
     )
 
     expiry_date = fields.Date(string="Expiry date", tracking=True)
+    # Un abonnement que le fournisseur renouvelle et facture seul (une
+    # sauvegarde infonuagique, par exemple) ne demande aucun geste à son
+    # échéance. Sans ce champ, le digest le signalait à chaque passe des 90
+    # derniers jours.
+    auto_renew = fields.Boolean(
+        string="Automatic renewal",
+        default=False,
+        tracking=True,
+        help="The vendor renews and bills this license on its own. The "
+             "expiry digest leaves it out until its expiry date is more "
+             "than 14 days past.",
+    )
 
     # ── Relevé du fournisseur ────────────────────────────────
     # « Sièges activés » se calcule sur les enregistrements de siège. Pour une
@@ -311,16 +323,33 @@ class HostingLicense(models.Model):
     # ------------------------------------------------------------------
     # Cron expiry alerts
     # ------------------------------------------------------------------
+    # Délai avant qu'une licence à renouvellement automatique dont la date est
+    # passée revienne au digest. Le relevé du fournisseur arrive une fois par
+    # semaine, et peut-être le jour même de l'échéance, AVANT le renouvellement :
+    # sans délai, la passe suivante crierait pour rien.
+    # ⚠️ Le nombre est aussi écrit dans l'aide d'`auto_renew` (et ses traductions)
+    # et dans le ruban et la liste de hosting_license_views.xml : les changer ensemble.
+    AUTO_RENEW_GRACE_DAYS = 14
+
     @api.model
     def _cron_expiry_alerts(self):
-        """Digest hebdo des licences expirant dans ≤ 90 jours."""
+        """Digest hebdo des licences expirant dans ≤ 90 jours.
+
+        Une licence à renouvellement automatique n'y paraît que si sa date est
+        dépassée de plus de ``AUTO_RENEW_GRACE_DAYS`` jours sans avoir bougé :
+        le renouvellement n'a pas été consigné, ou il n'a pas eu lieu.
+        """
         today = fields.Date.today()
         horizon = today + timedelta(days=90)
+        grace_limit = today - timedelta(days=self.AUTO_RENEW_GRACE_DAYS)
         licenses = self.search(
             [
                 ("expiry_date", "!=", False),
                 ("expiry_date", "<=", horizon),
                 ("active", "=", True),
+                "|",
+                ("auto_renew", "=", False),
+                ("expiry_date", "<", grace_limit),
             ],
             order="owner_partner_id, expiry_date",
         )
@@ -362,7 +391,14 @@ class HostingLicense(models.Model):
                 for lic in lics:
                     expired = lic.expiry_date < today
                     days_left = (lic.expiry_date - today).days
-                    status = renv._("Expired") if expired else renv._("%s d", days_left)
+                    if lic.auto_renew:
+                        # Seul chemin qui l'amène ici : la date est passée depuis
+                        # plus que le délai de grâce.
+                        status = renv._("Renewal not recorded")
+                    elif expired:
+                        status = renv._("Expired")
+                    else:
+                        status = renv._("%s d", days_left)
                     rows.append(
                         "<tr>"
                         f"<td>{_esc(lic.code or '')}</td>"

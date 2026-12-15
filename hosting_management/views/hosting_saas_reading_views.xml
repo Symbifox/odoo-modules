@@ -122,7 +122,8 @@
         <field name="model">hosting.license</field>
         <field name="inherit_id" ref="hosting_management.hosting_license_view_form"/>
         <field name="arch" type="xml">
-            <field name="expiry_date" position="after">
+            <!-- Après la case du renouvellement automatique, qui reste collée à sa date. -->
+            <field name="auto_renew" position="after">
                 <field name="saas_provider"/>
                 <field name="reported_seats_used" invisible="not saas_provider"/>
                 <field name="reported_seats_date" invisible="not saas_provider"/>

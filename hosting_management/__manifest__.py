@@ -85,7 +85,11 @@
     #   propriétaire, publiées seules en 18.0.2.68.9).
     # 18.0.2.70.0: rejoint la lignée des installations. La sortie du contrat,
     #   publiée seule en 18.0.2.68.10, y est déjà ; s'y ajoutent les 18.0.2.69.x.
-    "version": "18.0.2.70.0",
+    # 18.0.2.71.0: licences à renouvellement automatique (`auto_renew`). Le digest
+    #   des expirations les écarte tant que leur date n'est pas dépassée de plus
+    #   de 14 jours ; passé ce délai, elles reviennent comme « Renewal not
+    #   recorded ».
+    "version": "18.0.2.71.0",
     "category": "Services",
     'website': 'https://symbifox.com',
     "author": "Les services de consultation Blue Fox, Inc.",

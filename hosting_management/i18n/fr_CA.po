@@ -2410,6 +2410,7 @@ msgstr "Liaison automatique"
 
 #. module: hosting_management
 #: model:ir.model.fields,field_description:hosting_management.field_hosting_domain__auto_renew
+#: model:ir.model.fields,field_description:hosting_management.field_hosting_license__auto_renew
 #: model_terms:ir.ui.view,arch_db:hosting_management.hosting_domain_view_form
 msgid "Automatic renewal"
 msgstr "Renouvellement automatique"
@@ -14472,3 +14473,19 @@ msgid ""
 msgstr ""
 "Pour une sonde qui lit le dépôt de l'agent de l'hôte : l'heure du relevé de "
 "l'agent sur lequel ce contrôle a été jugé. Vide pour toute autre sonde."
+
+#. module: hosting_management
+#: model:ir.model.fields,help:hosting_management.field_hosting_license__auto_renew
+msgid "The vendor renews and bills this license on its own. The expiry digest leaves it out until its expiry date is more than 14 days past."
+msgstr "Le fournisseur renouvelle et facture cette licence de lui-même. Le digest des expirations l'écarte tant que sa date n'est pas dépassée de plus de 14 jours."
+
+#. module: hosting_management
+#. odoo-python
+#: code:addons/hosting_management/models/hosting_license.py:0
+msgid "Renewal not recorded"
+msgstr "Renouvellement non consigné"
+
+#. module: hosting_management
+#: model_terms:ir.ui.view,arch_db:hosting_management.hosting_license_view_search
+msgid "No automatic renewal"
+msgstr "Sans renouvellement automatique"

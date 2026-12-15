@@ -26,3 +26,4 @@ from . import test_assignee_vivant
 from . import test_avis_responsable_archive
 from . import test_sonde_image_oci
 from . import test_wizard_owner
+from . import test_licence_renouvellement_auto

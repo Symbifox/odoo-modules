@@ -826,6 +826,7 @@ The module includes several automated jobs:
 | Health Check | Every 30 minutes | Checks health of all active services |
 | Version Check | Daily | Checks for new software versions |
 | Send Digests | Daily | Sends scheduled email digests |
+| License Expiry Alerts | Weekly | Emails the licenses expiring within 90 days, grouped by owner. A license marked **Automatic renewal** appears only once its expiry date is more than 14 days past, as "Renewal not recorded" |
 | Refresh Due Indicators | Hourly | Recomputes the maintenance `days_until_due` and `is_overdue` fields, which are stored and would otherwise stay frozen at their last write as the calendar advances |
 
 ## Menu Structure
@@ -869,6 +870,15 @@ Hosting
 Labels and messages are written in English in the source; the French ships in `i18n/fr_CA.po`. Before this version they read in French for every user, including users set to English. Each text is written in the language of whoever will read it, not of whatever triggers it. What the hosting team reads is written in the company's language, even when a scheduled job, a public route (backup and provisioning reports) or a user set to another language triggers it: health alerts by email and ntfy, the probes' findings, notes left on services, domains and backups, the audit log, stored names and the end-of-support tag of an endpoint. Activities (service, domain and SSL expiry, setup tasks from a template, maintenance) are written in the assignee's language and created in their environment, so Odoo's "assigned to you" notice follows the assignee too. The email digest is written in each recipient's language, subject and status badges included. The fleet warranty alert follows the user in charge of the client's service, and the license expiry email its recipient. Action names, validation errors, VOIP.ms errors and notifications shown to a user follow that user. A language that a contact or the company still holds but that has been deactivated is passed over for an installed one. On upgrade, the shipped scheduled jobs, activity types, backup report template, maintenance colour rule and software notes switch to English only where the database still holds the text that was shipped; an edited value is left alone.
 
 ## Changelog
+
+### Version 18.0.2.71.0
+- New: **Automatic renewal** (`auto_renew`) on licenses, for subscriptions the vendor renews
+  and bills on its own. The weekly expiry digest leaves such a license out until its expiry
+  date is more than 14 days past; after that it comes back with the status "Renewal not
+  recorded" (the renewal was not entered, or it did not happen). The license list stops
+  highlighting it in the meantime, the Expired ribbon waits for the same delay, and a
+  "No automatic renewal" filter is added to the search view. The SaaS reading fields now sit
+  after the new checkbox on the license form.
 
 ### Version 18.0.2.70.0
 This version joins the line installed in production; 18.0.2.68.9 and 18.0.2.68.10 had
@@ -1249,7 +1259,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-12, this version converts automatically to
+- **Change Date**: on 2030-12-15, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Support

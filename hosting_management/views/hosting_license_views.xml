@@ -119,7 +119,7 @@
         <field name="model">hosting.license</field>
         <field name="arch" type="xml">
             <list decoration-danger="over_allocated"
-                  decoration-warning="expiry_date and expiry_date &lt;= (context_today() + relativedelta(days=90))"
+                  decoration-warning="expiry_date and ((not auto_renew and expiry_date &lt;= (context_today() + relativedelta(days=90))) or (auto_renew and expiry_date &lt; (context_today() - relativedelta(days=14))))"
                   decoration-muted="not active">
                 <field name="code"/>
                 <field name="name"/>
@@ -133,6 +133,7 @@
                 <field name="seats_free"/>
                 <field name="over_allocated" widget="boolean_toggle" optional="show"/>
                 <field name="expiry_date" optional="show"/>
+                <field name="auto_renew" optional="show"/>
                 <field name="active" optional="hide"/>
             </list>
         </field>
@@ -147,9 +148,11 @@
                     <widget name="web_ribbon" title="Over-allocation"
                             bg_color="text-bg-danger"
                             invisible="not over_allocated"/>
+                    <!-- Renouvellement automatique : expirée seulement passé le délai de grâce
+                         du digest (AUTO_RENEW_GRACE_DAYS). -->
                     <widget name="web_ribbon" title="Expired"
                             bg_color="text-bg-warning"
-                            invisible="not expiry_date or expiry_date &gt;= context_today()"/>
+                            invisible="not expiry_date or expiry_date &gt;= context_today() or (auto_renew and expiry_date &gt;= (context_today() - relativedelta(days=14)))"/>
                     <div class="oe_title">
                         <label for="code"/>
                         <h3><field name="code" placeholder="LIC-2026-0001"/></h3>
@@ -178,6 +181,7 @@
                             <field name="purchase_date"/>
                             <field name="purchase_invoice_id"/>
                             <field name="expiry_date"/>
+                            <field name="auto_renew"/>
                         </group>
                         <group string="JWT (if applicable)"
                                groups="hosting_management.group_hosting_manager"
@@ -250,6 +254,10 @@
                 <filter name="filter_mutualized_bf" string="Shared (owner = company)"
                         domain="[('owner_partner_id.is_company', '=', True),
                                  ('owner_partner_id', '=', uid)]"/>
+                <separator/>
+                <!-- Groupe à part : à côté d'« Expirent ≤ 90 j », Odoo les joindrait par un OU. -->
+                <filter name="filter_no_auto_renew" string="No automatic renewal"
+                        domain="[('auto_renew', '=', False)]"/>
                 <separator/>
                 <filter name="filter_archived" string="Archived licenses"
                         domain="[('active', '=', False)]"/>
