@@ -411,6 +411,44 @@ def _list_id(env):
         return 0
 
 
+#: Le serveur sortant (`ir.mail_server`, par son id) par lequel partent la
+#: confirmation, la séquence d'accueil et les mailings de la liste. Vide : Odoo choisit
+#: le serveur d'après l'adresse d'expédition, comme avant.
+ICP_MAIL_SERVER = "bf_mailing_signup.mail_server_id"
+
+
+def _serveur_d_envoi(env):
+    """Le serveur sortant réglé pour les envois de la liste, ou un recordset vide.
+
+    Vide quand le réglage manque, n'est pas un entier, ou nomme un serveur absent ou
+    archivé : le courriel retombe alors sur le choix d'Odoo, et l'écart est journalisé.
+    Jamais d'erreur : un réglage faux ne doit pas bloquer une confirmation.
+
+    ⚠️ Imposer un serveur ne réécrit PAS l'expéditeur : `mail.mail` garde l'adresse
+    d'envoi de l'instance, et le serveur imposé la reçoit telle quelle, même si son
+    `from_filter` ne la couvre pas. Le domaine de cette adresse doit donc être vérifié
+    chez ce relais (SPF et DKIM), sinon les courriels partent non alignés. C'est
+    pourquoi on impose le serveur ici plutôt que d'élargir son `from_filter` : un filtre
+    élargi au domaine y ferait passer TOUT le courriel de l'instance.
+    """
+    Serveur = env["ir.mail_server"].sudo()
+    brut = (env["ir.config_parameter"].sudo().get_param(ICP_MAIL_SERVER) or "").strip()
+    if not brut:
+        return Serveur
+    try:
+        ident = int(brut)
+    except ValueError:
+        _logger.warning("bf_mailing_signup : %s n'est pas un id de serveur (%r), choix d'Odoo",
+                        ICP_MAIL_SERVER, brut)
+        return Serveur
+    serveur = Serveur.with_context(active_test=False).browse(ident).exists()
+    if not serveur or not serveur.active:
+        _logger.warning("bf_mailing_signup : %s nomme un serveur absent ou archivé (%s), "
+                        "choix d'Odoo", ICP_MAIL_SERVER, ident)
+        return Serveur
+    return serveur
+
+
 
 # --------------------------------------------------------------- défi anti-robots
 
@@ -1224,6 +1262,7 @@ class BfMailingSignup(http.Controller):
             "reply_to": reply_to or False,
             "auto_delete": True,
             "headers": repr({ENTETE_SANS_SUIVI: "1"}),
+            "mail_server_id": _serveur_d_envoi(env).id or False,
         })
         # Envoi immédiat, mais un SMTP lent ou fâché ne doit pas faire attendre
         # le visiteur ni lui rendre une erreur : en cas d'échec le message reste

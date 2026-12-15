@@ -174,6 +174,7 @@ Trois choses, apprises ailleurs, y sont volontaires :
 | `bf_mailing_signup.brand_logo_url` | *(aucune)* | URL absolue du logo de la société, dans le pied. |
 | `bf_mailing_signup.company_url` | *(aucune)* | Le site de la société, en lien à côté de son nom dans le pied. `http` ou `https` seulement ; vide, le pied garde le nom seul. |
 | `bf_mailing_signup.notify_email` | *(aucune)* | Qui prévenir d'une inscription. Vide, personne n'est prévenu. Plusieurs adresses séparées par des virgules. |
+| `bf_mailing_signup.mail_server_id` | *(aucun)* | L'id du serveur sortant (`ir.mail_server`) par lequel partent la confirmation, la séquence d'accueil et les mailings qui visent la liste. Vide, faux ou archivé : Odoo choisit le serveur d'après l'adresse d'expédition, et l'écart est journalisé. L'avis interne n'est pas concerné. |
 
 ⚠️ Les deux URL d'images n'ont **aucune valeur par défaut**, et c'est délibéré :
 un module publié qui pointerait sur les images de son auteur ferait relever les
@@ -187,6 +188,25 @@ service à personne.
 `email_from` n'est **pas** posé : `mail.mail` retombe sur l'adresse d'envoi par
 défaut de l'instance, la seule dont le domaine est aligné en SPF et DKIM. En
 poser une ici est le meilleur moyen de faire classer la confirmation en pourriel.
+
+⚠️ `mail_server_id` impose le serveur **sans réécrire l'expéditeur** : le relais reçoit
+l'adresse d'envoi de l'instance telle quelle, même si son `from_filter` ne la couvre pas.
+Le domaine de cette adresse doit donc être vérifié chez ce relais (SPF et DKIM). On impose
+le serveur plutôt que d'élargir le `from_filter` du relais : élargi au domaine, il y ferait
+passer tout le courriel de l'instance.
+
+Pour les mailings, le serveur n'est imposé que **le temps de l'envoi** (envoi immédiat, file
+planifiée, relance des échecs, test A/B, et l'envoi d'essai, qui prend ainsi le même chemin
+que le vrai) ; le serveur du mailing est remis ensuite, donc une copie ne l'hérite pas.
+Un mailing qui vise la liste et d'autres listes part en entier par ce serveur : le serveur
+se règle par mailing, pas par destinataire. Un mailing adressé aux contacts par un domaine,
+sans liste, n'est pas reconnu, ni l'envoi de masse lancé depuis la liste des contacts.
+Si un envoi est interrompu avant le retour du serveur, le mailing est remis sur le serveur
+par défaut au prochain envoi, et une copie ne reprend jamais le relais.
+
+⚠️ Le module ne compte pas les envois : si le relais a un plafond (une formule gratuite
+à quelques centaines d'envois par jour, par exemple), un mailing plus gros que ce plafond le dépasse, et un
+courriel refusé par le relais reste en erreur.
 
 ## L'avis interne
 
@@ -383,6 +403,7 @@ rien tant qu'aucune inscription n'a de date de confirmation.
 
 ## Journal
 
+- **18.0.1.5.0** : paramètre `bf_mailing_signup.mail_server_id` : la confirmation, la séquence d'accueil et les mailings de la liste partent par ce serveur sortant, sans changer d'expéditeur. Vide, rien ne change.
 - **18.0.1.4.0** : défi anti-robots par preuve de travail (`GET /infolettre/defi`, vérification avant tout envoi, non-rejeu en base, modèle `bf.mailing.signup.defi`). ⚠️ Poser AVANT le module le renvoi de `/infolettre/defi` sur le proxy, la CSP et le script du site : sinon chaque inscription est jetée en silence.
 
 - **18.0.1.3.2** : sans `bf_mailing_signup.base_url` (ou sans `http`/`https`), le formulaire n'inscrit plus personne et n'envoie aucune confirmation, avec un avertissement au journal, y compris pour un vrai navigateur (le refus passe avant le contrôle d'origine). Avant, le lien retombait sur symbifox.com et y envoyait l'adresse de l'abonné et son jeton. La séquence d'accueil refuse aussi une valeur sans `http`/`https` (son lien de désabonnement aurait été relatif). La preuve du consentement nomme le site réglé, ou « site non réglé », au lieu de symbifox.com. ⚠️ Régler `base_url` AVANT la pose : sans lui, le formulaire s'éteint.

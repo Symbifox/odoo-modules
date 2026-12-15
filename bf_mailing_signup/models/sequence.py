@@ -35,6 +35,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 from ..controllers.main import (
+    _serveur_d_envoi,
     ENTETE_SANS_SUIVI, ICP_BASE_URL, ICP_REPLY_TO_EN, ICP_REPLY_TO_FR, MARQUEUR_DESABONNEMENT,
     _url_desabonnement)
 from .mail_mail import CLE_ETATS
@@ -274,6 +275,7 @@ class MailingSubscription(models.Model):
             # l'usager qui crée le courriel, et la tâche planifiée (`__system__`) prêterait son
             # nom d'affichage à l'adresse d'envoi de l'instance (`"OdooBot" <bonjour@…>`).
             "email_from": False,
+            "mail_server_id": _serveur_d_envoi(self.env).id or False,
             "auto_delete": True,
             "headers": repr({
                 ENTETE_SANS_SUIVI: "1",
