@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+      Landing page of a meeting. Receives dictionaries only, never a
+      record: see controllers/main.py. Both languages are written here, like
+      bf_meeting.agenda_contrib_page: the page follows the invitation's language
+      (`_en`), not the visitor's session.
+
+      Colours: the brand primary is never text on a light background (2.6:1 for
+      a light blue). It colours borders and the Join button, whose text colour is
+      computed for contrast (`brand['on_primary']`). Links are dark, underlined.
+    -->
+    <template id="landing_page" name="Meetings: landing page">
+        &lt;!DOCTYPE html&gt;
+        <html t-att-lang="'en' if _en else 'fr'">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta name="robots" content="noindex, nofollow"/>
+                <title><t t-esc="meeting['name']"/> · <t t-esc="brand['company']"/></title>
+                <style>
+                    :root { --bf-primary: <t t-esc="brand['primary']"/>; --bf-dark: <t t-esc="brand['dark']"/>;
+                            --bf-on-primary: <t t-esc="brand['on_primary']"/>; }
+                    body { margin:0; font-family: Lexend, system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+                           background:#f4f6f8; color:#2E3132; }
+                    .bf-header { background:var(--bf-dark); color:#fff; padding:16px 24px;
+                                 display:flex; align-items:center; gap:14px; }
+                    .bf-header img { max-height:34px; }
+                    .bf-header .t { font-weight:600; font-size:16px; }
+                    .bf-accent { height:4px; background:var(--bf-primary); }
+                    .bf-wrap { max-width:720px; margin:32px auto 56px; padding:0 16px; }
+                    .bf-card { background:#fff; border:1px solid #e3e7eb; border-radius:10px;
+                               padding:24px; margin-bottom:20px; }
+                    h1 { font-size:23px; margin:0 0 6px; line-height:1.3; }
+                    .bf-meta { color:#4B5563; font-size:15px; margin:0; line-height:24px; }
+                    .bf-meta .tz { color:#6B7280; font-size:13px; }
+                    h2 { font-size:17px; margin:0 0 12px; padding-left:10px;
+                         border-left:4px solid var(--bf-primary); }
+                    h3 { font-size:15px; margin:18px 0 6px; color:var(--bf-dark); }
+                    .bf-status { display:inline-block; font-size:13px; font-weight:600; padding:3px 10px;
+                                 border-radius:999px; margin:0 0 12px; }
+                    .s-upcoming { background:#eef2f6; color:#374151; }
+                    .s-live { background:#e7f6ec; color:#1b6b38; }
+                    .s-past { background:#f1f2f4; color:#4B5563; }
+                    .s-cancelled { background:#fdecea; color:#b3261e; }
+                    .bf-join { display:block; text-align:center; margin:20px 0 4px; padding:15px 20px;
+                               font-size:18px; font-weight:700; text-decoration:none; border-radius:9px;
+                               background:var(--bf-primary); color:var(--bf-on-primary); }
+                    .bf-join:focus, .bf-join:hover { outline:3px solid var(--bf-dark); outline-offset:2px; }
+                    .bf-join.quiet { font-size:15px; font-weight:600; padding:11px 16px; }
+                    .bf-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+                    .bf-btn { flex:1 1 180px; text-align:center; padding:11px 14px; font-size:15px;
+                              font-weight:600; text-decoration:none; border-radius:8px; color:var(--bf-dark);
+                              border:1px solid #cfd6dc; background:#fff; }
+                    .bf-btn:hover, .bf-btn:focus { border-color:var(--bf-primary); }
+                    .bf-pdf { display:block; flex:none; margin-top:18px; }
+                    .bf-nav { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px; }
+                    .bf-nav a { font-size:14px; color:var(--bf-dark); text-decoration:underline; }
+                    .bf-prose { color:#374151; font-size:15px; line-height:24px; margin:0; }
+                    .bf-pre { white-space:pre-wrap; }
+                    /* Agenda bodies are the email's HTML: wide tables, images and long
+                       URLs must stay inside the card (an agenda can be wide). */
+                    .bf-card { overflow-wrap:anywhere; }
+                    .bf-prose img { max-width:100%; height:auto; }
+                    .bf-prose table { display:block; max-width:100%; overflow-x:auto; border-collapse:collapse; }
+                    .bf-prose td, .bf-prose th { padding:4px 8px; border:1px solid #e3e7eb; vertical-align:top; }
+                    ul.bf-list { margin:6px 0 0; padding-left:20px; color:#374151; font-size:15px; line-height:23px; }
+                    ul.bf-list li { margin:3px 0; }
+                    .bf-sub { color:#6B7280; font-size:13px; }
+                    .bf-link { color:var(--bf-dark); text-decoration:underline; font-size:14px; }
+                    .bf-empty { color:#6B7280; font-size:14px; margin:0; }
+                    .bf-foot { color:#6B7280; font-size:12px; text-align:center; margin-top:8px; }
+                </style>
+            </head>
+            <body>
+                <div class="bf-header">
+                    <img t-att-src="brand['logo_url']" alt=""/>
+                    <span class="t"><t t-esc="brand['company']"/></span>
+                </div>
+                <div class="bf-accent"/>
+                <main class="bf-wrap">
+
+                    <!-- The meeting and the way in -->
+                    <section class="bf-card">
+                        <t t-set="st" t-value="meeting['status']"/>
+                        <span t-attf-class="bf-status s-#{st}">
+                            <t t-if="st == 'upcoming'"><t t-out="'Upcoming' if _en else 'À venir'"/></t>
+                            <t t-elif="st == 'live'"><t t-out="'Starting now' if _en else 'En cours'"/></t>
+                            <t t-elif="st == 'past'"><t t-out="'Ended' if _en else 'Terminée'"/></t>
+                            <t t-else=""><t t-out="'Cancelled' if _en else 'Annulée'"/></t>
+                        </span>
+                        <h1><t t-esc="meeting['name']"/></h1>
+                        <p class="bf-meta">
+                            <t t-esc="meeting['when']['day']"/>
+                            <t t-if="meeting['when']['time']"><br/><t t-esc="meeting['when']['time']"/>
+                                <span class="tz">(<t t-if="_en"><t t-esc="meeting['when']['tz']"/> time</t><t t-else="">heure de <t t-esc="meeting['when']['tz']"/></t>)</span></t>
+                            <t t-if="meeting['organizer']"><br/>
+                                <span class="bf-sub"><t t-out="'Organizer:' if _en else 'Organisation :'"/> <t t-esc="meeting['organizer']"/></span></t>
+                        </p>
+
+                        <t t-if="meeting['join_url']">
+                            <a t-att-href="meeting['join_url']" rel="noopener noreferrer"
+                               t-attf-class="bf-join #{'quiet' if st == 'past' else ''}">
+                                <t t-out="'Join the meeting' if _en else 'Rejoindre la rencontre'"/>
+                            </a>
+                        </t>
+                        <t t-if="st == 'cancelled'">
+                            <p class="bf-prose" style="margin-top:14px;">
+                                <t t-out="'This meeting has been cancelled. There is nothing to join.' if _en else 'Cette rencontre est annulée. Il n\'y a rien à rejoindre.'"/>
+                            </p>
+                        </t>
+
+                        <t t-if="booking">
+                            <div class="bf-actions">
+                                <a class="bf-btn" t-att-href="booking['reschedule_url']"><t t-out="'Reschedule' if _en else 'Déplacer'"/></a>
+                                <a class="bf-btn" t-att-href="booking['cancel_url']"><t t-out="'Cancel' if _en else 'Annuler'"/></a>
+                            </div>
+                        </t>
+                    </section>
+
+                    <t t-if="agenda and report">
+                        <nav class="bf-nav">
+                            <a href="#compte-rendu"><t t-out="'Meeting report' if _en else 'Compte rendu'"/></a>
+                            <span aria-hidden="true">·</span>
+                            <a href="#ordre-du-jour"><t t-out="'Agenda' if _en else 'Ordre du jour'"/></a>
+                        </nav>
+                    </t>
+
+                    <!-- Meeting report first once it exists: after the meeting, it is what people come for -->
+                    <t t-if="report">
+                        <section class="bf-card" id="compte-rendu">
+                            <h2><t t-out="'Meeting report' if _en else 'Compte rendu'"/></h2>
+                            <p t-if="report['summary']" class="bf-prose bf-pre"><t t-esc="report['summary']"/></p>
+                            <t t-if="report['topics']">
+                                <t t-foreach="report['topics']" t-as="topic">
+                                    <h3><t t-esc="topic['title']"/></h3>
+                                    <ul class="bf-list" t-if="topic['points']">
+                                        <li t-foreach="topic['points']" t-as="pt"><t t-esc="pt"/></li>
+                                    </ul>
+                                </t>
+                            </t>
+                            <t t-if="report['decisions']">
+                                <h3><t t-out="'Decisions' if _en else 'Décisions'"/></h3>
+                                <ul class="bf-list">
+                                    <li t-foreach="report['decisions']" t-as="d"><t t-esc="d['name']"/>
+                                        <span t-if="d['maker']" class="bf-sub"> · <t t-esc="d['maker']"/></span></li>
+                                </ul>
+                            </t>
+                            <t t-if="report['actions']">
+                                <h3><t t-out="'Action items' if _en else 'Éléments d\'action'"/></h3>
+                                <ul class="bf-list">
+                                    <li t-foreach="report['actions']" t-as="a"><t t-esc="a['name']"/>
+                                        <span class="bf-sub"><t t-if="a['who']"> · <t t-esc="a['who']"/></t><t t-if="a['deadline']"> · <t t-out="'due' if _en else 'échéance'"/> <t t-esc="a['deadline']"/></t><t t-if="a['done']"> · <t t-out="'done' if _en else 'fait'"/></t></span></li>
+                                </ul>
+                            </t>
+                            <t t-if="report['discussed']">
+                                <h3><t t-out="'Existing tasks discussed' if _en else 'Tâches existantes discutées'"/></h3>
+                                <ul class="bf-list">
+                                    <li t-foreach="report['discussed']" t-as="a"><t t-esc="a['name']"/>
+                                        <span class="bf-sub"><t t-if="a['who']"> · <t t-esc="a['who']"/></t><t t-if="a['deadline']"> · <t t-out="'due' if _en else 'échéance'"/> <t t-esc="a['deadline']"/></t></span></li>
+                                </ul>
+                            </t>
+                            <t t-if="report['open_questions']">
+                                <h3><t t-out="'Open questions' if _en else 'Questions ouvertes'"/></h3>
+                                <ul class="bf-list"><li t-foreach="report['open_questions']" t-as="q"><t t-esc="q"/></li></ul>
+                            </t>
+                            <t t-if="report['deliverables']">
+                                <h3><t t-out="'Deliverables' if _en else 'Livrables'"/></h3>
+                                <ul class="bf-list"><li t-foreach="report['deliverables']" t-as="dv"><t t-esc="dv"/></li></ul>
+                            </t>
+                            <t t-if="report['attendance']">
+                                <h3><t t-out="'Attendance' if _en else 'Présences'"/></h3>
+                                <ul class="bf-list">
+                                    <li t-foreach="report['attendance']" t-as="p"><t t-esc="p['name']"/>
+                                        <span t-if="p['status']" class="bf-sub"> · <t t-esc="p['status']"/></span></li>
+                                </ul>
+                            </t>
+                            <p t-if="report['sent_date']" class="bf-sub" style="margin:18px 0 0;">
+                                <t t-out="'Report sent on' if _en else 'Compte rendu envoyé le'"/> <t t-esc="report['sent_date']"/>
+                            </p>
+                            <a t-if="report.get('pdf_url')" class="bf-btn bf-pdf" t-att-href="report['pdf_url']" download="">
+                                <t t-out="'Download the report (PDF)' if _en else 'Télécharger le compte rendu (PDF)'"/>
+                            </a>
+                        </section>
+                    </t>
+
+                    <t t-if="agenda and agenda['changed']">
+                        <section class="bf-card" id="ordre-du-jour">
+                            <h2><t t-out="'Agenda' if _en else 'Ordre du jour'"/></h2>
+                            <p class="bf-empty"><t t-out="'The agenda has changed since it was sent. The new version will appear here once it is sent.' if _en else 'L\'ordre du jour a changé depuis son envoi. La nouvelle version s\'affichera ici dès son envoi.'"/></p>
+                        </section>
+                    </t>
+                    <t t-elif="agenda">
+                        <section class="bf-card" id="ordre-du-jour">
+                            <h2><t t-out="'Agenda' if _en else 'Ordre du jour'"/></h2>
+                            <t t-if="agenda['objectives']">
+                                <h3><t t-out="'Objectives' if _en else 'Objectifs'"/></h3>
+                                <p class="bf-prose bf-pre"><t t-esc="agenda['objectives']"/></p>
+                            </t>
+                            <t t-if="agenda['context_html']">
+                                <h3><t t-out="'Context' if _en else 'Contexte'"/></h3>
+                                <div class="bf-prose"><t t-out="agenda['context_html']"/></div>
+                            </t>
+                            <t t-if="agenda['topics']">
+                                <h3><t t-out="'Topics' if _en else 'Sujets'"/></h3>
+                                <ul class="bf-list">
+                                    <li t-foreach="agenda['topics']" t-as="topic"><t t-esc="topic['name']"/>
+                                        <span class="bf-sub"><t t-if="topic['minutes']"> · <t t-esc="topic['minutes']"/> min</t><t t-if="topic['presenter']"> · <t t-esc="topic['presenter']"/></t></span></li>
+                                </ul>
+                            </t>
+                            <t t-if="agenda['preparation_html']">
+                                <h3><t t-out="'To prepare' if _en else 'À préparer'"/></h3>
+                                <div class="bf-prose"><t t-out="agenda['preparation_html']"/></div>
+                            </t>
+                            <a t-if="agenda.get('pdf_url')" class="bf-btn bf-pdf" t-att-href="agenda['pdf_url']" download="">
+                                <t t-out="'Download the agenda (PDF)' if _en else 'Télécharger l\'ordre du jour (PDF)'"/>
+                            </a>
+                        </section>
+                    </t>
+
+                    <t t-if="not agenda and not report and meeting['status'] != 'cancelled'">
+                        <p class="bf-empty" style="text-align:center;">
+                            <t t-out="'The agenda and the meeting report will appear here once they are sent.' if _en else 'L\'ordre du jour et le compte rendu s\'afficheront ici dès leur envoi.'"/>
+                        </p>
+                    </t>
+
+                    <p class="bf-foot"><t t-esc="brand['company']"/></p>
+                </main>
+            </body>
+        </html>
+    </template>
+</odoo>

@@ -322,6 +322,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_mass_notes` | Symbifox — Notes en lot | 18.0.1.1.1 | LGPL-3 | List-view Action to post a chatter note (or message) to many selected records at once; binds to all `mail.thread` models |
 | `bf_meeting` | Rencontres | 18.0.3.78.1 | BUSL-1.1 | Agendas, meeting records, and discussion items unified around `calendar.event` with automatic reminders |
 | `bf_meeting_call_archive` | Rencontres ↔ Archive d'appels | 18.0.1.1.0 | BUSL-1.1 | Optional link between a meeting record and an archived call |
+| `bf_meeting_landing` | BF Meetings - Landing page | 18.0.1.2.0 | LGPL-3 | One branded page per meeting: Join, agenda, report (with their PDFs), and for an appointment, Reschedule and Cancel. Invitations and .ics point to it instead of the raw video-call room. |
 | `bf_meeting_portal` | Rencontres - Portail client | 18.0.2.3.0 | BUSL-1.1 | Portal read access to meeting reports that were already emailed to the client |
 | `bf_meeting_privacy` | Rencontres — Pont vie privée (Loi 25) | 18.0.1.2.0 | BUSL-1.1 | Déclarer au registre des traitements ce que les comptes rendus collectent, rendre les rencontres classifiables, et poser une règle de conservation sur les transcriptions et les enregistrements |
 | `bf_meeting_timer` | Chronomètre de rencontre | 18.0.1.6.0 | BUSL-1.1 | The real time each agenda topic actually took, and the projected end of the meeting while it is still running. |

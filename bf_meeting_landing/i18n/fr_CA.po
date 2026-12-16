@@ -1,0 +1,51 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_meeting_landing
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_res_config_settings__bf_meeting_landing_enabled
+msgid "Meeting landing page"
+msgstr "Page d'atterrissage des rencontres"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_res_config_settings__bf_meeting_landing_enabled
+msgid ""
+"Invitations and their .ics point to a branded page (Join, agenda, report) "
+"instead of the raw video-call room. Untick to send the room link again."
+msgstr ""
+"Les invitations et leur .ics mènent à une page à la marque (Rejoindre, ordre "
+"du jour, compte rendu) au lieu de la salle de visioconférence. Décocher pour "
+"envoyer de nouveau le lien de la salle."
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.res_config_settings_view_form_meeting_landing
+msgid ""
+"Invitations and their .ics point to a branded page: Join, agenda once sent, "
+"meeting report once sent, and for an appointment, Reschedule and Cancel. "
+"Untick to send the raw video-call link again."
+msgstr ""
+"Les invitations et leur .ics mènent à une page à la marque : Rejoindre, "
+"l'ordre du jour une fois envoyé, le compte rendu une fois envoyé et, pour un "
+"rendez-vous, Déplacer et Annuler. Décocher pour envoyer de nouveau le lien "
+"brut de la salle."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_calendar_event__bf_landing_token
+msgid "Landing page token"
+msgstr "Jeton de la page d'atterrissage"
+
+#. module: bf_meeting_landing
+#: model:ir.model.constraint,message:bf_meeting_landing.constraint_calendar_event_bf_landing_token_uniq
+msgid "Two meetings cannot share a landing page token."
+msgstr "Deux rencontres ne peuvent pas partager un jeton de page d'atterrissage."
