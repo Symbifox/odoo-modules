@@ -8,7 +8,15 @@
     #   identifiants de données que le module remplacé, pour que la bascule soit
     #   un renommage. Version au-dessus de 18.0.1.0.2 : la migration du cœur
     #   tourne sur une base qui portait l'ancien module.
-    "version": "18.0.2.0.0",
+    # 18.0.2.1.0 : le demandeur (`partner_id`) est stocké. Calculé, il
+    #   valait `partner_ids[:1]`, dans l'ordre de `res.partner` (« Société, Nom ») et non
+    #   l'ordre d'ajout : un participant dont le nom triait avant celui de la personne
+    #   qui avait réservé recevait ses courriels. Il est maintenant le premier inscrit,
+    #   gardé tant qu'il est participant ; le désigner l'ajoute aux participants sans
+    #   retirer les autres ; la recherche sur `partner_id` ne trouve plus que le
+    #   demandeur (`partner_ids` pour tous les participants). Migration : rempli d'après
+    #   l'ordre d'insertion de la table des participants, invités exclus.
+    "version": "18.0.2.1.0",
     "category": "Productivity",
     "summary": "Réservation de ressources combinées, avec agenda et portail",
     "author": "Les services de consultation Blue Fox, Inc.",

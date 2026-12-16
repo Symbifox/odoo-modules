@@ -93,12 +93,23 @@ class ResourceBooking(models.Model):
         required=True,
         tracking=True,
     )
+    # Stocké depuis 18.0.2.1.0. Calculé, il valait ``partner_ids[:1]``,
+    # qui suit l'ordre de `res.partner` (« Société, Nom », puis id) et non
+    # l'ordre d'ajout : la personne qui a réservé cédait sa place à tout
+    # participant dont le nom triait avant le sien, et c'est à lui que
+    # partaient confirmation, rappels et liens à jeton.
     partner_id = fields.Many2one(
         "res.partner",
         string="Demandeur",
         compute="_compute_partner_id",
         inverse="_inverse_partner_id",
-        search="_search_partner_id",
+        store=True,
+        readonly=False,
+        precompute=True,
+        index=True,
+        help="La personne qui a réservé : c'est à elle que partent les "
+        "courriels du rendez-vous. Par défaut, le premier participant "
+        "inscrit ; il le reste tant qu'il est participant.",
     )
     user_id = fields.Many2one(
         "res.users",
@@ -205,15 +216,47 @@ class ResourceBooking(models.Model):
 
     @api.depends("partner_ids")
     def _compute_partner_id(self):
+        """Le demandeur reste le même tant qu'il est participant.
+
+        À la création (``precompute``), ``partner_ids`` est lu dans l'ordre des
+        commandes reçues : le premier inscrit devient le demandeur. Ensuite,
+        ajouter quelqu'un ne change rien ; on ne choisit un autre demandeur que
+        si le sien n'est plus participant (`_bf_demandeur_par_defaut`).
+
+        🔴 ``_origin`` partout : au ``precompute`` comme dans un formulaire, le
+        calcul tourne sur un enregistrement neuf dont ``partner_ids`` porte des
+        ``NewId``. Un ``NewId`` est FAUX : la colonne recevait NULL à chaque
+        création, et un demandeur réel (un entier) n'était jamais « dans » des
+        ``NewId``, ce qui le remplaçait au premier changement d'étiquette.
+        """
         for reservation in self:
-            reservation.partner_id = reservation.partner_ids[:1]
+            demandeur = reservation.partner_id._origin
+            if demandeur and demandeur in reservation.partner_ids._origin:
+                continue
+            reservation.partner_id = reservation._bf_demandeur_par_defaut()
+
+    def _bf_demandeur_par_defaut(self):
+        """Le demandeur à prendre quand il n'y en a pas (ou plus) : le premier
+        participant, en enregistrement réel (``_origin``). Après la création,
+        ``partner_ids`` suit l'ordre de `res.partner` : ce repli ne sert qu'au
+        retrait du demandeur."""
+        self.ensure_one()
+        return self.partner_ids._origin[:1]
 
     def _inverse_partner_id(self):
+        """Désigner un demandeur l'ajoute aux participants, sans retirer les
+        autres (avant 18.0.2.1.0, la liste était remplacée par lui seul)."""
         for reservation in self:
-            reservation.partner_ids = [Command.set(reservation.partner_id.ids)]
+            demandeur = reservation.partner_id._origin
+            if demandeur and demandeur not in reservation.partner_ids._origin:
+                reservation.partner_ids = [Command.link(demandeur.id)]
 
-    def _search_partner_id(self, operator, value):
-        return [("partner_ids", operator, value)]
+    def _bf_combler_demandeur(self):
+        """Un demandeur vidé à la main, alors qu'il reste des participants, est
+        remplacé par le défaut : les courriels du rendez-vous n'auraient plus
+        de destinataire."""
+        for reservation in self.filtered(lambda r: r.partner_ids and not r.partner_id):
+            reservation.partner_id = reservation._bf_demandeur_par_defaut()
 
     @api.depends("meeting_id.user_id")
     def _compute_user_id(self):
@@ -334,7 +377,9 @@ class ResourceBooking(models.Model):
         for reservation in self:
             reservation.is_modifiable = not (reservation.is_overdue and restreint)
 
-    @api.depends("name", "partner_ids", "type_id", "meeting_id")
+    # `partner_id` : stocké depuis 18.0.2.1.0, il peut changer sans
+    # que `partner_ids` bouge, et `_nom_compose` le lit.
+    @api.depends("name", "partner_ids", "partner_id", "type_id", "meeting_id")
     @api.depends_context("using_portal")
     def _compute_display_name(self):
         portail = self.env.context.get("using_portal")
@@ -616,12 +661,15 @@ class ResourceBooking(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
+        records._bf_combler_demandeur()
         records._sync_meeting()
         records._sync_activities()
         return records
 
     def write(self, vals):
         result = super().write(vals)
+        if "partner_id" in vals or "partner_ids" in vals:
+            self._bf_combler_demandeur()
         self._sync_meeting()
         if vals.get("start") or "meeting_id" in vals:
             self._sync_activities()

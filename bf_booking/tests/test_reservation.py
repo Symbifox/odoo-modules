@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from odoo import Command, fields
 from odoo.exceptions import ValidationError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from .common import Coeur, CoeurCase
 
@@ -49,17 +49,126 @@ class TestReservation(CoeurCase):
     # -- R2 ----------------------------------------------------------------
 
     def test_r2_demandeur_premier_participant_ecriture_et_recherche(self):
+        """18.0.2.1.0 : désigner un demandeur l'AJOUTE aux
+        participants ; avant, la liste était remplacée par lui seul."""
         autre = self.env["res.partner"].create({"name": "Autre essai cœur"})
         booking = self._reservation(
             partner_ids=[Command.set([self.demandeur.id, autre.id])]
         )
-        self.assertEqual(booking.partner_id, booking.partner_ids[0])
+        self.assertEqual(booking.partner_id, self.demandeur)
         booking.partner_id = autre
-        self.assertEqual(booking.partner_ids, autre)
+        self.assertEqual(booking.partner_ids, self.demandeur | autre)
         self.assertIn(booking, self.Booking.search([("partner_id", "=", autre.id)]))
+        # Stocké : la recherche ne trouve plus que le demandeur ; `partner_ids`
+        # sert à trouver tous les participants.
         self.assertNotIn(
             booking, self.Booking.search([("partner_id", "=", self.demandeur.id)])
         )
+        self.assertIn(
+            booking, self.Booking.search([("partner_ids", "=", self.demandeur.id)])
+        )
+
+    def _deux_noms(self):
+        """Un contact dont le nom trie APRÈS l'autre : c'est lui qui réserve."""
+        Partner = self.env["res.partner"]
+        zoe = Partner.create({"name": "Zz Zoé essai", "email": "zoe@x.invalid"})
+        aaron = Partner.create({"name": "Aa Aaron essai"})
+        return zoe, aaron
+
+    def test_r2_premier_inscrit_et_non_premier_par_nom(self):
+        """🔴 `partner_ids[:1]` suivait l'ordre de `res.partner`, et la
+        personne qui avait réservé cédait sa place au premier par nom."""
+        zoe, aaron = self._deux_noms()
+        for commandes in (
+            [Command.set([zoe.id, aaron.id])],
+            [(6, 0, [zoe.id, aaron.id])],
+            [Command.link(zoe.id), Command.link(aaron.id)],
+        ):
+            with self.subTest(commandes=commandes):
+                booking = self._reservation(partner_ids=commandes)
+                booking.invalidate_recordset()
+                self.assertEqual(
+                    booking.partner_ids[:1], aaron, "l'essai doit mettre Aaron en tête"
+                )
+                self.assertEqual(booking.partner_id, zoe)
+
+    def test_r2_le_demandeur_reste_quand_on_ajoute_quelqu_un(self):
+        zoe, aaron = self._deux_noms()
+        booking = self._reservation(partner_ids=[Command.set(zoe.ids)])
+        booking.partner_ids = [Command.link(aaron.id)]
+        booking.invalidate_recordset()
+        self.assertEqual(booking.partner_id, zoe)
+        booking.write({"partner_ids": [Command.set([aaron.id, zoe.id])]})
+        booking.invalidate_recordset()
+        self.assertEqual(booking.partner_id, zoe)
+
+    def test_r2_demandeur_retire_des_participants(self):
+        zoe, aaron = self._deux_noms()
+        booking = self._reservation(partner_ids=[Command.set([zoe.id, aaron.id])])
+        booking.partner_ids = [Command.unlink(zoe.id)]
+        booking.invalidate_recordset()
+        self.assertEqual(booking.partner_id, aaron)
+
+    def test_r2_demandeur_vide_a_la_main_est_comble(self):
+        zoe, aaron = self._deux_noms()
+        booking = self._reservation(partner_ids=[Command.set([zoe.id, aaron.id])])
+        booking.partner_id = False
+        booking.invalidate_recordset()
+        self.assertTrue(booking.partner_id)
+        self.assertIn(booking.partner_id, booking.partner_ids)
+        self.assertEqual(booking.partner_ids, zoe | aaron)
+
+    def test_r2_demandeur_designe_hors_participants_a_la_creation(self):
+        zoe, aaron = self._deux_noms()
+        seul = self._reservation(partner_ids=[], partner_id=zoe.id)
+        self.assertEqual(seul.partner_ids, zoe)
+        self.assertEqual(seul.partner_id, zoe)
+        les_deux = self._reservation(
+            partner_ids=[Command.set(aaron.ids)], partner_id=zoe.id
+        )
+        les_deux.invalidate_recordset()
+        self.assertEqual(les_deux.partner_ids, zoe | aaron)
+        self.assertEqual(les_deux.partner_id, zoe)
+
+    def test_r2_formulaire_prend_le_premier_inscrit(self):
+        """Le formulaire du back-office calcule le demandeur à la volée
+        (`precompute`) dans l'ordre où les étiquettes ont été posées."""
+        zoe, aaron = self._deux_noms()
+        with Form(self.Booking) as formulaire:
+            formulaire.type_id = self.type
+            formulaire.partner_ids.add(zoe)
+            formulaire.partner_ids.add(aaron)
+            self.assertEqual(formulaire.partner_id, zoe)
+        booking = formulaire.save()
+        booking.invalidate_recordset()
+        self.assertEqual(booking.partner_id, zoe)
+
+    def test_r2_formulaire_d_un_rendez_vous_existant_garde_le_demandeur(self):
+        """🔴 Le formulaire calcule sur un enregistrement neuf dont
+        ``partner_ids`` porte des ``NewId`` ; le demandeur réel n'y était
+        jamais trouvé et cédait sa place au premier par nom."""
+        zoe, aaron = self._deux_noms()
+        booking = self._reservation(partner_ids=[Command.set([zoe.id, aaron.id])])
+        booking.invalidate_recordset()
+        # Relus en base, les participants sont dans l'ordre de `res.partner` :
+        # Aaron en tête, c'est lui que le repli prendrait.
+        self.assertEqual(booking.partner_ids[:1], aaron)
+        autre = self.env["res.partner"].create({"name": "Mm Tiers essai"})
+        with Form(booking) as formulaire:
+            formulaire.partner_ids.add(autre)
+            self.assertEqual(formulaire.partner_id, zoe)
+        booking.invalidate_recordset()
+        self.assertEqual(booking.partner_ids, zoe | aaron | autre)
+        self.assertEqual(booking.partner_id, zoe)
+
+    def test_r2_la_colonne_est_remplie_a_la_creation(self):
+        """🔴 Un ``NewId`` est faux ; le precompute écrivait NULL."""
+        zoe, aaron = self._deux_noms()
+        booking = self._reservation(partner_ids=[Command.set([zoe.id, aaron.id])])
+        self.env.flush_all()
+        self.env.cr.execute(
+            "SELECT partner_id FROM resource_booking WHERE id = %s", [booking.id])
+        self.assertEqual(self.env.cr.fetchone()[0], zoe.id)
 
     # -- R3 ----------------------------------------------------------------
 

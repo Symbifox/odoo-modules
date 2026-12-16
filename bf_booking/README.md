@@ -38,6 +38,27 @@ its extensions), which adds public booking pages, reminders and the rest.
 - Activities of the *Booking* category open (or create) the booking. Marking
   one done with a comment appends that comment to the booking's description.
 
+## The requester is stored (18.0.2.1.0)
+
+`partner_id` (the requester, who receives the booking's emails) used to be computed as
+`partner_ids[:1]`. That follows the order of `res.partner` (name, then id), not the order
+in which people were added: a participant whose name sorted before the person who booked
+took their place, and the confirmation, reminders and token links went to them.
+
+* The requester is now a stored field: the first participant added, kept for as long as
+  they remain a participant. Adding someone changes nothing.
+* If the requester is removed from the participants, or the field is emptied by hand,
+  another participant takes over (`_bf_demandeur_par_defaut`, which companion modules
+  override, for instance to leave additional guests out).
+* Setting a requester who is not a participant adds them to the participants without
+  removing anyone.
+* A search on `partner_id` now finds the requester only; search `partner_ids` for every
+  participant.
+* Migration (`18.0.2.1.0`, pre-migrate): the column is filled before the ORM creates it,
+  from the insertion order of the participants table, additional guests excluded when
+  `bf_appointment` is installed. This order is not a guarantee (a contact merge or a
+  vacuum can reorder rows): review bookings with several participants after upgrading.
+
 ## Portal
 
 `/my/bookings` lists the bookings the signed-in user can read; `/my/bookings/<id>`
@@ -107,7 +128,7 @@ This module is licensed under the **Business Source License 1.1**; see
   own internal business operations. Providing it to third parties as a product
   or service (hosted, managed or resold) requires a separate written agreement
   with the Licensor.
-- **Change Date:** 2030-12-04. On that date, the Licensed Work becomes available
+- **Change Date:** 2030-12-16. On that date, the Licensed Work becomes available
   under the **LGPL-3.0-or-later**.
 
 The manifest declares `"license": "Other proprietary"`, the closest value Odoo
