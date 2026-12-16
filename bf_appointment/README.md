@@ -736,7 +736,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-07, this version converts automatically to
+- **Change Date**: on 2030-12-16, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## A guest's calendar file (18.0.3.3.1)
@@ -761,3 +761,13 @@ appointment.
   does not change.
 * No migration: when this version was released, no upcoming event carried a booking
   token link in its description, and no booking had a guest first in `partner_ids`.
+
+## The booker follows the stored requester (18.0.3.3.2)
+
+Requires `bf_booking` 18.0.2.1.0, where the requester (`partner_id`) is stored: the first
+participant added, kept for as long as they remain a participant.
+
+* The fallback, used only when the requester is removed from the participants, still
+  leaves confirmed guests out: a guest whose name sorts first never becomes the booker.
+* The one-time link wizard and the composer's "insert / copy the booking link" actions
+  address the booker (`partner_id`), no longer the first participant by name.

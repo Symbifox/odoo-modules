@@ -156,6 +156,27 @@ class TestIcsInvites(TransactionCase):
         self.assertNotIn(b.access_token, description)
         self.assertIn(oublie["url"], ics_demandeur, "le demandeur garde ses liens")
 
+    def test_le_repli_du_demandeur_ecarte_les_invites(self):
+        """Le demandeur est stocké. S'il est retiré des participants,
+        le repli prend un autre participant, jamais un invité qui trie avant."""
+        b = self._booking()
+        aaron = self.env["res.partner"].create({
+            "name": "Aaron Avant essai", "email": "aaron-essai@x.invalid"})
+        g = self.env["resource.booking.guest"].create({
+            "booking_id": b.id, "email": "aaron-essai@x.invalid"})
+        g._bf_confirm()
+        collegue = self.env["res.partner"].create({
+            # « Bb » trie AVANT « Demandeur ics » : l'ancien calcul par nom
+            # (même sans les invités) en faisait le demandeur.
+            "name": "Bb Collègue essai", "email": "collegue-essai@x.invalid"})
+        b.partner_ids = [Command.link(collegue.id)]
+        b.invalidate_recordset(["partner_ids", "partner_id", "guest_ids"])
+        self.assertEqual(b.partner_id, self.demandeur)
+        b.partner_ids = [Command.unlink(self.demandeur.id)]
+        b.invalidate_recordset(["partner_ids", "partner_id", "guest_ids"])
+        self.assertEqual(b.partner_ids[:1], aaron, "l'essai doit mettre l'invité en tête")
+        self.assertEqual(b.partner_id, collegue)
+
     def test_a_guest_sorting_first_never_becomes_the_booker(self):
         """🔴 `partner_ids[:1]` suit l'ordre alphabétique : un invité « Aaron »
         devenait le demandeur et recevait ses courriels à jeton."""

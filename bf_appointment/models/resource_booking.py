@@ -2171,39 +2171,36 @@ class ResourceBooking(models.Model):
             purposes.append(("marketing", typ.newsletter_notice_id))
         return purposes
 
-    @api.depends("partner_ids", "guest_ids.partner_id")
-    def _compute_partner_id(self):
-        """Le demandeur, jamais un invité additionnel (18.0.3.3.1).
+    def _bf_demandeur_par_defaut(self):
+        """Le repli du cœur, sans les invités additionnels (18.0.3.3.1).
 
-        Le cœur (`bf_booking`) prend ``partner_ids[:1]``, qui suit l'ordre de
-        `res.partner` (nom, puis id), pas l'ordre d'ajout. Un invité confirmé
-        entre dans ``partner_ids`` : s'il trie avant la personne qui a réservé,
-        il devenait « le demandeur » et recevait ses courriels (confirmation,
+        Depuis bf_booking 18.0.2.1.0, le demandeur est stocké : le
+        premier inscrit, gardé tant qu'il est participant. Ce repli ne sert
+        plus que si quelqu'un le retire des participants au back-office. Le
+        cœur prendrait alors ``partner_ids[:1]``, dans l'ordre de `res.partner`
+        (nom, puis id) : un invité confirmé qui trie avant les autres
+        deviendrait « le demandeur » et recevrait ses courriels (confirmation,
         rappels, annulation) avec ses liens à jeton et son ``.ics``. On retire
-        donc les invités ; s'il ne reste personne, on garde le calcul du cœur.
-
-        ⚠️ Ce repli rend alors un invité : il n'arrive que si quelqu'un retire
-        la personne qui a réservé de ``partner_ids`` au back-office. Un contact
-        ajouté à la main (hors invités) garde la règle du cœur, et
-        `_search_partner_id` (cœur) cherche toujours dans tout ``partner_ids``.
+        donc les invités ; s'il ne reste personne, on garde le repli du cœur.
         """
-        super()._compute_partner_id()
-        for reservation in self:
-            # `sudo` : `resource.booking.guest` n'est lisible qu'aux usagers
-            # internes, et ce champ non stocké se calcule avec les droits de
-            # qui le lit (un usager du portail lèverait une AccessError).
-            hors_invites = (reservation.partner_ids
-                            - reservation.sudo().guest_ids.partner_id)
-            if hors_invites:
-                reservation.partner_id = hors_invites[:1]
+        demandeur = super()._bf_demandeur_par_defaut()
+        # `sudo` : `resource.booking.guest` n'est lisible qu'aux usagers
+        # internes, et ce champ se calcule avec les droits de qui écrit (un
+        # usager du portail lèverait une AccessError).
+        # `_origin` : dans un formulaire, `partner_ids` porte des `NewId` et
+        # la soustraction d'enregistrements réels n'en retirait aucun.
+        hors_invites = (self.partner_ids._origin
+                        - self.sudo().guest_ids.partner_id._origin)
+        return hors_invites[:1] or demandeur
 
     def _bf_consent_booker(self):
         """La personne qui a réservé, quand elle est SANS AMBIGUÏTÉ ; sinon rien.
 
-        `partner_ids[:1]` (`_bf_consent_subject`, `partner_id` du cœur) suit l'ordre
-        de `res.partner` (nom, puis id), pas l'ordre d'ajout : les invités confirmés
-        et les participants d'un sondage y entrent, et le premier par ordre
-        alphabétique deviendrait « le demandeur ». On retire donc les invités, et
+        `partner_ids[:1]` (`_bf_consent_subject`) suit l'ordre de `res.partner`
+        (nom, puis id), pas l'ordre d'ajout : les invités confirmés et les
+        participants d'un sondage y entrent, et le premier par ordre alphabétique
+        deviendrait « le demandeur » (`partner_id` est stocké depuis bf_booking
+        18.0.2.1.0). On retire donc les invités, et
         il doit rester une seule personne, celle à qui le courriel part
         (`partner_id`). Un rendez-vous à plusieurs (sondage, réservé par
         l'équipe pour plusieurs personnes) n'affiche aucun consentement.
@@ -3638,7 +3635,7 @@ class ResourceBooking(models.Model):
         # plus recopiés dans la table de l'assistant (le lien vaut jeton).
         assistant = self.env["bf.appointment.onetime.wizard"].create({
             "type_id": self.type_id.id,
-            "partner_id": self.partner_ids[:1].id or False,
+            "partner_id": self.partner_id.id or False,
             "state": "done",
             "booking_id": self.id,
         })

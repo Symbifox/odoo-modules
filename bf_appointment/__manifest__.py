@@ -604,7 +604,13 @@
     #   ses seuls courriels. Les autres détenteurs du lien voient « Envoyer le lien », qui
     #   part à l'adresse au dossier, au plus 3 fois par 24 heures. `bf_extra_cta_html`
     #   devient `@api.private`. Essais : `tests/test_finitions_et_consentements.py`.
-    "version": "18.0.3.3.1",
+    # 18.0.3.3.2 : le demandeur est stocké par bf_booking 18.0.2.1.0 (le premier inscrit,
+    #   gardé tant qu'il est participant). Le calcul qui écartait les invités devient le
+    #   repli `_bf_demandeur_par_defaut` : il ne sert plus que si le demandeur est retiré
+    #   des participants. Le lien de l'assistant « Lien de réservation » prend le
+    #   demandeur, plus le premier participant par ordre alphabétique. Exige bf_booking
+    #   18.0.2.1.0 : poser les deux ensemble.
+    "version": "18.0.3.3.2",
     "category": "Appointments",
     "summary": "Public self-service booking pages extending the Symbifox booking core",
     'author': 'Les services de consultation Blue Fox, Inc.',

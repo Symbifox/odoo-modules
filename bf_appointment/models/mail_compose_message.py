@@ -122,7 +122,7 @@ class MailComposeMessage(models.TransientModel):
         self.body = corps[:point] + extrait + corps[point:]
         _logger.info(
             "Lien de rendez-vous %s inséré au courriel pour %s",
-            booking.id, booking.partner_ids[:1].display_name)
+            booking.id, booking.partner_id.display_name)
         return self._bf_reopen_composer()
 
     def action_bf_copy_booking_link(self):
@@ -156,7 +156,7 @@ class MailComposeMessage(models.TransientModel):
             self.bf_booking_id = booking
             _logger.info(
                 "Lien de rendez-vous %s offert à la copie pour %s",
-                booking.id, booking.partner_ids[:1].display_name)
+                booking.id, booking.partner_id.display_name)
         return self._bf_reopen_composer()
 
     def _bf_reopen_composer(self):
