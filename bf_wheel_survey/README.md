@@ -41,6 +41,6 @@ A *Prize Wheel* button appears on the survey while the session runs. The
 
 ## License
 
-BUSL-1.1, Change Date **2030-12-02**, Change Licence LGPL-3.0-or-later. Internal
+BUSL-1.1, Change Date **2028-12-02**, Change Licence LGPL-3.0-or-later. Internal
 use stays free; reselling or hosting it for a third party needs a written
 agreement. See `LICENSE`.

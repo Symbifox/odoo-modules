@@ -109,4 +109,4 @@ request; `tests/test_idempotence.py` covers offline replay and the clamping of
 ## License
 
 Business Source License 1.1, see [LICENSE](LICENSE). Each version converts to
-LGPL-3.0-or-later four years after its publication.
+LGPL-3.0-or-later two years after its publication.

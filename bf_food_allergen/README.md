@@ -20,5 +20,5 @@ Odoo 18 (`product`). The interface is in English with a French (Canada) translat
 ## Licence
 
 Business Source License 1.1 (see `LICENSE`). Each version converts to LGPL-3 on
-its Change Date: 2030-10-31 for this one. In the meantime, use in production for
+its Change Date: 2028-10-31 for this one. In the meantime, use in production for
 your own internal business operations is permitted.

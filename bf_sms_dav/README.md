@@ -66,7 +66,7 @@ follow their card, and names those still without a name.
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2030-12-14).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-14).
 
 ## 18.0.1.0.0: short numbers, identifiers, hand-overs
 

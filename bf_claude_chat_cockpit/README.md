@@ -39,5 +39,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
 
 - **Allowed without an agreement**: production use for your own internal
   business operations.
-- **Change Date**: on 2030-11-17, this version converts automatically to
+- **Change Date**: on 2028-11-17, this version converts automatically to
   LGPL-3.0-or-later.

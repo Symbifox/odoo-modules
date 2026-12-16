@@ -194,5 +194,5 @@ Labels and messages are written in English in the source; the French ships in `i
 
 ## Licence
 
-BUSL-1.1. Each version converts to LGPL-3.0-or-later on its Change Date, four
+BUSL-1.1. Each version converts to LGPL-3.0-or-later on its Change Date, two
 years after publication. See `LICENSE`.

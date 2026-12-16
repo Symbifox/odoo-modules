@@ -12,7 +12,7 @@ applies to a send with named recipients.
 - **Licence**: **BUSL-1.1** — production use allowed for your own internal
   business operations; providing the module as a product or service to third
   parties (hosted, managed or resold) requires a written agreement. Converts to
-  **LGPL-3.0-or-later** on **2030-11-28**. See [`LICENSE`](LICENSE).
+  **LGPL-3.0-or-later** on **2028-11-28**. See [`LICENSE`](LICENSE).
 - **Dependencies**: `bf_securetransfer`, `bf_sign`.
 
 ---

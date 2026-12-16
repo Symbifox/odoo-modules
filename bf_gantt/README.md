@@ -176,6 +176,6 @@ read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
 
 ## Licence
 
-BUSL-1.1, Change Date **2030-11-29**, Change Licence LGPL-3.0-or-later. Internal
+BUSL-1.1, Change Date **2028-11-29**, Change Licence LGPL-3.0-or-later. Internal
 use stays free; reselling or hosting it for a third party needs a written
 agreement. See `LICENSE`.

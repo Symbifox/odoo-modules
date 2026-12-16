@@ -117,6 +117,6 @@ Labels and messages are written in English in the source; the French ships in `i
 
 ## Licence
 
-BUSL-1.1, converting to LGPL-3.0-or-later on 2030-09-02. Internal production use
+BUSL-1.1, converting to LGPL-3.0-or-later on 2028-11-27. Internal production use
 is free; providing it as a product or service to third parties requires a
 separate agreement.

@@ -18,12 +18,16 @@ may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
 client, reselling them, running them as a managed service. Each version converts
-to **LGPL-3.0-or-later four years after its release**, after which every
-restriction falls away. Each cohort therefore carries its own date: most of the
-modules flipped in August 2026 convert on **2030-08-12**, the ones that were
-already BUSL keep their earlier date, and anything flipped since converts four
-years from its own release. The `LICENSE` file inside each module states its
-exact parameters, and it governs.
+to **LGPL-3.0-or-later two years after its release**, after which every
+restriction falls away, so each version carries its own date.
+
+Until 2026-12-16 the delay was four years. On that day we shortened it to two
+for the versions already published as well. Les services de consultation Blue
+Fox, Inc., the Licensor, grants this: every version published before 2026-12-16
+converts to LGPL-3.0-or-later two years after its own release, whoever you
+received it from and whenever, even where the `LICENSE` file in that copy
+carries a later Change Date. Otherwise the `LICENSE` file inside each module
+states its exact parameters, and it governs.
 
 **14 modules are AGPL-3**, and not by choice: the fundraising, donation-receipt,
 helpdesk, Desjardins statement-import and email Cc/Bcc modules, and the two branding bridges for
@@ -607,7 +611,8 @@ file inside each module governs and carries its exact parameters.
 - **342 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
-  **LGPL-3.0-or-later four years after its release**.
+  **LGPL-3.0-or-later two years after its release** (four years until
+  2026-12-16, when every published version was brought forward).
 - **122 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
 - **14 modules: AGPL-3**, inherited rather than chosen: they extend Odoo

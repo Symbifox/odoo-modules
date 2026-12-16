@@ -41,5 +41,5 @@ Odoo 18, `bf_kitchen` and `bf_school_meal`. The interface is in English with a F
 ## Licence
 
 Business Source License 1.1 (see `LICENSE`). Each version converts to LGPL-3 on
-its Change Date: 2030-11-01 for this one. In the meantime, use in production for
+its Change Date: 2028-11-01 for this one. In the meantime, use in production for
 your own internal business operations is permitted.

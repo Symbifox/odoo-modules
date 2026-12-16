@@ -67,7 +67,7 @@ upgraded) and compared with a fresh install: same notice, same summary in every 
 
 ## Licence
 
-Business Source License 1.1, see [`LICENSE`](LICENSE). Change Date 2030-12-02,
+Business Source License 1.1, see [`LICENSE`](LICENSE). Change Date 2028-12-03,
 then LGPL-3.0-or-later. Same grant as `bf_property_access`.
 
 ## Acknowledgements

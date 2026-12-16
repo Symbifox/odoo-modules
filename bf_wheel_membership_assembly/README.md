@@ -82,6 +82,6 @@ The interface is written in French. `i18n/en_CA.po` provides English.
 
 ## Licence
 
-Business Source License 1.1. Change Date: on 2030-12-02 this version converts to
+Business Source License 1.1. Change Date: on 2028-12-05 this version converts to
 LGPL-3.0-or-later. Internal use stays free; reselling or hosting it for a third
 party needs a written agreement. See `LICENSE`.

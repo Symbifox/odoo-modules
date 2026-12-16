@@ -10,4 +10,4 @@ From `bf_home` 18.0.3.0.0 on, each reader can move or hide the tile from the hom
 
 ## Licence
 
-Business Source License 1.1; see `LICENSE`. Each version converts to LGPL-3.0-or-later four years after its release.
+Business Source License 1.1; see `LICENSE`. Each version converts to LGPL-3.0-or-later two years after its release.

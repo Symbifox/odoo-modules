@@ -479,6 +479,6 @@ manifest schema has no BUSL value; the `LICENSE` file governs.
   operations. Providing it to third parties as a product or service (hosted,
   managed or resold) requires a separate written agreement with the Licensor.
 * Each version converts to LGPL-3.0-or-later at its Change Date; for this
-  version, `LICENSE` sets 2030-11-29.
+  version, `LICENSE` sets 2028-11-29.
 
 See `LICENSE` for the full terms.

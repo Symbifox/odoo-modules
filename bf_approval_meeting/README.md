@@ -44,4 +44,4 @@ approved, closed with changes requested or cancelled.
 Business Source License 1.1, see `LICENSE`. You may run it for your own
 internal business operations; providing it to third parties as a hosted,
 managed or resold service requires a written agreement. This version converts
-to LGPL-3.0-or-later on 2030-12-10.
+to LGPL-3.0-or-later on 2028-12-10.

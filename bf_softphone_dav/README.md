@@ -35,4 +35,4 @@ module is in the addons path. It reuses the card search of `bf_sms_archive`
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2030-12-14).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-14).

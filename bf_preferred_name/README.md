@@ -139,4 +139,4 @@ is present: `bf_preferred_name_dav`, `bf_preferred_name_governance`,
 ## Licence
 
 Business Source License 1.1 (`LICENSE`). Each version converts to
-LGPL-3.0-or-later on its Change Date: 2030-10-29 for this version.
+LGPL-3.0-or-later on its Change Date: 2028-10-30 for this version.

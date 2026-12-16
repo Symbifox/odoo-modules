@@ -9,7 +9,7 @@ artefact), **automatic purging**, **multi-brand** resolution by hostname,
 **automatic suspension on abuse reports**.
 
 - **Version**: `18.0.1.28.0`.
-- **Licence**: **BUSL-1.1** — production use allowed for your own internal business operations; providing the module as a product or service to third parties (hosted, managed or resold) requires a written agreement. Converts to **LGPL-3.0-or-later** on **2030-12-13**. See [`LICENSE`](LICENSE).
+- **Licence**: **BUSL-1.1** — production use allowed for your own internal business operations; providing the module as a product or service to third parties (hosted, managed or resold) requires a written agreement. Converts to **LGPL-3.0-or-later** on **2028-12-13**. See [`LICENSE`](LICENSE).
 - **Threat model & non-guarantees**: see [`SECURITY.md`](SECURITY.md).
 - **Multiple tiers**: the multi-brand system supports a limited free tier
   (default brand, optional "Powered by" mention) and a paid white-label tier on
@@ -722,5 +722,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2030-12-13, this version converts automatically to
+- **Change Date**: on 2028-12-13, this version converts automatically to
   **LGPL-3.0-or-later**.

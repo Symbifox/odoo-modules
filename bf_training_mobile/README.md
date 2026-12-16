@@ -58,5 +58,5 @@ sinon le dossier de formation d'une personne partie, en son nom.
 
 ## Licence
 
-BUSL-1.1. Chaque version bascule en LGPL-3.0-or-later quatre ans après sa
+BUSL-1.1. Chaque version bascule en LGPL-3.0-or-later deux ans après sa
 publication. Voir `LICENSE`.

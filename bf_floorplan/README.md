@@ -7,7 +7,7 @@ The architect's drawing stays what it is, a background image. What lives on
 top of it is data.
 
 Odoo 18.0 Community. Licensed under **BUSL-1.1** (see `LICENSE`): free for
-your own internal use, reverting to LGPL-3 four years after each release.
+your own internal use, reverting to LGPL-3 two years after each release.
 
 ## What it does
 

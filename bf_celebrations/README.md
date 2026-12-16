@@ -216,7 +216,7 @@ Labels and messages are written in English in the source; the French ships in `i
 
 BUSL-1.1. You may run this module in production for your own internal business
 operations. Using it to provide a product or service to third parties requires
-a separate agreement. Each version reverts to LGPL-3.0-or-later four years
+a separate agreement. Each version reverts to LGPL-3.0-or-later two years
 after its release — see `LICENSE` for the exact parameters.
 
 ## Version history

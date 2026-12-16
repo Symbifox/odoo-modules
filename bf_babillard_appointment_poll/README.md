@@ -22,4 +22,4 @@ When a poll that is not open is announced, the refusal quotes the poll's state i
 
 ## Licence
 
-Business Source License 1.1; see `LICENSE`. Each version converts to LGPL-3.0-or-later four years after its release.
+Business Source License 1.1; see `LICENSE`. Each version converts to LGPL-3.0-or-later two years after its release.

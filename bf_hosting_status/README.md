@@ -114,7 +114,7 @@ page, so it only goes to people chosen for it.
 ## Licence
 
 Business Source License 1.1. Each version converts to LGPL-3.0-or-later on its
-Change Date; for this version, 2030-12-07. See [`LICENSE`](LICENSE).
+Change Date; for this version, 2028-12-07. See [`LICENSE`](LICENSE).
 
 ## Version history
 

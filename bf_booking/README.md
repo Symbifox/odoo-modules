@@ -128,7 +128,7 @@ This module is licensed under the **Business Source License 1.1**; see
   own internal business operations. Providing it to third parties as a product
   or service (hosted, managed or resold) requires a separate written agreement
   with the Licensor.
-- **Change Date:** 2030-12-16. On that date, the Licensed Work becomes available
+- **Change Date:** 2028-12-16. On that date, the Licensed Work becomes available
   under the **LGPL-3.0-or-later**.
 
 The manifest declares `"license": "Other proprietary"`, the closest value Odoo

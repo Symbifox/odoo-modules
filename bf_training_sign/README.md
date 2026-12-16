@@ -75,4 +75,4 @@ Labels and messages are written in English in the source; the French ships in `i
 
 ## Licence
 
-Business Source License 1.1, avec passage en LGPL-3.0-or-later le 2030-11-25.
+Business Source License 1.1, avec passage en LGPL-3.0-or-later le 2028-11-25.

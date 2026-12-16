@@ -217,7 +217,7 @@ that fr_CA users read (since 18.0.1.4.1). The API's JSON error codes are English
 
 ## Licence
 
-Business Source License 1.1, see `LICENSE`. Change Date: 2030-12-09, after which
+Business Source License 1.1, see `LICENSE`. Change Date: 2028-12-09, after which
 this version converts to LGPL-3.0-or-later.
 
 ## Changelog

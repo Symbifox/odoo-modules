@@ -8,4 +8,4 @@ The pulse's own thresholds still decide what can be shown. The bridge only reads
 
 ## Licence
 
-Business Source License 1.1; see `LICENSE`. Each version converts to LGPL-3.0-or-later four years after its release.
+Business Source License 1.1; see `LICENSE`. Each version converts to LGPL-3.0-or-later two years after its release.

@@ -53,4 +53,4 @@ odoo -d <database> -u bf_employee_experience_dashboard --test-enable \
 Business Source License 1.1 — see [LICENSE](LICENSE). You may run it for your
 own internal business operations; providing it to third parties as a hosted,
 managed or resold service requires a written agreement. This version converts
-to LGPL-3.0-or-later on 2030-10-21.
+to LGPL-3.0-or-later on 2028-12-09.

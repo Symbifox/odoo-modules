@@ -10,4 +10,4 @@ Badges awarded automatically by a challenge or a goal are not posted, because th
 
 ## Licence
 
-Business Source License 1.1; see `LICENSE`. Each version converts to LGPL-3.0-or-later four years after its release.
+Business Source License 1.1; see `LICENSE`. Each version converts to LGPL-3.0-or-later two years after its release.

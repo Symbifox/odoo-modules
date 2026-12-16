@@ -59,6 +59,6 @@ the house blue would receive white, which reads on it at 2.6:1.
 
 ## License
 
-BUSL-1.1, Change Date **2030-11-08**, Change Licence LGPL-3.0-or-later. Internal
+BUSL-1.1, Change Date **2028-11-08**, Change Licence LGPL-3.0-or-later. Internal
 use stays free; reselling or hosting it for a third party needs a written
 agreement. See `LICENSE`.

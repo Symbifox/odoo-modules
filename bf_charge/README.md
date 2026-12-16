@@ -161,4 +161,4 @@ record rule that elevation would bypass.
 ## Licence
 
 Business Source License 1.1. Each published version converts to LGPL-3.0-or-later on its
-Change Date, four years after its release. See `LICENSE`.
+Change Date, two years after its release. See `LICENSE`.

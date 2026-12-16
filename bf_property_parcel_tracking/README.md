@@ -122,4 +122,4 @@ fields an occupant may fill, not what they may fill them with.
 
 ## Licence
 
-BUSL-1.1 — see `LICENSE`. Change Date: 2030-11-20.
+BUSL-1.1 — see `LICENSE`. Change Date: 2028-11-20.

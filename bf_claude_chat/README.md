@@ -847,4 +847,4 @@ After updating, force a browser asset reload: `Ctrl+Shift+R`.
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2030-12-02).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-02).

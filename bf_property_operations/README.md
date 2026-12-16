@@ -237,7 +237,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
 - **Requires a written agreement**: administering immovables for the account of
   others, and providing the module as a product or service to third parties,
   whether hosted, managed or resold.
-- **Change Date**: on 2030-11-29, this version converts automatically to
+- **Change Date**: on 2028-11-29, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Acknowledgements

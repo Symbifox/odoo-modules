@@ -56,7 +56,7 @@ the portal. Two adversarial reviews.
 
 ## Licence
 
-Business Source License 1.1, see [`LICENSE`](LICENSE). Change Date 2030-11-01,
+Business Source License 1.1, see [`LICENSE`](LICENSE). Change Date 2028-11-01,
 then LGPL-3.0-or-later. Same grant as `bf_property_access`.
 
 ## Acknowledgements

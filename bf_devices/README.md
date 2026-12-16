@@ -5,7 +5,7 @@ things, and how do I cut them all off at once?**
 
 ## License
 
-Business Source License 1.1 — see `LICENSE`. **Change Date**: on 2030-11-19 this version
+Business Source License 1.1 — see `LICENSE`. **Change Date**: on 2028-11-19 this version
 converts to LGPL-3.0-or-later.
 
 ## The problem

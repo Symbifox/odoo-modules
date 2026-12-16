@@ -137,5 +137,5 @@ Labels and messages are written in English in the source; the French ships in `i
 
 ## Licence
 
-Business Source License 1.1, converting to LGPL-3.0-or-later on 2030-10-11. See
+Business Source License 1.1, converting to LGPL-3.0-or-later on 2028-10-11. See
 `LICENSE`.

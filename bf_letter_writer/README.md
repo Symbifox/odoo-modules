@@ -177,7 +177,7 @@ Brand colours come from `bf_lexend`.
   skipping empty lines, and reserve room at the bottom of the page so a long body
   never runs under the footer and the footer never lands on the signature
   (18.0.2.1.1).
-- BUSL-1.1 licence; converts to LGPL-3.0-or-later on 2030-11-29.
+- BUSL-1.1 licence; converts to LGPL-3.0-or-later on 2028-11-29.
 
 ## Languages (v18.0.2.1.0)
 

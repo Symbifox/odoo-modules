@@ -78,7 +78,7 @@ browser asks for, and the strings of the public page available for translation.
 
 ## Licence
 
-Business Source License 1.1, see [`LICENSE`](LICENSE). Change Date 2030-11-01,
+Business Source License 1.1, see [`LICENSE`](LICENSE). Change Date 2028-11-01,
 then LGPL-3.0-or-later. Same grant as `bf_property_access`.
 
 ## Acknowledgements

@@ -77,4 +77,4 @@ access error.
 ## License
 
 Business Source License 1.1 (see `LICENSE`), like `bf_survey_sign`. Change
-date: 2030-12-03, then LGPL-3.0-or-later.
+date: 2028-12-03, then LGPL-3.0-or-later.
