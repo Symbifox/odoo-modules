@@ -270,8 +270,16 @@ class TestLienOdjSortant(TransactionCase):
 
         Un terme neuf qui ne serait pas chargé sortirait en anglais sans que
         rien ne casse, et personne ne le verrait avant un client.
+
+        Le français est chargé ici, dans la transaction de l'essai : une base
+        neuve (la CI) n'a aucune langue française active, et le gabarit
+        retombait sur l'anglais sans que le `.po` soit en cause.
         """
         self._exige_corps('mail_body_calendar_invite', 'agenda_url')
+        self.env['res.lang']._activate_lang('fr_CA')
+        self.env['ir.module.module']._load_module_terms(
+            ['bf_calendar_invite', 'bf_meeting'], ['fr_CA'])
+        self.interne.invalidate_recordset()
         gabarit = self.env.ref('bf_calendar_invite.mail_template_calendar_invite_fr')
         rendu = gabarit._render_field(
             'body_html', self.interne.ids, compute_lang=True)[self.interne.id]
