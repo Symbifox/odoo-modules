@@ -1,5 +1,6 @@
 import base64
 import hmac
+import io
 import logging
 import threading
 import time
@@ -10,6 +11,7 @@ from odoo.exceptions import UserError
 from odoo.http import Controller, request, route
 
 from ..models.bf_sign_field import VALUE_TYPES
+from . import i18n
 
 _logger = logging.getLogger(__name__)
 
@@ -60,6 +62,48 @@ def _record_token_failure():
 
 class BfSignController(Controller):
 
+    # ── Langue des pages publiques ─────────────────────────────────────────────
+    def _page_lang(self, signer=None):
+        """Choix explicite (?lang=), puis fiche du signataire, puis navigateur."""
+        partner_lang = signer.partner_id.lang if signer and signer.partner_id else None
+        try:
+            requested = request.params.get("lang")
+            accept = request.httprequest.headers.get("Accept-Language")
+        except Exception:  # noqa: BLE001
+            requested = accept = None
+        return i18n.pick(requested=requested, partner_lang=partner_lang, accept=accept)
+
+    def _lang_ctx(self, lang):
+        return {"page_lang": lang, "L": i18n.strings(lang), "i18n_js": i18n.js_payload(lang)}
+
+    @staticmethod
+    def _with_lang(url, lang):
+        return "%s?lang=%s" % (url, lang)
+
+    def _submit_steps(self, req_sudo, signer, has_fields, L):
+        """Étapes que le serveur exécutera vraiment à l'envoi de CE signataire.
+
+        Même ordre que ``register_signer_signature`` puis ``_post_sign_progress``
+        et ``_finalize`` : la page les montre, elle ne les invente pas.
+        """
+        steps = [L["step_check"],
+                 L["step_record_fields"] if has_fields else L["step_record"],
+                 L["step_trail"]]
+        others = req_sudo.signer_ids.filtered(lambda s: s != signer and s.state != "signed")
+        if not others:
+            # Même condition que `_finalize` : sans pavé ni QR, rien n'est apposé.
+            if req_sudo.field_ids or req_sudo.verify_qr:
+                steps.append(L["step_stamp"])
+            if req_sudo._tsa_enabled():
+                steps.append(L["step_tsa"])
+            steps.append(L["step_cert"])
+            if req_sudo._seal_enabled():
+                steps.append(L["step_seal"])
+            steps.append(L["step_send"])
+        elif req_sudo.signing_order == "sequential":
+            steps.append(L["step_next"])
+        return steps
+
     def _sign_page_ctx(self, req_sudo, signer, access_token, **extra):
         """Shared render context for the public signing page.
 
@@ -99,6 +143,28 @@ class BfSignController(Controller):
             "max_field_chars": int(request.env["ir.config_parameter"].sudo().get_param(
                 "bf_sign.max_field_chars", "200") or 200),
         }
+        lang = self._page_lang(signer)
+        ctx.update(self._lang_ctx(lang))
+        has_fields = any(f.field_type in VALUE_TYPES and f.fill_mode == "signer"
+                         for f in overlay_fields)
+        base = "/sign/%s/%s" % (req_sudo.id, access_token)
+        ctx.update({
+            "submit_steps": self._submit_steps(req_sudo, signer, has_fields, ctx["L"]),
+            "preview_url": self._with_lang(base + "/preview", lang),
+            "switch_url": self._with_lang(base, ctx["L"]["lang_other_code"]),
+            # Clé du brouillon gardé dans l'onglet (champs texte seulement) : ni
+            # jeton ni courriel, rien qui ouvre la demande à qui la lirait.
+            "store_key": "bf_sign:%s:%s" % (req_sudo.id, signer.id),
+            # Étiquettes et valeurs automatiques dans la langue de la page. Ce que
+            # l'expéditeur a écrit (une légende propre au pavé) reste tel quel.
+            "marker_labels": {
+                f.id: (f.value_text if (f.fill_mode != "fixed" and f.value_text)
+                       else ctx["L"]["types"].get(f.field_type) or f._marker_label())
+                for f in overlay_fields},
+            "auto_texts": {
+                f.id: (ctx["L"]["auto_date"] if f.field_type == "date" else f._auto_placeholder())
+                for f in overlay_fields if f.fill_mode == "auto"},
+        })
         ctx.update(extra)
         return ctx
 
@@ -132,14 +198,14 @@ class BfSignController(Controller):
         never the document itself.
         """
         if not _check_token_rate_limit():
-            return request.render("bf_sign.verify_unknown", {})
+            return request.render("bf_sign.verify_unknown", self._lang_ctx(self._page_lang()))
         candidate = request.env["bf.sign.request"].sudo().browse(request_id).exists()
         # Constant-time comparison, like _resolve_signer: an equality search on
         # an indexed token column answers in a time that depends on the value.
         if (not verify_token or not candidate or not candidate.verify_token
                 or not hmac.compare_digest(candidate.verify_token, verify_token)):
             _record_token_failure()
-            return request.render("bf_sign.verify_unknown", {})
+            return request.render("bf_sign.verify_unknown", self._lang_ctx(self._page_lang()))
         match = candidate
         checks = match._verify_integrity() if match.state == "signed" else {}
         # Formatted here rather than in QWeb: no other template in this module
@@ -154,7 +220,10 @@ class BfSignController(Controller):
             s.id: match._cert_time_parts(s.signed_on)
             for s in match.signer_ids if s.state == "signed" and s.signed_on}
         tsa_time = match._cert_time_parts(match.tsa_gentime) if match.tsa_gentime else None
+        lang = self._page_lang()
         return request.render("bf_sign.verify_page", {
+            **self._lang_ctx(lang),
+            "vjs": i18n.js_payload(lang, "vjs"),
             "req": match,
             "checks": checks,
             "signed_on_label": signed_on_label,
@@ -171,13 +240,17 @@ class BfSignController(Controller):
         req_sudo, signer = self._resolve_signer(request_id, access_token)
         if not signer:
             return request.not_found()
+        lang = self._page_lang(signer)
         if signer.state == "signed":
-            return request.redirect("/sign/%s/%s/done" % (request_id, access_token))
+            return request.redirect(self._with_lang(
+                "/sign/%s/%s/done" % (request_id, access_token), lang))
         if req_sudo.state in ("cancelled", "expired", "refused"):
-            return request.render("bf_sign.sign_unavailable", {"req": req_sudo})
+            return request.render("bf_sign.sign_unavailable",
+                                  dict(self._lang_ctx(lang), req=req_sudo))
         if not req_sudo._signer_can_sign(signer):
             # Sequential: not this signer's turn yet.
-            return request.render("bf_sign.sign_waiting", {"req": req_sudo, "signer": signer})
+            return request.render("bf_sign.sign_waiting",
+                                  dict(self._lang_ctx(lang), req=req_sudo, signer=signer))
         if signer._otp_required():
             # Identity check: send a code on first arrival, then ask for it.
             if not signer.otp_sent_at:
@@ -199,9 +272,17 @@ class BfSignController(Controller):
         if "@" in email:
             local, _sep, domain = email.partition("@")
             masked = ((local[0] + "***") if local else "***") + "@" + domain
+        lang = self._page_lang(signer)
         return {
+            **self._lang_ctx(lang),
             "req": req_sudo, "signer": signer, "access_token": access_token,
             "masked_email": masked, "error": error,
+            "verify_url": self._with_lang(
+                "/sign/%s/%s/otp/verify" % (req_sudo.id, access_token), lang),
+            "resend_url": self._with_lang(
+                "/sign/%s/%s/otp/resend" % (req_sudo.id, access_token), lang),
+            "switch_url": self._with_lang(
+                "/sign/%s/%s" % (req_sudo.id, access_token), i18n.strings(lang)["lang_other_code"]),
         }
 
     @route("/sign/<int:request_id>/<access_token>/otp/verify", type="http",
@@ -211,13 +292,13 @@ class BfSignController(Controller):
         if not signer:
             return request.not_found()
         if not signer._otp_required():
-            return request.redirect("/sign/%s/%s" % (request_id, access_token))
+            return request.redirect(self._with_lang("/sign/%s/%s" % (request_id, access_token), self._page_lang(signer)))
         if signer._otp_verify(post.get("code")):
             request.env["bf.sign.log"].sudo()._append(
                 req_sudo, "otp_verified", actor=signer.email, ip_address=_client_ip(),
                 user_agent=_user_agent(), identity_method="email_otp",
                 note=_("Signataire : %s") % signer.name)
-            return request.redirect("/sign/%s/%s" % (request_id, access_token))
+            return request.redirect(self._with_lang("/sign/%s/%s" % (request_id, access_token), self._page_lang(signer)))
         return request.render(
             "bf_sign.sign_otp", self._otp_ctx(req_sudo, signer, access_token, error=True))
 
@@ -229,7 +310,7 @@ class BfSignController(Controller):
             return request.not_found()
         if signer._otp_required():
             signer._otp_send()
-        return request.redirect("/sign/%s/%s" % (request_id, access_token))
+        return request.redirect(self._with_lang("/sign/%s/%s" % (request_id, access_token), self._page_lang(signer)))
 
     # ── Serve the document inline (original, plus marks already settled) ───────
     @route("/sign/<int:request_id>/<access_token>/document", type="http",
@@ -257,6 +338,34 @@ class BfSignController(Controller):
                 "attachment", "inline")),
             ("Content-Length", len(pdf))])
 
+    # ── Copie de consultation à télécharger (filigranée) ───────────────────────
+    @route("/sign/<int:request_id>/<access_token>/preview", type="http",
+           auth="public", methods=["GET"], csrf=False)
+    def sign_preview_download(self, request_id, access_token, **kw):
+        """Le document tel que le signataire le relit, marqué « Non valide pour
+        signature » sur chaque page : on le lit ou l'imprime au calme, on ne le
+        fait pas passer pour un exemplaire signé.
+
+        Mêmes portes que /document.
+        """
+        req_sudo, signer = self._resolve_signer(request_id, access_token)
+        if not signer or not req_sudo.document_file:
+            return request.not_found()
+        if req_sudo.state in ("cancelled", "expired", "refused"):
+            return request.not_found()
+        if signer._otp_required():
+            return request.not_found()
+        L = i18n.strings(self._page_lang(signer))
+        pdf = req_sudo._watermark_pdf(
+            req_sudo._signing_preview(signer), L["wm_main"], L["wm_band"])
+        stem = (req_sudo.document_filename or "document.pdf").rsplit(".", 1)[0]
+        filename = "%s - %s.pdf" % (stem, L["wm_suffix"])
+        return request.make_response(pdf, headers=[
+            ("Content-Type", "application/pdf"),
+            ("Cache-Control", "no-store"),
+            ("Content-Disposition", http.content_disposition(filename)),
+            ("Content-Length", len(pdf))])
+
     # ── Submit the signature ───────────────────────────────────────────────────
     @route("/sign/<int:request_id>/<access_token>/submit", type="http",
            auth="public", methods=["POST"], csrf=False)
@@ -265,9 +374,9 @@ class BfSignController(Controller):
         if not signer:
             return request.not_found()
         if signer.state == "signed":
-            return request.redirect("/sign/%s/%s/done" % (request_id, access_token))
+            return request.redirect(self._with_lang("/sign/%s/%s/done" % (request_id, access_token), self._page_lang(signer)))
         if signer._otp_required():
-            return request.redirect("/sign/%s/%s" % (request_id, access_token))
+            return request.redirect(self._with_lang("/sign/%s/%s" % (request_id, access_token), self._page_lang(signer)))
 
         consent = post.get("consent") in ("on", "true", "1", "yes")
         sig_b64 = self._strip_data_url(post.get("signature", ""))
@@ -279,6 +388,21 @@ class BfSignController(Controller):
             return request.render(
                 "bf_sign.sign_page",
                 self._sign_page_ctx(req_sudo, signer, access_token, error=True))
+        # Une image sans un seul pixel visible n'est pas une signature : la page
+        # ne le laisse pas partir, le serveur ne s'y fie pas pour autant. Le
+        # paraphe, de même, n'était exigé que par le navigateur.
+        L = i18n.strings(self._page_lang(signer))
+        max_b64 = req_sudo._max_signature_bytes() // 3 * 4 + 8
+        problem = None
+        if self._png_blank(sig_b64, max_b64):
+            problem = L["err_blank_sig"]
+        elif signer.has_initials and (not ini_b64 or self._png_blank(ini_b64, max_b64)):
+            problem = L["err_blank_ini"]
+        if problem:
+            return request.render(
+                "bf_sign.sign_page",
+                self._sign_page_ctx(req_sudo, signer, access_token,
+                                    error=True, error_message=problem))
         try:
             req_sudo.register_signer_signature(
                 signer, sig_b64, ini_b64, consent,
@@ -295,7 +419,7 @@ class BfSignController(Controller):
             return request.render(
                 "bf_sign.sign_page",
                 self._sign_page_ctx(req_sudo, signer, access_token, error=True))
-        return request.redirect("/sign/%s/%s/done" % (request_id, access_token))
+        return request.redirect(self._with_lang("/sign/%s/%s/done" % (request_id, access_token), self._page_lang(signer)))
 
     # ── Refuse to sign ─────────────────────────────────────────────────────────
     @route("/sign/<int:request_id>/<access_token>/refuse", type="http",
@@ -305,23 +429,49 @@ class BfSignController(Controller):
         if not signer:
             return request.not_found()
         if signer.state == "signed":
-            return request.redirect("/sign/%s/%s/done" % (request_id, access_token))
+            return request.redirect(self._with_lang("/sign/%s/%s/done" % (request_id, access_token), self._page_lang(signer)))
         # Refuser annule la demande entière — mêmes portes que signer
         # (état, code courriel, ordre de signature). Sans elles, un lien
         # transféré suffisait à tout refuser.
         if req_sudo.state in ("cancelled", "expired", "refused"):
-            return request.render("bf_sign.sign_unavailable", {"req": req_sudo})
+            return request.render("bf_sign.sign_unavailable",
+                                  dict(self._lang_ctx(self._page_lang(signer)), req=req_sudo))
         if signer._otp_required():
-            return request.redirect("/sign/%s/%s" % (request_id, access_token))
+            return request.redirect(self._with_lang("/sign/%s/%s" % (request_id, access_token), self._page_lang(signer)))
         if not req_sudo._signer_can_sign(signer):
-            return request.render("bf_sign.sign_waiting", {"req": req_sudo, "signer": signer})
+            return request.render("bf_sign.sign_waiting", dict(
+                self._lang_ctx(self._page_lang(signer)), req=req_sudo, signer=signer))
         reason = (post.get("reason") or "").strip()[:1000]
         try:
             req_sudo.register_signer_refusal(
                 signer, reason=reason, ip=_client_ip(), user_agent=_user_agent())
         except Exception as exc:  # noqa: BLE001
             _logger.warning("bf_sign: refusal failed for %s: %s", req_sudo.name, exc)
-        return request.render("bf_sign.sign_refused", {"req": req_sudo, "signer": signer})
+        return request.render("bf_sign.sign_refused", dict(
+            self._lang_ctx(self._page_lang(signer)), req=req_sudo, signer=signer))
+
+    @staticmethod
+    def _png_blank(b64, max_b64):
+        """Vrai si l'image n'est pas une signature : aucun pixel visible, ou des
+        dimensions qu'aucun pad n'atteint (le plus grand fait environ 2 600 × 540
+        à une densité de 3). Décodée en mémoire, une image géante coûterait
+        des centaines de Mo pour un envoi de quelques Ko.
+
+        Une image illisible ou trop lourde rend Faux : `_validate_signature_png`
+        la refuse ensuite avec le bon motif.
+        """
+        if len(b64) > max_b64:
+            return False
+        try:
+            from PIL import Image
+            img = Image.open(io.BytesIO(base64.b64decode(b64, validate=True)))
+            if img.width * img.height > 4_000_000:
+                return True
+            if img.mode in ("RGBA", "LA"):
+                return img.getchannel("A").getbbox() is None
+            return img.convert("RGBA").getchannel("A").getbbox() is None
+        except Exception:  # noqa: BLE001
+            return False
 
     @staticmethod
     def _strip_data_url(value):
@@ -336,8 +486,28 @@ class BfSignController(Controller):
         req_sudo, signer = self._resolve_signer(request_id, access_token)
         if not signer:
             return request.not_found()
+        lang = self._page_lang(signer)
+        L = i18n.strings(lang)
+        before, _sep, after = L["done_thanks"].partition("{when}")
         return request.render("bf_sign.sign_done", {
-            "req": req_sudo, "signer": signer, "access_token": access_token})
+            **self._lang_ctx(lang),
+            "req": req_sudo, "signer": signer, "access_token": access_token,
+            # UTC à la seconde : le navigateur l'affiche à l'heure locale du
+            # signataire, et le texte UTC reste en repli sans script.
+            "signed_on_iso": signer.signed_on and (
+                signer.signed_on.strftime("%Y-%m-%dT%H:%M:%SZ")) or "",
+            "signed_on_utc": signer.signed_on and (
+                signer.signed_on.strftime("%Y-%m-%d %H:%M UTC")) or "",
+            "download_url": self._with_lang(
+                "/sign/%s/%s/download" % (req_sudo.id, access_token), lang),
+            "switch_url": self._with_lang(
+                "/sign/%s/%s/done" % (req_sudo.id, access_token), L["lang_other_code"]),
+            "store_key": "bf_sign:%s:%s" % (req_sudo.id, signer.id),
+            "thanks_before": before.replace("{name}", signer.name or ""),
+            "thanks_after": after.replace("{name}", signer.name or ""),
+            "waiting_text": L["done_waiting"].format(
+                signed=req_sudo.signed_count, total=req_sudo.signer_count),
+        })
 
     # ── Download the signed bundle (only once fully signed) ────────────────────
     @route("/sign/<int:request_id>/<access_token>/download", type="http",

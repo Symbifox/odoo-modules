@@ -2,6 +2,52 @@
 
 Versioning follows the Odoo `18.0.MAJOR.MINOR.PATCH` convention.
 
+## 18.0.3.33.1
+
+- Case à cocher : un clic n'importe où dans sa zone, pastille numérotée comprise, la
+  coche ou la décoche, et la surface cliquable déborde de 10 px autour de la zone.
+  Avant, seul un clic pile sur la case cochait ; la pastille, qui couvre une bonne
+  part d'une petite zone, ne faisait que donner le focus.
+- Sur téléphone, la case se coche dans sa zone même, plus dans une bulle (deux touchers).
+
+## 18.0.3.33.0
+
+Expérience du signataire.
+
+- La signature et le paraphe se tracent dans une bulle près de leur zone (un panneau
+  en bas sur téléphone), plus au bas de la page. Une signature adoptée remplit
+  toutes les zones de signature du signataire.
+- Les champs texte, date, case et liste se remplissent sur place, dans la zone du
+  document ; bulle seulement si la zone est trop petite pour écrire.
+- Barre fixe : progression, « Suivant » vers la prochaine zone à remplir, puis le
+  consentement et « Signer maintenant ». « Refuser » passe dans le menu ⋯.
+- À l'envoi, flou plein écran et les étapes que le serveur exécute vraiment pour ce
+  signataire, rythmées ; la dernière reste « en cours » jusqu'à la réponse. Une
+  erreur revient sur la page sans rien perdre.
+- Messages sur la page au lieu de `alert()`, pages rendues au fil du chargement et
+  après une rotation, zoom, avertissement avant de quitter, champs texte gardés au
+  rechargement (dans l'onglet seulement, jamais la signature), clavier et lecteur
+  d'écran, confirmation à l'heure locale du signataire.
+- Pages publiques en français ou en anglais : `?lang=`, puis la langue de la fiche
+  du signataire, puis le navigateur. Les courriels et le texte de l'expéditeur
+  (consentement, légendes) ne sont pas traduits. Note : l'envoi relie chaque
+  signataire à une fiche créée dans la langue de l'expéditeur ; c'est donc elle qui
+  décide, comme pour le courriel d'invitation.
+- « Télécharger pour lire » : nouvelle route `/sign/<id>/<jeton>/preview`, copie
+  filigranée « NON VALIDE POUR SIGNATURE » (selon la langue) sur chaque page, mêmes
+  portes que `/document`, jamais stockée.
+- Sans JavaScript, les cartes d'origine restent et un message dit que le tracé de la
+  signature en a besoin.
+- 🔴 Le serveur refuse désormais, à l'envoi public, une signature ou un paraphe sans
+  un seul pixel visible (ou aux dimensions qu'aucun pad n'atteint), et exige le
+  paraphe quand le signataire a un pavé de paraphe. Les deux ne reposaient que sur
+  le navigateur : une signature TAPÉE dont la toile était cachée partait vide et
+  était scellée telle quelle.
+- Si le script de la page plante, ou si le PDF ne répond pas en 25 s, la page
+  revient aux cartes d'origine au lieu de rester inerte ; une page du document
+  illisible est signalée avec le lien vers le fichier.
+- ⚠️ Nouveau fichier Python (`controllers/i18n.py`) : redémarrer Odoo après la montée.
+
 ## 18.0.3.32.0
 
 Personne à l'interne n'était avisé qu'un document avait été signé.

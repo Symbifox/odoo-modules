@@ -5,3 +5,4 @@ from . import test_reveal_link
 from . import test_recopie_apercu
 from . import test_correctifs_affichage
 from . import test_avis_interne
+from . import test_experience_signataire

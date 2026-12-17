@@ -582,6 +582,7 @@ class TestApercuRoutes(_Montage, BaseNeuve, HttpCase):
         req.action_send()
         self._sign(req, premier, {str(fem.id): "on"})
         page = self.url_open(self._url(req, second)).text
-        bloc = page[page.index("fem p3"):][:400]
+        # La pastille porte désormais numéro et étiquette : la valeur suit plus loin.
+        bloc = page[page.index("fem p3"):][:900]
         self.assertIn("✓", bloc)
         self.assertNotIn(">on<", bloc)

@@ -6,11 +6,11 @@ provable, tamper-evident simple electronic signature (SES), with an optional
 **PAdES digital seal** (a "signed / not altered" document in a PDF reader, the
 way DocuSeal does it).
 
-- **Version**: `18.0.3.27.0` — see [`CHANGELOG.md`](CHANGELOG.md).
+- **Version**: `18.0.3.33.1` — see [`CHANGELOG.md`](CHANGELOG.md).
 - **Licence**: **BUSL-1.1**. Production use is allowed for your **own internal
   business operations**; providing the module as a product or service to third
   parties (hosted, managed or resold) requires a written agreement. Converts to
-  **LGPL-3.0-or-later** on **2028-11-28**. See [`LICENSE`](LICENSE). It does not
+  **LGPL-3.0-or-later** on **2028-12-17**. See [`LICENSE`](LICENSE). It does not
   cover embedded third-party works (typefaces): see
   [`THIRD-PARTY.md`](THIRD-PARTY.md).
 - **Threat model & non-guarantees**: see [`SECURITY.md`](SECURITY.md).
@@ -67,6 +67,7 @@ signed document is then **posted back into the source record's thread**.
 - **Reusable field templates** (`bf.sign.field.template`) storing the layout **per signer rank**. Each pad also carries a **page anchor**: `Page fixe` keeps the stored number, `Dernière page` is resolved against the document at stamping time, so one saved layout fits documents of different lengths and follows the document if it is replaced. Existing layouts stay on `Page fixe`.
 - **Start from a template**: a « Partir d'un modèle » dropdown sits above the document upload. The chosen template brings its PDF when the request has none yet (an uploaded PDF is never replaced), and lays its pads once, on save, as soon as the request has as many signers as the template has ranks. A template keeps its document only when asked (template form, or « Enregistrer comme modèle »), so a signature block reused on different contracts never carries the last one along.
 - **A branded, responsive public signing page**: a rendered preview of the document with **numbered placement markers** (reading order), a live mirror of the signature and fields, explicit timestamped consent, and the option to **refuse**.
+- **Signing in place** (3.33): fields are filled inside their zone on the document, the signature is drawn in a bubble next to its zone, a fixed bar leads from one zone to the next, and « Signer maintenant » shows the steps the server actually runs. See "Signer experience" below.
 
 ### Signer identity
 - **A personal tokenised link** per signer (UUID, constant-time comparison), sent by email — the proof is control of the inbox.
@@ -230,6 +231,51 @@ shows the identity method by its label in the audit trail (the stored code, part
 of the hash chain, is untouched) and no longer truncates names and addresses; on
 the signing page a pad's label no longer slides under its numbered badge.
 
+## Signer experience (3.33)
+
+The public signing page is built around the document rather than around a form
+at the bottom of the page.
+
+- **Fields filled in place**: text, date, checkbox and choice-list fields are
+  typed inside their zone on the document. A zone too small to write in opens a
+  small bubble next to it instead. A checkbox ticks or unticks from a click
+  anywhere in its zone, numbered badge included, with a 10 px margin around it,
+  and ticks in place on a phone too.
+- **Signature and initials in a bubble** next to their zone (a bottom sheet on a
+  phone). A signature adopted once fills every signature zone of that signer.
+- **A fixed bar** with progress, « Suivant » (next) to the next zone left to
+  fill, then the consent box and « Signer maintenant ». « Refuser » (refuse) moves
+  to the ⋯ menu and opens a confirmation dialog in the company's colours.
+- **On sending**, the screen blurs and lists the steps the server really runs for
+  this signer (integrity check, recording, audit trail, stamping, timestamping,
+  certificate, seal, sending the copy or inviting the next signer, depending on
+  the request's settings), paced so each is readable; the last one stays in progress until the server
+  answers. An error brings the signer back to the page with nothing lost.
+- **Messages on the page** instead of browser alerts, pages rendered as they load
+  and again after a rotation, zoom, a warning before leaving a page with unsent
+  entries, and text entries kept in the tab's `sessionStorage` across a reload
+  (never the signature). Keyboard and screen-reader labels throughout; the
+  confirmation shows the signer's local time.
+- **French or English pages**: `?lang=`, then the language of the signer's
+  contact, then the browser. Emails and the sender's own text (consent wording,
+  field labels) are not translated.
+- **"Download to read"**: `/sign/<id>/<token>/preview` serves a copy watermarked
+  « NON VALIDE POUR SIGNATURE » / "NOT VALID FOR SIGNATURE" on every page, behind
+  the same gates as `/document`, never stored. It is a reading copy, not a
+  cryptographic guarantee.
+- **Without JavaScript** the original cards remain, with a note that drawing the
+  signature needs it. If the page script fails, or the PDF does not load within
+  25 s, the page falls back to those cards rather than staying inert.
+- **The server now refuses** a signature or initials with no visible pixel (or
+  with dimensions no pad can produce), and requires initials when the signer has
+  an initials pad. Both used to rest on the browser alone.
+- **Branding**: the page takes the colours (`report_brand_primary`,
+  `report_brand_dark`) and the logo of the request's company, through
+  `bf_onboarding_base`, so each company of a multi-company database signs under
+  its own brand.
+- ⚠️ The version adds a Python file (`controllers/i18n.py`): restart Odoo after
+  the upgrade.
+
 ## Dependencies
 
 **Odoo modules**: `mail`, `portal`, `bf_lexend`, `bf_onboarding_base`.
@@ -372,7 +418,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-11-28, this version converts automatically to
+- **Change Date**: on 2028-12-17, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 Embedded third-party works (typefaces) remain under their own licences: see

@@ -3,6 +3,7 @@ import binascii
 import hashlib
 import io
 import logging
+import math
 import os
 import re
 import uuid
@@ -2072,6 +2073,85 @@ class BfSignRequest(models.Model):
             _logger.exception("bf_sign: aperçu rempli impossible pour la demande %s",
                               self.id)
             return original
+
+    @api.model
+    def _public_l10n(self, lang="fr"):
+        """Libellés des pages publiques, pour un rendu hors du contrôleur."""
+        from ..controllers import i18n
+        return {"page_lang": i18n.normalize(lang) or "fr", "L": i18n.strings(lang),
+                "i18n_js": i18n.js_payload(lang), "vjs": i18n.js_payload(lang, "vjs")}
+
+    @api.model
+    def _watermark_pdf(self, pdf_bytes, main_text, band_text):
+        """Chaque page marquée en travers (``main_text``) et d'un bandeau (``band_text``).
+
+        Sert la copie de consultation : ce n'est pas une garantie
+        cryptographique (un PDF se retouche), c'est ce qui empêche une copie de
+        lecture de passer, de bonne foi, pour un exemplaire signé. Ce n'est
+        jamais le document qu'on signe ni celui qu'on scelle.
+        """
+        from PyPDF2 import PdfReader, PdfWriter
+        from reportlab.pdfgen import canvas
+
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+        writer = PdfWriter()
+        for page in reader.pages:
+            # Ce que le lecteur voit : la zone de rognage (un scan rogné garde
+            # sa mediabox entière), tournée selon /Rotate. On dessine dans ce
+            # repère-là, pour que la marque et le bandeau soient droits et en bas
+            # de la page affichée, pas d'une page couchée.
+            media, box = page.mediabox, page.cropbox
+            x0, y0 = float(box.left), float(box.bottom)
+            bw, bh = float(box.width), float(box.height)
+            rot = int(page.rotation or 0) % 360
+            pw, ph = (bh, bw) if rot in (90, 270) else (bw, bh)
+            buf = io.BytesIO()
+            c = canvas.Canvas(buf, pagesize=(max(float(media.right), x0 + bw),
+                                             max(float(media.top), y0 + bh)))
+            c.translate(x0, y0)
+            if rot == 90:
+                c.translate(bw, 0)
+                c.rotate(90)
+            elif rot == 180:
+                c.translate(bw, bh)
+                c.rotate(180)
+            elif rot == 270:
+                c.translate(0, bh)
+                c.rotate(270)
+            # En travers, centré, à la taille qui tient dans la diagonale.
+            c.saveState()
+            c.setFillColorRGB(0.70, 0.15, 0.12)
+            c.setFillAlpha(0.18)
+            diag = (pw ** 2 + ph ** 2) ** 0.5
+            size = 60.0
+            while size > 14 and c.stringWidth(main_text, "Helvetica-Bold", size) > diag * 0.78:
+                size -= 2
+            c.translate(pw / 2.0, ph / 2.0)
+            c.rotate(math.degrees(math.atan2(ph, pw)))
+            c.setFont("Helvetica-Bold", size)
+            c.drawCentredString(0, -size / 3.0, main_text)
+            c.restoreState()
+            # Bandeau lisible au bas de la page, même imprimée en gris.
+            c.saveState()
+            band_h = 18.0
+            c.setFillColorRGB(1, 1, 1)
+            c.setFillAlpha(0.85)
+            c.rect(0, 0, pw, band_h, stroke=0, fill=1)
+            c.setFillAlpha(1)
+            c.setFillColorRGB(0.70, 0.15, 0.12)
+            fsize = 8.0
+            while fsize > 4 and c.stringWidth(band_text, "Helvetica-Bold", fsize) > pw - 16:
+                fsize -= 0.5
+            c.setFont("Helvetica-Bold", fsize)
+            c.drawCentredString(pw / 2.0, (band_h - fsize) / 2.0 + 1, band_text)
+            c.restoreState()
+            c.save()
+            buf.seek(0)
+            page.merge_page(PdfReader(buf).pages[0])
+            writer.add_page(page)
+        out = io.BytesIO()
+        writer.write(out)
+        return out.getvalue()
 
     def _draw_field(self, c, field, x, y, w, h, ImageReader):
         signer = field.signer_id
