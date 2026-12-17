@@ -1,0 +1,84 @@
+{
+    "name": "Photos",
+    "version": "18.0.11.1.0",
+    "category": "Productivity",
+    "summary": "The household photo library in Nextcloud (Memories), and the register of photos shared with Pexels, Unsplash, Flickr and Wikimedia Commons",
+    "description": """
+The photos of a Symbifox Personal household live in its Nextcloud (Memories), never
+in Odoo: a photo library would turn a 0.4 GB household database into hundreds of GB.
+
+* A "Photos" app in the home screen opens Memories in a new tab (Nextcloud refuses
+  to be shown inside another site's frame).
+* With single sign-on between Odoo and Nextcloud (OpenID Connect), the person is
+  signed in to Nextcloud by their Symbifox session: no second password.
+* Contributions: a register of the photos sent to Pexels, Unsplash, Flickr or
+  Wikimedia Commons (file, platform, date, public page, alt text, keywords),
+  linked to the file in Nextcloud, never copied. A batch imports with its alt
+  text CSV. The RAW of a photo that went to a platform is kept by the RAW sort.
+* To consider: the candidates of the next batch as a mosaic like Memories
+  (justified rows by day, size slider, date scroller), kept or set aside one by
+  one or by selection, with keyboard shortcuts, stars, colour labels, burst
+  stacks, before / after, comparison of 2 to 4 photos, a daily share kept, and a
+  crop drawn on the original and rendered by the optional retouch service.
+* Storages (Configuration › Storages): the folders new photos are proposed from, each
+  checked at its own frequency (a folder of one's own Nextcloud, read with one's connection
+  through ``bf_nextcloud_browser``; or a folder a server script reads). A photo is known by
+  its file id, then by the SHA-1 of its content: two photos of the same name are two photos,
+  the same photo twice is one.
+* Photos: one mosaic for every status, a tab each with its count, ordered by date, Published
+  first, the pipeline's order, stars or storage; a search; the next photos read as one
+  scrolls. Mosaic, Pipeline, List and Map switch from one to another on the same photos.
+* Pipeline: the same entries as a board, one column per status. A photo the
+  platform accepted is marked Published by hand, with its page there.
+* A photo moves from any status to any other by hand (drag on the Pipeline, the
+  form's status bar, "Move to…"); a move that would expose its RAW to the purge or
+  redo its retouch is asked first. One viewer, with all its tools, opens from every
+  screen; retouching a photo keeps it.
+* Download: the retouched file, else the original, metadata kept; several photos
+  come as one .zip, streamed from Nextcloud with its exact length, by parts of at
+  most 300 MiB.
+* Map: photos with a position on an OpenStreetMap map (Leaflet 1.9.4, BSD-2-Clause,
+  bundled and loaded on demand). The position never reaches a shared page.
+* Shared pages: a page of photos (private link, or public once the household's
+  privacy assessment is done) served on its own host. Images are Nextcloud's
+  previews, relayed by Odoo without their metadata; nothing is copied, and no
+  share link exposes the original. A page can link to each photo's page on a
+  platform and to the RAW kept for it, and can follow its author's published
+  photos on a platform by itself.
+* The address comes from the system parameter ``bf_photos.nextcloud_url``, set when
+  the household Nextcloud is put in service. Without it, the tile says the library
+  is not open yet.
+
+Labels are written in English; French (Canada) comes from ``i18n/fr_CA.po``.
+    """,
+    "author": "Les services de consultation Blue Fox, Inc.",
+    "website": "https://symbifox.com",
+    "license": "Other proprietary",
+    "depends": ["base", "web"],
+    "data": [
+        "security/bf_photos_security.xml",
+        "security/ir.model.access.csv",
+        "data/bf_photo_storage_cron.xml",
+        "views/bf_photos_views.xml",
+        "views/bf_photo_storage_views.xml",
+        "views/bf_photo_contribution_views.xml",
+        "views/bf_photo_page_views.xml",
+        "views/bf_photo_page_templates.xml",
+    ],
+    "assets": {
+        "web.assets_backend": [
+            "bf_photos/static/src/photo_adjust.js",
+            "bf_photos/static/src/photo_actions.js",
+            "bf_photos/static/src/photo_actions.xml",
+            "bf_photos/static/src/view_switcher.js",
+            "bf_photos/static/src/view_switcher.xml",
+            "bf_photos/static/src/photo_views.js",
+            "bf_photos/static/src/mosaic/mosaic.js",
+            "bf_photos/static/src/mosaic/mosaic.xml",
+            "bf_photos/static/src/mosaic/mosaic.scss",
+        ],
+    },
+    "installable": True,
+    "application": True,
+    "auto_install": False,
+}

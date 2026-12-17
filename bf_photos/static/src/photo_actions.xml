@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="bf_photos.DownloadParts">
+        <Dialog title="props.title" size="'md'">
+            <p t-esc="props.intro"/>
+            <ol class="list-unstyled mb-0">
+                <li t-foreach="props.parts" t-as="part" t-key="part_index" class="mb-2">
+                    <a class="btn btn-secondary btn-sm o_bf_download_part" t-att-href="part.url" download="">⬇ <t t-esc="part.label"/></a>
+                </li>
+            </ol>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="props.close">Close</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

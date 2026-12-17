@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 18.0.11.0.0: the folders new photos are proposed from, and how often each is read. -->
+    <record id="view_storage_list" model="ir.ui.view">
+        <field name="name">bf.photo.storage.list</field>
+        <field name="model">bf.photo.storage</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="not active" decoration-danger="status == 'error'" decoration-warning="status == 'refused'">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="path"/>
+                <field name="interval_number" string="Every"/>
+                <field name="interval_type" nolabel="1"/>
+                <field name="last_check"/>
+                <field name="next_check" optional="show"/>
+                <field name="last_result" optional="show"/>
+                <field name="photo_count"/>
+                <field name="status" widget="badge" decoration-success="status == 'ok'" decoration-info="status in ('busy', 'never')"
+                       decoration-warning="status == 'refused'" decoration-danger="status == 'error'"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_storage_form" model="ir.ui.view">
+        <field name="name">bf.photo.storage.form</field>
+        <field name="model">bf.photo.storage</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_check_now" type="object" string="Check now" class="btn-primary"
+                            invisible="not id or not active"/>
+                    <button name="action_propose_anyway" type="object" string="Propose them anyway"
+                            invisible="status != 'refused'"
+                            confirm="Every photo found is proposed in To consider, by batches, at each check. Go on?"/>
+                    <button name="action_share_with_service" type="object" string="Share with the service account"
+                            invisible="not id or kind != 'nextcloud' or service_path"
+                            help="The viewer's large previews, the downloads and the Pexels batches read the photos through the household's service account: share the folder with it, read only."/>
+                    <field name="status" widget="statusbar" statusbar_visible="never,ok"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_photos" type="object" class="oe_stat_button" icon="fa-picture-o"
+                                invisible="not id">
+                            <field name="photo_count" widget="statinfo" string="Photos"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Paused" bg_color="text-bg-secondary" invisible="active"/>
+                    <div class="alert alert-danger" role="alert" invisible="not last_error">
+                        <field name="last_error" class="d-inline"/>
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="kind != 'nextcloud' or nextcloud_available">
+                        Connect your Nextcloud account first (Nextcloud › My connection), then come back: the folder is read with your own connection.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="kind != 'script'">
+                        A script of the server reads this folder by itself, with rules of its own. Here: its name, how often it is read, and pausing it.
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Phone camera"/></h1>
+                    </div>
+                    <group>
+                        <group string="Where">
+                            <!-- SFTP and WebDAV come with 18.0.12.0.0: a Nextcloud folder for now -->
+                            <field name="kind" readonly="1"/>
+                            <field name="nc_config" invisible="kind != 'nextcloud'" required="kind == 'nextcloud'"
+                                   readonly="first_scan_done or photo_count"/>
+                            <field name="path" placeholder="/Pictures/Camera" readonly="kind == 'script' or first_scan_done or photo_count"/>
+                            <field name="service_path" invisible="kind != 'nextcloud' or not service_path"/>
+                            <field name="platform"/>
+                            <field name="exclude" invisible="kind == 'script'" placeholder="screenshots&#10;whatsapp"/>
+                        </group>
+                        <group string="When">
+                            <label for="interval_number"/>
+                            <div class="d-flex gap-2">
+                                <field name="interval_number" class="oe_inline"/>
+                                <field name="interval_type" class="oe_inline"/>
+                            </div>
+                            <field name="first_scan" widget="radio" invisible="kind == 'script'"
+                                   readonly="first_scan_done"/>
+                            <field name="next_check"/>
+                            <field name="last_check"/>
+                            <field name="last_result"/>
+                            <field name="backlog" invisible="not backlog"/>
+                            <field name="active" widget="boolean_toggle" string="Checked"/>
+                        </group>
+                    </group>
+                    <field name="first_scan_done" invisible="1"/>
+                    <field name="nextcloud_available" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_storage_search" model="ir.ui.view">
+        <field name="name">bf.photo.storage.search</field>
+        <field name="model">bf.photo.storage</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="path"/>
+                <filter name="problems" string="With a problem" domain="[('last_error', '!=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Paused" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_storages" model="ir.actions.act_window">
+        <field name="name">Storages</field>
+        <field name="res_model">bf.photo.storage</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_storage_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a folder to read new photos from</p>
+            <p>Each storage is checked at its own frequency; the photos it has never seen arrive in To consider.</p>
+        </field>
+    </record>
+</odoo>

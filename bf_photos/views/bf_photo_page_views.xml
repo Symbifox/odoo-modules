@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_page_list" model="ir.ui.view">
+        <field name="name">bf.photo.page.list</field>
+        <field name="model">bf.photo.page</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="visibility"/>
+                <field name="published" widget="boolean_toggle"/>
+                <field name="photo_count" string="Photos"/>
+                <field name="write_date" string="Updated on" widget="date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_page_form" model="ir.ui.view">
+        <field name="name">bf.photo.page.form</field>
+        <field name="model">bf.photo.page</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open" type="object" string="Open the page" class="btn-primary"
+                            invisible="not published or not id"/>
+                    <button name="action_add_contributions" type="object" string="Add my contributions"
+                            invisible="not id"/>
+                    <button name="action_new_link" type="object" string="New secret link"
+                            invisible="visibility != 'private' or not id"
+                            confirm="Whoever has the current link will lose the page. Continue?"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. My photos on Pexels"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="slug"/>
+                            <field name="visibility" widget="radio"/>
+                            <field name="published"/>
+                        </group>
+                        <group>
+                            <field name="lang"/>
+                            <field name="follow_platform"/>
+                            <field name="url" widget="url" invisible="not url"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="intro" placeholder="A few words above the photos"/>
+                    <notebook>
+                        <page string="Photos" name="photos">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="nc_path"/>
+                                    <field name="caption"/>
+                                    <field name="alt_text"/>
+                                    <field name="public_url" widget="url"/>
+                                    <field name="raw_path" optional="show"/>
+                                    <field name="raw_url" widget="url" optional="show"/>
+                                    <button name="action_create_raw_link" type="object" string="Create the RAW link"
+                                            icon="fa-link" invisible="not raw_path or raw_url"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_page_add_form" model="ir.ui.view">
+        <field name="name">bf.photo.page.add.form</field>
+        <field name="model">bf.photo.page.add</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>Adds the photos you sent to this platform, with their alt text and their page on the platform. Photos already on the page are left out.</p>
+                <group>
+                    <field name="page_id" invisible="1"/>
+                    <field name="platform"/>
+                </group>
+                <footer>
+                    <button name="action_add" type="object" string="Add" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pages" model="ir.actions.act_window">
+        <field name="name">Shared pages</field>
+        <field name="res_model">bf.photo.page</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Share your photos on a page of your own</p>
+            <p>A page shows Nextcloud's previews of your photos, without their location, and can link to their page on Pexels and to the RAW you kept.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_pages" name="Shared pages" parent="menu_photos_root"
+              action="action_pages" sequence="18" groups="group_photo_pages"/>
+</odoo>

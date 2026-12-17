@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- 18.0.11.0.0: every storage Odoo reads, as soon as it is due (each has its own frequency). -->
+    <record id="cron_scan_storages" model="ir.cron">
+        <field name="name">Photos: check the storages</field>
+        <field name="model_id" ref="model_bf_photo_storage"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_scan()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

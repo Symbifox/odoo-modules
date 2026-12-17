@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_contribution_list" model="ir.ui.view">
+        <field name="name">bf.photo.contribution.list</field>
+        <field name="model">bf.photo.contribution</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('declined', 'withdrawn')" decoration-success="state == 'published'"
+                  js_class="bf_photos_list">
+                <field name="date_submitted"/>
+                <field name="date_published" optional="hide"/>
+                <field name="filename"/>
+                <field name="platform"/>
+                <field name="location" optional="show"/>
+                <field name="alt_text" optional="show"/>
+                <field name="batch" optional="hide"/>
+                <field name="storage_id" optional="hide"/>
+                <field name="license" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'kept'" decoration-info="state == 'prepared'"
+                       decoration-success="state == 'published'"
+                       decoration-muted="state in ('submitted', 'declined', 'withdrawn')"/>
+                <field name="rating" optional="show" string="★"/>
+                <field name="color" optional="hide"/>
+                <field name="located" optional="hide" string="📍"/>
+                <field name="enhance_requested" optional="show" string="🪄 asked on"/>
+                <field name="enhance_error" optional="show"/>
+                <field name="public_url" widget="url" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_contribution_form" model="ir.ui.view">
+        <field name="name">bf.photo.contribution.form</field>
+        <field name="model">bf.photo.contribution</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_keep" type="object" string="Keep" class="btn-primary"
+                            invisible="state not in ('to_consider', 'dismissed')"/>
+                    <button name="action_set_aside" type="object" string="Set it aside"
+                            invisible="state not in ('to_consider', 'kept', 'prepared')"/>
+                    <button name="action_open_viewer" type="object" string="🖼 Open in the viewer"
+                            class="btn-primary"/>
+                    <field name="retouch_service" invisible="1"/>
+                    <button name="action_open_enhance" type="object" string="🪄 Enhance the image"
+                            invisible="not retouch_service or state in ('submitted', 'published', 'declined', 'withdrawn')"/>
+                    <button name="action_mark_published" type="object" string="Mark as published"
+                            class="btn-primary" invisible="state not in ('submitted', 'prepared')"/>
+                    <button name="action_unmark_published" type="object" string="Back to Sent"
+                            invisible="state != 'published'"/>
+                    <button name="action_open_original" type="object" string="Open the original"
+                            class="btn-secondary" invisible="not source_path"/>
+                    <button name="action_open_nextcloud" type="object" string="Open in Nextcloud"
+                            class="btn-secondary" invisible="not nc_path"/>
+                    <button name="action_open_public_url" type="object" string="Open the public page"
+                            class="btn-secondary" invisible="not public_url"/>
+                    <button name="request_describe" type="object" string="Ask Gen again"
+                            class="btn-secondary" invisible="not retouch_service or state != 'prepared' or not nc_path or describe_requested or enhance_requested"
+                            help="Gen looks at the photo as it is now (cropped, adjusted) and rewrites its alt text and keywords, within the minute."/>
+                    <button name="action_download" type="object" string="⬇ Download"
+                            class="btn-secondary" invisible="not source_path and not nc_path"
+                            groups="bf_photos.group_photo_pages"/>
+                    <field name="state" widget="bf_photo_statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="alert alert-info" role="status" invisible="not retouch_service or not enhance_requested">
+                        🪄 Retouch asked (<field name="enhance_setting" readonly="1" class="d-inline"/>): it is redone within the minute.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="not retouch_service or not describe_requested">
+                        Gen is rewriting the texts of this photo: within the minute.
+                    </div>
+                    <div class="alert alert-warning d-flex align-items-center gap-2" role="alert" invisible="not retouch_service or not describe_error or describe_requested">
+                        <span>Gen could not rewrite the texts: <field name="describe_error" class="d-inline"/></span>
+                        <button name="request_describe" type="object" string="Ask Gen again" class="btn btn-sm btn-secondary"
+                                invisible="not retouch_service or state != 'prepared' or not nc_path"/>
+                    </div>
+                    <div class="alert alert-warning d-flex align-items-center gap-2" role="alert" invisible="not retouch_service or not enhance_error">
+                        <span>The last retouch failed: <field name="enhance_error" class="d-inline"/></span>
+                        <button name="action_retry_enhance" type="object" string="Try again" class="btn btn-sm btn-secondary"
+                                invisible="not retouch_service or enhance_requested or state not in ('kept', 'prepared')"/>
+                    </div>
+                    <field name="thumbnail" widget="image" class="oe_avatar" invisible="not thumbnail"/>
+                    <div class="oe_title">
+                        <label for="filename"/>
+                        <h1><field name="filename" placeholder="PXL_20261202_190910476__Lakeside.jpg"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="platform"/>
+                            <field name="date_submitted" invisible="state in ('to_consider', 'dismissed')"/>
+                            <field name="date_published" invisible="state != 'published'"/>
+                            <field name="batch"/>
+                            <field name="license"/>
+                        </group>
+                        <group>
+                            <field name="public_url" widget="url"/>
+                            <field name="nc_path"/>
+                            <field name="location"/>
+                            <field name="taken_on"/>
+                            <field name="taken_at"/>
+                            <field name="source_path" invisible="not source_path"/>
+                            <field name="storage_id" invisible="not storage_id"/>
+                            <field name="source_fileid" invisible="not source_fileid" groups="base.group_no_one"/>
+                            <field name="content_sha1" invisible="not content_sha1" groups="base.group_no_one"/>
+                            <field name="enhance_setting" invisible="not enhance_setting"/>
+                            <field name="rating"/>
+                            <field name="color"/>
+                            <label for="latitude" string="Position" invisible="not located"/>
+                            <div invisible="not located" class="d-flex gap-2">
+                                <field name="latitude" class="oe_inline"/>
+                                <field name="longitude" class="oe_inline"/>
+                                <field name="altitude" class="oe_inline"/> m
+                            </div>
+                            <field name="located" invisible="1"/>
+                            <label for="crop_w" string="Crop" invisible="not crop_w"/>
+                            <div invisible="not crop_w" class="text-muted">
+                                <field name="crop_ratio" class="oe_inline"/>
+                                (<field name="crop_w" class="oe_inline" widget="percentage"/> ×
+                                <field name="crop_h" class="oe_inline" widget="percentage"/>)
+                            </div>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="alt_text"/>
+                        <field name="keywords"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_contribution_search" model="ir.ui.view">
+        <field name="name">bf.photo.contribution.search</field>
+        <field name="model">bf.photo.contribution</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="filename"/>
+                <field name="alt_text"/>
+                <field name="keywords"/>
+                <field name="location"/>
+                <field name="batch"/>
+                <field name="storage_id"/>
+                <filter name="chosen" string="Chosen" domain="[('state', 'not in', ('to_consider', 'dismissed'))]"
+                        help="Kept, ready, sent, published, declined or withdrawn"/>
+                <separator/>
+                <filter name="to_consider" string="To consider" domain="[('state', '=', 'to_consider')]"/>
+                <filter name="kept" string="Kept" domain="[('state', '=', 'kept')]"/>
+                <filter name="prepared" string="Ready to upload" domain="[('state', '=', 'prepared')]"/>
+                <filter name="submitted" string="Sent · in review" domain="[('state', '=', 'submitted')]"/>
+                <filter name="published" string="Published" domain="[('state', '=', 'published')]"/>
+                <filter name="dismissed" string="Set aside" domain="[('state', '=', 'dismissed')]"/>
+                <filter name="declined" string="Declined" domain="[('state', '=', 'declined')]"/>
+                <filter name="withdrawn" string="Withdrawn" domain="[('state', '=', 'withdrawn')]"/>
+                <separator/>
+                <filter name="enhancing" string="🪄 Retouch asked" domain="[('enhance_requested', '!=', False)]"/>
+                <filter name="enhance_failed" string="⚠ Retouch failed" domain="[('enhance_error', '!=', False)]"/>
+                <separator/>
+                <filter name="rated" string="★★★ and more" domain="[('rating', '>=', 3)]"/>
+                <filter name="color_red" string="Red label" domain="[('color', '=', 'red')]"/>
+                <filter name="color_yellow" string="Yellow label" domain="[('color', '=', 'yellow')]"/>
+                <filter name="color_green" string="Green label" domain="[('color', '=', 'green')]"/>
+                <filter name="color_blue" string="Blue label" domain="[('color', '=', 'blue')]"/>
+                <separator/>
+                <filter name="located" string="With a position" domain="[('located', '=', True)]"/>
+                <filter name="not_located" string="Without a position" domain="[('located', '=', False)]"/>
+                <separator/>
+                <filter name="gone" string="Gone to a platform" domain="[('gone_to_platform', '=', True)]"/>
+                <separator/>
+                <filter name="no_public_url" string="No public page yet" domain="[('public_url', '=', False)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group by">
+                    <filter name="group_platform" string="Platform" context="{'group_by': 'platform'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_batch" string="Batch" context="{'group_by': 'batch'}"/>
+                    <filter name="group_storage" string="Storage" context="{'group_by': 'storage_id'}"/>
+                    <filter name="group_location" string="Location" context="{'group_by': 'location'}"/>
+                    <filter name="group_taken" string="Taken on" context="{'group_by': 'taken_on:day'}"/>
+                    <filter name="group_rating" string="Stars" context="{'group_by': 'rating'}"/>
+                    <filter name="group_color" string="Colour label" context="{'group_by': 'color'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_contributions" model="ir.actions.act_window">
+        <field name="name">Contributions</field>
+        <field name="res_model">bf.photo.contribution</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', 'not in', ('to_consider', 'dismissed'))]</field>
+        <field name="search_view_id" ref="view_contribution_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record the photos you share with Pexels, Unsplash, Flickr or Wikimedia Commons</p>
+            <p>Import a batch with its alt text CSV, or add a photo by hand. The RAW of a photo that went to a platform is kept.</p>
+        </field>
+    </record>
+
+    <record id="view_contribution_candidate_kanban" model="ir.ui.view">
+        <field name="name">bf.photo.contribution.kanban.candidate</field>
+        <field name="model">bf.photo.contribution</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <kanban create="false" default_order="taken_on desc, taken_at desc, filename desc" class="o_kanban_small_column"
+                    js_class="bf_photos_kanban">
+                <field name="state"/>
+                <field name="source_path"/>
+                <templates>
+                    <t t-name="card" class="p-0">
+                        <field name="thumbnail" widget="image" class="d-block w-100 text-center"
+                               options="{'img_class': 'img-fluid'}"/>
+                        <div class="p-2">
+                            <div class="small text-truncate" t-att-title="record.filename.value"><field name="filename"/></div>
+                            <div class="small text-muted"><field name="location"/> · <field name="taken_on"/></div>
+                            <div class="d-flex gap-1 mt-1">
+                                <button name="action_keep" type="object" class="btn btn-primary btn-sm"
+                                        invisible="state != 'to_consider'">Keep</button>
+                                <button name="action_set_aside" type="object" class="btn btn-secondary btn-sm"
+                                        invisible="state != 'to_consider'">Set it aside</button>
+                                <button name="action_reconsider" type="object" class="btn btn-secondary btn-sm"
+                                        invisible="state != 'dismissed'">Reconsider</button>
+                                <button name="action_open_original" type="object" class="btn btn-link btn-sm"
+                                        invisible="not source_path">Original</button>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_candidates" model="ir.actions.act_window">
+        <field name="name">To consider</field>
+        <field name="res_model">bf.photo.contribution</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('state', 'in', ('to_consider', 'dismissed'))]</field>
+        <field name="context">{'search_default_to_consider': 1}</field>
+        <field name="search_view_id" ref="view_contribution_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_contribution_candidate_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_contribution_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_contribution_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to consider</p>
+            <p>Photos proposed for your next batch appear here. Keep the ones you want to share; they move to Contributions as kept.</p>
+        </field>
+    </record>
+
+    <record id="view_contribution_import_form" model="ir.ui.view">
+        <field name="name">bf.photo.contribution.import.form</field>
+        <field name="model">bf.photo.contribution.import</field>
+        <field name="arch" type="xml">
+            <form string="Import a batch">
+                <group>
+                    <group>
+                        <field name="platform"/>
+                        <field name="state"/>
+                        <field name="date_submitted"/>
+                    </group>
+                    <group>
+                        <field name="batch" placeholder="2026-12-03 - UPLOADED"/>
+                        <field name="folder" placeholder="/Documents/Pexels/2026-12-03 - UPLOADED"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="csv_file" filename="csv_filename"/>
+                    <field name="csv_filename" invisible="1"/>
+                    <field name="filenames" placeholder="PXL_20261202_190910476__Lakeside.jpg"/>
+                </group>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_contribution_import" model="ir.actions.act_window">
+        <field name="name">Import a batch</field>
+        <field name="res_model">bf.photo.contribution.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- The pipeline: every state as a column, photos dragged from one to the next. -->
+    <record id="view_contribution_pipeline" model="ir.ui.view">
+        <field name="name">bf.photo.contribution.kanban.pipeline</field>
+        <field name="model">bf.photo.contribution</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" create="false" records_draggable="1" quick_create="false" js_class="bf_photos_kanban"
+                    default_order="taken_on desc, taken_at desc, filename desc" class="o_bf_pipeline">
+                <field name="state"/>
+                <field name="rating"/>
+                <field name="color"/>
+                <field name="enhance_requested"/>
+                <field name="enhance_error"/>
+                <field name="located"/>
+                <progressbar field="color" colors='{"red": "danger", "yellow": "warning", "green": "success", "blue": "info"}'/>
+                <templates>
+                    <t t-name="card" class="p-0">
+                        <field name="thumbnail" widget="image" class="d-block w-100 text-center"
+                               options="{'img_class': 'img-fluid'}"/>
+                        <div class="p-2">
+                            <div class="small text-truncate" t-att-title="record.filename.value"><field name="filename"/></div>
+                            <div class="small text-muted text-truncate">
+                                <t t-if="record.located.raw_value">📍 </t><field name="location"/> · <field name="taken_on"/>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-warning" t-if="record.rating.raw_value" t-esc="'★'.repeat(record.rating.raw_value)"/>
+                                <span t-if="record.enhance_requested.raw_value" class="badge text-bg-info">🪄</span>
+                                <span t-elif="record.enhance_error.raw_value" class="badge text-bg-warning"
+                                      t-att-title="record.enhance_error.value">⚠</span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_pipeline" model="ir.actions.act_window">
+        <field name="name">Pipeline</field>
+        <field name="res_model">bf.photo.contribution</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_contribution_search"/>
+        <field name="context">{'bf_photos_board': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_contribution_pipeline')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_contribution_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_contribution_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No photo in the pipeline yet</p>
+            <p>Photos proposed for your next batch start in To consider; drag a card between To consider, Kept and Set aside, or from Sent to Published once the platform has accepted the photo.</p>
+        </field>
+    </record>
+
+    <record id="action_candidates_mosaic" model="ir.actions.client">
+        <field name="name">Photos</field>
+        <field name="tag">bf_photos.candidates_mosaic</field>
+    </record>
+
+    <!-- 18.0.11.0.0: every photo, whatever its status, in four views that link to each other. -->
+    <record id="action_photo_list" model="ir.actions.act_window">
+        <field name="name">List</field>
+        <field name="res_model">bf.photo.contribution</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_contribution_search"/>
+        <field name="context">{'search_default_chosen': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_contribution_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_contribution_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No photo here</p>
+            <p>Take the Chosen filter off to see the photos to consider and those set aside.</p>
+        </field>
+    </record>
+
+    <record id="action_photos_map" model="ir.actions.client">
+        <field name="name">Map</field>
+        <field name="tag">bf_photos.candidates_mosaic</field>
+        <field name="params" eval="{'mode': 'map', 'filter': 'all'}"/>
+    </record>
+
+    <menuitem id="menu_candidates" name="Photos" parent="menu_photos_root"
+              action="action_candidates_mosaic" sequence="5"/>
+    <menuitem id="menu_pipeline" name="Pipeline" parent="menu_photos_root"
+              action="action_pipeline" sequence="7"/>
+    <menuitem id="menu_contributions" name="List" parent="menu_photos_root"
+              action="action_photo_list" sequence="10"/>
+    <menuitem id="menu_map" name="Map" parent="menu_photos_root"
+              action="action_photos_map" sequence="12"/>
+    <menuitem id="menu_photos_config" name="Configuration" parent="menu_photos_root" sequence="90"/>
+    <menuitem id="menu_storages" name="Storages" parent="menu_photos_config"
+              action="action_storages" sequence="10"/>
+    <menuitem id="menu_contribution_import" name="Import a batch" parent="menu_photos_config"
+              action="action_contribution_import" sequence="20"/>
+
+    <!-- Pexels has no upload API: the kept photos are copied to a dated folder, which the
+         person drags onto the upload page, then marked as sent. -->
+    <record id="action_server_prepare_batch" model="ir.actions.server">
+        <field name="name">Prepare the Pexels batch</field>
+        <field name="model_id" ref="model_bf_photo_contribution"/>
+        <field name="binding_model_id" ref="model_bf_photo_contribution"/>
+        <field name="binding_view_types">list</field>
+        <field name="groups_id" eval="[(4, ref('group_photo_pages'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_prepare_batch()</field>
+    </record>
+
+    <record id="action_server_mark_submitted" model="ir.actions.server">
+        <field name="name">Mark as sent</field>
+        <field name="model_id" ref="model_bf_photo_contribution"/>
+        <field name="binding_model_id" ref="model_bf_photo_contribution"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_mark_submitted()</field>
+    </record>
+
+    <record id="action_server_mark_published" model="ir.actions.server">
+        <field name="name">Mark as published</field>
+        <field name="model_id" ref="model_bf_photo_contribution"/>
+        <field name="binding_model_id" ref="model_bf_photo_contribution"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_mark_published()</field>
+    </record>
+
+    <!-- 18.0.9.0.0: each photo's best file (retouched, else the original), several as .zip files -->
+    <record id="action_server_download" model="ir.actions.server">
+        <field name="name">⬇ Download</field>
+        <field name="model_id" ref="model_bf_photo_contribution"/>
+        <field name="binding_model_id" ref="model_bf_photo_contribution"/>
+        <field name="binding_view_types">list,kanban</field>
+        <field name="groups_id" eval="[(4, ref('group_photo_pages'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_download()</field>
+    </record>
+
+    <record id="view_enhance_form" model="ir.ui.view">
+        <field name="name">bf.photo.enhance.form</field>
+        <field name="model">bf.photo.enhance</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>The retouch is redone from the original, within the minute; the alt text and keywords are kept.</p>
+                <group>
+                    <field name="setting" widget="radio"/>
+                </group>
+                <p class="text-muted small" invisible="setting in ('minimal', 'auto')">
+                    A stronger setting: it may clip reds and yellows, or block the shadows. Ask for Minimal to go back.
+                </p>
+                <p class="text-muted small">A photo not kept yet is kept first: retouching it is choosing it.</p>
+                <field name="contribution_ids" widget="many2many_tags" readonly="1"/>
+                <footer>
+                    <button name="action_confirm" type="object" string="🪄 Enhance" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_enhance_wizard" model="ir.actions.act_window">
+        <field name="name">🪄 Enhance the image</field>
+        <field name="res_model">bf.photo.enhance</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_bf_photo_contribution"/>
+        <field name="binding_view_types">list</field>
+    </record>
+</odoo>

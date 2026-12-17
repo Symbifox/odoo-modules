@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_photo_contribution_user,bf.photo.contribution user,model_bf_photo_contribution,base.group_user,1,1,1,1
+access_bf_photo_contribution_import_user,bf.photo.contribution.import user,model_bf_photo_contribution_import,base.group_user,1,1,1,1
+access_bf_photo_page_publisher,bf.photo.page publisher,model_bf_photo_page,group_photo_pages,1,1,1,1
+access_bf_photo_page_line_publisher,bf.photo.page.line publisher,model_bf_photo_page_line,group_photo_pages,1,1,1,1
+access_bf_photo_page_add_publisher,bf.photo.page.add publisher,model_bf_photo_page_add,group_photo_pages,1,1,1,1
+access_bf_photo_enhance_user,bf.photo.enhance user,model_bf_photo_enhance,base.group_user,1,1,1,1
+access_bf_photo_storage_user,bf.photo.storage user,model_bf_photo_storage,base.group_user,1,1,1,1

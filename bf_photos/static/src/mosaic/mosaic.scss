@@ -1,0 +1,155 @@
+// Photos › To consider: justified mosaic. No min()/max()/clamp() mixing units (libsass).
+.o_bf_mosaic {
+    .o_bf_mosaic_scroller { padding-right: 4rem !important; }
+    .o_bf_mosaic_row { gap: 4px; margin-bottom: 4px; }
+    .o_bf_tile {
+        position: relative;
+        overflow: hidden;
+        flex: none;
+        background-color: rgba(127, 127, 127, 0.12);
+        img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+        .o_bf_check { position: absolute; top: 6px; left: 6px; opacity: 0; transition: opacity .1s; }
+        .o_bf_status { position: absolute; top: 6px; right: 6px; font-size: 0.7rem; pointer-events: auto; }
+        .o_bf_actions {
+            position: absolute; left: 0; right: 0; bottom: 0; padding: 6px;
+            display: flex; gap: 4px; flex-wrap: wrap; opacity: 0; transition: opacity .1s;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+        }
+        &:hover .o_bf_check, &:hover .o_bf_actions, &.o_bf_selected .o_bf_check { opacity: 1; }
+        &.o_bf_selected img { transform: scale(0.9); transition: transform .1s; }
+        &.o_bf_selected { outline: 3px solid $o-brand-primary; outline-offset: -3px; }
+    }
+    .o_bf_rail {
+        position: absolute; top: 0; right: 0; bottom: 0; width: 3.5rem;
+        cursor: ns-resize; user-select: none; touch-action: none;
+        .o_bf_tick {
+            position: absolute; right: 0.6rem; width: 0.35rem; height: 1px;
+            background-color: rgba(127, 127, 127, 0.5);
+        }
+        .o_bf_tick_label {
+            width: auto; height: auto; background: none; font-size: 0.7rem;
+            transform: translateY(-50%); white-space: nowrap; color: $o-gray-700;
+        }
+        .o_bf_now { position: absolute; right: 0; width: 100%; height: 2px; background-color: $o-brand-primary; }
+        .o_bf_bubble {
+            position: absolute; right: 3.75rem; padding: 0.2rem 0.6rem; border-radius: 1rem;
+            background-color: $o-brand-primary; color: #fff; font-size: 0.8rem; white-space: nowrap;
+            transform: translateY(-50%); pointer-events: none; z-index: 2;
+        }
+    }
+    .o_bf_viewer {
+        position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1050;
+        background-color: rgba(0, 0, 0, 0.92);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        img { max-width: 100vw; max-height: 85vh; object-fit: contain; }
+        .o_bf_viewer_bar { color: #eee; padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
+        > button { position: absolute; background: none; border: 0; color: #fff; font-size: 2.5rem; padding: 1rem; }
+        .o_bf_viewer_close { top: 0; right: 0; }
+        .o_bf_viewer_prev { left: 0; top: 50%; transform: translateY(-50%); }
+        .o_bf_viewer_next { right: 0; top: 50%; transform: translateY(-50%); }
+    }
+    // 18.0.8.0.0: stars, labels, bursts, before/after, crop, compare, map
+    .o_bf_tile {
+        .o_bf_color { position: absolute; left: 6px; bottom: 6px; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8); }
+        .o_bf_rating { position: absolute; right: 6px; bottom: 6px; color: #ffc107; font-size: 0.8rem; text-shadow: 0 0 3px #000; pointer-events: none; }
+        .o_bf_stack { position: absolute; left: 32px; top: 5px; border: 0; font-size: 0.7rem; opacity: 0.85; }
+        &:hover .o_bf_rating, &:hover .o_bf_color { opacity: 0; }
+        &.o_bf_stack_closed { box-shadow: 4px -4px 0 -1px rgba(127, 127, 127, 0.55), 8px -8px 0 -2px rgba(127, 127, 127, 0.3); }
+        &.o_bf_in_stack { outline: 2px dashed rgba(127, 127, 127, 0.6); outline-offset: -2px; }
+    }
+    .o_bf_color_red { background-color: #dc3545; }
+    .o_bf_color_yellow { background-color: #ffc107; }
+    .o_bf_color_green { background-color: #198754; }
+    .o_bf_color_blue { background-color: #0d6efd; }
+    .o_bf_color_purple { background-color: #6f42c1; }
+    .o_bf_help kbd { margin-right: 0.25rem; }
+    .o_bf_stars {
+        display: inline-flex;
+        .o_bf_star { background: none; border: 0; padding: 0 1px; color: rgba(255, 255, 255, 0.35); font-size: 1.1rem; line-height: 1; }
+        .o_bf_star_on { color: #ffc107; }
+    }
+    .o_bf_ba {
+        position: relative; display: grid;
+        > img { grid-area: 1 / 1; max-width: 100vw; max-height: 85vh; object-fit: contain; }
+        .o_bf_ba_line { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; pointer-events: none; }
+        .o_bf_ba_range { position: absolute; left: 0; right: 0; bottom: 8px; width: 100%; }
+        .o_bf_ba_label { position: absolute; top: 8px; padding: 0.1rem 0.5rem; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 0.75rem; border-radius: 0.25rem; }
+        .o_bf_ba_label_before { left: 8px; }
+        .o_bf_ba_label_after { right: 8px; }
+    }
+    .o_bf_puburl { width: 18rem; max-width: 60vw; }
+    .o_bf_crop_tools { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; justify-content: center; padding: 0.5rem; }
+    // a margin around the photo takes the pointer too: a drag started just off its edge
+    // still draws (the point is brought back onto the photo)
+    .o_bf_crop_stage {
+        touch-action: none; user-select: none; cursor: crosshair; line-height: 0; padding: 1.25rem;
+    }
+    .o_bf_crop_frame {
+        position: relative; overflow: hidden;
+        img, canvas { max-width: 92vw; max-height: 56vh; display: block; }
+        .o_bf_crop_box {
+            position: absolute; border: 2px solid #fff; cursor: move;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+            background-image: linear-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.35) 1px, transparent 1px);
+            background-size: 33.333% 33.333%; background-position: -1px -1px;
+        }
+        .o_bf_crop_handle {
+            position: absolute; width: 18px; height: 18px; background: #fff;
+            border: 1px solid rgba(0, 0, 0, 0.45);
+        }
+        .o_bf_crop_nw { top: 0; left: 0; cursor: nwse-resize; }
+        .o_bf_crop_ne { top: 0; right: 0; cursor: nesw-resize; }
+        .o_bf_crop_sw { bottom: 0; left: 0; cursor: nesw-resize; }
+        .o_bf_crop_se { bottom: 0; right: 0; cursor: nwse-resize; }
+    }
+    // 18.0.10.0.0: Adjust
+    .o_bf_adjust_sliders {
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0 1.25rem;
+        width: 100%; max-width: 70rem; padding: 0 1rem; color: #fff; font-size: 0.8rem;
+        .o_bf_adjust_slider { margin: 0; user-select: none; }
+    }
+    .o_bf_compare {
+        position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1050;
+        background-color: rgba(0, 0, 0, 0.94); padding: 3rem 1rem 1rem;
+        > .o_bf_viewer_close { position: absolute; top: 0; right: 0; background: none; border: 0; color: #fff; font-size: 2.5rem; padding: 0.5rem 1rem; }
+        .o_bf_compare_grid { display: grid; gap: 0.5rem; height: 100%; grid-template-columns: 1fr 1fr; }
+        .o_bf_compare_3 { grid-template-columns: 1fr 1fr 1fr; }
+        .o_bf_compare_4 { grid-template-rows: 1fr 1fr; }
+        .o_bf_compare_cell {
+            display: flex; flex-direction: column; min-height: 0; min-width: 0;
+            img { flex: 1; min-height: 0; width: 100%; object-fit: contain; cursor: zoom-in; }
+            .o_bf_viewer_bar { color: #eee; display: flex; gap: 0.5rem; align-items: center; justify-content: center; padding: 0.4rem; flex-wrap: wrap; }
+        }
+    }
+    .o_bf_map { width: 100%; }
+}
+.o_bf_photo_pin {
+    img { width: 52px; height: 52px; object-fit: cover; border: 2px solid #fff; border-radius: 6px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+    .o_bf_pin_count {
+        position: absolute; right: -8px; top: -8px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px;
+        background-color: $o-brand-primary; color: #fff; font-size: 0.75rem; line-height: 22px; text-align: center;
+    }
+}
+
+// Pipeline board: thumbnails kept short, the cards stay scannable.
+.o_bf_pipeline .o_kanban_record img { max-height: 150px; width: 100%; object-fit: cover; }
+
+// 18.0.11.0.0: the view switcher (mosaic, Pipeline, List) and the groups of an order
+.o_bf_switcher {
+    .o_bf_help_pop {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        z-index: 20;
+        margin-top: 0.25rem;
+        min-width: 22rem;
+        kbd { margin-right: 0.25rem; }
+    }
+}
+.o_bf_mosaic {
+    .o_bf_tabs .badge { font-weight: normal; }
+    .o_bf_tick_group {
+        font-weight: bold;
+        color: $o-brand-primary;
+    }
+}

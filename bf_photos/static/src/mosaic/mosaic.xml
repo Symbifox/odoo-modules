@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="bf_photos.PhotoStars">
+        <span class="o_bf_stars" role="group" aria-label="Stars">
+            <t t-foreach="[1, 2, 3, 4, 5]" t-as="n" t-key="n">
+                <button type="button" class="o_bf_star" t-att-class="{ 'o_bf_star_on': (rec.rating or 0) >= n }"
+                        t-att-title="n + ' ★'" t-on-click.stop="() => this.rate([rec.id], rec.rating === n ? 0 : n)">★</button>
+            </t>
+        </span>
+    </t>
+
+    <t t-name="bf_photos.PhotoMove">
+        <select class="form-select form-select-sm w-auto o_bf_move" aria-label="Move to"
+                t-on-change="(ev) => this.onMoveSelect(moveIds, ev)">
+            <option value="">Move to…</option>
+            <t t-foreach="stateOptions" t-as="opt" t-key="opt[0]">
+                <option t-att-value="opt[0]" t-att-disabled="moveFrom === opt[0]" t-esc="opt[1]"/>
+            </t>
+        </select>
+    </t>
+
+    <t t-name="bf_photos.PhotoMosaic">
+        <div class="o_action o_bf_mosaic d-flex flex-column h-100">
+            <!-- 18.0.11.0.0: a tab per status, with its count; the views; the order and the search -->
+            <div class="o_bf_mosaic_tabs d-flex flex-wrap align-items-center gap-2 px-3 pt-2">
+                <div class="btn-group flex-wrap o_bf_tabs" role="tablist" aria-label="Status">
+                    <t t-foreach="tabs" t-as="tab" t-key="tab.key">
+                        <button type="button" class="btn btn-sm" role="tab" t-att-data-tab="tab.key"
+                                t-att-aria-selected="state.filter === tab.key ? 'true' : 'false'"
+                                t-att-class="state.filter === tab.key ? 'btn-primary' : 'btn-secondary'"
+                                t-on-click="() => this.setFilter(tab.key)">
+                            <t t-esc="tab.label"/> <span class="badge rounded-pill text-bg-light ms-1" t-esc="tab.count"/>
+                        </button>
+                    </t>
+                </div>
+                <div class="ms-auto">
+                    <PhotoViewSwitcher current="state.mode === 'map' ? 'map' : 'mosaic'" onSwitch.bind="switchView"
+                                       help="state.help" onHelp="() => { state.help = !state.help; }"/>
+                </div>
+            </div>
+            <div class="o_bf_mosaic_search d-flex flex-wrap align-items-center gap-2 px-3 py-2">
+                <span t-if="state.extraLabel" class="badge text-bg-info d-inline-flex align-items-center gap-1 o_bf_extra">
+                    <t t-esc="state.extraLabel"/>
+                    <button type="button" class="btn-close btn-close-white ms-1" style="font-size: .6rem;" aria-label="Show every photo"
+                            title="Show every photo" t-on-click="clearExtra"/>
+                </span>
+                <input type="search" class="form-control form-control-sm o_bf_search_text" style="max-width: 16rem;"
+                       placeholder="Search a name, place, keyword, batch…" aria-label="Search"
+                       t-att-value="state.search.text" t-on-input="onSearchInput"/>
+                <select class="form-select form-select-sm w-auto o_bf_search_stars" aria-label="Stars"
+                        t-on-change="onStars">
+                    <option value="0" t-att-selected="!state.search.stars">Any stars</option>
+                    <t t-foreach="[1, 2, 3, 4, 5]" t-as="n" t-key="n">
+                        <option t-att-value="n" t-att-selected="state.search.stars === n" t-esc="'★'.repeat(n) + (n &lt; 5 ? ' +' : '')"/>
+                    </t>
+                </select>
+                <select class="form-select form-select-sm w-auto o_bf_search_color" aria-label="Colour label"
+                        t-on-change="(ev) => this.setSearch('color', ev.target.value)">
+                    <option value="" t-att-selected="!state.search.color">Any label</option>
+                    <option value="red" t-att-selected="state.search.color === 'red'">Red</option>
+                    <option value="yellow" t-att-selected="state.search.color === 'yellow'">Yellow</option>
+                    <option value="green" t-att-selected="state.search.color === 'green'">Green</option>
+                    <option value="blue" t-att-selected="state.search.color === 'blue'">Blue</option>
+                    <option value="purple" t-att-selected="state.search.color === 'purple'">Purple</option>
+                </select>
+                <select class="form-select form-select-sm w-auto o_bf_search_located" aria-label="Position"
+                        t-on-change="(ev) => this.setSearch('located', ev.target.value)">
+                    <option value="" t-att-selected="!state.search.located">With or without a position</option>
+                    <option value="yes" t-att-selected="state.search.located === 'yes'">📍 With a position</option>
+                    <option value="no" t-att-selected="state.search.located === 'no'">Without a position</option>
+                </select>
+                <select t-if="state.storages.length" class="form-select form-select-sm w-auto o_bf_search_storage" aria-label="Storage"
+                        t-on-change="(ev) => this.setSearch('storage', ev.target.value)">
+                    <option value="" t-att-selected="!state.search.storage">Every storage</option>
+                    <t t-foreach="state.storages" t-as="st" t-key="st.id">
+                        <option t-att-value="st.id" t-att-selected="state.search.storage == st.id" t-esc="st.name"/>
+                    </t>
+                    <option value="none" t-att-selected="state.search.storage === 'none'">No storage</option>
+                </select>
+                <button t-if="searching" type="button" class="btn btn-sm btn-link" t-on-click="clearSearch">Clear the search</button>
+                <label class="d-flex align-items-center gap-1 mb-0 small ms-auto">Order
+                    <select class="form-select form-select-sm w-auto o_bf_sort" aria-label="Order" t-on-change="setSort">
+                        <t t-foreach="sortOptions" t-as="o" t-key="o[0]">
+                            <option t-att-value="o[0]" t-att-selected="effectiveSort === o[0]" t-esc="o[1]"/>
+                        </t>
+                    </select>
+                </label>
+            </div>
+            <div class="o_bf_mosaic_bar d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-bottom">
+                <span class="text-muted small" t-if="!state.loading">
+                    <t t-esc="state.index.total"/> photo(s)
+                    <t t-if="state.more"> · <t t-esc="state.records.length"/> shown, the next ones as you scroll</t>
+                    <t t-if="state.mode === 'map'"> · <t t-esc="state.records.length - located.length"/> without a position</t>
+                </span>
+                <button t-if="state.records.length and !allSelected" type="button" class="btn btn-sm btn-link"
+                        t-on-click="selectAll" title="Ctrl+A">Select all</button>
+                <t t-if="state.selected.size">
+                    <span class="ms-2 fw-bold"><t t-esc="state.selected.size"/> selected</span>
+                    <button t-if="selCan('canKeep')" type="button" class="btn btn-sm btn-primary"
+                            t-on-click="() => this.keep(selectedIds)">Keep</button>
+                    <button t-if="selCan('canEnhance')" type="button" class="btn btn-sm btn-primary"
+                            t-on-click="() => this.enhance(selectedIds)">🪄 Enhance the image</button>
+                    <button t-if="canCompare" type="button" class="btn btn-sm btn-secondary"
+                            t-on-click="openCompare" title="C">Compare</button>
+                    <button t-if="selCan('canSetAside')" type="button" class="btn btn-sm btn-secondary"
+                            t-on-click="() => this.setAside(selectedIds)">Set it aside</button>
+                    <button t-if="selCan('canReconsider')" type="button" class="btn btn-sm btn-secondary"
+                            t-on-click="() => this.reconsider(selectedIds)">Reconsider</button>
+                    <t t-call="bf_photos.PhotoMove">
+                        <t t-set="moveIds" t-value="selectedIds"/>
+                        <t t-set="moveFrom" t-value="false"/>
+                    </t>
+                    <button type="button" class="btn btn-sm btn-secondary" title="D"
+                            t-on-click="() => this.download(selectedIds)">⬇ Download</button>
+                    <button type="button" class="btn btn-sm btn-link" t-on-click="unselectAll">Unselect all</button>
+                </t>
+                <div class="ms-auto d-flex align-items-center gap-2 small text-muted">
+                    <span t-if="state.queue.waiting" class="badge text-bg-info"
+                          t-att-title="queueTitle">
+                        🪄 <t t-esc="state.queue.waiting"/> waiting
+                    </span>
+                    <span t-if="state.queue.failed" class="d-inline-flex align-items-center gap-1">
+                        <span class="badge text-bg-warning">⚠ <t t-esc="state.queue.failed"/> failed</span>
+                        <button type="button" class="btn btn-sm btn-link p-0" t-on-click="retryFailed">Try again</button>
+                    </span>
+                    <label t-if="state.mode === 'grid'" class="d-flex align-items-center gap-1 mb-0" title="Photos taken within 3 seconds of each other">
+                        <input type="checkbox" class="form-check-input mt-0" t-att-checked="state.stacks" t-on-change="toggleStacks"/>
+                        Stack bursts
+                    </label>
+                    <label t-if="state.mode === 'grid'" class="d-flex align-items-center gap-2 mb-0">Size
+                        <input type="range" min="100" max="320" step="10" t-att-value="state.height"
+                               t-on-input="onSize"/>
+                    </label>
+                </div>
+            </div>
+            <div t-if="state.queue.stalled_minutes" class="alert alert-danger rounded-0 mb-0 py-2 px-3" role="alert">
+                The retouch has not run for <t t-esc="state.queue.stalled_minutes"/> minutes: the photos asked with 🪄 are waiting. Tell your administrator.
+            </div>
+            <div t-if="state.help" class="o_bf_help border-bottom px-3 py-2 small">
+                <span t-foreach="shortcuts" t-as="s" t-key="s[0]" class="me-3 text-nowrap">
+                    <kbd t-esc="s[0]"/> <t t-esc="s[1]"/>
+                </span>
+            </div>
+            <div class="o_bf_mosaic_body position-relative flex-grow-1 overflow-hidden">
+                <div t-if="state.mode === 'map'" class="o_bf_map h-100" t-ref="map"/>
+                <t t-else="">
+                <div class="o_bf_mosaic_scroller h-100 overflow-auto px-3 pb-5" t-ref="scroller" t-on-scroll="onScroll">
+                    <div t-if="!state.loading and !state.records.length" class="o_view_nocontent">
+                        <div class="o_nocontent_help">
+                            <p class="o_view_nocontent_smiling_face">Nothing here</p>
+                            <p t-esc="emptyHelp"/>
+                        </div>
+                    </div>
+                    <section t-foreach="sections" t-as="sec" t-key="sec.key" class="pt-3"
+                             t-att-data-key="sec.key" t-att-data-day="sec.day" t-att-data-month="sec.month" t-att-data-dom="sec.dayOfMonth"
+                             t-att-data-label="sec.label">
+                        <h1 t-if="sec.segment" class="o_bf_mosaic_group h5 border-bottom pb-1 mb-2 mt-2">
+                            <t t-esc="sec.segment.label"/> <span class="badge rounded-pill text-bg-secondary fw-normal ms-1" t-esc="sec.segment.count"/>
+                        </h1>
+                        <h2 class="o_bf_mosaic_day h6 d-flex align-items-center gap-2">
+                            <input type="checkbox" class="form-check-input mt-0"
+                                   t-att-checked="sec.ids.every((id) => state.selected.has(id))"
+                                   t-on-click="() => this.toggleDay(sec)"/>
+                            <t t-esc="sec.label"/>
+                            <span t-if="sec.quota" class="badge fw-normal" t-att-class="sec.quota.cls"
+                                  t-att-title="sec.quota.title" t-esc="sec.quota.text"/>
+                        </h2>
+                        <div t-foreach="sec.rows" t-as="row" t-key="row_index" class="o_bf_mosaic_row d-flex">
+                            <div t-foreach="row" t-as="item" t-key="item.id" class="o_bf_tile"
+                                 t-att-class="{ 'o_bf_selected': state.selected.has(item.id), 'o_bf_in_stack': item.stackOpen, 'o_bf_stack_closed': item.stack and !item.stackOpen }"
+                                 t-attf-style="width: {{item.w}}px; height: {{item.h}}px;">
+                                <img t-att-src="thumb(item.rec)" t-att-alt="item.rec.filename" loading="lazy"
+                                     t-on-click="() => this.clickPhoto(item.id)"/>
+                                <span t-if="item.rec.color" class="o_bf_color" t-attf-class="o_bf_color_{{item.rec.color}}"/>
+                                <input type="checkbox" class="form-check-input o_bf_check"
+                                       t-att-checked="state.selected.has(item.id)" t-on-click.stop="() => this.toggle(item.id)"/>
+                                <span t-if="statusLabel(item.rec)" class="o_bf_status badge"
+                                      t-att-class="statusClass(item.rec)" t-att-title="item.rec.enhance_error or ''"
+                                      t-esc="statusLabel(item.rec)"/>
+                                <button t-if="item.stack and item.stackFirst" type="button" class="o_bf_stack badge text-bg-dark"
+                                        t-att-title="stackTitle(item.stackOpen)"
+                                        t-on-click.stop="() => this.toggleStack(item.stackLead)">
+                                    <t t-if="item.stackOpen">⊟</t><t t-else="">▣</t> <t t-esc="item.stack"/>
+                                </button>
+                                <span t-if="item.rec.rating" class="o_bf_rating" t-esc="stars(item.rec.rating)"/>
+                                <div class="o_bf_actions">
+                                    <button t-if="canKeep(item.rec)" type="button" class="btn btn-sm btn-primary"
+                                            t-on-click.stop="() => this.keep([item.id])" title="Keep (P)">Keep</button>
+                                    <button t-if="canEnhance(item.rec)" type="button" class="btn btn-sm btn-primary"
+                                            t-on-click.stop="() => this.enhance([item.id])" title="Enhance the image (E)">🪄</button>
+                                    <button t-if="canSetAside(item.rec)" type="button" class="btn btn-sm btn-light"
+                                            t-on-click.stop="() => this.setAside([item.id])" title="Set it aside (X)">Set it aside</button>
+                                    <button t-if="canReconsider(item.rec)" type="button" class="btn btn-sm btn-light"
+                                            t-on-click.stop="() => this.reconsider([item.id])" title="Reconsider (U)">Reconsider</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <div t-if="state.more" class="text-center text-muted small py-3">
+                        <button type="button" class="btn btn-sm btn-link" t-on-click="() => this.loadMore()">Show more photos</button>
+                    </div>
+                </div>
+                <div class="o_bf_rail" t-ref="rail" t-on-pointermove="railMove" t-on-pointerdown="railDown"
+                     t-on-pointerup="railUp" t-on-pointerleave="railLeave">
+                    <t t-foreach="state.ticks" t-as="tick" t-key="tick_index">
+                        <div class="o_bf_tick" t-att-class="{ 'o_bf_tick_label': tick.label, 'o_bf_tick_group': tick.segment }"
+                             t-attf-style="top: {{tick.top}}%;" t-esc="tick.label"/>
+                    </t>
+                    <div class="o_bf_now" t-attf-style="top: {{state.now}}%;"/>
+                    <div t-if="state.bubble" class="o_bf_bubble" t-attf-style="top: {{state.bubble.top}}px;"
+                         t-esc="state.bubble.label"/>
+                </div>
+                </t>
+            </div>
+
+            <div t-if="state.compare" class="o_bf_compare">
+                <button type="button" class="o_bf_viewer_close" t-on-click="() => { state.compare = null; }" aria-label="Close">×</button>
+                <div class="o_bf_compare_grid" t-att-class="'o_bf_compare_' + compared.length">
+                    <div t-foreach="compared" t-as="rec" t-key="rec.id" class="o_bf_compare_cell">
+                        <img t-att-src="large(rec)" t-att-alt="rec.filename" t-on-click="() => this.compareOpen(rec)" t-on-error="(ev) => this.fallback(ev, rec)"/>
+                        <div class="o_bf_viewer_bar">
+                            <span class="small text-truncate"><t t-esc="rec.filename"/></span>
+                            <t t-call="bf_photos.PhotoStars"/>
+                            <button t-if="canKeep(rec)" type="button" class="btn btn-sm btn-primary"
+                                    t-on-click="() => this.compareApply('action_keep', rec)">Keep</button>
+                            <button t-if="canSetAside(rec)" type="button" class="btn btn-sm btn-light"
+                                    t-on-click="() => this.compareApply('action_set_aside', rec)">Set it aside</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div t-if="viewed" class="o_bf_viewer" t-on-click.self="closeViewer">
+                <button type="button" class="o_bf_viewer_close" t-on-click="closeViewer" aria-label="Close">×</button>
+                <t t-if="state.crop">
+                    <div class="o_bf_crop_tools">
+                        <div class="btn-group">
+                            <t t-foreach="cropRatios" t-as="cr" t-key="cr[0]">
+                                <button type="button" class="btn btn-sm"
+                                        t-att-class="state.crop.ratio === cr[0] ? 'btn-light' : 'btn-outline-light'"
+                                        t-att-disabled="!state.crop.ready"
+                                        t-on-click="() => this.setCropRatio(cr[0])" t-esc="cr[1]"/>
+                            </t>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-light" t-on-click="flipCrop"
+                                t-att-disabled="!state.crop.ready or state.crop.ratio === 'free' or state.crop.ratio === '1:1'"
+                                title="Portrait or landscape"><t t-if="state.crop.portrait">Landscape</t><t t-else="">Portrait</t></button>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-outline-light" t-on-click="() => this.turnAdjust(-1)" t-att-disabled="!state.crop.ready"
+                                    title="Turn a quarter anticlockwise" aria-label="Turn a quarter anticlockwise">⟲</button>
+                            <button type="button" class="btn btn-sm btn-outline-light" t-on-click="() => this.turnAdjust(1)" t-att-disabled="!state.crop.ready"
+                                    title="Turn a quarter clockwise" aria-label="Turn a quarter clockwise">⟳</button>
+                        </div>
+                        <span class="small text-white-50">Drag the corners of the frame, or draw a new one across the photo; drag it to move it.</span>
+                    </div>
+                    <div class="o_bf_crop_stage" t-on-pointerdown="cropDown" t-on-pointermove="cropMove"
+                         t-on-pointerup="cropUp" t-on-pointercancel="cropUp">
+                        <div class="o_bf_crop_frame">
+                            <img class="d-none" t-att-src="original(viewed)" alt="" t-on-load="onAdjustLoad" t-on-error="onAdjustError"/>
+                            <canvas t-ref="cropImg" class="o_bf_adjust_canvas" t-att-aria-label="viewed.filename"/>
+                            <div class="o_bf_crop_box" t-att-style="cropStyle()">
+                                <span t-foreach="['nw', 'ne', 'sw', 'se']" t-as="h" t-key="h"
+                                      t-att-class="'o_bf_crop_handle o_bf_crop_' + h" t-att-data-handle="h"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="o_bf_adjust_sliders">
+                        <label t-foreach="adjustSliders" t-as="sl" t-key="sl.name" class="o_bf_adjust_slider"
+                               t-on-dblclick="() => this.resetSlider(sl.name)" title="Double-click: back to 0">
+                            <span class="d-flex justify-content-between"><span t-esc="sl.label"/><span t-esc="formatSlider(sl.name)"/></span>
+                            <input type="range" class="form-range" t-att-name="'adjust_' + sl.name" t-att-min="sl.min" t-att-max="sl.max"
+                                   t-att-step="sl.step" t-att-value="state.crop.edits[sl.name]"
+                                   t-on-input="(ev) => this.onAdjustInput(sl.name, ev)"/>
+                        </label>
+                    </div>
+                    <div class="o_bf_viewer_bar">
+                        <button type="button" class="btn btn-sm btn-primary"
+                                t-att-disabled="!cropValid or state.crop.saving or !state.crop.ready"
+                                t-on-click="() => this.saveAdjust()">Save (Enter)</button>
+                        <button type="button" class="btn btn-sm btn-light" t-att-disabled="state.crop.saving"
+                                t-on-click="resetAdjust">Reset</button>
+                        <button type="button" class="btn btn-sm btn-link text-white" t-on-click="() => { state.crop = null; }">Cancel (Esc)</button>
+                        <span class="small text-white-50">The sliders replace 🪄; Gen is not asked again.</span>
+                    </div>
+                </t>
+                <t t-else="">
+                    <button type="button" class="o_bf_viewer_prev" t-on-click="() => this.step(-1)" aria-label="Previous">‹</button>
+                    <div t-if="state.before and hasRetouch(viewed)" class="o_bf_ba">
+                        <img t-att-src="large(viewed)" t-att-alt="viewed.filename" t-on-error="onLargeError"/>
+                        <img class="o_bf_ba_before" t-att-src="original(viewed)" alt="" t-on-error="onLargeError"
+                             t-attf-style="clip-path: inset(0 {{100 - state.split}}% 0 0);"/>
+                        <div class="o_bf_ba_line" t-attf-style="left: {{state.split}}%;"/>
+                        <input type="range" min="0" max="100" class="o_bf_ba_range" t-att-value="state.split"
+                               t-on-input="onSplit" aria-label="Before / after"/>
+                        <span class="o_bf_ba_label o_bf_ba_label_before">Before</span>
+                        <span class="o_bf_ba_label o_bf_ba_label_after">After</span>
+                    </div>
+                    <img t-else="" t-att-src="large(viewed)" t-att-alt="viewed.filename" t-on-error="onLargeError"/>
+                    <div class="o_bf_viewer_bar">
+                        <span class="me-2"><t t-esc="viewed.filename"/><t t-if="viewed.location"> · <t t-esc="viewed.location"/></t></span>
+                        <t t-set="rec" t-value="viewed"/>
+                        <t t-call="bf_photos.PhotoStars"/>
+                        <span class="badge" t-att-class="statusClass(viewed)"
+                              t-att-title="viewed.enhance_error or viewed.describe_error or ''" t-esc="statusLabel(viewed) or stateLabel(viewed)"/>
+                        <button t-if="canKeep(viewed)" type="button" class="btn btn-sm btn-primary"
+                                t-on-click="() => this.keep([viewed.id])" title="P">Keep</button>
+                        <button t-if="state.queue.service" type="button" class="btn btn-sm btn-primary" t-att-disabled="!canEnhance(viewed)"
+                                t-on-click="() => this.enhance([viewed.id])"
+                                t-att-title="canEnhance(viewed) ? 'E' : goneTitle">🪄 Enhance the image</button>
+                        <button t-if="state.queue.service" type="button" class="btn btn-sm btn-light" t-att-disabled="!canEnhance(viewed)"
+                                t-on-click="startAdjust"
+                                t-att-title="canEnhance(viewed) ? 'R' : goneTitle">Adjust<t t-if="hasAdjust(viewed)"> ✓</t></button>
+                        <button t-if="state.queue.service and viewed.state === 'prepared' and viewed.nc_path" type="button" class="btn btn-sm btn-outline-light"
+                                t-att-disabled="viewed.describe_requested or viewed.enhance_requested"
+                                t-on-click="() => this.askGen(viewed)"
+                                title="Gen looks at the photo as it is now and rewrites its alt text and keywords">Ask Gen again</button>
+                        <button t-if="hasRetouch(viewed)" type="button" class="btn btn-sm"
+                                t-att-class="state.before ? 'btn-light' : 'btn-outline-light'"
+                                t-on-click="() => { state.before = !state.before; }" title="B">Before / after</button>
+                        <button t-if="canPublish(viewed)" type="button" class="btn btn-sm btn-success"
+                                t-on-click="() => this.setPublished(viewed, true)">Mark as published</button>
+                        <button t-if="viewed.state === 'published'" type="button" class="btn btn-sm btn-outline-light"
+                                t-on-click="() => this.setPublished(viewed, false)">Back to Sent</button>
+                        <input t-if="['submitted', 'published'].includes(viewed.state)" type="url"
+                               class="form-control form-control-sm o_bf_puburl" t-att-value="viewed.public_url or ''"
+                               placeholder="Its page on the platform (https://…)" aria-label="Its page on the platform"
+                               t-on-change="(ev) => this.savePublicUrl(viewed, ev)"/>
+                        <button t-if="canSetAside(viewed)" type="button" class="btn btn-sm btn-light"
+                                t-on-click="() => this.setAside([viewed.id])" title="X">Set it aside</button>
+                        <button t-if="canReconsider(viewed)" type="button" class="btn btn-sm btn-light"
+                                t-on-click="() => this.reconsider([viewed.id])" title="U">Reconsider</button>
+                        <t t-call="bf_photos.PhotoMove">
+                            <t t-set="moveIds" t-value="[viewed.id]"/>
+                            <t t-set="moveFrom" t-value="viewed.state"/>
+                        </t>
+                        <button type="button" class="btn btn-sm btn-light" title="D"
+                                t-on-click="() => this.download([viewed.id])">⬇ Download</button>
+                        <button t-if="viewed.source_path" type="button" class="btn btn-sm btn-link text-white"
+                                t-on-click="() => this.openOriginal(viewed)">Open the original</button>
+                        <button type="button" class="btn btn-sm btn-link text-white"
+                                t-on-click="() => this.openForm(viewed)">Details</button>
+                    </div>
+                    <button type="button" class="o_bf_viewer_next" t-on-click="() => this.step(1)" aria-label="Next">›</button>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_open_photos" model="ir.actions.act_url">
+        <field name="name">Photos</field>
+        <field name="url">/bf_photos/open</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_photos_root" name="Photos"
+              web_icon="bf_photos,static/description/icon.png" sequence="45"
+              groups="base.group_user"/>
+    <menuitem id="menu_photos_library" name="Library" parent="menu_photos_root"
+              action="action_open_photos" sequence="25"/>
+    <!-- 18.0.1.0.0 put the act_url on the root itself; a menuitem without `action`
+         leaves it in place on upgrade. The tile opens the first child (Photos, the mosaic). -->
+    <record id="menu_photos_root" model="ir.ui.menu">
+        <field name="action" eval="False"/>
+    </record>
+
+    <!-- Own page skeleton: web.login_layout (and every frontend layout) becomes the
+         website layout once `website` is installed, which a household always has, and
+         that layout fails outside website routes. web.layout is the bare HTML page. -->
+    <template id="photos_page" name="Photos page">
+        <t t-call="web.layout">
+            <t t-set="title" t-value="'Symbifox'"/>
+            <t t-set="head">
+                <t t-call-assets="web.assets_frontend" t-js="false"/>
+            </t>
+            <div class="container py-5">
+                <div class="card border-0 mx-auto bg-100" style="max-width: 380px;">
+                    <div class="card-body">
+                        <t t-out="0"/>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="not_open" name="Photos: library not open">
+        <t t-call="bf_photos.photos_page">
+            <div class="alert alert-info mt-3" role="status">
+                <p class="mb-0" t-esc="message"/>
+            </div>
+            <a href="/odoo" class="btn btn-secondary btn-sm">Back to Symbifox</a>
+        </t>
+    </template>
+</odoo>

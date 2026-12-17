@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="bf_photos.PhotoViewSwitcher">
+        <div class="o_bf_switcher d-inline-flex align-items-center gap-1 position-relative">
+            <div class="btn-group" role="group" aria-label="Views">
+                <t t-foreach="views" t-as="v" t-key="v[0]">
+                    <button type="button" class="btn btn-sm"
+                            t-att-class="props.current === v[0] ? 'btn-dark' : 'btn-outline-secondary'"
+                            t-att-aria-pressed="props.current === v[0] ? 'true' : 'false'"
+                            t-att-title="v[1]" t-att-data-view="v[0]"
+                            t-on-click="() => props.current !== v[0] and props.onSwitch(v[0])">
+                        <i t-attf-class="fa {{v[2]}} me-1"/><span class="d-none d-md-inline" t-esc="v[1]"/>
+                    </button>
+                </t>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary o_bf_help_toggle"
+                    t-att-class="{ active: props.onHelp ? props.help : state.help }"
+                    title="Keyboard shortcuts (?)" t-on-click="toggleHelp">⌨</button>
+            <div t-if="!props.onHelp and state.help" class="o_bf_help_pop card shadow-sm small p-2">
+                <div class="text-muted mb-1">Keys of the mosaic and of the photo viewer (a card opens it):</div>
+                <div t-foreach="shortcuts" t-as="s" t-key="s[0]" class="text-nowrap">
+                    <kbd t-esc="s[0]"/> <t t-esc="s[1]"/>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="bf_photos.KanbanView" t-inherit="web.KanbanView" t-inherit-mode="primary">
+        <xpath expr="//t[@t-set-slot='control-panel-navigation-additional']" position="inside">
+            <PhotoViewSwitcher current="switcherCurrent" onSwitch.bind="switchView"/>
+        </xpath>
+    </t>
+
+    <t t-name="bf_photos.ListView" t-inherit="web.ListView" t-inherit-mode="primary">
+        <xpath expr="//t[@t-set-slot='control-panel-navigation-additional']" position="inside">
+            <PhotoViewSwitcher current="'list'" onSwitch.bind="switchView"/>
+        </xpath>
+    </t>
+</templates>

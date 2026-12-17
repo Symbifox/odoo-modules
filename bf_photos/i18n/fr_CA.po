@@ -1,0 +1,3101 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_photos
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 01:21+0000\n"
+"PO-Revision-Date: 2026-12-11 07:56+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "%(chosen)s of %(seen)s kept"
+msgstr "%(chosen)s retenue(s) sur %(seen)s"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "%(count)s photo(s) already have a retouched version. Back to Kept, the retouch is done again from the original, over that file."
+msgstr "%(count)s photo(s) ont déjà une version retouchée. De retour à Retenue, la retouche est refaite depuis l'original, par-dessus ce fichier."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.js:0
+msgid "%(count)s photo(s) not found in Nextcloud, left out: %(names)s"
+msgstr "%(count)s photo(s) introuvable(s) dans Nextcloud, laissée(s) de côté : %(names)s"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "%(count)s photo(s) went to a platform. Outside Sent and Published, the register no longer says so: a RAW that is not filed under RAW/ yet can be purged again (48 hours after the photo is set aside)."
+msgstr "%(count)s photo(s) sont parties chez une plateforme. Hors d'Envoyée et de Publiée, le registre ne le dit plus : un RAW pas encore rangé dans RAW/ peut de nouveau être purgé (48 heures après la mise à l'écart de la photo)."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "%(n)s left out: outside the folders a page may show."
+msgstr "%(n)s laissée(s) de côté : hors des dossiers qu'une page peut montrer."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "%(n)s photo(s) added."
+msgstr "%(n)s photo(s) ajoutée(s)."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "%(n)s photo(s) in %(folder)s. Drag that folder onto pexels.com/upload, then mark them as sent."
+msgstr "%(n)s photo(s) dans %(folder)s. Glissez ce dossier sur pexels.com/upload, puis marquez-les comme envoyées."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "%(n)s proposed"
+msgstr "%(n)s proposée(s)"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "%(n)s set aside and archived"
+msgstr "%(n)s écartée(s) et archivée(s)"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/wizard/bf_photo_contribution_import.py:0
+msgid "%r is not a file name."
+msgstr "%r n'est pas un nom de fichier."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "%s already in the register (same content)"
+msgstr "%s déjà au registre (même contenu)"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "%s has no file in the library that can be copied."
+msgstr "%s n'a aucun fichier de la photothèque qui puisse être copié."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "%s has no file in the library: it cannot be made ready to upload."
+msgstr "%s n'a aucun fichier dans la photothèque : elle ne peut pas être prête pour l'envoi."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "%s more at the next checks"
+msgstr "%s de plus aux prochaines vérifications"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "%s moved or renamed, followed"
+msgstr "%s déplacée(s) ou renommée(s), suivie(s)"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "%s photos"
+msgstr "%s photos"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "%s photos found that were never proposed."
+msgstr "%s photos trouvées qui n'ont jamais été proposées."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "%s retouch(es) asked again."
+msgstr "%s retouche(s) redemandée(s)."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "%s with a name the register refuses"
+msgstr "%s au nom que le registre refuse"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "): it is redone within the minute."
+msgstr ") : elle est refaite dans la minute."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_import_form
+msgid "/Documents/Pexels/2026-12-03 - UPLOADED"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "/Pictures/Camera"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__edit_rotate
+msgid "0, 90, 180 or 270 degrees, clockwise."
+msgstr "0, 90, 180 ou 270 degrés, dans le sens horaire."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_import_form
+msgid "2026-12-03 - UPLOADED"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "A RAW comes from %(root)s. Refused: %(path)s"
+msgstr "Un RAW vient de %(root)s. Refusé : %(path)s"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "A contribution cannot be handed to someone else."
+msgstr "Une contribution ne peut pas être cédée à quelqu'un d'autre."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "A crop is a box: x, y, width and height."
+msgstr "Un recadrage est un cadre : x, y, largeur et hauteur."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid "A few words above the photos"
+msgstr "Quelques mots au-dessus des photos"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "A file name, without folders: %s"
+msgstr "Un nom de fichier, sans dossier : %s"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "A folder starts with / and has no .. in it: %s"
+msgstr "Un dossier commence par / et ne contient pas de .. : %s"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "A folder starts with /."
+msgstr "Un dossier commence par /."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "A page cannot be handed to someone else."
+msgstr "Une page ne peut pas être cédée à quelqu'un d'autre."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "A page on a platform starts with http:// or https://."
+msgstr "Une page de plateforme commence par http:// ou https://."
+
+#. module: bf_photos
+#: model_terms:ir.actions.act_window,help:bf_photos.action_pages
+msgid "A page shows Nextcloud's previews of your photos, without their location, and can link to their page on Pexels and to the RAW you kept."
+msgstr "Une page montre les aperçus Nextcloud de vos photos, sans leur emplacement, et peut renvoyer à leur page Pexels et au RAW conservé."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "A page shows its author's contributions only."
+msgstr "Une page ne montre que les contributions de son auteur."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "A page shows photos from these folders only (JPEG, HEIC, PNG or WebP): %(roots)s. Refused: %(path)s"
+msgstr "Une page ne montre que des photos de ces dossiers (JPEG, HEIC, PNG ou WebP) : %(roots)s. Refusé : %(path)s"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_enhance_form
+msgid "A photo not kept yet is kept first: retouching it is choosing it."
+msgstr "Une photo pas encore retenue l'est d'abord : la retoucher, c'est la choisir."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "A photo that went to a platform is not cropped: the file there would no longer be the one here."
+msgstr "Une photo partie vers une plateforme ne se recadre pas : le fichier là-bas ne serait plus celui d'ici."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: code:addons/bf_photos/wizard/bf_photo_enhance.py:0
+msgid "A photo that went to a platform is not retouched: the file there would no longer be the one here."
+msgstr "Une photo partie vers une plateforme ne se retouche pas : le fichier là-bas ne serait plus celui d'ici."
+
+#. module: bf_photos
+#: model:ir.model.constraint,message:bf_photos.constraint_bf_photo_contribution_rating_range
+msgid "A rating goes from 0 to 5 stars."
+msgstr "Une note va de 0 à 5 étoiles."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "A script of the server reads this folder by itself, with rules of its own. Here: its name, how often it is read, and pausing it."
+msgstr "Un script du serveur lit ce dossier de lui-même, avec ses propres règles. Ici : son nom, la fréquence de lecture, et la pause."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "A server script storage is registered by its script."
+msgstr "Un stockage « script du serveur » est inscrit par son script."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__thumbnail
+msgid "A small preview to choose from: never the photo itself, and without its metadata."
+msgstr "Un petit aperçu pour choisir : jamais la photo elle-même, et sans ses métadonnées."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "A storage cannot be handed to someone else."
+msgstr "Un stockage ne peut pas être cédé à quelqu'un d'autre."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "A storage is always its owner's: you cannot make one for someone else."
+msgstr "Un stockage appartient toujours à son propriétaire : vous ne pouvez pas en créer un pour quelqu'un d'autre."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "A storage is checked at most every %s minutes."
+msgstr "Un stockage est vérifié au plus toutes les %s minutes."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_enhance_form
+msgid "A stronger setting: it may clip reds and yellows, or block the shadows. Ask for Minimal to go back."
+msgstr "Un réglage plus fort : il peut écrêter les rouges et les jaunes, ou boucher les ombres. Demandez Minimale pour revenir en arrière."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__access_token
+msgid "Access Token"
+msgstr "Jeton d'accès"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__active
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__active
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__active
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_add_form
+msgid "Add"
+msgstr "Ajouter"
+
+#. module: bf_photos
+#: model_terms:ir.actions.act_window,help:bf_photos.action_storages
+msgid "Add a folder to read new photos from"
+msgstr "Ajoutez un dossier d'où lire les nouvelles photos"
+
+#. module: bf_photos
+#: model:ir.model,name:bf_photos.model_bf_photo_page_add
+msgid "Add contributions to a photo page"
+msgstr "Ajouter des contributions à une page photo"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid "Add my contributions"
+msgstr "Ajouter mes contributions"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__url
+msgid "Address"
+msgstr "Adresse"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_add_form
+msgid "Adds the photos you sent to this platform, with their alt text and their page on the platform. Photos already on the page are left out."
+msgstr "Ajoute les photos envoyées à cette plateforme, avec leur texte alternatif et leur page sur la plateforme. Les photos déjà sur la page sont laissées de côté."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Adjust"
+msgstr "Ajuster"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+msgid "Adjust: turn, straighten, crop, light and colour (in the viewer)"
+msgstr "Ajuster : tourner, redresser, recadrer, lumière et couleur (dans la visionneuse)"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__enhance_setting__manual
+msgid "Adjusted by hand"
+msgstr "Ajustée à la main"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "After"
+msgstr "Après"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Aim for 10 to 20 % of a day's photos"
+msgstr "Visez 10 à 20 % des photos de la journée"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__alt_text
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__alt_text
+msgid "Alt text"
+msgstr "Texte alternatif"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__csv_file
+msgid "Alt text CSV"
+msgstr "CSV des textes alternatifs"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Alt text and keywords: %s."
+msgstr "Texte alternatif et mots-clés : %s."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__altitude
+msgid "Altitude"
+msgstr "Altitude"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__user_id
+msgid "Always the person who records it; it cannot be handed to someone else."
+msgstr "Toujours la personne qui l'inscrit ; elle ne peut pas être cédée à quelqu'un d'autre."
+
+#. module: bf_photos
+#: model:ir.model.constraint,message:bf_photos.constraint_bf_photo_page_slug_unique
+msgid "Another page already has this address."
+msgstr "Une autre page a déjà cette adresse."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Any label"
+msgstr "Toute étiquette"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Any stars"
+msgstr "Toutes les étoiles"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid "Archived"
+msgstr "Archivée"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_line__active
+msgid "Archived by a page that follows published photos when its photo is no longer published: off the page, with its caption and RAW link kept, back if it is again."
+msgstr "Archivée par une page qui suit les photos publiées quand sa photo n'est plus publiée : retirée de la page, avec sa légende et son lien RAW gardés, de retour si elle l'est de nouveau."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "Ask Gen again"
+msgstr "Redemander à Gen"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__user_id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__user_id
+msgid "Author"
+msgstr "Auteur"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "B"
+msgstr "B"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "Back to Sent"
+msgstr "Revenir à Envoyée"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Back to Sent · in review."
+msgstr "Revenue à Envoyée · en revue."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.not_open
+msgid "Back to Symbifox"
+msgstr "Retour à Symbifox"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__backlog
+msgid "Backlog"
+msgstr "En attente"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__batch
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__batch
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Batch"
+msgstr "Lot"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Batch ready"
+msgstr "Lot prêt"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Before"
+msgstr "Avant"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Before / after"
+msgstr "Avant / après"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+msgid "Before / after (in the viewer)"
+msgstr "Avant / après (dans la visionneuse)"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__color__blue
+msgid "Blue"
+msgstr "Bleu"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Blue label"
+msgstr "Étiquette bleue"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "By batches of %s, at each check."
+msgstr "Par paquets de %s, à chaque vérification."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "By date, every status"
+msgstr "Par date, tous les statuts"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "By storage"
+msgstr "Par stockage"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "C"
+msgstr "C"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_import_form
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_enhance_form
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_add_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Cancel (Esc)"
+msgstr "Annuler (Échap)"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__caption
+msgid "Caption"
+msgstr "Légende"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__taken_at
+msgid "Capture instant (EXIF, read in Nextcloud): orders the photos of a day, whatever clock the camera named its files with."
+msgstr "Instant de la prise : il ordonne les photos d'une journée, quelle que soit l'horloge avec laquelle l'appareil a nommé ses fichiers."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_line__taken_at
+msgid "Capture instant, read in Nextcloud (EXIF)."
+msgstr "Instant de la prise, lu dans Nextcloud (EXIF)."
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__status__busy
+msgid "Catching up"
+msgstr "En rattrapage"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Check asked"
+msgstr "Vérification demandée"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__interval_number
+msgid "Check every"
+msgstr "Vérifier toutes les"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "Check now"
+msgstr "Vérifier maintenant"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "Checked"
+msgstr "Lu régulièrement"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Choose the Nextcloud this folder is in."
+msgstr "Choisissez le Nextcloud où se trouve ce dossier."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Chosen"
+msgstr "Choisies"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Clear the search"
+msgstr "Effacer la recherche"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: code:addons/bf_photos/static/src/photo_actions.xml:0
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "Close"
+msgstr "Fermer"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__color
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Colour label"
+msgstr "Étiquette de couleur"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+msgid "Colour label: red, yellow, green, blue"
+msgstr "Étiquette de couleur : rouge, jaune, vert, bleu"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Compare"
+msgstr "Comparer"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+msgid "Compare 2 to 4 selected photos"
+msgstr "Comparer 2 à 4 photos sélectionnées"
+
+#. module: bf_photos
+#: model:ir.ui.menu,name:bf_photos.menu_photos_config
+msgid "Configuration"
+msgstr "Configuration"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Confirm it with Move to… or the status bar."
+msgstr "Confirmez-le avec « Déplacer vers… » ou la barre d'étapes."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "Connect your Nextcloud account first (Nextcloud › My connection), then come back: the folder is read with your own connection."
+msgstr "Connectez d'abord votre compte Nextcloud (Nextcloud › Ma connexion), puis revenez : le dossier est lu avec votre propre connexion."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Connect your Nextcloud account first."
+msgstr "Connectez d'abord votre compte Nextcloud."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__edit_contrast
+msgid "Contrast"
+msgstr "Contraste"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__contribution_id
+msgid "Contribution"
+msgstr "Contribution"
+
+#. module: bf_photos
+#: model:ir.actions.act_window,name:bf_photos.action_contributions
+msgid "Contributions"
+msgstr "Contributions"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid "Create the RAW link"
+msgstr "Créer le lien du RAW"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__create_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__create_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_enhance__create_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__create_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__create_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__create_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__create_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__create_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_enhance__create_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__create_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__create_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__create_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "Crop"
+msgstr "Recadrer"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__crop_h
+msgid "Crop H"
+msgstr "Recadrage H"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__crop_ratio
+msgid "Crop Ratio"
+msgstr "Format du recadrage"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__crop_w
+msgid "Crop W"
+msgstr "Recadrage L"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__crop_x
+msgid "Crop X"
+msgstr "Recadrage X"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__crop_y
+msgid "Crop Y"
+msgstr "Recadrage Y"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__csv_filename
+msgid "Csv Filename"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Ctrl+A"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "D"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__enhance_setting__dark
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_enhance__setting__dark
+msgid "Dark: lift the shadows"
+msgstr "Sombre : déboucher les ombres"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__interval_type__days
+msgid "Days"
+msgstr "Jours"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Declined"
+msgstr "Refusée"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Details"
+msgstr "Détails"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__display_name
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__display_name
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_enhance__display_name
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__display_name
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__display_name
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__display_name
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Double-click: back to 0"
+msgstr "Double-clic : retour à 0"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+msgid "Download"
+msgstr "Télécharger"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.js:0
+msgid "Download in %s parts"
+msgstr "Téléchargement en %s parties"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.js:0
+msgid "Download started."
+msgstr "Téléchargement lancé."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "Download the RAW"
+msgstr "Télécharger le RAW"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Downloading photos is reserved to the photo pages group."
+msgstr "Le téléchargement des photos est réservé au groupe des pages photo."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Drag the corners of the frame, or draw a new one across the photo; drag it to move it."
+msgstr "Tirez les coins du cadre, ou tracez-en un nouveau sur la photo ; glissez-le pour le déplacer."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_line__public_url
+msgid "E.g. the photo's page on Pexels."
+msgstr "P. ex. la page de la photo sur Pexels."
+
+#. module: bf_photos
+#: model_terms:ir.actions.act_window,help:bf_photos.action_storages
+msgid "Each storage is checked at its own frequency; the photos it has never seen arrive in To consider."
+msgstr "Chaque stockage est vérifié à sa propre fréquence ; les photos qu'il n'a jamais vues arrivent dans À considérer."
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__lang__en_us
+msgid "English"
+msgstr "Anglais"
+
+#. module: bf_photos
+#: model:ir.model,name:bf_photos.model_bf_photo_enhance
+msgid "Enhance photos (retouch setting)"
+msgstr "Améliorer des photos (réglage de retouche)"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Enhance the image (E)"
+msgstr "Améliorer l'image (E)"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__enhance_requested
+msgid "Enhancement asked on"
+msgstr "Amélioration demandée le"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_list
+msgid "Every"
+msgstr "Toutes les"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "Every photo found is proposed in To consider, by batches, at each check. Go on?"
+msgstr "Chaque photo trouvée est proposée dans À considérer, par paquets, à chaque vérification. Continuer ?"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Every storage"
+msgstr "Tous les stockages"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Everything"
+msgstr "Tout"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__edit_exposure
+msgid "Exposure"
+msgstr "Exposition"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__seen_duplicates
+msgid "File ids found to be a photo already in the register (same content): not read again."
+msgstr "Identifiants de fichiers reconnus comme une photo déjà au registre (même contenu) : pas relus."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__nc_path
+msgid "File in Nextcloud"
+msgstr "Fichier dans Nextcloud"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__filename
+msgid "Filename"
+msgstr "Nom du fichier"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__filenames
+msgid "Files of the batch"
+msgstr "Fichiers du lot"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__first_scan_done
+msgid "First Scan Done"
+msgstr "Première lecture faite"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__enhance_setting__flat
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_enhance__setting__flat
+msgid "Flat: more contrast"
+msgstr "Terne : plus de contraste"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__platform__flickr
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution_import__platform__flickr
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__follow_platform__flickr
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_add__platform__flickr
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__platform__flickr
+msgid "Flickr"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Fold the burst"
+msgstr "Replier la rafale"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__path
+msgid "Folder"
+msgstr "Dossier"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__folder
+msgid "Folder in Nextcloud"
+msgstr "Dossier dans Nextcloud"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution_import__folder
+msgid "Folder of the batch in your Nextcloud files, e.g. /Documents/Pexels/2026-12-03 - UPLOADED. Each file is linked there, never copied."
+msgstr "Dossier du lot dans vos fichiers Nextcloud, p. ex. /Documents/Pexels/2026-12-03 - UPLOADED. Chaque fichier y est lié, jamais copié."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__follow_platform
+msgid "Follows my published photos on"
+msgstr "Suit mes photos publiées sur"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__enhance_resolved
+msgid "For Let Gen choose: the setting Gen chose last time, used again when only the image is redone."
+msgstr "Pour « Laisser Gen choisir » : le réglage que Gen a choisi la dernière fois, repris quand seule l'image est refaite."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__force_once
+msgid "Force Once"
+msgstr "Forcer une fois"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Free"
+msgstr "Libre"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__lang__fr_ca
+msgid "French (Canada)"
+msgstr "Français (Canada)"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "Gen could not rewrite the texts:"
+msgstr "Gen n'a pas pu réécrire les textes :"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Gen describes a photo once it is ready to upload."
+msgstr "Gen décrit une photo une fois qu'elle est prête pour l'envoi."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "Gen is rewriting the texts of this photo: within the minute."
+msgstr "Gen réécrit les textes de cette photo : dans la minute."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Gen is rewriting the texts…"
+msgstr "Gen réécrit les textes…"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "Gen looks at the photo as it is now (cropped, adjusted) and rewrites its alt text and keywords, within the minute."
+msgstr "Gen regarde la photo telle qu'elle est maintenant (recadrée, ajustée) et réécrit son texte alternatif et ses mots-clés, dans la minute."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Gen looks at the photo as it is now and rewrites its alt text and keywords"
+msgstr "Gen regarde la photo telle qu'elle est maintenant et réécrit son texte alternatif et ses mots-clés"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Gen looks at the photo as it is now and rewrites its texts within the minute."
+msgstr "Gen regarde la photo telle qu'elle est maintenant et réécrit ses textes dans la minute."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "Give the path of the RAW first."
+msgstr "Donnez d'abord le chemin du RAW."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__gone_to_platform
+msgid "Gone To Platform"
+msgstr "Partie chez une plateforme"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Gone to a platform"
+msgstr "Partie chez une plateforme"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__color__green
+msgid "Green"
+msgstr "Vert"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Green label"
+msgstr "Étiquette verte"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Group by"
+msgstr "Regrouper par"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__edit_highlights
+msgid "Highlights"
+msgstr "Hautes lumières"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__interval_type__hours
+msgid "Hours"
+msgstr "Heures"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__edit_hue
+msgid "Hue"
+msgstr "Teinte"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_enhance__id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__source_fileid
+msgid "Id of the original in Nextcloud: it survives a rename or a move. The ingestion recognises a photo it has already seen by this id, whatever its name or date."
+msgstr "Identifiant de l'original dans Nextcloud : il survit à un renommage ou à un déplacement. L'ingestion reconnaît par lui une photo déjà vue, quels que soient son nom ou sa date."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__enhance_image_only
+msgid "Image only"
+msgstr "Image seule"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_import_form
+msgid "Import"
+msgstr "Importer"
+
+#. module: bf_photos
+#: model:ir.actions.act_window,name:bf_photos.action_contribution_import
+#: model:ir.ui.menu,name:bf_photos.menu_contribution_import
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_import_form
+msgid "Import a batch"
+msgstr "Importer un lot"
+
+#. module: bf_photos
+#: model:ir.model,name:bf_photos.model_bf_photo_contribution_import
+msgid "Import a batch of photo contributions"
+msgstr "Importer un lot de contributions photo"
+
+#. module: bf_photos
+#: model_terms:ir.actions.act_window,help:bf_photos.action_contributions
+msgid "Import a batch with its alt text CSV, or add a photo by hand. The RAW of a photo that went to a platform is kept."
+msgstr "Importez un lot avec son CSV de textes alternatifs, ou ajoutez une photo à la main. Le RAW d'une photo partie chez une plateforme est conservé."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/wizard/bf_photo_contribution_import.py:0
+msgid "Imported contributions"
+msgstr "Contributions importées"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "In the pipeline's order"
+msgstr "Dans l'ordre du pipeline"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__intro
+msgid "Introduction"
+msgstr "Introduction"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "It is read within a few minutes. Come back to see what it found."
+msgstr "Il est lu d'ici quelques minutes. Revenez voir ce qu'il a trouvé."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "It went to a platform: the file there would no longer be the one here."
+msgstr "Elle est partie vers une plateforme : le fichier là-bas ne serait plus celui d'ici."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Its page on the platform"
+msgstr "Sa page sur la plateforme"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Its page on the platform (https://…)"
+msgstr "Sa page sur la plateforme (https://…)"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_candidate_kanban
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "Keep"
+msgstr "Retenir"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Keep (P)"
+msgstr "Retenir (P)"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.js:0
+msgid "Keep them"
+msgstr "Les retenir"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.js:0
+msgid "Keep these photos?"
+msgstr "Retenir ces photos ?"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Kept"
+msgstr "Retenue"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Kept · waiting for retouch"
+msgstr "Retenue · en attente de retouche"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Kept, ready, sent, published, declined or withdrawn"
+msgstr "Retenues, prêtes, envoyées, publiées, refusées ou retirées"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/view_switcher.xml:0
+msgid "Keyboard shortcuts (?)"
+msgstr "Raccourcis clavier (?)"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/view_switcher.xml:0
+msgid "Keys of the mosaic and of the photo viewer (a card opens it):"
+msgstr "Touches de la mosaïque et de la visionneuse (une carte l'ouvre) :"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__keywords
+msgid "Keywords"
+msgstr "Mots-clés"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__kind
+msgid "Kind"
+msgstr "Type"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Landscape"
+msgstr "Paysage"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__lang
+msgid "Language of the page"
+msgstr "Langue de la page"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__write_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__write_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_enhance__write_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__write_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__write_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__write_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__write_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__write_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_enhance__write_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__write_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__write_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__write_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__last_check
+msgid "Last check"
+msgstr "Dernière vérification"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__last_result
+msgid "Last result"
+msgstr "Dernier résultat"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__latitude
+msgid "Latitude"
+msgstr "Latitude"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__exclude
+msgid "Leave out"
+msgstr "Exclure"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__enhance_setting__auto
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_enhance__setting__auto
+msgid "Let Gen choose"
+msgstr "Laisser Gen choisir"
+
+#. module: bf_photos
+#: model:ir.ui.menu,name:bf_photos.menu_photos_library
+msgid "Library"
+msgstr "Photothèque"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__license
+msgid "License"
+msgstr "Licence"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/wizard/bf_photo_contribution_import.py:0
+msgid "Line %(line)s: %(name)r is not a file name."
+msgstr "Ligne %(line)s : %(name)r n'est pas un nom de fichier."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+#: model:ir.actions.act_window,name:bf_photos.action_photo_list
+#: model:ir.ui.menu,name:bf_photos.menu_contributions
+msgid "List"
+msgstr "Liste"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__located
+msgid "Located"
+msgstr "Localisée"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__location
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Location"
+msgstr "Lieu"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__longitude
+msgid "Longitude"
+msgstr "Longitude"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+#: model:ir.actions.client,name:bf_photos.action_photos_map
+#: model:ir.ui.menu,name:bf_photos.menu_map
+msgid "Map"
+msgstr "Carte"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model:ir.actions.server,name:bf_photos.action_server_mark_published
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "Mark as published"
+msgstr "Marquer publiée"
+
+#. module: bf_photos
+#: model:ir.actions.server,name:bf_photos.action_server_mark_submitted
+msgid "Mark as sent"
+msgstr "Marquer comme envoyées"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Marked as published."
+msgstr "Marquée publiée."
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__enhance_setting__minimal
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_enhance__setting__minimal
+msgid "Minimal (safe)"
+msgstr "Minimale (sûre)"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__interval_type__minutes
+msgid "Minutes"
+msgstr "Minutes"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "More than %(guard)s new photos at once (%(n)s): nothing proposed. Was the folder reorganised? Propose them anyway, or archive the storage."
+msgstr "Plus de %(guard)s nouvelles photos d'un coup (%(n)s) : rien n'est proposé. Le dossier a-t-il été réorganisé ? Proposez-les quand même, ou archivez le stockage."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/wizard/bf_photo_contribution_import.py:0
+msgid "More than %s lines: import the batch in several parts."
+msgstr "Plus de %s lignes : importez le lot en plusieurs parties."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+msgid "Mosaic"
+msgstr "Mosaïque"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Most stars first"
+msgstr "Les mieux notées d'abord"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.js:0
+msgid "Move them"
+msgstr "Les déplacer"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.js:0
+msgid "Move these photos?"
+msgstr "Déplacer ces photos ?"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Move to"
+msgstr "Déplacer vers"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Move to…"
+msgstr "Déplacer vers…"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__name
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution_import__batch
+msgid "Name of the batch, e.g. 2026-12-03 - UPLOADED."
+msgstr "Nom du lot, p. ex. 2026-12-03 - UPLOADED."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__filename
+msgid "Name of the file as it was sent, e.g. PXL_20261202_190910476__Lakeside.jpg. The RAW sort finds the capture instant in this name."
+msgstr "Nom du fichier tel qu'il a été envoyé, p. ex. PXL_20261202_190910476__Lakeside.jpg. Le tri des RAW y lit l'instant de la prise."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__nc_fileid
+msgid "Nc Fileid"
+msgstr "Id du fichier Nextcloud"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid "New secret link"
+msgstr "Nouveau lien secret"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "Next"
+msgstr "Suivante"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__next_check
+msgid "Next check"
+msgstr "Prochaine vérification"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__nc_config
+msgid "Nextcloud"
+msgstr "Nextcloud"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__kind__nextcloud
+msgid "Nextcloud (my connection)"
+msgstr "Nextcloud (ma connexion)"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__nextcloud_available
+msgid "Nextcloud Available"
+msgstr "Nextcloud disponible"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "Nextcloud answered an unexpected link."
+msgstr "Nextcloud a répondu un lien inattendu."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Nextcloud did not answer: %s"
+msgstr "Nextcloud n'a pas répondu : %s"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__source_fileid
+msgid "Nextcloud file id"
+msgstr "Identifiant du fichier Nextcloud"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "Nextcloud refused the link (%s). Is the RAW at this path?"
+msgstr "Nextcloud a refusé le lien (%s). Le RAW est-il à ce chemin?"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Nextcloud refused the share: %s"
+msgstr "Nextcloud a refusé le partage : %s"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Nextcloud refused to copy %(file)s (%(code)s); %(n)s photo(s) copied before it."
+msgstr "Nextcloud a refusé de copier %(file)s (%(code)s) ; %(n)s photo(s) copiée(s) avant elle."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Nextcloud refused to create %(folder)s (%(code)s)."
+msgstr "Nextcloud a refusé de créer %(folder)s (%(code)s)."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Nextcloud refused to list the folder (%s)."
+msgstr "Nextcloud a refusé de lister le dossier (%s)."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Nextcloud refused your connection (%s): reconnect your account."
+msgstr "Nextcloud a refusé votre connexion (%s) : reconnectez votre compte."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Nextcloud's answer could not be read."
+msgstr "La réponse de Nextcloud n'a pas pu être lue."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "No date"
+msgstr "Sans date"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "No failed retouch among these photos."
+msgstr "Aucune retouche échouée parmi ces photos."
+
+#. module: bf_photos
+#: model_terms:ir.actions.act_window,help:bf_photos.action_photo_list
+msgid "No photo here"
+msgstr "Aucune photo ici"
+
+#. module: bf_photos
+#: model_terms:ir.actions.act_window,help:bf_photos.action_pipeline
+msgid "No photo in the pipeline yet"
+msgstr "Aucune photo dans le pipeline pour le moment"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "No photo is kept."
+msgstr "Aucune photo retenue."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "No photo is published yet. Mark a sent photo Published once the platform accepted it."
+msgstr "Aucune photo n'est encore publiée. Marquez une photo envoyée comme publiée une fois que la plateforme l'a acceptée."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "No photo is ready to upload."
+msgstr "Aucune photo n'est prête pour l'envoi."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "No photo is set aside."
+msgstr "Aucune photo n'est écartée."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "No photo is waiting for a choice. New photos of your storages arrive here."
+msgstr "Aucune photo n'attend de choix. Les nouvelles photos de vos stockages arrivent ici."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "No photo is waiting for its retouch."
+msgstr "Aucune photo n'attend sa retouche."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "No photo is waiting for the platform's answer."
+msgstr "Aucune photo n'attend la réponse de la plateforme."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "No photo matches what you asked for. Clear the search to see them all."
+msgstr "Aucune photo ne correspond à votre demande. Effacez la recherche pour toutes les voir."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "No photo yet. Add a storage (Configuration › Storages) to have them proposed."
+msgstr "Aucune photo pour l'instant. Ajoutez un stockage (Configuration › Stockages) pour qu'elles soient proposées."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "No public page yet"
+msgstr "Sans page publique"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "No public page yet."
+msgstr "Pas encore de page publique."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "No star"
+msgstr "Sans étoile"
+
+#. module: bf_photos
+#. odoo-javascript
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "No storage"
+msgstr "Sans stockage"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__status__never
+msgid "Not checked yet"
+msgstr "Pas encore vérifié"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Nothing here"
+msgstr "Rien ici"
+
+#. module: bf_photos
+#: model_terms:ir.actions.act_window,help:bf_photos.action_candidates
+msgid "Nothing to consider"
+msgstr "Rien à considérer"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/wizard/bf_photo_contribution_import.py:0
+msgid "Nothing to import: add the CSV of the batch or a list of files."
+msgstr "Rien à importer : ajoutez le CSV du lot ou une liste de fichiers."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Oldest asked: %s UTC"
+msgstr "Plus ancienne demande : %s UTC"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution_import__filenames
+msgid "One file name per line. When given, this list is the batch: the CSV only adds the alt text of these files. Without it, every line of the CSV is imported."
+msgstr "Un nom de fichier par ligne. Quand elle est donnée, cette liste est le lot : le CSV n'ajoute que le texte alternatif de ces fichiers. Sans elle, chaque ligne du CSV est importée."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "One page on the platform per photo: mark them one at a time to give it."
+msgstr "Une page sur la plateforme par photo : marquez-les une à une pour la donner."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__exclude
+msgid "One per line: a photo whose folder or name contains one of these words (case ignored) is never proposed."
+msgstr "Un par ligne : une photo dont le dossier ou le nom contient l'un de ces mots (sans égard à la casse) n'est jamais proposée."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "One storage"
+msgstr "Un stockage"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Only Pexels batches are prepared here for now."
+msgstr "Pour l'instant, seuls les lots Pexels se préparent ici."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Only a Nextcloud folder is shared this way."
+msgstr "Seul un dossier Nextcloud se partage ainsi."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Only photos sent to the platform, or ready to upload, can be marked Published."
+msgstr "Seules les photos envoyées à la plateforme, ou prêtes pour l'envoi, peuvent être marquées publiées."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Only sharing the folder sets where the service account sees it."
+msgstr "Seul le partage du dossier dit où le compte de service le voit."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Only the owner of a storage gives it photos."
+msgstr "Seul le propriétaire d'un stockage lui donne des photos."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Only the script of a storage says what it found."
+msgstr "Seul le script d'un stockage dit ce qu'il a trouvé."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "Open in Nextcloud"
+msgstr "Ouvrir dans Nextcloud"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Open the burst"
+msgstr "Ouvrir la rafale"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "Open the original"
+msgstr "Ouvrir l'original"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid "Open the page"
+msgstr "Ouvrir la page"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "Open the public page"
+msgstr "Ouvrir la page publique"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Order"
+msgstr "Ordre"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_candidate_kanban
+msgid "Original"
+msgstr "Original"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__source_path
+msgid "Original in Nextcloud"
+msgstr "Original dans Nextcloud"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__user_id
+msgid "Owner"
+msgstr "Propriétaire"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "P"
+msgstr "P"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_import_form
+msgid "PXL_20261202_190910476__Lakeside.jpg"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__page_id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__page_id
+msgid "Page"
+msgstr "Page"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__public_url
+msgid "Page on a platform"
+msgstr "Page sur une plateforme"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Page on the platform saved."
+msgstr "Page sur la plateforme enregistrée."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.js:0
+msgid "Part %(part)s of %(parts)s · %(count)s photo(s) · %(size)s"
+msgstr "Partie %(part)s de %(parts)s · %(count)s photo(s) · %(size)s"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_line__raw_path
+msgid "Path of the RAW kept for this photo (DNG and the like). Its link is permanent and anyone who has it downloads the file as it is, location included."
+msgstr "Chemin du RAW conservé pour cette photo (DNG et autres). Son lien est permanent : quiconque l'a télécharge le fichier tel quel, emplacement compris."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_line__nc_path
+msgid "Path of the photo in your Nextcloud files. The page shows Nextcloud's preview of it, without its metadata; the file itself is never served."
+msgstr "Chemin de la photo dans vos fichiers Nextcloud. La page en montre l'aperçu Nextcloud, sans ses métadonnées; le fichier lui-même n'est jamais servi."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__nc_path
+msgid "Path of the version that was sent, in the person's Nextcloud files, e.g. /Documents/Pexels/2026-12-03 - UPLOADED/PXL_….jpg. A link, never a copy."
+msgstr "Chemin de la version envoyée, dans les fichiers Nextcloud de la personne, p. ex. /Documents/Pexels/2026-12-03 - UPLOADED/PXL_….jpg. Un lien, jamais une copie."
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__status__paused
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_search
+msgid "Paused"
+msgstr "En pause"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__platform__pexels
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution_import__platform__pexels
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__follow_platform__pexels
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_add__platform__pexels
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__platform__pexels
+msgid "Pexels"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "Phone camera"
+msgstr "Appareil du téléphone"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__photo_count
+msgid "Photo Count"
+msgstr "Nombre de photos"
+
+#. module: bf_photos
+#: model:ir.model,name:bf_photos.model_bf_photo_contribution
+msgid "Photo contribution to a platform"
+msgstr "Contribution photo à une plateforme"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__nc_path
+msgid "Photo in Nextcloud"
+msgstr "Photo dans Nextcloud"
+
+#. module: bf_photos
+#: model:ir.model,name:bf_photos.model_bf_photo_page_line
+msgid "Photo of a page"
+msgstr "Photo d'une page"
+
+#. module: bf_photos
+#: model:ir.model,name:bf_photos.model_bf_photo_page
+msgid "Photo page"
+msgstr "Page photo"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "Photo pages cannot read Nextcloud yet: the service account is not set."
+msgstr "Les pages photo ne peuvent pas encore lire Nextcloud : le compte de service n'est pas réglé."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "Photo pages have no address yet: the host is not set."
+msgstr "Les pages photo n'ont pas encore d'adresse : l'hôte n'est pas réglé."
+
+#. module: bf_photos
+#: model:ir.model,name:bf_photos.model_bf_photo_storage
+msgid "Photo storage"
+msgstr "Stockage de photos"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__user_id
+msgid "Photographer"
+msgstr "Photographe"
+
+#. module: bf_photos
+#. odoo-javascript
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+#: model:ir.actions.act_url,name:bf_photos.action_open_photos
+#: model:ir.actions.client,name:bf_photos.action_candidates_mosaic
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_enhance__contribution_ids
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__line_ids
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__photo_count
+#: model:ir.ui.menu,name:bf_photos.menu_candidates
+#: model:ir.ui.menu,name:bf_photos.menu_photos_root
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_list
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "Photos"
+msgstr "Photos"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__first_scan
+msgid "Photos already there"
+msgstr "Photos déjà présentes"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__backlog
+msgid "Photos found but not yet proposed: the next checks go on with them."
+msgstr "Photos trouvées mais pas encore proposées : les prochaines vérifications s'en chargent."
+
+#. module: bf_photos
+#: model_terms:ir.actions.act_window,help:bf_photos.action_candidates
+msgid "Photos proposed for your next batch appear here. Keep the ones you want to share; they move to Contributions as kept."
+msgstr "Les photos proposées pour votre prochain lot apparaissent ici. Retenez celles que vous voulez partager : elles passent aux Contributions, retenues."
+
+#. module: bf_photos
+#: model_terms:ir.actions.act_window,help:bf_photos.action_pipeline
+msgid "Photos proposed for your next batch start in To consider; drag a card between To consider, Kept and Set aside, or from Sent to Published once the platform has accepted the photo."
+msgstr "Les photos proposées pour votre prochain lot arrivent dans À considérer ; glissez une carte entre À considérer, Retenue et Écartée, ou d'Envoyée à Publiée une fois la photo acceptée par la plateforme."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Photos taken within 3 seconds of each other"
+msgstr "Photos prises à moins de 3 secondes d’intervalle"
+
+#. module: bf_photos
+#: model:ir.actions.server,name:bf_photos.cron_scan_storages_ir_actions_server
+msgid "Photos: check the storages"
+msgstr "Photos : vérifier les stockages"
+
+#. module: bf_photos
+#: model:res.groups,name:bf_photos.group_photo_pages
+msgid "Photos: shared pages"
+msgstr "Photos : pages partagées"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+#: model:ir.actions.act_window,name:bf_photos.action_pipeline
+#: model:ir.ui.menu,name:bf_photos.menu_pipeline
+msgid "Pipeline"
+msgstr "Pipeline"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__platform
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__platform
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__platform
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__platform
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Platform"
+msgstr "Plateforme"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Portrait"
+msgstr "Portrait"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Portrait or landscape"
+msgstr "Portrait ou paysage"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "Position"
+msgstr "Position"
+
+#. module: bf_photos
+#: model:ir.actions.server,name:bf_photos.action_server_prepare_batch
+msgid "Prepare the Pexels batch"
+msgstr "Préparer le lot Pexels"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution_import__state__prepared
+msgid "Prepared"
+msgstr "Préparée"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Preparing a batch reads Nextcloud with the household's service account."
+msgstr "Préparer un lot lit Nextcloud avec le compte de service du foyer."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "Previous"
+msgstr "Précédente"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+msgid "Previous, next"
+msgstr "Précédente, suivante"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__visibility__private
+msgid "Private link"
+msgstr "Lien privé"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page__visibility
+msgid "Private link: only people who have the secret link see the page, and search engines are told not to index it. Public: anyone, once published."
+msgstr "Lien privé : seules les personnes qui ont le lien secret voient la page, et les moteurs de recherche sont priés de ne pas l'indexer. Publique : tout le monde, une fois publiée."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__last_error
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__status__error
+msgid "Problem"
+msgstr "Problème"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "Propose them anyway"
+msgstr "Les proposer quand même"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__first_scan__propose
+msgid "Propose them in To consider"
+msgstr "Les proposer dans À considérer"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__visibility__public
+msgid "Public"
+msgstr "Publique"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__public_url
+msgid "Public page"
+msgstr "Page publique"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "Public pages are not open yet: the privacy impact assessment of the household comes first. Share it by private link meanwhile."
+msgstr "Les pages publiques ne sont pas encore ouvertes : l'évaluation des facteurs relatifs à la vie privée du foyer passe d'abord. Partagez-la par lien privé d'ici là."
+
+#. module: bf_photos
+#. odoo-javascript
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__published
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution_import__state__published
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Published"
+msgstr "Publiée"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Published first"
+msgstr "Publiées d'abord"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__date_published
+msgid "Published on"
+msgstr "Publiée le"
+
+#. module: bf_photos
+#: model:res.groups,comment:bf_photos.group_photo_pages
+msgid "Publishes photo pages (private link or public) from the household's Nextcloud."
+msgstr "Publie des pages photo (lien privé ou publiques) à partir du Nextcloud du foyer."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__color__purple
+msgid "Purple"
+msgstr "Violet"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__edit_rotate
+msgid "Quarter turns"
+msgstr "Quarts de tour"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__raw_path
+msgid "RAW in Nextcloud"
+msgstr "RAW dans Nextcloud"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__raw_url
+msgid "RAW link"
+msgstr "Lien du RAW"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__rating
+msgid "Rating"
+msgstr "Note"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__ratio
+msgid "Ratio"
+msgstr "Format"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Ready to upload"
+msgstr "Prête pour l'envoi"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Ready to upload is where the retouch puts a photo once its file is made: move it to Kept and it gets there by itself."
+msgstr "Prête pour l'envoi, c'est l'étape où la retouche met une photo une fois son fichier fait : déplacez-la vers Retenue et elle y arrivera d'elle-même."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_candidate_kanban
+msgid "Reconsider"
+msgstr "Reconsidérer"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Reconsider (U)"
+msgstr "Reconsidérer (U)"
+
+#. module: bf_photos
+#: model_terms:ir.actions.act_window,help:bf_photos.action_contributions
+msgid "Record the photos you share with Pexels, Unsplash, Flickr or Wikimedia Commons"
+msgstr "Consignez les photos que vous partagez avec Pexels, Unsplash, Flickr ou Wikimedia Commons"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__color__red
+msgid "Red"
+msgstr "Rouge"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Red label"
+msgstr "Étiquette rouge"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__retouch_service
+msgid "Retouch Service"
+msgstr "Service de retouche"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__nc_etag
+msgid "Retouch etag"
+msgstr "Etag de la retouche"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__enhance_error
+msgid "Retouch problem"
+msgstr "Problème de retouche"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__enhance_setting
+msgid "Retouch setting"
+msgstr "Réglage de retouche"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__content_sha1
+msgid "SHA-1"
+msgstr "SHA-1"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__edit_saturation
+msgid "Saturation"
+msgstr "Saturation"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Save (Enter)"
+msgstr "Enregistrer (Entrée)"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Saved: the photo is redone from the original within the minute. Its texts stay."
+msgstr "Enregistré : la photo est refaite depuis l'original dans la minute. Ses textes restent."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Search"
+msgstr "Rechercher"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Search a name, place, keyword, batch…"
+msgstr "Rechercher un nom, un lieu, un mot-clé, un lot…"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "See it on its platform"
+msgstr "La voir sur sa plateforme"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__seen_duplicates
+msgid "Seen Duplicates"
+msgstr "Doublons vus"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__service_path
+msgid "Seen by the service account as"
+msgstr "Vu par le compte de service comme"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+msgid "Select all"
+msgstr "Tout sélectionner"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Select kept photos (state Prepared) that you have sent."
+msgstr "Sélectionnez les photos préparées que vous avez envoyées."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Select kept photos (state Prepared) to put in the batch."
+msgstr "Sélectionnez les photos préparées à mettre dans le lot."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__date_submitted
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__date_submitted
+msgid "Sent on"
+msgstr "Envoyée le"
+
+#. module: bf_photos
+#. odoo-javascript
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Sent · in review"
+msgstr "Envoyée · en revue"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__sequence
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__kind__script
+msgid "Server script"
+msgstr "Script du serveur"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Set aside"
+msgstr "Écartée"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__describe_requested
+msgid "Set by Ask Gen again: Gen looks at the photo as it is now and rewrites its alt text and keywords; the retouch clears it once done."
+msgstr "Posé par « Redemander à Gen » : Gen regarde la photo telle qu'elle est maintenant et réécrit son texte alternatif et ses mots-clés ; la retouche l'efface une fois faite."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__enhance_requested
+msgid "Set by 🪄 Enhance the image; the retouch clears it once done."
+msgstr "Posé par 🪄 Améliorer l'image ; la retouche l'efface une fois faite."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_candidate_kanban
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "Set it aside"
+msgstr "Écarter"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Set it aside (X)"
+msgstr "Écarter (X)"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__first_scan__archive
+msgid "Set them aside and archive them: only the photos added later are proposed"
+msgstr "Les écarter et les archiver : seules les photos ajoutées ensuite sont proposées"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__date_published
+msgid "Set when the photo is marked Published; cleared when it goes back to another status."
+msgstr "Posée quand la photo est marquée publiée ; effacée quand elle revient à un autre statut."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_enhance__setting
+msgid "Setting"
+msgstr "Réglage"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__enhance_resolved
+msgid "Setting Gen chose"
+msgstr "Réglage choisi par Gen"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/wizard/bf_photo_contribution_import.py:0
+msgid "Several of your photos are named %(names)s: give the batch's folder, so that the import knows which one was sent. Nothing was imported."
+msgstr "Plusieurs de vos photos s'appellent %(names)s : donnez le dossier du lot, pour que l'import sache laquelle est partie. Rien n'a été importé."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__edit_shadows
+msgid "Shadows"
+msgstr "Ombres"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__share_id
+msgid "Share"
+msgstr "Partager"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "Share with the service account"
+msgstr "Partager avec le compte de service"
+
+#. module: bf_photos
+#: model_terms:ir.actions.act_window,help:bf_photos.action_pages
+msgid "Share your photos on a page of your own"
+msgstr "Partagez vos photos sur une page à vous"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Shared"
+msgstr "Partagé"
+
+#. module: bf_photos
+#: model:ir.actions.act_window,name:bf_photos.action_pages
+#: model:ir.ui.menu,name:bf_photos.menu_pages
+msgid "Shared pages"
+msgstr "Pages partagées"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Show every photo"
+msgstr "Montrer toutes les photos"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Show more photos"
+msgstr "Montrer plus de photos"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "Size"
+msgstr "Taille"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__slug
+msgid "Slug"
+msgstr "Adresse courte"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Stack bursts"
+msgstr "Empiler les rafales"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Stars"
+msgstr "Étoiles"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__rating
+msgid "Stars, 0 to 5 (keys 0 to 5 in the mosaic)."
+msgstr "Étoiles, de 0 à 5 (touches 0 à 5 dans la mosaïque)."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__state
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__state
+msgid "State"
+msgstr "État"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__status
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Status"
+msgstr "Statut"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__storage_id
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Storage"
+msgstr "Stockage"
+
+#. module: bf_photos
+#: model:ir.actions.act_window,name:bf_photos.action_storages
+#: model:ir.ui.menu,name:bf_photos.menu_storages
+msgid "Storages"
+msgstr "Stockages"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__edit_straighten
+msgid "Straighten"
+msgstr "Redresser"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution_import__state__submitted
+msgid "Submitted"
+msgstr "Envoyée"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__gone_to_platform
+msgid "Submitted or published: the RAW of this photo is kept."
+msgstr "Envoyée ou publiée : le RAW de cette photo est conservé."
+
+#. module: bf_photos
+#: model_terms:ir.actions.act_window,help:bf_photos.action_photo_list
+msgid "Take the Chosen filter off to see the photos to consider and those set aside."
+msgstr "Retirez le filtre Choisies pour voir les photos à considérer et les écartées."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__taken_at
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__taken_at
+msgid "Taken at"
+msgstr "Prise à"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__taken_on
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Taken on"
+msgstr "Prise le"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__edit_temperature
+msgid "Temperature"
+msgstr "Température"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__describe_requested
+msgid "Texts asked again on"
+msgstr "Textes redemandés le"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__describe_error
+msgid "Texts problem"
+msgstr "Problème des textes"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/wizard/bf_photo_contribution_import.py:0
+msgid "The CSV has no File column. Columns found: %s"
+msgstr "Le CSV n'a pas de colonne File. Colonnes trouvées : %s"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/wizard/bf_photo_contribution_import.py:0
+msgid "The CSV is larger than 2 MB."
+msgstr "Le CSV dépasse 2 Mo."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/wizard/bf_photo_contribution_import.py:0
+msgid "The CSV must be in UTF-8."
+msgstr "Le CSV doit être en UTF-8."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "The Nextcloud connection module is not installed."
+msgstr "Le module de connexion Nextcloud n'est pas installé."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__nc_etag
+msgid "The Nextcloud etag of the file the retouch last wrote. A file changed since (retouched by hand) is never overwritten by a later retouch."
+msgstr "L'etag Nextcloud du dernier fichier écrit par la retouche. Un fichier modifié depuis (retouché à la main) n'est jamais écrasé par une retouche suivante."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__nc_config
+msgid "The Nextcloud server, read with your own connection to it."
+msgstr "Le serveur Nextcloud, lu avec votre propre connexion."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__content_sha1
+msgid "The SHA-1 of the original's content: the same photo is never proposed twice, whatever its name or folder."
+msgstr "Le SHA-1 du contenu de l'original : la même photo n'est jamais proposée deux fois, quels que soient son nom ou son dossier."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "The address takes lowercase letters, digits and single dashes: %s"
+msgstr "L'adresse prend des minuscules, des chiffres et des tirets simples : %s"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "The alt text CSV could not be written: the photos are copied all the same."
+msgstr "Le CSV des textes alternatifs n'a pas pu être écrit : les photos sont copiées quand même."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__batch
+msgid "The batch it was sent with, e.g. the folder 2026-12-03 - UPLOADED."
+msgstr "Le lot avec lequel elle est partie, p. ex. le dossier 2026-12-03 - UPLOADED."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "The crop must stay inside the photo: %s"
+msgstr "Le recadrage doit rester dans la photo : %s"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__path
+msgid "The folder read, and everything under it, e.g. /Pictures/Camera."
+msgstr "Le dossier lu, et tout ce qu'il contient, p. ex. /Pictures/Camera."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "The household's service account is not set."
+msgstr "Le compte de service du foyer n'est pas réglé."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "The kind of a storage does not change: make another one."
+msgstr "Le type d'un stockage ne change pas : créez-en un autre."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "The last retouch failed:"
+msgstr "La dernière retouche a échoué :"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "The original could not be read: Adjust needs it. Try again in a moment."
+msgstr "L'original n'a pas pu être lu : « Ajuster » en a besoin. Réessayez dans un moment."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__source_path
+msgid "The original in the person's library (Events), when the entry started as a candidate."
+msgstr "L'original dans la photothèque de la personne (Events), quand la fiche est née candidate."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page__follow_platform
+msgid "The page shows, by itself, every photo of yours marked Published on this platform, with its page there: a photo marked Published joins it, one sent back to another status leaves it. Photos added by hand, without a contribution, stay."
+msgstr "La page montre d'elle-même chacune de vos photos marquées publiées sur cette plateforme, avec sa page là-bas : une photo marquée publiée s'y ajoute, une photo revenue à un autre statut en sort. Les photos ajoutées à la main, sans contribution, restent."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page__slug
+msgid "The page's address: photos.example.com/photos/<slug>. Letters, digits and dashes."
+msgstr "L'adresse de la page : photos.example.com/photos/<adresse>. Lettres, chiffres et tirets."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__force_once
+msgid "The person asked to propose them all the same, past the guard of the next check."
+msgstr "La personne a demandé de les proposer quand même, malgré la garde de la prochaine vérification."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__user_id
+msgid "The person whose photos these are: the storage is read with their connection."
+msgstr "La personne à qui sont ces photos : le stockage est lu avec sa connexion."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__located
+msgid "The photo carries a position: it shows on the map."
+msgstr "La photo porte une position : elle paraît sur la carte."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/controllers/main.py:0
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "The photo library of this household is not open yet."
+msgstr "La photothèque de ce foyer n'est pas encore ouverte."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "The photos of the previous view"
+msgstr "Les photos de la vue précédente"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "The photos you opened"
+msgstr "Les photos que vous avez ouvertes"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__platform
+msgid "The platform the photos of this storage are proposed for."
+msgstr "La plateforme pour laquelle les photos de ce stockage sont proposées."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__crop_ratio
+msgid "The preset the crop was drawn with: free, 3:2, 4:5, 1:1, 16:9."
+msgstr "Le format avec lequel le cadre a été tracé : libre, 3:2, 4:5, 1:1, 16:9."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "The public page must be a web address (https://…)."
+msgstr "La page publique doit être une adresse web (https://…)."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "The retouch has not run for"
+msgstr "La retouche n'a pas tourné depuis"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_enhance_form
+msgid "The retouch is redone from the original, within the minute; the alt text and keywords are kept."
+msgstr "La retouche est refaite depuis l'original, dans la minute ; le texte alternatif et les mots-clés sont gardés."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__enhance_image_only
+msgid "The retouch redoes the image only (an adjustment, a crop): Gen is not asked again, the texts stay."
+msgstr "La retouche refait l'image seulement (un ajustement, un recadrage) : Gen n'est pas rappelé, les textes restent."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "The retouch service is not set up here: 🪄, Adjust and Ask Gen again need it."
+msgstr "Le service de retouche n'est pas en place ici : 🪄, Ajuster et Redemander à Gen en ont besoin."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__retouch_service
+msgid "The retouch service runs here (🪄, Adjust, Ask Gen again)."
+msgstr "Le service de retouche tourne ici (🪄, Ajuster, Redemander à Gen)."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "The secret link is changed with its button only."
+msgstr "Le lien secret ne se change que par son bouton."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "The server script reads it at its next run, within 15 minutes."
+msgstr "Le script du serveur le lit à son prochain passage, d'ici 15 minutes."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "The service account does not see the folder %s."
+msgstr "Le compte de service ne voit pas le dossier %s."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "The service account does not see this RAW: its folder is not shared with it."
+msgstr "Le compte de service ne voit pas ce RAW : son dossier ne lui est pas partagé."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "The service account sees it as %s."
+msgstr "Le compte de service le voit comme %s."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__enhance_setting
+msgid "The setting last asked for with 🪄, or Adjusted by hand."
+msgstr "Le dernier réglage demandé avec 🪄, ou « Ajustée à la main »."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "The sliders replace 🪄; Gen is not asked again."
+msgstr "Les curseurs remplacent 🪄 ; Gen n'est pas rappelé."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__storage_id
+msgid "The storage this photo was found in."
+msgstr "Le stockage où cette photo a été trouvée."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "The viewer's large previews, the downloads and the Pexels batches read the photos through the household's service account: share the folder with it, read only."
+msgstr "Les grands aperçus de la visionneuse, les téléchargements et les lots Pexels lisent les photos par le compte de service du foyer : partagez-lui le dossier, en lecture seule."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.js:0
+msgid "These %(count)s photos weigh %(size)s. Download the parts one after the other: start the next one when the previous one is done."
+msgstr "Ces %(count)s photos pèsent %(size)s. Téléchargez les parties l'une après l'autre : lancez la suivante quand la précédente est terminée."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "They will be proposed"
+msgstr "Elles seront proposées"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "This Nextcloud configuration no longer exists."
+msgstr "Cette configuration Nextcloud n'existe plus."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "This contribution has no file in Nextcloud."
+msgstr "Cette contribution n'a pas de fichier dans Nextcloud."
+
+#. module: bf_photos
+#: model:ir.model.constraint,message:bf_photos.constraint_bf_photo_storage_path_user_kind_unique
+msgid "This folder is already a storage of yours."
+msgstr "Ce dossier est déjà l'un de vos stockages."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "This folder is not in your Nextcloud: %s"
+msgstr "Ce dossier n'est pas dans votre Nextcloud : %s"
+
+#. module: bf_photos
+#: model:ir.model.constraint,message:bf_photos.constraint_bf_photo_contribution_sha1_platform_user_unique
+msgid "This photo is already in your contributions for this platform."
+msgstr "Cette photo est déjà dans vos contributions pour cette plateforme."
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "This storage has proposed photos already: its folder does not change. Archive it and make another one."
+msgstr "Ce stockage a déjà proposé des photos : son dossier ne change pas. Archivez-le et créez-en un autre."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__thumb_ratio
+msgid "Thumb Ratio"
+msgstr "Format de la vignette"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__thumbnail
+msgid "Thumbnail"
+msgstr "Vignette"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: model:ir.actions.act_window,name:bf_photos.action_candidates
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "To consider"
+msgstr "À considérer"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "Try again"
+msgstr "Réessayer"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Turn a quarter anticlockwise"
+msgstr "Tourner d'un quart de tour vers la gauche"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Turn a quarter clockwise"
+msgstr "Tourner d'un quart de tour vers la droite"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "U"
+msgstr "U"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Unexpected problem: %s"
+msgstr "Problème inattendu : %s"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__interval_type
+msgid "Unit"
+msgstr "Unité"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Unknown adjustment: %s"
+msgstr "Réglage inconnu : %s"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Unknown crop shape: %s"
+msgstr "Format de recadrage inconnu : %s"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Unknown retouch setting: %s"
+msgstr "Réglage de retouche inconnu : %s"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Unknown status: %s"
+msgstr "Étape inconnue : %s"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid "Unknown view: %s"
+msgstr "Vue inconnue : %s"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Unselect all"
+msgstr "Désélectionner"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__platform__unsplash
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution_import__platform__unsplash
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__follow_platform__unsplash
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_add__platform__unsplash
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__platform__unsplash
+msgid "Unsplash"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__status__ok
+msgid "Up to date"
+msgstr "À jour"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_list
+msgid "Updated on"
+msgstr "Mise à jour le"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/view_switcher.xml:0
+msgid "Views"
+msgstr "Vues"
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__visibility
+msgid "Visibility"
+msgstr "Visibilité"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__enhance_setting__vivid
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_enhance__setting__vivid
+msgid "Vivid"
+msgstr "Vive"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__status__refused
+msgid "Waiting for you"
+msgstr "En attente de vous"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__interval_type__weeks
+msgid "Weeks"
+msgstr "Semaines"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__first_scan
+msgid "What the first check does with the photos the folder holds already. Afterwards, every photo added to the folder is proposed."
+msgstr "Ce que la première vérification fait des photos déjà dans le dossier. Ensuite, chaque photo ajoutée au dossier est proposée."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "When"
+msgstr "Quand"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "Where"
+msgstr "Où"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__service_path
+msgid "Where the household's service account sees this folder once it is shared with it: the viewer's large previews, the downloads and the batches read it there."
+msgstr "Où le compte de service du foyer voit ce dossier une fois qu'il lui est partagé : les grands aperçus de la visionneuse, les téléchargements et les lots le lisent là."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid "Whoever has the current link will lose the page. Continue?"
+msgstr "Quiconque a le lien actuel perdra la page. Continuer?"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__describe_error
+msgid "Why Gen could not rewrite the texts last time (Ask Gen again); the image is not concerned."
+msgstr "Pourquoi Gen n'a pas pu réécrire les textes la dernière fois (« Redemander à Gen ») ; l'image n'est pas en cause."
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__thumb_ratio
+msgid "Width over height of the thumbnail: the mosaic lays its rows out with it."
+msgstr "Largeur sur hauteur de la vignette : la mosaïque en compose ses rangées."
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__platform__commons
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution_import__platform__commons
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__follow_platform__commons
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_add__platform__commons
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__platform__commons
+msgid "Wikimedia Commons"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "With a position"
+msgstr "Avec une position"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_search
+msgid "With a problem"
+msgstr "Avec un problème"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "With or without a position"
+msgstr "Avec ou sans position"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Withdrawn"
+msgstr "Retirée"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Without a position"
+msgstr "Sans position"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "X"
+msgstr "X"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__color__yellow
+msgid "Yellow"
+msgstr "Jaune"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "Yellow label"
+msgstr "Étiquette jaune"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid "e.g. My photos on Pexels"
+msgstr "p. ex. Mes photos sur Pexels"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "failed"
+msgstr "échouée(s)"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "m"
+msgstr "m"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "minutes: the photos asked with 🪄 are waiting. Tell your administrator."
+msgstr "minutes : les photos demandées avec 🪄 attendent. Prévenez votre administrateur."
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "photo(s)"
+msgstr "photo(s)"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid ""
+"screenshots\n"
+"whatsapp"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "selected"
+msgstr "sélectionnée(s)"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "shown, the next ones as you scroll"
+msgstr "affichées, les suivantes en défilant"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "waiting"
+msgstr "en attente"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "without a position"
+msgstr "sans position"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "★★★ and more"
+msgstr "★★★ et plus"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "⚠ Retouch failed"
+msgstr "⚠ Retouche échouée"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "⚠ Texts not rewritten"
+msgstr "⚠ Textes non réécrits"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model:ir.actions.server,name:bf_photos.action_server_download
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "⬇ Download"
+msgstr "⬇ Télécharger"
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "📍 With a position"
+msgstr "📍 Avec une position"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "🖼 Open in the viewer"
+msgstr "🖼 Ouvrir dans la visionneuse"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_enhance_form
+msgid "🪄 Enhance"
+msgstr "🪄 Améliorer"
+
+#. module: bf_photos
+#. odoo-javascript
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: code:addons/bf_photos/static/src/view_switcher.js:0
+#: model:ir.actions.act_window,name:bf_photos.action_enhance_wizard
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "🪄 Enhance the image"
+msgstr "🪄 Améliorer l'image"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
+msgid "🪄 Retouch asked"
+msgstr "🪄 Retouche demandée"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "🪄 Retouch asked ("
+msgstr "🪄 Retouche demandée ("
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "🪄 Retouching…"
+msgstr "🪄 Retouche en cours…"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_list
+msgid "🪄 asked on"
+msgstr "🪄 demandée le"

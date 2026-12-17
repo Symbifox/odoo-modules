@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Photo pages are published to the outside and read Nextcloud through the
+         household's service account: a group of their own, granted by hand. -->
+    <record id="group_photo_pages" model="res.groups">
+        <field name="name">Photos: shared pages</field>
+        <field name="category_id" ref="base.module_category_hidden"/>
+        <field name="comment">Publishes photo pages (private link or public) from the household's Nextcloud.</field>
+    </record>
+
+    <!-- A person's contributions are theirs alone. Global rules (no `groups`) are
+         ANDed with every other rule, so no administration group reopens them. -->
+    <record id="rule_contribution_owner" model="ir.rule">
+        <field name="name">Photo contributions: own only</field>
+        <field name="model_id" ref="model_bf_photo_contribution"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- 18.0.11.0.0: a storage is read with its owner's connection: theirs alone. -->
+    <record id="rule_storage_owner" model="ir.rule">
+        <field name="name">Photo storages: own only</field>
+        <field name="model_id" ref="model_bf_photo_storage"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+
+    <!-- A transient model is a real table: without this rule any internal user
+         reads another person's import form. -->
+    <record id="rule_contribution_import_owner" model="ir.rule">
+        <field name="name">Photo contribution import: own only</field>
+        <field name="model_id" ref="model_bf_photo_contribution_import"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+
+    <!-- A transient model without a rule is readable by anyone who guesses an id. -->
+    <record id="rule_enhance_owner" model="ir.rule">
+        <field name="name">Photo enhance wizard: own only</field>
+        <field name="model_id" ref="model_bf_photo_enhance"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_page_owner" model="ir.rule">
+        <field name="name">Photo pages: own only</field>
+        <field name="model_id" ref="model_bf_photo_page"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_page_line_owner" model="ir.rule">
+        <field name="name">Photo page lines: own pages only</field>
+        <field name="model_id" ref="model_bf_photo_page_line"/>
+        <field name="domain_force">[('page_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_page_add_owner" model="ir.rule">
+        <field name="name">Photo page wizard: own only</field>
+        <field name="model_id" ref="model_bf_photo_page_add"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+</odoo>
