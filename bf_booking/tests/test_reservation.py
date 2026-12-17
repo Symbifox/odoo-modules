@@ -170,6 +170,45 @@ class TestReservation(CoeurCase):
             "SELECT partner_id FROM resource_booking WHERE id = %s", [booking.id])
         self.assertEqual(self.env.cr.fetchone()[0], zoe.id)
 
+    def test_r2_participant_cree_dans_la_meme_ecriture(self):
+        """Un participant créé par ``Command.create`` était un
+        ``NewId`` au precompute, sauté au profit du suivant."""
+        _zoe, aaron = self._deux_noms()
+        for commande in (
+            Command.create({"name": "Zz Neuf essai"}),
+            (0, 0, {"name": "Zz Neuf essai"}),
+        ):
+            with self.subTest(commande=commande):
+                booking = self._reservation(
+                    partner_ids=[commande, Command.link(aaron.id)]
+                )
+                booking.invalidate_recordset()
+                self.assertEqual(booking.partner_id.name, "Zz Neuf essai")
+                self.assertEqual(len(booking.partner_ids), 2)
+                self.assertIn(aaron, booking.partner_ids)
+
+    def test_r2_demandeur_archive_reste_demandeur(self):
+        """``partner_ids`` cache les contacts archivés ; le demandeur
+        archivé cédait sa place au prochain changement des participants."""
+        zoe, aaron = self._deux_noms()
+        booking = self._reservation(partner_ids=[Command.set([zoe.id, aaron.id])])
+        zoe.active = False
+        tiers = self.env["res.partner"].create({"name": "Mm Tiers essai neuf"})
+        booking.write({"partner_ids": [Command.link(tiers.id)]})
+        booking.invalidate_recordset()
+        self.assertEqual(booking.partner_id, zoe)
+        # Un retrait ordinaire n'atteint pas un contact archivé : l'ORM bâtit la
+        # liste sans lui et la table le garde. Le retirer pour de bon (contexte
+        # sans filtre) le remplace toujours.
+        booking.write({"partner_ids": [Command.unlink(zoe.id)]})
+        booking.invalidate_recordset()
+        self.assertEqual(booking.partner_id, zoe)
+        booking.with_context(active_test=False).write(
+            {"partner_ids": [Command.unlink(zoe.id)]}
+        )
+        booking.invalidate_recordset()
+        self.assertIn(booking.partner_id, aaron | tiers)
+
     # -- R3 ----------------------------------------------------------------
 
     def test_r3_organisateur_par_defaut_puis_celui_de_l_evenement(self):

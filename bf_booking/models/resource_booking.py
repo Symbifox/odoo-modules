@@ -3,6 +3,7 @@
 """La réservation : un demandeur, un type, une combinaison de ressources, un créneau."""
 
 import calendar
+from collections import defaultdict
 from datetime import date, datetime, time, timedelta
 
 import pytz
@@ -231,9 +232,27 @@ class ResourceBooking(models.Model):
         """
         for reservation in self:
             demandeur = reservation.partner_id._origin
-            if demandeur and demandeur in reservation.partner_ids._origin:
+            if demandeur and demandeur in reservation._bf_participants():
                 continue
             reservation.partner_id = reservation._bf_demandeur_par_defaut()
+
+    def _bf_participants(self):
+        """Tous les participants, archivés compris (``_origin``).
+
+        ``partner_ids`` cache les contacts archivés (``active_test``) : un
+        demandeur archivé n'y était plus « participant » et cédait sa place au
+        prochain changement des participants. Archiver un contact ne
+        le retire pas de la réservation.
+
+        🔴 Relu en base pour une réservation enregistrée : en écrivant
+        ``partner_ids`` (un ajout, par exemple), l'ORM bâtit la nouvelle valeur
+        en cache à partir de la liste FILTRÉE, et le contact archivé en sort
+        même sous ``active_test=False``, alors que la table le garde.
+        """
+        self.ensure_one()
+        if isinstance(self.id, int):
+            self.invalidate_recordset(["partner_ids"])
+        return self.with_context(active_test=False).partner_ids._origin
 
     def _bf_demandeur_par_defaut(self):
         """Le demandeur à prendre quand il n'y en a pas (ou plus) : le premier
@@ -248,7 +267,7 @@ class ResourceBooking(models.Model):
         autres (avant 18.0.2.1.0, la liste était remplacée par lui seul)."""
         for reservation in self:
             demandeur = reservation.partner_id._origin
-            if demandeur and demandeur not in reservation.partner_ids._origin:
+            if demandeur and demandeur not in reservation._bf_participants():
                 reservation.partner_ids = [Command.link(demandeur.id)]
 
     def _bf_combler_demandeur(self):
@@ -640,26 +659,81 @@ class ResourceBooking(models.Model):
         if a_creer:
             a_faire.env["calendar.event"].create(a_creer)
 
+    def _jour_du_debut_chez(self, usager):
+        """Le jour où la réservation commence, dans le fuseau de ``usager``.
+
+        Sans fuseau sur sa fiche, celui du contexte : la règle d'avant.
+        """
+        self.ensure_one()
+        reservation = self.with_context(tz=usager.tz) if usager.tz else self
+        return reservation._en_fuseau(self.start).date()
+
     def _sync_activities(self):
-        """Les activités liées suivent la réservation (R20)."""
+        """Les activités liées suivent la réservation (R20).
+
+        L'échéance est le jour du début chez la personne ASSIGNÉE à chaque
+        activité, pas chez celle qui écrit : par l'API, le contexte vaut
+        America/Toronto, et une réservation d'après-midi à Montréal tombait la
+        veille pour une assignée d'Auckland. Même règle que
+        ``bf_activity_calendar_link`` 18.0.1.3.0 pour les activités d'un
+        événement. N'écrit que les activités dont l'échéance ou le lien change.
+        """
         lointain = fields.Date.context_today(self) + _SANS_ECHEANCE
         for booking in self:
-            activites = booking.booking_activity_ids
-            if not activites:
-                continue
-            echeance = (
-                booking._en_fuseau(booking.start).date() if booking.start else lointain
-            )
-            activites.write(
-                {"date_deadline": echeance, "calendar_event_id": booking.meeting_id.id}
-            )
+            par_jour = defaultdict(lambda: self.env["mail.activity"])
+            evenement = booking.meeting_id
+            for activite in booking.booking_activity_ids:
+                echeance = (
+                    booking._jour_du_debut_chez(activite.user_id)
+                    if booking.start
+                    else lointain
+                )
+                if (
+                    activite.date_deadline != echeance
+                    or activite.calendar_event_id != evenement
+                ):
+                    par_jour[echeance] |= activite
+            for echeance, activites in par_jour.items():
+                activites.write(
+                    {
+                        "date_deadline": echeance,
+                        "calendar_event_id": evenement.id,
+                    }
+                )
 
     # ------------------------------------------------------------------
     # ORM
     # ------------------------------------------------------------------
 
+    @api.model
+    def _bf_creer_les_participants_neufs(self, vals_list):
+        """Un participant créé dans la même écriture (``Command.create``) est,
+        au ``precompute`` du demandeur, un ``NewId`` sans enregistrement : le
+        calcul le sautait, et le suivant, déjà en base, devenait le demandeur
+        On le crée d'abord, à sa place dans la liste, pour que le
+        premier inscrit reste le premier. Seulement quand le demandeur n'est
+        pas désigné."""
+        Partenaire = self.env["res.partner"]
+        for vals in vals_list:
+            commandes = vals.get("partner_ids")
+            if vals.get("partner_id") or not isinstance(commandes, (list, tuple)):
+                continue
+            if not any(
+                isinstance(c, (list, tuple)) and c and c[0] == Command.CREATE
+                for c in commandes
+            ):
+                continue
+            vals["partner_ids"] = [
+                Command.link(Partenaire.create(dict(c[2] or {})).id)
+                if isinstance(c, (list, tuple)) and c and c[0] == Command.CREATE
+                else c
+                for c in commandes
+            ]
+        return vals_list
+
     @api.model_create_multi
     def create(self, vals_list):
+        vals_list = self._bf_creer_les_participants_neufs(vals_list)
         records = super().create(vals_list)
         records._bf_combler_demandeur()
         records._sync_meeting()

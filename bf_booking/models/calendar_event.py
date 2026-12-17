@@ -78,6 +78,26 @@ class CalendarEvent(models.Model):
         self._verifier_reservations_modifiables()
         return super().unlink()
 
+    def _sync_activities(self, fields):
+        """Odoo vient de dater les activités de l'événement au jour de la
+        personne qui ÉCRIT (``start``), ou de les réassigner à l'organisateur
+        sans changer leur échéance (``user_id``) : celles d'une réservation
+        reprennent le jour de leur assignée. La réservation
+        réécrit ``start`` et ``user_id`` sur son événement à chaque
+        enregistrement, et l'événement peut aussi être déplacé ou changer
+        d'organisateur dans l'agenda, sans passer par la réservation.
+
+        En ``sudo`` : la personne a le droit d'écrire l'événement mais peut ne
+        pas lire la réservation. Les valeurs écrites sur les activités en
+        découlent (jour du début, événement de la réservation) : elle ne les
+        choisit pas.
+        """
+        super()._sync_activities(fields)
+        if {"start", "user_id"} & set(fields):
+            self.sudo().mapped("resource_booking_ids").filtered(
+                "start"
+            )._sync_activities()
+
     def _participants_acceptes_d_office(self):
         """Les partenaires à faire naître « acceptés » : les usagers d'une combinaison
         choisie à la main (7.1)."""

@@ -16,7 +16,23 @@
     #   retirer les autres ; la recherche sur `partner_id` ne trouve plus que le
     #   demandeur (`partner_ids` pour tous les participants). Migration : rempli d'après
     #   l'ordre d'insertion de la table des participants, invités exclus.
-    "version": "18.0.2.1.0",
+    # 18.0.2.2.0 : l'échéance d'une activité liée vaut le jour du début
+    #   chez la personne ASSIGNÉE à l'activité, et non chez celle qui écrit (par l'API,
+    #   America/Toronto : une réservation d'après-midi à Montréal tombait la veille à
+    #   Auckland). Sans fuseau sur la fiche de l'assignée, celui du contexte, comme avant.
+    #   Recalé aussi quand l'événement de la réservation est déplacé, réécrit ou change
+    #   d'organisateur (Odoo y date les activités au jour de l'écrivain) : même règle que
+    #   bf_activity_calendar_link 18.0.1.3.0, sans dépendre de lui (sauf la journée
+    #   entière, qu'une réservation ne pose pas). Effet de bord : tout enregistrement de
+    #   la réservation lie maintenant ses activités à l'événement (avant : seulement en
+    #   écrivant le début ou l'événement). Aucune donnée reprise.
+    #   Et deux restes du demandeur stocké : un participant créé dans la même
+    #   écriture (Command.create) est retenu comme demandeur s'il est le premier inscrit
+    #   (il était un NewId au precompute, sauté au profit du suivant) ; un demandeur
+    #   archivé reste demandeur tant qu'il est participant (partner_ids cache les
+    #   contacts archivés, et l'ORM retire le contact archivé de la valeur en cache
+    #   d'une écriture, pas de la table).
+    "version": "18.0.2.2.0",
     "category": "Productivity",
     "summary": "Réservation de ressources combinées, avec agenda et portail",
     "author": "Les services de consultation Blue Fox, Inc.",

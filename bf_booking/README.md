@@ -37,6 +37,16 @@ its extensions), which adds public booking pages, reminders and the rest.
   to the event as *accepted*.
 - Activities of the *Booking* category open (or create) the booking. Marking
   one done with a comment appends that comment to the booking's description.
+- An activity linked to a booking is due on the day the booking starts in the
+  time zone of the person it is assigned to, not of the person who saves the
+  booking (18.0.2.2.0). A booking at 2 p.m. in Montreal is due the next day for
+  someone in Auckland. This also holds when the booking's event is moved, or its
+  organizer changed, in the calendar. When that person has no time zone set, the
+  time zone of the current session is used (for API calls, the one the caller
+  passes). A booking without a start gives its activities a far-off due date.
+  Once an activity is linked to the booking's event, Odoo assigns it to the
+  event's organizer whenever the booking is saved, so its due date then follows
+  the organizer's time zone.
 
 ## The requester is stored (18.0.2.1.0)
 
@@ -54,6 +64,13 @@ took their place, and the confirmation, reminders and token links went to them.
   removing anyone.
 * A search on `partner_id` now finds the requester only; search `partner_ids` for every
   participant.
+* Since 18.0.2.2.0, an attendee created in the same save as the booking (a new contact
+  typed into the attendees) counts as added first when it is, and becomes the requester.
+  Before, it had no database id yet when the requester was computed and the next attendee
+  took the role.
+* Since 18.0.2.2.0, an archived requester stays the requester as long as they remain an
+  attendee. `partner_ids` hides archived contacts, so the requester used to be replaced at
+  the next change of the attendees.
 * Migration (`18.0.2.1.0`, pre-migrate): the column is filled before the ORM creates it,
   from the insertion order of the participants table, additional guests excluded when
   `bf_appointment` is installed. This order is not a guarantee (a contact merge or a
