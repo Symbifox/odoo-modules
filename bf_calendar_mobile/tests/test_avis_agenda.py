@@ -44,6 +44,13 @@ class TestAvisAgenda(TransactionCase):
                               "stop": datetime(2026, 10, 12, 16, 0)})
         self.assertEqual(self._retenus(), {self.premiere.id, self.deuxieme.id})
 
+    def test_un_changement_de_statut_seul_previent(self):
+        """Le statut se dessine (barré), il doit réveiller le téléphone."""
+        if "bf_event_status" not in self.rencontre._fields:
+            self.skipTest("bf_calendar_invite absent")
+        self.rencontre.write({"bf_event_status": "tentative"})
+        self.assertEqual(self._retenus(), {self.premiere.id, self.deuxieme.id})
+
     def test_un_champ_hors_de_la_grille_ne_pousse_pas(self):
         self.rencontre.write({"description": "<p>Ordre du jour à venir</p>"})
         self.assertFalse(self._retenus())

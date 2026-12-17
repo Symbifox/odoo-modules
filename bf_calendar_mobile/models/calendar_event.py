@@ -224,6 +224,14 @@ class CalendarEvent(models.Model):
         if "bf_skip_agenda" in self._fields:
             data["skip_agenda"] = bool(self.bf_skip_agenda)
             data["skip_dashboard"] = bool(self.bf_skip_dashboard)
+        # Le statut de la rencontre elle-même (`bf_calendar_invite`) : une
+        # rencontre annulée reste dans l'agenda, et le bureau la BARRE. Sans
+        # lui, le téléphone la peignait comme une rencontre « libre », sans
+        # rien dire de l'annulation. Lien mou : le module tourne
+        # aussi là où `bf_calendar_invite` n'est pas.
+        data["status"] = (
+            self.bf_event_status or "" if "bf_event_status" in self._fields else ""
+        )
         # Pastilles Symbifox : lues seulement si `bf_meeting` est là.
         if "bf_agenda_state" in self._fields:
             data["agenda_state"] = self.bf_agenda_state or "none"
@@ -275,6 +283,11 @@ class CalendarEvent(models.Model):
         # que les participants, sauf une récurrence (voir `mobile_write`).
         data["can_edit"] = data["can_edit_attendees"] and not self.recurrency
         data["alarm_ids"] = self.alarm_ids.ids
+        # La raison donnée à l'annulation, sur la fiche seulement.
+        data["cancellation_reason"] = (
+            self.bf_cancellation_reason or ""
+            if "bf_cancellation_reason" in self._fields else ""
+        )
         data["agenda"] = self._mobile_agenda()
         data["minutes"] = self._mobile_minutes()
         return data

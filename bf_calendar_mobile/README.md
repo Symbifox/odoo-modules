@@ -83,6 +83,18 @@ whoever knows a push endpoint learns nothing from it.
   `bf_email.push_enabled`; `1` sends it even when email pushes are off (the
   notice shows nothing on the phone, so it adds no noise); `0` turns it off.
 
+### Cancelled meetings (18.0.3.10.0)
+
+A meeting cancelled through `bf_calendar_invite` stays active in Odoo, and the
+desktop grid strikes it through. Every event in the range payload now carries
+`status` (`confirmed`, `tentative`, `cancelled`, or an empty string where
+`bf_calendar_invite` is not installed or the event has no status), and the
+detail payload carries `cancellation_reason`. The phone strikes the meeting
+through and writes "Cancelled" on its detail screen. A status change alone
+(the status box on the form, a CalDAV sync) sends the "agenda" notice, so the
+phone reloads at once. Before this version the phone drew a cancelled meeting
+as an ordinary "free" one, with nothing to say it had been cancelled.
+
 ## Four things not to undo
 
 1. **The stable occurrence key.** A CalDAV synchroniser that re-imports an

@@ -14,7 +14,11 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.3.9.0",
+    # 18.0.3.10.0 : la charge d'un événement porte son statut (`status`,
+    #   `bf_calendar_invite`) et la fiche la raison de l'annulation : le
+    #   téléphone barre une rencontre annulée, comme le bureau.
+    #   Un changement de statut seul envoie l'avis « agenda ».
+    "version": "18.0.3.10.0",
     "category": "Productivity",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

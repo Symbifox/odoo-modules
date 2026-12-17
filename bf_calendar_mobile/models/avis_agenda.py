@@ -47,6 +47,10 @@ CHAMPS_VISIBLES = frozenset({
     "name", "start", "stop", "start_date", "stop_date", "allday", "duration",
     "location", "videocall_location", "partner_ids", "attendee_ids", "user_id",
     "active", "show_as", "privacy", "recurrency", "x_nc_calendar_id", "color",
+    # 18.0.3.10.0 : le téléphone barre une rencontre annulée. La
+    # case de statut et la synchro CalDAV n'écrivent que ce champ ; `show_as`
+    # n'y est ajouté par `bf_calendar_invite` que selon l'ordre de chargement.
+    "bf_event_status",
 })
 
 # Dernier avis par (base, usager), dans ce processus. Un travailleur de plus
