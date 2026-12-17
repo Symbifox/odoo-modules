@@ -257,7 +257,14 @@ English, and French (Canada) in `i18n/fr_CA.po`.
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-16).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-17).
+
+## 18.0.11.1.1: labels that read right in French
+
+- The sort menu is labelled "Sort by", and a crop with no fixed ratio
+  "Freeform". The bare "Order" and "Free" took another module's French
+  ("Commander", "Gratuit"), since Odoo merges every module's interface terms.
+- The badge on a sent or published photo uses the same label as its tab.
 
 ## 18.0.11.1.0: first publication
 

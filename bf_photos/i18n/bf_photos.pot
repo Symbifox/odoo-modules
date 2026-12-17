@@ -1000,7 +1000,7 @@ msgstr ""
 #. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
-msgid "Free"
+msgid "Freeform"
 msgstr ""
 
 #. module: bf_photos
@@ -1796,7 +1796,7 @@ msgstr ""
 #. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
-msgid "Order"
+msgid "Sort by"
 msgstr ""
 
 #. module: bf_photos

@@ -609,9 +609,11 @@ export class PhotoMosaic extends Component {
     }
 
     statusLabel(rec) {
+        // sent and published read the server's label, like the tabs: a bare "Published" in the
+        // client takes another module's translation (Odoo 18 merges every module's terms)
         if (!this.state.queue.service) {
             // no retouch here: a request or failure left from when it ran means nothing now
-            return { submitted: _t("Sent · in review"), published: _t("Published") }[rec.state] || "";
+            return (["submitted", "published"].includes(rec.state) && this.stateLabel(rec)) || "";
         }
         if (rec.enhance_requested) {
             return _t("🪄 Retouching…");
@@ -625,7 +627,7 @@ export class PhotoMosaic extends Component {
         if (rec.enhance_error) {
             return _t("⚠ Retouch failed");
         }
-        return { submitted: _t("Sent · in review"), published: _t("Published") }[rec.state] || "";
+        return (["submitted", "published"].includes(rec.state) && this.stateLabel(rec)) || "";
     }
 
     statusClass(rec) {
@@ -1200,7 +1202,7 @@ export class PhotoMosaic extends Component {
     }
 
     get cropRatios() {
-        return Object.keys(CROP_RATIOS).map((k) => [k, k === "free" ? _t("Free") : k]);
+        return Object.keys(CROP_RATIOS).map((k) => [k, k === "free" ? _t("Freeform") : k]);
     }
 
     get adjustSliders() {

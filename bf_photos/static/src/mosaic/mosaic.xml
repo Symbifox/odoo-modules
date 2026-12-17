@@ -78,8 +78,8 @@
                     <option value="none" t-att-selected="state.search.storage === 'none'">No storage</option>
                 </select>
                 <button t-if="searching" type="button" class="btn btn-sm btn-link" t-on-click="clearSearch">Clear the search</button>
-                <label class="d-flex align-items-center gap-1 mb-0 small ms-auto">Order
-                    <select class="form-select form-select-sm w-auto o_bf_sort" aria-label="Order" t-on-change="setSort">
+                <label class="d-flex align-items-center gap-1 mb-0 small ms-auto">Sort by
+                    <select class="form-select form-select-sm w-auto o_bf_sort" aria-label="Sort by" t-on-change="setSort">
                         <t t-foreach="sortOptions" t-as="o" t-key="o[0]">
                             <option t-att-value="o[0]" t-att-selected="effectiveSort === o[0]" t-esc="o[1]"/>
                         </t>

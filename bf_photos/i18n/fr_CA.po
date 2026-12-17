@@ -957,7 +957,7 @@ msgstr "Forcer une fois"
 #. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
-msgid "Free"
+msgid "Freeform"
 msgstr "Libre"
 
 #. module: bf_photos
@@ -1724,8 +1724,8 @@ msgstr "Ouvrir la page publique"
 #. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
-msgid "Order"
-msgstr "Ordre"
+msgid "Sort by"
+msgstr "Trier par"
 
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_candidate_kanban

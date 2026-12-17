@@ -1,6 +1,6 @@
 {
     "name": "Photos",
-    "version": "18.0.11.1.0",
+    "version": "18.0.11.1.1",
     "category": "Productivity",
     "summary": "The household photo library in Nextcloud (Memories), and the register of photos shared with Pexels, Unsplash, Flickr and Wikimedia Commons",
     "description": """
