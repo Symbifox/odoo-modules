@@ -20,7 +20,10 @@
     #   en français.
     # 18.0.1.2.2: le cœur de réservation passe de `resource_booking` (OCA)
     #   à `bf_booking`, écrit pour la famille. Seuls les renvois changent.
-    "version": "18.0.1.2.2",
+    # 18.0.1.2.3: la visite nomme le demandeur stocké (`partner_id`, bf_booking
+    #   18.0.2.1.0), plus `partner_ids[:1]`, le premier par nom : un
+    #   accompagnateur ajouté avant la confirmation devenait le visiteur.
+    "version": "18.0.1.2.3",
     "category": "Appointments",
     "summary": "Faire visiter une propriété : plages du vendeur, registre des "
                "visites, approbation, logement occupé",
@@ -56,6 +59,8 @@ Ce que le module ajoute au moteur de rendez-vous :
     # bf_appointment 18.0.2.59.0 : `_bf_candidate_slots(combination=...)` et
     # `slot_capacity`. Les copies de bf_appointment dérivent d'un locataire à
     # l'autre, alors vérifier la version avant d'installer.
+    # Depuis 18.0.1.2.3, il exige aussi bf_booking 18.0.2.1.0 (`partner_id`
+    # stocké) : plus ancien, la visite reprend le premier participant par nom.
     "depends": ["bf_color", "bf_appointment"],
     "data": [
         "security/bf_visit_security.xml",

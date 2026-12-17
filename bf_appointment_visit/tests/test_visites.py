@@ -325,6 +325,44 @@ class TestVisites(TransactionCase):
             "Une deuxième confirmation ne redemande pas au vendeur.",
         )
 
+    def test_le_visiteur_est_le_demandeur_pas_le_premier_par_nom(self):
+        """18.0.1.2.3 : la visite nomme le DEMANDEUR (`partner_id`).
+
+        `partner_ids[:1]` suit l'ordre de `res.partner` (nom, puis id), pas
+        l'ordre d'ajout. Un accompagnateur ajouté avant la confirmation, dont
+        le nom trie avant celui du visiteur, devenait « le visiteur » : son
+        nom au registre, et son adresse pour les courriels de la visite.
+
+        Trois personnes, pour que chaque mauvais choix tombe sur quelqu'un
+        d'autre que la visiteuse : le premier par nom (Aaron), le dernier par
+        nom et le plus ancien par id (Zoé, créée la première).
+        """
+        inscription = self._inscription(approval_mode="auto")
+        self._plage(inscription)
+        inscription.action_publish()
+        Partenaire = self.env["res.partner"]
+        zoe = Partenaire.create({"name": "Zoé accompagnatrice", "email": "zoe@example.com"})
+        visiteuse = Partenaire.create({"name": "Mona visiteuse", "email": "mona@example.com"})
+        aaron = Partenaire.create({"name": "Aaron accompagnateur", "email": "aaron@example.com"})
+        reservation = inscription.booking_type_id._bf_create_booking(
+            self._utc(13), partners=visiteuse, confirm=False,
+        )
+        reservation.partner_ids = [(4, aaron.id), (4, zoe.id)]
+        # La confirmation arrive dans une AUTRE requête, qui relit la base dans
+        # l'ordre de `res.partner`. Le cache garde l'ordre d'ajout : sans cette
+        # relecture, le piège ne se montre pas.
+        reservation.invalidate_recordset(["partner_ids"])
+        # Les pièges existent bien : sans eux, l'essai ne prouverait rien.
+        self.assertEqual(reservation.partner_ids[:1], aaron)
+        self.assertEqual(reservation.partner_ids[-1:], zoe)
+        self.assertEqual(reservation.partner_ids.sorted("id")[:1], zoe)
+        self.assertEqual(reservation.partner_id, visiteuse)
+        reservation.action_confirm()
+        visite = reservation.visit_id
+        self.assertTrue(visite, "La confirmation crée la visite.")
+        self.assertEqual(visite.visitor_partner_id, visiteuse)
+        self.assertEqual(visite.visitor_email, "mona@example.com")
+
     # ------------------------------------------------------------------
     # Le registre
     # ------------------------------------------------------------------

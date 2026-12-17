@@ -59,7 +59,11 @@ class ResourceBooking(models.Model):
         self.ensure_one()
         Visit = self.env["bf.visit"].sudo()
         visite = self.visit_id or Visit.search([("booking_id", "=", self.id)], limit=1)
-        demandeur = self.partner_ids[:1]
+        # 18.0.1.2.3 : le demandeur STOCKÉ (bf_booking 18.0.2.1.0).
+        # `partner_ids[:1]` suit l'ordre de `res.partner` (nom, puis id) : un
+        # accompagnateur dont le nom trie avant devenait « le visiteur », au
+        # registre comme dans les courriels de la visite.
+        demandeur = self.partner_id
         valeurs = {
             "listing_id": inscription.id,
             "booking_id": self.id,

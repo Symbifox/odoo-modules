@@ -59,6 +59,10 @@ the market carries is what a Québec broker must do around the appointment:
   since the French "vous êtes inscrit" assumed a masculine visitor.
 - **Feedback after the visit**, and an explicit switch before anything reaches
   the seller.
+- **The visitor is the booking's requester** (v18.0.1.2.3): the register and
+  the visit emails name the person who booked, stored by `bf_booking`, no longer
+  the first attendee by name, so a companion added before confirmation no longer
+  takes their place. Requires `bf_booking` 18.0.2.1.0 or later.
 - **Calendar colors** (v18.0.1.1.0): the showing calendar takes the color set on
   each listing, through `bf_color` (default rule « Visites selon
   l'inscription »). A listing with no color keeps the calendar's usual color.
