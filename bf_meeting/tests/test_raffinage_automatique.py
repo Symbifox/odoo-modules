@@ -186,7 +186,7 @@ class TestRaffinageAutomatique(TransactionCase):
         self.assertEqual(len(self.env.cr.postcommit._funcs), avant, "aucun fil vers le pont")
         self.assertEqual(self.rencontre.refine_state, 'error')
         act = self._activites()
-        self.assertEqual(act.summary, 'Raffinage Gen en échec : réviser à la main')
+        self.assertEqual(act.summary, 'Raffinement Gen en échec : réviser à la main')
         self.assertIn('injoignable', act.note)
         self.assertEqual(self._avis(self.organisatrice), 1)
 
@@ -230,7 +230,7 @@ class TestRaffinageAutomatique(TransactionCase):
         self._passe_auto_lancee()
         self.rencontre.set_refine_state('error', 'Passe interrompue après 1800 s (plafond du pont).')
         act = self._activites()
-        self.assertEqual(act.summary, 'Raffinage Gen en échec : réviser à la main')
+        self.assertEqual(act.summary, 'Raffinement Gen en échec : réviser à la main')
         self.assertIn('1800 s', act.note)
 
     def test_erreur_apres_revise_dit_fin_non_confirmee(self):
@@ -246,7 +246,7 @@ class TestRaffinageAutomatique(TransactionCase):
         self._passe_auto_lancee()
         self.rencontre._bf_refine_bridge_reply('error', "Tenant 'autre' not supported")
         act = self._activites()
-        self.assertEqual(act.summary, 'Raffinage Gen en échec : réviser à la main')
+        self.assertEqual(act.summary, 'Raffinement Gen en échec : réviser à la main')
         self.assertIn('autre', act.note)
 
     def test_accuse_de_reception_du_pont_n_avise_pas(self):
@@ -378,7 +378,7 @@ class TestRaffinageAutomatique(TransactionCase):
         self.assertEqual(self.env['meeting.record']._cron_bf_auto_refine_lost(), 1)
         self.assertEqual(self.rencontre.refine_state, 'error')
         act = self._activites()
-        self.assertEqual(act.summary, 'Raffinage Gen en échec : réviser à la main')
+        self.assertEqual(act.summary, 'Raffinement Gen en échec : réviser à la main')
         self.assertIn('Aucun signal du pont', act.note)
         self.assertEqual(self.env['meeting.record']._cron_bf_auto_refine_lost(), 0)
 

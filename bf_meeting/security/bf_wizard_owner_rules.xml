@@ -42,4 +42,15 @@
         <field name="perm_create" eval="True"/>
         <field name="perm_unlink" eval="True"/>
     </record>
+
+    <!-- Le pendant pour les ordres du jour. -->
+    <record id="meeting_agenda_refine_wizard_rule_owner" model="ir.rule">
+        <field name="name">Pre-fill an agenda with Gen: its author only</field>
+        <field name="model_id" ref="model_meeting_agenda_refine_wizard"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
 </odoo>

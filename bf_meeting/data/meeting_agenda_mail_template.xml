@@ -84,21 +84,21 @@
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; margin:8px 0; font-size:13px;">
     <thead>
         <tr t-attf-style="background-color:{{ brand_dark }}; color:#FFFFFF;">
-            <th style="padding:8px 10px; text-align:left; font-weight:600; width:32px;">#</th>
-            <th style="padding:8px 10px; text-align:left; font-weight:600;">Topic</th>
-            <th style="padding:8px 10px; text-align:center; font-weight:600; width:70px;">Duration</th>
-            <th style="padding:8px 10px; text-align:left; font-weight:600; width:140px;">Presenter</th>
+            <th style="padding:8px 6px; text-align:left; font-weight:600; width:6%;">#</th>
+            <th style="padding:8px 6px; text-align:left; font-weight:600;">Topic</th>
+            <th style="padding:8px 6px; text-align:center; font-weight:600; width:14%;">Duration</th>
+            <th style="padding:8px 6px; text-align:left; font-weight:600; width:24%;">Presenter</th>
         </tr>
     </thead>
     <tbody>
         <t t-foreach="object.published_topic_ids" t-as="topic">
             <tr style="border-bottom:1px solid #EAEEF2;">
-                <td style="padding:8px 10px; color:#8A9099;"><t t-out="topic_index + 1"/></td>
-                <td style="padding:8px 10px; color:#374151;"><strong t-attf-style="color:{{ brand_dark }};"><t t-out="topic.name"/></strong></td>
-                <td style="padding:8px 10px; text-align:center; color:#6B7280;">
+                <td style="padding:8px 6px; color:#8A9099;"><t t-out="topic_index + 1"/></td>
+                <td style="padding:8px 6px; color:#374151;"><strong t-attf-style="color:{{ brand_dark }};"><t t-out="topic.name"/></strong></td>
+                <td style="padding:8px 6px; text-align:center; color:#6B7280;">
                     <t t-if="topic.duration_planned"><t t-out="topic.duration_planned"/> min</t>
                 </td>
-                <td style="padding:8px 10px; color:#6B7280;">
+                <td style="padding:8px 6px; color:#6B7280;">
                     <t t-if="topic.presenter_id"><t t-out="topic.presenter_id.name"/></t>
                 </td>
             </tr>
@@ -112,21 +112,21 @@
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%; border-collapse:collapse; margin:8px 0; font-size:13px;">
     <thead>
         <tr t-attf-style="background-color:{{ brand_dark }}; color:#FFFFFF;">
-            <th style="padding:8px 10px; text-align:left; font-weight:600; width:32px;">#</th>
-            <th style="padding:8px 10px; text-align:left; font-weight:600;">Task</th>
-            <th style="padding:8px 10px; text-align:left; font-weight:600; width:140px;">Assigned to</th>
-            <th style="padding:8px 10px; text-align:center; font-weight:600; width:100px;">Deadline</th>
+            <th style="padding:8px 6px; text-align:left; font-weight:600; width:6%;">#</th>
+            <th style="padding:8px 6px; text-align:left; font-weight:600;">Task</th>
+            <th style="padding:8px 6px; text-align:left; font-weight:600; width:24%;">Assigned to</th>
+            <th style="padding:8px 6px; text-align:center; font-weight:600; width:18%;">Deadline</th>
         </tr>
     </thead>
     <tbody>
         <t t-foreach="object.agenda_task_ids" t-as="task">
             <tr style="border-bottom:1px solid #EAEEF2;">
-                <td style="padding:8px 10px; color:#8A9099;"><t t-out="task_index + 1"/></td>
-                <td style="padding:8px 10px; color:#374151;"><strong t-attf-style="color:{{ brand_dark }};"><t t-out="task.name"/></strong></td>
-                <td style="padding:8px 10px; color:#6B7280;">
+                <td style="padding:8px 6px; color:#8A9099;"><t t-out="task_index + 1"/></td>
+                <td style="padding:8px 6px; color:#374151;"><strong t-attf-style="color:{{ brand_dark }};"><t t-out="task.name"/></strong></td>
+                <td style="padding:8px 6px; color:#6B7280;">
                     <t t-foreach="task.user_ids" t-as="u"><t t-out="u.name"/><t t-if="not u_last">, </t></t>
                 </td>
-                <td style="padding:8px 10px; text-align:center; color:#6B7280;">
+                <td style="padding:8px 6px; text-align:center; color:#6B7280;">
                     <t t-if="task.date_deadline"><t t-out="task.date_deadline"/></t>
                 </td>
             </tr>

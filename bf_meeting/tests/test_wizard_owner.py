@@ -31,6 +31,7 @@ from odoo.tests.common import TransactionCase
 MODULE = "bf_meeting"
 
 WIZARDS = (
+    "meeting.agenda.refine.wizard",
     "meeting.exchange.import.wizard",
     "meeting.refine.wizard",
 )

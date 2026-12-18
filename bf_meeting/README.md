@@ -87,6 +87,8 @@ tracking decisions as knowledge matrix lines.
 - **Mark as sent by hand, in bulk** (v18.0.3.77.4): the meeting report list carries a **Mark as sent by hand** button in its header, with a confirmation. Ticked reports in **Draft** or **Reviewed** move to **Sent**, flagged as sent by hand. **Nothing goes out**: no email, no notification, even when recipients are preloaded — only an internal note in each report's chatter. A report already sent, by Odoo or by hand, is left untouched: no new date, no second note. The form button disappears once a report is sent.
 - **Two version lines rejoin** (v18.0.3.77.5): the 18.0.3.73.0 → 77.4 line had started before 18.0.3.72.2 and lost three of its changes: the dashboard exclusion views at priority 99, the report email that points to the PDF instead of copying its topics, and the PDF's fallback to the record's own topics. 18.0.3.77.5 carries them again. The translation migration of 72.3 is replayed under the 77.5 number; it does nothing on a database where the topics block is already gone. Two fixes ride along. The 77.0 migration required the topic-points anchor in every translation of the report email, an anchor 72.2 had removed: on a database that went through 72.2, that translation was left without clickable addresses or the video link line, and the video link stayed in the location of every record. The anchor is now optional, and the 77.5 migration replays 77.0 wherever a translation still lacks its marker, and nowhere else. In the PDF topics fallback, a named link keeps its address: "See <a href=…>the document</a>" becomes "See the document (https://…)", clickable, since the email no longer carries the topics.
 - **The report exists as soon as the recording is picked up** (v18.0.3.78.0): between the end of a recording and the birth of its report, the app showed nothing, often for an hour or more. A meeting processor can now open the `meeting.record` when it queues the recording, move it through its stages (queued, transcribing, correcting, writing) and **fill it in place** at the end, keeping the same id throughout. The **Meeting reports** menu carries a badge with the number of reports in progress, red when one has failed, updated over the bus. A failure stays red until someone acknowledges it (**Acknowledge the failure** archives the record). Nothing but the processor can touch a record in progress: no write, no report action (send, review, refine, PDF), and no topic, decision, attendance, task, agenda or knowledge item can attach to it before it is filled, context defaults included. Only meeting managers see such records. A processor that does not use the new methods creates its reports as before. Fixed along the way: a service account that belongs to one company could not create a report for a project of another company (the company's machine-copy preference was read with the account's own rights).
+- **Agenda and report emails fit on a phone** (v18.0.3.78.2): an address shown as text (the video call link, links in the text) carries a style that lets it wrap, set on the link alone so ordinary words never break. The columns of the agenda's "Topics" and "Tasks to discuss" tables move from fixed widths (their sum already exceeded the content width at 360 px) to percentages close to the desktop rendering, and cell side padding drops from 10 to 6 px. The stored fr_CA translation of the agenda email follows, through a migration that rewrites a translation only when every anchor is found exactly as many times as expected. Known limit: **Send with options** goes through `message_post`, whose body is sanitized (`sanitize_style`) and loses the wrap style; the direct send keeps it.
+- **The Gen pass shows in the lists, and an agenda can be pre-filled again** (v18.0.3.79.0): the state column of reports and agendas says **Refinement in progress** (**Pre-filling** on agendas) while a pass runs, and **interrupted** or **failed** on a draft whose pass went wrong (widget `bf_refine_state_badge`); cards show the in-progress badge, and two filters list the passes **in progress** and **to resume**. `refine_in_progress` can now be searched: without a search method, Odoo returned the whole table. On an agenda, changing the project of a draft relaunches the pre-fill for the new project (reason "project"), and the button opens an instructions wizard, as on reports (reason "manual"). See *Re-filling an agenda* below. "Raffinage" becomes "Raffinement" throughout the French interface.
 - **Dashboard** — an OWL view aggregating agendas and reports to follow up into KPI tiles and a 30-day completion rate, with per-user horizons (`bf_meeting_dashboard_lookahead_days` / `lookback_days`, capped at +90 / -180 days) and optional exclusion per contact (`bf_skip_dashboard`)
 
 ## Technical architecture
@@ -115,6 +117,7 @@ tracking decisions as knowledge matrix lines.
 | `meeting.dashboard` | RPC entry point for the OWL dashboard — an `AbstractModel`: no field, no table, no SQL view, methods only |
 | `meeting.dashboard.line` | SQL view aggregating the agendas and reports to follow up; the source of every dashboard row |
 | `meeting.exchange` | Builds, validates and applies the portable copy of a report (`AbstractModel`: no field, no table) |
+| `meeting.agenda.refine.wizard` | Free instructions before re-running the pre-fill of a draft agenda (meeting managers; owner-scoped) |
 | `meeting.exchange.import.wizard` | Upload, check and import a report exported by another tenant (manager group only) |
 
 ### Dependencies
@@ -241,6 +244,28 @@ is not a send: it no longer sets *Sent on* (`email_sent_date`) and no longer
 resets the baseline of the changes since sending. Only a message that is not internal
 counts.
 
+### Re-filling an agenda (v18.0.3.79.0)
+
+Pre-filling rewrites the objectives, context and preparation of a draft from its
+project, without touching the topics. Re-running it on a project change therefore
+rewrites what a person may have written, so it is guarded more tightly than the
+pass at creation:
+
+- one agenda per write: a bulk edit, an import or a server action never starts
+  one paid pass per row;
+- meeting managers only, like the button;
+- never on an agenda created without an automatic pass (`refine_auto_excluded`:
+  a booking whose public link is sent at once, an interview workbook), nor on a
+  federation mirror; a migration sets the flag on existing agendas from the
+  columns those modules write, when they are installed;
+- a pass already running is not doubled: a **Project changed** note says to
+  re-run it by hand.
+
+The **Project changed** note, naming the old and the new project, is posted once
+the pass is launched; the request itself leaves only after the commit, so a fast
+answer from the bridge never finds the row still locked and a cancelled request
+never starts a pass. An import never starts one either.
+
 ### Public contributions — security
 
 The public controller (`controllers/main.py`, routes `type="http",
@@ -275,6 +300,7 @@ Each wizard of this module carries a global record rule,
 `[('create_uid', '=', user.id)]`, on read, write, create and unlink:
 
 - `meeting.exchange.import.wizard`
+- `meeting.agenda.refine.wizard`
 - `meeting.refine.wizard`
 
 A transient model is a real table, and Odoo 18 does not restrict it to its
@@ -294,7 +320,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-16, this version converts automatically to
+- **Change Date**: on 2028-12-18, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Acknowledgements

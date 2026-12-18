@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Le pendant de l'assistant du compte rendu. -->
+    <record id="meeting_agenda_refine_wizard_view_form" model="ir.ui.view">
+        <field name="name">meeting.agenda.refine.wizard.form</field>
+        <field name="model">meeting.agenda.refine.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Pré-remplir avec Gen">
+                <field name="agenda_id" invisible="1"/>
+                <div class="alert alert-info" role="alert">
+                    Gen <strong>revoit</strong> cet ordre du jour d'après le projet, la matrice de
+                    connaissances, les derniers comptes rendus et les tâches à discuter : il
+                    complète ce qui manque et met à jour ce qui a été dépassé. Ce qui a été écrit
+                    à la main reste, sauf si une source le contredit, et
+                    <strong>aucun sujet n'est retiré</strong>.
+                    <br/>
+                    Ce que vous écrivez ici <strong>s'ajoute</strong> à la passe et reçoit une
+                    réponse au fil. L'ordre du jour n'est <strong>jamais envoyé</strong>.
+                </div>
+                <group>
+                    <field name="instructions" nolabel="1" colspan="2"
+                           placeholder="Ex. : prévoir un sujet sur le renouvellement du contrat d'hébergement.&#10;Le contexte parle encore de la phase 1, on est rendus à la phase 2.&#10;Citer le chiffrier de suivi des mandats."/>
+                </group>
+                <footer>
+                    <button name="action_launch" type="object" class="btn-primary"
+                            string="Lancer le pré-remplissage"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

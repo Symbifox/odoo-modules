@@ -1,7 +1,7 @@
 """Rendre cliquables les adresses web écrites en clair dans une rencontre.
 
 Les points d'un compte rendu, ses questions ouvertes, ses livrables et son
-résumé sont du TEXTE : ils viennent du JSON structuré que produit le raffinage,
+résumé sont du TEXTE : ils viennent du JSON structuré que produit le raffinement,
 lui-même tiré d'un verbatim. Les trois surfaces qui les montrent les
 échappaient chacune à sa façon, et une URL n'y était jamais un lien, même
 écrite à la main. Ce module est le seul endroit où une adresse devient un lien.
@@ -32,7 +32,15 @@ _BALISE = re.compile(r'(<!--.*?-->|<[^>]*>)', re.DOTALL)
 _OUVRE = re.compile(r'<(a|style|script)[\s>/]', re.IGNORECASE)
 _FERME = re.compile(r'</(a|style|script)\s*>', re.IGNORECASE)
 
-_LIEN = Markup('<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>')
+# Une adresse affichée en clair est un seul « mot » : sans point de coupure, elle
+# impose sa largeur au courriel (558 px pour un lien Talk sur un téléphone de
+# 390 px). Ce style la laisse se couper, et SEULEMENT elle : posé sur
+# le lien, il ne s'hérite dans rien d'autre. Pas sur la cellule ni sur le corps :
+# là, il coupait des mots ordinaires au bureau.
+STYLE_COUPURE = 'word-break:break-word;overflow-wrap:anywhere;'
+
+_LIEN = Markup('<a href="%s" target="_blank" rel="noopener noreferrer" '
+               'style="' + STYLE_COUPURE + '">%s</a>')
 
 
 def _rogner(url):

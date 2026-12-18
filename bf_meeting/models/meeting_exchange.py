@@ -9,7 +9,7 @@ Trois règles tiennent tout le reste :
 
 1. **La charge ne porte que ce que le PDF montre déjà.** L'échange n'est pas
    une divulgation nouvelle, c'est le même contenu sous une autre forme. Le
-   verbatim, les notes de révision, l'état du raffinage et les pièces jointes
+   verbatim, les notes de révision, l'état du raffinement et les pièces jointes
    restent chez l'émetteur.
 2. **La charge ne porte aucun balisage.** Que du texte. Le contenu HTML des
    sujets est réduit en lignes à l'export et re-rendu par le gabarit échappé

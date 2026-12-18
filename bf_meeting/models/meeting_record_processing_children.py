@@ -9,7 +9,7 @@ le compte rendu et sortirait au PDF du client.
 À la création, le rattachement se lit AVANT d'écrire, défauts compris : un
 défaut de contexte (`default_meeting_id`) ou un `ir.default` n'est pas dans les
 valeurs reçues, Odoo ne l'injecte qu'en créant. Refusé avant, rien n'est écrit
-et rien n'est lancé (un ordre du jour créé lance son raffinage).
+et rien n'est lancé (un ordre du jour créé lance son raffinement).
 
 Le processeur n'est pas gêné : il remplit d'abord la fiche, qui est alors un
 compte rendu, puis crée ses sujets et ses tâches.

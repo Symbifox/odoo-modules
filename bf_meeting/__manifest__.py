@@ -1,6 +1,6 @@
 {
     'name': 'Rencontres',
-    'version': '18.0.3.78.1',
+    'version': '18.0.3.79.0',
     'category': 'Services/Meetings',
     'summary': 'Gestion des rencontres, ordres du jour et comptes rendus',
     'description': """
@@ -82,6 +82,7 @@ compte rendu.
         'views/meeting_topic_views.xml',
         'views/meeting_record_views.xml',
         'views/meeting_refine_wizard_views.xml',
+        'views/meeting_agenda_refine_wizard_views.xml',
         'views/meeting_exchange_views.xml',
         'views/meeting_agenda_views.xml',
         'views/agenda_contrib_templates.xml',
@@ -110,6 +111,8 @@ compte rendu.
             'bf_meeting/static/src/js/calendar_quick_create_agenda.js',
             'bf_meeting/static/src/scss/processing_indicator.scss',
             'bf_meeting/static/src/js/processing_indicator.js',
+            'bf_meeting/static/src/js/refine_state_badge.js',
+            'bf_meeting/static/src/xml/refine_state_badge.xml',
         ],
     },
 }

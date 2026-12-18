@@ -21,7 +21,9 @@
                 <field name="duration_planned" optional="show"/>
                 <field name="topic_count"/>
                 <field name="agenda_task_count" string="Tâches à discuter" optional="show"/>
-                <field name="state" widget="badge"
+                <!-- Le badge dit aussi le pré-remplissage en cours. -->
+                <field name="state" widget="bf_refine_state_badge"
+                       options="{'passe': 'preremplissage'}" width="205px"
                        decoration-success="state == 'confirmed'"
                        decoration-info="state == 'done'"
                        decoration-warning="state == 'draft'"
@@ -56,6 +58,7 @@
                 <field name="participant_ids"/>
                 <field name="duration_planned"/>
                 <field name="meeting_record_id"/>
+                <field name="refine_in_progress"/>
                 <templates>
                     <t t-name="card">
                         <div class="oe_kanban_content">
@@ -87,6 +90,10 @@
                                 <span t-if="record.meeting_record_id.raw_value"
                                       class="badge text-bg-success">
                                     <i class="fa fa-check"/> CR
+                                </span>
+                                <span t-if="record.refine_in_progress.raw_value"
+                                      class="badge text-bg-info">
+                                    <i class="fa fa-circle-o-notch fa-spin"/> Pré-remplissage en cours
                                 </span>
                             </div>
                         </div>
@@ -139,19 +146,19 @@
                     <button name="action_send_agenda_wizard" type="object"
                             string="Envoyer avec options..."
                             invisible="state not in ('draft', 'confirmed')"/>
-                    <button name="action_refine_agenda" type="object"
+                    <!-- Un assistant de consignes, comme au
+                         compte rendu, à la place de la confirmation. -->
+                    <button name="action_open_refine_agenda_wizard" type="object"
                             string="Pré-remplir avec Gen"
                             groups="bf_meeting.group_meeting_manager"
-                            invisible="state != 'draft' or refine_state == 'queued'"
-                            confirm="Lancer Gen pour pré-remplir cet ordre du jour ? L'opération prend quelques minutes."/>
+                            invisible="state != 'draft' or refine_state == 'queued'"/>
                     <!-- Une passe interrompue reste « en cours » pour toujours et
                          emportait le bouton avec elle : ce second bouton reprend
                          la main dès que la fenêtre utile est passée. -->
-                    <button name="action_refine_agenda" type="object"
+                    <button name="action_open_refine_agenda_wizard" type="object"
                             string="Relancer le pré-remplissage"
                             groups="bf_meeting.group_meeting_manager"
-                            invisible="state != 'draft' or refine_state != 'queued' or refine_in_progress"
-                            confirm="Le pré-remplissage précédent est sans nouvelle depuis un moment — il a probablement été interrompu. En relancer un ?"/>
+                            invisible="state != 'draft' or refine_state != 'queued' or refine_in_progress"/>
                     <button name="action_clone_from_last_series" type="object"
                             string="Cloner depuis la série"
                             icon="fa-copy"
@@ -539,6 +546,13 @@
                         domain="[('send_state', 'in', ('sent', 'manual'))]"/>
                 <filter name="filter_changed_since_sent" string="Modifié depuis l'envoi"
                         domain="[('has_changes_since_sent', '=', True)]"/>
+                <separator/>
+                <filter name="filter_refine_running" string="Pré-remplissage en cours"
+                        domain="[('refine_in_progress', '=', True)]"/>
+                <filter name="filter_refine_retry" string="Pré-remplissage à reprendre"
+                        help="Brouillons dont le pré-remplissage Gen a échoué ou est resté sans nouvelle"
+                        domain="[('state', '=', 'draft'), '|', ('refine_state', '=', 'error'),
+                                 '&amp;', ('refine_state', '=', 'queued'), ('refine_in_progress', '=', False)]"/>
                 <separator/>
                 <filter name="filter_today" string="Aujourd'hui"
                         domain="[('date', '&gt;=', context_today().strftime('%%Y-%%m-%%d 00:00:00')),

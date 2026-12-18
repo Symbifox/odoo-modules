@@ -47,7 +47,7 @@ class MeetingRefineWizard(models.TransientModel):
         # `display_notification` ne referme PAS le dialogue de l'assistant : le
         # client action retourne `params.next` et rien d'autre (voir
         # web/static/src/webclient/actions/client_actions.js). Sans ce chaînage,
-        # le raffinage part mais la fenêtre reste ouverte et il faut cliquer
+        # le raffinement part mais la fenêtre reste ouverte et il faut cliquer
         # « Annuler » pour s'en débarrasser — ce qui laisse croire à un échec.
         if isinstance(action, dict) and action.get('tag') == 'display_notification':
             action.setdefault('params', {})['next'] = {

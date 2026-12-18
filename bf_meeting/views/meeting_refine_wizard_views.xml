@@ -22,7 +22,7 @@
                 </group>
                 <footer>
                     <button name="action_launch" type="object" class="btn-primary"
-                            string="Lancer le raffinage"/>
+                            string="Lancer le raffinement"/>
                     <button string="Annuler" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>

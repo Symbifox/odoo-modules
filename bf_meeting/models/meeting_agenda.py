@@ -15,12 +15,14 @@ from odoo.addons.bf_ai_bridge.tools import transport
 
 from .agenda_diff import LISTED_HEAD, SNAPSHOT_VERSION, build_snapshot, diff_snapshots
 from .meeting_record import (
+    _MAX_REFINE_INSTRUCTIONS,
     _MAX_REFINE_MESSAGE,
-    _REFINE_STALE_MINUTES,
     KEEP_SENT_MAIL,
     _format_meeting_date_display,
     _langue_automatique,
     _langue_de_repli,
+    _refine_cutoff,
+    _search_refine_in_progress,
 )
 
 _logger = logging.getLogger(__name__)
@@ -614,9 +616,19 @@ class MeetingAgenda(models.Model):
         readonly=True,
         copy=False,
     )
+    refine_auto_excluded = fields.Boolean(
+        string='Sans pré-remplissage automatique',
+        readonly=True,
+        copy=False,
+        help="Créé sans passe Gen automatique (rendez-vous dont le lien public "
+             "part tout de suite, cahier d'entrevue aux critères internes) : "
+             "changer son projet ne la relance pas non plus. Le bouton reste "
+             "offert.",
+    )
     refine_in_progress = fields.Boolean(
         string='Pré-remplissage en cours',
         compute='_compute_refine_in_progress',
+        search='_search_refine_in_progress',
         help="Vrai seulement pendant la fenêtre où la passe peut encore "
              "aboutir.",
     )
@@ -626,18 +638,16 @@ class MeetingAgenda(models.Model):
         """Voir `meeting.record._compute_refine_in_progress` : même borne, même
         raison — un pré-remplissage tué en vol cachait le bouton pour toujours.
         """
-        try:
-            ceiling = int(self.env['ir.config_parameter'].sudo().get_param(
-                'bf_meeting.refine_stale_minutes', _REFINE_STALE_MINUTES))
-        except (TypeError, ValueError):
-            ceiling = _REFINE_STALE_MINUTES
-        cutoff = fields.Datetime.now() - timedelta(minutes=ceiling)
+        cutoff = _refine_cutoff(self.env)
         for rec in self:
             rec.refine_in_progress = bool(
                 rec.refine_state == 'queued'
                 and rec.refine_date
                 and rec.refine_date > cutoff
             )
+
+    def _search_refine_in_progress(self, operator, value):
+        return _search_refine_in_progress(self.env, operator, value)
     is_today = fields.Boolean(
         string="Aujourd'hui",
         compute='_compute_is_today',
@@ -1092,25 +1102,48 @@ class MeetingAgenda(models.Model):
                 if vals.get('company_id') else self.env.company
             vals['resend_include_changes'] = bool(
                 company.meeting_resend_changes_default)
+        if self.env.context.get('skip_auto_refine'):
+            # L'exclusion voulue par le créateur survit à la
+            # création. Sans elle, ranger l'OdJ dans un autre projet lançait la
+            # passe que le créateur avait écartée exprès.
+            for vals in vals_list:
+                vals['refine_auto_excluded'] = True
         records = super().create(vals_list)
         records.filtered('calendar_event_id')._bf_follow_event()
         # Un ordre du jour créé déjà lié à une rencontre : sa copie Nextcloud
         # doit reprendre le lien tout de suite (rien d'autre ne la touchera).
         records._bf_pousser_lien_nc(records._bf_rencontres_du_lien())
+        records._bf_auto_refine('creation')
+        return records
+
+    def _bf_auto_refine_permise(self):
+        """La passe automatique peut-elle partir sur cette instance ?
+
+        Le paramètre `bf_meeting.agenda_auto_refine`, le pont joignable et Gen
+        en service, comme la passe automatique des comptes rendus.
+        """
+        # Un import (réel ou « Tester », dont le savepoint annulé ne vide pas
+        # le report après commit) ne lance pas une passe Opus par ligne.
+        ctx = self.env.context
+        if ctx.get('skip_auto_refine') or ctx.get('import_file'):
+            return False
         ICP = self.env["ir.config_parameter"].sudo()
         auto = ICP.get_param("bf_meeting.agenda_auto_refine", "1") in ("1", "true", "True")
-        # Comme la passe automatique des comptes rendus : rien ne part si Gen
-        # n'est pas en service sur l'instance.
-        if not auto or not self.env["bf.ai.bridge"].available() \
-                or not self.env["meeting.record"]._bf_gen_actif():
-            return records
-        for rec in records:
-            if rec.state == 'draft' and rec.project_id and not self.env.context.get('skip_auto_refine'):
-                try:
-                    rec._launch_refine_agenda(silent=True)
-                except Exception as e:
-                    _logger.warning("Auto-refine agenda %s skipped: %s", rec.id, e)
-        return records
+        return bool(auto and self.env["bf.ai.bridge"].available()
+                    and self.env["meeting.record"]._bf_gen_actif())
+
+    def _bf_auto_refine(self, motif):
+        """Pré-remplir les brouillons qui ont un projet, sans doubler une passe."""
+        if not self or not self._bf_auto_refine_permise():
+            return
+        for rec in self:
+            if rec.state != 'draft' or not rec.project_id or rec.refine_in_progress \
+                    or rec._bf_is_mirror():
+                continue
+            try:
+                rec._launch_refine_agenda(silent=True, motif=motif)
+            except Exception as e:  # noqa: BLE001 - journalisé, jamais bloquant
+                _logger.warning("Auto-refine agenda %s skipped: %s", rec.id, e)
 
     def write(self, vals):
         # ⚠️ Les rencontres d'AVANT comme celles d'APRÈS : détacher un ordre du
@@ -1118,7 +1151,13 @@ class MeetingAgenda(models.Model):
         # déplacer touche les deux.
         touche = self._bf_lien_nc_bouge(vals)
         avant = self._bf_rencontres_du_lien() if touche else None
+        # Le pré-remplissage se fonde sur le projet. Posé ou changé
+        # après la création, il laissait l'OdJ vide ou parlant de l'ancien.
+        projets_avant = {rec.id: rec.project_id for rec in self} \
+            if 'project_id' in vals else None
         res = super().write(vals)
+        if projets_avant is not None:
+            self._bf_relancer_sur_projet(projets_avant)
         # Lier une rencontre recale l'OdJ sur elle, de quelque côté que vienne
         # le lien : ce formulaire, le champ « Ordre du jour » de la rencontre
         # (son inverse écrit ici), la prise de rendez-vous ou le pont.
@@ -1127,6 +1166,59 @@ class MeetingAgenda(models.Model):
         if touche:
             self._bf_pousser_lien_nc(avant | self._bf_rencontres_du_lien())
         return res
+
+    def _bf_relancer_sur_projet(self, projets_avant):
+        """Relancer le pré-remplissage d'un brouillon dont le projet a changé.
+
+        Motif « projet » : le skill refait objectifs, contexte et préparation
+        d'après le nouveau projet, sans toucher aux sujets. Il réécrit donc ce
+        qu'un humain a pu écrire, d'où des gardes plus serrées qu'à la création :
+
+        * un seul OdJ par écriture : une édition en lot, un import ou une
+          action serveur ne lance pas une passe Opus par ligne ;
+        * un gestionnaire des rencontres seulement, comme le bouton ;
+        * jamais sur un OdJ créé sans passe automatique (`refine_auto_excluded`)
+          ni sur un miroir de fédération ;
+        * une passe déjà en vol n'est pas doublée : la note dit de relancer.
+
+        La note « Projet changé » part APRÈS le lancement réussi (le fil, lui,
+        attend le commit) : le skill y lit l'ancien projet.
+        """
+        if len(self) != 1 or self.env.context.get('import_file'):
+            return
+        ancien = projets_avant.get(self.id)
+        if not self.project_id or self.project_id == ancien or self.state != 'draft' \
+                or self.refine_auto_excluded or self._bf_is_mirror():
+            return
+        if not self.env.user.has_group('bf_meeting.group_meeting_manager') \
+                or not self._bf_auto_refine_permise():
+            return
+        noms = (ancien.display_name if ancien else "aucun",
+                self.project_id.display_name)
+        if self.refine_in_progress:
+            self.sudo().message_post(
+                body=Markup(
+                    "<p><b>Projet changé</b> : %s → %s. Une passe Gen tourne déjà "
+                    "sur cet ordre du jour : relancez « Pré-remplir avec Gen » "
+                    "quand elle aura fini.</p>") % noms,
+                subtype_xmlid="mail.mt_note",
+            )
+            return
+        try:
+            self._launch_refine_agenda(silent=True, motif='projet')
+        except Exception as e:  # noqa: BLE001 - journalisé, jamais bloquant
+            _logger.warning("Relance du pré-remplissage de l'OdJ %s sautée : %s",
+                            self.id, e)
+            return
+        # sudo : la note ne doit pas faire échouer l'écriture d'un OdJ que la
+        # règle « membres du projet » vient de soustraire à son auteur ; elle
+        # reste signée par lui (sudo garde l'utilisateur).
+        self.sudo().message_post(
+            body=Markup(
+                "<p><b>Projet changé</b> : %s → %s. Pré-remplissage relancé "
+                "d'après le nouveau projet ; les sujets restent.</p>") % noms,
+            subtype_xmlid="mail.mt_note",
+        )
 
     def unlink(self):
         # Les rencontres se relèvent AVANT : après, les ordres du jour n'ont
@@ -1233,8 +1325,8 @@ class MeetingAgenda(models.Model):
         })
         return True
 
-    def action_refine_agenda(self):
-        """Lancer le skill /refine-agenda via le bridge Claude.
+    def _bf_check_refine_agenda(self):
+        """Gardes communes à l'assistant et au lancement.
 
         Réservé aux gestionnaires (`bf_meeting.group_meeting_manager`) : la
         passe agit sur le compte rendu, ses tâches et ses liens au nom de
@@ -1248,8 +1340,48 @@ class MeetingAgenda(models.Model):
             )
         if not self.project_id:
             raise UserError("Sélectionner d'abord un projet pour le pré-remplissage.")
+        if self.refine_in_progress:
+            raise UserError(
+                "Gen pré-remplit déjà cet ordre du jour. Attendre la fin de la "
+                "passe (le résultat arrive au fil), puis relancer au besoin.")
+
+    def action_open_refine_agenda_wizard(self):
+        """Ouvrir l'assistant de consignes, comme au compte rendu."""
+        self._bf_check_refine_agenda()
+        return {
+            "type": "ir.actions.act_window",
+            "name": "Pré-remplir avec Gen",
+            "res_model": "meeting.agenda.refine.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_agenda_id": self.id},
+        }
+
+    def action_refine_agenda(self, instructions=None):
+        """Lancer le skill /refine-agenda via le bridge Claude, en révision.
+
+        `instructions` : texte libre de `meeting.agenda.refine.wizard`. Il part
+        au fil en note interne (trace, et second canal de lecture du skill),
+        puis au pont entre les marqueurs `<<<CONSIGNES` / `CONSIGNES>>>`.
+        """
+        self._bf_check_refine_agenda()
+        instructions = (instructions or "").strip()[:_MAX_REFINE_INSTRUCTIONS]
+        if instructions:
+            self.message_post(
+                body=Markup(
+                    "<p><b>Consignes de pré-remplissage</b> — transmises à "
+                    "Gen par %s :</p>"
+                    "<div style=\"border-left:3px solid #29ABE2;"
+                    "padding-left:.75em;margin:.25em 0;color:#444;\">%s</div>"
+                ) % (
+                    self.env.user.name,
+                    escape(instructions).replace("\n", Markup("<br/>")),
+                ),
+                subtype_xmlid="mail.mt_note",
+            )
         self.env["bf.ai.bridge"].check_available()
-        self._launch_refine_agenda(silent=False)
+        self._launch_refine_agenda(silent=False, motif='manuel',
+                                   instructions=instructions)
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
@@ -1264,7 +1396,7 @@ class MeetingAgenda(models.Model):
             },
         }
 
-    def _launch_refine_agenda(self, silent=False):
+    def _launch_refine_agenda(self, silent=False, motif='creation', instructions=''):
         """Spawn the bridge call in a background thread and post status to chatter."""
         self.ensure_one()
         ICP = self.env["ir.config_parameter"].sudo()
@@ -1291,6 +1423,10 @@ class MeetingAgenda(models.Model):
                         "agenda_id": agenda_id,
                         "tenant": tenant,
                         "triggered_by": triggered_by,
+                        # Un pont plus ancien les ignore, et le
+                        # skill retombe sur ses règles de création.
+                        "motif": motif,
+                        "user_notes": instructions or "",
                     },
                     timeout,
                 )
@@ -1319,7 +1455,13 @@ class MeetingAgenda(models.Model):
                         body += f"<p>{escape(msg)}</p>"
                     rec.message_post(body=Markup(body), message_type="comment")
 
-        threading.Thread(target=_run, daemon=True).start()
+        # Le fil part APRÈS le commit (comme au compte rendu) : parti
+        # avant, une réponse rapide du pont tombait sur la ligne encore
+        # verrouillée et l'état restait « en cours » ; une requête annulée
+        # lançait quand même une passe payante, et une requête rejouée en
+        # lançait deux.
+        fil = threading.Thread(target=_run, daemon=True)
+        self.env.cr.postcommit.add(fil.start)
 
     def action_done(self):
         """Marquer l'ordre du jour comme terminé."""

@@ -33,7 +33,9 @@
                 <field name="partner_id" optional="show"/>
                 <field name="series_name" optional="hide"/>
                 <field name="duration_minutes" optional="show"/>
-                <field name="report_state" widget="badge"
+                <!-- Le badge dit aussi la passe Gen en cours. -->
+                <field name="report_state" widget="bf_refine_state_badge"
+                       width="185px"
                        invisible="processing_state"
                        decoration-success="report_state == 'sent'"
                        decoration-info="report_state == 'reviewed'"
@@ -58,6 +60,7 @@
                 <field name="partner_id"/>
                 <field name="report_state"/>
                 <field name="processing_state"/>
+                <field name="refine_in_progress"/>
                 <field name="task_count"/>
                 <field name="present_count"/>
                 <field name="attendance_count"/>
@@ -77,6 +80,11 @@
                             <div class="mt-1" t-if="record.processing_state.raw_value">
                                 <span t-attf-class="badge #{record.processing_state.raw_value == 'failed' ? 'text-bg-danger' : 'text-bg-info'}">
                                     <i t-attf-class="fa #{record.processing_state.raw_value == 'failed' ? 'fa-exclamation-triangle' : 'fa-cog fa-spin'}"/> <field name="processing_state"/>
+                                </span>
+                            </div>
+                            <div class="mt-1" t-if="record.refine_in_progress.raw_value">
+                                <span class="badge text-bg-info">
+                                    <i class="fa fa-circle-o-notch fa-spin"/> Raffinement en cours
                                 </span>
                             </div>
                             <div t-if="record.project_id.value">
@@ -128,10 +136,10 @@
                             groups="bf_meeting.group_meeting_manager"
                             invisible="refine_state == 'queued' or processing_state"/>
                     <button name="action_open_refine_wizard" type="object"
-                            string="Relancer le raffinage"
+                            string="Relancer le raffinement"
                             groups="bf_meeting.group_meeting_manager"
                             invisible="refine_state != 'queued' or refine_in_progress or processing_state"
-                            confirm="Le raffinage précédent est sans nouvelle depuis un moment — il a probablement été interrompu. Relancer une passe complète ?"/>
+                            confirm="Le raffinement précédent est sans nouvelle depuis un moment — il a probablement été interrompu. Relancer une passe complète ?"/>
                     <button name="action_set_reviewed" type="object"
                             string="Marquer révisé"
                             class="btn-primary"
@@ -235,7 +243,7 @@
                     </div>
                     <div class="alert alert-warning mb-2" role="alert"
                          invisible="refine_state != 'queued' or refine_in_progress">
-                        <b>Raffinage sans nouvelle.</b>
+                        <b>Raffinement sans nouvelle.</b>
                         La passe lancée le <field name="refine_date" readonly="1" class="d-inline"/>
                         n'a jamais rendu de statut : elle a probablement été interrompue
                         (plafond de temps, redémarrage du service). Le compte rendu n'a
@@ -243,7 +251,7 @@
                     </div>
                     <div class="alert alert-danger mb-2" role="alert"
                          invisible="refine_state != 'error'">
-                        <b>Le raffinage a échoué.</b>
+                        <b>Le raffinement a échoué.</b>
                         <field name="refine_message" readonly="1" class="d-inline" nolabel="1"/>
                     </div>
                     <div class="alert alert-info d-flex align-items-center mb-2"
@@ -380,7 +388,7 @@
                         <page string="Matrice" name="knowledge">
                             <p class="text-muted">
                                 Éléments de la matrice de connaissances touchés par cette rencontre.
-                                Le raffinage les rattache <em>et</em> les enrichit (notes, état,
+                                Le raffinement les rattache <em>et</em> les enrichit (notes, état,
                                 décision) ; le code et l'intitulé permettent de contester un
                                 rattachement sans ouvrir la matrice.
                             </p>
@@ -450,7 +458,7 @@
                                     <field name="active"/>
                                 </group>
                             </group>
-                            <group string="Raffinage Gen">
+                            <group string="Raffinement Gen">
                                 <group>
                                     <field name="refine_state" widget="badge"
                                            decoration-info="refine_state == 'queued'"
@@ -502,6 +510,13 @@
                         domain="[('processing_state', '=', 'failed')]"/>
                 <filter name="filter_processing_acknowledged" string="Échecs acquittés"
                         domain="[('active', '=', False), ('processing_state', '=', 'failed')]"/>
+                <separator/>
+                <filter name="filter_refine_running" string="Raffinement en cours"
+                        domain="[('refine_in_progress', '=', True)]"/>
+                <filter name="filter_refine_retry" string="Raffinement à reprendre"
+                        help="Brouillons dont la passe Gen a échoué ou est restée sans nouvelle"
+                        domain="[('report_state', '=', 'draft'), '|', ('refine_state', '=', 'error'),
+                                 '&amp;', ('refine_state', '=', 'queued'), ('refine_in_progress', '=', False)]"/>
                 <separator/>
                 <filter name="filter_type_in_person" string="Présentiel"
                         domain="[('meeting_type', '=', 'in_person')]"/>

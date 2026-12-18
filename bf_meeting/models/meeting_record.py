@@ -26,7 +26,7 @@ _logger = logging.getLogger(__name__)
 # rattache, disparaît. Lu seulement : `send_mail_batch` le recopie.
 KEEP_SENT_MAIL = {'auto_delete': False}
 
-# L'étape où le raffinage des comptes rendus range la tâche qui porte la rencontre
+# L'étape où le raffinement des comptes rendus range la tâche qui porte la rencontre
 # (temps de la séance) : jamais un élément d'action.
 MEETING_REPORT_STAGE = 'Comptes rendus de rencontres'
 
@@ -172,8 +172,35 @@ _MAX_REFINE_MESSAGE = 500
 # revenait avant la fin de la passe.
 _REFINE_STALE_MINUTES = 35
 
+
+def _refine_cutoff(env):
+    """Avant cette heure, une passe « en cours » est réputée perdue."""
+    try:
+        ceiling = int(env['ir.config_parameter'].sudo().get_param(
+            'bf_meeting.refine_stale_minutes', _REFINE_STALE_MINUTES))
+    except (TypeError, ValueError):
+        ceiling = _REFINE_STALE_MINUTES
+    return fields.Datetime.now() - timedelta(minutes=ceiling)
+
+
+def _search_refine_in_progress(env, operator, value):
+    """Le domaine de `refine_in_progress`, partagé par le compte rendu et l'OdJ.
+
+    Sans lui, Odoo ne savait pas chercher ce champ calculé : il journalisait
+    un avertissement et rendait TOUTE la table, pour une seule passe en cours.
+    """
+    if operator not in ('=', '!=') or not isinstance(value, bool):
+        raise UserError("Recherche non prise en charge sur « en cours ».")
+    en_cours = [('refine_state', '=', 'queued'),
+                ('refine_date', '>', _refine_cutoff(env))]
+    if (operator == '=') == value:
+        return en_cours
+    return ['|', ('refine_state', '!=', 'queued'),
+            '|', ('refine_date', '=', False),
+            ('refine_date', '<=', _refine_cutoff(env))]
+
 _REFINE_AUTO_REFUS = "Le drapeau de passe automatique ne s'écrit pas à la main."
-_REFINE_ETAT_REFUS = ("L'état du raffinage s'écrit par le pont de Gen, le "
+_REFINE_ETAT_REFUS = ("L'état du raffinement s'écrit par le pont de Gen, le "
                       "meeting-processor ou un gestionnaire des rencontres.")
 
 
@@ -529,7 +556,7 @@ class MeetingRecord(models.Model):
              "reprendre : éléments d'action et participants non appariés.",
     )
 
-    # Raffinage GenFox (/refine-meeting)
+    # Raffinement GenFox (/refine-meeting)
     # L'ordre du jour porte le même indicateur (`meeting.agenda.refine_state`).
     # Ici il est indispensable : côté compte rendu, le pont rend la main DÈS le
     # lancement (fire-and-forget, plusieurs minutes de traitement derrière), donc
@@ -541,30 +568,31 @@ class MeetingRecord(models.Model):
         ('queued', 'En cours'),
         ('done', 'Terminé'),
         ('error', 'Erreur'),
-    ], string='Raffinage Gen', default='none', readonly=True, copy=False,
+    ], string='Raffinement Gen', default='none', readonly=True, copy=False,
         help="Avancement de la dernière passe /refine-meeting sur ce compte "
              "rendu.")
     refine_date = fields.Datetime(
-        string='Raffinage — dernier signal',
+        string='Raffinement — dernier signal',
         readonly=True,
         copy=False,
-        help="Horodatage du dernier changement d'état du raffinage.",
+        help="Horodatage du dernier changement d'état du raffinement.",
     )
     refine_message = fields.Char(
-        string='Raffinage — détail',
+        string='Raffinement — détail',
         readonly=True,
         copy=False,
         help="Message rendu par le lanceur : cause de l'erreur, modèle "
              "utilisé, etc.",
     )
     refine_in_progress = fields.Boolean(
-        string='Raffinage en cours',
+        string='Raffinement en cours',
         compute='_compute_refine_in_progress',
+        search='_search_refine_in_progress',
         help="Vrai seulement pendant la fenêtre où la passe peut encore "
              "aboutir.",
     )
     refine_auto = fields.Boolean(
-        string='Raffinage automatique en attente de résultat',
+        string='Raffinement automatique en attente de résultat',
         readonly=True,
         copy=False,
         help="Vrai entre le lancement d'une passe automatique et son dernier "
@@ -577,17 +605,12 @@ class MeetingRecord(models.Model):
         """« En cours » n'est vrai que dans la fenêtre où la passe peut encore
         rendre un résultat.
 
-        Sans cette borne, un raffinage tué en vol (plafond du pont, recreate du
+        Sans cette borne, un raffinement tué en vol (plafond du pont, recreate du
         conteneur, redémarrage d'Odoo) laisserait l'état à « En cours » pour
         toujours — et le bouton caché avec lui, rendant le compte rendu
         irraffinable sans passer par la base.
         """
-        try:
-            ceiling = int(self.env['ir.config_parameter'].sudo().get_param(
-                'bf_meeting.refine_stale_minutes', _REFINE_STALE_MINUTES))
-        except (TypeError, ValueError):
-            ceiling = _REFINE_STALE_MINUTES
-        cutoff = fields.Datetime.now() - timedelta(minutes=ceiling)
+        cutoff = _refine_cutoff(self.env)
         for rec in self:
             rec.refine_in_progress = bool(
                 rec.refine_state == 'queued'
@@ -595,8 +618,11 @@ class MeetingRecord(models.Model):
                 and rec.refine_date > cutoff
             )
 
+    def _search_refine_in_progress(self, operator, value):
+        return _search_refine_in_progress(self.env, operator, value)
+
     def set_refine_state(self, state, message=''):
-        """Journaliser l'avancement du raffinage.
+        """Journaliser l'avancement du raffinement.
 
         Méthode publique : les appelants sont des services (pont de Gen,
         meeting-processor) qui écrivent par XML-RPC avec leur propre compte.
@@ -675,7 +701,7 @@ class MeetingRecord(models.Model):
                     "à trancher : sa note au fil le dit, si elle en a laissé "
                     "une.</p>")
             else:
-                summary = "Raffinage Gen en échec : réviser à la main"
+                summary = "Raffinement Gen en échec : réviser à la main"
                 note = Markup("<p>La passe automatique de Gen n'a pas abouti. "
                               "Cause : %s</p><p>Relancer avec le bouton "
                               "« Raffiner avec Gen », ou réviser à la main.</p>"
@@ -703,7 +729,7 @@ class MeetingRecord(models.Model):
                 raise
             except Exception as exc:
                 _logger.warning(
-                    "Avis de fin de raffinage non posé sur le compte rendu %s : %s",
+                    "Avis de fin de raffinement non posé sur le compte rendu %s : %s",
                     rec.id, exc)
                 rec._bf_note_de_repli(
                     Markup("<p><b>%s</b></p>") % summary + note
@@ -719,7 +745,7 @@ class MeetingRecord(models.Model):
         except PG_CONCURRENCY_EXCEPTIONS_TO_RETRY:
             raise
         except Exception as exc:
-            _logger.warning("Note de raffinage non posée sur le compte rendu %s : %s",
+            _logger.warning("Note de raffinement non posée sur le compte rendu %s : %s",
                             self.id, exc)
 
     # Source
@@ -917,7 +943,7 @@ class MeetingRecord(models.Model):
         - la tâche qui porte le compte rendu lui-même (elle reçoit le temps de la
           séance) n'a jamais été une action. On la reconnaît à son étape, ou à son
           nom quand il est resté celui de la rencontre : la rencontre est souvent
-          renommée après la création de cette tâche (raffinage du compte rendu,
+          renommée après la création de cette tâche (raffinement du compte rendu,
           numéro de téléphone remplacé par un nom), et le nom seul la laissait
           passer.
         Les tâches terminées restent listées : elles disent ce qui a été livré
@@ -927,7 +953,7 @@ class MeetingRecord(models.Model):
         if task.state == '1_canceled':
             return False
         # Le nom de l'étape est traduisible ; sa valeur source (`en_US`) est celle
-        # qu'écrit le raffinage des comptes rendus, quelle que soit la langue.
+        # qu'écrit le raffinement des comptes rendus, quelle que soit la langue.
         if task.stage_id and \
                 task.stage_id.with_context(lang='en_US').name == MEETING_REPORT_STAGE:
             return False
@@ -1095,7 +1121,7 @@ class MeetingRecord(models.Model):
         return records
 
     def _bf_check_refine_fields(self, vals):
-        """Réserver l'état du raffinage à ceux qui le produisent.
+        """Réserver l'état du raffinement à ceux qui le produisent.
 
         `readonly` ne protège que l'interface. Par RPC, `refine_auto` ferait
         aviser l'organisateur au nom du compte système, et un `refine_date`
@@ -1414,7 +1440,7 @@ class MeetingRecord(models.Model):
         return True
 
     def action_open_refine_wizard(self):
-        """Ouvrir l'assistant de raffinage (champ libre de consignes).
+        """Ouvrir l'assistant de raffinement (champ libre de consignes).
 
         Remplace l'ancien dialogue `confirm=` du bouton : au lieu d'un simple
         oui/non, le gestionnaire peut signaler ce que la passe automatique
@@ -1503,7 +1529,7 @@ class MeetingRecord(models.Model):
                     # marque toute blockquote comme citation de courriel
                     # (data-o-mail-quote) et le chatter la replie derrière
                     # un « … » — les consignes deviendraient invisibles.
-                    "<p><b>Consignes de raffinage</b> — transmises à "
+                    "<p><b>Consignes de raffinement</b> — transmises à "
                     "Gen par %s :</p>"
                     "<div style=\"border-left:3px solid #29ABE2;"
                     "padding-left:.75em;margin:.25em 0;color:#444;\">%s</div>"
@@ -1722,7 +1748,7 @@ class MeetingRecord(models.Model):
             lambda: threading.Thread(target=_run, daemon=True).start())
 
     def _bf_refine_bridge_reply(self, status, msg):
-        """Consigner la réponse du pont à une demande de raffinage."""
+        """Consigner la réponse du pont à une demande de raffinement."""
         self.ensure_one()
         # `ok` ne veut dire QUE « le pont a pris la demande » : la passe
         # elle-même dure plusieurs minutes et c'est le pont qui écrira

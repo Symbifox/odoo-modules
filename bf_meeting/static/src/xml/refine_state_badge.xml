@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- Voir refine_state_badge.js. Sans passe à signaler, c'est
+         le badge d'état d'Odoo, tel quel. -->
+    <t t-name="bf_meeting.RefineStateBadge">
+        <t t-set="passe" t-value="refineBadge"/>
+        <span t-if="passe" t-attf-class="badge rounded-pill o_bf_refine_badge {{ passe.classes }}"
+              t-att-title="passe.label">
+            <i t-attf-class="fa {{ passe.icon }} me-1" role="img" aria-hidden="true"/>
+            <t t-esc="passe.label"/>
+        </span>
+        <t t-else="" t-call="web.BadgeField"/>
+    </t>
+
+</templates>

@@ -59,8 +59,20 @@ def _quand(**delta):
     return fields.Datetime.to_string(fields.Datetime.now() + timedelta(**delta))
 
 
-def _lien(url):
+COUPURE = 'word-break:break-word;overflow-wrap:anywhere;'
+
+
+def _lien_stocke(url):
+    """Le lien tel qu'un champ HTML STOCKÉ le garde : `sanitize_style` retire le style
+    de coupure (ni `word-break` ni `overflow-wrap` ne sont dans la liste d'Odoo). Ces
+    champs ne partent dans aucun courriel."""
     return '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (
+        url.replace('&', '&amp;'), url.replace('&', '&amp;'))
+
+
+def _lien(url):
+    return ('<a href="%s" target="_blank" rel="noopener noreferrer" '
+            'style="word-break:break-word;overflow-wrap:anywhere;">%s</a>') % (
         url.replace('&', '&amp;'), url.replace('&', '&amp;'))
 
 
@@ -107,6 +119,12 @@ class TestAutolien(TransactionCase):
         self.assertIn(_lien('https://c.test'), rendu)
         self.assertIn('&lt;b&gt; ' + _lien('http://d.test'), rendu)
         self.assertEqual(rendu.count('<a '), 4)
+
+    def test_lien_fabrique_porte_la_coupure(self):
+        """Le style est posé sur le lien lui-même, jamais sur ce qui l'entoure."""
+        rendu = str(linkify_text('Salle — %s' % VISIO))
+        self.assertEqual(rendu.count('overflow-wrap:anywhere'), 1)
+        self.assertTrue(rendu.startswith('Salle — <a '))
 
     def test_html_deja_markup_passe_par_le_html(self):
         source = Markup('<b>gras</b> https://x.test')
@@ -213,10 +231,10 @@ class TestLiensCliquables(TransactionCase):
 
     def test_notes_html_lie_et_echappe(self):
         cr = self._cr(structured_notes_json=self._notes())
-        self.assertIn(_lien(URL), cr.notes_html)
+        self.assertIn(_lien_stocke(URL), cr.notes_html)
         self.assertIn('&lt;script&gt;', cr.notes_html)
         self.assertNotIn('<script>', cr.notes_html)
-        self.assertIn(_lien(URL), cr.open_questions_html)
+        self.assertIn(_lien_stocke(URL), cr.open_questions_html)
 
     def test_pdf_du_compte_rendu(self):
         cr = self._cr(structured_notes_json=self._notes(),
@@ -464,7 +482,7 @@ class TestLiensCliquables(TransactionCase):
         self.assertNotIn('href', cr.notes_html)
         self.assertGreaterEqual(mig.recompute_notes(self.env), 1)
         cr.invalidate_recordset()
-        self.assertIn(_lien(URL), cr.notes_html)
+        self.assertIn(_lien_stocke(URL), cr.notes_html)
 
     def test_migration_ne_deplace_rien_si_une_traduction_reste(self):
         """C2 : sans le libellé dans les courriels, déplacer le lien le ferait disparaître."""
