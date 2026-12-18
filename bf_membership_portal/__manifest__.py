@@ -6,7 +6,9 @@
     #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
     #   la langue source : un usager réglé en anglais lisait le module
     #   en français.
-    "version": "18.0.1.2.4",
+    # 18.0.1.2.5: la carte de membre sort dans la langue du membre (au
+    #   portail, celle de la page), plus dans celle de l'agent qui l'imprime.
+    "version": "18.0.1.2.5",
     "category": "Association",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

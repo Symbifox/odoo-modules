@@ -17,6 +17,27 @@ class ResPartner(models.Model):
             self._check_form_partner_invoices()
         return super().unlink()
 
+    def _membership_card_lang(self, page_lang=False, company_id=False):
+        """La langue de la carte de membre : celle de la page au portail
+        (`page_lang`), sinon celle du MEMBRE, sinon celle de la société de son
+        adhésion, jamais celle de l'agent qui l'imprime : la carte est remise
+        au membre.
+
+        Seules les langues ACTIVES comptent : une langue désactivée depuis
+        (un contact archivé peut la garder) lèverait « Invalid language code »
+        et ferait échouer toute l'impression, lot compris.
+        """
+        self.ensure_one()
+        current = (self.membership_ids.filtered_domain(
+            [("company_id", "=", company_id), ("is_current", "=", True)])[:1]
+            if company_id else self.current_membership_id)
+        company = current.company_id or self.env.company
+        Lang = self.env["res.lang"]
+        for code in (page_lang, self.lang, company.partner_id.lang):
+            if code and Lang._get_code(code):
+                return code
+        return self.env.lang
+
     def _membership_held(self):
         """Le socle y met les contacts qui portent une adhésion ou une
         délégation. En plus : les contacts créés par le formulaire public, même

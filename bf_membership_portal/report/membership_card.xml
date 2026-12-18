@@ -32,27 +32,38 @@
     <template id="report_membership_card">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="partner">
-                <!-- Depuis le portail, la société du site : l'adhésion qui couvre aujourd'hui
-                     dans CETTE société. Imprimée au bureau, l'adhésion courante. -->
-                <t t-set="current" t-value="partner.membership_ids.filtered_domain([('company_id', '=', card_company_id), ('is_current', '=', True)])[:1] if card_company_id else partner.current_membership_id"/>
-                <div class="article" t-att-data-oe-model="partner._name" t-att-data-oe-id="partner.id">
-                    <div class="page" style="font-size: 9pt; line-height: 1.25;">
-                        <div style="font-weight: bold; font-size: 10pt;"
-                             t-out="(current.company_id or partner.env.company).name"/>
-                        <div class="text-muted" style="font-size: 7pt;">Membership card</div>
-                        <div style="font-size: 12pt; font-weight: bold; margin-top: 3mm;" t-out="partner.name"/>
-                        <div>No. <t t-out="partner.member_number or ''"/></div>
-                        <div t-if="current" t-out="current.type_id.name"/>
-                        <div style="margin-top: 2mm;">
-                            <t t-if="current and current.date_end">
-                                In good standing until <span t-field="current.date_end"/>
-                            </t>
-                            <t t-elif="current">Lifetime member</t>
-                            <t t-else="">Membership not in good standing</t>
-                        </div>
-                    </div>
-                </div>
+                <!-- La langue de la carte : au portail, celle de la page ; imprimée au bureau,
+                     celle du MEMBRE, à défaut celle de la société de son adhésion
+                     (res.partner._membership_card_lang). -->
+                <t t-set="lang" t-value="partner._membership_card_lang(card_lang, card_company_id)"/>
+                <t t-call="bf_membership_portal.report_membership_card_document" t-lang="lang"/>
             </t>
         </t>
+    </template>
+
+    <template id="report_membership_card_document">
+        <!-- `t-lang` ne traduit que le gabarit : les enregistrements (le nom de la
+             catégorie, traduisible) se relisent dans la langue de la carte. -->
+        <t t-set="partner" t-value="partner.with_context(lang=lang)"/>
+        <!-- Depuis le portail, la société du site : l'adhésion qui couvre aujourd'hui
+             dans CETTE société. Imprimée au bureau, l'adhésion courante. -->
+        <t t-set="current" t-value="partner.membership_ids.filtered_domain([('company_id', '=', card_company_id), ('is_current', '=', True)])[:1] if card_company_id else partner.current_membership_id"/>
+        <div class="article" t-att-data-oe-model="partner._name" t-att-data-oe-id="partner.id">
+            <div class="page" style="font-size: 9pt; line-height: 1.25;">
+                <div style="font-weight: bold; font-size: 10pt;"
+                     t-out="(current.company_id or partner.env.company).name"/>
+                <div class="text-muted" style="font-size: 7pt;">Membership card</div>
+                <div style="font-size: 12pt; font-weight: bold; margin-top: 3mm;" t-out="partner.name"/>
+                <div>No. <t t-out="partner.member_number or ''"/></div>
+                <div t-if="current" t-out="current.type_id.name"/>
+                <div style="margin-top: 2mm;">
+                    <t t-if="current and current.date_end">
+                        In good standing until <span t-field="current.date_end"/>
+                    </t>
+                    <t t-elif="current">Lifetime member</t>
+                    <t t-else="">Membership not in good standing</t>
+                </div>
+            </div>
+        </div>
     </template>
 </odoo>

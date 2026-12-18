@@ -139,6 +139,77 @@ class TestPortalPages(MembershipPortalCase):
         self.assertIn("carte-de-membre.pdf", carte_fr)
         self.assertIn("membership-card.pdf", carte_en)
 
+    def _card(self, partner, agent_lang, **data):
+        html_card = self.env["ir.actions.report"].with_context(lang=agent_lang)._render_qweb_html(
+            "bf_membership_portal.report_membership_card", partner.ids, data=data or None)[0]
+        return html.unescape(html_card.decode())
+
+    def test_the_card_speaks_the_members_language_not_the_agents(self):
+        """Imprimée au bureau, la carte sortait dans la langue de l'agent
+        qui l'imprime. Elle est remise au membre : sa langue à lui, gabarit ET
+        enregistrements (le nom de la catégorie se traduit) ; au portail, celle
+        de la page."""
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.env["ir.module.module"]._load_module_terms(["bf_membership_portal"], ["fr_CA"], overwrite=True)
+        self.type_person.with_context(lang="en_US").name = "Regular member (test)"
+        self.type_person.with_context(lang="fr_CA").name = "Membre régulier (essai)"
+        member = self.u_alice.partner_id
+        member.lang = "en_US"
+        card = self._card(member, "fr_CA")
+        self.assertIn("Membership card", card, "Membre anglophone, agent francophone : carte anglaise.")
+        self.assertIn("Regular member (test)", card, "La catégorie se lit dans la langue de la carte.")
+        self.assertNotIn("Carte de membre", card)
+        self.assertNotIn("Membre régulier", card)
+        member.lang = "fr_CA"
+        card = self._card(member, "en_US")
+        self.assertIn("Carte de membre", card, "Membre francophone, agent anglophone : carte française.")
+        self.assertIn("Membre régulier (essai)", card)
+        self.assertNotIn("Membership card", card)
+        # Au portail, la langue de la page l'emporte (comme le nom du fichier).
+        card = self._card(member, "en_US", card_lang="en_US", card_company_id=self.env.company.id)
+        self.assertIn("Membership card", card)
+        self.assertNotIn("Carte de membre", card)
+
+    def test_the_portal_card_follows_the_page(self):
+        """Le contrôleur passe la langue de la page : sans elle, la carte du
+        portail suivrait la langue du membre."""
+        fr = self.env["res.lang"]._activate_lang("fr_CA")
+        self.env["ir.module.module"]._load_module_terms(["bf_membership_portal"], ["fr_CA"], overwrite=True)
+        self.authenticate("portail_alice", "portail_alice")
+        self.u_alice.partner_id.lang = "fr_CA"
+        page_en = html.unescape(self.url_open("/en/my/membership/card").text)
+        self.assertIn("Membership card", page_en)
+        self.assertNotIn("Carte de membre", page_en)
+        self.u_alice.partner_id.lang = "en_US"
+        page_fr = html.unescape(self.url_open("/%s/my/membership/card" % fr.url_code).text)
+        self.assertIn("Carte de membre", page_fr)
+        self.assertNotIn("Membership card", page_fr)
+
+    def test_an_inactive_language_does_not_break_the_print(self):
+        """🔴 Une langue désactivée depuis (un contact archivé peut la garder)
+        levait « Invalid language code » et faisait échouer tout le lot : la
+        carte se replie sur la langue de la société de l'adhésion."""
+        member = self.u_alice.partner_id
+        self.env.cr.execute("UPDATE res_partner SET lang = 'es_ES' WHERE id = %s", [member.id])
+        member.invalidate_recordset(["lang"])
+        self.assertFalse(self.env["res.lang"]._get_code("es_ES"), "es_ES doit être inactive pour l'essai.")
+        card = self._card(member | self.u_bruno.partner_id, "en_US")
+        self.assertEqual(card.count("Membership card"), 2, "Les deux cartes du lot sortent.")
+
+    def test_the_fallback_is_the_company_of_the_membership(self):
+        """Sans langue au membre, la carte suit la société de SON adhésion, pas la
+        société courante de l'agent."""
+        self.env["res.lang"]._activate_lang("fr_CA")
+        member = self.u_alice.partner_id
+        self.env.cr.execute("UPDATE res_partner SET lang = NULL WHERE id = %s", [member.id])
+        member.invalidate_recordset(["lang"])
+        self.assertEqual(member._membership_card_lang(), self.env.company.partner_id.lang)
+        other = self.env["res.company"].create({"name": "Société de l'agent (essai)"})
+        other.partner_id.lang = "fr_CA"
+        self.assertNotEqual(other.partner_id.lang, self.env.company.partner_id.lang)
+        self.assertEqual(member.with_company(other)._membership_card_lang(),
+                         self.env.company.partner_id.lang, "La société de l'adhésion, pas celle de l'agent.")
+
     def test_card_reads_the_status_of_this_company(self):
         """🔴 La carte se lit dans la société du site : une personne en règle dans
         une autre société seulement ne l'obtient pas d'ici."""

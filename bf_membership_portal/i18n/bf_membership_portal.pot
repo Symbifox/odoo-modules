@@ -256,7 +256,7 @@ msgstr ""
 
 #. module: bf_membership_portal
 #: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
-#: model_terms:ir.ui.view,arch_db:bf_membership_portal.report_membership_card
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.report_membership_card_document
 msgid "In good standing until"
 msgstr ""
 
@@ -297,7 +297,7 @@ msgid "Last Updated on"
 msgstr ""
 
 #. module: bf_membership_portal
-#: model_terms:ir.ui.view,arch_db:bf_membership_portal.report_membership_card
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.report_membership_card_document
 msgid "Lifetime member"
 msgstr ""
 
@@ -359,12 +359,12 @@ msgstr ""
 
 #. module: bf_membership_portal
 #: model:ir.actions.report,name:bf_membership_portal.action_report_membership_card
-#: model_terms:ir.ui.view,arch_db:bf_membership_portal.report_membership_card
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.report_membership_card_document
 msgid "Membership card"
 msgstr ""
 
 #. module: bf_membership_portal
-#: model_terms:ir.ui.view,arch_db:bf_membership_portal.report_membership_card
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.report_membership_card_document
 msgid "Membership not in good standing"
 msgstr ""
 
@@ -425,7 +425,7 @@ msgid "No membership in your name."
 msgstr ""
 
 #. module: bf_membership_portal
-#: model_terms:ir.ui.view,arch_db:bf_membership_portal.report_membership_card
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.report_membership_card_document
 msgid "No."
 msgstr ""
 

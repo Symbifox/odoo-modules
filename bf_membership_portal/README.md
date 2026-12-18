@@ -19,7 +19,7 @@ French-speaking user sees them.
 | `/my/membership` | the logged-in member | status, member number, period, history, invoices, consents, « Renouveler » (renew), membership card |
 | `/my/membership/consent` (POST) | the logged-in member | saves their consents (directory, notices by email) |
 | `/my/membership/renew` (POST) | the logged-in member | prepares their renewal and its invoice, then leads to the payment |
-| `/my/membership/card` | a member in good standing | the membership card as a PDF, credit-card size: organisation, name, number, category, in good standing until (or lifetime) |
+| `/my/membership/card` | a member in good standing | the membership card as a PDF, credit-card size: organisation, name, number, category, in good standing until (or lifetime), in the language of the page |
 | `/membres/adhesion` | anyone | the public signup form (GET) and its submission (POST), for the categories ticked « Adhésion en ligne » |
 | `/membres/adhesion/merci` | anyone | the thank-you page, the same for every request; the « Payer en ligne » button only for the session that sent a payable request |
 | `/membres/adhesion/payer` (POST) | the session that sent the request | creates the invoice on the click, then leads to its online payment |
@@ -395,6 +395,11 @@ odoo -d <database> -u bf_membership_portal --test-enable \
 
 ## Changelog
 
+- **18.0.1.2.5**: the membership card speaks the member's language. From the
+  portal it follows the page; printed from the office it follows the member,
+  then the company of the membership, never the user who prints it. The
+  category name is read in that language too, and a language deactivated since
+  no longer stops a batch from printing.
 - **18.0.1.2.4**: written in English with a complete `fr_CA` catalogue (see
   « Languages »). The messages shown after a portal action and the card's file
   name are now translated; what the public form and the nightly clean-up write
@@ -419,7 +424,7 @@ rows either. (A file uploaded in a wizard before it is saved is stored as an
 attachment with `res_id` 0: Odoo lets its uploader and system administrators
 read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
 
-## Languages (v18.0.1.2.4)
+## Languages (v18.0.1.2.5)
 
 The module is written in English and ships a complete `fr_CA` catalogue: a French-speaking
 member or visitor reads it in French, an English-speaking one (`en_US`, `en_CA`) in English.
@@ -432,7 +437,10 @@ member or visitor reads it in French, an English-speaking one (`en_US`, `en_CA`)
   notice of a new application and its subject, the note on a cancelled invoice) is in the
   language of the association (the company's contact), never in the visitor's.
 * The public URLs stay `/membres/adhesion` and `/membres/repertoire`.
-* A card printed from the office follows the language of whoever prints it.
+* The membership card is in the member's language: from the portal, the language of the
+  page; printed from the office, the member's language, otherwise the language of the
+  company of the membership. Only active languages count. The file name of a card printed
+  from the office stays in the language of whoever prints it, who is the one receiving it.
 
 On upgrade, the migration switches the shipped acknowledgement email and the daily
 clean-up job to English only while they still carry the text the module shipped; a template

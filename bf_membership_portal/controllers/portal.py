@@ -200,7 +200,8 @@ class MembershipPortal(CustomerPortal):
         if partner._member_status_in(company) != "member":
             raise request.not_found()
         content, _type = request.env["ir.actions.report"].sudo()._render_qweb_pdf(
-            "bf_membership_portal.report_membership_card", partner.ids, data={"card_company_id": company.id})
+            "bf_membership_portal.report_membership_card", partner.ids,
+            data={"card_company_id": company.id, "card_lang": request.env.lang})
         return request.make_response(content, headers=[
             ("Content-Type", "application/pdf"),
             ("Content-Length", str(len(content))),
