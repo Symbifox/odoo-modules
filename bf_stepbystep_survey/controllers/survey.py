@@ -12,6 +12,10 @@ Ici, une réponse portée par un mandat dont l'adresse ne vaut plus est refusée
 comme une clé inconnue, par toutes les routes du questionnaire (saisie, envoi,
 impression), qui passent par `_check_validity`. La réponse se détache, et sa clé
 change, quand on copie ou publie de nouveau l'adresse de la page.
+
+Même refus pour une réponse encore ouverte dont le mandat a retiré
+l'élément « questionnaire » : le client la finissait par son lien, sans avis.
+Elle n'est ni détachée ni effacée, et remettre l'élément rouvre son lien.
 """
 from odoo.http import request
 
@@ -27,7 +31,8 @@ class SurveyProgression(Survey):
         # réponse (`survey_void_content`).
         if answer_token:
             _sondage, reponse = self._fetch_from_access_token(survey_token, answer_token)
-            if reponse and self._progression_reponse_d_une_adresse_perimee(reponse):
+            if reponse and (self._progression_reponse_d_une_adresse_perimee(reponse)
+                            or self._progression_reponse_d_un_element_retire(reponse)):
                 return "token_wrong"
         return super()._check_validity(
             survey_token, answer_token, ensure_token=ensure_token,
@@ -39,3 +44,13 @@ class SurveyProgression(Survey):
             active_test=False).search([("progression_survey_answer_id", "=", reponse.id)])
         return any(m.progression_portal_token and not m._progression_adresse_valide()
                    for m in mandats)
+
+    @staticmethod
+    def _progression_reponse_d_un_element_retire(reponse):
+        """La réponse est portée par un mandat qui a retiré l'élément
+        « questionnaire » qui la servait. Refusée comme une clé inconnue tant
+        que l'élément est retiré ; la remettre rouvre le lien, rien n'est
+        détaché ni effacé."""
+        mandats = request.env["project.project"].sudo().with_context(
+            active_test=False).search([("progression_survey_answer_id", "=", reponse.id)])
+        return any(m._progression_survey_reponse_retiree(reponse) for m in mandats)

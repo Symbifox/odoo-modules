@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0-20260817\n"
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 00:11+0000\n"
-"PO-Revision-Date: 2026-11-26 00:11+0000\n"
+"POT-Creation-Date: 2026-12-11 00:42+0000\n"
+"PO-Revision-Date: 2026-12-11 00:42+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -16,8 +16,23 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: bf_stepbystep_survey
+#: model:ir.model.fields,field_description:bf_stepbystep_survey.field_project_project__progression_survey_skip_ids
+msgid "Answers detached from this mandate"
+msgstr ""
+
+#. module: bf_stepbystep_survey
 #: model:ir.model.fields,field_description:bf_stepbystep_survey.field_project_project__progression_survey_answer_id
 msgid "Client's answer"
+msgstr ""
+
+#. module: bf_stepbystep_survey
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_survey.bf_stepbystep_survey_project_form
+msgid "Detach the answer"
+msgstr ""
+
+#. module: bf_stepbystep_survey
+#: model:ir.model,name:bf_stepbystep_survey.model_bf_progression_document
+msgid "Expected document of a progression step"
 msgstr ""
 
 #. module: bf_stepbystep_survey
@@ -26,11 +41,34 @@ msgid "Fill in the questionnaire"
 msgstr ""
 
 #. module: bf_stepbystep_survey
+#: model:ir.model.fields,help:bf_stepbystep_survey.field_bf_progression_document__survey_id
+msgid ""
+"For a questionnaire: the survey the client fills in from the page. Each "
+"mandate keeps its own answer. A questionnaire chosen on the mandate itself "
+"takes precedence."
+msgstr ""
+
+#. module: bf_stepbystep_survey
+#: model:ir.model.fields,help:bf_stepbystep_survey.field_bf_progression_document__kind
+msgid ""
+"Links are shown in their own block, after the documents of the stage; the "
+"order sets the order within each block."
+msgstr ""
+
+#. module: bf_stepbystep_survey
+#. odoo-python
+#: code:addons/bf_stepbystep_survey/models/project_project.py:0
+msgid "Only a project administrator can detach the client's answer."
+msgstr ""
+
+#. module: bf_stepbystep_survey
 #: model:ir.model,name:bf_stepbystep_survey.model_project_project
 msgid "Project"
 msgstr ""
 
 #. module: bf_stepbystep_survey
+#: model:ir.model.fields,field_description:bf_stepbystep_survey.field_bf_progression_document__survey_id
+#: model:ir.model.fields.selection,name:bf_stepbystep_survey.selection__bf_progression_document__kind__survey
 #: model_terms:ir.ui.view,arch_db:bf_stepbystep_survey.bf_stepbystep_survey_project_form
 msgid "Questionnaire"
 msgstr ""
@@ -58,10 +96,31 @@ msgid "Questionnaire received"
 msgstr ""
 
 #. module: bf_stepbystep_survey
+#: model:ir.model.fields,field_description:bf_stepbystep_survey.field_project_project__progression_survey_effective_id
+msgid "Questionnaire served on the page"
+msgstr ""
+
+#. module: bf_stepbystep_survey
 #: model:ir.model.fields,help:bf_stepbystep_survey.field_project_project__progression_survey_id
 msgid ""
 "Questionnaire the client opens from the progression page. The answer is tied"
 " to this mandate."
+msgstr ""
+
+#. module: bf_stepbystep_survey
+#. odoo-python
+#: code:addons/bf_stepbystep_survey/models/project_project.py:0
+msgid ""
+"Questionnaire: the answer of %(nom)s was detached from this mandate. The "
+"client's next click starts a new one."
+msgstr ""
+
+#. module: bf_stepbystep_survey
+#. odoo-python
+#: code:addons/bf_stepbystep_survey/models/project_project.py:0
+msgid ""
+"Questionnaire: the client's page took over the answer already sent to "
+"%(nom)s."
 msgstr ""
 
 #. module: bf_stepbystep_survey
@@ -70,6 +129,11 @@ msgid ""
 "Stage of the progression where the button appears. The stage must belong to "
 "this project, carry a progression step number and be visible on the client "
 "portal. Leave empty to show the button once, under the heading of the page."
+msgstr ""
+
+#. module: bf_stepbystep_survey
+#: model:ir.model.fields,field_description:bf_stepbystep_survey.field_project_project__progression_survey_effective_stage_id
+msgid "Stage of the questionnaire served"
 msgstr ""
 
 #. module: bf_stepbystep_survey
@@ -105,12 +169,42 @@ msgid ""
 msgstr ""
 
 #. module: bf_stepbystep_survey
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_survey.bf_stepbystep_survey_project_form
+msgid ""
+"The client's next click will start a new answer. The detached answer is "
+"kept, and this mandate will no longer take over an answer by itself."
+msgstr ""
+
+#. module: bf_stepbystep_survey
 #. odoo-python
+#: code:addons/bf_stepbystep_survey/models/progression_document.py:0
 #: code:addons/bf_stepbystep_survey/models/project_project.py:0
 msgid ""
 "The questionnaire \"%(nom)s\" requires a login. The client of a progression "
 "page has no account: untick \"Require Login\" on the questionnaire, or "
 "choose another one."
+msgstr ""
+
+#. module: bf_stepbystep_survey
+#. odoo-python
+#: code:addons/bf_stepbystep_survey/models/progression_document.py:0
+msgid "The questionnaire element \"%(nom)s\" needs a questionnaire."
+msgstr ""
+
+#. module: bf_stepbystep_survey
+#: model:ir.model.fields,help:bf_stepbystep_survey.field_project_project__progression_survey_effective_id
+msgid ""
+"The questionnaire of this mandate when one is chosen above; otherwise the "
+"first questionnaire element of its stages, in the order of the progression, "
+"unless removed from this mandate."
+msgstr ""
+
+#. module: bf_stepbystep_survey
+#. odoo-python
+#: code:addons/bf_stepbystep_survey/models/progression_document.py:0
+msgid ""
+"The stage \"%(etape)s\" already has a questionnaire. A mandate serves one "
+"questionnaire: archive the other one first."
 msgstr ""
 
 #. module: bf_stepbystep_survey
@@ -138,41 +232,12 @@ msgid ""
 msgstr ""
 
 #. module: bf_stepbystep_survey
+#: model:ir.model.fields,field_description:bf_stepbystep_survey.field_bf_progression_document__kind
+msgid "Type"
+msgstr ""
+
+#. module: bf_stepbystep_survey
 #. odoo-python
 #: code:addons/bf_stepbystep_survey/models/survey_user_input.py:0
 msgid "the questionnaire"
 msgstr ""
-
-#. module: bf_stepbystep_survey
-#: model:ir.model.fields,field_description:bf_stepbystep_survey.field_project_project__progression_survey_skip_ids
-msgid "Answers detached from this mandate"
-msgstr ""
-
-#. module: bf_stepbystep_survey
-#: model_terms:ir.ui.view,arch_db:bf_stepbystep_survey.bf_stepbystep_survey_project_form
-msgid "Detach the answer"
-msgstr ""
-
-#. module: bf_stepbystep_survey
-#: model_terms:ir.ui.view,arch_db:bf_stepbystep_survey.bf_stepbystep_survey_project_form
-msgid "The client's next click will start a new answer. The detached answer is kept, and this mandate will no longer take over an answer by itself."
-msgstr ""
-
-#. module: bf_stepbystep_survey
-#. odoo-python
-#: code:addons/bf_stepbystep_survey/models/project_project.py:0
-msgid "Only a project administrator can detach the client's answer."
-msgstr ""
-
-#. module: bf_stepbystep_survey
-#. odoo-python
-#: code:addons/bf_stepbystep_survey/models/project_project.py:0
-msgid "Questionnaire: the answer of %(nom)s was detached from this mandate. The client's next click starts a new one."
-msgstr ""
-
-#. module: bf_stepbystep_survey
-#. odoo-python
-#: code:addons/bf_stepbystep_survey/models/project_project.py:0
-msgid "Questionnaire: the client's page took over the answer already sent to %(nom)s."
-msgstr ""
-

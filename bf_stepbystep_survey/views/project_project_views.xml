@@ -26,6 +26,14 @@
                            invisible="not progression_survey_id"
                            domain="[('id', 'in', type_ids)]"
                            options="{'no_create': True}"/>
+                    <!-- 18.0.1.4.0 : ce que la page sert quand le mandat
+                         ne choisit rien, venu de ses étapes. Sans ces deux lignes,
+                         un champ vide laissait croire qu'il n'y avait pas de
+                         questionnaire. -->
+                    <field name="progression_survey_effective_id"
+                           invisible="progression_survey_id or not progression_survey_effective_id"/>
+                    <field name="progression_survey_effective_stage_id"
+                           invisible="progression_survey_id or not progression_survey_effective_id"/>
                     <!-- La réponse du mandat, en lecture : sans elle, le conseiller
                          n'a aucun chemin du mandat vers le questionnaire rempli, et
                          rien ne dit comment en détacher une (la supprimer). -->
@@ -37,6 +45,23 @@
                             invisible="not progression_survey_answer_id"
                             confirm="The client's next click will start a new answer. The detached answer is kept, and this mandate will no longer take over an answer by itself."/>
                 </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Sur la fiche de l'étape : le type « Questionnaire » prend un sondage,
+         ni adresse ni case « requis ». -->
+    <record id="bf_stepbystep_survey_task_type_form" model="ir.ui.view">
+        <field name="name">project.task.type.form.bf_stepbystep_survey</field>
+        <field name="model">project.task.type</field>
+        <field name="inherit_id" ref="bf_stepbystep_clients.bf_stepbystep_project_task_type_form_inherit"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='progression_document_ids']/list/field[@name='url']" position="after">
+                <field name="survey_id" invisible="kind != 'survey'" required="kind == 'survey'"
+                       options="{'no_create': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='progression_document_ids']/list/field[@name='required']" position="attributes">
+                <attribute name="invisible">kind != 'deposit'</attribute>
             </xpath>
         </field>
     </record>

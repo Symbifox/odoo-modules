@@ -39,7 +39,8 @@ class ProgressionPortail(ProgressionPortail):
         valeurs["survey_done"] = etat == "fini"
         valeurs["survey_url"] = projet._progression_survey_adresse() if etat == "ouvert" else ""
         # L'étape qui demande le questionnaire ; 0 = sous le chapeau de la page.
-        valeurs["survey_stage_id"] = projet.sudo().progression_survey_stage_id.id
+        # Celle du questionnaire SERVI : le mandat, sinon l'élément d'étape.
+        valeurs["survey_stage_id"] = projet._progression_survey_source()[1].id
         return valeurs
 
     @classmethod
@@ -52,7 +53,7 @@ class ProgressionPortail(ProgressionPortail):
         que les deux chemins publics du module se gardent pareil — le client
         n'ouvre pas d'avance ce qu'on lui demandera plus tard.
         """
-        etape = projet.sudo().progression_survey_stage_id
+        etape = projet._progression_survey_source()[1]
         if not etape:
             return True
         return any(etape.id in e["stage_ids"] for e in etapes

@@ -23,6 +23,37 @@ tenant that serves a progression page, and the core must not require it.
 - On the page: the button while the questionnaire is open, a *Questionnaire
   received* badge once the client has finished it.
 
+## A questionnaire declared on the stage (v18.0.1.4.0)
+
+A stage form lists what the client finds on the page: documents, links and,
+with this bridge, a **Questionnaire** element that names a survey. Every mandate
+that goes through the stage gets the button, in that stage's block, without
+anything to set on the mandate. A mandate created from scratch or duplicated
+from a template gets it the same way.
+
+- **One questionnaire per mandate**, as before: the answer, its takeover, its
+  detachment and the change of named party all rest on one answer per mandate.
+  The mandate serves the first questionnaire element of its stages, in the
+  order of the progression (stages shown to the client only). A stage carries
+  at most one active questionnaire element.
+- **The mandate's own field wins.** A questionnaire chosen on the mandate
+  (`progression_survey_id`) replaces the one of the stages, with its own stage.
+- **A mandate that should not get it** removes the element under *Stage
+  elements removed from this mandate* (`bf_stepbystep_clients` 18.0.2.14.1).
+  An answer the client had already started is then refused through its own
+  link (v18.0.1.4.2) until the element is put back; it stays with the mandate,
+  untouched. A finished answer stays readable. While the link is refused, the
+  answer cannot be printed from the back office either (*See answers*). If
+  another stage of the mandate serves a different questionnaire and the client
+  opens it, that new answer replaces the removed one on the mandate, and the
+  removed one is no longer held: its link opens again.
+- The mandate's **Client portal** tab shows *Questionnaire served on the page*
+  and its stage when the questionnaire comes from a stage.
+
+The element needs a questionnaire that does not require a login, like the
+mandate's field. Uninstalling the bridge deletes the questionnaire elements;
+the answers stay.
+
 ## How the answer is tied to the mandate
 
 The answer is keyed on the **mandate**, through `progression_survey_answer_id` on
@@ -142,6 +173,9 @@ odoo -d <database> -i bf_stepbystep_survey --stop-after-init
 
 Odoo dependencies: `bf_stepbystep_clients`, `survey`.
 
+⚠️ **Version 18.0.1.4.0 needs `bf_stepbystep_clients` 18.0.2.14.1 or later**
+(the elements removed from a mandate): upgrade both in the same run.
+
 ⚠️ **It needs `bf_stepbystep_clients` 18.0.2.6.0 or later**, and 18.0.2.8.0
 or later for the notice to the mandate manager (on an older core the answer
 is still recorded, and nobody is notified). Its two xpath
@@ -163,5 +197,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-10, this version converts automatically to
+- **Change Date**: on 2028-12-18, this version converts automatically to
   **LGPL-3.0-or-later**.

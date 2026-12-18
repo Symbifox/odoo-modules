@@ -33,7 +33,20 @@
     #   refusé tant que la page répond 404 (chemin hors crochets). ⚠️ Exige
     #   bf_stepbystep_clients >= 18.0.2.13.0
     #   (`_progression_apres_changement_de_partie`) : poser les deux ensemble.
-    "version": "18.0.1.3.0",
+    # 18.0.1.4.0: le questionnaire se déclare aussi sur l'ÉTAPE, comme une
+    #   pièce ou un lien (élément de type « Questionnaire »). Tout
+    #   mandat qui passe par l'étape le reçoit ; un mandat qui n'en veut pas le
+    #   retire (liste du cœur 2.14.1). Le questionnaire choisi sur le mandat
+    #   l'emporte. Toujours UN questionnaire par mandat : le premier de son
+    #   parcours, et une étape n'en porte qu'un. La fiche du mandat dit lequel
+    #   la page sert. ⚠️ Exige bf_stepbystep_clients >= 18.0.2.14.1
+    #   (`_progression_elements`, `progression_hidden_element_ids`) : poser
+    #   les deux ensemble.
+    # 18.0.1.4.2: une réponse encore OUVERTE d'un questionnaire que le mandat
+    #   retire est refusée par son lien direct tant que l'élément est retiré
+    #   ; elle reste au mandat, remettre l'élément la ressert. Une
+    #   réponse finie reste lisible.
+    "version": "18.0.1.4.2",
     "category": "Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

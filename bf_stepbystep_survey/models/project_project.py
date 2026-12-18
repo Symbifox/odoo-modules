@@ -83,6 +83,28 @@ class ProjectProject(models.Model):
         groups=GROUPE_PUBLICATION,
     )
 
+    # 18.0.1.4.0 : ce que la page sert vraiment, en lecture — le
+    # questionnaire du mandat s'il en a un, sinon celui de ses étapes.
+    progression_survey_effective_id = fields.Many2one(
+        "survey.survey", string="Questionnaire served on the page",
+        compute="_compute_progression_survey_effective",
+        groups=GROUPE_PUBLICATION,
+        help="The questionnaire of this mandate when one is chosen above; "
+             "otherwise the first questionnaire element of its stages, in the "
+             "order of the progression, unless removed from this mandate.")
+    progression_survey_effective_stage_id = fields.Many2one(
+        "project.task.type", string="Stage of the questionnaire served",
+        compute="_compute_progression_survey_effective",
+        groups=GROUPE_PUBLICATION)
+
+    @api.depends("progression_survey_id", "progression_survey_stage_id", "type_ids",
+                 "progression_hidden_element_ids")
+    def _compute_progression_survey_effective(self):
+        for projet in self:
+            sondage, etape = projet._progression_survey_source()
+            projet.progression_survey_effective_id = sondage
+            projet.progression_survey_effective_stage_id = etape
+
     @api.constrains("progression_survey_stage_id", "type_ids")
     def _progression_controler_l_etape_du_questionnaire(self):
         """Une étape d'un AUTRE projet ne montrerait jamais le bouton : la page
@@ -112,6 +134,49 @@ class ProjectProject(models.Model):
                     nom=sondage.display_name))
 
     # ------------------------------------------------------------------
+    # Le questionnaire que le mandat sert
+    # ------------------------------------------------------------------
+
+    def _progression_survey_element(self):
+        """Le premier élément « questionnaire » des étapes du mandat, dans
+        l'ordre du parcours, hors ceux que ce mandat retire.
+
+        Seules comptent les colonnes que la page montre (numéro de progression,
+        visibles au client) : un questionnaire déclaré sur une colonne interne
+        ne sortirait jamais, et masquerait celui d'une étape plus loin.
+        """
+        self.ensure_one()
+        projet = self.sudo()
+        # `c.active` : sous `active_test=False`, `type_ids` rend aussi les
+        # colonnes archivées, que la page ne montre pas.
+        colonnes = projet.type_ids.filtered(
+            lambda c: c.active and c.progression_step_number > 0
+            and c.progression_client_visible)
+        for colonne in colonnes.sorted(
+                lambda c: (c.progression_step_number, c.sequence, c.id)):
+            elements = projet._progression_elements([colonne.id], "survey")
+            if elements:
+                return elements[:1]
+        return self.env["bf.progression.document"].sudo().browse()
+
+    def _progression_survey_source(self):
+        """(questionnaire, étape) que la page sert. Le champ du mandat l'emporte,
+        avec son étape (vide = sous le chapeau de la page) ; sinon l'élément
+        d'étape. Deux ensembles vides : rien à servir.
+
+        🔴 Tout ce qui lit le questionnaire du mandat passe par ici — la page,
+        la route, la reprise, la création de la réponse. Lire
+        `progression_survey_id` directement ignorait l'étape, et un mandat
+        configuré par l'étape servait un bouton qui ne menait à rien.
+        """
+        self.ensure_one()
+        projet = self.sudo()
+        if projet.progression_survey_id:
+            return projet.progression_survey_id, projet.progression_survey_stage_id
+        element = projet._progression_survey_element()
+        return element.survey_id, element.stage_id
+
+    # ------------------------------------------------------------------
     # La réponse de CE mandat
     # ------------------------------------------------------------------
 
@@ -125,11 +190,38 @@ class ProjectProject(models.Model):
         projet = self.sudo()
         vide = self.env["survey.user_input"].sudo().browse()
         reponse = projet.progression_survey_answer_id
-        if not reponse or not projet.progression_survey_id:
+        if not reponse:
             return vide
-        if reponse.survey_id != projet.progression_survey_id:
+        sondage = projet._progression_survey_source()[0]
+        if not sondage or reponse.survey_id != sondage:
             return vide
         return reponse
+
+    def _progression_survey_reponse_retiree(self, reponse):
+        """Vrai si CE mandat porte `reponse` sans la servir, parce qu'il a
+        retiré l'élément « questionnaire » qui la servait (18.0.1.4.2).
+
+        La réponse reste rattachée au mandat : remettre l'élément la ressert
+        telle quelle. Tant qu'il est retiré, la garde du questionnaire refuse
+        son lien direct (`/survey/<sondage>/<clé>`), qui laissait le client la
+        finir sans que personne ne soit avisé.
+
+        ⚠️ Une réponse FINIE n'est pas visée : le client y relit ce qu'il a
+        remis, et il ne peut plus rien y changer. Une réponse que le mandat
+        sert encore (le même questionnaire, déclaré sur une autre de ses
+        étapes, ou choisi sur le mandat) n'est pas visée non plus.
+        """
+        self.ensure_one()
+        projet = self.sudo()
+        if not reponse or reponse.state == ETAT_FINI:
+            return False
+        if projet.progression_survey_answer_id != reponse:
+            return False
+        if projet._progression_survey_reponse() == reponse:
+            return False
+        # `active_test=False` : un élément retiré puis archivé reste retiré.
+        retires = projet.with_context(active_test=False).progression_hidden_element_ids
+        return reponse.survey_id in retires.survey_id
 
     def _progression_survey_etat(self):
         """`ferme`, `ouvert` ou `fini`. Un seul appel par rendu.
@@ -139,7 +231,7 @@ class ProjectProject(models.Model):
         rattaché laissait un bouton qui ne rendait qu'un refus.
         """
         self.ensure_one()
-        sondage = self.sudo().progression_survey_id
+        sondage = self._progression_survey_source()[0]
         if not sondage or not sondage.active or sondage.users_login_required:
             return FERME
         if self._progression_survey_reponse().state == ETAT_FINI:
@@ -190,20 +282,24 @@ class ProjectProject(models.Model):
         projet = self.sudo()
         Reponses = self.env["survey.user_input"].sudo()
         vide = Reponses.browse()
-        sondage = projet.progression_survey_id
+        sondage = projet._progression_survey_source()[0]
         if not partenaire or not sondage or projet.progression_survey_skip_ids:
             return vide
         societe = partenaire.commercial_partner_id
         Projets = self.env["project.project"].sudo().with_context(active_test=False)
         if societe == projet.partner_id.commercial_partner_id:
-            domaine = [("partner_id.commercial_partner_id", "=", societe.id),
-                       ("id", "!=", projet.id)]
+            autres = Projets.search([
+                ("partner_id.commercial_partner_id", "=", societe.id),
+                ("id", "!=", projet.id)])
             if "bf_beneficiary_id" in Projets._fields:
-                domaine += ["|",
-                            "&", ("bf_beneficiary_id", "!=", False),
-                            ("bf_beneficiary_id.commercial_partner_id", "!=", societe.id),
-                            ("progression_survey_id", "=", sondage.id)]
-            if Projets.search_count(domaine):
+                # 🔴 « porte ce même questionnaire » se juge sur le questionnaire
+                # SERVI, pas sur le seul champ du mandat : un autre
+                # mandat du payeur configuré par l'étape le trahit tout autant.
+                autres = autres.filtered(
+                    lambda m: (m.bf_beneficiary_id
+                               and m.bf_beneficiary_id.commercial_partner_id != societe)
+                    or m._progression_survey_source()[0] == sondage)
+            if autres:
                 return vide
         maintenant = fields.Datetime.now()
         candidates = Reponses.search([
@@ -339,7 +435,7 @@ class ProjectProject(models.Model):
             # Une réponse déjà finie se rattache, mais ne ressort pas d'ici :
             # la route ramène le client à sa page, qui dit « reçu ».
             return reprise if reprise.state != ETAT_FINI else vide
-        reponse = projet.progression_survey_id.sudo()._create_answer(
+        reponse = projet._progression_survey_source()[0].sudo()._create_answer(
             partner=partenaire or False,
             email=(partenaire.email or False) if partenaire else False,
             # La limite de tentatives vise un répondant anonyme, pas le client

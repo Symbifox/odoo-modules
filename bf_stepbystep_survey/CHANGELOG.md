@@ -1,5 +1,24 @@
 # Changelog
 
+## 18.0.1.4.2 (2026-12-18)
+
+When a mandate removes its questionnaire element, an answer the client had
+already started can no longer be finished through its own link: the link is
+refused, like an unknown one, for as long as the element stays removed. The
+answer stays with the mandate, and putting the element back reopens it as it
+was. A finished answer stays readable.
+
+## 18.0.1.4.0 (2026-12-10)
+
+A questionnaire can be declared on the **stage**, as a *Questionnaire* element
+next to documents and links. Every mandate that goes through the stage gets the
+button; a mandate removes it for itself under *Stage elements removed from this
+mandate* (`bf_stepbystep_clients` 18.0.2.14.1). The questionnaire chosen on the
+mandate still wins. Still one questionnaire per mandate: the first of its
+progression; a stage carries at most one. The mandate's *Client portal* tab
+shows which questionnaire the page serves. Needs `bf_stepbystep_clients`
+18.0.2.14.1: upgrade both together.
+
 ## 18.0.1.3.0 (2026-12-10)
 
 When the party the page names changes, the page gets a new address
