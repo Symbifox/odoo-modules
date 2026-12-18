@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_bf_waiting_entry_list" model="ir.ui.view">
+        <field name="name">bf.waiting.entry.list</field>
+        <field name="model">bf.waiting.entry</field>
+        <field name="arch" type="xml">
+            <list string="File" default_order="priority desc, arrived_at">
+                <field name="label_libre" column_invisible="True"/>
+                <field name="label" readonly="not label_libre"/>
+                <field name="service_id" optional="show"/>
+                <field name="room_id" optional="show"/>
+                <field name="position" string="Rang"/>
+                <field name="estimate_minutes" string="Estimée (min)"/>
+                <field name="priority" widget="badge"
+                       decoration-warning="priority == '1'"/>
+                <field name="arrived_at"/>
+                <field name="called_at" optional="hide"/>
+                <field name="station_id" optional="show"/>
+                <field name="waited_minutes" string="Attente (min)" optional="hide"/>
+                <field name="service_minutes" string="Service (min)" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'waiting'"
+                       decoration-warning="state == 'called'"
+                       decoration-success="state == 'serving'"
+                       decoration-muted="state in ('done', 'no_show', 'left')"/>
+                <button name="action_appeler" type="object" string="Appeler"
+                        icon="fa-bell" invisible="state != 'waiting'"/>
+                <button name="action_commencer" type="object" string="Servir"
+                        icon="fa-play" invisible="state not in ('waiting', 'called')"/>
+                <button name="action_terminer" type="object" string="Terminer"
+                        icon="fa-check" invisible="state not in ('called', 'serving')"/>
+                <button name="action_absente" type="object" string="Absente"
+                        icon="fa-user-times" invisible="state not in ('waiting', 'called')"/>
+                <button name="action_remettre_en_file" type="object" string="Remettre en file"
+                        icon="fa-undo" invisible="state not in ('called', 'no_show', 'left')"/>
+                <field name="company_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_waiting_entry_form" model="ir.ui.view">
+        <field name="name">bf.waiting.entry.form</field>
+        <field name="model">bf.waiting.entry</field>
+        <field name="arch" type="xml">
+            <form string="Présence">
+                <header>
+                    <button name="action_appeler" type="object" string="Appeler"
+                            class="oe_highlight" invisible="state != 'waiting'"/>
+                    <button name="action_commencer" type="object" string="Servir"
+                            class="oe_highlight" invisible="state not in ('waiting', 'called')"/>
+                    <button name="action_terminer" type="object" string="Terminer"
+                            invisible="state not in ('called', 'serving')"/>
+                    <button name="action_absente" type="object" string="Absente"
+                            invisible="state not in ('waiting', 'called')"/>
+                    <button name="action_partie" type="object" string="Partie"
+                            invisible="state not in ('waiting', 'called')"/>
+                    <button name="action_remettre_en_file" type="object" string="Remettre en file"
+                            invisible="state not in ('called', 'no_show', 'left')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="waiting,called,serving,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="label" placeholder="Attribuée à l'inscription"
+                                   readonly="not label_libre"/>
+                            <field name="label_libre" invisible="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="room_id"/>
+                            <field name="service_id"/>
+                            <field name="station_id"/>
+                            <field name="priority" widget="radio" options="{'horizontal': true}"/>
+                            <field name="source"/>
+                        </group>
+                        <group>
+                            <field name="arrived_at"/>
+                            <field name="called_at"/>
+                            <field name="started_at"/>
+                            <field name="ended_at"/>
+                        </group>
+                    </group>
+                    <group string="Mesures">
+                        <group>
+                            <field name="position"/>
+                            <field name="estimate_minutes"/>
+                        </group>
+                        <group>
+                            <field name="waited_minutes"/>
+                            <field name="service_minutes"/>
+                            <field name="recall_count"/>
+                            <field name="stat_folded"/>
+                        </group>
+                    </group>
+                    <group string="Origine" invisible="source != 'pont'">
+                        <field name="external_model"/>
+                        <field name="external_ref"/>
+                    </group>
+                    <field name="company_id" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_waiting_entry_kanban" model="ir.ui.view">
+        <field name="name">bf.waiting.entry.kanban</field>
+        <field name="model">bf.waiting.entry</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" quick_create="false">
+                <field name="state"/>
+                <field name="label"/>
+                <field name="priority"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="o_kanban_record_top">
+                            <strong class="o_kanban_record_title"><field name="label"/></strong>
+                            <span class="float-end" t-if="record.priority.raw_value == '1'">!</span>
+                        </div>
+                        <div class="o_kanban_record_body">
+                            <field name="room_id"/>
+                            <div><field name="arrived_at" widget="datetime"/></div>
+                            <div t-if="record.station_id.raw_value"><field name="station_id"/></div>
+                        </div>
+                        <div class="o_kanban_record_bottom">
+                            <button name="action_appeler" type="object" class="btn btn-sm btn-primary"
+                                    invisible="state != 'waiting'">Appeler</button>
+                            <button name="action_commencer" type="object" class="btn btn-sm btn-secondary"
+                                    invisible="state not in ('waiting', 'called')">Servir</button>
+                            <button name="action_terminer" type="object" class="btn btn-sm btn-secondary"
+                                    invisible="state not in ('called', 'serving')">Terminer</button>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_bf_waiting_entry_search" model="ir.ui.view">
+        <field name="name">bf.waiting.entry.search</field>
+        <field name="model">bf.waiting.entry</field>
+        <field name="arch" type="xml">
+            <search string="Présences">
+                <field name="label"/>
+                <field name="room_id"/>
+                <field name="station_id"/>
+                <filter name="ouvertes" string="Dans la salle"
+                        domain="[('state', 'in', ('waiting', 'called', 'serving'))]"/>
+                <filter name="attente" string="En attente" domain="[('state', '=', 'waiting')]"/>
+                <filter name="prioritaires" string="Prioritaires" domain="[('priority', '=', '1')]"/>
+                <filter name="rappelees" string="Rappelées" domain="[('recall_count', '&gt;', 0)]"/>
+                <filter name="oubliees" string="Oubliées"
+                        domain="[('state', 'in', ('waiting', 'called', 'serving')),
+                                 ('arrived_at', '&lt;', (context_today() - relativedelta(hours=4)).strftime('%Y-%m-%d %H:%M:%S'))]"/>
+                <separator/>
+                <filter name="aujourdhui" string="Aujourd'hui"
+                        domain="[('arrived_at', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0)))]"/>
+                <group expand="0" string="Regrouper par">
+                    <filter name="par_salle" string="Salle" context="{'group_by': 'room_id'}"/>
+                    <filter name="par_etat" string="État" context="{'group_by': 'state'}"/>
+                    <filter name="par_poste" string="Poste" context="{'group_by': 'station_id'}"/>
+                    <filter name="par_motif" string="Motif" context="{'group_by': 'service_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_waiting_entry" model="ir.actions.act_window">
+        <field name="name">Comptoir</field>
+        <field name="res_model">bf.waiting.entry</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_ouvertes': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Personne n'attend.</p>
+            <p>Inscrivez une arrivée et la file commence. En mode billet, l'étiquette est attribuée toute seule.</p>
+        </field>
+    </record>
+
+</odoo>

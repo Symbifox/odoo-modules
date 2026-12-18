@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**345 modules are BUSL-1.1.** The source is published and auditable, and **you
+**347 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -525,6 +525,8 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_training_sign` | Registre de formation : accusé signé par module | 18.0.1.0.1 | BUSL-1.1 | Lire une politique et le confirmer par écrit devient une ligne du registre, datée et rattachée à la version lue |
 | `bf_training_slides` | Registre de formation : raccord eLearning | 18.0.1.0.4 | BUSL-1.1 | Une activité du registre adossée à un cours en ligne : la vraie date, les heures, et la dérive du contenu qui se voit |
 | `bf_universal_search` | BF Recherche universelle | 18.0.2.4.0 | LGPL-3 | Cross-module search through the command palette |
+| `bf_waiting_room` | Salle d'attente | 18.0.1.5.1 | BUSL-1.1 | A waiting room screen that shows the expected wait when it knows it and stays silent when it does not: QR tickets, calls to a station, videos, sound and games between videos |
+| `bf_waiting_room_survey` | Salle d'attente : Sondages | 18.0.1.2.1 | BUSL-1.1 | Plays a quiz drawn from a survey on the waiting room screen, answered from tickets in rooms with self check-in, with a 250-question FR/EN bank and anonymous results |
 | `bf_warm_start` | Warm Start | 18.0.1.0.0 | LGPL-3 | Load web client translations once, before the workers fork, so the first page after a restart is fast |
 | `bf_wheel` | Roue de fortune | 18.0.1.3.0 | BUSL-1.1 | A projected wheel that draws at random, among its segments or the people who scanned its QR code, and the register of what it drew |
 | `bf_wheel_membership_assembly` | Roue de fortune : la présence à une assemblée | 18.0.1.0.0 | BUSL-1.1 | A member who scans the wheel's QR code is also marked present at the assembly |
@@ -611,7 +613,7 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **343 modules: BUSL-1.1.** Production use for your own internal business
+- **347 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later two years after its release** (four years until

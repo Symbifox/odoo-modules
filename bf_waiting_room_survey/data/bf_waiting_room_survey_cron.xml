@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!--
+          Livré ALLUMÉ, comme la purge de la salle : il ne fait qu'effacer le
+          lien entre un billet et ses réponses de la veille, en les versant en
+          participations anonymes. Éteint, ce lien vivrait jusqu'au prochain jeu
+          de la salle (le repli se fait aussi à l'ouverture d'une manche).
+        -->
+        <record id="cron_replier_jeux" model="ir.cron">
+            <field name="name">Salle d'attente : verser les réponses de la veille en participations anonymes</field>
+            <field name="model_id" ref="bf_waiting_room.model_bf_waiting_room"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_replier_jeux()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!--
+          La purge est livrée ALLUMÉE, contrairement à l'habitude de la maison
+          pour les crons qui écrivent dehors. Celui-ci n'écrit nulle part : il
+          efface des lignes nominatives passé le délai que la salle a fixé. Le
+          laisser éteint ferait grossir une donnée personnelle sans que
+          personne l'ait décidé, et c'est le contraire du réglage sûr.
+        -->
+        <record id="cron_purger_presences" model="ir.cron">
+            <field name="name">Salle d'attente : purger les présences closes</field>
+            <field name="model_id" ref="model_bf_waiting_room"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_purger_presences()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+        <!--
+          Celui-ci ne pose une activité que si la salle a déclaré un seuil ET
+          une personne à prévenir. Livré allumé sans conséquence : à zéro
+          minute, il ne fait rien pour personne.
+        -->
+        <record id="cron_alerter_attente" model="ir.cron">
+            <field name="name">Salle d'attente : alerter quand l'attente déborde</field>
+            <field name="model_id" ref="model_bf_waiting_room"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_alerter_attente()</field>
+            <field name="interval_number">15</field>
+            <field name="interval_type">minutes</field>
+            <field name="active" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

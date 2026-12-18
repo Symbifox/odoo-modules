@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+      Prendre un billet soi-même. Une page, un geste, des cibles larges : elle
+      se touche debout, à bout de bras, souvent d'une main.
+    -->
+    <template id="prendre" name="Salle d'attente : prendre un billet">
+        <t t-call="web.layout">
+            <t t-set="title" t-value="titre"/>
+            <t t-set="body_classname" t-value="'bf-attente-corps'"/>
+            <t t-set="head">
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta name="robots" content="noindex, nofollow"/>
+                <link rel="stylesheet" type="text/css"
+                      t-att-href="'/bf_waiting_room/static/src/css/affichage.css?v=' + (v or '')"/>
+            </t>
+
+            <div class="bf-billet">
+                <h1 class="bf-billet-salle"><t t-out="titre"/></h1>
+
+                <div t-if="not ouverte" class="bf-billet-avis">
+                    <t t-out="mots['fermee']"/>
+                    <t t-if="salle.closing_label">
+                        <span class="bf-billet-heures">
+                            <t t-out="salle.closing_label"/>
+                        </span>
+                    </t>
+                </div>
+
+                <t t-if="ouverte">
+                    <div t-if="erreur == 'plafond'" class="bf-billet-avis">
+                        <t t-out="mots['trop']"/>
+                    </div>
+                    <div t-if="erreur == 'fermee'" class="bf-billet-avis">
+                        <t t-out="mots['fermee']"/>
+                    </div>
+                    <div t-if="erreur == 'motif'" class="bf-billet-avis">
+                        <t t-out="mots['motif_refuse']"/>
+                    </div>
+
+                    <form method="post" t-attf-action="/attente/inscription/#{jeton}"
+                          class="bf-billet-formulaire">
+                        <input type="hidden" name="csrf_token"
+                               t-att-value="request.csrf_token()"/>
+
+                        <t t-if="motifs">
+                            <p class="bf-billet-question"><t t-out="mots['motif']"/></p>
+                            <div class="bf-billet-choix">
+                                <button t-foreach="motifs" t-as="motif"
+                                        type="submit" name="motif_id"
+                                        t-att-value="motif.id"
+                                        class="bf-billet-bouton">
+                                    <span class="bf-billet-motif">
+                                        <t t-out="motif.public_name or motif.name"/>
+                                    </span>
+                                </button>
+                            </div>
+                        </t>
+
+                        <t t-else="">
+                            <button type="submit" class="bf-billet-bouton bf-billet-seul">
+                                <t t-out="mots['prendre']"/>
+                            </button>
+                        </t>
+                    </form>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <!--
+      Le billet de quelqu'un. Il ne montre que SA place : son étiquette, son
+      rang, son attente et l'appel en cours. Rien des autres.
+    -->
+    <template id="billet" name="Salle d'attente : mon billet">
+        <t t-call="web.layout">
+            <t t-set="title" t-value="titre"/>
+            <t t-set="body_classname" t-value="'bf-attente-corps'"/>
+            <t t-set="head">
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta name="robots" content="noindex, nofollow"/>
+                <link rel="stylesheet" type="text/css"
+                      t-att-href="'/bf_waiting_room/static/src/css/affichage.css?v=' + (v or '')"/>
+                <script type="text/javascript" defer="defer"
+                        t-att-src="'/bf_waiting_room/static/src/js/billet.js?v=' + (v or '')"></script>
+            </t>
+
+            <div class="bf-billet" t-att-data-jeton="jeton">
+                <header class="bf-billet-entete">
+                    <h1 class="bf-billet-salle" data-champ="salle"><t t-out="titre"/></h1>
+                    <div class="bf-billet-heure" data-champ="heure">--:--</div>
+                </header>
+
+                <div class="bf-billet-carte">
+                    <p class="bf-attente-titre" data-champ="mot_billet"></p>
+                    <div class="bf-billet-etiquette" data-champ="etiquette">—</div>
+                    <div class="bf-billet-motif" data-champ="motif"></div>
+                </div>
+
+                <div class="bf-billet-bloc" data-champ="rang"></div>
+                <div class="bf-billet-bloc" data-champ="attente"></div>
+                <div class="bf-billet-bloc" data-champ="appel"></div>
+                <div class="bf-billet-avis" data-champ="avis" hidden="hidden"></div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

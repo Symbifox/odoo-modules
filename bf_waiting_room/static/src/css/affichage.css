@@ -1,0 +1,641 @@
+/* L'écran de la salle d'attente.
+ *
+ * Écrit pour un téléviseur vu de loin, pas pour un bureau. D'où les tailles
+ * en `vw` plafonnées, le fond sombre (une salle d'attente est éclairée pour
+ * lire, pas pour subir un écran blanc), et zéro animation qui bouge tout le
+ * temps : quelqu'un reste assis devant pendant quarante minutes.
+ *
+ * ⚠️ Le bleu de la maison (#29ABE2) ne sert JAMAIS de couleur de texte sur
+ * fond sombre : son contraste tombe sous le seuil. Il tient les filets, les
+ * bordures et les accents, et le texte reste clair.
+ */
+
+:root {
+  --bf-fond: #16191A;
+  --bf-surface: #21262B;
+  --bf-texte: #F2F4F5;
+  --bf-texte-doux: #B9C1C6;
+  --bf-accent: #29ABE2;
+  --bf-anthracite: #2E3132;
+}
+
+* { box-sizing: border-box; }
+
+html, body.bf-attente-corps {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bf-fond);
+  color: var(--bf-texte);
+  /* Lexend si la machine l'a, sinon la police du système : la page est
+     volontairement sans paquet d'actifs et ne va chercher aucune fonte. */
+  font-family: "Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* 🔴 `overflow: hidden` appartient à l'ÉCRAN, pas au corps. Posé sur le
+   corps, il s'appliquait aussi aux deux pages de téléphone, qui portent la
+   même classe : au-delà de cinq motifs, le bouton « Prendre mon billet »
+   sortait de la fenêtre sans barre de défilement ni glissement possible, sur
+   la seule route publique en écriture du module. */
+.bf-attente {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  padding: 2vh 2.4vw;
+  gap: 1.6vh;
+}
+
+/* --- Entête ------------------------------------------------------------- */
+
+.bf-attente-entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 3px solid var(--bf-accent);
+  padding-bottom: 1.2vh;
+}
+
+.bf-attente-salle {
+  margin: 0;
+  font-size: clamp(22px, 2.6vw, 52px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.bf-attente-heure {
+  font-size: clamp(20px, 2.2vw, 44px);
+  font-weight: 300;
+  color: var(--bf-texte-doux);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Grille ------------------------------------------------------------- */
+
+.bf-attente-corps-grille {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2vh 2vw;
+  flex: 1;
+  min-height: 0;
+}
+
+.bf-attente-corps-grille[data-zone="cote"] { grid-template-columns: 1.15fr 1fr; }
+.bf-attente-corps-grille[data-zone="bas"] { grid-template-rows: 1.2fr 1fr; }
+.bf-attente-corps-grille[data-zone="aucune"] .bf-attente-media { display: none; }
+
+.bf-attente-file {
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+  min-height: 0;
+}
+
+/* --- L'appel en cours --------------------------------------------------- */
+
+.bf-attente-appel { display: flex; flex-direction: column; gap: 1vh; }
+
+.bf-attente-titre {
+  font-size: clamp(13px, 1.1vw, 22px);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--bf-texte-doux);
+  margin: 0 0 0.4vh 0;
+}
+
+.bf-attente-carte {
+  background: var(--bf-surface);
+  border-left: 6px solid var(--bf-accent);
+  border-radius: 10px;
+  padding: 1.6vh 1.6vw;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1vw;
+}
+
+.bf-attente-carte.est-premiere { padding: 2.6vh 1.8vw; }
+
+.bf-attente-etiquette {
+  font-size: clamp(30px, 5.4vw, 120px);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-attente-carte:not(.est-premiere) .bf-attente-etiquette {
+  font-size: clamp(22px, 2.6vw, 54px);
+  font-weight: 600;
+}
+
+.bf-attente-poste {
+  font-size: clamp(16px, 1.6vw, 34px);
+  color: var(--bf-texte-doux);
+  text-align: right;
+}
+
+/* --- La suite ----------------------------------------------------------- */
+
+.bf-attente-suite-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8vw;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.bf-attente-suite-liste li {
+  background: var(--bf-anthracite);
+  border: 1px solid #3A4045;
+  border-radius: 8px;
+  padding: 0.8vh 1vw;
+  font-size: clamp(18px, 1.8vw, 38px);
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-attente-vide {
+  font-size: clamp(16px, 1.5vw, 30px);
+  color: var(--bf-texte-doux);
+}
+
+/* --- L'estimation ------------------------------------------------------- */
+
+.bf-attente-estimation { margin-top: auto; }
+
+.bf-attente-estimation-boite {
+  border-top: 2px solid #3A4045;
+  padding-top: 1.4vh;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1vw;
+}
+
+.bf-attente-duree {
+  font-size: clamp(24px, 3.2vw, 68px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-attente-duree.est-inconnue {
+  font-size: clamp(18px, 2vw, 40px);
+  font-weight: 400;
+  color: var(--bf-texte-doux);
+}
+
+.bf-attente-note {
+  font-size: clamp(12px, 1vw, 20px);
+  color: var(--bf-texte-doux);
+  max-width: 30ch;
+  text-align: right;
+}
+
+/* --- Le média ----------------------------------------------------------- */
+
+.bf-attente-media {
+  background: var(--bf-surface);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.bf-attente-media:empty { background: transparent; }
+
+.bf-attente-media img,
+.bf-attente-media video,
+.bf-attente-media iframe {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border: 0;
+  display: block;
+}
+
+.bf-attente-media-texte {
+  padding: 3vh 2.4vw;
+  font-size: clamp(20px, 2vw, 44px);
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+/* --- Le jeu entre les vidéos ------------------------------------------ */
+
+/* Une carte qui remplit la zone média, lisible de loin. La bonne réponse se
+   révèle par un fond vert foncé ET une coche : jamais par la seule couleur,
+   qu'une personne sur douze distingue mal. Le texte reste clair partout
+   (#F2F4F5 sur #1E6B3A : 5,9:1). */
+.bf-attente-jeu {
+  width: 100%;
+  height: 100%;
+  padding: 3vh 2.4vw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6vh;
+  overflow: hidden;
+}
+
+.bf-attente-jeu-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 3px solid var(--bf-accent);
+  padding-bottom: 0.8vh;
+}
+
+.bf-attente-jeu-genre {
+  font-size: clamp(16px, 1.4vw, 30px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bf-texte-doux);
+}
+
+.bf-attente-jeu-rang {
+  font-size: clamp(14px, 1.2vw, 26px);
+  color: var(--bf-texte-doux);
+}
+
+.bf-attente-jeu-question {
+  margin: 0;
+  font-size: clamp(22px, 2.2vw, 48px);
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.bf-attente-jeu-corps { flex: 1 1 auto; min-height: 0; }
+
+.bf-attente-jeu-choix,
+.bf-attente-jeu-indices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.2vh;
+}
+
+.bf-attente-jeu-choix { grid-template-columns: 1fr 1fr; }
+
+.bf-attente-jeu-choix li,
+.bf-attente-jeu-indices li {
+  background: var(--bf-anthracite);
+  border-radius: 10px;
+  padding: 1.4vh 1.2vw;
+  font-size: clamp(18px, 1.7vw, 38px);
+  line-height: 1.3;
+}
+
+.bf-attente-jeu-choix li::before {
+  content: attr(data-lettre);
+  display: inline-block;
+  min-width: 1.6em;
+  font-weight: 700;
+  color: var(--bf-texte-doux);
+}
+
+.bf-attente-jeu-choix li.est-bonne {
+  background: #1E6B3A;
+  box-shadow: inset 6px 0 0 #7BD99A;
+}
+
+.bf-attente-jeu-choix li.est-bonne::after {
+  content: " \2713";
+  font-weight: 700;
+}
+
+.bf-attente-jeu-choix li.est-mauvaise { opacity: 0.45; }
+
+.bf-attente-jeu-indices li { border-left: 6px solid var(--bf-accent); }
+
+.bf-attente-jeu-reponse {
+  margin: 1.6vh 0 0;
+  font-size: clamp(22px, 2.2vw, 48px);
+  font-weight: 700;
+  background: #1E6B3A;
+  border-radius: 10px;
+  padding: 1.4vh 1.2vw;
+}
+
+.bf-attente-jeu-reponse-mot { font-weight: 400; color: #D8F3E1; }
+
+.bf-attente-jeu-explication {
+  margin: 1.6vh 0 0;
+  font-size: clamp(16px, 1.4vw, 32px);
+  line-height: 1.4;
+  color: var(--bf-texte-doux);
+}
+
+/* Le compte à rebours : une barre qui se vide une fois, lentement. Ce n'est
+   pas une animation qui tourne en boucle, et elle disparaît à la révélation. */
+.bf-attente-jeu-temps {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bf-anthracite);
+  overflow: hidden;
+}
+
+.bf-attente-jeu-temps-plein {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--bf-accent);
+  transition-property: width;
+  transition-timing-function: linear;
+}
+
+.bf-attente-jeu.est-revelee .bf-attente-jeu-temps { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-attente-jeu-temps { display: none; }
+}
+
+/* Un mot sans espace (une adresse, un code) ne sort pas de sa case. */
+.bf-attente-jeu-question,
+.bf-attente-jeu-choix li,
+.bf-attente-jeu-indices li,
+.bf-attente-jeu-reponse,
+.bf-attente-jeu-explication { overflow-wrap: anywhere; }
+
+/* Les paliers d'une carte qui déborde (posés par le script, dans l'ordre). */
+.bf-attente-jeu.est-serree { gap: 1vh; padding: 2vh 1.8vw; }
+.bf-attente-jeu.est-serree .bf-attente-jeu-question { font-size: clamp(17px, 1.5vw, 34px); }
+.bf-attente-jeu.est-serree .bf-attente-jeu-choix { gap: 0.8vh; }
+.bf-attente-jeu.est-serree .bf-attente-jeu-choix li,
+.bf-attente-jeu.est-serree .bf-attente-jeu-indices li {
+  font-size: clamp(15px, 1.25vw, 28px);
+  padding: 0.9vh 1vw;
+}
+.bf-attente-jeu.sans-mauvaises .bf-attente-jeu-choix li.est-mauvaise { display: none; }
+.bf-attente-jeu.explication-courte .bf-attente-jeu-explication {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Sous la file, la zone est basse et large : les choix passent sur une
+   seule rangée. Étroite (téléviseur en portrait), une seule colonne. */
+.bf-attente-corps-grille[data-zone="bas"] .bf-attente-jeu-choix {
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+@media (max-width: 900px) {
+  .bf-attente-jeu-choix { grid-template-columns: 1fr; }
+}
+
+/* Le jeu répondu depuis le billet : l'invitation, la répartition
+   d'une opinion, le palmarès. */
+.bf-attente-jeu-invite {
+  margin: 0;
+  font-size: clamp(14px, 1.1vw, 24px);
+  color: var(--bf-accent);
+}
+
+.bf-attente-jeu-pct {
+  float: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--bf-accent);
+}
+
+.bf-attente-jeu-rangs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1vh;
+  font-size: clamp(20px, 2vw, 44px);
+}
+
+.bf-attente-jeu-rangs li {
+  display: flex;
+  justify-content: space-between;
+  background: var(--bf-surface);
+  border-left: 6px solid var(--bf-accent);
+  border-radius: 8px;
+  padding: 0.8vh 1.2vw;
+}
+
+.bf-attente-jeu-rangs-billet { font-weight: 700; font-variant-numeric: tabular-nums; }
+.bf-attente-jeu-rangs-points { color: var(--bf-texte-doux); }
+
+/* --- Pied --------------------------------------------------------------- */
+
+.bf-attente-pied {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1vw;
+  border-top: 1px solid #3A4045;
+  padding-top: 1vh;
+  min-height: 3vh;
+}
+
+.bf-attente-message {
+  font-size: clamp(14px, 1.3vw, 28px);
+  color: var(--bf-texte-doux);
+}
+
+.bf-attente-lien {
+  font-size: clamp(12px, 1vw, 20px);
+  color: var(--bf-texte-doux);
+}
+
+/* Une perte de réseau ne doit pas laisser un écran figé qui a l'air juste.
+   Le mot lui-même est écrit par le script, dans la langue de la salle. */
+.bf-attente.est-perdue .bf-attente-corps-grille { opacity: 0.35; }
+.bf-attente.est-perdue .bf-attente-lien { color: var(--bf-texte); }
+
+@media (max-width: 900px) {
+  .bf-attente-corps-grille[data-zone="cote"] { grid-template-columns: 1fr; }
+}
+
+/* --- Le QR et l'invitation à prendre un billet -------------------------- */
+
+.bf-attente-billet {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  background: var(--bf-surface);
+  border-radius: 10px;
+  padding: 1vh 1vw;
+}
+
+.bf-attente-billet img {
+  width: clamp(72px, 7vw, 150px);
+  height: auto;
+  background: #FFFFFF;
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.bf-attente-billet-mot {
+  font-size: clamp(13px, 1.2vw, 26px);
+  color: var(--bf-texte-doux);
+  max-width: 18ch;
+}
+
+/* L'appel neuf se voit : deux battements, puis plus rien. Un clignotement
+   permanent dans une pièce où l'on reste assis quarante minutes est une
+   punition, pas une information. */
+@keyframes bf-attente-battement {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(41, 171, 226, 0); }
+  50% { box-shadow: 0 0 0 10px rgba(41, 171, 226, 0.55); }
+}
+
+.bf-attente-carte.est-neuve {
+  animation: bf-attente-battement 1.1s ease-in-out 2;
+}
+
+.bf-attente-fermee .bf-attente-porte {
+  font-size: clamp(16px, 1.6vw, 32px);
+  color: var(--bf-texte);
+}
+
+.bf-attente-porte {
+  font-size: clamp(13px, 1.1vw, 24px);
+  color: var(--bf-texte-doux);
+}
+
+.bf-attente-son {
+  font-size: clamp(12px, 1vw, 20px);
+  color: var(--bf-texte-doux);
+  opacity: 0.8;
+}
+
+/* --- Les pages de téléphone : billet et inscription --------------------- */
+
+.bf-billet {
+  min-height: 100vh;
+  padding: 24px 18px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.bf-billet-entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 3px solid var(--bf-accent);
+  padding-bottom: 12px;
+}
+
+.bf-billet-salle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.bf-billet-heure {
+  color: var(--bf-texte-doux);
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-billet-carte {
+  background: var(--bf-surface);
+  border-left: 6px solid var(--bf-accent);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.bf-billet-etiquette {
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-billet-motif {
+  color: var(--bf-texte-doux);
+  margin-top: 6px;
+}
+
+.bf-billet-bloc {
+  border-top: 1px solid #3A4045;
+  padding-top: 14px;
+}
+
+.bf-billet-bloc:empty { display: none; }
+
+.bf-billet-valeur {
+  font-size: 34px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.bf-billet-valeur.est-inconnue {
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--bf-texte-doux);
+}
+
+.bf-billet-note {
+  color: var(--bf-texte-doux);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.bf-billet-avis {
+  background: var(--bf-anthracite);
+  border-left: 6px solid var(--bf-accent);
+  border-radius: 10px;
+  padding: 16px;
+  font-size: 17px;
+}
+
+.bf-billet-question {
+  font-size: 18px;
+  color: var(--bf-texte-doux);
+  margin: 0 0 6px 0;
+}
+
+.bf-billet-choix {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Cible large : on touche cette page debout, souvent d'une main. */
+.bf-billet-bouton {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  padding: 16px 18px;
+  border: 1px solid #3A4045;
+  border-radius: 12px;
+  background: var(--bf-surface);
+  color: var(--bf-texte);
+  font-family: inherit;
+  font-size: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bf-billet-bouton:hover,
+.bf-billet-bouton:focus-visible {
+  border-color: var(--bf-accent);
+  outline: none;
+}
+
+.bf-billet-seul {
+  text-align: center;
+  font-weight: 600;
+  border-color: var(--bf-accent);
+}
+
+.bf-billet-heures {
+  display: block;
+  margin-top: 6px;
+  color: var(--bf-texte-doux);
+}
+
+.bf-billet.est-a-vous .bf-billet-carte {
+  border-left-color: #35C47C;
+  animation: bf-attente-battement 1.1s ease-in-out 2;
+}

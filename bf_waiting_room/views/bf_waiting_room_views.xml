@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_bf_waiting_room_form" model="ir.ui.view">
+        <field name="name">bf.waiting.room.form</field>
+        <field name="model">bf.waiting.room</field>
+        <field name="arch" type="xml">
+            <form string="Salle d'attente">
+                <header>
+                    <button name="action_ouvrir_affichage" type="object"
+                            string="Ouvrir l'écran" class="oe_highlight"
+                            invisible="not id"/>
+                    <button name="action_clore_la_journee" type="object"
+                            string="Clore la journée"
+                            confirm="Les présences encore ouvertes seront marquées comme parties. Continuer ?"
+                            invisible="not id"/>
+                    <button name="action_regenerer_jeton_inscription" type="object"
+                            string="Régénérer le QR"
+                            confirm="Le QR affiché dans la salle cessera de fonctionner. Continuer ?"
+                            groups="bf_waiting_room.group_bf_waiting_manager"
+                            invisible="not id or not self_checkin"/>
+                    <button name="action_regenerer_jeton" type="object"
+                            string="Régénérer le lien"
+                            confirm="Les écrans déjà ouverts sur l'ancien lien vont tomber. Continuer ?"
+                            groups="bf_waiting_room.group_bf_waiting_manager"
+                            invisible="not id"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivée" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Clinique, comptoir, garage..."/></h1>
+                    </div>
+
+                    <div class="alert alert-warning" role="status" invisible="stale_count == 0">
+                        <field name="stale_count" class="oe_inline"/> présence(s) sont ouvertes
+                        depuis plus longtemps que le délai de cette salle. Tant qu'elles ne sont
+                        pas closes, elles comptent dans le rang de tout le monde et l'attente
+                        annoncée est plus longue qu'elle ne devrait.
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="not tz_warning">
+                        Le fuseau de cette salle est UTC. L'heure affichée à l'écran et
+                        l'heure à laquelle chaque passage est mesuré seront décalées de
+                        celles du lieu. Déclarez le fuseau de l'établissement.
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="not sound_without_hours">
+                        Le son est autorisé, mais la salle ne déclare aucune heure d'ouverture :
+                        l'écran reste muet. Déclarez les heures de la salle pour que le son joue,
+                        et seulement à ces heures-là.
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="not media_refused">
+                        Un média porte une adresse avec une clé, un jeton ou un mot de passe.
+                        L'écran public ne le reçoit pas : il ne tourne pas. Remplacez son adresse.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="not audio_notice">
+                        Un média de cette salle porte du son. La diffusion sonore dans un
+                        établissement au Canada engage des redevances SOCAN et Ré:Sonne, que
+                        ce module ne suit pas : c'est le rôle du module Licences musicales.
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="label_mode != 'libre'">
+                        L'étiquette libre s'affiche telle quelle sur un écran public. Un nom
+                        complet y désigne une personne devant tout le monde.
+                    </div>
+
+                    <group>
+                        <group string="La salle">
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="tz"/>
+                            <field name="tz_warning" invisible="1"/>
+                            <field name="lang"/>
+                            <field name="active" invisible="1"/>
+                            <field name="sequence" groups="base.group_no_one"/>
+                        </group>
+                        <group string="L'état en ce moment">
+                            <field name="waiting_count"/>
+                            <field name="serving_count"/>
+                            <field name="station_open_count"/>
+                            <field name="estimate_minutes"/>
+                            <field name="estimate_source"/>
+                            <field name="estimate_sample"/>
+                            <field name="stale_count"/>
+                            <field name="is_open"/>
+                            <field name="closing_label" invisible="not closing_label"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Motifs" name="motifs">
+                            <div class="text-muted mb-2">
+                                Le motif donne sa durée à chaque présence. Sans motif, la salle
+                                ne connaît qu'une moyenne pour tout le monde, et un passage de
+                                trois minutes tire la même estimation qu'un passage de quarante.
+                            </div>
+                            <field name="service_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="public_name"/>
+                                    <field name="service_minutes_declared"/>
+                                    <field name="measured_minutes"/>
+                                    <field name="measured_sample"/>
+                                    <field name="waiting_count"/>
+                                    <field name="self_service" widget="boolean_toggle"/>
+                                    <field name="active" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Postes" name="postes">
+                            <field name="station_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="public_name"/>
+                                    <field name="state"/>
+                                    <button name="action_appeler_suivant" type="object"
+                                            string="Appeler le suivant" icon="fa-bell"
+                                            invisible="state == 'occupe' or not active"/>
+                                    <field name="entry_id" readonly="1"/>
+                                    <field name="active" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Média" name="media">
+                            <field name="media_ids">
+                                <list editable="bottom" decoration-danger="adresse_refusee">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="adresse_refusee" column_invisible="True"/>
+                                    <field name="media_type"/>
+                                    <field name="content" filename="filename"
+                                           invisible="media_type not in ('image', 'video', 'audio')"/>
+                                    <field name="filename" column_invisible="True"/>
+                                    <field name="url" invisible="media_type == 'texte'"/>
+                                    <field name="text" invisible="media_type != 'texte'"/>
+                                    <field name="duration_seconds"/>
+                                    <field name="has_audio" widget="boolean_toggle"
+                                           readonly="media_type == 'audio'"/>
+                                    <field name="date_start" optional="hide"/>
+                                    <field name="date_stop" optional="hide"/>
+                                    <field name="active" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Heures" name="heures">
+                            <div class="text-muted mb-2">
+                                Sans aucune plage, la salle est réputée toujours ouverte.
+                                Dès qu'une plage existe, l'écran dit quand la porte ferme et
+                                prévient lorsque l'attente annoncée dépasse la fermeture.
+                            </div>
+                            <field name="hours_ids">
+                                <list editable="bottom">
+                                    <field name="dayofweek"/>
+                                    <field name="hour_from" widget="float_time"/>
+                                    <field name="hour_to" widget="float_time"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Écran" name="ecran">
+                            <group>
+                                <group string="Ce qui s'affiche">
+                                    <field name="show_estimate"/>
+                                    <field name="chime_on_call"/>
+                                    <field name="allow_sound"/>
+                                    <field name="speak_on_call"/>
+                                    <field name="next_labels"/>
+                                    <field name="media_zone"/>
+                                    <field name="message" placeholder="Une ligne affichée en bas de l'écran"/>
+                                </group>
+                                <group string="Les étiquettes">
+                                    <field name="label_mode"/>
+                                    <field name="ticket_prefix" invisible="label_mode != 'ticket'"/>
+                                    <field name="ticket_counter" readonly="1" invisible="label_mode != 'ticket'"/>
+                                    <field name="ticket_day" readonly="1" invisible="label_mode != 'ticket'"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Le calcul">
+                                    <field name="service_minutes_declared"/>
+                                    <field name="stale_hours"/>
+                                    <field name="purge_after_days"/>
+                                    <field name="stat_keep_months"/>
+                                </group>
+                                <group string="Alerte">
+                                    <field name="alert_minutes"/>
+                                    <field name="alert_user_id"
+                                           invisible="alert_minutes == 0"
+                                           required="alert_minutes > 0"/>
+                                    <field name="alert_sent_on" readonly="1"
+                                           invisible="not alert_sent_on"/>
+                                </group>
+                                <group string="Les deux liens"
+                                       groups="bf_waiting_room.group_bf_waiting_manager">
+                                    <field name="display_url" widget="CopyClipboardChar"/>
+                                    <field name="checkin_url" widget="CopyClipboardChar"
+                                           invisible="not self_checkin"/>
+                                </group>
+                            </group>
+                            <group string="Inscription libre">
+                                <field name="self_checkin"/>
+                            </group>
+                            <div class="alert alert-warning" role="status" invisible="not self_checkin">
+                                L'inscription libre ouvre une ÉCRITURE publique : n'importe qui
+                                avec le lien peut prendre un billet. Le billet reste attribué par
+                                la salle, personne ne choisit son étiquette, et la page refuse
+                                quand la salle est fermée. Le QR de l'écran mène à cette page et
+                                porte son PROPRE jeton : qui le photographie obtient le droit de
+                                prendre un billet, pas le lien de l'écran.
+                            </div>
+                            <div class="text-muted">
+                                Le lien de l'écran ouvre la file sans mot de passe : qui l'a, la
+                                voit. Il ne donne rien d'autre — ni le carnet, ni les mesures, ni
+                                le droit d'écrire — et « Régénérer le lien » le coupe. Le lien
+                                d'inscription, lui, ne donne que le droit de prendre un billet.
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_waiting_room_list" model="ir.ui.view">
+        <field name="name">bf.waiting.room.list</field>
+        <field name="model">bf.waiting.room</field>
+        <field name="arch" type="xml">
+            <list string="Salles">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="waiting_count"/>
+                <field name="serving_count"/>
+                <field name="station_open_count"/>
+                <field name="estimate_minutes"/>
+                <field name="estimate_source"/>
+                <field name="stale_count" optional="show"/>
+                <field name="is_open" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_waiting_room_search" model="ir.ui.view">
+        <field name="name">bf.waiting.room.search</field>
+        <field name="model">bf.waiting.room</field>
+        <field name="arch" type="xml">
+            <search string="Salles">
+                <field name="name"/>
+                <filter name="archivees" string="Archivées" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_waiting_room" model="ir.actions.act_window">
+        <field name="name">Salles</field>
+        <field name="res_model">bf.waiting.room</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune salle.</p>
+            <p>Une salle porte une file, des postes, un écran et son lien.</p>
+        </field>
+    </record>
+
+    <record id="view_bf_waiting_stat_list" model="ir.ui.view">
+        <field name="name">bf.waiting.stat.list</field>
+        <field name="model">bf.waiting.stat</field>
+        <field name="arch" type="xml">
+            <list string="Mesures">
+                <field name="room_id"/>
+                <field name="service_id"/>
+                <field name="day"/>
+                <field name="hour"/>
+                <field name="served_count" sum="Servies"/>
+                <field name="left_count" sum="Parties"/>
+                <field name="wait_mean" string="Attente moyenne (min)"/>
+                <field name="service_mean" string="Service moyen (min)"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_waiting_stat_graph" model="ir.ui.view">
+        <field name="name">bf.waiting.stat.graph</field>
+        <field name="model">bf.waiting.stat</field>
+        <field name="arch" type="xml">
+            <graph string="Mesures" type="bar" sample="1">
+                <field name="hour"/>
+                <field name="served_count" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_bf_waiting_stat" model="ir.actions.act_window">
+        <field name="name">Mesures</field>
+        <field name="res_model">bf.waiting.stat</field>
+        <field name="view_mode">list,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune mesure.</p>
+            <p>Chaque passage terminé se replie ici, par salle, par jour et par heure.
+               Ces lignes ne portent le nom de personne : ce sont elles qui survivent
+               à la purge, et c'est d'elles que vit l'attente annoncée.</p>
+        </field>
+    </record>
+
+</odoo>

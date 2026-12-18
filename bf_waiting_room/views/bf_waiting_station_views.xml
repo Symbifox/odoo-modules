@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_bf_waiting_station_list" model="ir.ui.view">
+        <field name="name">bf.waiting.station.list</field>
+        <field name="model">bf.waiting.station</field>
+        <field name="arch" type="xml">
+            <!--
+              L'écran du comptoir : un poste par ligne, et le geste le plus
+              répété de la journée au bout de chaque ligne.
+            -->
+            <list string="Postes" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="room_id"/>
+                <field name="name"/>
+                <field name="public_name" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'libre'"
+                       decoration-warning="state == 'occupe'"/>
+                <field name="entry_id" readonly="1"/>
+                <button name="action_appeler_suivant" type="object"
+                        string="Appeler le suivant" icon="fa-bell" class="btn-link"
+                        invisible="state == 'occupe' or not active"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_bf_waiting_station" model="ir.actions.act_window">
+        <field name="name">Postes</field>
+        <field name="res_model">bf.waiting.station</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun poste.</p>
+            <p>Un poste est un bureau, un fauteuil, un comptoir. Ce sont eux qui font
+               avancer la file, et leur nombre change l'attente annoncée.</p>
+        </field>
+    </record>
+
+</odoo>

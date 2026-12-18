@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Le jeu sur le billet. Le bloc reste caché tant
+         qu'aucune manche ne le concerne : une salle sans jeu ne voit rien. -->
+    <template id="billet_jeu" inherit_id="bf_waiting_room.billet" name="Salle d'attente : le jeu sur le billet">
+        <xpath expr="//script" position="after">
+            <!-- ⚠️ Le `v` de la salle ne suit pas la version du pont : celle-ci est
+                 écrite en dur, et un essai la compare au manifeste. -->
+            <link rel="stylesheet" type="text/css"
+                  href="/bf_waiting_room_survey/static/src/css/jeu_billet.css?v=18.0.1.2.1"/>
+            <script type="text/javascript" defer="defer"
+                    src="/bf_waiting_room_survey/static/src/js/jeu_billet.js?v=18.0.1.2.1"></script>
+        </xpath>
+        <xpath expr="//div[@data-champ='avis']" position="after">
+            <section class="bf-billet-jeu" data-champ="jeu" hidden="hidden" aria-live="polite"></section>
+        </xpath>
+    </template>
+</odoo>

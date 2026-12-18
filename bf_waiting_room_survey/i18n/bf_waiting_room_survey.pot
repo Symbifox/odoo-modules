@@ -1,0 +1,5665 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_waiting_room_survey
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 09:21+0000\n"
+"PO-Revision-Date: 2026-12-17 09:21+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq11_r3
+msgid "0 °C"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq14_r2
+msgid "1,2 km"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq14_r1
+msgid "1,6 km"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq18_r1
+msgid "100 m"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq18_r3
+msgid "10 km"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq18_r2
+msgid "1 km"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq15_r2
+msgid "2,4 cm"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq15_r3
+msgid "2,54 cm"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq14_r4
+msgid "2,5 km"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.q08
+msgid "24 heures de 60 minutes."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq12
+msgid "25 %, c'est le quart : 80 divisé par 4."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq15_r1
+msgid "2 cm"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq14_r3
+msgid "2 km"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq18_r4
+msgid "30 km"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq15_r4
+msgid "3 cm"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq11_r4
+msgid "4 °C"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq12
+msgid "52 blanches et 36 noires."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq05_r2
+msgid "Alexander Graham Bell"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq05_r3
+msgid "Août"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq05
+msgid "Août, lui, honore l'empereur Auguste."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq15
+msgid "Après lui vient Proxima du Centaure, à environ 4,2 années-lumière."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cv11
+msgid ""
+"Après trois ou quatre ans en rivière et un à trois ans en mer, il remonte le"
+" courant, souvent plus d'une fois."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ev09
+msgid "Au Québec, la sève d'érable coule à la fin de l'hiver et au printemps."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq02
+msgid "Au Québec, que veut dire « c'est tiguidou » ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq08
+msgid "Au Québec, que veut dire « magasiner » ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq19
+msgid "Au Québec, quel petit fruit appelle-t-on aussi « atoca » ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq11
+msgid "Au badminton, comment s'appelle l'objet que les joueurs se renvoient ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq08
+msgid "Au baseball, combien de prises retirent un frappeur ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.co03_r4
+msgid "Au chaud, à l'intérieur"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.q11
+msgid ""
+"Au début d'un match, combien de joueurs une équipe de hockey a-t-elle sur la"
+" glace, gardien compris ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.co02
+msgid "Au jardin, que préférez-vous faire pousser ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.v05
+msgid "Au niveau de la mer, l'eau pure bout à environ 100 °C."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ev05
+msgid ""
+"Au soccer, le gardien peut prendre le ballon avec les mains partout sur le "
+"terrain."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq10
+msgid ""
+"Au volleyball en salle, combien de touches une équipe a-t-elle pour renvoyer"
+" le ballon ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq17_r2
+msgid "Au-dessus de vous"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ao04
+msgid "Aurores boréales ou plages du Sud ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ev06
+msgid "Aux échecs, ce sont les Noirs qui jouent le premier coup."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq20
+msgid "Aux échecs, quelle pièce se déplace en forme de L ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq10
+msgid "Avec le sapin baumier, elle y forme de grandes forêts denses."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.q12
+msgid ""
+"Avec ses rivières d'amont (Finlay, de la Paix, des Esclaves), il s'étire sur"
+" environ 4 200 km jusqu'à la mer de Beaufort."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq05_r4
+msgid "Avril"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq13_r3
+msgid "Banff"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq21_r4
+msgid "Banjo"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq21_r3
+msgid "Bison"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq14_r3
+msgid "Bleu et jaune"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq08
+msgid ""
+"Bon nageur, il peut plonger à quelques mètres pour brouter les plantes au "
+"fond d'un lac."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_answer__is_correct
+msgid "Bonne réponse"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/controllers/main.py:0
+msgid "Bonne réponse !"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq21_r2
+msgid "Bravo"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq21_r4
+msgid "Bételgeuse"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq21_r1
+msgid "Bêta"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq03
+msgid "C vaut 100, D vaut 500 et M vaut 1 000."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.av11
+msgid "C'est Brasília, inaugurée en 1960 au centre du pays."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.av01
+msgid "C'est Victoria, sur l'île de Vancouver."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.av07
+msgid "C'est du magma refroidi sous terre, puis dégagé par l'érosion."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq20
+msgid "C'est en fait une dent, qui pousse surtout chez le mâle."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.av09
+msgid ""
+"C'est l'Antarctique : un désert se définit par le peu de précipitations, pas"
+" par la chaleur. Le Sahara est le plus grand désert chaud."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bv03
+msgid "C'est l'hiver parce que la Terre est alors plus loin du Soleil."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq05
+msgid "C'est l'os de la cuisse : il va de la hanche au genou."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cv13
+msgid ""
+"C'est l'union d'un champignon et d'une algue (ou d'une cyanobactérie) qui "
+"vivent ensemble."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq17
+msgid ""
+"C'est la journée la plus courte de l'année ; ensuite, les jours rallongent."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq14
+msgid "C'est le principal affluent du Saint-Laurent."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dv07
+msgid "C'est le seul point où les deux échelles se croisent."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq02_r1
+msgid "C'est parfait"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bv02
+msgid "C'est pourquoi on n'entend rien dans le vide de l'espace."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq02_r2
+msgid "C'est trop tard"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq02_r4
+msgid "C'est très drôle"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq02_r3
+msgid "C'est très froid"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.v04
+msgid "C'est un arachnide : huit pattes, et pas d'antennes."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cv08
+msgid ""
+"C'est un marsupial : sa mère le porte dans une poche, comme le kangourou."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bv09
+msgid ""
+"C'est une poussière venue de l'espace qui s'embrase en traversant "
+"l'atmosphère, très haut au-dessus de nous."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cv01
+msgid ""
+"C'est une réserve de graisse, qui lui fournit de l'énergie quand la "
+"nourriture manque."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq16
+msgid ""
+"C'était lors de son deuxième voyage ; il y est arrivé en remontant le Saint-"
+"Laurent."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.o02_r1
+msgid "Café"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.o02
+msgid "Café ou thé ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq18_r1
+msgid "Canberra"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq17_r2
+msgid "Canot"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cv09
+msgid ""
+"Ce roulement rapide marque son territoire et attire un partenaire, comme le "
+"chant d'un oiseau."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.ev06
+msgid "Ce sont toujours les Blancs qui ouvrent la partie."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq04
+msgid "Chaque fleur de crocus n'en porte que trois, cueillis à la main."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.ev07
+msgid ""
+"Chaque touche actionne un petit marteau feutré qui frappe des cordes "
+"tendues."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ao02_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq11_r3
+msgid "Charlevoix"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cv12
+msgid ""
+"Chez nous, chaque année ajoute un anneau : bois clair au printemps, plus "
+"foncé en fin de saison."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_answer__answer_id
+msgid "Choix"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq16_r3
+msgid "Christophe Colomb"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_round__closes_at
+msgid "Close à"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq05
+msgid "Combien d'ailes a une abeille ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq19
+msgid "Combien d'heures compte une semaine ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.q04
+msgid "Combien d'os compte habituellement le squelette d'un adulte ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq09
+msgid "Combien de cases compte un échiquier ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq15
+msgid "Combien de centimètres mesure exactement un pouce ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq13
+msgid "Combien de cordes a un violon ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.q15
+msgid "Combien de côtés compte un hexagone ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq14
+msgid "Combien de cœurs a une pieuvre ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq12
+msgid ""
+"Combien de dents compte une dentition adulte complète, dents de sagesse "
+"comprises ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq06
+msgid "Combien de lettres compte l'alphabet français ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.q08
+msgid "Combien de minutes compte une journée ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq02
+msgid "Combien de pattes a un insecte ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.q13
+msgid "Combien de pattes a une araignée ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.q01
+msgid "Combien de provinces compte le Canada ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,help:bf_waiting_room_survey.field_bf_waiting_media__game_rounds
+msgid ""
+"Combien de questions le jeu pose chaque fois qu'il revient dans la rotation."
+" Au passage suivant, il reprend la suite."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq12
+msgid "Combien de reines y a-t-il normalement dans une ruche ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq01
+msgid "Combien de secondes compte une heure ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq20
+msgid "Combien de temps la Lune met-elle à faire le tour de la Terre ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq07
+msgid "Combien de temps la Terre met-elle à faire le tour du Soleil ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq02
+msgid "Combien de temps la lumière du Soleil met-elle à nous parvenir ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq12
+msgid "Combien de touches compte un piano standard ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq13
+msgid "Combien de zéros compte un million écrit en chiffres ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq12
+msgid "Combien font 25 % de 80 ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bv08
+msgid ""
+"Comme le graphite des mines de crayon : seule la façon dont les atomes "
+"s'assemblent change."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.q15
+msgid "Comme les alvéoles d'une ruche."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq14
+msgid "Comment appelle-t-on la roche fondue sous la surface de la Terre ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq07
+msgid "Comment appelle-t-on un groupe de douze ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq15
+msgid ""
+"Comment appelle-t-on une peinture murale faite sur un enduit encore frais ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq16
+msgid ""
+"Comment s'appelle le réseau de filaments qu'un champignon étend sous le sol "
+"?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_answer__scored
+msgid "Compte au score"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq02_r1
+msgid "Corner Brook"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.do01_r2
+msgid "Couche-tard"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_answer__create_uid
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_round__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_answer__create_date
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_round__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq07_r2
+msgid "Cuba"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bv04
+msgid ""
+"D'environ 4 cm par année, mesurés grâce à des miroirs laissés sur la Lune "
+"par les astronautes."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.q09
+msgid "D'où le surnom de la pièce : le « huard »."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq04
+msgid "D'où sa formule chimique : H₂O."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq21
+msgid "Dans l'alphabet radio international, quel mot épelle la lettre B ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dv03
+msgid "Dans les mots français courants, le « ù » ne s'écrit que dans « où »."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq07
+msgid "Dans quel pays les monarques de l'est du Canada passent-ils l'hiver ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq08
+msgid "Dans quelle couche de l'atmosphère se trouve la couche d'ozone ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq11
+msgid "Dans quelle région du Québec se trouve le rocher Percé ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq12
+msgid "Dans quelle étendue d'eau se trouvent les Îles-de-la-Madeleine ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq06
+msgid "Dans quoi la chenille du monarque se transforme-t-elle en papillon ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq18
+msgid ""
+"Dans un orchestre, à quelle famille d'instruments appartient la trompette ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq17_r3
+msgid "Dans votre dos"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq01_r4
+msgid "De l'Inde"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq01_r2
+msgid "De l'Irlande"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq16_r3
+msgid "De l'allemand"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq16_r2
+msgid "De l'anglais"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq01_r3
+msgid "De la Chine"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq03
+msgid "De quel arbre tire-t-on les fèves qui servent à faire le chocolat ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.q07
+msgid "De quel arbre tire-t-on surtout la sève du sirop d'érable ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq16
+msgid "De quelle langue vient l'abréviation « a.m. » des heures du matin ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq18
+msgid "De quelle langue vient le mot « robot » ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq04
+msgid "De quelle partie d'une fleur tire-t-on le safran ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq01
+msgid "De quelle région du monde la pomme de terre est-elle originaire ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq18
+msgid "De « robota », qui veut dire « corvée » en tchèque."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq08
+msgid ""
+"Depuis 1999, il remplace le lis blanc, qui ne pousse pas à l'état sauvage au"
+" Québec."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq01_r1
+msgid "Des Andes"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.co02_r3
+msgid "Des fines herbes"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.co02_r1
+msgid "Des fleurs"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.co02_r2
+msgid "Des légumes"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq21_r3
+msgid "Des pois chiches"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq21_r2
+msgid "Des pois jaunes"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq21_r4
+msgid "Des pois mange-tout"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq21
+msgid ""
+"Des pois secs, faciles à conserver, qu'on fait mijoter avec du lard salé."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq21_r1
+msgid "Des pois verts"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq05
+msgid ""
+"Deux paires, que de minuscules crochets relient pour battre comme une seule "
+"aile de chaque côté."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq14
+msgid ""
+"Deux servent aux branchies, le troisième au reste du corps ; et son sang est"
+" bleu."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq17_r1
+msgid "Devant vous"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_answer__display_name
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_round__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.q01
+msgid "Dix provinces et trois territoires."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq15
+msgid "Douze pouces font un pied, soit 30,48 cm."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq16_r1
+msgid "Du grec"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq16_r4
+msgid "Du latin"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd05_r3
+msgid "Du ruban adhésif"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq04_r4
+msgid "Décembre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq09
+msgid "Elle a une demi-heure d'avance sur l'heure de l'Atlantique."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.ev09
+msgid "Elle coule quand les nuits gèlent et que les journées dégèlent."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq17
+msgid "Elle couvre environ 30 % des terres émergées."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq05
+msgid "Elle couvre environ 507 000 km², au Nunavut."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.av10
+msgid "Elle couvre l'est de l'Europe et le nord de l'Asie."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dv10
+msgid ""
+"Elle dure près de 365 jours et un quart : d'où le 29 février, presque tous "
+"les quatre ans."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bv10
+msgid "Elle dure un peu moins de 24 heures et 40 minutes."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.v02
+msgid "Elle est bien trop étroite pour être vue à cette distance."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.av03
+msgid "Elle est devenue la dixième province en 1949."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq02
+msgid ""
+"Elle est née dans les casse-croûtes du Centre-du-Québec, à la fin des années"
+" 1950 ou au début des années 1960."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq04
+msgid "Elle est sur la côte sud-est de l'île de Baffin."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq02
+msgid ""
+"Elle est sur la presqu'île d'Avalon, dans le sud-est de l'île de Terre-"
+"Neuve."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bv11
+msgid ""
+"Elle est un peu aplatie aux pôles : son diamètre à l'équateur dépasse "
+"d'environ 43 km celui d'un pôle à l'autre."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq02
+msgid ""
+"Elle franchit environ 150 millions de kilomètres, à près de 300 000 km par "
+"seconde."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bv05
+msgid ""
+"Elle frappe volontiers les points élevés : la tour CN, à Toronto, est "
+"touchée des dizaines de fois par année."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq09
+msgid ""
+"Elle niche dans l'Arctique et passe l'hiver sur la côte atlantique des "
+"États-Unis."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cv04
+msgid ""
+"Elle penche la tête dans son nid, un trou peu profond, pour retourner ses "
+"œufs."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.v08
+msgid "Elle porte les graines de la plante."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.v07
+msgid "Elle réfléchit celle du Soleil."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cv10
+msgid ""
+"Elle se déplace aussi sur des centaines de petits pieds en tube, sous ses "
+"bras."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bv13
+msgid ""
+"Elle suit le champ magnétique de la Terre, dont le pôle Nord n'est pas au "
+"pôle géographique et se déplace."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq20
+msgid ""
+"Elle tourne sur elle-même au même rythme : elle nous montre donc toujours la"
+" même face."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.ev02
+msgid "Elle vient des Amériques ; l'Europe ne l'a connue qu'au XVIe siècle."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.q10
+msgid "Elles rejettent de l'oxygène en retour."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq13
+msgid ""
+"Elles sont accordées sol, ré, la, mi, de la plus grave à la plus aiguë."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq20
+msgid "En 1791, le mètre a été défini comme une fraction de quelle longueur ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq05
+msgid ""
+"En 1876, le premier appel interurbain y est parti, vers Paris, en Ontario, "
+"où Bell l'écoutait à l'autre bout du fil."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.do02_r1
+msgid "En Celsius"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.do02_r2
+msgid "En Fahrenheit"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq09
+msgid "En anglais, on dit plutôt « to stand someone up »."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ao03_r3
+msgid "En avion"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ao03_r4
+msgid "En bateau"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dv04
+msgid "En français, un billion vaut mille milliards."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.v05
+msgid ""
+"En montagne, où la pression de l'air est plus basse, elle bout plus bas."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq01
+msgid "En piqué, il peut dépasser les 300 km/h."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq12
+msgid "En pleine saison, elle peut pondre plus de 1 000 œufs par jour."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq17
+msgid "En quelle année Ville-Marie, devenue Montréal, a-t-elle été fondée ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ao03_r2
+msgid "En train"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ao03_r1
+msgid "En voiture"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.do03
+msgid "En écrivant une date, vous commencez par quoi ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq07_r2
+msgid "Environ 180 jours"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq07_r1
+msgid "Environ 30 jours"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq07_r3
+msgid "Environ 365 jours"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq07_r4
+msgid "Environ 500 jours"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq02_r3
+msgid "Environ 8 heures"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq02_r4
+msgid "Environ 8 jours"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq02_r2
+msgid "Environ 8 minutes"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq02_r1
+msgid "Environ 8 secondes"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq20_r4
+msgid "Environ un an"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq20_r1
+msgid "Environ un jour"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq20_r3
+msgid "Environ un mois"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq20_r2
+msgid "Environ une semaine"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq07
+msgid "Et douze douzaines font une grosse, soit 144."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq14
+msgid "Exactement 1 609,344 m : 1 760 verges de 0,9144 m chacune."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq08_r4
+msgid "Faire les magasins"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.av01_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.av02_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.av03_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.av04_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.av05_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.av06_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.av07_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.av08_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.av09_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.av10_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.av11_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.av12_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.av13_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.av14_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv01_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv02_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv03_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv04_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv05_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv06_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv07_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv08_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv09_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv10_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv11_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv12_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv13_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv01_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv02_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv03_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv04_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv05_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv06_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv07_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv08_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv09_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv10_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv11_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv12_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv13_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv01_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv02_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv03_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv04_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv05_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv06_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv07_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv08_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv09_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv10_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv11_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv12_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv13_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev01_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev02_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev03_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev04_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev05_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev06_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev07_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev08_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev09_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev10_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev11_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev12_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev13_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.v01_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.v02_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.v03_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.v04_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.v05_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.v06_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.v07_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.v08_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.v09_r2
+msgid "Faux"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq13_r2
+msgid "Forillon"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq02_r1
+msgid "Frites, bacon, sauce tomate"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq02_r3
+msgid "Frites, fromage en grains, sauce"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq02_r4
+msgid "Frites, oignons, mayonnaise"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq02_r2
+msgid "Gander"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq13_r4
+msgid "Gros-Morne"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq05_r3
+msgid "Guglielmo Marconi"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq02_r3
+msgid "Happy Valley-Goose Bay"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq09
+msgid "Huit rangées de huit cases, claires et foncées en alternance."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_answer__id
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_round__id
+msgid "ID"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq07
+msgid ""
+"Il a breveté un système de traction à chenilles en 1937, puis lancé sa "
+"petite motoneige en 1959."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.ev04
+msgid ""
+"Il a terminé sa machine en 1925 ; Outremont en a acheté une en 1927, puis "
+"Montréal."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.ev01
+msgid ""
+"Il a été domestiqué au Mexique il y a environ 9 000 ans, à partir d'une "
+"herbe sauvage, la téosinte."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bv06
+msgid ""
+"Il chauffe l'air à environ 30 000 °C, contre près de 5 500 °C à la surface "
+"du Soleil."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.q05
+msgid "Il couvre à lui seul près du tiers de la surface de la Terre."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dv05
+msgid ""
+"Il désignait le rétrécissement du Saint-Laurent devant la ville de Québec."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq15
+msgid ""
+"Il est dans les Territoires du Nord-Ouest, et le cercle polaire arctique le "
+"traverse."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dv12
+msgid "Il est passé par l'espagnol : « tomatl » est devenu « tomate »."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.av12
+msgid ""
+"Il est presque entièrement entouré par l'Eurasie et l'Amérique du Nord."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq20
+msgid "Il est tout entier enclavé dans la ville de Rome."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.q07
+msgid "Il faut environ 40 litres de sève pour faire un litre de sirop."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq11
+msgid "Il forme un parc national avec l'île Bonaventure, sa voisine."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dv06
+msgid "Il mesure 1 852 m : il dépasse même le mille terrestre."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dv08
+msgid ""
+"Il n'y a pas d'an zéro : le premier siècle allait de l'an 1 à l'an 100, et "
+"le XXIe a commencé en 2001."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq04
+msgid "Il naît gris foncé et ne devient tout blanc qu'à l'âge adulte."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cv06
+msgid "Il peut retenir ce qu'il a appris pendant des mois."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq20
+msgid "Il peut sauter par-dessus les pièces qui se trouvent sur son chemin."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.av05
+msgid "Il porte une croix blanche et quatre fleurs de lys sur fond bleu."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.ev13
+msgid ""
+"Il proposait 24 fuseaux d'une heure, larges chacun de 15 degrés de "
+"longitude."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq07
+msgid ""
+"Il reste près d'un quart de jour en trop : d'où le 29 février, ajouté "
+"presque tous les quatre ans."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dv09
+msgid "Il se divise par 2 sans reste, comme 2, 4 ou 6."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.av08
+msgid "Il traverse aussi le Kenya et l'Indonésie."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dv13
+msgid "Il vient de Hambourg, la ville allemande : le « steak de Hambourg »."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq07
+msgid ""
+"Ils s'y regroupent par millions dans des forêts de sapins, en haute "
+"montagne."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.v06
+msgid ""
+"Ils vivent presque tous dans l'hémisphère Sud, et aucun dans l'Arctique. Le "
+"petit pingouin, lui, vit bien au nord."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_survey_question__waiting_hints
+msgid "Indices (salle d'attente)"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq04_r3
+msgid "Iqaluit"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.d01
+msgid ""
+"J'ai des aiguilles, mais je ne couds pas.\n"
+"On m'accroche au mur.\n"
+"Je vous donne l'heure."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.dd05
+msgid ""
+"J'ai des milliers de mots, mais je ne parle pas.\n"
+"Je les range de A à Z.\n"
+"On m'ouvre pour vérifier l'orthographe."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.bd05
+msgid ""
+"J'ai deux pôles, mais je ne suis pas la Terre.\n"
+"J'attire le fer sans le toucher.\n"
+"Je retiens les dessins sur la porte du réfrigérateur."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.dd04
+msgid ""
+"J'ai douze pages, une par mois.\n"
+"On y voit les jours fériés.\n"
+"On m'accroche au mur, et on me change chaque janvier."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.ed06
+msgid ""
+"J'ai un soufflet qui s'ouvre et se ferme.\n"
+"On me tient contre la poitrine et on m'étire.\n"
+"J'ai des touches ou des boutons.\n"
+"J'anime souvent les veillées et les danses traditionnelles."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq16_r1
+msgid "Jacques Cartier"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq04_r3
+msgid "Janvier"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq13_r1
+msgid "Jasper"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq14_r2
+msgid "Jaune et rouge"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.bd02
+msgid ""
+"Je commence à un équinoxe.\n"
+"Avec moi, les journées raccourcissent.\n"
+"Les érables se parent de rouge et d'orange."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.d04
+msgid ""
+"Je construis des barrages.\n"
+"Mes dents de devant ne cessent jamais de pousser.\n"
+"Je figure sur la pièce de cinq cents."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.cd01
+msgid ""
+"Je grimpe aux arbres avec aisance.\n"
+"L'hiver, je grignote l'écorce des arbres.\n"
+"Je ne lance pas mes piquants, malgré la légende."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.ad01
+msgid ""
+"Je m'avance dans la Méditerranée.\n"
+"La Sicile et la Sardaigne m'appartiennent.\n"
+"J'ai la forme d'une botte."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.dd02
+msgid ""
+"Je mesure le temps, sans aiguilles ni piles.\n"
+"Mon sable coule d'un côté à l'autre.\n"
+"Quand je suis vide, on me retourne."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.bd04
+msgid ""
+"Je peux dormir pendant des siècles.\n"
+"J'ai une cheminée, mais pas de foyer.\n"
+"Quand je me réveille, je crache de la lave."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.cd03
+msgid ""
+"Je pousse partout, même dans les fissures du trottoir.\n"
+"Au printemps, je couvre les pelouses de jaune.\n"
+"Ma fleur se change en boule blanche et duveteuse.\n"
+"On souffle sur moi pour faire voler mes graines."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.ed04
+msgid ""
+"Je pousse sur un arbuste bas, souvent à l'état sauvage.\n"
+"On me cueille l'été.\n"
+"On me confond souvent avec la myrtille, ma cousine d'Europe.\n"
+"Je suis petit, rond et bleu."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.cd02
+msgid ""
+"Je reste ici tout l'hiver, même par grand froid.\n"
+"Je porte une calotte et une bavette noires.\n"
+"Mon cri ressemble à « tchic-a-di-di »."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bo01_r4
+msgid "Je reste sur Terre !"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.dd01
+msgid ""
+"Je reviens presque tous les quatre ans.\n"
+"J'ai un jour de plus que les autres.\n"
+"Mon jour en trop tombe en février."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.bd03
+msgid ""
+"Je répète tout ce que vous dites.\n"
+"J'aime les montagnes et les grandes salles vides.\n"
+"Je suis un son qui rebondit sur une paroi."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.cd06
+msgid ""
+"Je sors surtout la nuit.\n"
+"Ma queue est rayée d'anneaux foncés.\n"
+"Je porte un masque noir autour des yeux."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.dd06
+msgid ""
+"Je suis droite et plate.\n"
+"J'ai des centimètres, mais je ne grandis jamais.\n"
+"On me trouve dans l'étui à crayons."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.ed05
+msgid ""
+"Je suis né en Chine il y a plus de 2 000 ans.\n"
+"On me fabrique avec des fibres de plantes ou de bois.\n"
+"On écrit, on dessine et on plie des avions avec moi."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.ad02
+msgid ""
+"Je suis perchée sur un cap, au bord d'un fleuve.\n"
+"Des remparts entourent encore ma vieille ville.\n"
+"Samuel de Champlain m'a fondée en 1608."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.d02
+msgid ""
+"Je suis pleine de trous.\n"
+"Pourtant, je retiens l'eau.\n"
+"On me trouve près de l'évier."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.bd01
+msgid ""
+"Je suis presque de la même taille que la Terre.\n"
+"Sous mes épais nuages, il fait plus chaud que sur Mercure.\n"
+"On m'appelle l'étoile du Berger, mais je suis une planète."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.ad04
+msgid ""
+"Je suis un archipel du Pacifique.\n"
+"On m'appelle le pays du Soleil levant.\n"
+"Le mont Fuji est mon plus haut sommet."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.ad06
+msgid ""
+"Je suis une immense mer intérieure du Canada.\n"
+"Je porte le nom d'un explorateur anglais.\n"
+"À Churchill, les ours polaires attendent que je gèle."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.ad03
+msgid ""
+"Je suis à une douzaine de kilomètres du Vieux-Québec.\n"
+"Un pont suspendu passe juste au-dessus de moi.\n"
+"Je tombe de plus de 80 m, bien plus haut que le Niagara."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.d05
+msgid ""
+"Je tombe sans jamais me faire mal.\n"
+"Je blanchis tout sur mon passage.\n"
+"Les enfants me roulent en bonhomme."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.cd04
+msgid ""
+"Je vis dans la forêt boréale.\n"
+"Mon pelage brun devient blanc en hiver.\n"
+"Mes grandes pattes arrière me servent de raquettes."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.cd05
+msgid ""
+"Je vis dans le Grand Nord, souvent sur la banquise.\n"
+"Ma peau est noire sous ma fourrure.\n"
+"Mes poils sont transparents, mais je parais tout blanc."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.ad05
+msgid ""
+"Je vis dans le Nord, en troupeaux.\n"
+"Chez moi, la plupart des femelles portent aussi des bois.\n"
+"Je figure sur la pièce de 25 cents."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.bd06
+msgid ""
+"Je vous suis partout quand il fait soleil.\n"
+"Je m'allonge le matin et le soir.\n"
+"Vers midi, je suis à mon plus court.\n"
+"Dans le noir, je disparais."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq16_r4
+msgid "Jean Cabot"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_round__media_id
+msgid "Jeu"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields.selection,name:bf_waiting_room_survey.selection__bf_waiting_media__media_type__jeu
+msgid "Jeu-questionnaire"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.survey,title:bf_waiting_room_survey.banque_jeux
+msgid "Jeux de la salle d'attente"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_survey_survey__waiting_room_playable
+msgid "Jouable en salle d'attente"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_answer__day
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_round__day
+msgid "Jour de la salle"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq05_r2
+msgid "Juillet"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq05_r1
+msgid "Juin"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bo01_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq10_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq16_r4
+#: model:survey.question.answer,value:bf_waiting_room_survey.q14_r2
+msgid "Jupiter"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bv01
+msgid ""
+"Jupiter, Uranus et Neptune en ont aussi, mais bien plus sombres et discrets."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq17_r1
+msgid "Kayak"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq04_r4
+msgid "Kuujjuaq"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ao02_r4
+msgid "L'Abitibi-Témiscamingue"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq17_r1
+msgid "L'Afrique"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq17_r2
+msgid "L'Amérique du Nord"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq17_r4
+msgid "L'Antarctique"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq19_r4
+#: model:survey.question.answer,value:bf_waiting_room_survey.q05_r3
+msgid "L'Arctique"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.av12
+msgid "L'Arctique est le plus petit des océans."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq17_r3
+msgid "L'Asie"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq07
+msgid "L'Assemblée nationale l'a choisi en 1987."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq19_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.q05_r1
+msgid "L'Atlantique"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad01_r3
+msgid "L'Espagne"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.v09
+msgid ""
+"L'Everest est la plus haute montagne du monde au-dessus du niveau de la mer."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad01_r1
+msgid "L'Italie"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed06_r2
+msgid "L'accordéon"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq18_r4
+msgid "L'allemand"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq21
+msgid "L'alphabet d'Alfa à Zulu est en vigueur depuis 1956."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq04
+msgid ""
+"L'ancien calendrier romain commençait en mars : décembre en était le dixième"
+" mois."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq18_r1
+msgid "L'anglais"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.do03_r3
+msgid "L'année"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dv01
+msgid "L'année 1900 était bissextile."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dv10
+msgid "L'année solaire dure exactement 365 jours."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq09_r3
+msgid "L'anémomètre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq09
+msgid "L'anémomètre, lui, mesure la vitesse du vent."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq15_r1
+msgid "L'aquarelle"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.v04
+msgid "L'araignée est un insecte."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq17
+msgid ""
+"L'arc se dessine toujours à l'opposé du Soleil, et mieux quand celui-ci est "
+"bas."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq12
+msgid ""
+"L'archipel compte une douzaine d'îles, dont six sont reliées par de longues "
+"dunes de sable."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd02_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.o01_r3
+msgid "L'automne"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cv04
+msgid "L'autruche se cache la tête dans le sable quand elle a peur."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq03_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.q10_r3
+msgid "L'azote"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq03
+msgid "L'azote forme environ 78 % de l'air, l'oxygène environ 21 %."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq11
+msgid "L'eau de mer, salée, ne gèle que vers −1,8 °C."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq08_r4
+msgid "L'exosphère"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed06_r1
+msgid "L'harmonica"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd04_r3
+msgid "L'hermine"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq09_r3
+msgid "L'heure de Terre-Neuve"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq09_r1
+msgid "L'heure de l'Atlantique"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq09_r4
+msgid "L'heure des Rocheuses"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq09_r2
+msgid "L'heure du Centre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq13_r3
+msgid "L'hippopotame"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq03_r1
+msgid "L'hirondelle"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd02_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.o01_r4
+msgid "L'hiver"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq05_r3
+msgid "L'humérus"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq03_r4
+msgid "L'hydrogène"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq09_r4
+msgid "L'hygromètre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq04_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.q10_r4
+msgid "L'hélium"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bv07
+msgid ""
+"L'imagerie montre que toutes ses régions travaillent au fil d'une journée, "
+"sans être toutes actives en même temps."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ev13
+msgid ""
+"L'ingénieur canadien Sandford Fleming a proposé un système mondial de "
+"fuseaux horaires."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq13_r1
+msgid "L'iris"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq08_r4
+msgid "L'iris versicolore"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq19_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.q05_r2
+msgid "L'océan Indien"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq09_r2
+msgid "L'oie des neiges"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq19_r3
+msgid "L'or"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad05_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.co01_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq08_r1
+msgid "L'orignal"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cv05
+msgid "L'orignal mâle perd son panache chaque année et en refait un nouveau."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd05_r1
+msgid "L'ours blanc"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq03_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq04_r4
+#: model:survey.question.answer,value:bf_waiting_room_survey.q10_r1
+msgid "L'oxygène"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.av04
+msgid "L'unifolié a été hissé pour la première fois en 1965."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq16_r4
+msgid "L'Île-du-Prince-Édouard"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd03_r1
+msgid "L'écho"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq21_r2
+msgid "L'écureuil roux"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq13_r2
+msgid "L'éléphant d'Afrique"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq11_r3
+msgid "L'épinette blanche"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq06_r4
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq10_r3
+msgid "L'épinette noire"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.av08
+msgid "L'équateur traverse le Brésil."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq10_r1
+msgid "L'érable rouge"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq06_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.q07_r1
+msgid "L'érable à sucre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq15_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq21_r1
+msgid "L'étoile Polaire"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq06_r4
+msgid "L'étrier"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.o01_r2
+msgid "L'été"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq05_r1
+msgid "L'île Victoria"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq05_r3
+msgid "L'île d'Ellesmere"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq05_r2
+msgid "L'île de Baffin"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq05_r4
+msgid "L'île de Terre-Neuve"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad04_r3
+msgid "La Corée du Sud"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq11_r2
+msgid "La Côte-Nord"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ao02_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq11_r1
+msgid "La Gaspésie"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.v02
+msgid "La Grande Muraille de Chine se voit à l'œil nu depuis la Lune."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad01_r2
+msgid "La Grèce"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq16_r2
+msgid "La Lune"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.v07
+msgid "La Lune produit sa propre lumière."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bv04
+msgid "La Lune s'éloigne tout doucement de la Terre."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq16_r1
+msgid "La Nouvelle-Écosse"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.av10
+msgid "La Russie s'étend sur deux continents."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.q03_r4
+msgid "La Terre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bv11
+msgid "La Terre est parfaitement ronde."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad06_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq12_r3
+msgid "La baie James"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad06_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq12_r1
+msgid "La baie d'Hudson"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad06_r3
+msgid "La baie d'Ungava"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq12_r2
+msgid "La baie de Fundy"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq11_r1
+msgid "La balle"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eo03_r4
+msgid "La batterie"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq01_r4
+#: model:survey.question.answer,value:bf_waiting_room_survey.q09_r2
+msgid "La bernache du Canada"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cv01
+msgid "La bosse du dromadaire est une réserve d'eau."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed04_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq19_r4
+msgid "La canneberge"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq19_r3
+msgid "La cerise de terre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq15_r2
+msgid "La chauve-souris"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad03_r2
+msgid "La chute Kabir Kouba"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad03_r1
+msgid "La chute Montmorency"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq18_r1
+msgid "La coccinelle"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed06_r3
+msgid "La cornemuse"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq13_r3
+msgid "La cornée"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq06_r4
+msgid "La crosse"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq20_r4
+msgid "La dame"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq20_r4
+msgid "La distance du pôle à l'équateur"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.ev11
+msgid ""
+"La famille des rosacées compte aussi le pommier, le poirier et le "
+"framboisier."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.av06
+msgid "La feuille d'érable du drapeau canadien a 11 pointes."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ev08
+msgid ""
+"La flûte traversière fait partie des bois, même si elle est souvent en "
+"métal."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bv05
+msgid "La foudre ne tombe jamais deux fois au même endroit."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed04_r2
+msgid "La framboise"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq15_r4
+msgid "La fresque"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq13_r1
+msgid "La girafe"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq13
+msgid "La girafe, elle, est la plus haute : un mâle dépasse 5 m."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.d05_r3
+msgid "La grêle"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eo03_r2
+msgid "La guitare"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq20_r3
+msgid "La hauteur d'une porte"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq19_r4
+msgid "La jonquille"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bv12
+msgid ""
+"La kératine, qu'on trouve aussi dans les griffes, les cornes et les sabots."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.d04_r2
+msgid "La loutre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd03_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq19_r1
+msgid "La marguerite"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq21_r1
+msgid "La marmotte"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd01_r3
+msgid "La martre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ao01_r1
+msgid "La mer"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ao01_r2
+msgid "La montagne"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq15_r2
+msgid "La mosaïque"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq07_r4
+msgid "La motoneige"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd06_r2
+msgid "La mouffette rayée"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq07_r4
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd02_r1
+msgid "La mésange à tête noire"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq08_r3
+msgid "La mésosphère"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq19_r2
+msgid "La mûre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.d05_r1
+msgid "La neige"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.q06_r2
+msgid "La peau"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq21
+msgid "La petite principauté d'Andorre y est nichée."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bo02_r4
+msgid "La pleine lune"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.co04_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.d05_r2
+msgid "La pluie"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq11_r3
+msgid "La plume"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq13_r2
+msgid "La pupille"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq13
+msgid ""
+"La pupille, au centre, s'agrandit dans la pénombre pour laisser entrer plus "
+"de lumière."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed03_r3
+msgid "La pétanque"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.co03_r2
+msgid "La raquette"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.q02
+msgid ""
+"La reine Victoria l'a choisie en 1857 comme capitale de la Province du "
+"Canada ; elle l'est restée à la Confédération, en 1867."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq14_r2
+msgid "La rivière des Outaouais"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq08_r3
+msgid "La rose sauvage"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq06_r1
+msgid "La rotule"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/controllers/main.py:0
+msgid "La réponse n'a pas été reçue."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.constraint,message:bf_waiting_room_survey.constraint_bf_waiting_media_jeu_reponse_bornee
+msgid "La réponse reste affichée de 3 à 60 secondes."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq13_r4
+msgid "La rétine"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq18_r4
+msgid "La sauterelle"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq07_r1
+msgid "La souffleuse à neige"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq21
+msgid "La soupe aux pois traditionnelle du Québec se fait avec quels pois ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq08_r2
+msgid "La stratosphère"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq07_r2
+msgid "La surfaceuse à glace"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq16_r3
+msgid "La sève"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq20_r1
+msgid "La taille d'un roi"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed02_r3
+msgid "La tire d'érable"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ev02
+msgid "La tomate est originaire d'Italie."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq20_r3
+msgid "La tour"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq08_r1
+msgid "La troposphère"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_answer__write_uid
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_round__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_answer__write_date
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_round__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.av04
+msgid ""
+"Le 15 février, Jour du drapeau, rappelle ce premier lever sur la colline du "
+"Parlement."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq17_r2
+msgid "Le 1er décembre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq17_r4
+msgid "Le 21 décembre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq17_r1
+msgid "Le 21 novembre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq17_r3
+msgid "Le 6 janvier"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq11_r4
+msgid "Le Bas-Saint-Laurent"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq07_r1
+msgid "Le Brésil"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.av14
+msgid "Le Canada est bordé par trois océans."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.q12_r3
+msgid "Le Fraser"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq15_r1
+msgid "Le Grand lac de l'Ours"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq15_r2
+msgid "Le Grand lac des Esclaves"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad04_r1
+msgid "Le Japon"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq20_r3
+msgid "Le Liechtenstein"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.q12_r2
+msgid "Le Mackenzie"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq07_r4
+msgid "Le Mexique"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq16_r2
+msgid "Le Nouveau-Brunswick"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq03_r4
+msgid "Le Nunavik"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq03_r1
+msgid "Le Nunavut"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.av02
+msgid "Le Nunavut, un territoire, est encore plus grand."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq19_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.q05_r4
+msgid "Le Pacifique"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.av14
+msgid "Le Pacifique à l'ouest, l'Atlantique à l'est et l'Arctique au nord."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq07_r3
+msgid "Le Pérou"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.av02
+msgid "Le Québec est la plus grande province du Canada."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ev04
+msgid ""
+"Le Québécois Arthur Sicard a inventé la première souffleuse à neige "
+"pratique."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq14_r1
+msgid "Le Richelieu"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq14_r4
+msgid "Le Saguenay"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.av09
+msgid "Le Sahara est le plus grand désert du monde."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.q12_r1
+msgid "Le Saint-Laurent"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.v03
+msgid "Le Saint-Laurent relie les Grands Lacs à l'océan Atlantique."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq14_r3
+msgid "Le Saint-Maurice"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq15_r4
+msgid "Le Soleil"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq16
+msgid "Le Soleil y contribue aussi, environ deux fois moins."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq20_r4
+msgid "Le Vatican"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dv08
+msgid "Le XXIe siècle a commencé le 1er janvier 2000."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq03_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.q12_r4
+msgid "Le Yukon"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed03_r2
+msgid "Le ballon-balai"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq09_r1
+msgid "Le baromètre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq06_r3
+msgid "Le basketball"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed02_r2
+msgid "Le beurre d'érable"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd06_r3
+msgid "Le blaireau"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed04_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq19_r1
+msgid "Le bleuet"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq06_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.q07_r2
+msgid "Le bouleau jaune"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd03_r3
+msgid "Le bouton d'or"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.co01_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq04_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq20_r2
+msgid "Le béluga"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq03_r4
+msgid "Le cacaoyer"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq03_r1
+msgid "Le caféier"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq14_r3
+msgid "Le calcaire"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq04_r1
+msgid "Le carbone"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad05_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq08_r3
+msgid "Le caribou"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.d04_r1
+msgid "Le castor"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq20_r1
+msgid "Le cavalier"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad05_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq08_r4
+msgid "Le cerf de Virginie"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.q06_r3
+msgid "Le cerveau"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq16
+msgid ""
+"Le champignon qu'on voit n'en est que la partie qui produit les spores."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.co04_r3
+msgid "Le chant des oiseaux"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd03_r3
+msgid "Le chiffre 0"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd03_r1
+msgid "Le chiffre 1"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd03_r2
+msgid "Le chiffre 8"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq10_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.q07_r3
+msgid "Le chêne rouge"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq06_r3
+msgid "Le coccyx"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq06
+msgid "Le cocon de soie, c'est plutôt l'affaire des papillons de nuit."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq03_r4
+msgid "Le colibri à gorge rubis"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,help:bf_waiting_room_survey.field_bf_waiting_media__game_question_seconds
+msgid ""
+"Le compte à rebours de chaque question. Une devinette le partage entre ses "
+"indices, trois secondes au moins par indice."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq10
+msgid "Le contre au filet ne compte pas parmi ces trois touches."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.o03_r2
+msgid "Le coucher du soleil"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq19_r2
+msgid "Le cuivre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed03_r1
+msgid "Le curling"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq09_r1
+msgid "Le cygne trompette"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.v01
+msgid "Le cœur humain bat environ 100 000 fois par jour."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq11_r1
+msgid "Le degré Celsius"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bv08
+msgid "Le diamant est fait de carbone."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq03_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.q10_r2
+msgid "Le dioxyde de carbone"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq18_r2
+msgid "Le doryphore"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.av05
+msgid "Le drapeau du Québec porte une feuille d'érable."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq01_r2
+msgid "Le faucon pèlerin"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq19_r4
+msgid "Le fer"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cv02
+msgid "Le flamant rose doit sa couleur à ce qu'il mange."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.q06_r1
+msgid "Le foie"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq20_r2
+msgid "Le fou"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ev11
+msgid "Le fraisier fait partie de la même famille que le rosier."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq06
+msgid ""
+"Le français et l'anglais ont les mêmes 26 lettres ; le français y ajoute "
+"accents et cédille."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq05_r1
+msgid "Le fémur"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq07_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.q09_r4
+msgid "Le geai bleu"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq12_r4
+msgid "Le golfe du Saint-Laurent"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq01_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq09_r3
+msgid "Le goéland argenté"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq01_r1
+msgid "Le grand héron"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq14_r2
+msgid "Le granit"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq18_r3
+msgid "Le hanneton"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq07_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.co01_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq09_r4
+#: model:survey.question.answer,value:bf_waiting_room_survey.q09_r1
+msgid "Le harfang des neiges"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq06_r2
+msgid "Le hockey"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ev03
+msgid "Le hockey est le seul sport national du Canada."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd01_r2
+msgid "Le hérisson"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq18_r3
+msgid "Le japonais"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cv07
+msgid "Le jaune des feuilles d'automne est déjà dans la feuille durant l'été."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/controllers/main.py:0
+msgid "Le jeu"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq11_r2
+msgid "Le joule"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.do03_r1
+msgid "Le jour"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq11_r3
+msgid "Le kelvin"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cv08
+msgid "Le koala est une sorte d'ours."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq10_r3
+msgid "Le lac Huron"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq10_r2
+msgid "Le lac Michigan"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq10_r4
+msgid "Le lac Ontario"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq15_r4
+msgid "Le lac Saint-Jean"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq10_r1
+msgid "Le lac Supérieur"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq15_r3
+msgid "Le lac Winnipeg"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd04_r2
+msgid "Le lapin à queue blanche"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.o03_r1
+msgid "Le lever du soleil"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq16_r2
+msgid "Le lichen"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cv13
+msgid "Le lichen est une plante."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq08_r1
+msgid "Le lis blanc"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd04_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq21_r3
+msgid "Le lièvre d'Amérique"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd05_r3
+msgid "Le loup arctique"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq14_r1
+msgid "Le magma"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq03_r3
+msgid "Le martin-pêcheur"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ev01
+msgid "Le maïs a d'abord été cultivé dans les Amériques."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bo03_r2
+msgid "Le microscope"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd02_r2
+msgid "Le moineau domestique"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.do03_r2
+msgid "Le mois"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.av07
+msgid "Le mont Royal est un volcan éteint."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq20_r1
+msgid "Le morse"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq17
+msgid ""
+"Le mot nous vient des langues inuites, où le bateau se nomme « qajaq »."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq15
+msgid "Le mot vient de l'italien « fresco », qui veut dire « frais »."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq19
+msgid "Le mot « atoca » nous vient d'une langue autochtone."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dv13
+msgid "Le mot « hamburger » vient de « ham », le mot anglais pour jambon."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dv12
+msgid "Le mot « tomate » vient du nahuatl, une langue du Mexique."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq03_r3
+msgid "Le muscadier"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq16_r4
+msgid "Le mycélium"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq11_r4
+msgid "Le mélèze"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq04_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq20_r3
+msgid "Le narval"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq19
+msgid "Le nickel et le cobalt sont attirés eux aussi."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq04
+msgid "Le nom de quel mois vient du mot latin qui veut dire « dix » ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dv05
+msgid ""
+"Le nom « Québec » vient d'un mot algonquien qui veut dire « passage étroit "
+"»."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dv11
+msgid "Le nombre « mille » ne prend jamais de s : on écrit « deux mille »."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cv05
+msgid "Le nouveau pousse sous une peau duveteuse qu'on appelle le velours."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq11_r2
+msgid "Le palet"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq03_r2
+msgid "Le palmier"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed05_r1
+msgid "Le papier"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed05_r2
+msgid "Le parchemin"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq20_r2
+msgid "Le pas d'un soldat"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq11_r4
+msgid "Le pascal"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq15_r3
+msgid "Le pastel"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.co03_r1
+msgid "Le patin"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq20_r4
+msgid "Le phoque annelé"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eo03_r1
+msgid "Le piano"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ev07
+msgid "Le piano est un instrument à cordes frappées."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq03_r2
+msgid "Le pic flamboyant"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cv09
+msgid "Le pic tambourine sur les arbres aussi pour communiquer."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq06_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.q07_r4
+msgid "Le pin blanc"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq11_r2
+msgid "Le pin gris"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq10_r4
+msgid "Le pin rouge"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd03_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq19_r3
+msgid "Le pissenlit"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq07_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.q09_r3
+msgid "Le plongeon huard"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cv06
+msgid "Le poisson rouge n'a que trois secondes de mémoire."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq15_r1
+msgid "Le polatouche"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq15
+msgid ""
+"Le polatouche, lui, plane grâce à une membrane de peau tendue entre ses "
+"pattes."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq16_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq04_r3
+msgid "Le pollen"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq16
+msgid ""
+"Le pont de la Confédération, long de 12,9 km, la relie au Nouveau-Brunswick."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd01_r1
+msgid "Le porc-épic"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd02_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.o01_r1
+msgid "Le printemps"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq14_r4
+msgid "Le quartz"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq05_r4
+msgid "Le radius"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.d04_r3
+msgid "Le rat musqué"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd06_r1
+msgid "Le raton laveur"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd05_r2
+msgid "Le renard arctique"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.co01_r4
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq21_r4
+msgid "Le renard roux"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq13_r4
+msgid "Le rhinocéros blanc"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq04_r2
+msgid "Le rorqual bleu"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq04_r4
+msgid "Le rorqual à bosse"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq14
+msgid ""
+"Le rouge et le bleu donnent du violet, et le rouge et le jaune, de l'orangé."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq11_r1
+msgid "Le sapin baumier"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cv11
+msgid "Le saumon atlantique revient frayer dans la rivière où il est né."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eo01_r1
+msgid "Le sirop d'érable"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cd02_r3
+msgid "Le sizerin flammé"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.co03_r3
+msgid "Le ski"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq04_r3
+msgid "Le sodium"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bv02
+msgid "Le son a besoin de matière, comme l'air ou l'eau, pour voyager."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq18
+msgid "Le son naît de la vibration des lèvres du musicien dans l'embouchure."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq18
+msgid ""
+"Le son parcourt environ un kilomètre en trois secondes ; la lumière arrive "
+"presque aussitôt."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eo01_r3
+msgid "Le sucre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed02_r1
+msgid "Le sucre à la crème"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq15_r4
+msgid "Le tamia rayé"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq18_r2
+msgid "Le tchèque"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.constraint,message:bf_waiting_room_survey.constraint_bf_waiting_media_jeu_question_bornee
+msgid "Le temps pour répondre va de 5 à 120 secondes."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq09_r2
+msgid "Le thermomètre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq05_r2
+msgid "Le tibia"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed05_r3
+msgid "Le tissu"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq07_r3
+msgid "Le toboggan"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd03_r3
+msgid "Le tonnerre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq18
+msgid ""
+"Le tonnerre suit l'éclair de 3 secondes. À quelle distance est l'orage, "
+"environ ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq19_r2
+msgid "Le tournesol"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq08_r2
+msgid "Le trille blanc"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bo03_r1
+msgid "Le télescope"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.co04_r4
+msgid "Le vent dans les arbres"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq08
+msgid "Le verbe est attesté au Québec depuis le XIXe siècle."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eo03_r3
+msgid "Le violon"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq15_r3
+msgid "Le vison"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq11_r4
+msgid "Le volant"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq11
+msgid "Le volant à plumes en compte 16, fixées dans une base de liège."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq06_r1
+msgid "Le volleyball"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq08_r2
+msgid "Le wapiti"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq19_r1
+msgid "Le zinc"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dv04
+msgid "Le « billion » anglais, lui, est un milliard : un vrai faux ami !"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq21
+msgid "Lequel de ces animaux du Québec hiberne pendant l'hiver ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq17
+msgid "Lequel de ces mots se lit pareil dans les deux sens ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq19
+msgid "Lequel de ces métaux un aimant attire-t-il ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq10
+msgid "Lequel des Grands Lacs est entièrement aux États-Unis ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq21_r1
+msgid "Les Alpes"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq21_r4
+msgid "Les Apennins"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq21_r2
+msgid "Les Carpates"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad04_r2
+msgid "Les Philippines"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq21_r3
+msgid "Les Pyrénées"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq03_r3
+msgid "Les Territoires du Nord-Ouest"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ev12
+msgid "Les arachides poussent dans les arbres."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ao04_r1
+msgid "Les aurores boréales"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq18_r1
+msgid "Les bois"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ev10
+msgid "Les carottes ont toujours été orange."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cv03
+msgid "Les chauves-souris sont aveugles."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bv12
+msgid "Les cheveux et les ongles sont faits de la même protéine."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.av13
+msgid "Les chutes Niagara sont entièrement au Canada."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad03_r3
+msgid "Les chutes de la Chaudière"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq18_r2
+msgid "Les cordes"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq18_r3
+msgid "Les cuivres"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eo02_r2
+msgid "Les dames"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ao01_r3
+msgid "Les deux"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eo02_r3
+msgid "Les dominos"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eo01_r2
+msgid "Les fruits frais"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq04_r4
+msgid "Les graines"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.v06
+msgid "Les manchots vivent au pôle Nord."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq18_r4
+msgid "Les percussions"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,help:bf_waiting_room_survey.field_bf_waiting_media__game_phone_answers
+msgid ""
+"Les personnes qui ont leur billet sur leur téléphone y répondent aux "
+"questions pendant qu'elles sont à l'écran. Les sondages d'opinion jouent "
+"alors aussi. Les réponses deviennent, le lendemain, des participations "
+"anonymes du sondage. En mode billet, l'écran affiche le palmarès des billets"
+" présents. Sans effet si la salle n'ouvre pas l'inscription libre : personne"
+" n'aurait la page de son billet."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.ed01
+msgid ""
+"Les peuples autochtones d'ici m'utilisent depuis des siècles.\n"
+"Je suis un cadre de bois garni d'un treillis de lanières.\n"
+"On m'attache aux pieds pour marcher sur la neige."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cv02
+msgid ""
+"Les pigments des algues et des petites crevettes qu'il avale teintent ses "
+"plumes ; le poussin naît gris."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ao04_r2
+msgid "Les plages du Sud"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.q06_r4
+msgid "Les poumons"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.ev10
+msgid ""
+"Les premières carottes cultivées étaient surtout violettes ou jaunes ; "
+"l'orange s'est imposée bien plus tard."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq04_r2
+msgid "Les pétales"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq10
+msgid "Les quatre autres sont partagés entre le Canada et les États-Unis."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,help:bf_waiting_room_survey.field_bf_waiting_media__survey_id
+msgid ""
+"Les questions à choix de ce sondage dont une réponse est marquée correcte se"
+" jouent à l'écran. Elles s'y affichent en entier, bonne réponse comprise, "
+"pour quiconque voit l'écran."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bv03
+msgid ""
+"Les saisons viennent de l'inclinaison de la Terre ; elle passe même au plus "
+"près du Soleil début janvier."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq04_r1
+msgid "Les stigmates"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.co04_r2
+msgid "Les vagues"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ao02_r2
+msgid "Les Îles-de-la-Madeleine"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eo02_r1
+msgid "Les échecs"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.ev12
+msgid ""
+"Leurs gousses mûrissent sous terre : après la floraison, une tige enfonce le"
+" jeune fruit dans le sol."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq08_r3
+msgid "Livrer des colis"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq06
+msgid "Logé dans l'oreille moyenne, il mesure environ 3 mm."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq09_r4
+msgid "Lui couper la parole"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq09_r1
+msgid "Lui faire une blague"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq09_r3
+msgid "Lui offrir un cadeau"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.do01_r1
+msgid "Lève-tôt"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_answer__round_id
+msgid "Manche"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model,name:bf_waiting_room_survey.model_bf_waiting_game_round
+msgid "Manche ouverte d'un jeu de salle d'attente"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd01_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bo01_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq01_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq16_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.q03_r3
+msgid "Mars"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cv07
+msgid ""
+"Masqué par le vert de la chlorophylle, il paraît quand celle-ci se défait."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq18_r3
+msgid "Melbourne"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/controllers/main.py:0
+#: code:addons/bf_waiting_room_survey/models/waiting_media.py:0
+msgid "Merci d'avoir répondu !"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd01_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq01_r4
+#: model:survey.question.answer,value:bf_waiting_room_survey.q03_r2
+msgid "Mercure"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.q03
+msgid "Mercure fait le tour du Soleil en 88 jours."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq20_r1
+msgid "Monaco"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad02_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.q02_r3
+msgid "Montréal"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq01_r3
+msgid "Moose Jaw"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq09_r2
+msgid "Ne pas venir au rendez-vous"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq10_r4
+#: model:survey.question.answer,value:bf_waiting_room_survey.q14_r3
+msgid "Neptune"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq18
+msgid ""
+"Ni Sydney ni Melbourne : on a bâti une ville neuve exprès pour en faire la "
+"capitale."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.o02_r3
+msgid "Ni l'un ni l'autre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq05_r4
+msgid "Nikola Tesla"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bv07
+msgid "Nous n'utilisons que 10 % de notre cerveau."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq04_r2
+msgid "Novembre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq04_r1
+msgid "Octobre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.ev08
+msgid ""
+"On classe un instrument selon la façon dont il produit le son, pas selon sa "
+"matière."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq06
+msgid "On l'appelle aussi merisier ; il est l'emblème depuis 1993."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq01
+msgid ""
+"On l'y cultive depuis au moins 8 000 ans ; l'Europe ne l'a connue qu'au XVIe"
+" siècle."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.ed03
+msgid ""
+"On me pratique sur la glace, mais sans patins.\n"
+"On y fait glisser de lourdes pierres polies.\n"
+"On balaie la glace devant elles."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.ed02
+msgid ""
+"On me prépare au temps des sucres.\n"
+"On me verse sur la neige à la sortie du chaudron.\n"
+"On m'enroule sur un bâtonnet avant de me déguster."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.d03
+msgid ""
+"On me suspend souvent à un crochet.\n"
+"Plus je sèche, plus je suis mouillée.\n"
+"On me prend en sortant du bain."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cv12
+msgid "On peut estimer l'âge d'un arbre en comptant ses cernes."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.q02_r2
+msgid "Ottawa"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_round__opened_at
+msgid "Ouverte à"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/models/waiting_media.py:0
+msgid "Palmarès"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/controllers/main.py:0
+msgid "Pas cette fois. Réponse :"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq17
+msgid ""
+"Paul de Chomedey de Maisonneuve et Jeanne Mance en sont les fondateurs."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,help:bf_waiting_room_survey.field_survey_survey__waiting_room_playable
+msgid ""
+"Permet de faire jouer ce sondage sur l'écran public d'une salle d'attente. "
+"Ses questions et ses bonnes réponses y seront lisibles par quiconque voit "
+"l'écran."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq18_r4
+msgid "Perth"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq10
+msgid ""
+"Pluton, en moyenne plus éloignée, est classée planète naine depuis 2006."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.o03
+msgid "Plutôt lever ou coucher de soleil ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.do01
+msgid "Plutôt lève-tôt ou couche-tard ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ao01
+msgid "Plutôt mer ou montagne ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bo03
+msgid "Plutôt télescope ou microscope ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq02_r2
+msgid "Pommes de terre, œufs, crème"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dv11
+msgid "Pour 2 000, on écrit « deux milles » en lettres."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.do02
+msgid "Pour la météo, vous pensez en Celsius ou en Fahrenheit ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.v08
+msgid "Pour un botaniste, la tomate est un fruit."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq17
+msgid "Pour voir un arc-en-ciel, où doit se trouver le Soleil ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq21
+msgid ""
+"Presque alignée sur l'axe de la Terre, elle semble immobile pendant que les "
+"autres tournent."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq01_r4
+msgid "Prince Albert"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq15_r3
+msgid "Proxima du Centaure"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_answer__entry_id
+msgid "Présence"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq17_r4
+msgid "Pédalo"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dv02
+msgid ""
+"Quand il pleut des cordes, en anglais, il pleut des chats et des chiens."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq14
+msgid "Quand il sort d'un volcan, on l'appelle la lave."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq08
+msgid "Quatre balles, elles, lui donnent le premier but."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq03
+msgid "Que vaut le chiffre romain L ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq09
+msgid "Que veut dire « poser un lapin » à quelqu'un ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ed02
+msgid "Quel aliment suis-je ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.co01
+msgid "Quel animal d'ici aimeriez-vous voir de près ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq20
+msgid "Quel animal de l'Arctique porte une longue défense en spirale ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ad05
+#: model:survey.question,title:bf_waiting_room_survey.cd01
+#: model:survey.question,title:bf_waiting_room_survey.cd04
+#: model:survey.question,title:bf_waiting_room_survey.cd05
+#: model:survey.question,title:bf_waiting_room_survey.cd06
+#: model:survey.question,title:bf_waiting_room_survey.d04
+msgid "Quel animal suis-je ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq10
+msgid "Quel arbre domine la forêt boréale du Québec ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq06
+msgid "Quel arbre est l'emblème du Québec ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq16
+msgid "Quel astre est le principal responsable des marées ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq11
+msgid "Quel conifère perd toutes ses aiguilles à l'automne ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq05
+msgid "Quel est l'os le plus long du corps humain ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq10
+msgid "Quel est le pluriel d'« œil », l'organe de la vue ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq13
+msgid "Quel est le plus ancien parc national du Canada ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq08
+msgid "Quel est le plus grand cervidé du monde ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq17
+msgid "Quel est le plus grand continent en superficie ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq15
+msgid "Quel est le plus grand lac situé entièrement au Canada ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.q05
+msgid "Quel est le plus grand océan du monde ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.q06
+msgid "Quel est le plus grand organe du corps humain ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq13
+msgid "Quel est le plus gros animal terrestre ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.q12
+msgid "Quel est le plus long réseau fluvial du Canada ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq06
+msgid "Quel est le plus petit os du corps humain ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq20
+msgid "Quel est le plus petit pays du monde en superficie ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq15
+msgid "Quel est le seul mammifère capable de vraiment voler ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq16
+msgid ""
+"Quel explorateur a visité Hochelaga, un village iroquoien de l'île de "
+"Montréal, en 1535 ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ed04
+msgid "Quel fruit suis-je ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq09
+msgid "Quel fuseau horaire du Canada est décalé d'une demi-heure ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq03
+msgid "Quel gaz est le plus abondant dans l'air que nous respirons ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.q10
+msgid "Quel gaz les plantes absorbent-elles pour faire la photosynthèse ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq18
+msgid "Quel insecte du jardin est un grand mangeur de pucerons ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eo03
+msgid "Quel instrument aimeriez-vous apprendre ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq09
+msgid "Quel instrument mesure la pression de l'air ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ed06
+msgid "Quel instrument suis-je ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq05
+msgid ""
+"Quel inventeur a eu l'idée du téléphone à Brantford, en Ontario, en 1874 ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eo02
+msgid "Quel jeu de société traditionnel préférez-vous ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ad03
+#: model:survey.question,title:bf_waiting_room_survey.ad06
+msgid "Quel lieu suis-je ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq05
+msgid "Quel mois porte le nom de Jules César ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dd02
+#: model:survey.question,title:bf_waiting_room_survey.dd04
+#: model:survey.question,title:bf_waiting_room_survey.dd05
+#: model:survey.question,title:bf_waiting_room_survey.dd06
+#: model:survey.question,title:bf_waiting_room_survey.ed01
+#: model:survey.question,title:bf_waiting_room_survey.ed05
+msgid "Quel objet suis-je ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq19
+msgid "Quel océan baigne à la fois l'Afrique et l'Australie ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq09
+msgid ""
+"Quel oiseau blanc s'arrête par milliers au Cap-Tourmente, au printemps et à "
+"l'automne ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq03
+msgid "Quel oiseau du Québec peut voler à reculons ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq07
+msgid "Quel oiseau est l'emblème aviaire du Québec ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq01
+msgid "Quel oiseau est le plus rapide du monde lorsqu'il plonge en piqué ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.q09
+msgid "Quel oiseau figure sur la pièce canadienne d'un dollar ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cd02
+msgid "Quel oiseau suis-je ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ad01
+#: model:survey.question,title:bf_waiting_room_survey.ad04
+msgid "Quel pays suis-je ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.co04
+msgid "Quel son de la nature vous apaise le plus ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bo02
+msgid "Quel spectacle du ciel préférez-vous ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq06
+msgid "Quel sport le Canadien James Naismith a-t-il inventé en 1891 ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ed03
+msgid "Quel sport suis-je ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq03
+msgid "Quel territoire canadien est né le 1er avril 1999 ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq07
+msgid ""
+"Quel véhicule d'hiver le Québécois Joseph-Armand Bombardier a-t-il rendu "
+"populaire ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq04
+msgid ""
+"Quelle baleine toute blanche vit à l'année dans l'estuaire du Saint-Laurent "
+"?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq21
+msgid "Quelle chaîne de montagnes sépare la France de l'Espagne ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq11
+msgid ""
+"Quelle est l'unité de base du Système international pour la température ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq15
+msgid "Quelle est l'étoile la plus proche de la Terre ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq02
+msgid "Quelle est la capitale de Terre-Neuve-et-Labrador ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq18
+msgid "Quelle est la capitale de l'Australie ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq01
+msgid "Quelle est la capitale de la Saskatchewan ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.q02
+msgid "Quelle est la capitale du Canada ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq04
+msgid "Quelle est la capitale du Nunavut ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq10
+msgid "Quelle est la planète la plus éloignée du Soleil ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq05
+msgid "Quelle est la plus grande île du Canada ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.q14
+msgid "Quelle est la plus grosse planète du système solaire ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq16
+msgid "Quelle est la plus petite province du Canada en superficie ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq19
+msgid "Quelle fleur doit son nom à sa façon de suivre le Soleil ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq08
+msgid "Quelle fleur est l'emblème floral du Québec ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq13
+msgid "Quelle partie de l'œil lui donne sa couleur ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cd03
+msgid "Quelle plante suis-je ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.q03
+msgid "Quelle planète est la plus proche du Soleil ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bd01
+msgid "Quelle planète suis-je ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq01
+msgid "Quelle planète surnomme-t-on la planète rouge ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.aq14
+msgid ""
+"Quelle rivière forme une bonne partie de la frontière entre le Québec et "
+"l'Ontario ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ao02
+msgid "Quelle région du Québec aimeriez-vous visiter ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bd02
+msgid "Quelle saison suis-je ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ad02
+msgid "Quelle ville suis-je ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq21
+msgid "Quelle étoile indique le nord dans le ciel ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq14
+msgid "Quelles couleurs mélange-t-on pour obtenir du vert en peinture ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eq02
+msgid "Quels sont les trois ingrédients de la poutine classique ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_answer__question_id
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_round__question_id
+msgid "Question"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_media__game_rounds
+msgid "Questions par passage"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bd03
+#: model:survey.question,title:bf_waiting_room_survey.bd04
+#: model:survey.question,title:bf_waiting_room_survey.bd05
+#: model:survey.question,title:bf_waiting_room_survey.bd06
+#: model:survey.question,title:bf_waiting_room_survey.d01
+#: model:survey.question,title:bf_waiting_room_survey.d02
+#: model:survey.question,title:bf_waiting_room_survey.d03
+#: model:survey.question,title:bf_waiting_room_survey.d05
+#: model:survey.question,title:bf_waiting_room_survey.dd01
+#: model:survey.question,title:bf_waiting_room_survey.dd03
+msgid "Qui suis-je ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad02_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.q02_r4
+msgid "Québec"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq17_r3
+msgid "Radeau"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_round__rank
+msgid "Rang dans le jeu"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq08_r2
+msgid "Ranger la remise"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq01_r2
+msgid "Regina"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eo01_r4
+msgid "Rien du tout"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.co02_r4
+msgid "Rien, j'aime mieux admirer"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.av11
+msgid "Rio de Janeiro est la capitale du Brésil."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq14_r4
+msgid "Rouge et blanc"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq14_r1
+msgid "Rouge et bleu"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/models/waiting_media.py:0
+msgid "Répondez avec votre billet"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_media__game_phone_answers
+msgid "Répondre depuis le billet"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_media__game_answer_seconds
+msgid "Réponse affichée (s)"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model,name:bf_waiting_room_survey.model_bf_waiting_game_answer
+msgid "Réponse du jour à un jeu de salle d'attente"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/controllers/main.py:0
+msgid "Réponse envoyée. Le résultat paraît à la fin du temps."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_round__answer_ids
+msgid "Réponses"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq01
+msgid "Sa poussière contient de l'oxyde de fer, autrement dit de la rouille."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq20_r2
+msgid "Saint-Marin"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_answer__room_id
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_game_round__room_id
+msgid "Salle"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model,name:bf_waiting_room_survey.model_bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room_survey.survey_question_form_salle_attente
+msgid "Salle d'attente"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model,name:bf_waiting_room_survey.model_bf_waiting_media
+msgid "Salle d'attente : média affiché"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.actions.server,name:bf_waiting_room_survey.cron_replier_jeux_ir_actions_server
+msgid ""
+"Salle d'attente : verser les réponses de la veille en participations "
+"anonymes"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq16_r2
+msgid "Samuel de Champlain"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq01_r1
+msgid "Saskatoon"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bo01_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq01_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq10_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.q14_r1
+msgid "Saturne"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bv01
+msgid "Saturne est la seule planète qui a des anneaux."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/models/waiting_game.py:0
+msgid "Score : %(bonnes)s sur %(jouees)s"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq19
+msgid "Sept jours de 24 heures : 7 × 24 = 168."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eo02_r4
+msgid "Serpents et échelles"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq11
+msgid ""
+"Ses aiguilles virent au jaune doré avant de tomber, puis repoussent au "
+"printemps."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq03
+msgid ""
+"Ses ailes battent plus de 50 fois par seconde quand il fait du surplace."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq03
+msgid ""
+"Ses fèves mûrissent dans de grosses cabosses qui poussent directement sur le"
+" tronc."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.eq06
+msgid ""
+"Ses premiers paniers étaient des paniers à pêches, fixés à environ 3 m de "
+"haut."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.av13
+msgid ""
+"Seule la chute du Fer à cheval touche le Canada ; les deux autres sont aux "
+"États-Unis."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.ev05
+msgid "Seulement dans sa propre surface de réparation."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq19
+msgid ""
+"Seuls ses boutons le suivent ; une fois en fleur, il reste le plus souvent "
+"tourné vers l'est."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bo01
+msgid "Si vous pouviez visiter une planète, laquelle choisiriez-vous ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq15_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq21_r2
+msgid "Sirius"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq01
+msgid "Soixante minutes de soixante secondes : 60 × 60 = 3 600."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dv03
+msgid "Son accent distingue « où », le lieu, de « ou », le choix."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq02
+msgid "Son corps compte trois parties : la tête, le thorax et l'abdomen."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq21
+msgid "Son cœur passe alors d'environ 80 battements par minute à moins de 10."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq03
+msgid "Son nom veut dire « notre terre » en inuktitut."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq01
+msgid ""
+"Son nom veut dire « reine » en latin, en l'honneur de la reine Victoria."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_media__survey_id
+msgid "Sondage du jeu"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq02_r4
+msgid "St. John's"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room_survey.survey_question_form_salle_attente
+msgid ""
+"Sur l'écran d'une salle d'attente, cette question se joue si une\n"
+"                        réponse au moins est marquée correcte. Avec des indices, elle devient\n"
+"                        une devinette : ils paraissent un à un, puis la bonne réponse. La\n"
+"                        description sert d'explication à la révélation."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model,name:bf_waiting_room_survey.model_survey_survey
+msgid "Survey"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model,name:bf_waiting_room_survey.model_survey_question
+msgid "Survey Question"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq18_r2
+msgid "Sydney"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_media__game_question_seconds
+msgid "Temps pour répondre (s)"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq08_r1
+msgid "Tenir un commerce"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.av03
+msgid "Terre-Neuve fait partie du Canada depuis 1867."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq16_r3
+msgid "Terre-Neuve-et-Labrador"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.eq05_r1
+msgid "Thomas Edison"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.o02_r2
+msgid "Thé"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.q02_r1
+msgid "Toronto"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.aq13
+msgid "Tout a commencé en 1885 par une réserve autour de sources thermales."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,waiting_hints:bf_waiting_room_survey.dd03
+msgid ""
+"Tout seul, je ne vaux rien.\n"
+"Mis à droite d'un nombre entier, je le multiplie par dix.\n"
+"Je suis rond comme un beigne."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cv03
+msgid ""
+"Toutes voient ; beaucoup s'orientent aussi dans le noir grâce à l'écho de "
+"leurs cris."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ad02_r3
+msgid "Trois-Rivières"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,field_description:bf_waiting_room_survey.field_bf_waiting_media__media_type
+msgid "Type"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd05_r1
+msgid "Un aimant"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bo02_r1
+msgid "Un arc-en-ciel"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd05_r3
+msgid "Un atlas"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.constraint,message:bf_waiting_room_survey.constraint_bf_waiting_game_answer_une_reponse_par_question
+msgid "Un billet répond une seule fois à une question dans la journée."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd04_r1
+msgid "Un calendrier"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq06_r1
+msgid "Un cocon de soie"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd06_r2
+msgid "Un compas"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd04_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd05_r2
+msgid "Un dictionnaire"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq20
+msgid ""
+"Un dix-millionième de cette distance, mesurée le long du méridien de Paris."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq12
+msgid "Un enfant, lui, a 20 dents de lait."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.d02_r2
+msgid "Un filet"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd04_r2
+msgid "Un geyser"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd04_r3
+msgid "Un glacier"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room_survey.survey_question_form_salle_attente
+msgid "Un indice par ligne"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.fields,help:bf_waiting_room_survey.field_survey_question__waiting_hints
+msgid ""
+"Un indice par ligne. Une question qui porte des indices se joue en devinette"
+" sur l'écran d'une salle d'attente : les indices paraissent un à un, puis la"
+" bonne réponse. Sans effet dans un sondage ordinaire."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/models/waiting_media.py:0
+msgid "Un jeu demande un sondage."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:ir.model.constraint,message:bf_waiting_room_survey.constraint_bf_waiting_media_jeu_passage_borne
+msgid "Un jeu pose de 1 à 20 questions par passage."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd05_r1
+msgid "Un journal"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dv06
+msgid "Un mille marin est plus court qu'un kilomètre."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dq14
+msgid "Un mille terrestre vaut à peu près combien de kilomètres ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq13
+msgid "Un milliard en compte neuf ; en anglais, c'est « a billion »."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq02
+msgid "Un mot familier du français d'ici, qui veut dire « très bien »."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd02_r3
+msgid "Un métronome"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.q04
+msgid "Un nouveau-né en a davantage : plusieurs se soudent en grandissant."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd06_r3
+msgid "Un nuage"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd03_r2
+msgid "Un perroquet"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.do01_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.do02_r3
+msgid "Un peu des deux"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.d01_r3
+msgid "Un porc-épic"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.av06
+msgid "Un premier dessin en avait 13, mais il se reconnaissait mal de loin."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd02_r2
+msgid "Un sablier"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.d01_r2
+msgid "Un sapin"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd01_r3
+msgid "Un siècle"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed01_r1
+msgid "Un ski"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.d03_r2
+msgid "Un séchoir"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq06_r2
+msgid "Un terrier"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed01_r3
+msgid "Un traîneau"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd04_r1
+msgid "Un volcan"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bv06
+msgid "Un éclair est plus chaud que la surface du Soleil."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd01_r1
+msgid "Une année bissextile"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dv01
+msgid "Une année de siècle doit se diviser par 400 : 2000 l'était, 1900 non."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bo02_r2
+msgid "Une aurore boréale"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bv13
+msgid "Une boussole pointe exactement vers le pôle Nord géographique."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq07_r2
+msgid "Une centaine"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq06_r3
+msgid "Une chrysalide"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.cq06_r4
+msgid "Une coquille d'œuf"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq07_r1
+msgid "Une dizaine"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq07_r3
+msgid "Une douzaine"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd06_r1
+msgid "Une gomme à effacer"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.d01_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd02_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd04_r3
+msgid "Une horloge"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bv10
+msgid "Une journée sur Mars dure presque autant qu'une journée sur Terre."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.ev03
+msgid ""
+"Une loi de 1994 en reconnaît deux : le hockey l'hiver et la crosse l'été."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq04
+msgid ""
+"Une molécule d'eau, c'est deux atomes d'hydrogène et un atome de quel "
+"élément ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.d02_r3
+msgid "Une passoire"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq06_r2
+msgid "Une phalange d'orteil"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd01_r2
+msgid "Une pleine lune"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bo02_r3
+msgid "Une pluie d'étoiles filantes"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.ed01_r2
+msgid "Une raquette"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dd06_r3
+msgid "Une règle"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.d03_r1
+msgid "Une serviette"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.cq18
+msgid "Une seule peut en avaler des milliers au cours de sa vie."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd05_r2
+msgid "Une ventouse"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq07_r4
+msgid "Une vingtaine"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.d02_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.d03_r3
+msgid "Une éponge"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cv10
+msgid "Une étoile de mer peut faire repousser un bras perdu."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bv09
+msgid "Une étoile filante est une étoile qui tombe."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq10_r2
+#: model:survey.question.answer,value:bf_waiting_room_survey.q14_r4
+msgid "Uranus"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.av01
+msgid "Vancouver est la capitale de la Colombie-Britannique."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.bq08
+msgid ""
+"Vers 15 à 35 km d'altitude, elle absorbe la plupart des rayons ultraviolets "
+"nocifs du Soleil."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.cq17
+msgid "Vers quelle date tombe le solstice d'hiver au Canada ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/models/waiting_media.py:0
+msgid "Votre avis"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.co03
+msgid "Votre façon préférée de profiter de l'hiver ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.ao03
+msgid "Votre façon préférée de voyager ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.eo01
+msgid "Votre garniture de crêpes préférée ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd06_r1
+msgid "Votre ombre"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd06_r2
+msgid "Votre reflet"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.o01
+msgid "Votre saison préférée ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/models/waiting_media.py:0
+msgid ""
+"Vous n'avez pas accès à ce sondage : vous ne pouvez pas le relier à l'écran "
+"d'une salle."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.av01_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.av02_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.av03_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.av04_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.av05_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.av06_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.av07_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.av08_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.av09_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.av10_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.av11_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.av12_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.av13_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.av14_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv01_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv02_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv03_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv04_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv05_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv06_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv07_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv08_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv09_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv10_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv11_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv12_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bv13_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv01_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv02_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv03_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv04_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv05_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv06_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv07_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv08_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv09_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv10_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv11_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv12_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.cv13_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv01_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv02_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv03_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv04_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv05_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv06_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv07_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv08_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv09_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv10_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv11_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv12_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.dv13_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev01_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev02_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev03_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev04_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev05_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev06_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev07_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev08_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev09_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev10_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev11_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev12_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.ev13_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.v01_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.v02_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.v03_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.v04_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.v05_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.v06_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.v07_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.v08_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.v09_r1
+msgid "Vrai"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq21_r3
+msgid "Véga"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bd01_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq01_r1
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq16_r3
+#: model:survey.question.answer,value:bf_waiting_room_survey.q03_r1
+msgid "Vénus"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq04_r2
+msgid "Whitehorse"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.aq04_r1
+msgid "Yellowknife"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq10_r1
+msgid "Yeux"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dv09
+msgid "Zéro est un nombre pair."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq11
+msgid "Zéro kelvin, le zéro absolu, vaut −273,15 °C."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/models/waiting_media.py:0
+msgid "bonnes réponses"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/controllers/main.py:0
+msgid "s"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/models/waiting_media.py:0
+msgid ""
+"« %s » est réservé à des personnes ou prêt pour une séance en direct : il ne"
+" jouerait pas sur l'écran de la salle."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/models/waiting_media.py:0
+msgid ""
+"« %s » est une certification. Ses bonnes réponses s'afficheraient sur "
+"l'écran public de la salle."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#. odoo-python
+#: code:addons/bf_waiting_room_survey/models/waiting_media.py:0
+msgid ""
+"« %s » n'est pas marqué « Jouable en salle d'attente ». Cochez la case sur "
+"le sondage : ses bonnes réponses seront visibles de tous."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq16
+msgid ""
+"« Ante meridiem », avant midi ; « p.m. », c'est « post meridiem », après "
+"midi."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dv02
+msgid "« It's raining cats and dogs » : même averse, autre image."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.dq10
+msgid ""
+"« Œils » existe pourtant dans des noms composés, comme des œils-de-bœuf."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model_terms:survey.question,description:bf_waiting_room_survey.v01
+msgid "À 70 battements par minute, cela fait plus de 100 000 par jour."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.bq11
+msgid "À quelle température l'eau douce gèle-t-elle, au niveau de la mer ?"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq17_r4
+msgid "À votre gauche"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question,title:bf_waiting_room_survey.dv07
+msgid "À −40 degrés, Celsius et Fahrenheit indiquent le même chiffre."
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq10_r3
+msgid "Œilles"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq10_r2
+msgid "Œils"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.dq10_r4
+msgid "Œuils"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq11_r1
+msgid "−10 °C"
+msgstr ""
+
+#. module: bf_waiting_room_survey
+#: model:survey.question.answer,value:bf_waiting_room_survey.bq11_r2
+msgid "−5 °C"
+msgstr ""

@@ -1,0 +1,42 @@
+/* Le jeu sur le billet. Les variables et les boutons
+ * viennent de la feuille de la salle. */
+
+.bf-billet-jeu {
+  background: var(--bf-surface);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bf-billet-jeu-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--bf-texte-doux);
+  font-size: 15px;
+}
+
+.bf-billet-jeu-reste { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--bf-accent); }
+
+.bf-billet-jeu-question { margin: 0; font-size: 21px; font-weight: 600; overflow-wrap: anywhere; }
+
+.bf-billet-jeu .bf-billet-bouton { overflow-wrap: anywhere; }
+.bf-billet-jeu .bf-billet-bouton::before {
+  content: attr(data-lettre);
+  display: inline-block;
+  min-width: 1.6em;
+  font-weight: 700;
+  color: var(--bf-accent);
+}
+.bf-billet-jeu .bf-billet-bouton[disabled] { cursor: default; opacity: 0.55; }
+.bf-billet-jeu .bf-billet-bouton.est-choisie { opacity: 1; border-color: var(--bf-accent); border-width: 3px; }
+.bf-billet-jeu .bf-billet-bouton.est-bonne { opacity: 1; border-color: #35C47C; border-width: 3px; }
+
+.bf-billet-jeu-verdict { margin: 0; font-size: 20px; font-weight: 600; }
+.bf-billet-jeu-verdict.est-juste { color: #35C47C; }
+
+.bf-billet-jeu-note { margin: 0; color: var(--bf-texte-doux); font-size: 15px; overflow-wrap: anywhere; }
+
+.bf-billet-jeu-pct { float: right; font-variant-numeric: tabular-nums; color: var(--bf-texte-doux); }

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_waiting_room_form_jeu" model="ir.ui.view">
+        <field name="name">bf.waiting.room.form.jeu</field>
+        <field name="model">bf.waiting.room</field>
+        <field name="inherit_id" ref="bf_waiting_room.view_bf_waiting_room_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='media_ids']/list/field[@name='url']" position="attributes">
+                <attribute name="invisible">media_type in ('texte', 'jeu')</attribute>
+            </xpath>
+            <!-- Le sondage ne se lit qu'avec un droit sur Sondages : sans lui, la
+                 colonne ferait tomber la fiche de la salle en erreur d'accès. -->
+            <xpath expr="//field[@name='media_ids']/list/field[@name='text']" position="after">
+                <field name="survey_id" groups="survey.group_survey_user"
+                       invisible="media_type != 'jeu'" required="media_type == 'jeu'"
+                       options="{'no_create': True}"/>
+                <field name="game_rounds" optional="show" invisible="media_type != 'jeu'"/>
+                <field name="game_question_seconds" optional="hide" invisible="media_type != 'jeu'"/>
+                <field name="game_answer_seconds" optional="hide" invisible="media_type != 'jeu'"/>
+                <field name="game_phone_answers" optional="show" invisible="media_type != 'jeu'"/>
+            </xpath>
+            <xpath expr="//field[@name='media_ids']/list/field[@name='duration_seconds']" position="attributes">
+                <attribute name="invisible">media_type == 'jeu'</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

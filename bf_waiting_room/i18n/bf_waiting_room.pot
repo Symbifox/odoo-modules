@@ -1,0 +1,1973 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_waiting_room
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-02 19:26+0000\n"
+"PO-Revision-Date: 2026-12-02 19:26+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_entry.py:0
+msgid "Ces champs s'écrivent par les boutons du comptoir, pas à la main."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_room.py:0
+msgid "%(devant)s personnes attendent, %(postes)s poste(s) ouvert(s)."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_entry__state__no_show
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_form
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_list
+msgid "Absente"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__active
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__active
+msgid "Actif"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__active
+msgid "Active"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__url
+msgid "Adresse"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__checkin_url
+msgid "Adresse de l'inscription"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__display_url
+msgid "Adresse de l'écran"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__adresse_refusee
+msgid "Adresse refusée à l'écran"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__show_estimate
+msgid "Afficher l'attente estimée"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Alerte"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__alert_minutes
+msgid "Alerter au-delà de (min)"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__speak_on_call
+msgid "Annonce vocale"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__called_at
+msgid "Appel"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_form
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_kanban
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_list
+msgid "Appeler"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_station_list
+msgid "Appeler le suivant"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_entry__state__called
+msgid "Appelée"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Archivée"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_search
+msgid "Archivées"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__arrived_at
+msgid "Arrivée"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__waited_minutes
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_list
+msgid "Attente (min)"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__wait_total
+msgid "Attente cumulée (min)"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Attente estimée"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__estimate_minutes
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__estimate_minutes
+msgid "Attente estimée (min)"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_room.py:0
+msgid "Attente estimée de %(minutes)s min"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__wait_mean
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_stat_list
+msgid "Attente moyenne (min)"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_form
+msgid "Attribuée à l'inscription"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Au tour de"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__purge_after_days
+msgid ""
+"Au-delà de ce délai, les présences terminées sont effacées. Leurs mesures "
+"agrégées leur survivent, sans nom ni identifiant, mais pas éternellement non"
+" plus : voir la conservation des mesures."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__stale_hours
+msgid ""
+"Au-delà de ce délai, une présence encore ouverte est comptée comme oubliée. "
+"Le module ne la ferme pas : il la compte, parce qu'elle gonfle l'attente "
+"annoncée à tout le monde tant qu'elle traîne."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__alert_minutes
+msgid ""
+"Au-delà de cette attente estimée, une activité est posée sur la salle. À "
+"zéro, personne n'est alerté."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__stat_keep_months
+msgid ""
+"Au-delà, les mesures agrégées sont effacées elles aussi. Une ligne qui ne "
+"compte qu'un seul passage décrit ce passage-là : son motif, son attente, sa "
+"durée. Elle ne porte aucun nom, mais elle n'a pas à vivre éternellement pour"
+" autant."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.actions.act_window,help:bf_waiting_room.action_bf_waiting_station
+msgid "Aucun poste."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_room__media_zone__aucune
+msgid "Aucune : la file occupe tout l'écran"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_room__estimate_source__aucune
+msgid "Aucune base : rien n'est annoncé"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.actions.act_window,help:bf_waiting_room.action_bf_waiting_stat
+msgid "Aucune mesure."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.actions.act_window,help:bf_waiting_room.action_bf_waiting_room
+msgid "Aucune salle."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_media__media_type__audio
+msgid "Audio d'ambiance"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_search
+msgid "Aujourd'hui"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__estimate_source
+msgid "Base de l'estimation"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "C'est à vous"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__chime_on_call
+msgid "Carillon à l'appel"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Ce motif n'est pas offert ici. Choisissez-en un autre."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_station.py:0
+msgid "Ce poste est fermé."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_station.py:0
+msgid "Ce poste sert déjà %(etiquette)s."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_service__service_minutes_declared
+msgid ""
+"Ce que dure ce motif, selon la salle. Sert tant que ce motif n'a pas assez "
+"de passages mesurés, et jamais après."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__service_minutes_declared
+msgid ""
+"Ce que dure un passage, selon la salle. Sert tant qu'il n'y a pas assez de "
+"passages mesurés, et jamais après. À zéro, la salle n'annonce aucune durée "
+"avant d'avoir mesuré."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_entry__label
+msgid ""
+"Ce que l'écran affiche. En mode billet, la salle l'attribue et personne ne "
+"peut la changer : c'est ce qui permet de dire qu'un billet ne désigne "
+"personne."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_station__public_name
+msgid ""
+"Ce que l'écran annonce quand il appelle vers ce poste. Vide, il annonce le "
+"nom du poste."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_service__public_name
+msgid ""
+"Ce que la personne lit quand elle prend un billet elle-même. Vide, elle lit "
+"le nom du motif."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_entry__service_id
+msgid ""
+"Ce que la personne vient faire. C'est lui qui donne la bonne durée : sans "
+"motif, la salle ne connaît qu'une moyenne pour tout."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Ce qui s'affiche"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Cette attente dépasse l'heure de fermeture."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_entry.py:0
+msgid "Cette présence est déjà close."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_entry.py:0
+msgid "Cette présence n'est plus en attente."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_entry.py:0
+msgid "Cette salle attribue ses billets : l'étiquette ne se change pas."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Cette salle est fermée en ce moment."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Cette salle n'a pas encore assez de passages mesurés."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Cette visite est terminée."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.actions.act_window,help:bf_waiting_room.action_bf_waiting_stat
+msgid ""
+"Chaque passage terminé se replie ici, par salle, par jour et par heure.\n"
+"               Ces lignes ne portent le nom de personne : ce sont elles qui survivent\n"
+"               à la purge, et c'est d'elles que vit l'attente annoncée."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Clinique, comptoir, garage..."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Clore la journée"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__next_labels
+msgid ""
+"Combien d'étiquettes à venir l'écran montre sous celle qui est appelée."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_entry__recall_count
+msgid "Combien de fois cette présence a été rappelée après une absence."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_media__duration_seconds
+msgid ""
+"Combien de temps ce média reste avant de céder la place au suivant. Une "
+"vidéo joue jusqu'au bout si elle dure plus longtemps."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__ticket_counter
+msgid "Compteur du jour"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.actions.act_window,name:bf_waiting_room.action_bf_waiting_entry
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_entry__source__comptoir
+#: model:ir.ui.menu,name:bf_waiting_room.menu_bf_waiting_entry
+#: model:res.groups,name:bf_waiting_room.group_bf_waiting_user
+msgid "Comptoir"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:res.groups,name:bf_waiting_room.group_bf_waiting_manager
+msgid "Configuration des salles"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__stat_keep_months
+msgid "Conservation des mesures (mois)"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__create_uid
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_hours__create_uid
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__create_uid
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__create_uid
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__create_uid
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__create_uid
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_station__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__create_date
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_hours__create_date
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__create_date
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__create_date
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__create_date
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__create_date
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_station__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:res.groups,comment:bf_waiting_room.group_bf_waiting_manager
+msgid ""
+"Crée les salles et les postes, pose le média, tient le lien de l'écran."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_search
+msgid "Dans la salle"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_hours__hour_from
+msgid "De"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__alert_sent_on
+msgid "Dernière alerte"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_hours.py:0
+msgid "Deux plages du même jour se chevauchent dans cette salle."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__date_stop
+msgid "Diffusé jusqu'à"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__date_start
+msgid "Diffusé à partir de"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_hours__dayofweek__6
+msgid "Dimanche"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__display_name
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_hours__display_name
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__display_name
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__display_name
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__display_name
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__display_name
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_station__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__service_minutes_declared
+msgid "Durée de service déclarée (min)"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__service_minutes_declared
+msgid "Durée déclarée (min)"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_room__estimate_source__declaree_motif
+msgid "Durée déclarée du motif"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_room__estimate_source__declaree_salle
+msgid "Durée déclarée par la salle"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__measured_minutes
+msgid "Durée mesurée (min)"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__duration_seconds
+msgid "Durée à l'écran (s)"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__started_at
+msgid "Début du service"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_service__self_service
+msgid ""
+"Décoché, le motif reste au comptoir et ne paraît pas sur la page où l'on "
+"prend un billet soi-même."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__show_estimate
+msgid "Décochée, la salle montre la file et le média, sans annoncer de durée."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__waiting_count
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__waiting_count
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_entry__state__waiting
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_search
+msgid "En attente"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__serving_count
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_entry__state__serving
+msgid "En service"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Ensuite"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Estimation provisoire, fondée sur une durée déclarée."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_list
+msgid "Estimée (min)"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__closing_label
+msgid "Ferme à"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Fermé"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__content
+msgid "Fichier"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_list
+msgid "File"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__ended_at
+msgid "Fin"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__tz
+msgid "Fuseau de la salle"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__tz_warning
+msgid "Fuseau non déclaré"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__hour
+msgid "Heure d'arrivée"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Heures"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__hours_ids
+msgid "Heures d'ouverture"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__id
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_hours__id
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__id
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__id
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__id
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__id
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_station__id
+msgid "ID"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_media__media_type__image
+msgid "Image"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__self_checkin
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_entry__source__libre
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Inscription libre"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:res.groups,comment:bf_waiting_room.group_bf_waiting_user
+msgid "Inscrit les arrivées, appelle, sert, clôt. Ne configure rien."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.actions.act_window,help:bf_waiting_room.action_bf_waiting_entry
+msgid ""
+"Inscrivez une arrivée et la file commence. En mode billet, l'étiquette est "
+"attribuée toute seule."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__checkin_token
+msgid "Jeton de l'inscription"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__access_token
+msgid "Jeton de l'écran"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__access_token
+msgid "Jeton du billet"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_hours__dayofweek__3
+msgid "Jeudi"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_hours__dayofweek
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__day
+msgid "Jour"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__ticket_day
+msgid "Jour du compteur"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_media.py:0
+msgid ""
+"L'adresse de « %s » porte une clé, un jeton ou un mot de passe. Elle "
+"s'afficherait telle quelle sur l'écran public de la salle. Téléversez le "
+"fichier ou employez un lien de partage public."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_media__adresse_refusee
+msgid ""
+"L'adresse porte une clé ou un jeton : l'écran ne la reçoit pas, et ce média "
+"ne tourne pas. Posée avant la garde, elle n'avait jamais été refusée."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.constraint,message:bf_waiting_room.constraint_bf_waiting_stat_heure_valide
+msgid "L'heure d'une mesure va de 0 à 23."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__tz
+msgid ""
+"L'heure de l'écran et l'heure à laquelle chaque passage est mesuré. C'est le"
+" fuseau du LIEU, pas celui de qui tient le comptoir."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_media__content
+msgid "L'image, la vidéo ou la piste, telle que la salle la fournit."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid ""
+"L'inscription libre ouvre une ÉCRITURE publique : n'importe qui\n"
+"                                avec le lien peut prendre un billet. Le billet reste attribué par\n"
+"                                la salle, personne ne choisit son étiquette, et la page refuse\n"
+"                                quand la salle est fermée. Le QR de l'écran mène à cette page et\n"
+"                                porte son PROPRE jeton : qui le photographie obtient le droit de\n"
+"                                prendre un billet, pas le lien de l'écran."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__speak_on_call
+msgid ""
+"L'écran prononce l'étiquette appelée, avec la voix du navigateur. Pour une "
+"salle où quelqu'un ne peut pas lire l'écran."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "L'état en ce moment"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid ""
+"L'étiquette libre s'affiche telle quelle sur un écran public. Un nom\n"
+"                        complet y désigne une personne devant tout le monde."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.constraint,message:bf_waiting_room.constraint_bf_waiting_room_conservation_positive
+msgid "La conservation des mesures se compte en mois, au moins un."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_media.py:0
+msgid "La fin de diffusion précède son début."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__lang
+msgid ""
+"La langue dans laquelle l'écran s'adresse aux personnes qui attendent. Elle "
+"ne suit pas la langue de qui configure la salle."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__ticket_prefix
+msgid ""
+"La lettre qui ouvre le billet du jour. Le compteur repart à 1 chaque jour."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.constraint,message:bf_waiting_room.constraint_bf_waiting_room_purge_positive
+msgid "La purge des présences se compte en jours, au moins un."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "La salle"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__allow_sound
+msgid ""
+"Laisse l'écran faire entendre le son des médias qui en portent : les vidéos "
+"marquées « Porte du son » et les pistes d'ambiance. Le son ne part qu'après "
+"un premier geste sur l'écran (le navigateur l'exige), seulement aux heures "
+"d'ouverture DÉCLARÉES (une salle sans plage reste muette), et il baisse "
+"pendant chaque appel. Diffuser du son dans un établissement au Canada engage"
+" des redevances SOCAN et Ré:Sonne."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__lang
+msgid "Langue de l'écran"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__write_uid
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_hours__write_uid
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__write_uid
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__write_uid
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__write_uid
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__write_uid
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_station__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__write_date
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_hours__write_date
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__write_date
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__write_date
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__write_date
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__write_date
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_station__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Le QR affiché dans la salle cessera de fonctionner. Continuer ?"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__label_mode
+msgid ""
+"Le billet est attribué par la salle et ne désigne personne. L'étiquette "
+"libre laisse le comptoir écrire ce qu'il veut, y compris un nom : c'est "
+"alors la salle qui répond de ce que son écran affiche."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Le calcul"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid ""
+"Le fuseau de cette salle est UTC. L'heure affichée à l'écran et\n"
+"                        l'heure à laquelle chaque passage est mesuré seront décalées de\n"
+"                        celles du lieu. Déclarez le fuseau de l'établissement."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid ""
+"Le lien de l'écran ouvre la file sans mot de passe : qui l'a, la\n"
+"                                voit. Il ne donne rien d'autre — ni le carnet, ni les mesures, ni\n"
+"                                le droit d'écrire — et « Régénérer le lien » le coupe. Le lien\n"
+"                                d'inscription, lui, ne donne que le droit de prendre un billet."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_entry.py:0
+msgid "Le motif choisi appartient à une autre salle."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid ""
+"Le motif donne sa durée à chaque présence. Sans motif, la salle\n"
+"                                ne connaît qu'une moyenne pour tout le monde, et un passage de\n"
+"                                trois minutes tire la même estimation qu'un passage de quarante."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.constraint,message:bf_waiting_room.constraint_bf_waiting_room_etiquettes_annoncees_positives
+msgid "Le nombre d'étiquettes annoncées ne peut pas être négatif."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_entry.py:0
+msgid "Le poste %(poste)s sert déjà %(etiquette)s."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_entry.py:0
+msgid "Le poste choisi appartient à une autre salle."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid ""
+"Le son est autorisé, mais la salle ne déclare aucune heure d'ouverture :\n"
+"                        l'écran reste muet. Déclarez les heures de la salle pour que le son joue,\n"
+"                        et seulement à ces heures-là."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Les deux liens"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid ""
+"Les présences encore ouvertes seront marquées comme parties. Continuer ?"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Les écrans déjà ouverts sur l'ancien lien vont tomber. Continuer ?"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Les étiquettes"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_station__state__libre
+msgid "Libre"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_hours__dayofweek__0
+msgid "Lundi"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_hours__dayofweek__1
+msgid "Mardi"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_hours__dayofweek__2
+msgid "Mercredi"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__message_content
+msgid "Message Content"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__message_content
+msgid "Message content, to be used only in searches"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__message
+msgid "Message de la salle"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__stat_folded
+msgid "Mesure versée"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.actions.act_window,name:bf_waiting_room.action_bf_waiting_stat
+#: model:ir.ui.menu,name:bf_waiting_room.menu_bf_waiting_stat
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_form
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_stat_graph
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_stat_list
+msgid "Mesures"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_room__estimate_source__mesuree_motif
+msgid "Mesurée sur ce motif"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_room__estimate_source__mesuree_salle
+msgid "Mesurée sur l'ensemble de la salle"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Mesurée sur l'ensemble de la salle, tous motifs confondus."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_entry__source__pont
+msgid "Module tiers"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__external_model
+msgid "Modèle d'origine"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__service_id
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__name
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__service_id
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_search
+msgid "Motif"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Motifs"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__service_ids
+msgid "Motifs de visite"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Média"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__media_ids
+msgid "Médias"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__name
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_station__name
+msgid "Nom"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__public_name
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_station__public_name
+msgid "Nom affiché"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__filename
+msgid "Nom du fichier"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Non estimée"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_station__state__occupe
+msgid "Occupé"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__self_service
+msgid "Offert à l'inscription libre"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_entry__priority__0
+msgid "Ordinaire"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__source
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_form
+msgid "Origine"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_search
+msgid "Oubliées"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_station__active
+msgid "Ouvert"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__is_open
+msgid "Ouverte en ce moment"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_entry__access_token
+msgid "Ouvre la page où la personne suit son rang depuis son téléphone."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__self_checkin
+msgid ""
+"Ouvre une page publique où l'on prend son billet soi-même, sans passer par "
+"le comptoir. Livrée FERMÉE : tant que personne ne l'a décidé, aucune "
+"écriture publique n'est possible."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Ouvrir l'écran"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_media__media_type__page
+msgid "Page externe"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_entry__state__left
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_form
+msgid "Partie"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_stat_list
+msgid "Parties"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__left_count
+msgid "Parties sans être servies"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__estimate_sample
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__measured_sample
+msgid "Passages mesurés"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__alert_user_id
+msgid "Personne alertée"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_station.py:0
+msgid "Personne n'attend dans cette salle."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Personne n'attend en ce moment."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.actions.act_window,help:bf_waiting_room.action_bf_waiting_entry
+msgid "Personne n'attend."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Personnes devant vous"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__served_count
+msgid "Personnes servies"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__has_audio
+msgid "Porte du son"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__a_un_fichier
+msgid "Porte un fichier"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__station_id
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_search
+msgid "Poste"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.actions.act_window,name:bf_waiting_room.action_bf_waiting_station
+#: model:ir.ui.menu,name:bf_waiting_room.menu_bf_waiting_stations
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_station_list
+msgid "Postes"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__station_ids
+msgid "Postes de service"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__station_open_count
+msgid "Postes ouverts"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_media__url
+msgid ""
+"Pour une page externe, ou un fichier déjà hébergé par la salle (un lien de "
+"partage Nextcloud, par exemple). Elle s'affiche sur un écran public : une "
+"adresse qui porte une clé ou un jeton est refusée."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Prendre mon billet"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Prendre un billet"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Prenez votre billet"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_entry__priority__1
+msgid "Prioritaire"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_search
+msgid "Prioritaires"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__priority
+msgid "Priorité"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__ticket_prefix
+msgid "Préfixe des billets"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_form
+msgid "Présence"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_station__entry_id
+msgid "Présence en cours"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__stale_hours
+msgid "Présence oubliée après (h)"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__entry_ids
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_search
+msgid "Présences"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__stale_count
+msgid "Présences oubliées"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__purge_after_days
+msgid "Purge des présences (jours)"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Que venez-vous faire ?"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_media__text
+msgid ""
+"Quelques lignes affichées en grand. Un horaire, une consigne, un mot "
+"d'accueil."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__alert_user_id
+msgid "Qui reçoit l'activité quand l'attente dépasse le seuil."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.module.category,description:bf_waiting_room.module_category_bf_waiting_room
+msgid "Qui tient la file, et qui règle l'écran."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_list
+msgid "Rang"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__position
+msgid "Rang dans la file"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_search
+msgid "Rappelées"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_search
+msgid "Regrouper par"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_form
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_list
+msgid "Remettre en file"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__recall_count
+msgid "Remises en file"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__external_ref
+msgid "Référence d'origine"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Régénérer le QR"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Régénérer le lien"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__room_id
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_hours__room_id
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__room_id
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__room_id
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__room_id
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_station__room_id
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_search
+msgid "Salle"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model,name:bf_waiting_room.model_bf_waiting_room
+#: model:ir.module.category,name:bf_waiting_room.module_category_bf_waiting_room
+#: model:ir.ui.menu,name:bf_waiting_room.menu_bf_waiting_root
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Salle d'attente"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.actions.server,name:bf_waiting_room.cron_alerter_attente_ir_actions_server
+msgid "Salle d'attente : alerter quand l'attente déborde"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model,name:bf_waiting_room.model_bf_waiting_stat
+msgid "Salle d'attente : mesures agrégées"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model,name:bf_waiting_room.model_bf_waiting_service
+msgid "Salle d'attente : motif de visite"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model,name:bf_waiting_room.model_bf_waiting_media
+msgid "Salle d'attente : média affiché"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model,name:bf_waiting_room.model_bf_waiting_hours
+msgid "Salle d'attente : plage d'ouverture"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model,name:bf_waiting_room.model_bf_waiting_station
+msgid "Salle d'attente : poste de service"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model,name:bf_waiting_room.model_bf_waiting_entry
+msgid "Salle d'attente : présence"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.actions.server,name:bf_waiting_room.cron_purger_presences_ir_actions_server
+msgid "Salle d'attente : purger les présences closes"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.actions.act_window,name:bf_waiting_room.action_bf_waiting_room
+#: model:ir.ui.menu,name:bf_waiting_room.menu_bf_waiting_rooms
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_list
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_search
+msgid "Salles"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_hours__dayofweek__5
+msgid "Samedi"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Sans attente"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid ""
+"Sans aucune plage, la salle est réputée toujours ouverte.\n"
+"                                Dès qu'une plage existe, l'écran dit quand la porte ferme et\n"
+"                                prévient lorsque l'attente annoncée dépasse la fermeture."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__service_minutes
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_list
+msgid "Service (min)"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__service_total
+msgid "Service cumulé (min)"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_stat__service_mean
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_stat_list
+msgid "Service moyen (min)"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_stat_list
+msgid "Servies"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_form
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_kanban
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_list
+msgid "Servir"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_room.py:0
+msgid "Seule la configuration des salles ouvre le lien de l'écran."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_room.py:0
+msgid ""
+"Seule la configuration des salles peut régénérer le lien d'inscription."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_room.py:0
+msgid "Seule la configuration des salles peut régénérer le lien d'un écran."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_entry.py:0
+msgid "Seule une présence appelée, absente ou partie se remet en file."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_entry.py:0
+msgid "Seule une présence en attente peut être appelée."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__company_id
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__company_id
+msgid "Société"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__sound_without_hours
+msgid "Son autorisé sans heures"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__allow_sound
+msgid "Son à l'écran"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_room__media_zone__bas
+msgid "Sous la file"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__sequence
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__sequence
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_service__sequence
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_station__sequence
+msgid "Séquence"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_form
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_kanban
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_list
+msgid "Terminer"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_entry__state__done
+msgid "Terminée"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__text
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_media__media_type__texte
+msgid "Texte"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__name
+msgid "Titre"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Touchez l'écran pour activer le son"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid ""
+"Trop de billets ont été pris depuis cet appareil. Adressez-vous au comptoir."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_media__media_type
+msgid "Type"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_room__label_mode__ticket
+msgid "Un billet attribué par la salle"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__media_refused
+msgid "Un média a une adresse refusée"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid ""
+"Un média de cette salle porte du son. La diffusion sonore dans un\n"
+"                        établissement au Canada engage des redevances SOCAN et Ré:Sonne, que\n"
+"                        ce module ne suit pas : c'est le rôle du module Licences musicales."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_media.py:0
+msgid "Un média de type %(type)s demande un fichier ou une adresse."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_media.py:0
+msgid "Un média de type texte demande du texte."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__audio_notice
+msgid "Un média porte du son"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid ""
+"Un média porte une adresse avec une clé, un jeton ou un mot de passe.\n"
+"                        L'écran public ne le reçoit pas : il ne tourne pas. Remplacez son adresse."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.constraint,message:bf_waiting_room.constraint_bf_waiting_media_duree_positive
+msgid "Un média reste à l'écran au moins une seconde."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.actions.act_window,help:bf_waiting_room.action_bf_waiting_station
+msgid ""
+"Un poste est un bureau, un fauteuil, un comptoir. Ce sont eux qui font\n"
+"               avancer la file, et leur nombre change l'attente annoncée."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_station__active
+msgid ""
+"Un poste fermé ne sert plus et sort du calcul de l'attente. C'est le réglage"
+" à toucher quand quelqu'un part en pause."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__chime_on_call
+msgid ""
+"Un signal sonore court quand une étiquette est appelée. Ce n'est pas de la "
+"musique : aucune redevance n'est engagée."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_room.py:0
+msgid "Une durée de service ne peut pas être négative."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Une ligne affichée en bas de l'écran"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__message
+msgid ""
+"Une ligne libre affichée en bas de l'écran. Les consignes du jour, une "
+"fermeture, un mot d'accueil."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/models/waiting_media.py:0
+msgid "Une page externe demande une adresse."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.constraint,message:bf_waiting_room.constraint_bf_waiting_hours_heures_dans_la_journee
+msgid "Une plage d'ouverture commence avant de finir, entre 0 h et 24 h."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.constraint,message:bf_waiting_room.constraint_bf_waiting_stat_salle_motif_jour_heure_unique
+msgid "Une salle ne porte qu'une mesure par motif, par jour et par heure."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.actions.act_window,help:bf_waiting_room.action_bf_waiting_room
+msgid "Une salle porte une file, des postes, un écran et son lien."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_room__alert_sent_on
+msgid ""
+"Une seule alerte par jour et par salle : une file qui déborde toute la "
+"journée ne doit pas produire vingt activités."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_room__label_mode__libre
+msgid "Une étiquette saisie au comptoir"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_hours__dayofweek__4
+msgid "Vendredi"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_stat__service_id
+msgid "Vide, la ligne mesure les passages sans motif déclaré."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_media__media_type__video
+msgid "Vidéo"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Votre billet"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Vous n'avez pas répondu à l'appel. Adressez-vous au comptoir."
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Vous êtes au poste"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_media__a_un_fichier
+msgid "Vrai quand le média porte un fichier téléversé plutôt qu'une adresse."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_entry__label_libre
+msgid ""
+"Vrai seulement dans une salle en étiquette libre. Sert à verrouiller le "
+"champ à l'écran ailleurs."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__media_zone
+msgid "Zone média"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "en attente"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "environ %s min"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid ""
+"présence(s) sont ouvertes\n"
+"                        depuis plus longtemps que le délai de cette salle. Tant qu'elles ne sont\n"
+"                        pas closes, elles comptent dans le rang de tout le monde et l'attente\n"
+"                        annoncée est plus longue qu'elle ne devrait."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_hours__hour_to
+msgid "À"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,help:bf_waiting_room.field_bf_waiting_media__has_audio
+msgid ""
+"À cocher dès que le média comporte du son. Le son diffusé dans un "
+"établissement au Canada engage des redevances SOCAN et Ré:Sonne, que ce "
+"module ne suit pas : c'est le rôle du module Licences musicales."
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields.selection,name:bf_waiting_room.selection__bf_waiting_room__media_zone__cote
+msgid "À droite de la file"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_room_form
+msgid "Écran"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Écran hors ligne"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__state
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_station__state
+#: model_terms:ir.ui.view,arch_db:bf_waiting_room.view_bf_waiting_entry_search
+msgid "État"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__label
+msgid "Étiquette"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__label_mode
+msgid "Étiquette publique"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_entry__label_libre
+msgid "Étiquette saisissable"
+msgstr ""
+
+#. module: bf_waiting_room
+#: model:ir.model.fields,field_description:bf_waiting_room.field_bf_waiting_room__next_labels
+msgid "Étiquettes annoncées"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Devinette"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Quiz"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Réponse"
+msgstr ""
+
+#. module: bf_waiting_room
+#. odoo-python
+#: code:addons/bf_waiting_room/controllers/main.py:0
+msgid "Vrai ou faux ?"
+msgstr ""

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_bf_waiting_root"
+              name="Salle d'attente"
+              web_icon="bf_waiting_room,static/description/icon.png"
+              sequence="72"
+              groups="bf_waiting_room.group_bf_waiting_user"/>
+
+    <menuitem id="menu_bf_waiting_entry"
+              name="Comptoir"
+              parent="menu_bf_waiting_root"
+              action="action_bf_waiting_entry"
+              sequence="10"/>
+
+    <menuitem id="menu_bf_waiting_stations"
+              name="Postes"
+              parent="menu_bf_waiting_root"
+              action="action_bf_waiting_station"
+              sequence="15"/>
+
+    <menuitem id="menu_bf_waiting_rooms"
+              name="Salles"
+              parent="menu_bf_waiting_root"
+              action="action_bf_waiting_room"
+              sequence="20"
+              groups="bf_waiting_room.group_bf_waiting_manager"/>
+
+    <menuitem id="menu_bf_waiting_stat"
+              name="Mesures"
+              parent="menu_bf_waiting_root"
+              action="action_bf_waiting_stat"
+              sequence="30"/>
+
+</odoo>

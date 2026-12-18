@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+      L'écran de la salle. Volontairement nu : la page ne porte que le jeton,
+      tout le reste arrive par /attente/<jeton>/etat. Aucun paquet d'actifs,
+      aucune dépendance au thème du site : un écran de salle d'attente doit
+      rendre pareil sur un locataire brandé et sur un locataire nu.
+    -->
+    <template id="affichage" name="Salle d'attente : écran">
+        <t t-call="web.layout">
+            <t t-set="title" t-value="titre"/>
+            <t t-set="body_classname" t-value="'bf-attente-corps'"/>
+            <t t-set="head">
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta name="robots" content="noindex, nofollow"/>
+                <link rel="stylesheet" type="text/css"
+                      t-att-href="'/bf_waiting_room/static/src/css/affichage.css?v=' + (v or '')"/>
+                <script type="text/javascript" defer="defer"
+                        t-att-src="'/bf_waiting_room/static/src/js/affichage.js?v=' + (v or '')"></script>
+            </t>
+
+            <div class="bf-attente" t-att-data-jeton="jeton">
+                <header class="bf-attente-entete">
+                    <h1 class="bf-attente-salle" data-champ="salle"><t t-out="titre"/></h1>
+                    <div class="bf-attente-heure" data-champ="heure">--:--</div>
+                </header>
+
+                <main class="bf-attente-corps-grille" data-champ="grille">
+                    <section class="bf-attente-file">
+                        <div class="bf-attente-appel" data-champ="appels"></div>
+                        <div class="bf-attente-suite" data-champ="suite"></div>
+                        <div class="bf-attente-estimation" data-champ="attente"></div>
+                    </section>
+                    <aside class="bf-attente-media" data-champ="media"></aside>
+                </main>
+
+                <footer class="bf-attente-pied">
+                    <div class="bf-attente-message" data-champ="message"></div>
+                    <div class="bf-attente-porte" data-champ="porte"></div>
+                    <div class="bf-attente-billet" data-champ="qr"></div>
+                    <div class="bf-attente-son" data-champ="son"></div>
+                    <div class="bf-attente-lien" data-champ="lien"></div>
+                </footer>
+            </div>
+        </t>
+    </template>
+</odoo>

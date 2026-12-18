@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <record id="module_category_bf_waiting_room" model="ir.module.category">
+            <field name="name">Salle d'attente</field>
+            <field name="description">Qui tient la file, et qui règle l'écran.</field>
+            <field name="sequence">40</field>
+        </record>
+
+        <!--
+          Deux droits, et la frontière passe à l'écran. Le comptoir fait
+          avancer la file toute la journée ; il n'a aucune raison de pouvoir
+          changer ce que l'écran publie, ni de régénérer le lien public.
+        -->
+        <record id="group_bf_waiting_user" model="res.groups">
+            <field name="name">Comptoir</field>
+            <field name="category_id" ref="module_category_bf_waiting_room"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Inscrit les arrivées, appelle, sert, clôt. Ne configure rien.</field>
+        </record>
+
+        <record id="group_bf_waiting_manager" model="res.groups">
+            <field name="name">Configuration des salles</field>
+            <field name="category_id" ref="module_category_bf_waiting_room"/>
+            <field name="implied_ids" eval="[(4, ref('bf_waiting_room.group_bf_waiting_user'))]"/>
+            <field name="comment">Crée les salles et les postes, pose le média, tient le lien de l'écran.</field>
+        </record>
+
+        <!--
+          🔴 Sans cette ligne, personne ne porte le droit après l'installation :
+          le menu est réservé au comptoir, le comptoir n'est donné à personne,
+          et l'application n'existe pour aucun usager. Trouvé à l'essai, pas à
+          la lecture du code. Qui administre Odoo configure donc les salles.
+        -->
+        <record id="base.group_system" model="res.groups">
+            <field name="implied_ids" eval="[(4, ref('bf_waiting_room.group_bf_waiting_manager'))]"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_waiting_room_user,bf.waiting.room comptoir,model_bf_waiting_room,bf_waiting_room.group_bf_waiting_user,1,0,0,0
+access_bf_waiting_room_manager,bf.waiting.room configuration,model_bf_waiting_room,bf_waiting_room.group_bf_waiting_manager,1,1,1,1
+access_bf_waiting_station_user,bf.waiting.station comptoir,model_bf_waiting_station,bf_waiting_room.group_bf_waiting_user,1,1,0,0
+access_bf_waiting_station_manager,bf.waiting.station configuration,model_bf_waiting_station,bf_waiting_room.group_bf_waiting_manager,1,1,1,1
+access_bf_waiting_entry_user,bf.waiting.entry comptoir,model_bf_waiting_entry,bf_waiting_room.group_bf_waiting_user,1,1,1,0
+access_bf_waiting_entry_manager,bf.waiting.entry configuration,model_bf_waiting_entry,bf_waiting_room.group_bf_waiting_manager,1,1,1,1
+access_bf_waiting_media_user,bf.waiting.media comptoir,model_bf_waiting_media,bf_waiting_room.group_bf_waiting_user,1,0,0,0
+access_bf_waiting_media_manager,bf.waiting.media configuration,model_bf_waiting_media,bf_waiting_room.group_bf_waiting_manager,1,1,1,1
+access_bf_waiting_stat_user,bf.waiting.stat comptoir,model_bf_waiting_stat,bf_waiting_room.group_bf_waiting_user,1,0,0,0
+access_bf_waiting_stat_manager,bf.waiting.stat configuration,model_bf_waiting_stat,bf_waiting_room.group_bf_waiting_manager,1,1,0,1
+access_bf_waiting_service_user,bf.waiting.service comptoir,model_bf_waiting_service,bf_waiting_room.group_bf_waiting_user,1,0,0,0
+access_bf_waiting_service_manager,bf.waiting.service configuration,model_bf_waiting_service,bf_waiting_room.group_bf_waiting_manager,1,1,1,1
+access_bf_waiting_hours_user,bf.waiting.hours comptoir,model_bf_waiting_hours,bf_waiting_room.group_bf_waiting_user,1,0,0,0
+access_bf_waiting_hours_manager,bf.waiting.hours configuration,model_bf_waiting_hours,bf_waiting_room.group_bf_waiting_manager,1,1,1,1
