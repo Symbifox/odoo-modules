@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- A short starting list, the one commercial streets usually count their mix on.
+         The association renames, splits and adds at will: noupdate keeps its changes. -->
+    <record id="category_food" model="bf.merchant.category"><field name="name">Restaurants and cafés</field></record>
+    <record id="category_grocery" model="bf.merchant.category"><field name="name">Food stores</field></record>
+    <record id="category_fashion" model="bf.merchant.category"><field name="name">Fashion and accessories</field></record>
+    <record id="category_home" model="bf.merchant.category"><field name="name">Home and decoration</field></record>
+    <record id="category_culture" model="bf.merchant.category"><field name="name">Culture and leisure</field></record>
+    <record id="category_health" model="bf.merchant.category"><field name="name">Health and personal care</field></record>
+    <record id="category_services" model="bf.merchant.category"><field name="name">Personal and professional services</field></record>
+    <record id="category_finance" model="bf.merchant.category"><field name="name">Banks and financial services</field></record>
+    <record id="category_other" model="bf.merchant.category"><field name="name">Other</field></record>
+</odoo>

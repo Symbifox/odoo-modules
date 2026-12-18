@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_merchant_occupation_form" model="ir.ui.view">
+        <field name="name">bf.merchant.occupation.form</field>
+        <field name="model">bf.merchant.occupation</field>
+        <field name="arch" type="xml">
+            <form string="Occupation">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="premises_id"/>
+                            <field name="partner_id"/>
+                            <field name="trade_name"/>
+                            <field name="contact_id"/>
+                            <field name="category_id"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="is_current"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_merchant_occupation_list" model="ir.ui.view">
+        <field name="name">bf.merchant.occupation.list</field>
+        <field name="model">bf.merchant.occupation</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="premises_id"/>
+                <field name="partner_id"/>
+                <field name="trade_name"/>
+                <field name="category_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="district_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_merchant_occupation_search" model="ir.ui.view">
+        <field name="name">bf.merchant.occupation.search</field>
+        <field name="model">bf.merchant.occupation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="trade_name"/>
+                <field name="premises_id"/>
+                <field name="category_id"/>
+                <filter name="current" string="Current" domain="[('is_current', '=', True)]"/>
+                <filter name="past" string="Past or future"
+                        domain="[('is_current', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_category" string="Commercial category"
+                            context="{'group_by': 'category_id'}"/>
+                    <filter name="group_district" string="District"
+                            context="{'group_by': 'district_id'}"/>
+                    <filter name="group_start" string="Start" context="{'group_by': 'date_start:year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_bf_merchant_occupation_pivot" model="ir.ui.view">
+        <field name="name">bf.merchant.occupation.pivot</field>
+        <field name="model">bf.merchant.occupation</field>
+        <field name="arch" type="xml">
+            <pivot string="Commercial mix">
+                <field name="category_id" type="row"/>
+                <field name="district_id" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_bf_merchant_occupation" model="ir.actions.act_window">
+        <field name="name">Occupations</field>
+        <field name="res_model">bf.merchant.occupation</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="context">{'search_default_current': 1}</field>
+    </record>
+</odoo>

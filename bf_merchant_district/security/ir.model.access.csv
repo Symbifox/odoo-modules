@@ -1,0 +1,22 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_district_user,bf.merchant.district staff,model_bf_merchant_district,group_district_user,1,0,0,0
+access_district_manager,bf.merchant.district manager,model_bf_merchant_district,group_district_manager,1,1,1,1
+access_building_user,bf.merchant.building staff,model_bf_merchant_building,group_district_user,1,1,1,0
+access_building_manager,bf.merchant.building manager,model_bf_merchant_building,group_district_manager,1,1,1,1
+access_premises_user,bf.merchant.premises staff,model_bf_merchant_premises,group_district_user,1,1,1,0
+access_premises_manager,bf.merchant.premises manager,model_bf_merchant_premises,group_district_manager,1,1,1,1
+access_occupation_user,bf.merchant.occupation staff,model_bf_merchant_occupation,group_district_user,1,1,1,0
+access_occupation_manager,bf.merchant.occupation manager,model_bf_merchant_occupation,group_district_manager,1,1,1,1
+access_category_user,bf.merchant.category staff,model_bf_merchant_category,group_district_user,1,0,0,0
+access_category_manager,bf.merchant.category manager,model_bf_merchant_category,group_district_manager,1,1,1,1
+access_levy_user,bf.merchant.levy staff,model_bf_merchant_levy,group_district_user,1,0,0,0
+access_levy_manager,bf.merchant.levy manager,model_bf_merchant_levy,group_district_manager,1,1,1,1
+access_levy_line_user,bf.merchant.levy.line staff,model_bf_merchant_levy_line,group_district_user,1,0,0,0
+access_levy_line_manager,bf.merchant.levy.line manager,model_bf_merchant_levy_line,group_district_manager,1,1,1,1
+access_city_list_user,bf.merchant.city.list staff,model_bf_merchant_city_list,group_district_user,1,0,0,0
+access_city_list_manager,bf.merchant.city.list manager,model_bf_merchant_city_list,group_district_manager,1,1,1,1
+access_city_list_line_user,bf.merchant.city.list.line staff,model_bf_merchant_city_list_line,group_district_user,1,0,0,0
+access_city_list_line_manager,bf.merchant.city.list.line manager,model_bf_merchant_city_list_line,group_district_manager,1,1,1,1
+access_city_gap_user,bf.merchant.city.gap staff,model_bf_merchant_city_gap,group_district_user,1,0,0,0
+access_city_gap_manager,bf.merchant.city.gap manager,model_bf_merchant_city_gap,group_district_manager,1,1,1,1
+access_occupation_change_user,bf.merchant.occupation.change staff,model_bf_merchant_occupation_change,group_district_user,1,1,1,1

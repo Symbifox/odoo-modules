@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_bf_merchant_district_root" name="Merchant district"
+              web_icon="bf_merchant_district,static/description/icon.png"
+              groups="bf_merchant_district.group_district_user" sequence="60"/>
+
+    <menuitem id="menu_bf_merchant_register" name="Register"
+              parent="menu_bf_merchant_district_root" sequence="10"/>
+    <menuitem id="menu_bf_merchant_premises" name="Premises" sequence="10"
+              parent="menu_bf_merchant_register" action="action_bf_merchant_premises"/>
+    <menuitem id="menu_bf_merchant_occupation" name="Occupations" sequence="20"
+              parent="menu_bf_merchant_register" action="action_bf_merchant_occupation"/>
+    <menuitem id="menu_bf_merchant_building" name="Assessment units" sequence="30"
+              parent="menu_bf_merchant_register" action="action_bf_merchant_building"/>
+
+    <menuitem id="menu_bf_merchant_levy_root" name="Levy"
+              parent="menu_bf_merchant_district_root" sequence="20"/>
+    <menuitem id="menu_bf_merchant_levy" name="Levy years" sequence="10"
+              parent="menu_bf_merchant_levy_root" action="action_bf_merchant_levy"/>
+    <menuitem id="menu_bf_merchant_city_list" name="City lists" sequence="20"
+              parent="menu_bf_merchant_levy_root" action="action_bf_merchant_city_list"/>
+    <menuitem id="menu_bf_merchant_city_gap" name="Gaps to settle" sequence="30"
+              parent="menu_bf_merchant_levy_root" action="action_bf_merchant_city_gap"/>
+
+    <menuitem id="menu_bf_merchant_config" name="Configuration"
+              parent="menu_bf_merchant_district_root" sequence="90"
+              groups="bf_merchant_district.group_district_manager"/>
+    <menuitem id="menu_bf_merchant_district" name="Districts" sequence="10"
+              parent="menu_bf_merchant_config" action="action_bf_merchant_district"/>
+    <menuitem id="menu_bf_merchant_category" name="Commercial categories" sequence="20"
+              parent="menu_bf_merchant_config" action="action_bf_merchant_category"/>
+</odoo>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_merchant_district_form" model="ir.ui.view">
+        <field name="name">bf.merchant.district.form</field>
+        <field name="model">bf.merchant.district</field>
+        <field name="arch" type="xml">
+            <form string="Merchant district">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_vacant" type="object" class="oe_stat_button"
+                                icon="fa-building-o">
+                            <field name="vacant_count" widget="statinfo" string="Vacant"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. Promenade du quartier"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="regime"/>
+                            <field name="municipality_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Fiscal year">
+                            <field name="fiscal_start_month"/>
+                            <field name="fiscal_start_day"/>
+                        </group>
+                    </group>
+                    <group string="Today">
+                        <group>
+                            <field name="premises_count" string="Premises"/>
+                            <field name="occupied_count"/>
+                            <field name="vacant_count"/>
+                        </group>
+                        <group>
+                            <field name="vacancy_rate"/>
+                            <field name="turnover_count"/>
+                            <field name="turnover_rate"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Perimeter" name="perimeter">
+                            <field name="description"/>
+                        </page>
+                        <page string="Levy years" name="levies">
+                            <field name="levy_ids" readonly="1">
+                                <list>
+                                    <field name="year" options="{'enable_formatting': false}"/>
+                                    <field name="bylaw_ref"/>
+                                    <field name="dues_budgeted"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_merchant_district_list" model="ir.ui.view">
+        <field name="name">bf.merchant.district.list</field>
+        <field name="model">bf.merchant.district</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="municipality_id"/>
+                <field name="regime"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_bf_merchant_district" model="ir.actions.act_window">
+        <field name="name">Districts</field>
+        <field name="res_model">bf.merchant.district</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

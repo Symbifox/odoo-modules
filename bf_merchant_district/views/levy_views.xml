@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_merchant_levy_form" model="ir.ui.view">
+        <field name="name">bf.merchant.levy.form</field>
+        <field name="model">bf.merchant.levy</field>
+        <field name="arch" type="xml">
+            <form string="Levy year">
+                <header>
+                    <button name="action_simulate" type="object" string="Simulate"
+                            class="btn-primary" invisible="state != 'draft'"
+                            groups="bf_merchant_district.group_district_manager"/>
+                    <button name="action_adopt" type="object" string="Mark as adopted"
+                            invisible="state != 'draft'"
+                            groups="bf_merchant_district.group_district_manager"/>
+                    <button name="action_reopen" type="object" string="Back to draft"
+                            invisible="state != 'adopted'"
+                            groups="bf_merchant_district.group_district_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="district_id" readonly="state == 'adopted'"/>
+                            <field name="year" readonly="state == 'adopted'" options="{'enable_formatting': false}"/>
+                            <field name="reference_date"/>
+                            <field name="bylaw_ref"/>
+                            <field name="assembly_date"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Budget">
+                            <field name="budget_total"/>
+                            <field name="dues_budgeted"/>
+                            <field name="simulated_total"/>
+                            <field name="budget_gap"/>
+                        </group>
+                    </group>
+                    <group string="Formula">
+                        <group>
+                            <field name="rate_ground" readonly="state == 'adopted'"/>
+                            <field name="rate_other" readonly="state == 'adopted'"/>
+                            <field name="tax_rate" readonly="state == 'adopted'"/>
+                        </group>
+                        <group>
+                            <field name="minimum" readonly="state == 'adopted'"/>
+                            <field name="maximum" readonly="state == 'adopted'"/>
+                            <field name="tolerance"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        Base = floor area of the premises × non-residential value of its
+                        assessment unit ÷ total area of the unit's premises. Levy = base ×
+                        rate of the floor, then raised to the minimum or brought down to the
+                        maximum.
+                    </div>
+                    <notebook>
+                        <page string="Simulation" name="simulation">
+                            <div class="alert alert-warning" role="alert"
+                                 invisible="not issue_count">
+                                <field name="issue_count" class="oe_inline"/> establishment(s)
+                                cannot be priced: their data is incomplete (column «Missing
+                                data»). They count for zero in the total until it is filled in.
+                            </div>
+                            <field name="line_ids" readonly="1">
+                                <list decoration-danger="issue">
+                                    <field name="premises_name"/>
+                                    <field name="establishment"/>
+                                    <field name="premises_id" optional="hide"/>
+                                    <field name="floor"/>
+                                    <field name="area" optional="show"/>
+                                    <field name="base" optional="show"/>
+                                    <field name="rate" optional="hide"/>
+                                    <field name="fee_raw" optional="hide"/>
+                                    <field name="clamp" optional="show"/>
+                                    <field name="fee" sum="Total"/>
+                                    <field name="taxes" optional="hide" sum="Total"/>
+                                    <field name="total" optional="show" sum="Total"/>
+                                    <field name="issue"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="simulated_count"/>
+                                <field name="simulated_on"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_merchant_levy_list" model="ir.ui.view">
+        <field name="name">bf.merchant.levy.list</field>
+        <field name="model">bf.merchant.levy</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="district_id"/>
+                <field name="year" options="{'enable_formatting': false}"/>
+                <field name="bylaw_ref"/>
+                <field name="dues_budgeted"/>
+                <field name="simulated_total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_bf_merchant_levy" model="ir.actions.act_window">
+        <field name="name">Levy years</field>
+        <field name="res_model">bf.merchant.levy</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

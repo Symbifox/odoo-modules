@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_merchant_premises_form" model="ir.ui.view">
+        <field name="name">bf.merchant.premises.form</field>
+        <field name="model">bf.merchant.premises</field>
+        <field name="arch" type="xml">
+            <form string="Premises unit">
+                <header>
+                    <button name="action_change_occupant" type="object" string="Change of occupant"
+                            class="btn-primary"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <widget name="web_ribbon" title="Vacant" bg_color="text-bg-warning"
+                            invisible="not active or occupancy_state != 'vacant'"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="building_id"/>
+                            <field name="unit_label"/>
+                            <field name="floor"/>
+                            <field name="area"/>
+                            <field name="owner_id"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                        <group string="Today">
+                            <field name="occupancy_state"/>
+                            <field name="current_partner_id" invisible="occupancy_state != 'occupied'"/>
+                            <field name="current_trade_name" invisible="occupancy_state != 'occupied'"/>
+                            <field name="vacant_since" invisible="occupancy_state != 'vacant'"/>
+                            <field name="under_works"/>
+                            <field name="available_for_lease"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Occupations" name="occupations">
+                            <field name="occupation_ids" context="{'default_premises_id': id}">
+                                <list delete="0">
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="partner_id"/>
+                                    <field name="trade_name"/>
+                                    <field name="category_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_merchant_premises_list" model="ir.ui.view">
+        <field name="name">bf.merchant.premises.list</field>
+        <field name="model">bf.merchant.premises</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="occupancy_state == 'vacant'">
+                <field name="name"/>
+                <field name="floor"/>
+                <field name="area" optional="show"/>
+                <field name="current_partner_id"/>
+                <field name="current_trade_name" optional="show"/>
+                <field name="occupancy_state"/>
+                <field name="vacant_since" optional="show"/>
+                <field name="under_works" optional="hide"/>
+                <field name="available_for_lease" optional="hide"/>
+                <field name="district_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_merchant_premises_search" model="ir.ui.view">
+        <field name="name">bf.merchant.premises.search</field>
+        <field name="model">bf.merchant.premises</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="building_id"/>
+                <field name="district_id"/>
+                <filter name="occupied" string="Occupied today"
+                        domain="[('occupancy_state', '=', 'occupied')]"/>
+                <filter name="vacant" string="Vacant today"
+                        domain="[('occupancy_state', '=', 'vacant')]"/>
+                <separator/>
+                <filter name="for_lease" string="Available for lease"
+                        domain="[('available_for_lease', '=', True)]"/>
+                <filter name="works" string="Under works" domain="[('under_works', '=', True)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_district" string="District"
+                            context="{'group_by': 'district_id'}"/>
+                    <filter name="group_building" string="Assessment unit"
+                            context="{'group_by': 'building_id'}"/>
+                    <filter name="group_floor" string="Floor" context="{'group_by': 'floor'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_merchant_premises" model="ir.actions.act_window">
+        <field name="name">Premises</field>
+        <field name="res_model">bf.merchant.premises</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

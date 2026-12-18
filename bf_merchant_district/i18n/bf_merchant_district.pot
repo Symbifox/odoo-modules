@@ -1,0 +1,2041 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_merchant_district
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 02:43+0000\n"
+"PO-Revision-Date: 2026-12-17 02:43+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/premises.py:0
+msgid ""
+"%(building)s already has a premises %(suite)s: two premises of one unit need"
+" two suites, or no city line could tell them apart."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/district.py:0
+msgid ""
+"%(district)s: the fiscal year cannot start on day %(day)s of month "
+"%(month)s."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid "%(levy)s has no simulation: simulate it before adopting it."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/district.py:0
+msgid ""
+"%(levy)s is adopted: its reference date, and the company it belongs to, "
+"cannot change. Put it back to draft first."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid "%(levy)s is adopted: its simulation is frozen."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid "%(levy)s: rates and amounts cannot be negative."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid "%(levy)s: the maximum is below the minimum."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/occupation.py:0
+msgid ""
+"%(name)s is charged in the adopted levy %(levy)s as the occupant of "
+"%(premises)s on %(day)s: it must still hold it that day."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/occupation.py:0
+msgid ""
+"%(name)s is charged in the adopted levy %(levy)s: it cannot be deleted. End "
+"it with a date instead."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/occupation.py:0
+msgid "%(name)s: an occupation cannot end before it starts."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/wizard/occupation_change.py:0
+msgid ""
+"%(premises)s already has an occupation from %(start)s: %(name)s. Correct it "
+"on the occupation itself."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/wizard/occupation_change.py:0
+msgid ""
+"%(premises)s has no occupation running on %(day)s: there is nobody to move "
+"out."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/premises.py:0
+msgid ""
+"%(premises)s is charged in the adopted levy %(levy)s: archive it instead."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/premises.py:0
+msgid ""
+"%(premises)s is charged in the adopted levy %(levy)s: it stays in its "
+"assessment unit."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/building.py:0
+msgid ""
+"%(premises)s is charged in the adopted levy %(levy)s: its assessment unit "
+"stays in the district."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid "%(premises)s is not in the district of this list."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/occupation.py:0
+msgid ""
+"%(premises)s: %(name)s (from %(start)s) overlaps %(other)s (from "
+"%(other_start)s). Close the first occupation the day before the next one "
+"starts."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid "%(year)s is not a year."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__regime
+msgid ""
+"A Montréal association created before 21 September 2017 stays under the "
+"Cities and Towns Act, sections 458.1 to 458.44. The Charter's own regime "
+"(Schedule C, sections 79.1 to 79.8) covers the associations formed or re-"
+"formed after that date."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/category.py:0
+msgid "A category cannot be its own parent."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.constraint,message:bf_merchant_district.constraint_bf_merchant_levy_district_year_uniq
+msgid "A district has one levy per year."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy__tolerance
+msgid ""
+"A gap smaller than this between the city's amount and the simulation is not "
+"reported. Montréal neither bills nor refunds a difference under 50 $."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid "A levy is adopted or put back to draft with its buttons only."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__account_ref
+msgid "Account"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__message_needaction
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__message_needaction
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__message_needaction
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__message_needaction
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__message_needaction
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__active
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_category__active
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__active
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__active
+msgid "Active"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__activity_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__activity_exception_decoration
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__activity_state
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__activity_type_icon
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__street
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__address
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_list_line__match_method__address
+msgid "Address"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_list_line__match_method__address_name
+msgid "Address and name (inferred)"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_levy__state__adopted
+msgid "Adopted"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__budget_total
+msgid "Adopted budget"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_list_line__match_method__ambiguous
+msgid "Ambiguous"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_gap__kind__amount
+msgid "Amount differs from the simulation"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__has_paid_column
+msgid "Amounts paid in the file"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid "An adopted levy cannot be changed. Put it back to draft first."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid "An adopted levy cannot be deleted."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_occupation_change_form
+msgid "Apply"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_building_form
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_building_search
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_district_form
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_form
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_search
+msgid "Archived"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model,name:bf_merchant_district.model_bf_merchant_building
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__building_id
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_building_form
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_search
+msgid "Assessment unit"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.actions.act_window,name:bf_merchant_district.action_bf_merchant_building
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__building_ids
+#: model:ir.ui.menu,name:bf_merchant_district.menu_bf_merchant_building
+msgid "Assessment units"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid "Attach the city's file first."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__message_attachment_count
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__message_attachment_count
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__message_attachment_count
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__message_attachment_count
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__message_attachment_count
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__available_for_lease
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_search
+msgid "Available for lease"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_levy_form
+msgid "Back to draft"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:bf.merchant.category,name:bf_merchant_district.category_finance
+msgid "Banks and financial services"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_levy_form
+msgid ""
+"Base = floor area of the premises × non-residential value of its\n"
+"                        assessment unit ÷ total area of the unit's premises. Levy = base ×\n"
+"                        rate of the floor, then raised to the minimum or brought down to the\n"
+"                        maximum."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_levy_line__floor__basement
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_premises__floor__basement
+msgid "Basement"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__fee_raw
+msgid "Before minimum and maximum"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_premises__under_works
+msgid ""
+"Being fitted out or renovated. Shown beside the vacancy, never in place of "
+"it."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__amount
+msgid "Billed"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_gap__kind__unpaid
+msgid "Billed, not paid"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_list__kind__billing
+msgid "Billing list"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__clamp
+msgid "Bound"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_levy_form
+msgid "Budget"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__assembly_date
+msgid "Budget assembly"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__partner_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__partner_id
+msgid "Business"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_list_line__match_method__manual
+msgid "By hand"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_list_form
+msgid ""
+"CSV or XLSX, first row = column names, in French or in English\n"
+"                        (matricule, nom, adresse, local, montant, payé...). A line is matched\n"
+"                        on the roll number first, then on the address. «Inferred» means the\n"
+"                        name of the occupant decided between several premises: check it."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__can_settle
+msgid "Can Settle"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_occupation_change_form
+msgid "Cancel"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__candidate_ids
+msgid "Candidates"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/premises.py:0
+#: model:ir.model,name:bf_merchant_district.model_bf_merchant_occupation_change
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_occupation_change_form
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_form
+msgid "Change of occupant"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_district__regime__montreal
+msgid "Charter of Ville de Montréal, Schedule C"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_district__regime__lcv
+msgid "Cities and Towns Act (Quebec)"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__city
+msgid "City"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__city_amount
+msgid "City amount"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__line_id
+msgid "City line"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_gap__kind__unmatched
+msgid "City line matching no premises"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model,name:bf_merchant_district.model_bf_merchant_city_list
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_gap_search
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_list_form
+msgid "City list"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.actions.act_window,name:bf_merchant_district.action_bf_merchant_city_list
+#: model:ir.ui.menu,name:bf_merchant_district.menu_bf_merchant_city_list
+msgid "City lists"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid ""
+"City lists were matched to the premises of this district: the levy year "
+"stays in it."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_category__color
+msgid "Color"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.actions.act_window,name:bf_merchant_district.action_bf_merchant_category
+#: model:ir.ui.menu,name:bf_merchant_district.menu_bf_merchant_category
+msgid "Commercial categories"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model,name:bf_merchant_district.model_bf_merchant_category
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__category_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation_change__category_id
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_occupation_search
+msgid "Commercial category"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_occupation_pivot
+msgid "Commercial mix"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__company_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__company_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__company_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__company_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__company_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__company_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__company_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__company_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation_change__company_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__company_id
+msgid "Company"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_category__complete_name
+msgid "Complete Name"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.ui.menu,name:bf_merchant_district.menu_bf_merchant_config
+msgid "Configuration"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__contact_id
+msgid "Contact person"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__create_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_category__create_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__create_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__create_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__create_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__create_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__create_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__create_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__create_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation_change__create_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__create_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_category__create_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__create_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__create_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__create_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__create_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__create_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__create_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__create_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation_change__create_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:bf.merchant.category,name:bf_merchant_district.category_culture
+msgid "Culture and leisure"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__currency_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__currency_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__currency_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__currency_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__currency_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__currency_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__is_current
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_occupation_search
+msgid "Current"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__current_occupation_id
+msgid "Current occupation"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__display_name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_category__display_name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__display_name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__display_name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__display_name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__display_name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__display_name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__display_name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__display_name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation_change__display_name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__district_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__district_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__district_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__district_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__district_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__district_id
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_building_search
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_occupation_search
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_search
+msgid "District"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:res.groups,name:bf_merchant_district.group_district_manager
+msgid "District manager"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:res.groups,name:bf_merchant_district.group_district_user
+msgid "District staff"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.actions.act_window,name:bf_merchant_district.action_bf_merchant_district
+#: model:ir.ui.menu,name:bf_merchant_district.menu_bf_merchant_district
+msgid "Districts"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_levy__state__draft
+msgid "Draft"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__dues_budgeted
+msgid "Dues in the budget"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy__maximum
+msgid "Empty or zero: no maximum."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__establishment
+msgid "Establishment"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__simulated_count
+msgid "Establishments"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__expected
+msgid "Expected"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__failed_message_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__failed_message_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__failed_message_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__failed_message_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__failed_message_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__failed_message_ids
+msgid "Failed Messages"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:bf.merchant.category,name:bf_merchant_district.category_fashion
+msgid "Fashion and accessories"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__file
+msgid "File"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__filename
+msgid "Filename"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_district_form
+msgid "Fiscal year"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__fiscal_start_day
+msgid "Fiscal year starts (day)"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__fiscal_start_month
+msgid "Fiscal year starts (month)"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__floor
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__floor
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_search
+msgid "Floor"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__area
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__area
+msgid "Floor area"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__message_follower_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__message_follower_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__message_follower_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__message_follower_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__message_follower_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__message_partner_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__message_partner_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__message_partner_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__message_partner_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__message_partner_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__activity_type_icon
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_premises__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:bf.merchant.category,name:bf_merchant_district.category_grocery
+msgid "Food stores"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_levy_form
+msgid "Formula"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__date_start
+msgid "From"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model,name:bf_merchant_district.model_bf_merchant_city_gap
+msgid "Gap between a city list and the register"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__budget_gap
+msgid "Gap with the budget"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__gap_ids
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_list_form
+msgid "Gaps"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.actions.act_window,name:bf_merchant_district.action_bf_merchant_city_gap
+#: model:ir.ui.menu,name:bf_merchant_district.menu_bf_merchant_city_gap
+msgid "Gaps to settle"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_levy_line__floor__ground
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_premises__floor__ground
+msgid "Ground floor"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_building_search
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_gap_search
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_occupation_search
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_search
+msgid "Group By"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__has_message
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__has_message
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__has_message
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__has_message
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__has_message
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:bf.merchant.category,name:bf_merchant_district.category_health
+msgid "Health and personal care"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:bf.merchant.category,name:bf_merchant_district.category_home
+msgid "Home and decoration"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_category__id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation_change__id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__id
+msgid "ID"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__activity_exception_icon
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__activity_exception_icon
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_premises__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_building__message_needaction
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_city_list__message_needaction
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__message_needaction
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy__message_needaction
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_occupation__message_needaction
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_premises__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_building__message_has_error
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_city_list__message_has_error
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__message_has_error
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy__message_has_error
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_occupation__message_has_error
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_premises__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_list_form
+msgid "Import the file"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__imported_on
+msgid "Imported On"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__issue_count
+msgid "Incomplete"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__inferred_count
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__inferred
+msgid "Inferred"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__message_is_follower
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__message_is_follower
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__message_is_follower
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__message_is_follower
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__message_is_follower
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__kind
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__kind
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_gap_search
+msgid "Kind"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__write_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_category__write_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__write_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__write_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__write_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__write_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__write_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__write_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__write_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation_change__write_uid
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__write_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_category__write_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__write_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__write_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__write_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__write_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__write_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__write_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__write_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation_change__write_date
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__regime
+msgid "Legal framework"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__fee
+#: model:ir.ui.menu,name:bf_merchant_district.menu_bf_merchant_levy_root
+msgid "Levy"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__bylaw_ref
+msgid "Levy by-law"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model,name:bf_merchant_district.model_bf_merchant_levy
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__levy_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__levy_id
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_levy_form
+msgid "Levy year"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.actions.act_window,name:bf_merchant_district.action_bf_merchant_levy
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__levy_ids
+#: model:ir.ui.menu,name:bf_merchant_district.menu_bf_merchant_levy
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_district_form
+msgid "Levy years"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__line_count
+msgid "Line Count"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model,name:bf_merchant_district.model_bf_merchant_city_list_line
+msgid "Line of a city list"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__line_ids
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_list_form
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_list_list
+msgid "Lines"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__list_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__list_id
+msgid "List"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_list__kind__payers
+msgid "List of payers"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_levy_form
+msgid "Mark as adopted"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_list_form
+msgid "Match again"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__matched_count
+msgid "Matched"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__match_method
+msgid "Matched by"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_city_list_line__inferred
+msgid ""
+"Matched on a resemblance of names, not on a number or an address: check it."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_levy_line__clamp__ceiling
+msgid "Maximum"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__maximum
+msgid "Maximum levy"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model,name:bf_merchant_district.model_bf_merchant_district
+#: model:ir.module.category,name:bf_merchant_district.module_category_merchant_district
+#: model:ir.ui.menu,name:bf_merchant_district.menu_bf_merchant_district_root
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_district_form
+msgid "Merchant district"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__message_content
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__message_content
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__message_content
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__message_content
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__message_content
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__message_content
+msgid "Message Content"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__message_has_error
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__message_has_error
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__message_has_error
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__message_has_error
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__message_has_error
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__message_search
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__message_search
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__message_search
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__message_search
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__message_search
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__message_search
+msgid "Message Search"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_building__message_content
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_city_list__message_content
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__message_content
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy__message_content
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_occupation__message_content
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_premises__message_content
+msgid "Message content, to be used only in searches"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_building__message_search
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_city_list__message_search
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__message_search
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy__message_search
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_occupation__message_search
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_premises__message_search
+msgid "Message search, to be used only in searches"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__message_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__message_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__message_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__message_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__message_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_levy_line__clamp__floor
+msgid "Minimum"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__minimum
+msgid "Minimum levy"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__issue
+msgid "Missing data"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation_change__date_start
+msgid "Moves in on"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__municipality_id
+msgid "Municipality"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__my_activity_date_deadline
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_category__name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__name
+msgid "Name"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_gap__kind__name
+msgid "Name differs from the occupant"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__city_name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__taxpayer_name
+msgid "Name on the list"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/wizard/occupation_change.py:0
+msgid "Name the business that moves in."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation_change__partner_id
+msgid "New business"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__turnover_count
+msgid "New occupants, last 12 months"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__activity_calendar_event_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__activity_calendar_event_id
+msgid "Next Activity Calendar Event"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__activity_date_deadline
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__activity_summary
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__activity_type_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid ""
+"No column of this file reads as an address or a roll number. Columns found: "
+"%(columns)s"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__nonres_value
+msgid "Non-residential value"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_levy_line__clamp__none
+msgid "None"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_list_line__match_method__none
+msgid "Not found"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__unmatched_count
+msgid "Not matched"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__note
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__note
+msgid "Note"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_occupation_form
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_form
+msgid "Notes"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid ""
+"Nothing was imported:\n"
+"%(errors)s"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_building__message_needaction_counter
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_city_list__message_needaction_counter
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__message_needaction_counter
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy__message_needaction_counter
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_occupation__message_needaction_counter
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_premises__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_building__message_has_error_counter
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_city_list__message_has_error_counter
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__message_has_error_counter
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy__message_has_error_counter
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_occupation__message_has_error_counter
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_premises__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__occupation_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__current_partner_id
+msgid "Occupant"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__occupation_id
+msgid "Occupant on the reference date"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__occupation_id
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_occupation_form
+msgid "Occupation"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model,name:bf_merchant_district.model_bf_merchant_occupation
+msgid "Occupation of a premises"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.actions.act_window,name:bf_merchant_district.action_bf_merchant_occupation
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__occupation_ids
+#: model:ir.ui.menu,name:bf_merchant_district.menu_bf_merchant_occupation
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_form
+msgid "Occupations"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__turnover_count
+msgid ""
+"Occupations that started in the last 365 days and took over a premises that "
+"someone else had occupied before."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__occupied_count
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_premises__occupancy_state__occupied
+msgid "Occupied"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_search
+msgid "Occupied today"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_gap__kind__not_billed
+msgid "Occupied, but not billed"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_gap__kind__vacant_billed
+msgid "On the list, but vacant in the register"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_gap__state__open
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_gap_search
+msgid "Open"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__gap_open_count
+msgid "Open gaps"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:bf.merchant.category,name:bf_merchant_district.category_other
+msgid "Other"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_district__regime__other
+msgid "Other framework"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__owner_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__owner_id
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_building_search
+msgid "Owner"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__paid_amount
+msgid "Paid"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_gap__kind__partial
+msgid "Paid in part"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_gap__kind__paid_unbilled
+msgid "Paid, but on no billing list"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_category__parent_path
+msgid "Parent Path"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_category__parent_id
+msgid "Parent category"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_occupation_search
+msgid "Past or future"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__description
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_district_form
+msgid "Perimeter"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:bf.merchant.category,name:bf_merchant_district.category_services
+msgid "Personal and professional services"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__zip
+msgid "Postal code"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.actions.act_window,name:bf_merchant_district.action_bf_merchant_premises
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__premises_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__premises_ids
+#: model:ir.ui.menu,name:bf_merchant_district.menu_bf_merchant_premises
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_building_form
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_building_list
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_district_form
+msgid "Premises"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__premises_count
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__premises_count
+msgid "Premises Count"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_gap__kind__duplicate
+msgid "Premises on two lines"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model,name:bf_merchant_district.model_bf_merchant_premises
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__premises_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__premises_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__premises_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__premises_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation_change__premises_id
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_form
+msgid "Premises unit"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__premises_name
+msgid "Premises when simulated"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation_change__previous_id
+msgid "Previous occupation"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__rate
+msgid "Rate (%)"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__rate_ground
+msgid "Rate, ground floor (%)"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__rate_other
+msgid "Rate, other floors (%)"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__rating_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__rating_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__rating_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__rating_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__rating_ids
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid "Reading XLSX needs openpyxl."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__received_date
+msgid "Received"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_list_form
+msgid "Recompute the gaps"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__reconciled_on
+msgid "Reconciled On"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__reference_date
+msgid "Reference Date"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.ui.menu,name:bf_merchant_district.menu_bf_merchant_register
+msgid "Register"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_gap_list
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_list_form
+msgid "Reopen"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__activity_user_id
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:bf.merchant.category,name:bf_merchant_district.category_food
+msgid "Restaurants and cafés"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__roll_digits
+msgid "Roll Digits"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__roll_number
+msgid "Roll Number"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__roll_number
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_list_line__match_method__roll
+msgid "Roll number"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_list_line__match_method__roll_name
+msgid "Roll number and name (inferred)"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_list_line__match_method__roll_suite
+msgid "Roll number and suite"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_city_list_line__signature
+msgid ""
+"Roll number, address and name as read: what a decision taken on the line is "
+"carried over by when the file is imported again."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__sequence
+msgid "Row"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__taxes
+msgid "Sales taxes"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__tax_rate
+msgid "Sales taxes added (%)"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_city_gap__state__done
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_gap_list
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_city_list_form
+msgid "Settled"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__signature
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__signature
+msgid "Signature"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_levy_form
+msgid "Simulate"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__simulated_on
+msgid "Simulated On"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__simulated_total
+msgid "Simulated levy"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy__budget_gap
+msgid "Simulated levy minus the dues in the budget."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model,name:bf_merchant_district.model_bf_merchant_levy_line
+msgid "Simulated levy of an establishment"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__line_ids
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_levy_form
+msgid "Simulation"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_occupation_search
+msgid "Start"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__state
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__state
+msgid "State"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__activity_state
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_premises__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_category__child_ids
+msgid "Subcategories"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__unit_label
+msgid "Suite"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__base
+msgid "Taxable base"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_occupation__partner_id
+msgid "The business that occupies the premises: the taxpayer the city bills."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid ""
+"The characters of this file cannot be read. Save it as CSV UTF-8, or as "
+"XLSX."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__municipality_id
+msgid ""
+"The city or the borough that approves the budget, adopts the levy by-law, "
+"bills the members and hands the money over."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_premises__vacant_since
+msgid ""
+"The day after the last occupation ended. Empty when the premises was never "
+"occupied in the register."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy__assembly_date
+msgid "The day the general assembly adopted the budget."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid "The file has more than %(max)s rows."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid "The file is empty."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid "The file is larger than 10 MB."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_city_list__has_paid_column
+msgid ""
+"The file says how much each one paid. Without such a column, a line on a "
+"list of payers means paid in full."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy__reference_date
+msgid ""
+"The first day of the fiscal year: the levy is charged to whoever occupies "
+"the premises that day."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_building__total_area
+msgid ""
+"The floor area of all the premises of the unit, in the same unit as the "
+"premises' own area (m² or ft², but the same everywhere)."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy_line__floor
+msgid "The floor when the simulation was made."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_occupation__date_end
+msgid "The last day of the occupation. Empty while it lasts."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_occupation__trade_name
+msgid "The name on the sign, when it is not the business's own name."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_building__nonres_value
+msgid "The non-residential part of the unit's value on the assessment roll."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_building__roll_number
+msgid ""
+"The number of the unit on the city's property assessment roll. It is what "
+"the city's lists are matched on first."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_occupation_change__vacant_only
+msgid ""
+"The occupant leaves and nobody moves in: the occupation ends the day before "
+"this date."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation_change__vacant_only
+msgid "The premises becomes vacant"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_building__roll_digits
+msgid ""
+"The roll number without its spaces and dashes: what two numbers are compared"
+" on."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_city_list_line__sequence
+msgid "The row of the line in the file."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy__tax_rate
+msgid ""
+"The sales taxes the city adds to the levy, shown in the simulation only (in "
+"Quebec, GST and QST: 14.975)."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid ""
+"The simulation of an adopted levy is frozen. Put the levy back to draft "
+"first."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__description
+msgid ""
+"The streets and the limits of the district, as the by-law describes them."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_premises__unit_label
+msgid ""
+"The suite or the civic number of the premises inside the building, as it is "
+"written on its door."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid "This file is not a readable CSV: %(error)s"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid "This file is not a readable XLSX workbook: %(error)s"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid ""
+"This is an old Excel file (.xls). Save it as .xlsx or as CSV, then attach it"
+" again."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid ""
+"This list is already imported: its lines were matched and reconciled as they"
+" are. Create a new list for another year or another kind of list."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid ""
+"This workbook holds formulas whose results were never saved (%(formula)s). "
+"Open it in a spreadsheet, save it, then attach it again."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__occupancy_state
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_district_form
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_form
+msgid "Today"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__tolerance
+msgid "Tolerance"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list__total_amount
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_levy_form
+msgid "Total"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__total_area
+msgid "Total premises area"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation_change__trade_name
+msgid "Trade Name"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__trade_name
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__current_trade_name
+msgid "Trade name"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__turnover_rate
+msgid "Turnover (%)"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.constraint,message:bf_merchant_district.constraint_bf_merchant_building_roll_number_district_uniq
+msgid "Two assessment units of one district cannot share a roll number."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__activity_exception_decoration
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_premises__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__under_works
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_search
+msgid "Under works"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__unit_value
+msgid "Unit's non-residential value"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__unit_area
+msgid "Unit's premises area"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/premises.py:0
+msgid "Unsupported search on occupancy."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation__date_end
+msgid "Until"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_levy_line__floor__upper
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_premises__floor__upper
+msgid "Upper floor"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__vacancy_rate
+msgid "Vacancy rate (%)"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__vacant_count
+#: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_premises__occupancy_state__vacant
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_district_form
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_form
+msgid "Vacant"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__vacant_since
+msgid "Vacant Since"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_premises_search
+msgid "Vacant today"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy__dues_budgeted
+msgid "What the adopted budget expects from the levy."
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_gap__note
+msgid "What was done"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy_line__total
+msgid "With taxes"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_levy__year
+msgid "Year"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid "and %(count)s more"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_building_form
+msgid "e.g. 2650, rue Verval"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_district_form
+msgid "e.g. Promenade du quartier"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district.view_bf_merchant_levy_form
+msgid ""
+"establishment(s)\n"
+"                                cannot be priced: their data is incomplete (column «Missing\n"
+"                                data»). They count for zero in the total until it is filled in."
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid "no floor area on the premises"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid "no non-residential value on the assessment unit"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid "no rate for this floor in the levy year"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid "no total premises area on the assessment unit"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/city_list.py:0
+msgid "row %(row)s: « %(value)s » is not an amount"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid "the premises is archived, but occupied on the reference date"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/levy.py:0
+msgid "the premises is larger than all the premises of its unit together"
+msgstr ""
+
+#. module: bf_merchant_district
+#. odoo-python
+#: code:addons/bf_merchant_district/models/premises.py:0
+msgid "without a suite"
+msgstr ""

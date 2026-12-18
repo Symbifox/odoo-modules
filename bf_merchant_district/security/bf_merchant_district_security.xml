@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_merchant_district" model="ir.module.category">
+        <field name="name">Merchant district</field>
+        <field name="sequence">42</field>
+    </record>
+
+    <!-- The staff keeps the register: premises, occupants, categories. It reads the levy
+         years and the city lists, it does not change them.
+
+         🔴 It creates the business that moves in: without "Contact Creation", a database
+         where creating a contact is reserved (Blue Fox's is) refused the very first step
+         of a change of occupant. The unit tests ran as administrator and could not see it;
+         the walkthrough in the staff role did. -->
+    <record id="group_district_user" model="res.groups">
+        <field name="name">District staff</field>
+        <field name="category_id" ref="module_category_merchant_district"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_partner_manager'))]"/>
+    </record>
+
+    <!-- The manager sets up the districts, the levy years and their rates, imports the
+         city's lists and settles the gaps. -->
+    <record id="group_district_manager" model="res.groups">
+        <field name="name">District manager</field>
+        <field name="category_id" ref="module_category_merchant_district"/>
+        <field name="implied_ids" eval="[(4, ref('group_district_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Every record of the module belongs to the company of its district. Global rules:
+         they add up with AND to any other rule, so no future group reopens them. -->
+    <record id="rule_district_company" model="ir.rule">
+        <field name="name">Merchant district: own companies</field>
+        <field name="model_id" ref="model_bf_merchant_district"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_building_company" model="ir.rule">
+        <field name="name">Assessment unit: own companies</field>
+        <field name="model_id" ref="model_bf_merchant_building"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_premises_company" model="ir.rule">
+        <field name="name">Premises: own companies</field>
+        <field name="model_id" ref="model_bf_merchant_premises"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_occupation_company" model="ir.rule">
+        <field name="name">Occupation: own companies</field>
+        <field name="model_id" ref="model_bf_merchant_occupation"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_levy_company" model="ir.rule">
+        <field name="name">Levy year: own companies</field>
+        <field name="model_id" ref="model_bf_merchant_levy"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_levy_line_company" model="ir.rule">
+        <field name="name">Simulated levy: own companies</field>
+        <field name="model_id" ref="model_bf_merchant_levy_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_city_list_company" model="ir.rule">
+        <field name="name">City list: own companies</field>
+        <field name="model_id" ref="model_bf_merchant_city_list"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_city_list_line_company" model="ir.rule">
+        <field name="name">City list line: own companies</field>
+        <field name="model_id" ref="model_bf_merchant_city_list_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_city_gap_company" model="ir.rule">
+        <field name="name">City gap: own companies</field>
+        <field name="model_id" ref="model_bf_merchant_city_gap"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- A transient model is a real table: without this rule, any user with the access
+         right reads another user's form. -->
+    <record id="rule_occupation_change_owner" model="ir.rule">
+        <field name="name">Change of occupant: own forms</field>
+        <field name="model_id" ref="model_bf_merchant_occupation_change"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+    </record>
+</odoo>

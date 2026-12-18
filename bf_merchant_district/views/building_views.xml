@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_merchant_building_form" model="ir.ui.view">
+        <field name="name">bf.merchant.building.form</field>
+        <field name="model">bf.merchant.building</field>
+        <field name="arch" type="xml">
+            <form string="Assessment unit">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="street" placeholder="e.g. 2650, rue Verval"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="district_id"/>
+                            <field name="city"/>
+                            <field name="zip"/>
+                            <field name="roll_number"/>
+                        </group>
+                        <group>
+                            <field name="owner_id"/>
+                            <field name="nonres_value"/>
+                            <field name="total_area"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Premises" name="premises">
+                            <field name="premises_ids" context="{'default_building_id': id}">
+                                <list editable="bottom">
+                                    <field name="unit_label"/>
+                                    <field name="floor"/>
+                                    <field name="area"/>
+                                    <field name="current_partner_id"/>
+                                    <field name="occupancy_state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_merchant_building_list" model="ir.ui.view">
+        <field name="name">bf.merchant.building.list</field>
+        <field name="model">bf.merchant.building</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="street"/>
+                <field name="roll_number"/>
+                <field name="owner_id"/>
+                <field name="premises_count" string="Premises"/>
+                <field name="nonres_value" optional="show"/>
+                <field name="total_area" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="district_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_merchant_building_search" model="ir.ui.view">
+        <field name="name">bf.merchant.building.search</field>
+        <field name="model">bf.merchant.building</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="street"/>
+                <field name="roll_number"/>
+                <field name="owner_id"/>
+                <field name="district_id"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_district" string="District"
+                            context="{'group_by': 'district_id'}"/>
+                    <filter name="group_owner" string="Owner" context="{'group_by': 'owner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_merchant_building" model="ir.actions.act_window">
+        <field name="name">Assessment units</field>
+        <field name="res_model">bf.merchant.building</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
