@@ -31,6 +31,9 @@ class BfWaitingEntry(models.Model):
     # L'urgence passe devant, puis l'ordre d'arrivée. C'est l'ordre de la file
     # ET l'ordre d'affichage : deux listes différentes se contrediraient.
     _order = "priority desc, arrived_at, id"
+    # Le comptoir lit une présence par son étiquette (« A-29 ») : sans ce nom, la
+    # colonne « Présence en cours » d'un poste affichait « bf.waiting.entry,25 ».
+    _rec_name = "label"
 
     room_id = fields.Many2one(
         "bf.waiting.room",

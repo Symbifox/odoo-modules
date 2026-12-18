@@ -40,6 +40,13 @@ class TestComptoir(TransactionCase):
         self.assertTrue(premiere.called_at, "l'appel écrit son heure")
         self.assertEqual(seconde.state, "waiting")
 
+    def test_le_poste_nomme_la_presence_qu_il_sert_par_son_etiquette(self):
+        entree = self._entree()
+        self.poste.action_appeler_suivant()
+        self.assertTrue(entree.label)
+        self.assertEqual(self.poste.entry_id.display_name, entree.label,
+                         "un poste nomme sa présence par l'étiquette, jamais « modèle,id »")
+
     def test_appeler_le_suivant_respecte_l_urgence(self):
         self._entree(label="A-01")
         urgente = self._entree(label="A-02", priority="1")

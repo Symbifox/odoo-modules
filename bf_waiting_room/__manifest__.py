@@ -1,5 +1,7 @@
 {
     "name": "Salle d'attente",
+    # 18.0.1.5.2 : une présence se nomme par son étiquette ; la colonne
+    #   « Présence en cours » d'un poste affichait « bf.waiting.entry,25 ».
     # 18.0.1.5.1 : les heures, le compte des rappels et la mesure versée d'une
     #   présence ne s'écrivent plus que par les gestes du comptoir (garde dans
     #   `write`) ; le refus d'une adresse à clé ne renvoie plus à un connecteur.
@@ -8,7 +10,7 @@
     #   pont le demande (`repondre`) ; une réponse réseau qui revient après une
     #   reconstruction de la rotation ne touche plus à rien ; l'écran se
     #   recharge quand la version du module change.
-    "version": "18.0.1.5.1",
+    "version": "18.0.1.5.2",
     # 18.0.1.4.0 : le jeu entre les vidéos. L'écran sait JOUER un jeu (quiz,
     #   vrai ou faux, devinette à indices) entre deux médias : question, compte
     #   à rebours, réponse révélée. La salle ne connaît aucune source de
