@@ -191,13 +191,16 @@ class Membership(models.Model):
         self.ensure_one()
         partner = self.sudo().partner_id
         yes, no = _("oui"), _("non")
+        # 🔴 Les libellés viennent de bf_membership (source anglaise) : dans la langue de
+        # l'association qui lit la preuve, pas du site du visiteur.
+        env = self.with_context(lang=self.company_id.partner_id.lang or self.env.lang).env
         self._message_log(body=_(
             "Consentements donnés au formulaire public par la personne qui a envoyé la demande "
             "(%(name)s, %(email)s) : %(directory_label)s : %(directory)s ; %(notice_label)s : %(notice)s.",
             name=partner.name, email=partner.email or "",
-            directory_label=partner._fields["directory_consent"].string,
+            directory_label=partner._fields["directory_consent"]._description_string(env),
             directory=yes if partner.directory_consent else no,
-            notice_label=partner._fields["notice_email_consent"].string,
+            notice_label=partner._fields["notice_email_consent"]._description_string(env),
             notice=yes if partner.notice_email_consent else no))
 
     def _public_request_managers(self):

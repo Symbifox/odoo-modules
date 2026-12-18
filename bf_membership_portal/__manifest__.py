@@ -2,7 +2,7 @@
     "name": "Membres : portail, adhésion en ligne et répertoire",
     "summary": "Le membre voit son adhésion, renouvelle et paie en ligne, imprime sa carte ; "
                "formulaire public d'adhésion ; répertoire des membres sur consentement",
-    "version": "18.0.1.2.2",
+    "version": "18.0.1.2.3",
     "category": "Association",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

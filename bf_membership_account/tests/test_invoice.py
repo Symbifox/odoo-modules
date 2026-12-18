@@ -289,8 +289,8 @@ class TestInvoiceGuards(MembershipAccountCase):
                                        groups="base.group_user,base.group_partner_manager")
         with self.assertRaises(UserError) as caught:
             self.member_org.with_user(contacts).write({"parent_id": parent.id})
-        self.assertIn("avec vos droits", str(caught.exception))
-        for word in ("adhésion", "facture", "cotisation"):
+        self.assertIn("with your access rights", str(caught.exception))
+        for word in ("adhésion", "facture", "cotisation", "membership", "invoice", "fee"):
             self.assertNotIn(word, str(caught.exception))
         agent_contacts = quiet_new_test_user(self.env, login="agent_contacts_mere",
                                              groups="bf_membership.group_membership_user,base.group_partner_manager")

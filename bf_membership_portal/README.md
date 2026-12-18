@@ -394,6 +394,8 @@ odoo -d <database> -u bf_membership_portal --test-enable \
 
 ## Changelog
 
+- **18.0.1.2.3**: the consent proof written from the public form names the
+  fields in the association's language, not in the language of the visitor's page.
 - **18.0.1.2.2**: Each wizard is readable by its author only (see « Wizards are owner-scoped »).
 - **18.0.1.2.1**: first public release.
 
@@ -422,6 +424,6 @@ manifest schema has no BUSL value; the `LICENSE` file governs.
   operations. Providing it to third parties as a product or service (hosted,
   managed or resold) requires a separate written agreement with the Licensor.
 * Each version converts to LGPL-3.0-or-later at its Change Date; for this
-  version, `LICENSE` sets 2028-11-29.
+  version, `LICENSE` sets 2028-12-18.
 
 See `LICENSE` for the full terms.

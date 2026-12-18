@@ -87,8 +87,8 @@ class TestEmployerPortal(MembershipAccountCase, HttpCase):
         with self.assertRaises(UserError) as caught:
             person.with_user(contacts).write({"parent_id": employer.id})
         message = str(caught.exception)
-        self.assertIn("avec vos droits", message)
-        for word in ("adhésion", "facture", "cotisation"):
+        self.assertIn("with your access rights", message)
+        for word in ("adhésion", "facture", "cotisation", "membership", "invoice", "fee"):
             self.assertNotIn(word, message)
         agent_contacts = quiet_new_test_user(self.env, login="agent_contacts_parent",
                                              groups="bf_membership.group_membership_user,base.group_partner_manager")

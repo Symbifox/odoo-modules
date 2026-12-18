@@ -377,8 +377,8 @@ class TestReconcile(MembershipPortalCase):
         with self.assertRaises(UserError) as caught:
             wizard._merge((form | self.alice).ids, self.alice)
         message = str(caught.exception)
-        self.assertIn("avec vos droits", message)
-        for word in ("formulaire", "facture", "adhésion"):
+        self.assertIn("with your access rights", message)
+        for word in ("formulaire", "facture", "adhésion", "form", "invoice", "membership"):
             self.assertNotIn(word, message)
 
     def test_form_contact_archived_in_silence_without_the_role(self):
@@ -435,6 +435,6 @@ class TestReconcile(MembershipPortalCase):
         with self.assertRaises(UserError) as caught:
             wizard._merge((form | duplicate).ids, duplicate)
         message = str(caught.exception)
-        self.assertIn("avec vos droits", message)
-        for word in ("formulaire", "facture", "adhésion"):
+        self.assertIn("with your access rights", message)
+        for word in ("formulaire", "facture", "adhésion", "form", "invoice", "membership"):
             self.assertNotIn(word, message)

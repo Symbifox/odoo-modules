@@ -116,10 +116,10 @@ class TestPortalPages(MembershipPortalCase):
         # contact, que tout employé lit (elle dirait qu'il est membre). Le socle
         # la consigne : une seule ligne, qui dit « au portail ».
         def notes(record):
-            return record.message_ids.filtered(lambda m: "Paraît au répertoire des membres" in (m.body or ""))
+            return record.message_ids.filtered(lambda m: "Listed in the member directory" in (m.body or ""))
         self.assertFalse(notes(partner))
         self.assertEqual(len(notes(self.m_alice)), 1, "Une seule ligne par changement.")
-        self.assertIn("au portail", notes(self.m_alice).body)
+        self.assertIn("on the portal", notes(self.m_alice).body)
 
     def test_card_reads_the_status_of_this_company(self):
         """🔴 La carte se lit dans la société du site : une personne en règle dans

@@ -263,9 +263,24 @@ class TestPublicForm(MembershipPortalCase):
         log = request.message_ids.filtered(lambda m: "au formulaire public" in (m.body or ""))
         self.assertEqual(len(log), 1)
         self.assertIn("Gilberte Nouvelle", log.body)
-        self.assertIn("Paraît au répertoire des membres : oui", log.body)
-        self.assertIn("Accepte les avis par courriel : non", log.body)
+        self.assertIn("Listed in the member directory : oui", log.body)
+        self.assertIn("Accepts notices by email : non", log.body)
         self.assertTrue(log.subtype_id.internal, "Lue des seuls agents.")
+
+    def test_the_consent_proof_names_the_fields_in_the_language_of_the_association(self):
+        """Le libellé du champ vient de bf_membership, dont la source est
+        devenue anglaise ; lu brut (`.string`), il restait anglais pour un agent
+        francophone. Il se lit dans la langue de l'association, qui lit la preuve."""
+        self._post(directory_consent="1")
+        request = self._requests()
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.env["ir.module.module"]._load_module_terms(["bf_membership"], ["fr_CA"], overwrite=True)
+        request.company_id.partner_id.lang = "fr_CA"
+        # Le visiteur lit le site en anglais : la preuve, elle, se lit à l'association.
+        request.with_context(lang="en_US")._log_public_consents()
+        log = request.message_ids.filtered(lambda m: "au formulaire public" in (m.body or ""))[:1]
+        self.assertIn("Paraît au répertoire des membres : oui", log.body)
+        self.assertNotIn("Listed in the member directory", log.body)
 
     def test_changed_fee_is_not_invoiced_by_the_pay_click(self):
         """La garde du bouton « Facturer » vaut pour « Payer en ligne » : une
