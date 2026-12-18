@@ -327,3 +327,18 @@ class TestCalendarChangeNotice(TransactionCase):
         ics = event._get_ics_file()[event.id].decode("utf-8")
         self.assertIn("SEQUENCE:%d" % event.bf_ics_sequence, ics)
         self.assertIn("UID:%s" % event._bf_ics_uid_get(), ics)
+
+    def test_avant_et_apres_dans_une_cellule(self):
+        """L'avant et l'après dans une seule cellule, qui se coupe."""
+        event = self._event()
+        origine = event.stop
+        event.write({"stop": origine + timedelta(minutes=30)})
+        gabarit = self.env.ref("bf_calendar_invite.mail_template_calendar_change")
+        rendu = gabarit._render_field("body_html", event.ids)[event.id]
+        avant = event._bf_change_format("stop", origine)
+        apres = event._bf_change_format("stop", event.stop)
+        cellule = rendu.split(avant, 1)[0].rsplit("<td", 1)[1] + avant + rendu.split(avant, 1)[1]
+        cellule = cellule.split("</td>", 1)[0]
+        self.assertIn(apres, cellule, "l'après est dans la cellule de l'avant")
+        self.assertEqual(cellule.count("display:inline-block"), 2)
+        self.assertEqual(cellule.count("overflow-wrap:anywhere"), 2)

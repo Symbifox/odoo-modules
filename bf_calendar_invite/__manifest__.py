@@ -167,7 +167,11 @@
     #   says why.
     # 18.0.7.6.1: the note of the notice no longer starts with a blank line (the
     #   template's line break was rendered by white-space:pre-line).
-    "version": "18.0.7.6.1",
+    # 18.0.7.6.2: the change notice fits on a phone. Before and after share one
+    #   cell, as two blocks that stack when space runs out, and long addresses
+    #   (the join link) wrap. In three columns the card overflowed by 8 to 14 px
+    #   at 360 px.
+    "version": "18.0.7.6.2",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

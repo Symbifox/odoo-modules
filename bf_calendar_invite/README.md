@@ -362,6 +362,13 @@ to answer a time a guest proposed (`bf_calendar_hold` 18.0.1.1.0): the dialog
 opens prefilled (`bf_change_note_prefill`), and the same message moves the
 meeting and says why.
 
+## The change notice on a phone (7.6.2)
+
+Before and after now share one cell of the change notice, as two blocks that sit
+side by side when there is room and stack when there is not; long addresses (the
+join link) wrap. In three columns, the card overflowed a 360 px screen by 8 to
+14 px.
+
 ## Notes
 
 - The `.ics` carries no `METHOD:REQUEST`, matching what core sends. Mail clients

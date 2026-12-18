@@ -338,10 +338,23 @@
                                             </p>
                                             <table t-if="change_lines" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px 0;border-collapse:collapse;">
                                                 <tbody>
+                                                    <!-- L'avant et l'après partagent UNE
+                                                         cellule, en deux blocs `inline-block` qui
+                                                         s'empilent quand ils ne tiennent pas côte à côte
+                                                         (deux dates avec leur fuseau ne tiennent jamais
+                                                         dans la carte, même au bureau). Outlook pour
+                                                         Windows ignore `inline-block` : les deux valeurs
+                                                         s'y suivent, distinguées par le barré. En trois colonnes, les largeurs minimales
+                                                         (libellé insécable, deux « (America/Toronto) »)
+                                                         dépassaient la carte de 8 à 14 px à 360 px. Le
+                                                         style de coupure vit sur les deux blocs : le
+                                                         « Lien de connexion » y écrit une adresse. -->
                                                     <tr t-foreach="change_lines" t-as="line">
                                                         <td style="padding:6px 12px 6px 0;font-size:13px;color:#6B7280;vertical-align:top;white-space:nowrap;"><t t-out="line['label']">Start</t></td>
-                                                        <td style="padding:6px 12px 6px 0;font-size:13px;color:#9CA3AF;vertical-align:top;text-decoration:line-through;"><t t-out="line['before']">Tuesday 4 May 2021, 11:00 AM</t></td>
-                                                        <td t-attf-style="padding:6px 0;font-size:13px;font-weight:600;vertical-align:top;color:{{ brand['dark'] }};"><t t-out="line['after']">Tuesday 4 May 2021, 11:30 AM</t></td>
+                                                        <td style="padding:6px 0;font-size:13px;vertical-align:top;">
+                                                            <span style="display:inline-block;margin:0 12px 2px 0;color:#9CA3AF;text-decoration:line-through;word-break:break-word;overflow-wrap:anywhere;"><t t-out="line['before']">Tuesday 4 May 2021, 11:00 AM</t></span>
+                                                            <span t-attf-style="display:inline-block;font-weight:600;color:{{ brand['dark'] }};word-break:break-word;overflow-wrap:anywhere;"><t t-out="line['after']">Tuesday 4 May 2021, 11:30 AM</t></span>
+                                                        </td>
                                                     </tr>
                                                 </tbody>
                                             </table>
