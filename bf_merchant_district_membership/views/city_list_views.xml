@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_merchant_city_list_form_membership" model="ir.ui.view">
+        <field name="name">bf.merchant.city.list.form.membership</field>
+        <field name="model">bf.merchant.city.list</field>
+        <field name="inherit_id" ref="bf_merchant_district.view_bf_merchant_city_list_form"/>
+        <field name="arch" type="xml">
+            <button name="action_reconcile" position="after">
+                <button name="action_record_payments" type="object"
+                        string="Record the payments in the memberships"
+                        invisible="kind != 'payers' or not imported_on" groups="bf_merchant_district.group_district_manager"/>
+            </button>
+        </field>
+    </record>
+</odoo>

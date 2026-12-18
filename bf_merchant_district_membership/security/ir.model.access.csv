@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_membership_district_user,bf.membership district staff,bf_membership.model_bf_membership,bf_merchant_district.group_district_user,1,0,0,0
+access_membership_type_district_user,bf.membership.type district staff,bf_membership.model_bf_membership_type,bf_merchant_district.group_district_user,1,0,0,0

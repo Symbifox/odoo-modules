@@ -1,0 +1,363 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_merchant_district_membership
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 06:59+0000\n"
+"PO-Revision-Date: 2026-12-17 06:59+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/city_list.py:0
+msgid ""
+"%(count)s gap(s) of the lists of payers say a line was not matched with "
+"certainty: settle them first, or a payment could go to the wrong "
+"establishment."
+msgstr "%(count)s écart(s) des listes des payeurs disent qu'une ligne n'a pas été appariée avec certitude : réglez-les d'abord, sinon un paiement pourrait aller au mauvais établissement."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/levy.py:0
+msgid ""
+"%(count)s membership(s) created, one per establishment levied and per "
+"successor."
+msgstr "%(count)s adhésion(s) créée(s), une par établissement cotisé et par successeur."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/district.py:0
+msgid "%(district)s already has its membership category."
+msgstr "%(district)s a déjà sa catégorie d'adhésion."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/levy.py:0
+msgid ""
+"%(district)s has no membership category: create it on the district first."
+msgstr "%(district)s n'a pas de catégorie d'adhésion : créez-la d'abord sur le district."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/levy.py:0
+msgid ""
+"%(levy)s gave its establishments their memberships, and their votes: it is "
+"not reopened."
+msgstr "%(levy)s a donné aux établissements leurs adhésions, et leurs voix : elle ne se rouvre pas."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/levy.py:0
+msgid "%(levy)s is not adopted: its establishments are not known yet."
+msgstr "%(levy)s n'est pas adoptée : ses établissements ne sont pas encore connus."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/city_list.py:0
+msgid ""
+"%(paid)s membership(s) paid, %(left)s to pay; %(changed)s changed by this "
+"pass."
+msgstr "%(paid)s adhésion(s) payée(s), %(left)s à payer; %(changed)s modifiée(s) par ce passage."
+
+#. module: bf_merchant_district_membership
+#: model:ir.model,name:bf_merchant_district_membership.model_bf_membership
+msgid "Adhésion"
+msgstr "Adhésion"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.constraint,message:bf_merchant_district_membership.constraint_bf_membership_occupation_levy_uniq
+msgid "An establishment has one membership per levy year."
+msgstr "Un établissement a une adhésion par exercice de cotisation."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/membership.py:0
+msgid ""
+"An establishment stays a member while it occupies its premises: its "
+"membership ends when the register says it left."
+msgstr "Un établissement reste membre tant qu'il occupe son local : son adhésion prend fin quand le registre dit qu'il est parti."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/membership.py:0
+msgid ""
+"An establishment's contact is its own member, one per occupation: it is not "
+"merged."
+msgstr "Le contact d'un établissement est un membre à lui seul, un par occupation : il ne se fusionne pas."
+
+#. module: bf_merchant_district_membership
+#: model:ir.model,name:bf_merchant_district_membership.model_bf_membership_assembly
+msgid "Assemblée des membres"
+msgstr "Assemblée des membres"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model,name:bf_merchant_district_membership.model_bf_membership_type
+msgid "Catégorie d'adhésion"
+msgstr "Catégorie d'adhésion"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model,name:bf_merchant_district_membership.model_bf_merchant_city_list
+msgid "City list"
+msgstr "Liste de la Ville"
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/occupation.py:0
+msgid "Contact person of the occupation"
+msgstr "Personne-ressource de l'occupation"
+
+#. module: bf_merchant_district_membership
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district_membership.view_bf_merchant_district_form_membership
+msgid "Create it"
+msgstr "La créer"
+
+#. module: bf_merchant_district_membership
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district_membership.view_bf_merchant_levy_form_membership
+msgid "Create the memberships"
+msgstr "Créer les adhésions"
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/city_list.py:0
+msgid "Create the memberships of %(levy)s first."
+msgstr "Créez d'abord les adhésions de %(levy)s."
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_membership__district_id
+msgid "District"
+msgstr "District"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_membership__occupation_id
+msgid "Establishment"
+msgstr "Établissement"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_merchant_occupation__establishment_partner_id
+msgid "Establishment contact"
+msgstr "Contact de l'établissement"
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/district.py:0
+msgid "Establishment of %(district)s"
+msgstr "Établissement de %(district)s"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model,name:bf_merchant_district_membership.model_bf_merchant_levy
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_membership__levy_id
+msgid "Levy year"
+msgstr "Exercice de cotisation"
+
+#. module: bf_merchant_district_membership
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district_membership.view_bf_merchant_occupation_form_membership
+msgid "Membership"
+msgstr "Adhésion"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_merchant_levy__membership_count
+msgid "Membership Count"
+msgstr "Nombre d'adhésions"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_merchant_district__membership_type_id
+msgid "Membership category"
+msgstr "Catégorie d'adhésion"
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/levy.py:0
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_merchant_levy__membership_ids
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_merchant_occupation__membership_ids
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district_membership.view_bf_merchant_levy_form_membership
+msgid "Memberships"
+msgstr "Adhésions"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_merchant_levy__memberships_created
+msgid "Memberships Created"
+msgstr "Adhésions créées"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model,name:bf_merchant_district_membership.model_bf_merchant_district
+msgid "Merchant district"
+msgstr "District commercial"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_membership_type__district_ids
+msgid "Merchant districts"
+msgstr "Districts commerciaux"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model,name:bf_merchant_district_membership.model_base_partner_merge_automatic_wizard
+msgid "Merge Partner Wizard"
+msgstr "Assistant de fusion de contacts"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model,name:bf_merchant_district_membership.model_bf_merchant_occupation
+msgid "Occupation of a premises"
+msgstr "Occupation d'un local"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_membership__city_list_id
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_membership_assembly_voter__city_list_id
+msgid "Paid on the list"
+msgstr "Payée selon la liste"
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/city_list.py:0
+msgid "Payments are read from an imported list of payers."
+msgstr "Les paiements se lisent sur une liste des payeurs importée."
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_membership__payment_source
+msgid "Payé par"
+msgstr "Payé par"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_membership__premises_id
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_membership_assembly_voter__premises_id
+msgid "Premises unit"
+msgstr "Local"
+
+#. module: bf_merchant_district_membership
+#: model_terms:ir.ui.view,arch_db:bf_merchant_district_membership.view_bf_merchant_city_list_form_membership
+msgid "Record the payments in the memberships"
+msgstr "Constater les paiements dans les adhésions"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,field_description:bf_merchant_district_membership.field_bf_membership__successor_of_id
+msgid "Succeeds"
+msgstr "Succède à"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields.selection,name:bf_merchant_district_membership.selection__bf_membership__payment_source__succession
+msgid "Succession of the previous occupant"
+msgstr "Succession de l'occupant précédent"
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/district.py:0
+msgid ""
+"The category of a merchant district follows the district and the law: "
+"%(fields)s do not change by hand."
+msgstr "La catégorie d'un district commercial suit le district et la loi : %(fields)s ne changent pas à la main."
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,help:bf_merchant_district_membership.field_bf_merchant_district__membership_type_id
+msgid ""
+"The category of the establishments' memberships: organizations, admitted by "
+"law, one vote each, over the district's fiscal year."
+msgstr "La catégorie des adhésions des établissements : des organisations, admises de plein droit, une voix chacune, sur l'exercice du district."
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields.selection,name:bf_merchant_district_membership.selection__bf_membership__payment_source__city
+msgid "The city (list of payers)"
+msgstr "La Ville (liste des payeurs)"
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,help:bf_merchant_district_membership.field_bf_membership__city_list_id
+#: model:ir.model.fields,help:bf_merchant_district_membership.field_bf_membership_assembly_voter__city_list_id
+msgid "The city's list of payers the payment was read from."
+msgstr "La liste des payeurs de la Ville où le paiement a été lu."
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,help:bf_merchant_district_membership.field_bf_merchant_levy__memberships_created
+msgid ""
+"The establishments of this year are members: every move entered in the "
+"register from now on updates their memberships."
+msgstr "Les établissements de cet exercice sont membres : tout déménagement saisi au registre met désormais leurs adhésions à jour."
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,help:bf_merchant_district_membership.field_bf_merchant_occupation__establishment_partner_id
+msgid ""
+"The member of the association: an organization under the business, named "
+"after the sign and placed at the premises. A business with two premises has "
+"two, and two votes."
+msgstr "Le membre de l'association : une organisation rattachée à l'entreprise, au nom de l'enseigne et à l'adresse du local. Une entreprise à deux locaux en a deux, et deux voix."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/membership.py:0
+msgid ""
+"The membership of an establishment follows the register and the city's "
+"lists: %(fields)s change by the district's passes, not by hand."
+msgstr "L'adhésion d'un établissement suit le registre et les listes de la Ville : %(fields)s changent par les passes du district, pas à la main."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/membership.py:0
+msgid ""
+"The membership of an establishment follows the register: it is not deleted "
+"by hand."
+msgstr "L'adhésion d'un établissement suit le registre : elle ne se supprime pas à la main."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/membership.py:0
+msgid ""
+"The membership of an establishment is created from an adopted levy year, not"
+" by hand."
+msgstr "L'adhésion d'un établissement se crée depuis un exercice de cotisation adopté, pas à la main."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/membership.py:0
+msgid ""
+"The membership of an establishment is not renewed: the next levy year "
+"creates the next one."
+msgstr "L'adhésion d'un établissement ne se renouvelle pas : l'exercice de cotisation suivant crée la suivante."
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,help:bf_merchant_district_membership.field_bf_membership__successor_of_id
+msgid ""
+"The membership of the previous occupant of the premises, whose rights and "
+"duties the new occupant takes over."
+msgstr "L'adhésion de l'occupant précédent du local, dont le nouvel occupant reprend les droits et obligations."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/levy.py:0
+msgid "The memberships of a levy year are created with their button only."
+msgstr "Les adhésions d'un exercice de cotisation se créent par leur bouton seulement."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/levy.py:0
+msgid "The occupant left the premises on %(day)s."
+msgstr "L'occupant a quitté le local le %(day)s."
+
+#. module: bf_merchant_district_membership
+#: model:ir.model.fields,help:bf_merchant_district_membership.field_bf_membership__occupation_id
+msgid ""
+"The occupation of a premises that makes this member: one membership, and one"
+" vote, per establishment."
+msgstr "L'occupation d'un local qui fait ce membre : une adhésion, et une voix, par établissement."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/occupation.py:0
+msgid "The occupation was deleted from the register."
+msgstr "L'occupation a été supprimée du registre."
+
+#. module: bf_merchant_district_membership
+#. odoo-python
+#: code:addons/bf_merchant_district_membership/models/levy.py:0
+msgid ""
+"The register no longer puts this occupant in the premises during the year."
+msgstr "Le registre ne place plus cet occupant dans le local pendant l'exercice."
+
+#. module: bf_merchant_district_membership
+#: model:ir.model,name:bf_merchant_district_membership.model_bf_membership_assembly_voter
+msgid "Votant à une assemblée"
+msgstr "Votant à une assemblée"

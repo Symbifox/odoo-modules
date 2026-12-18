@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The membership of an establishment follows the register and the city's lists:
+         no button changes it, no field is typed in. -->
+    <record id="view_membership_form_district" model="ir.ui.view">
+        <field name="name">bf.membership.form.district</field>
+        <field name="model">bf.membership</field>
+        <field name="inherit_id" ref="bf_membership.view_membership_form"/>
+        <field name="arch" type="xml">
+            <button name="action_accept" position="attributes">
+                <attribute name="invisible">state != 'draft' or occupation_id</attribute>
+            </button>
+            <button name="action_refuse" position="attributes">
+                <attribute name="invisible">state not in ('draft', 'waiting') or (state == 'waiting' and payment_state != 'to_pay') or occupation_id</attribute>
+            </button>
+            <button name="action_mark_paid" position="attributes">
+                <attribute name="invisible">payment_state != 'to_pay' or state in ('withdrawn', 'refused', 'draft') or occupation_id</attribute>
+            </button>
+            <button name="action_exempt" position="attributes">
+                <attribute name="invisible">payment_state != 'to_pay' or state in ('withdrawn', 'refused') or occupation_id</attribute>
+            </button>
+            <button name="action_renew" position="attributes">
+                <attribute name="invisible">state not in ('active', 'expired') or not date_end or occupation_id</attribute>
+            </button>
+            <button name="action_withdraw" position="attributes">
+                <attribute name="invisible">state not in ('draft', 'waiting', 'active') or occupation_id</attribute>
+            </button>
+            <button name="action_reset_draft" position="attributes">
+                <attribute name="invisible">state != 'refused' or occupation_id</attribute>
+            </button>
+            <field name="partner_id" position="attributes">
+                <attribute name="readonly">occupation_id</attribute>
+            </field>
+            <field name="type_id" position="attributes">
+                <attribute name="readonly">occupation_id</attribute>
+            </field>
+            <field name="date_start" position="attributes">
+                <attribute name="readonly">occupation_id</attribute>
+            </field>
+            <field name="date_end" position="attributes">
+                <attribute name="readonly">occupation_id</attribute>
+            </field>
+            <field name="payment_state" position="attributes">
+                <attribute name="readonly">occupation_id</attribute>
+            </field>
+            <field name="payment_source" position="attributes">
+                <attribute name="readonly">occupation_id</attribute>
+            </field>
+            <field name="payment_date" position="attributes">
+                <attribute name="readonly">occupation_id</attribute>
+            </field>
+            <field name="payment_reference" position="attributes">
+                <attribute name="readonly">occupation_id</attribute>
+            </field>
+            <field name="payment_reference" position="after">
+                <field name="occupation_id" invisible="not occupation_id"/>
+                <field name="premises_id" invisible="not occupation_id"/>
+                <field name="levy_id" invisible="not levy_id"/>
+                <field name="city_list_id" invisible="not city_list_id"/>
+                <field name="successor_of_id" invisible="not successor_of_id"/>
+            </field>
+        </field>
+    </record>
+</odoo>

@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**344 modules are BUSL-1.1.** The source is published and auditable, and **you
+**345 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -336,6 +336,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_membership_assembly_governance` | Membres : AGA et registre corporatif | 18.0.1.0.2 | BUSL-1.1 | A proposal adopted at a members' meeting is entered in the corporate governance resolution register, frozen as voted |
 | `bf_membership_portal` | Membres : portail, adhésion en ligne et répertoire | 18.0.1.2.3 | BUSL-1.1 | The member's portal: membership, renewal and online payment, membership card; a public application form and an opt-in member directory |
 | `bf_merchant_district` | Merchant district | 18.0.1.0.0 | BUSL-1.1 | The premises of a commercial district, who occupies them, the levy the city collects for the association, and the city's lists checked against the register |
+| `bf_merchant_district_membership` | Merchant district membership | 18.0.1.0.1 | BUSL-1.1 | One membership and one vote per establishment of a merchant district, paid as the city's list of payers says |
 | `bf_metronome` | Metronome - Time Management | 18.0.1.1.0 | LGPL-3 | Time management for each person: routines that protect their calendar every night (protected morning, no-meeting day, daily focus, weekly review), and a weekly reading of how the week really went, built from evidence rather than estimates, a Pomodoro timer with an intention per session, and shortened meetings. |
 | `bf_metronome_dnd` | Metronome - Do Not Disturb | 18.0.1.0.0 | LGPL-3 | Silences on-screen notices during a focus Pomodoro and, if the person wants it, during their Focus blocks (Metronome and Email Management together). |
 | `bf_multi_company_email` | Symbifox — Courriels multi-sociétés | 18.0.5.2.1 | LGPL-3 | Template-driven email signatures per company, quick footer links behind redirectable shortlinks, and a sender address per company |

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_assembly_voter_list_district" model="ir.ui.view">
+        <field name="name">bf.membership.assembly.voter.list.district</field>
+        <field name="model">bf.membership.assembly.voter</field>
+        <field name="inherit_id" ref="bf_membership_assembly.view_assembly_voter_list"/>
+        <field name="arch" type="xml">
+            <field name="member_id" position="after">
+                <field name="premises_id" optional="show"/>
+                <field name="city_list_id" optional="hide"/>
+            </field>
+        </field>
+    </record>
+</odoo>

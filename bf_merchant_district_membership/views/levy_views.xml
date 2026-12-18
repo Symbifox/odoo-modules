@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_merchant_levy_form_membership" model="ir.ui.view">
+        <field name="name">bf.merchant.levy.form.membership</field>
+        <field name="model">bf.merchant.levy</field>
+        <field name="inherit_id" ref="bf_merchant_district.view_bf_merchant_levy_form"/>
+        <field name="arch" type="xml">
+            <button name="action_reopen" position="before">
+                <button name="action_create_memberships" type="object"
+                        string="Create the memberships" class="btn-primary"
+                        invisible="state != 'adopted'" groups="bf_merchant_district.group_district_manager"/>
+            </button>
+            <button name="action_reopen" position="attributes">
+                <attribute name="invisible">state != 'adopted' or memberships_created</attribute>
+            </button>
+            <xpath expr="//sheet" position="inside">
+                <field name="memberships_created" invisible="1"/>
+            </xpath>
+            <xpath expr="//sheet/*[1]" position="before">
+                <div class="oe_button_box" name="button_box" invisible="not membership_count">
+                    <button name="action_view_memberships" type="object"
+                            class="oe_stat_button" icon="fa-users">
+                        <field name="membership_count" widget="statinfo" string="Memberships"/>
+                    </button>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_merchant_occupation_form_membership" model="ir.ui.view">
+        <field name="name">bf.merchant.occupation.form.membership</field>
+        <field name="model">bf.merchant.occupation</field>
+        <field name="inherit_id" ref="bf_merchant_district.view_bf_merchant_occupation_form"/>
+        <field name="arch" type="xml">
+            <field name="note" position="before">
+                <group string="Membership" name="membership">
+                    <field name="establishment_partner_id"/>
+                </group>
+                <field name="membership_ids" readonly="1">
+                    <list>
+                        <field name="levy_id"/>
+                        <field name="period_label"/>
+                        <field name="state"/>
+                        <field name="payment_state"/>
+                        <field name="city_list_id"/>
+                    </list>
+                </field>
+            </field>
+        </field>
+    </record>
+</odoo>

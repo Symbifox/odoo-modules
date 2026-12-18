@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_merchant_district_form_membership" model="ir.ui.view">
+        <field name="name">bf.merchant.district.form.membership</field>
+        <field name="model">bf.merchant.district</field>
+        <field name="inherit_id" ref="bf_merchant_district.view_bf_merchant_district_form"/>
+        <field name="arch" type="xml">
+            <field name="fiscal_start_day" position="after">
+                <label for="membership_type_id"/>
+                <div class="o_row">
+                    <field name="membership_type_id"/>
+                    <button name="action_create_membership_type" type="object"
+                            string="Create it" class="btn-link"
+                            invisible="membership_type_id" groups="bf_merchant_district.group_district_manager"/>
+                </div>
+            </field>
+        </field>
+    </record>
+</odoo>

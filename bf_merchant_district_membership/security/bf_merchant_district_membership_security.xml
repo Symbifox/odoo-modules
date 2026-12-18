@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The managers of the district keep its members and hold its assemblies. -->
+    <record id="bf_merchant_district.group_district_manager" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('bf_membership.group_membership_manager'))]"/>
+    </record>
+
+    <!-- The staff records the moves and reads the memberships of the establishments
+         only: never the other registers of the company, nor the assemblies. -->
+    <record id="rule_membership_district_user" model="ir.rule">
+        <field name="name">Membership: the district staff reads the establishments</field>
+        <field name="model_id" ref="bf_membership.model_bf_membership"/>
+        <field name="domain_force">[('occupation_id', '!=', False)]</field>
+        <field name="groups" eval="[(4, ref('bf_merchant_district.group_district_user'))]"/>
+    </record>
+    <record id="rule_membership_type_district_user" model="ir.rule">
+        <field name="name">Membership category: the district staff reads the districts'</field>
+        <field name="model_id" ref="bf_membership.model_bf_membership_type"/>
+        <field name="domain_force">[('district_ids', '!=', False)]</field>
+        <field name="groups" eval="[(4, ref('bf_merchant_district.group_district_user'))]"/>
+    </record>
+    <!-- Group rules add up: without these, a membership agent who is also district
+         staff would only see the establishments. -->
+    <record id="rule_membership_agent_all" model="ir.rule">
+        <field name="name">Membership: the membership agents read every register</field>
+        <field name="model_id" ref="bf_membership.model_bf_membership"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('bf_membership.group_membership_user'))]"/>
+    </record>
+    <record id="rule_membership_type_agent_all" model="ir.rule">
+        <field name="name">Membership category: the membership agents read every category</field>
+        <field name="model_id" ref="bf_membership.model_bf_membership_type"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('bf_membership.group_membership_user'))]"/>
+    </record>
+</odoo>
