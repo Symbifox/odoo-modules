@@ -134,7 +134,7 @@ class TestStateLock(AssemblyCase):
                             (self.agent, "cancelled"), (self.manager, "draft")):
             with self.assertRaises(UserError, msg=state) as caught:
                 assembly.with_user(user).write({"state": state})
-            self.assertIn("ne s'écrit pas", str(caught.exception))
+            self.assertIn("status cannot be written", str(caught.exception))
         self.env.invalidate_all()
         self.assertEqual(assembly.state, "closed")
         with self.assertRaises(UserError):
@@ -152,10 +152,10 @@ class TestStateLock(AssemblyCase):
         later = datetime.combine(self.meeting_day + relativedelta(days=7), time(16, 0))
         with self.assertRaises(UserError) as caught:
             client.write({"date": later, "record_date": self.today})
-        self.assertIn("ne changent plus", str(caught.exception))
+        self.assertIn("no longer change", str(caught.exception))
         with self.assertRaises(UserError) as caught:
             client.write({"state": "open"})
-        self.assertIn("ne s'écrit pas", str(caught.exception))
+        self.assertIn("status cannot be written", str(caught.exception))
         self.env.invalidate_all()
         self.assertEqual((assembly.state, assembly.record_date), ("closed", self.record_day))
 
@@ -172,7 +172,7 @@ class TestStateLock(AssemblyCase):
         for model, values in attempts:
             with self.assertRaises(UserError) as caught:
                 model.create(values)
-            self.assertIn("naît en brouillon", str(caught.exception))
+            self.assertIn("is created as a draft", str(caught.exception))
         self.assertEqual(Assembly.create(self._draft_values()).state, "draft")
 
     def test_assembly_officers_are_fixed_at_closing(self):
@@ -191,7 +191,7 @@ class TestStateLock(AssemblyCase):
         for field in ("chair_id", "secretary_id"):
             with self.assertRaises(UserError, msg=field) as caught:
                 assembly.with_user(self.agent).write({field: stranger.id})
-            self.assertIn("ne changent plus", str(caught.exception))
+            self.assertIn("no longer change", str(caught.exception))
         assembly.with_user(self.agent).write({
             "name": "AGA (essai, titre corrigé)", "location": "Salle B",
             "remote_url": "https://assemblee.example/aga"})
@@ -264,15 +264,47 @@ class TestMinutesReport(AssemblyCase):
         proposal = self._proposal(assembly, name="Élection du conseil (essai)")
         proposal.write({"votes_for": 5, "votes_against": 1})
         assembly.action_close()
-        html, _format = self.env["ir.actions.report"]._render_qweb_html(
+        html, _format = self.env["ir.actions.report"].with_context(lang="en_US")._render_qweb_html(
             "bf_membership_assembly.report_assembly_minutes", assembly.ids)
         html = html.decode()
         self.assertIn(assembly.name, html)
-        self.assertIn("Le quorum est atteint", html)
+        self.assertIn("Quorum is met", html)
         self.assertIn("Élection du conseil (essai)", html)
-        self.assertIn("Adoptée", html)
+        self.assertIn("Carried", html)
         self.assertIn("Carole Essai", html, "L'organisme vote par sa déléguée.")
+        self.assertIn("Certified true copy", html)
+
+    def test_minutes_read_in_french_from_the_delivered_catalogue(self):
+        """L'usage réel est un procès-verbal français. Le fr_CA posé par la
+        montée est effacé, puis rechargé du catalogue LIVRÉ (sinon un catalogue sans
+        les termes du rapport passerait). L'en-tête est en deux bras entiers."""
+        assembly = self._opened(chair_id=self.gilles.id)
+        self._attend(assembly, self.persons | self.member_org)
+        proposal = self._proposal(assembly, name="Élection du conseil (essai)")
+        proposal.write({"votes_for": 5, "votes_against": 1})
+        assembly.action_close()
+        view = self.env.ref("bf_membership_assembly.report_assembly_minutes")
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.env.cr.execute("UPDATE ir_ui_view SET arch_db = arch_db - 'fr_CA' WHERE id = %s", (view.id,))
+        self.env.cr.execute(
+            "UPDATE ir_act_report_xml SET print_report_name = print_report_name - 'fr_CA' WHERE report_name = %s",
+            ("bf_membership_assembly.report_assembly_minutes",))
+        self.env.invalidate_all()
+        self.env["ir.module.module"]._load_module_terms(["bf_membership_assembly"], ["fr_CA"], overwrite=True)
+        self.env.invalidate_all()
+        html, _format = self.env["ir.actions.report"].with_context(lang="fr_CA")._render_qweb_html(
+            "bf_membership_assembly.report_assembly_minutes", assembly.ids)
+        html = html.decode()
+        self.assertIn("Assemblée générale annuelle de", html)
+        self.assertIn(", tenue le", html)
+        self.assertIn("Le quorum est atteint.", html)
         self.assertIn("Certifié conforme", html)
+        self.assertNotIn("Annual general meeting of", html)
+        report = self.env["ir.actions.report"]._get_report("bf_membership_assembly.report_assembly_minutes")
+        # Le nom du fichier est un champ traduit : le catalogue livré le porte.
+        self.assertEqual(report.with_context(lang="fr_CA").print_report_name,
+                         "'Procès-verbal - %s' % object.name")
+        self.assertEqual(report.with_context(lang="en_US").print_report_name, "'Minutes - %s' % object.name")
 
 
 @tagged("post_install", "-at_install", "bf_membership_assembly")
@@ -292,12 +324,12 @@ class TestDocumentsTrace(AssemblyCase):
         as_agent.write({"attachment_ids": [Command.unlink(statements.id)]})
         self.env.invalidate_all()
         bodies = assembly.message_ids.filtered(lambda m: m.author_id == self.agent.partner_id).mapped("body")
-        self.assertTrue(any("Procès-verbal modifié" in b for b in bodies), bodies)
-        self.assertTrue(any("Pièce ajoutée : Rapport annuel (essai).pdf" in b for b in bodies), bodies)
-        self.assertTrue(any("Pièce retirée : États financiers (essai).pdf" in b for b in bodies), bodies)
+        self.assertTrue(any("Minutes edited" in b for b in bodies), bodies)
+        self.assertTrue(any("Attachment added: Rapport annuel (essai).pdf" in b for b in bodies), bodies)
+        self.assertTrue(any("Attachment removed: États financiers (essai).pdf" in b for b in bodies), bodies)
         draft = self._assembly(name="Brouillon (essai)")
         draft.with_user(self.agent).write({"minutes": "<p>Brouillon de procès-verbal (essai).</p>"})
-        self.assertFalse(draft.message_ids.filtered(lambda m: "Procès-verbal modifié" in (m.body or "")))
+        self.assertFalse(draft.message_ids.filtered(lambda m: "Minutes edited" in (m.body or "")))
 
     def test_documents_of_a_convened_assembly_are_not_replaced_or_deleted(self):
         """🔴 Dès la convocation, une pièce de l'assemblée accompagne l'avis : sa
@@ -309,10 +341,10 @@ class TestDocumentsTrace(AssemblyCase):
         for values in ({"raw": b"%PDF-1.4 autre contenu"}, {"res_id": other.id}):
             with self.assertRaises(UserError, msg=str(values)) as caught:
                 statements.write(values)
-            self.assertIn("ne se remplace ni ne se détache", str(caught.exception))
+            self.assertIn("cannot be replaced or detached", str(caught.exception))
         with self.assertRaises(UserError) as caught:
             statements.unlink()
-        self.assertIn("ne se supprime pas", str(caught.exception))
+        self.assertIn("cannot be deleted", str(caught.exception))
         statements.write({"name": "États financiers, version de l'avis (essai).pdf"})
         self.env.invalidate_all()
         self.assertEqual(statements.sudo().raw, b"%PDF-1.4 essai")
@@ -328,5 +360,5 @@ class TestDocumentsTrace(AssemblyCase):
         assembly = self._assembly().with_user(self.agent)
         with self.assertRaises(UserError) as caught:
             assembly.write({"attachment_ids": [Command.link(foreign.id)]})
-        self.assertIn("ne se joint pas", str(caught.exception))
+        self.assertIn("cannot be attached to the meeting", str(caught.exception))
         self.assertNotIn("Pièce privée", str(caught.exception))

@@ -111,13 +111,13 @@ class TestVoters(AssemblyCase):
         with self.assertRaises(UserError) as caught:
             self.env["bf.membership.assembly.voter"].create({
                 "assembly_id": assembly.id, "member_id": self.jules.id})
-        self.assertIn("gelée", str(caught.exception))
+        self.assertIn("frozen", str(caught.exception))
         member_org = self._line(assembly, self.member_org)
         self.assertIn(self.denis, member_org.allowed_representative_ids)
         other = (self.carole | self.denis) - member_org.representative_id
         with self.assertRaises(UserError) as caught:
             member_org.representative_id = other
-        self.assertIn("gelée", str(caught.exception))
+        self.assertIn("frozen", str(caught.exception))
         line.attendance = "remote"
         self.assertEqual(line.attendance, "remote", "Les présences se notent pendant l'assemblée.")
 
@@ -139,10 +139,10 @@ class TestVoters(AssemblyCase):
         self.env.invalidate_all()
         with self.assertRaises(UserError) as caught:
             jules.with_user(self.agent).write({"assembly_id": closed.id})
-        self.assertIn("ne change pas d'assemblée", str(caught.exception))
+        self.assertIn("cannot move to another meeting", str(caught.exception))
         with self.assertRaises(UserError) as caught:
             closed.with_user(self.agent).write({"voter_ids": [Command.link(jules.id)]})
-        self.assertIn("ne change pas d'assemblée", str(caught.exception))
+        self.assertIn("cannot move to another meeting", str(caught.exception))
         self.env.invalidate_all()
         self.assertEqual(jules.assembly_id, draft)
         self.assertEqual(closed.voter_count, before)
@@ -164,12 +164,12 @@ class TestVoters(AssemblyCase):
         stranger = self.env["res.partner"].create({"name": "Personne non membre (essai)"})
         cases = (
             # Une personne non membre, qui cite l'adhésion d'une autre.
-            (stranger, alice_membership, "n'est pas celle de"),
+            (stranger, alice_membership, "is not that of"),
             # Henri vote, mais l'adhésion citée n'est pas la sienne.
-            (self.henri, alice_membership, "n'est pas celle de"),
+            (self.henri, alice_membership, "is not that of"),
             # Sa propre adhésion, mais entrée après la date de référence.
-            (self.jules, self.jules.membership_ids, "ne vote pas"),
-            (self.henri, self.env["bf.membership"], "doit citer"),
+            (self.jules, self.jules.membership_ids, "does not vote"),
+            (self.henri, self.env["bf.membership"], "must cite"),
         )
         for member, membership, message in cases:
             with self.assertRaises(ValidationError, msg=member.name) as caught:
@@ -179,7 +179,7 @@ class TestVoters(AssemblyCase):
         line = Voter.create({"assembly_id": assembly.id, "member_id": self.henri.id,
                              "membership_id": henri_membership.id})
         self.assertEqual(line.member_id, self.henri)
-        logs = assembly.message_ids.filtered(lambda m: "Ajout à la main" in (m.body or ""))
+        logs = assembly.message_ids.filtered(lambda m: "Added by hand" in (m.body or ""))
         self.assertEqual(len(logs), 1, "Un ajout à la main, une trace au fil.")
         self.assertIn("Henri Essai", logs.body)
         self.assertEqual(logs.author_id, self.agent.partner_id)
@@ -187,10 +187,10 @@ class TestVoters(AssemblyCase):
         alice = self._line(assembly, self.alice).with_user(self.agent)
         with self.assertRaises(UserError) as caught:
             alice.write({"member_id": stranger.id})
-        self.assertIn("ne change pas de membre", str(caught.exception))
+        self.assertIn("cannot change member", str(caught.exception))
         with self.assertRaises(ValidationError) as caught:
             alice.write({"membership_id": henri_membership.id})
-        self.assertIn("n'est pas celle de", str(caught.exception))
+        self.assertIn("is not that of", str(caught.exception))
 
 
     def test_grace_and_channel_of_a_line_added_by_hand_are_computed(self):
@@ -210,13 +210,13 @@ class TestVoters(AssemblyCase):
                        dict(added[self.alice], notice_channel="post")):
             with self.assertRaises(UserError) as caught:
                 Voter.create(values)
-            self.assertIn("se calculent", str(caught.exception))
+            self.assertIn("are computed", str(caught.exception))
         karine, alice = Voter.create(added[self.karine]), Voter.create(added[self.alice])
         self.assertEqual((karine.in_grace, karine.notice_channel), (True, "post"))
         self.assertEqual((alice.in_grace, alice.notice_channel), (False, "email"))
         with self.assertRaises(UserError) as caught:
             karine.write({"in_grace": False})
-        self.assertIn("se calculent", str(caught.exception))
+        self.assertIn("are computed", str(caught.exception))
 
     def test_a_line_removed_by_hand_is_traced(self):
         """Après la convocation, une ligne retirée à la main se trace au fil de
@@ -224,7 +224,7 @@ class TestVoters(AssemblyCase):
         bâtie retire est dite par son propre message."""
         assembly = self._convened()
         self._line(assembly, self.henri).with_user(self.agent).unlink()
-        traces = assembly.message_ids.filtered(lambda m: "Retrait à la main" in (m.body or ""))
+        traces = assembly.message_ids.filtered(lambda m: "Removed by hand" in (m.body or ""))
         self.assertEqual(len(traces), 1, "Un retrait à la main, une trace au fil.")
         self.assertIn("Henri Essai", traces.body)
         self.assertEqual(traces.author_id, self.agent.partner_id)
@@ -232,7 +232,7 @@ class TestVoters(AssemblyCase):
         self.bruno.membership_ids._withdraw(self.today, "Démission par lettre")
         assembly.with_user(self.agent).action_build_voters()
         self.assertFalse(self._line(assembly, self.bruno))
-        traces = assembly.message_ids.filtered(lambda m: "Retrait à la main" in (m.body or ""))
+        traces = assembly.message_ids.filtered(lambda m: "Removed by hand" in (m.body or ""))
         self.assertEqual(len(traces), 1)
 
 
@@ -263,7 +263,7 @@ class TestPartnerMerge(AssemblyCase):
         # Bruno fusionné dans Alice, qui figure déjà à la même liste.
         with self.assertRaises(UserError) as caught:
             self._merge(self.bruno, self.alice)
-        self.assertIn("liste des votants", str(caught.exception))
+        self.assertIn("list of voters", str(caught.exception))
         # Carole, qui vote pour l'organisme, fusionnée dans Denis.
         with self.assertRaises(UserError):
             self._merge(self.carole, self.denis)
@@ -304,7 +304,7 @@ class TestPartnerMerge(AssemblyCase):
         contacts = new_test_user(self.env, login="fusion_contacts_assemblee", groups=",".join(groups),
                                  context={"no_reset_password": True})
         Merge = self.env["base.partner.merge.automatic.wizard"]
-        neutral = "Ces contacts ne peuvent pas être fusionnés avec vos droits"
+        neutral = "These contacts cannot be merged with your access rights"
         self.member_org.delegate_ids.filtered(lambda d: d.partner_id == self.carole).unlink()
         for source, kept in ((self.bruno, self.alice), (self.carole, self.denis)):
             with self.assertRaises(UserError, msg=source.name) as caught:
@@ -354,7 +354,7 @@ class TestHeldContacts(AssemblyCase):
         self.assertEqual(proposal.with_context(active_test=False).scrutineer_ids, scrutineer)
         notes = " ".join(assembly.message_ids.mapped("body"))
         for partner in (self.carole, chair, scrutineer):
-            self.assertIn("%s : contact archivé" % partner.name, notes)
+            self.assertIn("%s: contact archived" % partner.name, notes)
 
     def test_the_role_reads_why_an_officer_is_not_deleted(self):
         """Avec le rôle Membres, supprimer la présidente d'une assemblée close
@@ -368,7 +368,7 @@ class TestHeldContacts(AssemblyCase):
             groups="bf_membership.group_membership_user,base.group_partner_manager")
         with self.assertRaises(UserError) as caught:
             chair.with_user(agent).unlink()
-        self.assertIn("Archivez plutôt ce contact", str(caught.exception))
+        self.assertIn("Archive this contact instead", str(caught.exception))
         self.env.invalidate_all()
         self.assertTrue(chair.active)
         self.assertEqual(assembly.chair_id, chair)
@@ -379,6 +379,6 @@ class TestHeldContacts(AssemblyCase):
         assembly = self._convened()
         self.bruno.membership_ids._withdraw(self.today, "Démission par lettre")
         assembly.with_user(self.agent).action_build_voters()
-        logs = assembly.message_ids.filtered(lambda m: "Retirés de la liste" in (m.body or ""))
+        logs = assembly.message_ids.filtered(lambda m: "Removed from the list" in (m.body or ""))
         self.assertEqual(len(logs), 1)
         self.assertIn("Bruno Essai", logs.body)

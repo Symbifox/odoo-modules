@@ -21,14 +21,14 @@ class TestNotice(AssemblyCase):
         assembly = self._assembly(date=self._at(5))
         with self.assertRaises(UserError) as caught:
             assembly.action_convene()
-        self.assertIn("au moins 10", str(caught.exception))
+        self.assertIn("at least 10", str(caught.exception))
         self.assertEqual(assembly.state, "draft")
 
     def test_notice_too_long_is_refused(self):
         assembly = self._assembly(date=self._at(60))
         with self.assertRaises(UserError) as caught:
             assembly.action_convene()
-        self.assertIn("au plus 45", str(caught.exception))
+        self.assertIn("at most 45", str(caught.exception))
 
     def test_bounds_at_the_limit_pass(self):
         self.assertEqual(self._convened(date=self._at(10)).state, "convened")
@@ -53,13 +53,13 @@ class TestNotice(AssemblyCase):
                             (Assembly.with_context(default_notice_date=antidated), values)):
             with self.assertRaises(UserError) as caught:
                 model.create(vals)
-            self.assertIn("se fixe par la convocation", str(caught.exception))
+            self.assertIn("is set by convening", str(caught.exception))
         assembly = Assembly.create(values)
         with self.assertRaises(UserError):
             assembly.write({"notice_date": antidated})
         with self.assertRaises(UserError) as caught:
             assembly.action_convene()
-        self.assertIn("au moins 10", str(caught.exception), "Le délai se compte sur le jour réel.")
+        self.assertIn("at least 10", str(caught.exception), "Le délai se compte sur le jour réel.")
 
     def test_annual_notice_needs_the_financial_statements(self):
         with self.assertRaises(UserError):
@@ -152,7 +152,7 @@ class TestNotice(AssemblyCase):
         self.env.invalidate_all()
         with self.assertRaises(UserError) as caught:
             alice.with_user(self.agent).write({"notice_channel": "post"})
-        self.assertIn("canal", str(caught.exception))
+        self.assertIn("notice channel", str(caught.exception))
         assembly.action_reset_draft()
         assembly.action_build_voters()
         self.assertEqual(alice.notice_channel, "post")
@@ -194,7 +194,7 @@ class TestNotice(AssemblyCase):
         self.assertIn(self.gilles, mails.recipient_ids)
         self.assertNotIn(self.alice, mails.recipient_ids)
         self.assertEqual(self._line(assembly, self.alice).notice_channel, "post")
-        logs = assembly.message_ids.filtered(lambda m: "Avis par la poste, et non par courriel" in (m.body or ""))
+        logs = assembly.message_ids.filtered(lambda m: "Notice by post, not by email" in (m.body or ""))
         self.assertIn("Alice Essai", logs.body)
 
     def test_the_notice_email_is_not_presented_as_internal(self):
@@ -204,6 +204,9 @@ class TestNotice(AssemblyCase):
         interne de l'assemblée, rendue dans la même mise en page, le garde."""
         markers = ("Internal communication", "Communication interne")
         assembly = self._assembly()
+        # L'avis parle la langue de l'organisme (le gabarit lit celle-ci) : épinglée.
+        self.env["res.lang"]._activate_lang("en_US")
+        assembly.company_id.partner_id.lang = "en_US"
         action = assembly.action_convene()
         composer = self.env["mail.compose.message"].with_context(action["context"]).create({})
         before = self.env["mail.mail"].sudo().search([])
@@ -211,7 +214,7 @@ class TestNotice(AssemblyCase):
         notices = self.env["mail.mail"].sudo().search([]) - before
         self.assertIn(self.alice, notices.recipient_ids)
         for body in notices.mapped("body_html"):
-            self.assertIn("vous convoque", body)
+            self.assertIn("hereby gives you notice", body)
             for marker in markers:
                 self.assertNotIn(marker, body)
         before = self.env["mail.mail"].sudo().search([])
@@ -229,6 +232,9 @@ class TestNotice(AssemblyCase):
         page de l'avis ; aucun message du fil ne porte la liste des
         destinataires, et la note de décompte ne nomme personne."""
         assembly = self._assembly()
+        # L'avis parle la langue de l'organisme (le gabarit lit celle-ci) : épinglée.
+        self.env["res.lang"]._activate_lang("en_US")
+        assembly.company_id.partner_id.lang = "en_US"
         action = assembly.action_convene()
         composer = self.env["mail.compose.message"].with_context(action["context"]).create({})
         before = self.env["mail.mail"].sudo().search([])
@@ -239,12 +245,12 @@ class TestNotice(AssemblyCase):
         for mail in mails:
             self.assertEqual(len(mail.recipient_ids), 1, "Un courriel ne porte qu'un destinataire.")
             self.assertEqual(mail.attachment_ids, assembly.attachment_ids, "Les pièces suivent.")
-            self.assertIn("vous convoque", mail.body_html)
+            self.assertIn("hereby gives you notice", mail.body_html)
         messages = self.env["mail.message"].sudo().search([("model", "=", assembly._name), ("res_id", "=", assembly.id)])
         self.assertFalse(messages.partner_ids, "Un message du fil porte des destinataires.")
-        log = messages.filtered(lambda m: "Avis de convocation envoyé" in (m.body or ""))
+        log = messages.filtered(lambda m: "Notice of meeting sent" in (m.body or ""))
         self.assertEqual(len(log), 1)
-        self.assertIn("2 membre(s)", log.body)
+        self.assertIn("2 member(s)", log.body)
         self.assertNotIn("Alice Essai", log.body)
 
     def test_a_convened_employee_reads_no_other_recipient(self):
@@ -280,7 +286,7 @@ class TestNotice(AssemblyCase):
         composer.partner_ids = [Command.set((self.alice | self.gilles | stranger).ids)]
         with self.assertRaises(UserError) as caught:
             composer.with_context(action["context"], mail_notify_force_send=False).action_send_mail()
-        self.assertIn("ne figure pas à la liste", str(caught.exception))
+        self.assertIn("is not on the list of voters", str(caught.exception))
         composer.partner_ids = [Command.set(self.alice.ids)]
         before = self.env["mail.mail"].sudo().search([])
         composer.with_context(action["context"], mail_notify_force_send=False).action_send_mail()
@@ -290,11 +296,11 @@ class TestNotice(AssemblyCase):
         self.assertTrue(alice.notice_sent_at, "La ligne avisée porte la date de l'envoi.")
         self.assertFalse(gilles.notice_sent_at)
         self.assertEqual(gilles.notice_channel, "post", "Gilles n'a rien reçu : son avis part par la poste.")
-        logs = assembly.message_ids.filtered(lambda m: "retirés des destinataires" in (m.body or ""))
+        logs = assembly.message_ids.filtered(lambda m: "removed from the email recipients" in (m.body or ""))
         self.assertIn("Gilles Essai", logs.body)
         with self.assertRaises(UserError) as caught:
             alice.with_user(self.agent).write({"notice_sent_at": False})
-        self.assertIn("ne se saisit pas", str(caught.exception))
+        self.assertIn("cannot be entered", str(caught.exception))
         draft = self._assembly(name="Brouillon (essai)")
         forged = {"default_model": draft._name, "default_res_ids": draft.ids,
                   "default_composition_mode": "comment", "default_partner_ids": self.alice.ids,
@@ -302,7 +308,7 @@ class TestNotice(AssemblyCase):
         composer = self.env["mail.compose.message"].with_context(forged).create({})
         with self.assertRaises(UserError) as caught:
             composer.with_context(forged, mail_notify_force_send=False).action_send_mail()
-        self.assertIn("une fois l'assemblée convoquée", str(caught.exception))
+        self.assertIn("once the meeting is convened", str(caught.exception))
 
     def _send(self, assembly, partners=None):
         action = assembly.action_notice_email() if assembly.state == "convened" else assembly.action_convene()
@@ -326,10 +332,10 @@ class TestNotice(AssemblyCase):
         self.assertEqual(mails.recipient_ids, self.alice)
         self.env.invalidate_all()
         self.assertEqual((gilles.notice_channel, gilles.notice_sent_at), ("email", first))
-        logs = assembly.message_ids.filtered(lambda m: "déjà avisé" in (m.body or ""))
+        logs = assembly.message_ids.filtered(lambda m: "already notified" in (m.body or ""))
         self.assertEqual(len(logs), 1)
         self.assertNotIn("Gilles Essai", logs.body)
-        self.assertFalse(assembly.message_ids.filtered(lambda m: "retirés des destinataires" in (m.body or "")))
+        self.assertFalse(assembly.message_ids.filtered(lambda m: "removed from the email recipients" in (m.body or "")))
 
     def test_reset_to_draft_clears_the_proof_of_notice(self):
         """Remise en brouillon : la preuve de l'avis précédent s'efface des
@@ -341,7 +347,7 @@ class TestNotice(AssemblyCase):
         assembly.with_user(self.agent).action_reset_draft()
         self.env.invalidate_all()
         self.assertFalse(assembly.voter_ids.filtered("notice_sent_at"))
-        self.assertTrue(assembly.message_ids.filtered(lambda m: "dates d'envoi de l'avis précédent" in (m.body or "")))
+        self.assertTrue(assembly.message_ids.filtered(lambda m: "sending dates of the previous notice" in (m.body or "")))
 
     def test_no_notice_through_a_mass_mailing(self):
         """L'avis ne part pas par un envoi de masse, qui échapperait aux gardes de
@@ -355,7 +361,7 @@ class TestNotice(AssemblyCase):
         before = self.env["mail.mail"].sudo().search([])
         with self.assertRaises(UserError) as caught:
             composer.with_context(forged, mail_notify_force_send=False).action_send_mail()
-        self.assertIn("envoi de masse", str(caught.exception))
+        self.assertIn("mass mailing", str(caught.exception))
         self.assertFalse(self.env["mail.mail"].sudo().search([]) - before)
 
     def test_the_notice_template_leaves_only_by_the_guarded_sending(self):
@@ -385,7 +391,7 @@ class TestNotice(AssemblyCase):
         for number, attempt in enumerate(attempts):
             with self.assertRaises(UserError, msg=str(number)) as caught:
                 attempt()
-            self.assertIn("pas autrement", str(caught.exception), number)
+            self.assertIn("in no other way", str(caught.exception), number)
         self.assertFalse(self.env["mail.mail"].sudo().search([]) - mails_before)
         posted = self.env["mail.message"].sudo().search([("model", "=", draft._name)]) - messages_before
         self.assertFalse(posted.partner_ids)

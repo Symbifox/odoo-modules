@@ -9,8 +9,9 @@ Nothing in Odoo Community holds a members' meeting: Odoo's `membership` module
 knows a fee, not a voting right. The base `bf_membership` keeps the register;
 this add-on builds on it and changes nothing in it.
 
-The interface, the notice template and the minutes are in French; the labels
-below are quoted as they appear on screen.
+The interface, the notice template and the minutes are written in English and
+ship a complete French (`fr_CA`) catalogue. The labels below are quoted as a
+French-speaking user sees them.
 
 ## How a meeting runs
 
@@ -112,8 +113,9 @@ notices, « Convoquer » opens the list of postal notices instead.
 
 The notice is rendered in the **organisation's language** (the language of
 the company's contact), not in the language of the person who sends it: its
-dates are spelled in that language. The template's text ships in French, and
-uses its translation for that language when one exists. The composer is
+dates are spelled in that language. The template is written in English and
+ships its French translation; it uses the translation for that language when
+one exists. The composer is
 there to review the notice; it posts nothing in the thread, so no member
 convened becomes a follower of the assembly (otherwise they would then receive
 by email every internal note written on the record).
@@ -506,15 +508,29 @@ What remains true, and is assumed:
 * **An archived scrutineer stays linked to the proposal but is no longer
   shown** in the list of scrutineers (Odoo hides archived contacts in such a
   list). The chair and secretary are always shown.
-* **The notice text ships in French** and uses its translation in the
-  organisation's language when one exists; dates follow that language.
+* **The notice text ships in English and French** (`fr_CA`); an organisation
+  in another language reads the English text. Dates follow that language.
 * **The secret ballot is held on paper** (see above), and a members'
   requisition of a special meeting is not tracked.
 * **The legal references cited must be checked with counsel.**
 
 ## Changelog
 
+- **18.0.1.0.4**: the source is English, with a complete `fr_CA` catalogue (see
+  « Languages »). The minutes header and their file name follow the reader's
+  language.
 - **18.0.1.0.3**: first public release.
+
+## Languages (v18.0.1.0.4)
+
+The module is written in English and ships a complete `fr_CA` catalogue: a French-speaking
+user reads it in French, an English-speaking one (`en_US`, `en_CA`) in English. The notice
+is written in the organisation's language; the minutes, their header and their file name
+follow the language of whoever prints them.
+
+On upgrade, the migration switches the shipped notice template to English only while it
+still carries the text the module shipped; a template edited by hand is left as it is, and
+its French stays readable.
 
 ## License
 
@@ -526,6 +542,6 @@ manifest schema has no BUSL value; the `LICENSE` file governs.
   operations. Providing it to third parties as a product or service (hosted,
   managed or resold) requires a separate written agreement with the Licensor.
 * Each version converts to LGPL-3.0-or-later at its Change Date; for this
-  version, `LICENSE` sets 2028-10-01.
+  version, `LICENSE` sets 2028-12-18.
 
 See `LICENSE` for the full terms.

@@ -41,9 +41,11 @@ class IrAttachment(models.Model):
                 same_binding = all(piece[f] == vals[f] for f in rebinding)
                 if touched - {"res_model", "res_id"} or not same_binding:
                     raise UserError(_(
-                        "La pièce « %s » accompagne l'avis d'une assemblée convoquée : elle "
-                        "ne se remplace ni ne se détache. Retirez-la de la liste des documents "
-                        "de l'assemblée, ce que le fil consigne, et joignez la nouvelle.",
+                        "Attachment “%s” accompanies the notice of a "
+                        "convened meeting: it cannot be replaced or "
+                        "detached. Remove it from the meeting's document "
+                        "list, which the chatter records, and attach the "
+                        "new one.",
                         piece.name))
         return super().write(vals)
 
@@ -51,7 +53,7 @@ class IrAttachment(models.Model):
         held = self._assembly_held()
         if held:
             raise UserError(_(
-                "La pièce « %s » accompagne l'avis d'une assemblée convoquée : elle ne "
-                "se supprime pas. Retirez-la de la liste des documents de l'assemblée, ce "
-                "que le fil consigne.", held[0].name))
+                "Attachment “%s” accompanies the notice of a convened "
+                "meeting: it cannot be deleted. Remove it from the "
+                "meeting's document list, which the chatter records.", held[0].name))
         return super().unlink()

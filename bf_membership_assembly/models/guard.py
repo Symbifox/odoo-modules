@@ -24,4 +24,5 @@ def check_computed_not_written(model, field_names):
         labels = ", ".join(model._fields[name]._description_string(model.env) for name in written)
         # `env._` et non `_` : hors d'une méthode de modèle, `_` ne trouve pas
         # la langue de la personne et laisserait le message sans traduction.
-        raise UserError(model.env._("Ces champs se calculent ; ils ne s'écrivent pas : %s.", labels))
+        raise UserError(model.env._("These fields are computed; they "
+                                    "cannot be written: %s.", labels))

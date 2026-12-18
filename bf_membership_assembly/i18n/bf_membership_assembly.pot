@@ -1,0 +1,2307 @@
+# Translation template for Membres : AGA et votes.
+# The module's source strings are written in English.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_membership_assembly 18.0.1.0.4\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 12:24+0000\n"
+"PO-Revision-Date: 2026-12-18 12:24+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+
+#. module: bf_membership_assembly
+#: model:mail.template,body_html:bf_membership_assembly.mail_template_assembly_notice
+msgid ""
+"\n"
+"    <p>Hello,</p>\n"
+"    <p>\n"
+"        <t t-out=\"object.company_id.name or ''\"/> hereby gives you notice of its\n"
+"        <t t-if=\"object.kind == 'annual'\">annual general meeting</t><t t-else=\"\">special meeting</t>,\n"
+"        “<t t-out=\"object.name or ''\"/>”, to be held on <t t-out=\"object.date_label or ''\"/>.\n"
+"    </p>\n"
+"    <p t-if=\"object.location\">Location: <t t-out=\"object.location or ''\"/></p>\n"
+"    <p t-if=\"object.remote_url\">To attend remotely: <t t-out=\"object.remote_url or ''\"/></p>\n"
+"    <p t-if=\"object.record_date\">\n"
+"        Individual members and member organizations in good standing on\n"
+"        <t t-out=\"format_date(object.record_date) or ''\"/> are entitled to vote.\n"
+"    </p>\n"
+"    <p t-if=\"object.proxy_allowed\">\n"
+"        If you cannot attend, you may give a written proxy\n"
+"        to another member who is present at the meeting.\n"
+"    </p>\n"
+"    <p t-if=\"object.attachment_ids\">\n"
+"        The meeting documents are attached to this email<t t-if=\"object.kind == 'annual'\">,\n"
+"        including the financial statements</t>.\n"
+"    </p>\n"
+"    <p>We look forward to seeing you there,<br/><t t-out=\"object.company_id.name or ''\"/></p>\n"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "% of votes cast)"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid ""
+"%(counted)s ballots counted for %(issued)s ballots issued: you cannot count "
+"more ballots than were issued."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid ""
+"%(counted)s votes counted for %(voices)s voters present or represented. "
+"Correct the attendance or the count."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "%(day)s at %(time)s"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "%(field)s: %(new)s"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid "%(field)s: %(old)s → %(new)s"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid ""
+"%(for)s for, %(against)s against: %(rule)s is required. Abstentions "
+"(%(abstain)s) do not count."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"%(holder)s would hold %(n)s proxies; the cap is %(cap)s per proxy holder, "
+"all of their lines included."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"%(m)s other member(s), already notified by email (%(days)s), did not receive"
+" this resend and keep their sending date."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid "%(member)s (%(changes)s)"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid ""
+"%(member)s does not vote on the record date of %(day)s: no settled "
+"membership, in a voting category, covers that day."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid ""
+"%(name)s holds %(n)s proxy(ies): withdraw them before recording an absence "
+"or a proxy on this line. A proxy cannot be passed on in a chain."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/partner_merge.py:0
+msgid ""
+"%(names)s is on the list of voters of a convened, open or closed meeting "
+"(%(assemblies)s). Merging would rewrite their line, or delete it along with "
+"its ballots. Keep this contact instead, and merge the other one into it if "
+"it is on none of these lists."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "%(old)s → %(new)s"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/res_partner.py:0
+msgid "%(partner)s: contact archived instead of deleted, by %(who)s."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid "%(person)s for %(org)s"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid ""
+"%(person)s is not a voting delegate of %(org)s in office on the record date "
+"or on the day of the meeting."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid ""
+"%(role)s must have their attendance recorded, on site or remote; %(name)s "
+"does not."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/ballot.py:0
+msgid ""
+"%(voter)s has already received their ballot for “%(proposal)s”: one ballot "
+"per voter, proxy included."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/res_partner.py:0
+msgid ""
+"%s chairs, acts as secretary, serves as scrutineer or has received a ballot "
+"at a meeting that is no longer a draft: deleting this contact would empty "
+"that link. Archive this contact instead."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid ""
+"%s has already given their own proxy: a proxy cannot be passed on in a "
+"chain."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/ballot.py:0
+msgid ""
+"%s has no vote to exercise (no attendance recorded, no proxy holder "
+"present): no ballot."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid ""
+"%s has no voting delegate: appoint one before recording the organization as "
+"present or represented."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid "%s holds proxies: withdraw them first."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"%s is not on the list of voters to be notified by email: the notice of "
+"meeting is not sent to them. Remove this person from the recipients."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "%s must be on the list of voters of this meeting."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"%s no longer votes on the record date but holds proxies: withdraw them "
+"first."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"%s proxy(ies) are already recorded: withdraw them before disallowing "
+"proxies."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.actions.report,print_report_name:bf_membership_assembly.action_report_assembly_minutes
+msgid "'Minutes - %s' % object.name"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "(at least"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "(including"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid "(none)"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid ", held on"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid ", that is"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid ""
+".\n"
+"                                Required majority:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid ""
+".\n"
+"                            Required quorum:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "2026 Annual General Meeting"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid ""
+";\n"
+"                                    ballots issued:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid ""
+";\n"
+"                                abstentions:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid ""
+";\n"
+"                            votes present or represented:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "; against:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "; spoiled ballots:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/ballot.py:0
+msgid "A ballot can only be taken back during the meeting."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"A convened or held meeting cannot be deleted: cancel it, or keep it on "
+"record."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly__quorum_mode__majority
+msgid "A majority of voters"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"A meeting is created as a draft. It is then convened with its button, which "
+"checks the notice period and the attached documents."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"A meeting's status cannot be written: it changes through its buttons "
+"(convene, open, close, cancel, reset to draft), which run the checks."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid ""
+"A motion cannot move to another meeting. Submit it again to the other "
+"meeting."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "A motion must be seconded by someone other than its mover."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"A notice dated %(notice)s leaves only %(days)s day(s) before the meeting of "
+"%(day)s; at least %(min)s are required. Postpone the meeting."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"A notice dated %(notice)s precedes the meeting of %(day)s by %(days)s days; "
+"at most %(max)s are allowed. A notice sent too early is no better than a "
+"late one: convene later."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly__quorum_mode__count
+msgid "A number of voters"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly__quorum_mode__percent
+msgid "A percentage of voters"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid "A proxy cannot be given to oneself."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid "A proxy names its proxy holder."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "A quorum by number requires at least one person."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "A quorum by percentage is between 0 and 100%."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid ""
+"A result has been entered for “%s”: its required majority no longer changes."
+" Bring the question as a new motion."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "A result is entered during the meeting, once it is open."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "A show-of-hands vote has no spoiled ballots."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "A vote count is never negative."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid ""
+"A voter line cannot change member: remove it and add the line for the right "
+"member."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid ""
+"A voter line cannot move to another meeting. Build the other meeting's list "
+"from the register."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly_voter__attendance__absent
+msgid "Absent"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_voter_search
+msgid "Absentees"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__votes_abstain
+msgid "Abstentions"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid ""
+"Added by hand to the list of voters, outside the list built from the "
+"register: %s."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "Added to the list: %s."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__street
+msgid "Address"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__street2
+msgid "Address (continued)"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__notice_days
+msgid "Advance notice (days)"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__votes_against
+msgid "Against"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__attachment_ids
+msgid ""
+"Agenda, financial statements, draft by-law. They accompany the notice by "
+"email. C.C.Q. art. 347: the notice of the annual meeting is accompanied by "
+"the financial statements."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid ""
+"Agenda, financial statements, draft by-laws: they accompany\n"
+"                                the notice by email."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "An attachment you cannot read cannot be attached to the meeting."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid ""
+"An individual member votes in person; to be represented, they give a proxy."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/ballot.py:0
+msgid ""
+"An issued ballot cannot be modified. If it was issued by mistake, take it "
+"back before the count."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/ballot.py:0
+msgid "An issued ballot names its motion and its voter."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "An open or closed meeting cannot be cancelled."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly__kind__annual
+msgid "Annual"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Annual general meeting of"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_search
+msgid "Annual meetings"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_proposal_form
+msgid "Approval of the 2025-2026 financial statements"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly_voter__member_number
+msgid ""
+"Assigned with the first membership and kept for good, even after leaving: a "
+"former member who comes back gets their number back."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__quorum_percent
+msgid ""
+"At least this percentage of the voters on the list, rounded up to the next "
+"person."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly_proposal__majority_percent
+msgid ""
+"At least this percentage of the votes cast, between 50% (exclusive) and "
+"100%. Below 50%, a motion and its opposite could both be carried."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__attachment_ids
+msgid "Attached documents"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "Attachment added: %s."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "Attachment removed: %s."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/ir_attachment.py:0
+msgid ""
+"Attachment “%s” accompanies the notice of a convened meeting: it cannot be "
+"deleted. Remove it from the meeting's document list, which the chatter "
+"records."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/ir_attachment.py:0
+msgid ""
+"Attachment “%s” accompanies the notice of a convened meeting: it cannot be "
+"replaced or detached. Remove it from the meeting's document list, which the "
+"chatter records, and attach the new one."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__attendance
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_voter_search
+msgid "Attendance"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid "Attendance and proxies: %s."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly_voter__has_voice
+msgid ""
+"Attendance recorded, on site or remote, or proxy given to a proxy holder "
+"whose attendance is recorded."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__present_count
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_voter_search
+msgid "Attendees"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Attendees:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model,name:bf_membership_assembly.model_bf_membership_assembly_ballot
+msgid "Ballot issued (secret ballot register)"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/ballot.py:0
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "Ballots are issued during the meeting, once it is open."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__ballot_ids
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_proposal_form
+msgid "Ballots issued"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Build the list of voters"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__quorum_mode
+msgid ""
+"By default, a majority of the voters (C.C.Q. art. 349, suppletive rules). "
+"By-laws often set a number (“15 members present”) or a percentage. The "
+"quorum counts voters present, on site or remote, and those represented by "
+"proxy."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_ballot__via_proxy
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly_voter__attendance__proxy
+msgid "By proxy"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__notice_min_days
+msgid ""
+"C.C.Q. art. 346: at least 10 days before the meeting. A federal not-for-"
+"profit corporation (CNCA): at least 21 days. The organization's by-laws may "
+"provide otherwise."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__notice_max_days
+msgid ""
+"C.C.Q. art. 346: at most 45 days before the meeting. A federal not-for-"
+"profit corporation (CNCA): at most 60 days, and 35 if the notice is sent by "
+"email; set 35 in that case."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly_proposal__vote_mode
+msgid ""
+"C.C.Q. art. 351: voting is by show of hands or, on request, by secret "
+"ballot. For a secret ballot, Odoo keeps the register of ballots issued and "
+"the totals of the count, never a link between a voter and their choice."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Call to order, confirmation of quorum, adoption of the agenda..."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Cancel the meeting"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid ""
+"Cancel this meeting? Members already notified are not informed by Odoo."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly__state__cancelled
+msgid "Cancelled"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly_proposal__result__adopted
+msgid "Carried"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_proposal_search
+msgid "Carried motions"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Certified true copy"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__chair_id
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Chair of the meeting"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Chair:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly_voter__is_organization
+msgid "Check if the contact is a company, otherwise it is a person"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__city
+msgid "City"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Close the meeting"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly__state__closed
+msgid "Closed"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_search
+msgid "Closed meetings"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__company_id
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_ballot__company_id
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__company_id
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__company_id
+msgid "Company"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__remote_url
+msgid "Connection link"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Convene"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly__state__convened
+msgid "Convened"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__tally_started
+msgid "Count started"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "Count started is recorded automatically; it cannot be entered."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.actions.act_window,help:bf_membership_assembly.action_assembly
+msgid ""
+"Create the meeting, set the record date, build the list of voters, then\n"
+"                convene it: the notice period is checked, and the email is only sent when you\n"
+"                click Send."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__create_uid
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_ballot__create_uid
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__create_uid
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__create_date
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_ballot__create_date
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__create_date
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__date_label
+msgid "Date (written out)"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__date
+msgid "Date and time"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly_proposal__result__rejected
+msgid "Defeated"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_proposal_search
+msgid "Defeated motions"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__display_name
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_ballot__display_name
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__display_name
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Documents"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly__state__draft
+msgid "Draft"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly_voter__notice_channel__email
+msgid "Email"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__votes_for
+msgid "For"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__remote_url
+msgid ""
+"For a meeting held wholly or partly remotely. Part III of the Companies Act "
+"allows it (sections 89.2 to 89.4), provided the means used allow everyone to"
+" communicate with one another."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "For:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid ""
+"Grace period and notice channel are computed as for the list built from the "
+"register; they cannot be entered."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_search
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_voter_search
+msgid "Group By"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__proxy_max_per_holder
+msgid ""
+"How many proxies the same person present can hold. Zero means no cap, not no"
+" proxies."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__id
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_ballot__id
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__id
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__id
+msgid "ID"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__message_has_error
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__in_grace
+msgid "In grace period"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly_voter__in_grace
+msgid ""
+"Included because the meeting admits members in grace period: their "
+"membership had expired on the record date, within the grace period."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__remote_count
+msgid "Including remote"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_proposal_form
+msgid "Issue ballots"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_ballot__received_by_id
+msgid "Issued to"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_proposal_form
+msgid "It is moved that..."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__write_uid
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_ballot__write_uid
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__write_uid
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__write_date
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_ballot__write_date
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__write_date
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"List of voters built on the record date of %(day)s: %(n)s voter(s), "
+"including %(orgs)s organization(s) and %(missing)s without a voting "
+"delegate."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__location
+msgid "Location"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Location:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__notice_max_days
+msgid "Maximum notice period (days)"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__name
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_ballot__assembly_id
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__assembly_id
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__assembly_id
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Meeting"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "Meeting closed. Motions and attendance no longer change."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"Meeting opened. Votes present or represented: %(voices)s out of %(voters)s; "
+"required quorum: %(required)s (%(verdict)s)."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__assembly_state
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__assembly_state
+msgid "Meeting status"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model,name:bf_membership_assembly.model_bf_membership_assembly_voter
+msgid "Meeting voter"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"Meeting “%(name)s” is %(state)s: these fields no longer change (%(fields)s)."
+" To convene a different meeting, reset it to draft and convene it again."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"Meeting “%(name)s” is closed: these fields no longer change (%(fields)s). "
+"The minutes and attached documents remain editable."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid "Meeting “%s” is closed: attendance and proxies no longer change."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "Meeting “%s” is closed: its motions no longer change."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.actions.act_window,name:bf_membership_assembly.action_assembly
+#: model:ir.ui.menu,name:bf_membership_assembly.menu_membership_assemblies
+msgid "Meetings"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__member_id
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Member"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__member_number
+msgid "Member number"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__record_date
+msgid ""
+"Members in good standing on that day, in a voting category, make up the list"
+" of voters. CNCA: failing a date set by the board, it is the day before the "
+"notice is sent. In Québec, nothing requires setting one, but the list must "
+"be built before the notice: the record date states on which day."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__include_grace
+msgid "Members in grace period vote"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model,name:bf_membership_assembly.model_bf_membership_assembly
+msgid "Members' meeting"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:mail.template,name:bf_membership_assembly.mail_template_assembly_notice
+msgid "Members: notice of meeting"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__membership_id
+msgid "Membership"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid ""
+"Membership “%(membership)s” is not that of %(member)s: a vote comes from the"
+" member's own membership."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__notice_min_days
+msgid "Minimum notice period (days)"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.actions.report,name:bf_membership_assembly.action_report_assembly_minutes
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__minutes
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Minutes"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Minutes (PDF)"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "Minutes edited."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_ballot__proposal_id
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__name
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_proposal_form
+msgid "Motion"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model,name:bf_membership_assembly.model_bf_membership_assembly_proposal
+msgid "Motion submitted to the meeting"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__proposal_ids
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Motions"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__mover_id
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Moved by"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.actions.act_window,help:bf_membership_assembly.action_assembly
+msgid "No meetings"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "No member has consented to notices by email."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "No member to notify by email."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "No member votes on the record date: there is no one to convene."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "No result entered."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "No voter present or represented: there is no one to issue a ballot to."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly_proposal__result__pending
+msgid "Not voted"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__note
+msgid "Note"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Notice and voters"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__notice_channel
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_voter_search
+msgid "Notice by"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__email_notice_count
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Notice by email"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__postal_notice_count
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_voter_search
+msgid "Notice by post"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"Notice by post, not by email, for %s: consent to notices by email or the "
+"email address was withdrawn before sending."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"Notice by post, not by email, for %s: removed from the email recipients "
+"before sending."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__notice_date
+msgid "Notice date"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Notice dated"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"Notice dated %(notice)s, %(days)s days before the meeting: %(email)s by "
+"email (to be sent from the composer), %(post)s by post."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__notice_sent_at
+msgid "Notice emailed on"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "Notice of meeting"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"Notice of meeting sent by email to %(n)s member(s), by %(who)s, one email "
+"per person. Each line of the list of voters carries the date its notice was "
+"sent."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:mail.template,subject:bf_membership_assembly.mail_template_assembly_notice
+msgid "Notice of meeting: {{ object.name }}"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__ballot_count
+msgid "Number of ballots issued"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__proposal_count
+msgid "Number of motions"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__voter_count
+msgid "Number of voters"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly_voter__attendance__onsite
+msgid "On site"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid ""
+"Once the meeting is closed, attendance and motions no longer change. The "
+"minutes remain editable."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "Only a convened meeting can be opened."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "Only a convened or cancelled meeting can be reset to draft."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "Only a draft meeting can be convened."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "Only an open meeting can be closed."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly__state__open
+msgid "Open"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Open the meeting"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__is_organization
+msgid "Organization"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__missing_representative_count
+msgid "Organizations without a delegate"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__allowed_representative_ids
+msgid "People allowed to vote"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly_proposal__majority__percent
+msgid "Percentage"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__representative_id
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Person voting"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly_voter__notice_channel__post
+msgid "Post"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__zip
+msgid "Postal code"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Proceedings"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__represented_count
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_voter_search
+msgid "Proxies"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__proxy_allowed
+msgid "Proxies allowed"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid ""
+"Proxies are not allowed at this meeting. If the by-laws allow them, check "
+"“Proxies allowed” on the meeting."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__proxy_received_count
+msgid "Proxies held"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__proxy_max_per_holder
+msgid "Proxies per proxy holder (cap)"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__proxy_received_ids
+msgid "Proxies received"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__proxy_holder_id
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Proxy holder"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__quorum_mode
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Quorum"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Quorum is met."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Quorum is not met."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__quorum_met
+msgid "Quorum met"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__rating_ids
+msgid "Ratings"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__result_detail
+msgid "Reason for the result"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__record_date
+msgid "Record date"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Record date for voters:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Registered voters:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly_voter__attendance__remote
+msgid "Remote"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Remote participation:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid ""
+"Removed by hand from the list of voters, outside the list built from the "
+"register: %s."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "Removed from the list: %s."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__majority
+msgid "Required majority"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__quorum_count
+msgid "Required number of voters"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__majority_percent
+msgid "Required percentage"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__quorum_percent
+msgid "Required percentage of voters"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__quorum_required
+msgid "Required quorum"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Reset to draft"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"Reset to draft: the sending dates of the previous notice have been cleared "
+"from %s line(s); the next convening will send it again."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__result
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_proposal_form
+msgid "Result"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Result:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__scrutineer_ids
+msgid "Scrutineers"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Seconded"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__seconder_id
+msgid "Seconded by"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly_proposal__vote_mode__secret
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_proposal_search
+msgid "Secret ballot"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly_proposal__votes_spoiled
+msgid ""
+"Secret ballot only: illegible or cancelled ballots. They count among the "
+"ballots counted, not among the votes cast."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_proposal_form
+msgid ""
+"Secret ballot: the register records who received a ballot, the count\n"
+"                        holds only totals. Nothing links a person to their choice."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__secretary_id
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Secretary of the meeting"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Secretary:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly_proposal__tally_started
+msgid ""
+"Set at the first result entered and never removed. The required majority and"
+" the voting method no longer change afterwards, even if the totals are reset"
+" to zero."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__notice_date
+msgid ""
+"Set by convening: the day the notice is sent. It cannot be entered, so that "
+"the notice period is counted from the actual sending day."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"Set the record date: it determines who votes. CNCA: failing a date set by "
+"the board, it is the day before the notice is sent."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly_voter__notice_channel
+msgid ""
+"Set when the meeting is convened: email if the member has consented to "
+"notices by email and has an address, post otherwise. It does not change "
+"afterwards, because it states how notice was given."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly_voter__notice_sent_at
+msgid ""
+"Set when the notice is sent, line by line: it is the proof that the notice "
+"was sent to this member, and when. It does not depend on the emails, which "
+"are deleted once sent, and it cannot be entered."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly_proposal__vote_mode__show_of_hands
+msgid "Show of hands"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly_proposal__majority__simple
+msgid "Simple majority"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly_proposal__majority
+msgid ""
+"Simple: more than half of the votes cast. Two thirds: at least two thirds of"
+" the votes cast (often for amending the by-laws). Percentage: at least the "
+"set percentage. In all three cases, abstentions do not count."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly__kind__special
+msgid "Special"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Special meeting of"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_search
+msgid "Special meetings"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__votes_spoiled
+msgid "Spoiled ballots"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__state
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_search
+msgid "Status"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_proposal_form
+msgid "Text"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__text
+msgid "Text of the motion"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid ""
+"The attendance of %s is not recorded: the proxy holder must be present, on "
+"site or remote."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "The count for “%s” has started: it can be corrected, not erased."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/ballot.py:0
+msgid ""
+"The count for “%s” has started: no more ballots can be issued. One more "
+"ballot after a count would reveal, through the difference between the two "
+"counts, the choice of the person who received it."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/ballot.py:0
+msgid "The count for “%s” has started: the ballot register no longer changes."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid "The line for %s must cite the membership that gives them their vote."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "The list of voters has been frozen since the meeting opened."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid "The list of voters of “%s” has been frozen since the meeting opened."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"The maximum notice period cannot be shorter than the minimum, and no period "
+"can be negative."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly_voter__representative_id
+msgid ""
+"The member themselves, or, for an organization, its voting delegate in "
+"office."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly_voter__membership_id
+msgid "The membership that covered the record date and gives the vote."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "The mover"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "The notice by email is sent once the meeting is convened."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"The notice date is set by convening, on the day the notice is sent: it "
+"cannot be entered."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "The notice date will be cleared: you will have to convene again."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/mail_compose_message.py:0
+msgid ""
+"The notice of meeting is sent from the convened meeting, member by member, "
+"not by mass mailing."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/mail_compose_message.py:0
+#: code:addons/bf_membership_assembly/models/mail_template.py:0
+msgid ""
+"The notice of meeting is sent with the “Notice by email” button of the "
+"convened meeting, member by member: in no other way."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"The notice of the annual meeting is accompanied by the financial statements "
+"(C.C.Q. art. 347). Attach them before convening."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid "The notice sending date is set on sending; it cannot be entered."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly_ballot__received_by_id
+msgid ""
+"The person who received the ballot: the one voting for the member, or their "
+"proxy holder if the member is represented."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "The proxy cap cannot be negative."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/voter.py:0
+msgid "The proxy holder must be on the list of voters of the same meeting."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"The record date cannot be after the meeting: no vote is held on a list drawn"
+" up after the fact."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid ""
+"The required percentage is above 50% and at most 100%. For half plus one "
+"vote, choose simple majority."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "The seconder"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly_voter__proxy_holder_id
+msgid "The voter present who holds this member's written proxy."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/guard.py:0
+msgid "These fields are computed; they cannot be written: %s."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.constraint,message:bf_membership_assembly.constraint_bf_membership_assembly_voter_assembly_member_uniq
+msgid "This member is already on the list of voters of this meeting."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.constraint,message:bf_membership_assembly.constraint_bf_membership_assembly_ballot_proposal_voter_uniq
+msgid "This voter has already received their ballot for this motion."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/ballot.py:0
+msgid "This voter is not on the list of this meeting."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields.selection,name:bf_membership_assembly.selection__bf_membership_assembly_proposal__majority__two_thirds
+msgid "Two thirds"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__kind
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_search
+msgid "Type"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__proxy_allowed
+msgid ""
+"Unchecked by default. C.C.Q. art. 350: a member may be represented by "
+"written proxy, unless the by-laws exclude it. Many by-laws exclude it; check"
+" it only if yours allow it."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__include_grace
+msgid ""
+"Unchecked by default: a member whose membership has expired is no longer in "
+"good standing, even during the grace period. Check it if the organization's "
+"by-laws provide otherwise."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_search
+msgid "Upcoming"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_proposal_form
+msgid "Vote"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__has_voice
+msgid "Vote exercised"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_ballot__voter_id
+msgid "Voter"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__voter_ids
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid "Voters"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__votes_cast
+msgid "Votes cast"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__voice_count
+msgid "Votes present or represented"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_proposal__vote_mode
+msgid "Voting method"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "Voting method:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid ""
+"Voting on “%s” has started: its voting method no longer changes. Bring the "
+"question as a new motion."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid ""
+"Voting on “%s” has started: what was put to the vote (title, text, mover, "
+"seconder) no longer changes. Bring the question as a new motion."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,field_description:bf_membership_assembly.field_bf_membership_assembly_voter__missing_representative
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_voter_search
+msgid "Without a voting delegate"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model:ir.model.fields,help:bf_membership_assembly.field_bf_membership_assembly__minutes
+msgid ""
+"Written during or after the meeting. They remain editable after closing: "
+"they are often approved at the next meeting."
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_search
+msgid "Year"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "at least %s%% of the votes cast"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "at least two thirds of the votes cast"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "by"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid ""
+"days before the meeting\n"
+"                                (permitted notice period:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "days)."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "empty"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.view_assembly_form
+msgid ""
+"member organization(s) without a voting delegate in office: they are entitled to\n"
+"                        notice, but no one can vote for them until a delegate is appointed."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "met"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "more than half of the votes cast"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid "not met"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "out of"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid ""
+"remote);\n"
+"                            proxies:"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "seconded"
+msgstr ""
+
+#. module: bf_membership_assembly
+#: model_terms:ir.ui.view,arch_db:bf_membership_assembly.report_assembly_minutes
+msgid "to"
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/assembly.py:0
+msgid ""
+"“%(proposal)s” has %(counted)s votes for %(voices)s voters present or "
+"represented. Correct the attendance or the count before closing."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "“%(proposal)s”: %(changes)s. Result: %(result)s."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid ""
+"“%s” has been voted on: a motion that has been voted on stays in the "
+"minutes."
+msgstr ""
+
+#. module: bf_membership_assembly
+#. odoo-python
+#: code:addons/bf_membership_assembly/models/ballot.py:0
+#: code:addons/bf_membership_assembly/models/proposal.py:0
+msgid "“%s” is voted by show of hands: there is no ballot."
+msgstr ""

@@ -6,18 +6,18 @@ from .guard import check_computed_not_written
 from .voter import PRESENT
 
 MAJORITIES = [
-    ("simple", "Majorité simple"),
-    ("two_thirds", "Deux tiers"),
-    ("percent", "Pourcentage"),
+    ("simple", "Simple majority"),
+    ("two_thirds", "Two thirds"),
+    ("percent", "Percentage"),
 ]
 VOTE_MODES = [
-    ("show_of_hands", "À main levée"),
-    ("secret", "Scrutin secret"),
+    ("show_of_hands", "Show of hands"),
+    ("secret", "Secret ballot"),
 ]
 RESULTS = [
-    ("pending", "Non votée"),
-    ("adopted", "Adoptée"),
-    ("rejected", "Rejetée"),
+    ("pending", "Not voted"),
+    ("adopted", "Carried"),
+    ("rejected", "Defeated"),
 ]
 TALLY_FIELDS = {"votes_for", "votes_against", "votes_abstain", "votes_spoiled"}
 # La règle du vote : elle se fixe avant le premier dépouillement.
@@ -46,74 +46,75 @@ class AssemblyProposal(models.Model):
     """
 
     _name = "bf.membership.assembly.proposal"
-    _description = "Proposition soumise à l'assemblée"
+    _description = "Motion submitted to the meeting"
     _order = "assembly_id, sequence, id"
 
-    sequence = fields.Integer(string="Ordre", default=10)
+    sequence = fields.Integer(string="Sequence", default=10)
     assembly_id = fields.Many2one(
-        "bf.membership.assembly", string="Assemblée", required=True,
+        "bf.membership.assembly", string="Meeting", required=True,
         ondelete="cascade", index=True,
     )
     company_id = fields.Many2one(related="assembly_id.company_id", store=True, index=True)
-    assembly_state = fields.Selection(related="assembly_id.state", string="État de l'assemblée")
-    name = fields.Char(string="Proposition", required=True)
-    text = fields.Html(string="Texte de la proposition")
+    assembly_state = fields.Selection(related="assembly_id.state", string="Meeting "
+                                                                          "status")
+    name = fields.Char(string="Motion", required=True)
+    text = fields.Html(string="Text of the motion")
     mover_id = fields.Many2one(
-        "bf.membership.assembly.voter", string="Proposée par", ondelete="restrict",
+        "bf.membership.assembly.voter", string="Moved by", ondelete="restrict",
         domain="[('assembly_id', '=', assembly_id), ('attendance', 'in', ('onsite', 'remote'))]",
     )
     seconder_id = fields.Many2one(
-        "bf.membership.assembly.voter", string="Appuyée par", ondelete="restrict",
+        "bf.membership.assembly.voter", string="Seconded by", ondelete="restrict",
         domain="[('assembly_id', '=', assembly_id), ('attendance', 'in', ('onsite', 'remote'))]",
     )
 
     majority = fields.Selection(
-        MAJORITIES, string="Majorité requise", required=True, default="simple",
-        help="Simple : plus de la moitié des voix exprimées. Deux tiers : au "
-             "moins les deux tiers des voix exprimées (une modification des "
-             "règlements, souvent). Pourcentage : au moins le pourcentage "
-             "fixé. Dans les trois cas, les abstentions ne comptent pas.",
+        MAJORITIES, string="Required majority", required=True, default="simple",
+        help="Simple: more than half of the votes cast. Two thirds: at "
+             "least two thirds of the votes cast (often for amending the "
+             "by-laws). Percentage: at least the set percentage. In all "
+             "three cases, abstentions do not count.",
     )
     majority_percent = fields.Float(
-        string="Pourcentage requis", default=75.0, digits=(5, 2),
-        help="Au moins ce pourcentage des voix exprimées, entre 50 % (exclu) "
-             "et 100 %. Sous 50 %, une proposition et son contraire "
-             "pourraient être adoptées ensemble.",
+        string="Required percentage", default=75.0, digits=(5, 2),
+        help="At least this percentage of the votes cast, between 50% "
+             "(exclusive) and 100%. Below 50%, a motion and its opposite "
+             "could both be carried.",
     )
     vote_mode = fields.Selection(
-        VOTE_MODES, string="Mode de vote", required=True, default="show_of_hands",
-        help="C.c.Q. art. 351 : le vote se fait à main levée ou, sur demande, "
-             "au scrutin secret. Au scrutin secret, Odoo tient le registre des "
-             "bulletins remis et les totaux du dépouillement, jamais un lien "
-             "entre un votant et son choix.",
+        VOTE_MODES, string="Voting method", required=True, default="show_of_hands",
+        help="C.C.Q. art. 351: voting is by show of hands or, on request, "
+             "by secret ballot. For a secret ballot, Odoo keeps the "
+             "register of ballots issued and the totals of the count, "
+             "never a link between a voter and their choice.",
     )
     scrutineer_ids = fields.Many2many(
         "res.partner", "bf_membership_assembly_proposal_scrutineer_rel",
-        "proposal_id", "partner_id", string="Scrutatrices et scrutateurs",
+        "proposal_id", "partner_id", string="Scrutineers",
     )
 
-    votes_for = fields.Integer(string="Pour")
-    votes_against = fields.Integer(string="Contre")
+    votes_for = fields.Integer(string="For")
+    votes_against = fields.Integer(string="Against")
     votes_abstain = fields.Integer(string="Abstentions")
     votes_spoiled = fields.Integer(
-        string="Bulletins nuls",
-        help="Scrutin secret seulement : les bulletins illisibles ou annulés. "
-             "Ils comptent parmi les bulletins dépouillés, pas parmi les voix "
-             "exprimées.",
+        string="Spoiled ballots",
+        help="Secret ballot only: illegible or cancelled ballots. They "
+             "count among the ballots counted, not among the votes cast.",
     )
-    votes_cast = fields.Integer(string="Voix exprimées", compute="_compute_votes_cast", store=True)
+    votes_cast = fields.Integer(string="Votes cast", compute="_compute_votes_cast", store=True)
     tally_started = fields.Boolean(
-        string="Dépouillement commencé", readonly=True, copy=False,
-        help="Posé au premier résultat saisi et jamais retiré. La majorité "
-             "requise et le mode de vote ne changent plus ensuite, même si les "
-             "totaux sont remis à zéro.",
+        string="Count started", readonly=True, copy=False,
+        help="Set at the first result entered and never removed. The "
+             "required majority and the voting method no longer change "
+             "afterwards, even if the totals are reset to zero.",
     )
 
-    ballot_ids = fields.One2many("bf.membership.assembly.ballot", "proposal_id", string="Bulletins remis")
-    ballot_count = fields.Integer(string="Nombre de bulletins remis", compute="_compute_ballot_count", store=True)
+    ballot_ids = fields.One2many("bf.membership.assembly.ballot", "proposal_id", string="Ballots "
+                                                                                        "issued")
+    ballot_count = fields.Integer(string="Number of ballots issued", compute="_compute_ballot_count", store=True)
 
-    result = fields.Selection(RESULTS, string="Résultat", compute="_compute_result", store=True)
-    result_detail = fields.Char(string="Motif du résultat", compute="_compute_result_detail")
+    result = fields.Selection(RESULTS, string="Result", compute="_compute_result", store=True)
+    result_detail = fields.Char(string="Reason for the result", compute="_compute_result_detail")
 
     # ------------------------------------------------------------------
     # Calculs
@@ -143,22 +144,22 @@ class AssemblyProposal(models.Model):
         """
         self.ensure_one()
         if not self._has_tally():
-            return "pending", _("Aucun résultat saisi.")
+            return "pending", _("No result entered.")
         votes_for, cast = self.votes_for, self.votes_cast
         if self.majority == "simple":
             passed = votes_for * 2 > cast
-            rule = _("plus de la moitié des voix exprimées")
+            rule = _("more than half of the votes cast")
         elif self.majority == "two_thirds":
             passed = cast > 0 and votes_for * 3 >= cast * 2
-            rule = _("au moins les deux tiers des voix exprimées")
+            rule = _("at least two thirds of the votes cast")
         else:
             passed = cast > 0 and float_compare(
                 votes_for * 100.0, cast * self.majority_percent, precision_digits=6) >= 0
-            rule = _("au moins %s %% des voix exprimées",
+            rule = _("at least %s%% of the votes cast",
                      formatLang(self.env, self.majority_percent, digits=2))
         detail = _(
-            "%(for)s pour, %(against)s contre : il faut %(rule)s. Les "
-            "abstentions (%(abstain)s) ne comptent pas.",
+            "%(for)s for, %(against)s against: %(rule)s is required. "
+            "Abstentions (%(abstain)s) do not count.",
             **{"for": votes_for, "against": self.votes_against, "rule": rule,
                "abstain": self.votes_abstain})
         return ("adopted" if passed else "rejected"), detail
@@ -187,9 +188,8 @@ class AssemblyProposal(models.Model):
         for rec in self:
             if rec.majority == "percent" and not 50 < rec.majority_percent <= 100:
                 raise ValidationError(_(
-                    "Le pourcentage requis se situe au-dessus de 50 % et au plus "
-                    "à 100 %. Pour la moitié plus une voix, choisissez la "
-                    "majorité simple."))
+                    "The required percentage is above 50% and at most "
+                    "100%. For half plus one vote, choose simple majority."))
 
     @api.constrains(*TALLY_FIELDS, "vote_mode")
     def _check_tally(self):
@@ -204,44 +204,48 @@ class AssemblyProposal(models.Model):
         for rec in self:
             values = [rec[f] for f in TALLY_FIELDS]
             if any(v < 0 for v in values):
-                raise ValidationError(_("Un décompte de voix n'est jamais négatif."))
+                raise ValidationError(_("A vote count is never negative."))
             if rec.vote_mode == "show_of_hands":
                 if rec.votes_spoiled:
-                    raise ValidationError(_("Un vote à main levée n'a pas de bulletin nul."))
+                    raise ValidationError(_("A show-of-hands vote has no "
+                                            "spoiled ballots."))
                 counted = rec.votes_for + rec.votes_against + rec.votes_abstain
                 voices = rec.assembly_id.voice_count
                 if counted > voices:
                     raise ValidationError(_(
-                        "%(counted)s voix comptées pour %(voices)s votants présents ou "
-                        "représentés. Corrigez les présences ou le décompte.",
+                        "%(counted)s votes counted for %(voices)s voters "
+                        "present or represented. Correct the attendance "
+                        "or the count.",
                         counted=counted, voices=voices))
             else:
                 counted = sum(values)
                 if counted > rec.ballot_count:
                     raise ValidationError(_(
-                        "%(counted)s bulletins dépouillés pour %(issued)s bulletins "
-                        "remis : on ne dépouille pas plus de bulletins qu'on en a remis.",
+                        "%(counted)s ballots counted for %(issued)s "
+                        "ballots issued: you cannot count more ballots "
+                        "than were issued.",
                         counted=counted, issued=rec.ballot_count))
 
     @api.constrains("mover_id", "seconder_id", "assembly_id")
     def _check_mover_and_seconder(self):
         for rec in self:
-            for voter, role in ((rec.mover_id, _("La personne qui propose")),
-                                (rec.seconder_id, _("La personne qui appuie"))):
+            for voter, role in ((rec.mover_id, _("The mover")),
+                                (rec.seconder_id, _("The seconder"))):
                 if not voter:
                     continue
                 if voter.assembly_id != rec.assembly_id:
                     raise ValidationError(_(
-                        "%s doit figurer à la liste des votants de cette assemblée.", role))
+                        "%s must be on the list of voters of this meeting.", role))
                 if voter.attendance not in PRESENT:
                     raise ValidationError(_(
-                        "%(role)s doit avoir sa présence notée, sur place ou à "
-                        "distance ; ce n'est pas le cas de %(name)s.",
+                        "%(role)s must have their attendance recorded, on "
+                        "site or remote; %(name)s does not.",
                         role=role, name=voter.display_name))
             if (rec.mover_id and rec.seconder_id
                     and rec.mover_id.representative_id == rec.seconder_id.representative_id):
                 raise ValidationError(_(
-                    "Une proposition s'appuie par une autre personne que celle qui la propose."))
+                    "A motion must be seconded by someone other than its "
+                    "mover."))
 
     # ------------------------------------------------------------------
     # Verrous
@@ -251,7 +255,7 @@ class AssemblyProposal(models.Model):
         for assembly in assemblies:
             if assembly.state in ("closed", "cancelled"):
                 raise UserError(_(
-                    "L'assemblée « %s » est close : ses propositions ne changent plus.",
+                    "Meeting “%s” is closed: its motions no longer change.",
                     assembly.name))
 
     @staticmethod
@@ -264,7 +268,8 @@ class AssemblyProposal(models.Model):
             # Le drapeau ne vient ni des valeurs ni d'une valeur par défaut du
             # contexte, que l'ORM ajouterait après ce contrôle.
             if any("tally_started" in vals for vals in vals_list):
-                raise UserError(_("Le dépouillement commencé se constate ; il ne se saisit pas."))
+                raise UserError(_("Count started is recorded "
+                                  "automatically; it cannot be entered."))
             self = self.with_context({
                 key: value for key, value in self.env.context.items() if key != "default_tally_started"})
         for vals in vals_list:
@@ -276,7 +281,8 @@ class AssemblyProposal(models.Model):
         for rec in records:
             self._check_lock(rec.assembly_id)
             if rec._has_tally() and rec.assembly_id.state != "open":
-                raise UserError(_("Un résultat se saisit pendant l'assemblée, une fois celle-ci ouverte."))
+                raise UserError(_("A result is entered during the "
+                                  "meeting, once it is open."))
         counted = records.filtered(lambda p: p._has_tally())
         if counted:
             counted.sudo().write({"tally_started": True})
@@ -295,9 +301,9 @@ class AssemblyProposal(models.Model):
     def _format_logged(self, name, value):
         field = self._fields[name]
         if field.type == "many2one":
-            return value.display_name if value else _("(personne)")
+            return value.display_name if value else _("(none)")
         if field.type == "html":
-            return "« %s »" % (html2plaintext(value or "").strip() or _("vide"))
+            return "« %s »" % (html2plaintext(value or "").strip() or _("empty"))
         if field.type == "char":
             return "« %s »" % (value or "")
         if field.type == "selection":
@@ -322,10 +328,10 @@ class AssemblyProposal(models.Model):
             if created:
                 # À la création, seuls les totaux saisis d'emblée se consignent.
                 if name in TALLY_FIELDS and after[name]:
-                    changes.append(_("%(field)s : %(new)s", field=label,
+                    changes.append(_("%(field)s: %(new)s", field=label,
                                      new=self._format_logged(name, after[name])))
             elif before[name] != after[name]:
-                changes.append(_("%(field)s : %(old)s → %(new)s", field=label,
+                changes.append(_("%(field)s: %(old)s → %(new)s", field=label,
                                  old=self._format_logged(name, before[name]),
                                  new=self._format_logged(name, after[name])))
         if not changes:
@@ -334,7 +340,7 @@ class AssemblyProposal(models.Model):
         if not created and before["result"] != after["result"]:
             result = _("%(old)s → %(new)s", old=self._format_logged("result", before["result"]), new=result)
         self.assembly_id._message_log(body=_(
-            "« %(proposal)s » : %(changes)s. Résultat : %(result)s.",
+            "“%(proposal)s”: %(changes)s. Result: %(result)s.",
             proposal=self.name, changes=" ; ".join(changes), result=result))
 
     def _check_same_assembly(self, vals):
@@ -347,8 +353,8 @@ class AssemblyProposal(models.Model):
         """
         if "assembly_id" in vals and any(rec.assembly_id.id != vals["assembly_id"] for rec in self):
             raise UserError(_(
-                "Une proposition ne change pas d'assemblée. Soumettez-la de "
-                "nouveau à l'autre assemblée."))
+                "A motion cannot move to another meeting. Submit it again "
+                "to the other meeting."))
 
     def _check_secret_tally_kept(self, vals):
         """🔴 Au scrutin secret, un dépouillement commencé se corrige ; il ne
@@ -363,8 +369,8 @@ class AssemblyProposal(models.Model):
         for rec in self.filtered(lambda p: p.vote_mode == "secret" and p._has_tally()):
             if not any(vals.get(f, rec[f]) for f in TALLY_FIELDS):
                 raise UserError(_(
-                    "Le dépouillement de « %s » est commencé : il se corrige, il ne "
-                    "s'efface pas.", rec.name))
+                    "The count for “%s” has started: it can be corrected, "
+                    "not erased.", rec.name))
 
     def _check_content_kept(self, vals):
         """🔴 Ce que l'assemblée a mis au vote ne change plus après le premier
@@ -387,9 +393,9 @@ class AssemblyProposal(models.Model):
                     changed = (current or "") != (new or "")
                 if changed:
                     raise UserError(_(
-                        "Le vote sur « %s » est commencé : ce qui a été mis au vote (titre, "
-                        "texte, proposeur, appuyeur) ne change plus. Portez la question à "
-                        "une nouvelle proposition.", rec.name))
+                        "Voting on “%s” has started: what was put to the "
+                        "vote (title, text, mover, seconder) no longer "
+                        "changes. Bring the question as a new motion.", rec.name))
 
     def _check_rule_kept(self, vals):
         """La majorité requise se fixe avant le vote : une fois un résultat
@@ -409,18 +415,21 @@ class AssemblyProposal(models.Model):
                 precision_digits=2)
             if changed:
                 raise UserError(_(
-                    "Un résultat est saisi pour « %s » : sa majorité requise ne change "
-                    "plus. Portez la question à une nouvelle proposition.", rec.name))
+                    "A result has been entered for “%s”: its required "
+                    "majority no longer changes. Bring the question as a "
+                    "new motion.", rec.name))
 
     def write(self, vals):
         check_computed_not_written(self, vals)
         if not self.env.su and "tally_started" in vals and any(
                 rec.tally_started != bool(vals["tally_started"]) for rec in self):
-            raise UserError(_("Le dépouillement commencé se constate ; il ne se saisit pas."))
+            raise UserError(_("Count started is recorded automatically; "
+                              "it cannot be entered."))
         self._check_same_assembly(vals)
         self._check_lock(self.assembly_id)
         if self._tally_in(vals) and any(a.state != "open" for a in self.assembly_id):
-            raise UserError(_("Un résultat se saisit pendant l'assemblée, une fois celle-ci ouverte."))
+            raise UserError(_("A result is entered during the meeting, "
+                              "once it is open."))
         self._check_secret_tally_kept(vals)
         self._check_rule_kept(vals)
         self._check_content_kept(vals)
@@ -429,8 +438,9 @@ class AssemblyProposal(models.Model):
                 if rec.vote_mode != vals["vote_mode"] and (
                         rec.ballot_ids or rec.tally_started or rec._has_tally()):
                     raise UserError(_(
-                        "Le vote sur « %s » est commencé : son mode ne change plus. "
-                        "Portez la question à une nouvelle proposition.", rec.name))
+                        "Voting on “%s” has started: its voting method no "
+                        "longer changes. Bring the question as a new "
+                        "motion.", rec.name))
         logged = set(LOGGED_FIELDS) & vals.keys()
         before = {rec.id: rec._logged_values() for rec in self} if logged else {}
         res = super().write(vals)
@@ -448,7 +458,8 @@ class AssemblyProposal(models.Model):
         voted = self.filtered(lambda p: p.ballot_ids or p.tally_started or p._has_tally())
         if voted:
             raise UserError(_(
-                "« %s » a été votée : une proposition votée reste au procès-verbal.",
+                "“%s” has been voted on: a motion that has been voted on "
+                "stays in the minutes.",
                 voted[0].name))
         return super().unlink()
 
@@ -468,14 +479,16 @@ class AssemblyProposal(models.Model):
         Ballot = self.env["bf.membership.assembly.ballot"]
         for rec in self:
             if rec.vote_mode != "secret":
-                raise UserError(_("« %s » se vote à main levée : il n'y a pas de bulletin.", rec.name))
+                raise UserError(_("“%s” is voted by show of hands: there "
+                                  "is no ballot.", rec.name))
             if rec.assembly_id.state != "open":
-                raise UserError(_("Les bulletins se remettent pendant l'assemblée, une fois celle-ci ouverte."))
+                raise UserError(_("Ballots are issued during the meeting, "
+                                  "once it is open."))
             issued = rec.ballot_ids.voter_id
             voters = rec.assembly_id.voter_ids.filtered(lambda v: v.has_voice and v not in issued)
             if not voters and not issued:
                 raise UserError(_(
-                    "Aucun votant présent ou représenté : il n'y a personne à qui "
-                    "remettre un bulletin."))
+                    "No voter present or represented: there is no one to "
+                    "issue a ballot to."))
             Ballot.create([{"proposal_id": rec.id, "voter_id": voter.id} for voter in voters])
         return True

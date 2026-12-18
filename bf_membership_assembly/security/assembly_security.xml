@@ -17,28 +17,28 @@
           ligne de votant ou un bulletin se lit aussi sans passer par elle.
         -->
         <record id="rule_assembly_company" model="ir.rule">
-            <field name="name">Assemblée des membres : société</field>
+            <field name="name">Members' meeting: company</field>
             <field name="model_id" ref="model_bf_membership_assembly"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_assembly_voter_company" model="ir.rule">
-            <field name="name">Votant : société</field>
+            <field name="name">Voter: company</field>
             <field name="model_id" ref="model_bf_membership_assembly_voter"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_assembly_proposal_company" model="ir.rule">
-            <field name="name">Proposition : société</field>
+            <field name="name">Motion: company</field>
             <field name="model_id" ref="model_bf_membership_assembly_proposal"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>
         </record>
 
         <record id="rule_assembly_ballot_company" model="ir.rule">
-            <field name="name">Bulletin remis : société</field>
+            <field name="name">Ballot issued: company</field>
             <field name="model_id" ref="model_bf_membership_assembly_ballot"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>

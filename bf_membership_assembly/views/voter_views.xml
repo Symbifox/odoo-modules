@@ -62,15 +62,15 @@
                 <field name="member_id"/>
                 <field name="representative_id"/>
                 <field name="member_number"/>
-                <filter name="present" string="Présences" domain="[('attendance', 'in', ('onsite', 'remote'))]"/>
-                <filter name="represented" string="Procurations" domain="[('attendance', '=', 'proxy')]"/>
-                <filter name="absent" string="Absences" domain="[('attendance', '=', 'absent')]"/>
+                <filter name="present" string="Attendees" domain="[('attendance', 'in', ('onsite', 'remote'))]"/>
+                <filter name="represented" string="Proxies" domain="[('attendance', '=', 'proxy')]"/>
+                <filter name="absent" string="Absentees" domain="[('attendance', '=', 'absent')]"/>
                 <separator/>
-                <filter name="missing" string="Sans délégué votant" domain="[('missing_representative', '=', True)]"/>
-                <filter name="post" string="Avis par la poste" domain="[('notice_channel', '=', 'post')]"/>
-                <group expand="0" string="Regrouper par">
-                    <filter name="group_attendance" string="Présence" context="{'group_by': 'attendance'}"/>
-                    <filter name="group_channel" string="Avis par" context="{'group_by': 'notice_channel'}"/>
+                <filter name="missing" string="Without a voting delegate" domain="[('missing_representative', '=', True)]"/>
+                <filter name="post" string="Notice by post" domain="[('notice_channel', '=', 'post')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_attendance" string="Attendance" context="{'group_by': 'attendance'}"/>
+                    <filter name="group_channel" string="Notice by" context="{'group_by': 'notice_channel'}"/>
                 </group>
             </search>
         </field>

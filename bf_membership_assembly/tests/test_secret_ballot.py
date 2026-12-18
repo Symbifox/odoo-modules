@@ -113,11 +113,11 @@ class TestSecretBallot(AssemblyCase):
         self.env.invalidate_all()
         with self.assertRaises(UserError) as caught:
             self.proposal.with_user(self.agent).action_issue_ballots()
-        self.assertIn("dépouillement", str(caught.exception))
+        self.assertIn("The count for", str(caught.exception))
         with self.assertRaises(UserError) as caught:
             self.env["bf.membership.assembly.ballot"].with_user(self.agent).create({
                 "proposal_id": self.proposal.id, "voter_id": latecomer.id})
-        self.assertIn("dépouillement", str(caught.exception))
+        self.assertIn("The count for", str(caught.exception))
         self.env.invalidate_all()
         self.assertEqual(self.proposal.ballot_count, 3)
         with self.assertRaises(ValidationError):
@@ -135,7 +135,7 @@ class TestSecretBallot(AssemblyCase):
         proposal.write({"votes_for": 2, "votes_against": 1})
         with self.assertRaises(UserError) as caught:
             proposal.write({"votes_for": 0, "votes_against": 0})
-        self.assertIn("ne s'efface pas", str(caught.exception))
+        self.assertIn("not erased", str(caught.exception))
         proposal.write({"votes_for": 1, "votes_against": 2})
         self.assertEqual(proposal.result, "rejected", "Un décompte se corrige.")
         show = self._proposal(self.assembly, name="À main levée (essai)")
@@ -151,7 +151,7 @@ class TestSecretBallot(AssemblyCase):
         self.env.invalidate_all()
         with self.assertRaises(UserError) as caught:
             self.proposal.with_user(self.agent).write({"assembly_id": other.id})
-        self.assertIn("ne change pas d'assemblée", str(caught.exception))
+        self.assertIn("cannot move to another meeting", str(caught.exception))
         with self.assertRaises(UserError):
             self.proposal.ballot_ids[:1].with_user(self.manager).write({"proposal_id": other_proposal.id})
         self.env.invalidate_all()

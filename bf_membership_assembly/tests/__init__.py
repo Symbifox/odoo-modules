@@ -6,3 +6,4 @@ from . import test_secret_ballot
 from . import test_access
 from . import test_local_day
 from . import test_computed
+from . import test_deux_langues

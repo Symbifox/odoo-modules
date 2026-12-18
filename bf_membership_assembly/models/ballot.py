@@ -32,29 +32,29 @@ class AssemblyBallot(models.Model):
     """
 
     _name = "bf.membership.assembly.ballot"
-    _description = "Bulletin remis (registre du scrutin secret)"
+    _description = "Ballot issued (secret ballot register)"
     _order = "proposal_id, voter_id"
 
     proposal_id = fields.Many2one(
-        "bf.membership.assembly.proposal", string="Proposition", required=True,
+        "bf.membership.assembly.proposal", string="Motion", required=True,
         ondelete="cascade", index=True, readonly=True,
     )
     assembly_id = fields.Many2one(related="proposal_id.assembly_id", store=True, index=True)
     company_id = fields.Many2one(related="proposal_id.company_id", store=True, index=True)
     voter_id = fields.Many2one(
-        "bf.membership.assembly.voter", string="Votant", required=True,
+        "bf.membership.assembly.voter", string="Voter", required=True,
         ondelete="cascade", index=True, readonly=True,
     )
     received_by_id = fields.Many2one(
-        "res.partner", string="Remis à", readonly=True,
-        help="La personne qui a reçu le bulletin : celle qui vote pour le "
-             "membre, ou son mandataire s'il est représenté.",
+        "res.partner", string="Issued to", readonly=True,
+        help="The person who received the ballot: the one voting for the "
+             "member, or their proxy holder if the member is represented.",
     )
-    via_proxy = fields.Boolean(string="Par procuration", readonly=True)
+    via_proxy = fields.Boolean(string="By proxy", readonly=True)
 
     _sql_constraints = [
         ("proposal_voter_uniq", "unique(proposal_id, voter_id)",
-         "Ce votant a déjà reçu son bulletin pour cette proposition."),
+         "This voter has already received their ballot for this motion."),
     ]
 
     @api.model_create_multi
@@ -72,28 +72,32 @@ class AssemblyBallot(models.Model):
             proposal = Proposal.browse(vals.get("proposal_id"))
             voter = Voter.browse(vals.get("voter_id"))
             if not proposal or not voter:
-                raise UserError(_("Un bulletin remis nomme sa proposition et son votant."))
+                raise UserError(_("An issued ballot names its motion and "
+                                  "its voter."))
             if proposal.vote_mode != "secret":
-                raise UserError(_("« %s » se vote à main levée : il n'y a pas de bulletin.", proposal.name))
+                raise UserError(_("“%s” is voted by show of hands: there "
+                                  "is no ballot.", proposal.name))
             if proposal.assembly_id.state != "open":
-                raise UserError(_("Les bulletins se remettent pendant l'assemblée, une fois celle-ci ouverte."))
+                raise UserError(_("Ballots are issued during the meeting, "
+                                  "once it is open."))
             if proposal.tally_started or proposal._has_tally():
                 raise UserError(_(
-                    "Le dépouillement de « %s » est commencé : plus aucun bulletin ne "
-                    "se remet. Un bulletin de plus après un décompte révélerait, par "
-                    "l'écart entre les deux décomptes, le choix de la personne qui "
-                    "le recevrait.", proposal.name))
+                    "The count for “%s” has started: no more ballots can "
+                    "be issued. One more ballot after a count would "
+                    "reveal, through the difference between the two "
+                    "counts, the choice of the person who received it.", proposal.name))
             if voter.assembly_id != proposal.assembly_id:
-                raise UserError(_("Ce votant ne figure pas à la liste de cette assemblée."))
+                raise UserError(_("This voter is not on the list of this "
+                                  "meeting."))
             if not voter.has_voice:
                 raise UserError(_(
-                    "%s n'a pas de voix à exercer (ni présence notée, ni mandataire "
-                    "présent) : pas de bulletin.", voter.display_name))
+                    "%s has no vote to exercise (no attendance recorded, "
+                    "no proxy holder present): no ballot.", voter.display_name))
             key = (proposal.id, voter.id)
             if key in seen or proposal.ballot_ids.filtered(lambda b, v=voter: b.voter_id == v):
                 raise UserError(_(
-                    "%(voter)s a déjà reçu son bulletin pour « %(proposal)s » : un "
-                    "seul bulletin par votant, procuration comprise.",
+                    "%(voter)s has already received their ballot for "
+                    "“%(proposal)s”: one ballot per voter, proxy included.",
                     voter=voter.display_name, proposal=proposal.name))
             seen.add(key)
             proxy = voter.attendance == "proxy"
@@ -103,8 +107,8 @@ class AssemblyBallot(models.Model):
 
     def write(self, vals):
         raise UserError(_(
-            "Un bulletin remis ne se modifie pas. S'il a été remis par erreur, "
-            "reprenez-le avant le dépouillement."))
+            "An issued ballot cannot be modified. If it was issued by "
+            "mistake, take it back before the count."))
 
     def unlink(self):
         """Reprendre un bulletin remis par erreur, avant le dépouillement seulement.
@@ -114,9 +118,10 @@ class AssemblyBallot(models.Model):
         """
         for proposal in self.proposal_id:
             if proposal.assembly_id.state != "open":
-                raise UserError(_("Un bulletin se reprend pendant l'assemblée seulement."))
+                raise UserError(_("A ballot can only be taken back during "
+                                  "the meeting."))
             if proposal.tally_started or proposal._has_tally():
                 raise UserError(_(
-                    "Le dépouillement de « %s » est commencé : le registre des "
-                    "bulletins ne change plus.", proposal.name))
+                    "The count for “%s” has started: the ballot register "
+                    "no longer changes.", proposal.name))
         return super().unlink()

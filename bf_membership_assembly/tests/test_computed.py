@@ -26,7 +26,7 @@ class TestComputedFields(AssemblyCase):
     def _refused(self, method, values):
         with self.assertRaises(UserError) as caught:
             method(values)
-        self.assertIn("se calculent", str(caught.exception))
+        self.assertIn("are computed", str(caught.exception))
 
     def test_assembly_counts_are_not_written(self):
         """Un quorum « atteint » à deux voix sur sept, des voix qui n'existent pas."""
@@ -129,7 +129,7 @@ class TestContextDefaults(AssemblyCase):
         with self.assertRaises(UserError) as caught:
             Voter.with_context(default_assembly_id=closed.id).create({
                 "member_id": self.jules.id, "membership_id": self.jules.membership_ids.id})
-        self.assertIn("gelée", str(caught.exception))
+        self.assertIn("frozen", str(caught.exception))
 
     def test_proposal_ignores_protected_defaults(self):
         Proposal = self.env["bf.membership.assembly.proposal"].with_user(self.agent)
@@ -148,14 +148,14 @@ class TestContextDefaults(AssemblyCase):
         with self.assertRaises(UserError) as caught:
             Proposal.create({"assembly_id": self.assembly.id, "name": "Drapeau saisi (essai)",
                              "tally_started": True})
-        self.assertIn("ne se saisit pas", str(caught.exception))
+        self.assertIn("cannot be entered", str(caught.exception))
         # Un résultat par défaut dans une assemblée qui n'est pas ouverte.
         convened = self._convened(name="Convoquée (essai)")
         self._attend(convened, self.alice | self.gilles)
         with self.assertRaises(UserError) as caught:
             Proposal.with_context(default_votes_for=2).create({
                 "assembly_id": convened.id, "name": "Votée d'avance (essai)"})
-        self.assertIn("ouverte", str(caught.exception))
+        self.assertIn("once it is open", str(caught.exception))
 
     def test_ballot_ignores_protected_defaults(self):
         other_assembly = self._opened(name="Autre assemblée (essai)")

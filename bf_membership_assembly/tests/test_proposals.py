@@ -56,11 +56,11 @@ class TestProposals(AssemblyCase):
         self._attend(convened, self.alice | self.bruno | self.gilles)
         with self.assertRaises(UserError) as caught:
             self._proposal(convened, votes_for=1)
-        self.assertIn("ouverte", str(caught.exception))
+        self.assertIn("once it is open", str(caught.exception))
         proposal = self._proposal(convened)
         with self.assertRaises(UserError) as caught:
             proposal.votes_for = 1
-        self.assertIn("ouverte", str(caught.exception))
+        self.assertIn("once it is open", str(caught.exception))
 
     def test_mover_and_seconder_are_two_present_voters(self):
         alice, bruno = self._line(self.assembly, self.alice), self._line(self.assembly, self.bruno)
@@ -111,10 +111,10 @@ class TestProposals(AssemblyCase):
         self.env.invalidate_all()
         with self.assertRaises(UserError) as caught:
             proposal.with_user(self.agent).write({"assembly_id": closed.id})
-        self.assertIn("ne change pas d'assemblée", str(caught.exception))
+        self.assertIn("cannot move to another meeting", str(caught.exception))
         with self.assertRaises(UserError) as caught:
             closed.with_user(self.agent).write({"proposal_ids": [Command.link(proposal.id)]})
-        self.assertIn("ne change pas d'assemblée", str(caught.exception))
+        self.assertIn("cannot move to another meeting", str(caught.exception))
         self.env.invalidate_all()
         self.assertEqual(proposal.assembly_id, self.assembly)
         self.assertFalse(closed.proposal_ids)
@@ -143,7 +143,7 @@ class TestProposals(AssemblyCase):
         for values in ({"majority": "two_thirds"}, {"majority": "percent"}, {"majority_percent": 75.0}):
             with self.assertRaises(UserError, msg=str(values)) as caught:
                 as_agent.write(values)
-            self.assertIn("majorité requise ne change plus", str(caught.exception))
+            self.assertIn("required majority no longer changes", str(caught.exception))
         self.env.invalidate_all()
         self.assertEqual((proposal.majority, proposal.result), ("simple", "adopted"))
         as_agent.write({"votes_for": 2, "votes_against": 3})
@@ -166,20 +166,20 @@ class TestProposals(AssemblyCase):
         self.assertTrue(proposal.tally_started, "Le drapeau ne retombe pas avec les totaux.")
         with self.assertRaises(UserError) as caught:
             proposal.write({"majority": "percent", "majority_percent": 90.0})
-        self.assertIn("majorité requise ne change plus", str(caught.exception))
+        self.assertIn("required majority no longer changes", str(caught.exception))
         proposal.write({"votes_for": 2, "votes_against": 1})
         self.assertEqual(proposal.result, "adopted")
         with self.assertRaises(UserError) as caught:
             proposal.write({"tally_started": False})
-        self.assertIn("ne se saisit pas", str(caught.exception))
+        self.assertIn("cannot be entered", str(caught.exception))
         self.env.invalidate_all()
         logs = self.assembly.message_ids.filtered(lambda m: "Adoption du budget (essai)" in (m.body or ""))
         self.assertEqual(len(logs), 3, "Trois saisies des totaux, trois traces.")
         self.assertTrue(all(m.author_id == self.agent.partner_id for m in logs))
         bodies = " ".join(logs.mapped("body"))
         self.assertIn("2 → 0", bodies)
-        self.assertIn("Adoptée → Non votée", bodies)
-        self.assertIn("Non votée → Adoptée", bodies)
+        self.assertIn("Carried → Not voted", bodies)
+        self.assertIn("Not voted → Carried", bodies)
 
     def test_a_rule_change_before_the_vote_is_traced(self):
         """Avant le premier dépouillement, la majorité se change encore, et le
@@ -188,7 +188,7 @@ class TestProposals(AssemblyCase):
         proposal.write({"majority": "two_thirds"})
         logs = self.assembly.message_ids.filtered(lambda m: "Règlement (essai)" in (m.body or ""))
         self.assertEqual(len(logs), 1)
-        self.assertIn("Majorité simple → Deux tiers", logs.body)
+        self.assertIn("Simple majority → Two thirds", logs.body)
 
     def test_what_was_put_to_the_vote_is_fixed_once_counted(self):
         """🔴 Titre, texte, proposeur et appuyeur ne changent plus après le
@@ -212,7 +212,7 @@ class TestProposals(AssemblyCase):
                        {"seconder_id": alice.id}):
             with self.assertRaises(UserError, msg=str(values)) as caught:
                 proposal.write(values)
-            self.assertIn("ne change plus", str(caught.exception))
+            self.assertIn("no longer changes", str(caught.exception))
         self.env.invalidate_all()
         self.assertIn("75 $", proposal.text)
         self.assertEqual((proposal.name, proposal.mover_id, proposal.seconder_id),
@@ -226,5 +226,5 @@ class TestProposals(AssemblyCase):
         self._attend(self.assembly, self.alice | self.bruno, mode="absent")
         with self.assertRaises(UserError) as caught:
             self.assembly.with_user(self.agent).action_close()
-        self.assertIn("avant de clore", str(caught.exception))
+        self.assertIn("before closing", str(caught.exception))
         self.assertEqual(self.assembly.state, "open")

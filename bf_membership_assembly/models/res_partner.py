@@ -47,7 +47,8 @@ class ResPartner(models.Model):
             assemblies = voters.assembly_id | ballots.assembly_id | officers | proposals.assembly_id
             for assembly in assemblies:
                 assembly._message_log(body=_(
-                    "%(partner)s : contact archivé au lieu d'être supprimé, par %(who)s.",
+                    "%(partner)s: contact archived instead of deleted, by "
+                    "%(who)s.",
                     partner=partner.display_name, who=user.name))
 
     def unlink(self):
@@ -65,7 +66,8 @@ class ResPartner(models.Model):
                            | ballots.received_by_id)
             if held:
                 raise UserError(_(
-                    "%s préside, tient le secrétariat, dépouille ou a reçu un bulletin dans "
-                    "une assemblée qui n'est plus en brouillon : la supprimer viderait ce "
-                    "lien. Archivez plutôt ce contact.", ", ".join(held.mapped("display_name"))))
+                    "%s chairs, acts as secretary, serves as scrutineer "
+                    "or has received a ballot at a meeting that is no "
+                    "longer a draft: deleting this contact would empty "
+                    "that link. Archive this contact instead.", ", ".join(held.mapped("display_name"))))
         return super().unlink()

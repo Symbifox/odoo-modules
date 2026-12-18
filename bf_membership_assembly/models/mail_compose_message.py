@@ -41,8 +41,9 @@ class MailComposeMessage(models.TransientModel):
                 and all(w.model == ASSEMBLY_MODEL and w.composition_mode == "comment"
                         for w in with_template)):
             raise UserError(_(
-                "L'avis de convocation part par le bouton « Avis par courriel » de "
-                "l'assemblée convoquée, membre par membre : pas autrement."))
+                "The notice of meeting is sent with the “Notice by email” "
+                "button of the convened meeting, member by member: in no "
+                "other way."))
         notices = self.browse()
         if self.env.context.get(NOTICE_KEY):
             # 🔴 L'avis part membre par membre, par les gardes de l'assemblée.
@@ -50,8 +51,8 @@ class MailComposeMessage(models.TransientModel):
             # refusé.
             if self.filtered(lambda w: w.model == ASSEMBLY_MODEL and w.composition_mode != "comment"):
                 raise UserError(_(
-                    "L'avis de convocation part depuis l'assemblée convoquée, membre par "
-                    "membre, et non par un envoi de masse."))
+                    "The notice of meeting is sent from the convened "
+                    "meeting, member by member, not by mass mailing."))
             notices = self.filtered(
                 lambda w: w.model == ASSEMBLY_MODEL and w.composition_mode == "comment")
         if not notices:

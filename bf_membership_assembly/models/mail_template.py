@@ -20,8 +20,9 @@ class MailTemplate(models.Model):
         notice = self.env.ref(NOTICE_TEMPLATE, raise_if_not_found=False)
         if notice and notice in self and not self.env.su:
             raise UserError(_(
-                "L'avis de convocation part par le bouton « Avis par courriel » de "
-                "l'assemblée convoquée, membre par membre : pas autrement."))
+                "The notice of meeting is sent with the “Notice by email” "
+                "button of the convened meeting, member by member: in no "
+                "other way."))
         return super().send_mail_batch(
             res_ids, force_send=force_send, raise_exception=raise_exception,
             email_values=email_values, email_layout_xmlid=email_layout_xmlid)

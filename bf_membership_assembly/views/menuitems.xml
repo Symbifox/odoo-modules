@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_membership_assemblies" name="Assemblées"
+    <menuitem id="menu_membership_assemblies" name="Meetings"
               parent="bf_membership.menu_membership_root" sequence="35"
               action="action_assembly"/>
 </odoo>

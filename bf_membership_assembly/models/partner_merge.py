@@ -53,9 +53,10 @@ class MergePartnerAutomatic(models.TransientModel):
             names = lines.member_id.filtered(lambda p: p in partners) | lines.representative_id.filtered(
                 lambda p: p in partners)
             raise UserError(_(
-                "%(names)s figure à la liste des votants d'une assemblée convoquée, "
-                "ouverte ou close (%(assemblies)s). La fusion réécrirait sa ligne, ou "
-                "la supprimerait avec ses bulletins. Gardez plutôt ce contact, et "
-                "fusionnez l'autre dans le sien s'il ne figure à aucune de ces listes.",
+                "%(names)s is on the list of voters of a convened, open "
+                "or closed meeting (%(assemblies)s). Merging would "
+                "rewrite their line, or delete it along with its ballots. "
+                "Keep this contact instead, and merge the other one into "
+                "it if it is on none of these lists.",
                 names=", ".join(names.mapped("name")),
                 assemblies=", ".join(lines.assembly_id.mapped("name"))))

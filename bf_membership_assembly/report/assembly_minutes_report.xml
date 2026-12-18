@@ -9,12 +9,12 @@
       qu'il y a en base.
     -->
     <record id="action_report_assembly_minutes" model="ir.actions.report">
-        <field name="name">Procès-verbal</field>
+        <field name="name">Minutes</field>
         <field name="model">bf.membership.assembly</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">bf_membership_assembly.report_assembly_minutes</field>
         <field name="report_file">bf_membership_assembly.report_assembly_minutes</field>
-        <field name="print_report_name">'Procès-verbal - %s' % object.name</field>
+        <field name="print_report_name">'Minutes - %s' % object.name</field>
         <field name="binding_model_id" ref="model_bf_membership_assembly"/>
         <field name="binding_type">report</field>
         <field name="groups_id" eval="[(4, ref('bf_membership.group_membership_user'))]"/>
@@ -26,55 +26,59 @@
                 <t t-set="o" t-value="doc"/>
                 <t t-call="web.external_layout">
                     <div class="page">
-                        <h2>Procès-verbal</h2>
+                        <h2>Minutes</h2>
                         <h3 t-out="doc.name"/>
-                        <p>
-                            Assemblée <t t-if="doc.kind == 'annual'">générale annuelle</t><t t-else="">extraordinaire</t>
-                            de <span t-out="doc.company_id.name"/>, tenue le <span t-out="doc.date_label"/>.
+                        <!-- Un bras entier par nature : une phrase coupée en fragments
+                             ne se réordonne pas d'une langue à l'autre. -->
+                        <p t-if="doc.kind == 'annual'">
+                            Annual general meeting of <span t-out="doc.company_id.name"/>, held on <span t-out="doc.date_label"/>.
                         </p>
-                        <p t-if="doc.location">Lieu : <span t-out="doc.location"/></p>
-                        <p t-if="doc.remote_url">Participation à distance : <span t-out="doc.remote_url"/></p>
+                        <p t-else="">
+                            Special meeting of <span t-out="doc.company_id.name"/>, held on <span t-out="doc.date_label"/>.
+                        </p>
+                        <p t-if="doc.location">Location: <span t-out="doc.location"/></p>
+                        <p t-if="doc.remote_url">Remote participation: <span t-out="doc.remote_url"/></p>
                         <p t-if="doc.chair_id or doc.secretary_id">
-                            <t t-if="doc.chair_id">Présidence : <span t-out="doc.chair_id.name"/>. </t>
-                            <t t-if="doc.secretary_id">Secrétariat : <span t-out="doc.secretary_id.name"/>.</t>
+                            <t t-if="doc.chair_id">Chair: <span t-out="doc.chair_id.name"/>. </t>
+                            <t t-if="doc.secretary_id">Secretary: <span t-out="doc.secretary_id.name"/>.</t>
                         </p>
 
-                        <h4>Avis et votants</h4>
+                        <h4>Notice and voters</h4>
                         <ul>
                             <li t-if="doc.notice_date">
-                                Avis daté du <span t-field="doc.notice_date"/>, soit
-                                <span t-out="doc.notice_days"/> jours avant l'assemblée
-                                (délai permis : <span t-out="doc.notice_min_days"/> à
-                                <span t-out="doc.notice_max_days"/> jours).
+                                Notice dated <span t-field="doc.notice_date"/>, that is
+                                <span t-out="doc.notice_days"/> days before the meeting
+                                (permitted notice period: <span t-out="doc.notice_min_days"/> to
+                                <span t-out="doc.notice_max_days"/> days).
                             </li>
                             <li t-if="doc.record_date">
-                                Date de référence des votants : <span t-field="doc.record_date"/>.
+                                Record date for voters: <span t-field="doc.record_date"/>.
                             </li>
                             <li>
-                                Votants inscrits : <span t-out="doc.voter_count"/>.
+                                Registered voters: <span t-out="doc.voter_count"/>.
                             </li>
                         </ul>
 
                         <h4>Quorum</h4>
                         <p>
-                            Présences : <span t-out="doc.present_count"/>
-                            (dont <span t-out="doc.remote_count"/> à distance) ;
-                            procurations : <span t-out="doc.represented_count"/> ;
-                            voix présentes ou représentées : <span t-out="doc.voice_count"/>
-                            sur <span t-out="doc.voter_count"/>.
-                            Quorum requis : <span t-out="doc.quorum_required"/>.
-                            <strong t-if="doc.quorum_met">Le quorum est atteint.</strong>
-                            <strong t-else="">Le quorum n'est pas atteint.</strong>
+                            Attendees: <span t-out="doc.present_count"/>
+                            (including <span t-out="doc.remote_count"/> remote);
+                            proxies: <span t-out="doc.represented_count"/> ;
+                            votes present or represented: <span t-out="doc.voice_count"/>
+                            out of <span t-out="doc.voter_count"/>.
+                            Required quorum: <span t-out="doc.quorum_required"/>.
+                            <strong t-if="doc.quorum_met">Quorum is met.</strong>
+                            <strong t-else="">Quorum is not met.</strong>
                         </p>
 
-                        <h4>Présences</h4>
+                        <h4>Attendees</h4>
                         <table class="table table-sm">
                             <thead>
                                 <tr>
-                                    <th>Membre</th>
-                                    <th>Personne qui vote</th>
-                                    <th>Présence</th>
-                                    <th>Mandataire</th>
+                                    <th>Member</th>
+                                    <th>Person voting</th>
+                                    <th>Attendance</th>
+                                    <th>Proxy holder</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -87,41 +91,41 @@
                             </tbody>
                         </table>
 
-                        <h4 t-if="doc.proposal_ids">Propositions</h4>
+                        <h4 t-if="doc.proposal_ids">Motions</h4>
                         <div t-foreach="doc.proposal_ids" t-as="p" class="mb-3">
                             <p><strong t-out="p.name"/></p>
                             <div t-if="p.text" t-out="p.text"/>
                             <p t-if="p.mover_id or p.seconder_id">
-                                <t t-if="p.mover_id">Proposée par <span t-out="p.mover_id.representative_id.name"/></t><t t-if="p.mover_id and p.seconder_id">, </t><t t-if="p.seconder_id"><t t-if="p.mover_id">appuyée</t><t t-else="">Appuyée</t> par <span t-out="p.seconder_id.representative_id.name"/></t>.
+                                <t t-if="p.mover_id">Moved by <span t-out="p.mover_id.representative_id.name"/></t><t t-if="p.mover_id and p.seconder_id">, </t><t t-if="p.seconder_id"><t t-if="p.mover_id">seconded</t><t t-else="">Seconded</t> by <span t-out="p.seconder_id.representative_id.name"/></t>.
                             </p>
                             <p>
-                                Mode de vote : <span t-field="p.vote_mode"/>.
-                                Majorité requise : <span t-field="p.majority"/><t t-if="p.majority == 'percent'"> (au moins <span t-out="p.majority_percent"/> % des voix exprimées)</t>.
+                                Voting method: <span t-field="p.vote_mode"/>.
+                                Required majority: <span t-field="p.majority"/><t t-if="p.majority == 'percent'"> (at least <span t-out="p.majority_percent"/> % of votes cast)</t>.
                             </p>
                             <p>
-                                Pour : <span t-out="p.votes_for"/> ; contre : <span t-out="p.votes_against"/> ;
-                                abstentions : <span t-out="p.votes_abstain"/>
-                                <t t-if="p.vote_mode == 'secret'"> ; bulletins nuls : <span t-out="p.votes_spoiled"/> ;
-                                    bulletins remis : <span t-out="p.ballot_count"/></t>.
-                                <strong>Résultat : <span t-field="p.result"/>.</strong>
+                                For: <span t-out="p.votes_for"/> ; against: <span t-out="p.votes_against"/> ;
+                                abstentions: <span t-out="p.votes_abstain"/>
+                                <t t-if="p.vote_mode == 'secret'"> ; spoiled ballots: <span t-out="p.votes_spoiled"/> ;
+                                    ballots issued: <span t-out="p.ballot_count"/></t>.
+                                <strong>Result: <span t-field="p.result"/>.</strong>
                             </p>
                         </div>
 
                         <t t-if="doc.minutes">
-                            <h4>Déroulement</h4>
+                            <h4>Proceedings</h4>
                             <div t-field="doc.minutes"/>
                         </t>
 
-                        <h4 class="mt-4">Certifié conforme</h4>
+                        <h4 class="mt-4">Certified true copy</h4>
                         <table class="table table-borderless mt-4">
                             <tr>
                                 <td style="width: 50%;">
                                     <p>______________________________</p>
-                                    <p>Présidence d'assemblée<t t-if="doc.chair_id"> : <span t-out="doc.chair_id.name"/></t></p>
+                                    <p>Chair of the meeting<t t-if="doc.chair_id"> : <span t-out="doc.chair_id.name"/></t></p>
                                 </td>
                                 <td style="width: 50%;">
                                     <p>______________________________</p>
-                                    <p>Secrétariat d'assemblée<t t-if="doc.secretary_id"> : <span t-out="doc.secretary_id.name"/></t></p>
+                                    <p>Secretary of the meeting<t t-if="doc.secretary_id"> : <span t-out="doc.secretary_id.name"/></t></p>
                                 </td>
                             </tr>
                         </table>

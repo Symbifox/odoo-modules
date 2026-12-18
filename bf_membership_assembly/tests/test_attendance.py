@@ -70,7 +70,7 @@ class TestProxies(AssemblyCase):
         sans délégué votant."""
         with self.assertRaises(ValidationError) as caught:
             self._give(self.orphan_org, self.alice)
-        self.assertIn("délégué votant", str(caught.exception))
+        self.assertIn("no voting delegate", str(caught.exception))
 
     def test_the_cap_counts_per_person(self):
         """Carole est membre et déléguée de l'organisme : deux lignes, une
@@ -85,7 +85,7 @@ class TestProxies(AssemblyCase):
         self._line(assembly, self.bruno).write({"attendance": "proxy", "proxy_holder_id": own.id})
         with self.assertRaises(ValidationError) as caught:
             self._line(assembly, self.henri).write({"attendance": "proxy", "proxy_holder_id": org.id})
-        self.assertIn("plafond", str(caught.exception))
+        self.assertIn("the cap is", str(caught.exception))
 
     def test_the_cap_follows_the_person_who_votes_for_an_organization(self):
         """🔴 Plafond d'une procuration. Denis, présent, porte celle de Bruno ;
@@ -108,7 +108,7 @@ class TestProxies(AssemblyCase):
         self._line(assembly, self.henri).write({"attendance": "proxy", "proxy_holder_id": org.id})
         with self.assertRaises(ValidationError) as caught:
             org.with_user(self.agent).write({"representative_id": self.denis.id})
-        self.assertIn("plafond", str(caught.exception))
+        self.assertIn("the cap is", str(caught.exception))
         # Écrite hors des contrôles (un import en SQL, une ancienne version) :
         # l'ouverture recompte.
         self.env.flush_all()
@@ -118,7 +118,7 @@ class TestProxies(AssemblyCase):
         self.env.invalidate_all()
         with self.assertRaises(ValidationError) as caught:
             assembly.action_open()
-        self.assertIn("plafond", str(caught.exception))
+        self.assertIn("the cap is", str(caught.exception))
         self.assertEqual(assembly.state, "convened")
 
     def test_leaving_proxy_clears_the_holder(self):
@@ -204,12 +204,12 @@ class TestAttendanceTrace(AssemblyCase):
         other = (self.carole | self.denis) - org.representative_id
         org.write({"representative_id": other.id})
         self.env.invalidate_all()
-        logs = assembly.message_ids.filtered(lambda m: "Présences et procurations" in (m.body or ""))
+        logs = assembly.message_ids.filtered(lambda m: "Attendance and proxies" in (m.body or ""))
         self.assertEqual(len(logs), 3)
         self.assertTrue(all(m.author_id == self.agent.partner_id for m in logs))
         bodies = " ".join(logs.mapped("body"))
-        self.assertIn("Alice Essai (Présence : Absence → Sur place)", bodies)
-        self.assertIn("Bruno Essai (Présence : Absence → Par procuration, Mandataire : (personne) → Alice Essai)",
+        self.assertIn("Alice Essai (Attendance: Absent → On site)", bodies)
+        self.assertIn("Bruno Essai (Attendance: Absent → By proxy, Proxy holder: (none) → Alice Essai)",
                       bodies)
-        self.assertIn("Personne qui vote", bodies)
+        self.assertIn("Person voting", bodies)
         self.assertIn(other.name, bodies)

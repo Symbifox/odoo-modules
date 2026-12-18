@@ -5,10 +5,10 @@ from odoo.tools import format_date
 from .guard import check_computed_not_written
 
 ATTENDANCE = [
-    ("absent", "Absence"),
-    ("onsite", "Sur place"),
-    ("remote", "À distance"),
-    ("proxy", "Par procuration"),
+    ("absent", "Absent"),
+    ("onsite", "On site"),
+    ("remote", "Remote"),
+    ("proxy", "By proxy"),
 ]
 PRESENT = ("onsite", "remote")
 
@@ -54,79 +54,86 @@ class AssemblyVoter(models.Model):
     """
 
     _name = "bf.membership.assembly.voter"
-    _description = "Votant à une assemblée"
+    _description = "Meeting voter"
     _order = "assembly_id, member_id, id"
     _rec_names_search = ["member_id.name", "representative_id.name", "member_id.member_number"]
 
     assembly_id = fields.Many2one(
-        "bf.membership.assembly", string="Assemblée", required=True,
+        "bf.membership.assembly", string="Meeting", required=True,
         ondelete="cascade", index=True,
     )
     company_id = fields.Many2one(related="assembly_id.company_id", store=True, index=True)
-    assembly_state = fields.Selection(related="assembly_id.state", string="État de l'assemblée")
+    assembly_state = fields.Selection(related="assembly_id.state", string="Meeting "
+                                                                          "status")
     member_id = fields.Many2one(
-        "res.partner", string="Membre", required=True, index=True, ondelete="restrict",
+        "res.partner", string="Member", required=True, index=True, ondelete="restrict",
     )
-    member_number = fields.Char(related="member_id.member_number", string="N° de membre")
-    is_organization = fields.Boolean(related="member_id.is_company", string="Organisation")
-    street = fields.Char(related="member_id.street", string="Adresse")
-    street2 = fields.Char(related="member_id.street2", string="Adresse (suite)")
-    city = fields.Char(related="member_id.city", string="Ville")
-    zip = fields.Char(related="member_id.zip", string="Code postal")
+    member_number = fields.Char(related="member_id.member_number", string="Member "
+                                                                          "number")
+    is_organization = fields.Boolean(related="member_id.is_company", string="Organization")
+    street = fields.Char(related="member_id.street", string="Address")
+    street2 = fields.Char(related="member_id.street2", string="Address "
+                                                              "(continued)")
+    city = fields.Char(related="member_id.city", string="City")
+    zip = fields.Char(related="member_id.zip", string="Postal code")
     membership_id = fields.Many2one(
-        "bf.membership", string="Adhésion", ondelete="restrict",
-        help="L'adhésion qui couvrait la date de référence et qui donne la voix.",
+        "bf.membership", string="Membership", ondelete="restrict",
+        help="The membership that covered the record date and gives the vote.",
     )
     in_grace = fields.Boolean(
-        string="En grâce",
-        help="Inscrit parce que l'assemblée admet les membres en grâce : son "
-             "adhésion était échue à la date de référence, dans le délai de grâce.",
+        string="In grace period",
+        help="Included because the meeting admits members in grace "
+             "period: their membership had expired on the record date, "
+             "within the grace period.",
     )
     representative_id = fields.Many2one(
-        "res.partner", string="Personne qui vote", ondelete="restrict",
-        help="Le membre lui-même, ou, pour une organisation, son délégué "
-             "votant en fonction.",
+        "res.partner", string="Person voting", ondelete="restrict",
+        help="The member themselves, or, for an organization, its voting "
+             "delegate in office.",
     )
     allowed_representative_ids = fields.Many2many(
-        "res.partner", string="Personnes admises à voter",
+        "res.partner", string="People allowed to vote",
         compute="_compute_allowed_representatives",
     )
     missing_representative = fields.Boolean(
-        string="Sans délégué votant", compute="_compute_missing_representative", store=True,
+        string="Without a voting delegate", compute="_compute_missing_representative", store=True,
     )
     notice_channel = fields.Selection(
-        [("email", "Courriel"), ("post", "Poste")], string="Avis par", readonly=True,
-        help="Fixé à la convocation : courriel si le membre a consenti aux avis "
-             "par courriel et a une adresse, la poste sinon. Il ne bouge plus "
-             "ensuite, parce qu'il dit comment l'avis a été donné.",
+        [("email", "Email"), ("post", "Post")], string="Notice by", readonly=True,
+        help="Set when the meeting is convened: email if the member has "
+             "consented to notices by email and has an address, post "
+             "otherwise. It does not change afterwards, because it states "
+             "how notice was given.",
     )
     notice_sent_at = fields.Datetime(
-        string="Avis envoyé par courriel le", readonly=True, copy=False,
-        help="Posée par l'envoi de l'avis, ligne par ligne : c'est la preuve que "
-             "l'avis est parti à ce membre, et à quel moment. Elle ne dépend pas "
-             "des courriels, qui s'effacent une fois partis, et ne se saisit pas.",
+        string="Notice emailed on", readonly=True, copy=False,
+        help="Set when the notice is sent, line by line: it is the proof "
+             "that the notice was sent to this member, and when. It does "
+             "not depend on the emails, which are deleted once sent, and "
+             "it cannot be entered.",
     )
-    attendance = fields.Selection(ATTENDANCE, string="Présence", required=True, default="absent")
+    attendance = fields.Selection(ATTENDANCE, string="Attendance", required=True, default="absent")
     proxy_holder_id = fields.Many2one(
-        "bf.membership.assembly.voter", string="Mandataire", index=True, ondelete="set null",
-        help="Le votant présent qui porte la procuration écrite de ce membre.",
+        "bf.membership.assembly.voter", string="Proxy holder", index=True, ondelete="set null",
+        help="The voter present who holds this member's written proxy.",
     )
     proxy_received_ids = fields.One2many(
-        "bf.membership.assembly.voter", "proxy_holder_id", string="Procurations reçues",
+        "bf.membership.assembly.voter", "proxy_holder_id", string="Proxies "
+                                                                  "received",
     )
     proxy_received_count = fields.Integer(
-        string="Procurations portées", compute="_compute_proxy_received_count",
+        string="Proxies held", compute="_compute_proxy_received_count",
     )
     has_voice = fields.Boolean(
-        string="Voix exercée", compute="_compute_has_voice", store=True,
-        help="Présence notée, sur place ou à distance, ou procuration à un "
-             "mandataire dont la présence est notée.",
+        string="Vote exercised", compute="_compute_has_voice", store=True,
+        help="Attendance recorded, on site or remote, or proxy given to a "
+             "proxy holder whose attendance is recorded.",
     )
     note = fields.Char(string="Note")
 
     _sql_constraints = [
         ("assembly_member_uniq", "unique(assembly_id, member_id)",
-         "Ce membre figure déjà à la liste des votants de cette assemblée."),
+         "This member is already on the list of voters of this meeting."),
     ]
 
     # ------------------------------------------------------------------
@@ -134,11 +141,12 @@ class AssemblyVoter(models.Model):
     # ------------------------------------------------------------------
 
     @api.depends("member_id", "representative_id")
+    @api.depends_context("lang")
     def _compute_display_name(self):
         for rec in self:
             if rec.member_id.is_company and rec.representative_id:
                 rec.display_name = _(
-                    "%(person)s pour %(org)s",
+                    "%(person)s for %(org)s",
                     person=rec.representative_id.name or "", org=rec.member_id.name or "")
             else:
                 rec.display_name = rec.member_id.name or ""
@@ -207,17 +215,20 @@ class AssemblyVoter(models.Model):
             for rec in self.filtered(lambda v, a=assembly: v.assembly_id == a):
                 if not rec.membership_id:
                     raise ValidationError(_(
-                        "La ligne de %s doit citer l'adhésion qui lui donne sa voix.",
+                        "The line for %s must cite the membership that "
+                        "gives them their vote.",
                         rec.member_id.name))
                 if rec.membership_id.partner_id != rec.member_id:
                     raise ValidationError(_(
-                        "L'adhésion « %(membership)s » n'est pas celle de %(member)s : "
-                        "une voix vient de la propre adhésion du membre.",
+                        "Membership “%(membership)s” is not that of "
+                        "%(member)s: a vote comes from the member's own "
+                        "membership.",
                         membership=rec.membership_id.display_name, member=rec.member_id.name))
                 if rec.member_id not in eligible:
                     raise ValidationError(_(
-                        "%(member)s ne vote pas à la date de référence du %(day)s : "
-                        "aucune adhésion réglée, dans une catégorie qui vote, ne couvre ce jour-là.",
+                        "%(member)s does not vote on the record date of "
+                        "%(day)s: no settled membership, in a voting "
+                        "category, covers that day.",
                         member=rec.member_id.name, day=format_date(self.env, assembly.record_date)))
 
     @api.constrains("attendance", "representative_id")
@@ -230,8 +241,8 @@ class AssemblyVoter(models.Model):
         for rec in self:
             if rec.attendance in PRESENT + ("proxy",) and not rec.representative_id:
                 raise ValidationError(_(
-                    "%s n'a pas de délégué votant : nommez-le avant de dire "
-                    "l'organisation présente ou représentée.", rec.member_id.name))
+                    "%s has no voting delegate: appoint one before "
+                    "recording the organization as present or represented.", rec.member_id.name))
 
     @api.constrains("representative_id", "member_id")
     def _check_representative(self):
@@ -240,12 +251,13 @@ class AssemblyVoter(models.Model):
                 continue
             if not rec.member_id.is_company and rec.representative_id != rec.member_id:
                 raise ValidationError(_(
-                    "Une personne membre vote elle-même ; pour se faire "
-                    "représenter, elle donne une procuration."))
+                    "An individual member votes in person; to be "
+                    "represented, they give a proxy."))
             if rec.member_id.is_company and rec.representative_id not in rec.allowed_representative_ids:
                 raise ValidationError(_(
-                    "%(person)s n'est pas un délégué votant de %(org)s en fonction "
-                    "à la date de référence ni le jour de l'assemblée.",
+                    "%(person)s is not a voting delegate of %(org)s in "
+                    "office on the record date or on the day of the "
+                    "meeting.",
                     person=rec.representative_id.name, org=rec.member_id.name))
 
     @api.constrains("attendance", "proxy_holder_id", "representative_id")
@@ -266,32 +278,34 @@ class AssemblyVoter(models.Model):
             held = self.search_count([("proxy_holder_id", "=", rec.id), ("attendance", "=", "proxy")])
             if held and rec.attendance not in PRESENT:
                 raise ValidationError(_(
-                    "%(name)s porte %(n)s procuration(s) : retirez-les avant "
-                    "d'inscrire une absence ou une procuration sur cette ligne. "
-                    "Une procuration ne se transmet pas en chaîne.",
+                    "%(name)s holds %(n)s proxy(ies): withdraw them "
+                    "before recording an absence or a proxy on this line. "
+                    "A proxy cannot be passed on in a chain.",
                     name=rec.display_name, n=held))
             if rec.attendance != "proxy":
                 continue
             if not assembly.proxy_allowed:
                 raise ValidationError(_(
-                    "Les procurations ne sont pas permises à cette assemblée. "
-                    "Si les règlements les permettent, cochez « Procurations "
-                    "permises » sur l'assemblée."))
+                    "Proxies are not allowed at this meeting. If the "
+                    "by-laws allow them, check “Proxies allowed” on the "
+                    "meeting."))
             holder = rec.proxy_holder_id
             if not holder:
-                raise ValidationError(_("Une procuration nomme son mandataire."))
+                raise ValidationError(_("A proxy names its proxy holder."))
             if holder == rec:
-                raise ValidationError(_("Une procuration ne se donne pas à soi-même."))
+                raise ValidationError(_("A proxy cannot be given to oneself."))
             if holder.assembly_id != assembly:
-                raise ValidationError(_("Le mandataire doit figurer à la liste des votants de la même assemblée."))
+                raise ValidationError(_("The proxy holder must be on the "
+                                        "list of voters of the same "
+                                        "meeting."))
             if holder.attendance == "proxy":
                 raise ValidationError(_(
-                    "%s a déjà donné sa propre procuration : une procuration ne "
-                    "se transmet pas en chaîne.", holder.display_name))
+                    "%s has already given their own proxy: a proxy cannot "
+                    "be passed on in a chain.", holder.display_name))
             if holder.attendance not in PRESENT:
                 raise ValidationError(_(
-                    "La présence de %s n'est pas notée : le mandataire doit être "
-                    "là, sur place ou à distance.", holder.display_name))
+                    "The attendance of %s is not recorded: the proxy "
+                    "holder must be present, on site or remote.", holder.display_name))
         # 🔴 Le plafond se compte par PERSONNE qui porte les procurations, sur
         # toutes ses lignes : pour elle-même, et comme personne qui vote pour
         # une organisation. Il se recompte aussi quand la personne qui vote
@@ -313,12 +327,12 @@ class AssemblyVoter(models.Model):
         for assembly in assemblies:
             if keys & STRUCTURE_FIELDS and assembly.state not in ("draft", "convened"):
                 raise UserError(_(
-                    "La liste des votants de « %s » est gelée depuis l'ouverture "
-                    "de l'assemblée.", assembly.name))
+                    "The list of voters of “%s” has been frozen since the "
+                    "meeting opened.", assembly.name))
             if keys & ATTENDANCE_FIELDS and assembly.state in ("closed", "cancelled"):
                 raise UserError(_(
-                    "L'assemblée « %s » est close : les présences et les "
-                    "procurations ne changent plus.", assembly.name))
+                    "Meeting “%s” is closed: attendance and proxies no "
+                    "longer change.", assembly.name))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -331,10 +345,12 @@ class AssemblyVoter(models.Model):
             check_computed_not_written(self, vals)
             if not in_sync and LIST_FIELDS & vals.keys():
                 raise UserError(_(
-                    "La grâce et le canal de l'avis se calculent comme pour la liste "
-                    "bâtie depuis le registre ; ils ne se saisissent pas."))
+                    "Grace period and notice channel are computed as for "
+                    "the list built from the register; they cannot be "
+                    "entered."))
             if not in_sync and NOTICE_PROOF_FIELDS & vals.keys():
-                raise UserError(_("La date d'envoi de l'avis se pose à l'envoi ; elle ne se saisit pas."))
+                raise UserError(_("The notice sending date is set on "
+                                  "sending; it cannot be entered."))
             if not in_sync:
                 # Écrite dans les valeurs, elle l'emporte sur une valeur par
                 # défaut du contexte, que l'ORM ajouterait après ce contrôle.
@@ -348,8 +364,8 @@ class AssemblyVoter(models.Model):
             assembly = Assembly.browse(vals.get("assembly_id") or (defaults or {}).get("assembly_id"))
             if assembly and assembly.state not in ("draft", "convened"):
                 raise UserError(_(
-                    "La liste des votants de « %s » est gelée depuis l'ouverture "
-                    "de l'assemblée.", assembly.name))
+                    "The list of voters of “%s” has been frozen since the "
+                    "meeting opened.", assembly.name))
             if not in_sync and assembly:
                 # 🔴 Une ligne ajoutée à la main reçoit la grâce et le canal que
                 # la liste bâtie lui aurait donnés, écrits dans les valeurs : une
@@ -369,8 +385,8 @@ class AssemblyVoter(models.Model):
             for assembly in records.assembly_id:
                 added = records.filtered(lambda v, a=assembly: v.assembly_id == a)
                 assembly._message_log(body=_(
-                    "Ajout à la main à la liste des votants, hors de la liste bâtie "
-                    "depuis le registre : %s.", ", ".join(added.mapped("display_name"))))
+                    "Added by hand to the list of voters, outside the "
+                    "list built from the register: %s.", ", ".join(added.mapped("display_name"))))
         return records
 
     def _check_same_member(self, vals):
@@ -378,8 +394,8 @@ class AssemblyVoter(models.Model):
         bon membre s'ajoute, ce que le fil trace."""
         if "member_id" in vals and any(rec.member_id.id != vals["member_id"] for rec in self):
             raise UserError(_(
-                "Une ligne de votant ne change pas de membre : retirez-la et "
-                "ajoutez celle du bon membre."))
+                "A voter line cannot change member: remove it and add the "
+                "line for the right member."))
 
     def _check_same_assembly(self, vals):
         """🔴 Une ligne ne change pas d'assemblée.
@@ -390,17 +406,18 @@ class AssemblyVoter(models.Model):
         """
         if "assembly_id" in vals and any(rec.assembly_id.id != vals["assembly_id"] for rec in self):
             raise UserError(_(
-                "Une ligne de votant ne change pas d'assemblée. Bâtissez la liste "
-                "de l'autre assemblée depuis le registre."))
+                "A voter line cannot move to another meeting. Build the "
+                "other meeting's list from the register."))
 
     def write(self, vals):
         check_computed_not_written(self, vals)
         if not self._in_sync() and LIST_FIELDS & vals.keys():
             raise UserError(_(
-                "La grâce et le canal de l'avis se calculent comme pour la liste "
-                "bâtie depuis le registre ; ils ne se saisissent pas."))
+                "Grace period and notice channel are computed as for the "
+                "list built from the register; they cannot be entered."))
         if not self._in_sync() and NOTICE_PROOF_FIELDS & vals.keys():
-            raise UserError(_("La date d'envoi de l'avis se pose à l'envoi ; elle ne se saisit pas."))
+            raise UserError(_("The notice sending date is set on sending; "
+                              "it cannot be entered."))
         self._normalize_vals(vals)
         self._check_same_assembly(vals)
         self._check_same_member(vals)
@@ -425,13 +442,13 @@ class AssemblyVoter(models.Model):
             field = self._fields[name]
             if field.type == "selection":
                 return dict(field._description_selection(self.env)).get(value, "")
-            return value.display_name if value else _("(personne)")
+            return value.display_name if value else _("(none)")
 
         for assembly in self.assembly_id:
             entries = []
             for rec in self.filtered(lambda v, a=assembly: v.assembly_id == a):
                 changes = [
-                    _("%(field)s : %(old)s → %(new)s",
+                    _("%(field)s: %(old)s → %(new)s",
                       field=self._fields[name]._description_string(self.env),
                       old=label(name, before[rec.id][name]), new=label(name, rec[name]))
                     for name in TRACED_FIELDS if before[rec.id][name] != rec[name]]
@@ -440,18 +457,18 @@ class AssemblyVoter(models.Model):
                                      member=rec.member_id.name, changes=", ".join(changes)))
             if entries:
                 assembly._message_log(body=_(
-                    "Présences et procurations : %s.", " ; ".join(entries)))
+                    "Attendance and proxies: %s.", " ; ".join(entries)))
 
     def unlink(self):
         for assembly in self.assembly_id:
             if assembly.state not in ("draft", "convened"):
                 raise UserError(_(
-                    "La liste des votants de « %s » est gelée depuis l'ouverture "
-                    "de l'assemblée.", assembly.name))
+                    "The list of voters of “%s” has been frozen since the "
+                    "meeting opened.", assembly.name))
         holding = self.filtered(lambda v: v.proxy_received_ids - self)
         if holding:
             raise UserError(_(
-                "%s porte des procurations : retirez-les d'abord.",
+                "%s holds proxies: withdraw them first.",
                 ", ".join(holding.mapped("display_name"))))
         # Tout retrait fait à la main se trace au fil de l'assemblée, au nom de
         # la personne, comme l'ajout : une liste convoquée qui perd une ligne
@@ -463,6 +480,6 @@ class AssemblyVoter(models.Model):
         res = super().unlink()
         for assembly, names in removed:
             assembly._message_log(body=_(
-                "Retrait à la main de la liste des votants, hors de la liste bâtie "
-                "depuis le registre : %s.", names))
+                "Removed by hand from the list of voters, outside the "
+                "list built from the register: %s.", names))
         return res

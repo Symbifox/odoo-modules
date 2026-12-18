@@ -26,7 +26,7 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_issue_ballots" type="object" string="Remettre les bulletins"
+                    <button name="action_issue_ballots" type="object" string="Issue ballots"
                             class="btn-primary"
                             invisible="vote_mode != 'secret' or assembly_state != 'open'"/>
                     <field name="result" widget="statusbar" statusbar_visible="pending,adopted,rejected"/>
@@ -36,11 +36,11 @@
                     <field name="tally_started" invisible="1"/>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="Adoption des états financiers 2025-2026"
+                        <h1><field name="name" placeholder="Approval of the 2025-2026 financial statements"
                                    readonly="assembly_state in ('closed', 'cancelled')"/></h1>
                     </div>
                     <group>
-                        <group string="Proposition">
+                        <group string="Motion">
                             <field name="assembly_id" readonly="id" options="{'no_create': True}"/>
                             <field name="mover_id" options="{'no_create': True}"
                                    readonly="assembly_state in ('closed', 'cancelled')"/>
@@ -54,7 +54,7 @@
                                    readonly="assembly_state in ('closed', 'cancelled') or tally_started"/>
                         </group>
                     </group>
-                    <group string="Résultat">
+                    <group string="Result">
                         <group>
                             <field name="votes_for" readonly="assembly_state != 'open'"/>
                             <field name="votes_against" readonly="assembly_state != 'open'"/>
@@ -69,15 +69,15 @@
                         </group>
                     </group>
                     <p class="text-muted" invisible="vote_mode != 'secret'">
-                        Scrutin secret : le registre dit qui a reçu un bulletin, le dépouillement
-                        ne porte que des totaux. Rien ne relie une personne à son choix.
+                        Secret ballot: the register records who received a ballot, the count
+                        holds only totals. Nothing links a person to their choice.
                     </p>
                     <notebook>
-                        <page string="Texte" name="text">
+                        <page string="Text" name="text">
                             <field name="text" readonly="assembly_state in ('closed', 'cancelled')"
-                                   placeholder="Il est proposé que..."/>
+                                   placeholder="It is moved that..."/>
                         </page>
-                        <page string="Bulletins remis" name="ballots" invisible="vote_mode != 'secret'">
+                        <page string="Ballots issued" name="ballots" invisible="vote_mode != 'secret'">
                             <group>
                                 <field name="scrutineer_ids" widget="many2many_tags"
                                        readonly="assembly_state in ('closed', 'cancelled')"/>
@@ -103,9 +103,9 @@
             <search>
                 <field name="name"/>
                 <field name="assembly_id"/>
-                <filter name="adopted" string="Adoptées" domain="[('result', '=', 'adopted')]"/>
-                <filter name="rejected" string="Rejetées" domain="[('result', '=', 'rejected')]"/>
-                <filter name="secret" string="Scrutin secret" domain="[('vote_mode', '=', 'secret')]"/>
+                <filter name="adopted" string="Carried motions" domain="[('result', '=', 'adopted')]"/>
+                <filter name="rejected" string="Defeated motions" domain="[('result', '=', 'rejected')]"/>
+                <filter name="secret" string="Secret ballot" domain="[('vote_mode', '=', 'secret')]"/>
             </search>
         </field>
     </record>
