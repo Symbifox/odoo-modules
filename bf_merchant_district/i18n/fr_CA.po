@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Project-Id-Version: bf_merchant_district 18.0.1.0.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-17 02:43+0000\n"
 "PO-Revision-Date: 2026-12-17 02:43+0000\n"
@@ -22,7 +22,10 @@ msgstr ""
 msgid ""
 "%(building)s already has a premises %(suite)s: two premises of one unit need"
 " two suites, or no city line could tell them apart."
-msgstr "%(building)s a déjà un local %(suite)s : deux locaux d'une même unité ont besoin de deux numéros, sinon aucune ligne de la Ville ne peut les distinguer."
+msgstr ""
+"%(building)s a déjà un local %(suite)s : deux locaux d'une même unité ont "
+"besoin de deux numéros, sinon aucune ligne de la Ville ne peut les "
+"distinguer."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -30,7 +33,9 @@ msgstr "%(building)s a déjà un local %(suite)s : deux locaux d'une même unit�
 msgid ""
 "%(district)s: the fiscal year cannot start on day %(day)s of month "
 "%(month)s."
-msgstr "%(district)s : l'exercice ne peut pas commencer le jour %(day)s du mois %(month)s."
+msgstr ""
+"%(district)s : l'exercice ne peut pas commencer le jour %(day)s du mois "
+"%(month)s."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -44,7 +49,9 @@ msgstr "%(levy)s n'a pas de simulation : simulez-la avant de l'adopter."
 msgid ""
 "%(levy)s is adopted: its reference date, and the company it belongs to, "
 "cannot change. Put it back to draft first."
-msgstr "%(levy)s est adoptée : sa date de référence, et la société à laquelle elle appartient, ne peuvent pas changer. Remettez-la d'abord en brouillon."
+msgstr ""
+"%(levy)s est adoptée : sa date de référence, et la société à laquelle elle "
+"appartient, ne peuvent pas changer. Remettez-la d'abord en brouillon."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -70,7 +77,9 @@ msgstr "%(levy)s : le maximum est sous le minimum."
 msgid ""
 "%(name)s is charged in the adopted levy %(levy)s as the occupant of "
 "%(premises)s on %(day)s: it must still hold it that day."
-msgstr "%(name)s est cotisé dans l'exercice adopté %(levy)s comme occupant de %(premises)s le %(day)s : il doit encore l'occuper ce jour-là."
+msgstr ""
+"%(name)s est cotisé dans l'exercice adopté %(levy)s comme occupant de "
+"%(premises)s le %(day)s : il doit encore l'occuper ce jour-là."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -78,7 +87,9 @@ msgstr "%(name)s est cotisé dans l'exercice adopté %(levy)s comme occupant de 
 msgid ""
 "%(name)s is charged in the adopted levy %(levy)s: it cannot be deleted. End "
 "it with a date instead."
-msgstr "%(name)s est cotisé dans l'exercice adopté %(levy)s : on ne peut pas le supprimer. Terminez-le plutôt par une date."
+msgstr ""
+"%(name)s est cotisé dans l'exercice adopté %(levy)s : on ne peut pas le "
+"supprimer. Terminez-le plutôt par une date."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -92,7 +103,9 @@ msgstr "%(name)s : une occupation ne peut pas finir avant de commencer."
 msgid ""
 "%(premises)s already has an occupation from %(start)s: %(name)s. Correct it "
 "on the occupation itself."
-msgstr "%(premises)s a déjà une occupation à partir du %(start)s : %(name)s. Corrigez-la sur l'occupation elle-même."
+msgstr ""
+"%(premises)s a déjà une occupation à partir du %(start)s : %(name)s. "
+"Corrigez-la sur l'occupation elle-même."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -100,14 +113,17 @@ msgstr "%(premises)s a déjà une occupation à partir du %(start)s : %(name)s. 
 msgid ""
 "%(premises)s has no occupation running on %(day)s: there is nobody to move "
 "out."
-msgstr "%(premises)s n'a aucune occupation en cours le %(day)s : personne ne part."
+msgstr ""
+"%(premises)s n'a aucune occupation en cours le %(day)s : personne ne part."
 
 #. module: bf_merchant_district
 #. odoo-python
 #: code:addons/bf_merchant_district/models/premises.py:0
 msgid ""
 "%(premises)s is charged in the adopted levy %(levy)s: archive it instead."
-msgstr "%(premises)s est cotisé dans l'exercice adopté %(levy)s : archivez-le plutôt."
+msgstr ""
+"%(premises)s est cotisé dans l'exercice adopté %(levy)s : archivez-le "
+"plutôt."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -115,7 +131,9 @@ msgstr "%(premises)s est cotisé dans l'exercice adopté %(levy)s : archivez-le 
 msgid ""
 "%(premises)s is charged in the adopted levy %(levy)s: it stays in its "
 "assessment unit."
-msgstr "%(premises)s est cotisé dans l'exercice adopté %(levy)s : il reste dans son unité d'évaluation."
+msgstr ""
+"%(premises)s est cotisé dans l'exercice adopté %(levy)s : il reste dans son "
+"unité d'évaluation."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -123,7 +141,9 @@ msgstr "%(premises)s est cotisé dans l'exercice adopté %(levy)s : il reste dan
 msgid ""
 "%(premises)s is charged in the adopted levy %(levy)s: its assessment unit "
 "stays in the district."
-msgstr "%(premises)s est cotisé dans l'exercice adopté %(levy)s : son unité d'évaluation reste dans le district."
+msgstr ""
+"%(premises)s est cotisé dans l'exercice adopté %(levy)s : son unité "
+"d'évaluation reste dans le district."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -138,7 +158,10 @@ msgid ""
 "%(premises)s: %(name)s (from %(start)s) overlaps %(other)s (from "
 "%(other_start)s). Close the first occupation the day before the next one "
 "starts."
-msgstr "%(premises)s : %(name)s (depuis le %(start)s) chevauche %(other)s (depuis le %(other_start)s). Fermez la première occupation la veille du début de la suivante."
+msgstr ""
+"%(premises)s : %(name)s (depuis le %(start)s) chevauche %(other)s (depuis le"
+" %(other_start)s). Fermez la première occupation la veille du début de la "
+"suivante."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -153,7 +176,11 @@ msgid ""
 "Cities and Towns Act, sections 458.1 to 458.44. The Charter's own regime "
 "(Schedule C, sections 79.1 to 79.8) covers the associations formed or re-"
 "formed after that date."
-msgstr "Une SDC montréalaise créée avant le 21 septembre 2017 reste régie par la Loi sur les cités et villes, articles 458.1 à 458.44. Le régime propre de la Charte (annexe C, articles 79.1 à 79.8) vise les sociétés constituées ou reconstituées après cette date."
+msgstr ""
+"Une SDC montréalaise créée avant le 21 septembre 2017 reste régie par la Loi"
+" sur les cités et villes, articles 458.1 à 458.44. Le régime propre de la "
+"Charte (annexe C, articles 79.1 à 79.8) vise les sociétés constituées ou "
+"reconstituées après cette date."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -171,13 +198,17 @@ msgstr "Un district a une seule cotisation par année."
 msgid ""
 "A gap smaller than this between the city's amount and the simulation is not "
 "reported. Montréal neither bills nor refunds a difference under 50 $."
-msgstr "Un écart plus petit que ce montant entre le montant de la Ville et la simulation n'est pas signalé. Montréal ne facture ni ne rembourse une différence de moins de 50 $."
+msgstr ""
+"Un écart plus petit que ce montant entre le montant de la Ville et la "
+"simulation n'est pas signalé. Montréal ne facture ni ne rembourse une "
+"différence de moins de 50 $."
 
 #. module: bf_merchant_district
 #. odoo-python
 #: code:addons/bf_merchant_district/models/levy.py:0
 msgid "A levy is adopted or put back to draft with its buttons only."
-msgstr "Une cotisation s'adopte ou se remet en brouillon par ses boutons seulement."
+msgstr ""
+"Une cotisation s'adopte ou se remet en brouillon par ses boutons seulement."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__account_ref
@@ -267,7 +298,8 @@ msgstr "Montants payés dans le fichier"
 #. odoo-python
 #: code:addons/bf_merchant_district/models/levy.py:0
 msgid "An adopted levy cannot be changed. Put it back to draft first."
-msgstr "Une cotisation adoptée ne se modifie pas. Remettez-la d'abord en brouillon."
+msgstr ""
+"Une cotisation adoptée ne se modifie pas. Remettez-la d'abord en brouillon."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -365,7 +397,9 @@ msgstr "Avant minimum et maximum"
 msgid ""
 "Being fitted out or renovated. Shown beside the vacancy, never in place of "
 "it."
-msgstr "En aménagement ou en rénovation. Affiché à côté de l'inoccupation, jamais à sa place."
+msgstr ""
+"En aménagement ou en rénovation. Affiché à côté de l'inoccupation, jamais à "
+"sa place."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__amount
@@ -494,7 +528,9 @@ msgstr "Listes de la Ville"
 msgid ""
 "City lists were matched to the premises of this district: the levy year "
 "stays in it."
-msgstr "Des listes de la Ville ont été appariées aux locaux de ce district : l'exercice y reste."
+msgstr ""
+"Des listes de la Ville ont été appariées aux locaux de ce district : "
+"l'exercice y reste."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_category__color
@@ -1029,7 +1065,9 @@ msgstr "Appariée par"
 #: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_city_list_line__inferred
 msgid ""
 "Matched on a resemblance of names, not on a number or an address: check it."
-msgstr "Appariée sur une ressemblance de noms, pas sur un numéro ni une adresse : vérifiez-la."
+msgstr ""
+"Appariée sur une ressemblance de noms, pas sur un numéro ni une adresse : "
+"vérifiez-la."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields.selection,name:bf_merchant_district.selection__bf_merchant_levy_line__clamp__ceiling
@@ -1207,7 +1245,9 @@ msgstr "Type de la prochaine activité"
 msgid ""
 "No column of this file reads as an address or a roll number. Columns found: "
 "%(columns)s"
-msgstr "Aucune colonne de ce fichier ne se lit comme une adresse ou un matricule. Colonnes trouvées : %(columns)s"
+msgstr ""
+"Aucune colonne de ce fichier ne se lit comme une adresse ou un matricule. "
+"Colonnes trouvées : %(columns)s"
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_building__nonres_value
@@ -1326,7 +1366,9 @@ msgstr "Occupations"
 msgid ""
 "Occupations that started in the last 365 days and took over a premises that "
 "someone else had occupied before."
-msgstr "Occupations commencées dans les 365 derniers jours dans un local que quelqu'un d'autre occupait avant."
+msgstr ""
+"Occupations commencées dans les 365 derniers jours dans un local que "
+"quelqu'un d'autre occupait avant."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_district__occupied_count
@@ -1570,7 +1612,9 @@ msgstr "Matricule et local"
 msgid ""
 "Roll number, address and name as read: what a decision taken on the line is "
 "carried over by when the file is imported again."
-msgstr "Matricule, adresse et nom tels que lus : ce qui reporte une décision prise sur la ligne quand le fichier est importé de nouveau."
+msgstr ""
+"Matricule, adresse et nom tels que lus : ce qui reporte une décision prise "
+"sur la ligne quand le fichier est importé de nouveau."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_city_list_line__sequence
@@ -1674,7 +1718,8 @@ msgstr "Base imposable"
 #. module: bf_merchant_district
 #: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_occupation__partner_id
 msgid "The business that occupies the premises: the taxpayer the city bills."
-msgstr "L'entreprise qui occupe le local : le contribuable que la Ville facture."
+msgstr ""
+"L'entreprise qui occupe le local : le contribuable que la Ville facture."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -1682,21 +1727,27 @@ msgstr "L'entreprise qui occupe le local : le contribuable que la Ville facture.
 msgid ""
 "The characters of this file cannot be read. Save it as CSV UTF-8, or as "
 "XLSX."
-msgstr "Les caractères de ce fichier sont illisibles. Enregistrez-le en CSV UTF-8, ou en XLSX."
+msgstr ""
+"Les caractères de ce fichier sont illisibles. Enregistrez-le en CSV UTF-8, "
+"ou en XLSX."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__municipality_id
 msgid ""
 "The city or the borough that approves the budget, adopts the levy by-law, "
 "bills the members and hands the money over."
-msgstr "La ville ou l'arrondissement qui approuve le budget, adopte le règlement de cotisation, facture les membres et remet l'argent."
+msgstr ""
+"La ville ou l'arrondissement qui approuve le budget, adopte le règlement de "
+"cotisation, facture les membres et remet l'argent."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_premises__vacant_since
 msgid ""
 "The day after the last occupation ended. Empty when the premises was never "
 "occupied in the register."
-msgstr "Le lendemain de la fin de la dernière occupation. Vide si le local n'a jamais été occupé au registre."
+msgstr ""
+"Le lendemain de la fin de la dernière occupation. Vide si le local n'a "
+"jamais été occupé au registre."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy__assembly_date
@@ -1726,21 +1777,27 @@ msgstr "Le fichier dépasse 10 Mo."
 msgid ""
 "The file says how much each one paid. Without such a column, a line on a "
 "list of payers means paid in full."
-msgstr "Le fichier dit combien chaque établissement a payé. Sans cette colonne, une ligne de la liste des payeurs veut dire payé en entier."
+msgstr ""
+"Le fichier dit combien chaque établissement a payé. Sans cette colonne, une "
+"ligne de la liste des payeurs veut dire payé en entier."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy__reference_date
 msgid ""
 "The first day of the fiscal year: the levy is charged to whoever occupies "
 "the premises that day."
-msgstr "Le premier jour de l'exercice : la cotisation est imposée à l'occupant du local ce jour-là."
+msgstr ""
+"Le premier jour de l'exercice : la cotisation est imposée à l'occupant du "
+"local ce jour-là."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_building__total_area
 msgid ""
 "The floor area of all the premises of the unit, in the same unit as the "
 "premises' own area (m² or ft², but the same everywhere)."
-msgstr "La superficie de tous les locaux de l'unité, dans la même unité que celle des locaux (m² ou pi², mais la même partout)."
+msgstr ""
+"La superficie de tous les locaux de l'unité, dans la même unité que celle "
+"des locaux (m² ou pi², mais la même partout)."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_levy_line__floor
@@ -1760,21 +1817,26 @@ msgstr "Le nom sur l'enseigne, quand ce n'est pas le nom de l'entreprise."
 #. module: bf_merchant_district
 #: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_building__nonres_value
 msgid "The non-residential part of the unit's value on the assessment roll."
-msgstr "La part non résidentielle de la valeur de l'unité au rôle d'évaluation."
+msgstr ""
+"La part non résidentielle de la valeur de l'unité au rôle d'évaluation."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_building__roll_number
 msgid ""
 "The number of the unit on the city's property assessment roll. It is what "
 "the city's lists are matched on first."
-msgstr "Le numéro de l'unité au rôle d'évaluation foncière de la Ville. C'est sur lui que les listes de la Ville sont appariées d'abord."
+msgstr ""
+"Le numéro de l'unité au rôle d'évaluation foncière de la Ville. C'est sur "
+"lui que les listes de la Ville sont appariées d'abord."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_occupation_change__vacant_only
 msgid ""
 "The occupant leaves and nobody moves in: the occupation ends the day before "
 "this date."
-msgstr "L'occupant part et personne n'arrive : l'occupation finit la veille de cette date."
+msgstr ""
+"L'occupant part et personne n'arrive : l'occupation finit la veille de cette"
+" date."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_occupation_change__vacant_only
@@ -1786,7 +1848,9 @@ msgstr "Le local devient vacant"
 msgid ""
 "The roll number without its spaces and dashes: what two numbers are compared"
 " on."
-msgstr "Le matricule sans ses espaces ni ses tirets : ce sur quoi deux numéros se comparent."
+msgstr ""
+"Le matricule sans ses espaces ni ses tirets : ce sur quoi deux numéros se "
+"comparent."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_city_list_line__sequence
@@ -1798,7 +1862,9 @@ msgstr "Le rang de la ligne dans le fichier."
 msgid ""
 "The sales taxes the city adds to the levy, shown in the simulation only (in "
 "Quebec, GST and QST: 14.975)."
-msgstr "Les taxes de vente que la Ville ajoute à la cotisation, montrées dans la simulation seulement (au Québec, TPS et TVQ : 14,975)."
+msgstr ""
+"Les taxes de vente que la Ville ajoute à la cotisation, montrées dans la "
+"simulation seulement (au Québec, TPS et TVQ : 14,975)."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -1806,7 +1872,9 @@ msgstr "Les taxes de vente que la Ville ajoute à la cotisation, montrées dans 
 msgid ""
 "The simulation of an adopted levy is frozen. Put the levy back to draft "
 "first."
-msgstr "La simulation d'une cotisation adoptée est figée. Remettez d'abord la cotisation en brouillon."
+msgstr ""
+"La simulation d'une cotisation adoptée est figée. Remettez d'abord la "
+"cotisation en brouillon."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__description
@@ -1819,7 +1887,9 @@ msgstr "Les rues et les limites du district, comme le règlement les décrit."
 msgid ""
 "The suite or the civic number of the premises inside the building, as it is "
 "written on its door."
-msgstr "Le numéro de local ou le numéro civique du local dans l'immeuble, comme il est écrit sur sa porte."
+msgstr ""
+"Le numéro de local ou le numéro civique du local dans l'immeuble, comme il "
+"est écrit sur sa porte."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -1839,7 +1909,9 @@ msgstr "Ce fichier n'est pas un classeur XLSX lisible : %(error)s"
 msgid ""
 "This is an old Excel file (.xls). Save it as .xlsx or as CSV, then attach it"
 " again."
-msgstr "C'est un ancien fichier Excel (.xls). Enregistrez-le en .xlsx ou en CSV, puis joignez-le de nouveau."
+msgstr ""
+"C'est un ancien fichier Excel (.xls). Enregistrez-le en .xlsx ou en CSV, "
+"puis joignez-le de nouveau."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -1847,7 +1919,10 @@ msgstr "C'est un ancien fichier Excel (.xls). Enregistrez-le en .xlsx ou en CSV,
 msgid ""
 "This list is already imported: its lines were matched and reconciled as they"
 " are. Create a new list for another year or another kind of list."
-msgstr "Cette liste est déjà importée : ses lignes ont été appariées et rapprochées telles quelles. Créez une nouvelle liste pour un autre exercice ou une autre nature de liste."
+msgstr ""
+"Cette liste est déjà importée : ses lignes ont été appariées et rapprochées "
+"telles quelles. Créez une nouvelle liste pour un autre exercice ou une autre"
+" nature de liste."
 
 #. module: bf_merchant_district
 #. odoo-python
@@ -1855,7 +1930,10 @@ msgstr "Cette liste est déjà importée : ses lignes ont été appariées et ra
 msgid ""
 "This workbook holds formulas whose results were never saved (%(formula)s). "
 "Open it in a spreadsheet, save it, then attach it again."
-msgstr "Ce classeur contient des formules dont le résultat n'a jamais été enregistré (%(formula)s). Ouvrez-le dans un tableur, enregistrez-le, puis joignez-le de nouveau."
+msgstr ""
+"Ce classeur contient des formules dont le résultat n'a jamais été enregistré"
+" (%(formula)s). Ouvrez-le dans un tableur, enregistrez-le, puis joignez-le "
+"de nouveau."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,field_description:bf_merchant_district.field_bf_merchant_premises__occupancy_state
@@ -1899,7 +1977,9 @@ msgstr "Roulement (%)"
 #. module: bf_merchant_district
 #: model:ir.model.constraint,message:bf_merchant_district.constraint_bf_merchant_building_roll_number_district_uniq
 msgid "Two assessment units of one district cannot share a roll number."
-msgstr "Deux unités d'évaluation d'un même district ne peuvent pas partager un matricule."
+msgstr ""
+"Deux unités d'évaluation d'un même district ne peuvent pas partager un "
+"matricule."
 
 #. module: bf_merchant_district
 #: model:ir.model.fields,help:bf_merchant_district.field_bf_merchant_district__activity_exception_decoration
@@ -2057,3 +2137,19 @@ msgstr "le local est plus grand que tous les locaux de son unité réunis"
 #: code:addons/bf_merchant_district/models/premises.py:0
 msgid "without a suite"
 msgstr "sans numéro"
+
+#. module: bf_merchant_district
+#: model:ir.module.module,shortdesc:base.module_bf_merchant_district
+msgid "Merchant district"
+msgstr "District commercial"
+
+#. module: bf_merchant_district
+#: model:ir.module.module,summary:base.module_bf_merchant_district
+msgid ""
+"The premises of a commercial district, who occupies them, the levy the city "
+"collects for the association, and the city's lists checked against the "
+"register"
+msgstr ""
+"Les locaux d'un district commercial, qui les occupe, la cotisation que la "
+"Ville perçoit pour l'association, et les listes de la Ville rapprochées du "
+"registre"

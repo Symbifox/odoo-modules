@@ -96,6 +96,12 @@ for, even after a vacancy during the year, is the module's, not a ruling.
 
 The module is written in English and ships a complete French (`fr_CA`) catalogue.
 
+## Changelog
+
+- **18.0.1.0.2**: the module's name and summary in Apps are translated in the
+  `fr_CA` catalogue, so a French-speaking database lists it in French.
+- **18.0.1.0.1**: first public release.
+
 ## License
 
 Business Source License 1.1. The manifest says `Other proprietary` because the

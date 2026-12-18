@@ -68,6 +68,12 @@ are one list shared by all the companies of the database, kept by the district m
 The module is written in English and ships a complete French (`fr_CA`) catalogue. The
 city's lists are read with French or English column headers.
 
+## Changelog
+
+- **18.0.1.0.1**: the module's name and summary in Apps are translated in the
+  `fr_CA` catalogue, so a French-speaking database lists it in French.
+- **18.0.1.0.0**: first public release.
+
 ## License
 
 Business Source License 1.1. The manifest says `Other proprietary` because the

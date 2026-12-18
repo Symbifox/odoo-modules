@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Project-Id-Version: bf_merchant_district 18.0.1.0.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-17 02:43+0000\n"
 "PO-Revision-Date: 2026-12-17 02:43+0000\n"
@@ -2038,4 +2038,17 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_merchant_district/models/premises.py:0
 msgid "without a suite"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.module.module,shortdesc:base.module_bf_merchant_district
+msgid "Merchant district"
+msgstr ""
+
+#. module: bf_merchant_district
+#: model:ir.module.module,summary:base.module_bf_merchant_district
+msgid ""
+"The premises of a commercial district, who occupies them, the levy the city "
+"collects for the association, and the city's lists checked against the "
+"register"
 msgstr ""
