@@ -1,10 +1,28 @@
 # Copyright 2026 Les services de consultation Blue Fox, Inc.
 # License BUSL-1.1 (see LICENSE).
-"""Horaires et ressources : les rendez-vous déjà pris comptent comme des absences."""
+"""Horaires et ressources : les rendez-vous déjà pris comptent comme des absences.
+
+Changer un horaire ou une ressource ne doit pas faire sortir une réservation
+déjà placée de ses disponibilités : deux contraintes `_check_bookings_scheduling`
+cherchent les réservations concernées et les contrôlent.
+
+Le contrôle n'a pas à dépendre de qui écrit : il est fait en sudo, entier. Au nom
+de l'usager courant, un usager sans groupe Réservations (un agent RH qui crée un
+employé, un administrateur qui crée une société ou retouche un horaire de
+travail) levait une AccessError, et toute l'écriture tombait ; un usager à qui
+une règle cache une partie des réservations ne contrôlait que celles qu'il
+voyait.
+
+⚠️ Le refus de `_check_scheduling` NOMME chaque réservation en conflit. Qui ne
+peut pas lire TOUTES les réservations en cause reçoit donc un refus générique ;
+la décision, elle, reste la même. Un appel déjà en sudo (la famille rejoue la
+contrainte ainsi, puis choisit elle-même son message) reçoit le refus tel quel.
+"""
 
 import pytz
 
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 from odoo.addons.resource.models.utils import Intervals
 
@@ -19,22 +37,46 @@ def _utc_naif(valeur):
     return valeur.astimezone(pytz.utc).replace(tzinfo=None)
 
 
+def _controler_en_sudo(enregistrements, domaine):
+    """Contrôler en sudo les réservations de `domaine`, sans rien en dévoiler.
+
+    Un appel déjà en sudo laisse passer le refus tel quel. Sinon, l'usager qui
+    ne peut pas lire toutes les réservations contrôlées reçoit un refus qui
+    n'en nomme aucune.
+    """
+    reservations = enregistrements.env["resource.booking"].sudo().search(domaine)
+    try:
+        reservations._check_scheduling()
+    except ValidationError:
+        if enregistrements.env.su or reservations.with_env(
+            enregistrements.env
+        ).has_access("read"):
+            raise
+        raise ValidationError(
+            enregistrements.env._(
+                "Modification refusée : des rendez-vous déjà réservés ne tiendraient "
+                "plus dans les heures libres de la ressource.\n"
+                "Demandez à un gestionnaire des rendez-vous de les déplacer d'abord."
+            )
+        ) from None
+
+
 class ResourceCalendar(models.Model):
     _inherit = "resource.calendar"
 
     @api.constrains("attendance_ids", "leave_ids", "global_leave_ids", "tz")
     def _check_bookings_scheduling(self):
         """Un horaire retouché ne doit pas déloger une réservation confirmée à venir."""
-        reservations = self.env["resource.booking"].search(
+        _controler_en_sudo(
+            self,
             [
                 ("state", "=", "confirmed"),
                 ("stop", ">=", fields.Datetime.now()),
                 "|",
                 ("combination_id.forced_calendar_id", "in", self.ids),
                 ("combination_id.resource_ids.calendar_id", "in", self.ids),
-            ]
+            ],
         )
-        reservations._check_scheduling()
 
     @api.model
     def _calendar_event_busy_intervals(
@@ -124,9 +166,7 @@ class ResourceResource(models.Model):
     @api.constrains("calendar_id", "resource_type", "tz", "user_id")
     def _check_bookings_scheduling(self):
         """Une ressource retouchée ne déloge pas les réservations qui la tiennent."""
-        self.env["resource.booking"].search(
-            [("combination_id.resource_ids", "in", self.ids)]
-        )._check_scheduling()
+        _controler_en_sudo(self, [("combination_id.resource_ids", "in", self.ids)])
 
     def is_available(self, start_dt, end_dt, domain=None, tz=None):
         """Vrai si la ressource est libre sur tout le créneau, rendez-vous compris."""

@@ -32,7 +32,14 @@
     #   archivé reste demandeur tant qu'il est participant (partner_ids cache les
     #   contacts archivés, et l'ORM retire le contact archivé de la valeur en cache
     #   d'une écriture, pas de la table).
-    "version": "18.0.2.2.0",
+    # 18.0.2.2.1 : le contrôle des réservations, quand on retouche une
+    #   ressource ou un horaire, se fait en sudo : un usager sans groupe Réservations
+    #   (agent RH qui crée un employé, administrateur qui crée une société) ne lève plus
+    #   d'AccessError quand le cœur est installé sans bf_appointment, et le contrôle
+    #   porte sur toutes les réservations en cause, pas seulement celles que l'usager
+    #   voit. Qui ne peut pas lire toutes les réservations contrôlées reçoit un refus
+    #   générique, qui n'en nomme aucune (même texte que bf_appointment).
+    "version": "18.0.2.2.1",
     "category": "Productivity",
     "summary": "Réservation de ressources combinées, avec agenda et portail",
     "author": "Les services de consultation Blue Fox, Inc.",

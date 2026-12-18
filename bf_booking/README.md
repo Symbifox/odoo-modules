@@ -31,6 +31,12 @@ its extensions), which adds public booking pages, reminders and the rest.
 - Changing a type, a combination, a resource, a working schedule or a calendar
   event re-checks the bookings involved. Bookings that are already over are
   not checked.
+- When a resource or a working schedule changes, that re-check does not depend
+  on who makes the change: it runs with elevated rights over every booking
+  involved, so a user without a *Bookings* group (an HR officer creating an
+  employee, an administrator creating a company) is not stopped by an access
+  error. A user who cannot read every booking the check involves gets a
+  generic refusal that names none of them (18.0.2.2.1).
 - Moving or deleting the event of a booking whose modification deadline has
   passed is refused, except for booking managers.
 - When the combination was chosen by hand, the users of its resources are added
@@ -92,13 +98,6 @@ Portal users see the bookings they attend or follow; users also see those where
 they are one of the combination's resources; types and bookings are limited to
 the active company or none.
 
-Known limitation of the core installed on its own: when a resource, or a working
-schedule a resource uses, changes, the core checks that no scheduled booking falls
-outside the new availability, and it reads the bookings with the current user's
-rights. A user with no *Bookings* group (an HR officer creating an employee, say)
-then gets an access error. `bf_appointment` runs that check with elevated rights
-and lifts the limitation; the whole appointment family installs it.
-
 ## Languages
 
 Sources are in French, like the rest of the family. `i18n/en.po` provides the
@@ -145,7 +144,7 @@ This module is licensed under the **Business Source License 1.1**; see
   own internal business operations. Providing it to third parties as a product
   or service (hosted, managed or resold) requires a separate written agreement
   with the Licensor.
-- **Change Date:** 2028-12-16. On that date, the Licensed Work becomes available
+- **Change Date:** 2028-12-18. On that date, the Licensed Work becomes available
   under the **LGPL-3.0-or-later**.
 
 The manifest declares `"license": "Other proprietary"`, the closest value Odoo
