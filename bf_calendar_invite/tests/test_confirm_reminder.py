@@ -262,13 +262,21 @@ class TestConfirmReminder(TransactionCase):
         debut = demain.astimezone(pytz.utc).replace(tzinfo=None)
         ev = self._rencontre(dans_heures=1)
         ev.write({"start": debut, "stop": debut + timedelta(hours=1)})
+        # 🔴 Langue FIXÉE : sans `lang` au contexte, `_()` retombe sur
+        # la langue de l'usager de l'essai (OdooBot), qui est le français sur
+        # une base de locataire, et le sujet sort « On se voit demain ». L'anglais
+        # est la langue source : il ne demande ni catalogue ni langue active.
+        ev = ev.with_context(lang="en_US")
         self.assertTrue(ev.bf_confirm_tomorrow())
         self.assertIn("tomorrow", (ev.bf_confirm_subject or "").lower())
 
     def test_sujet_du_jour_ne_dit_pas_demain(self):
         self.env["ir.config_parameter"].sudo().set_param(
             "bf_calendar_invite.confirm_reminder_hours", "2")
-        ev = self._rencontre(dans_heures=1)
+        # Même langue fixée que `test_sujet_demain` : en français, l'absence de
+        # « tomorrow » était acquise d'avance et cette contre-épreuve ne
+        # mesurait rien.
+        ev = self._rencontre(dans_heures=1).with_context(lang="en_US")
         self.assertFalse(ev.bf_confirm_tomorrow(),
                          "une rencontre dans une heure n'est pas demain")
         self.assertNotIn("tomorrow", (ev.bf_confirm_subject or "").lower())
@@ -738,6 +746,13 @@ class TestConfirmReminderFuseauEtSignature(TransactionCase):
             "signature": False,
             "groups_id": [(6, 0, [cls.env.ref("base.group_user").id])],
         })
+        # 🔴 Signatures REPOSÉES après la création : une société qui
+        # impose sa signature (bf_multi_company_email) en rend une à
+        # chaque usager créé, et « Sylvain sans signature » en portait une. Le
+        # super-usager de l'essai peut écrire par-dessus, et rien ici ne la
+        # régénère ensuite (ni nom, ni courriel, ni société ne changent).
+        cls.signataire.write({"signature": "<p>Fabienne Essai, conseillère</p>"})
+        cls.sans_signature.write({"signature": False})
         cls.invite = cls.env["res.partner"].create({
             "name": "Cliente Essai",
             "email": "cliente.essai@example.org",
@@ -874,6 +889,8 @@ class TestConfirmReminderFuseauEtSignature(TransactionCase):
 
     def test_sans_signature_c_est_le_nom_de_l_expediteur(self):
         self.armee.bf_confirm_reminder_from_id = self.sans_signature
+        self.assertFalse(self.sans_signature.signature,
+                         "précondition : l'expéditeur de l'essai n'a pas de signature")
         ev = self._rencontre(self.armee)
         self.assertFalse(ev.bf_confirm_signature())
         self.assertEqual(ev.bf_confirm_signer_name(), "Sylvain Essai")
