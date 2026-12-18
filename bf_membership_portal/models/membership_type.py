@@ -5,7 +5,8 @@ class MembershipType(models.Model):
     _inherit = "bf.membership.type"
 
     public_signup = fields.Boolean(
-        string="Adhésion en ligne", tracking=True,
-        help="La catégorie paraît au formulaire public d'adhésion. Éteint d'office : "
-             "l'organisme choisit les catégories ouvertes au public.",
+        string="Online signup", tracking=True,
+        help="The category appears on the public membership form. Off by "
+             "default: the organization chooses which categories are open "
+             "to the public.",
     )

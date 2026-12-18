@@ -40,39 +40,40 @@ class Membership(models.Model):
     # Réservé aux agents : le membre lit son adhésion par RPC, et n'a pas à
     # lire qu'elle vient du formulaire public (le code la lit en superutilisateur).
     public_request = fields.Boolean(
-        string="Formulaire public", readonly=True, copy=False,
+        string="Public form", readonly=True, copy=False,
         groups="bf_membership.group_membership_user",
-        help="La demande vient du formulaire public d'adhésion.",
+        help="The application comes from the public membership form.",
     )
     # 🔴 `readonly` ne vaut que pour la vue : `write()` et `create()` refusent
     # ce champ hors du code du module. `_public_payable` s'y fie.
     public_partner_id = fields.Many2one(
-        "res.partner", string="Contact créé par le formulaire", readonly=True, copy=False,
+        "res.partner", string="Contact created by the form", readonly=True, copy=False,
         index="btree_not_null", ondelete="set null",
         groups="bf_membership.group_membership_user",
-        help="Le contact que le formulaire public a créé avec ce qu'on y a tapé. Seule une "
-             "demande encore portée par ce contact se paie en ligne depuis le formulaire.",
+        help="The contact the public form created from what was typed "
+             "into it. Only an application still held by this contact can "
+             "be paid online from the form.",
     )
     # La facture que le clic « Payer en ligne » a créée : seule celle-là est
     # l'affaire du ménage quotidien, du refus et du rattachement. Une facture
     # émise par l'équipe sur une demande publique reste à l'équipe.
     public_invoice_id = fields.Many2one(
-        "account.move", string="Facture du paiement en ligne", readonly=True, copy=False,
+        "account.move", string="Online payment invoice", readonly=True, copy=False,
         ondelete="set null", groups="bf_membership.group_membership_user",
     )
     to_reconcile = fields.Boolean(
-        string="À rapprocher", copy=False, tracking=True,
+        string="To check", copy=False, tracking=True,
         groups="bf_membership.group_membership_user",
-        help="Un contact avait déjà ce courriel quand la demande est arrivée. Le "
-             "formulaire public ne touche jamais un contact existant : il en crée "
-             "un neuf, et une personne vérifie, puis rattache la demande au contact "
-             "existant au besoin.",
+        help="A contact already had this email when the application "
+             "arrived. The public form never touches an existing contact: "
+             "it creates a new one, and a person checks, then links the "
+             "application to the existing contact if needed.",
     )
     public_ip = fields.Char(
-        string="Envoyée depuis", readonly=True, copy=False,
+        string="Sent from", readonly=True, copy=False,
         groups="bf_membership.group_membership_manager",
-        help="L'adresse IP de la demande publique, pour freiner les envois en rafale. "
-             "Effacée au bout de quelques jours.",
+        help="The IP address of the public application, to slow down bulk "
+             "submissions. Erased after a few days.",
     )
 
     # ------------------------------------------------------------------
@@ -93,10 +94,11 @@ class Membership(models.Model):
             forged = {k for vals in vals_list for k, v in vals.items() if k in PUBLIC_FIELDS and v}
             if forged:
                 raise AccessError(_(
-                    "Seul le formulaire public pose ces champs : %s.", ", ".join(sorted(forged))))
+                    "Only the public form sets these fields: %s.", ", ".join(sorted(forged))))
         records = super().create(vals_list)
         if not self.env.su and any(rec[f] for rec in records.sudo() for f in PUBLIC_FIELDS):
-            raise AccessError(_("Seul le formulaire public crée une demande publique."))
+            raise AccessError(_("Only the public form creates a public "
+                                "application."))
         return records
 
     def write(self, vals):
@@ -106,7 +108,8 @@ class Membership(models.Model):
                 for rec in self.sudo():
                     current = rec[field].id if field == "public_partner_id" else rec[field]
                     if (current or False) != value:
-                        raise AccessError(_("Ce que le formulaire public a noté ne se change pas."))
+                        raise AccessError(_("What the public form "
+                                            "recorded cannot be changed."))
         return super().write(vals)
 
     def action_mark_reconciled(self):
@@ -190,18 +193,27 @@ class Membership(models.Model):
         """
         self.ensure_one()
         partner = self.sudo().partner_id
-        yes, no = _("oui"), _("non")
-        # 🔴 Les libellés viennent de bf_membership (source anglaise) : dans la langue de
-        # l'association qui lit la preuve, pas du site du visiteur.
-        env = self.with_context(lang=self.company_id.partner_id.lang or self.env.lang).env
-        self._message_log(body=_(
-            "Consentements donnés au formulaire public par la personne qui a envoyé la demande "
-            "(%(name)s, %(email)s) : %(directory_label)s : %(directory)s ; %(notice_label)s : %(notice)s.",
+        # 🔴 La preuve est écrite dans la langue de l'association qui la lit, pas
+        # dans celle du site du visiteur : la phrase, le oui/non et les libellés
+        # de bf_membership (source anglaise).
+        env = self._reader_env()
+        yes, no = env._("yes"), env._("no")
+        self._message_log(body=env._(
+            "Consents given on the public form by the person who sent the "
+            "application (%(name)s, %(email)s): %(directory_label)s: "
+            "%(directory)s; %(notice_label)s: %(notice)s.",
             name=partner.name, email=partner.email or "",
             directory_label=partner._fields["directory_consent"]._description_string(env),
             directory=yes if partner.directory_consent else no,
             notice_label=partner._fields["notice_email_consent"]._description_string(env),
             notice=yes if partner.notice_email_consent else no))
+
+    def _reader_env(self):
+        """L'environnement dans la langue de l'association : ce que le formulaire
+        public ou le ménage de nuit écrit en base se lit par l'équipe, jamais
+        par le visiteur qui l'a déclenché."""
+        self.ensure_one()
+        return self.with_context(lang=self.company_id.partner_id.lang or self.env.lang).env
 
     def _public_request_managers(self):
         """Les responsables des membres de la société, à prévenir d'une demande."""
@@ -227,13 +239,16 @@ class Membership(models.Model):
           bornent le reste.
         """
         self.ensure_one()
-        body = Markup("<p>%s</p>") % _(
-            "Nouvelle demande d'adhésion reçue du formulaire public : %(name)s (%(type)s).",
-            name=self.partner_id.name, type=self.type_id.name)
+        env = self._reader_env()
+        body = Markup("<p>%s</p>") % env._(
+            "New membership application received from the public form: "
+            "%(name)s (%(type)s).",
+            name=self.partner_id.name, type=self.type_id.with_env(env).name)
         if known:
-            body += Markup("<p>%s</p>") % _(
-                "Un contact existant a le même courriel : à rapprocher avant toute décision. "
-                "Le formulaire n'a modifié aucun contact existant.")
+            body += Markup("<p>%s</p>") % env._(
+                "An existing contact has the same email: check it before "
+                "any decision. The form did not change any existing "
+                "contact.")
         # 🔴 Une note interne, et un objet générique. En commentaire, le membre
         # à qui la demande serait ensuite rattachée lirait au portail ce que
         # l'inconnu a tapé et la mention « à rapprocher » ; dans l'objet, le
@@ -241,7 +256,7 @@ class Membership(models.Model):
         # responsables restent avisés par `partner_ids`.
         self.message_post(
             body=body, subtype_xmlid="mail.mt_note", message_type="comment",
-            subject=_("Nouvelle demande d'adhésion"),
+            subject=env._("New membership application"),
             author_id=self.company_id.partner_id.id,
             partner_ids=self._public_request_managers().partner_id.ids)
         template = self.env.ref("bf_membership_portal.mail_template_signup_ack", raise_if_not_found=False)
@@ -293,7 +308,7 @@ class Membership(models.Model):
         self.check_access("write")
         return {
             "type": "ir.actions.act_window",
-            "name": _("Rattacher au contact existant"),
+            "name": _("Link to existing contact"),
             "res_model": "bf.membership.attach",
             "view_mode": "form",
             "target": "new",
@@ -365,10 +380,12 @@ class Membership(models.Model):
         target = target.sudo()
         if not (rec.public_request and rec.public_partner_id and form == rec.public_partner_id):
             raise UserError(_(
-                "Seule une demande du formulaire public, encore portée par le contact qu'il a créé, "
-                "se rattache à un contact existant."))
+                "Only an application from the public form, still held by "
+                "the contact it created, can be linked to an existing "
+                "contact."))
         if not target or target == form:
-            raise UserError(_("Choisissez le contact existant auquel rattacher la demande."))
+            raise UserError(_("Choose the existing contact to link the "
+                              "application to."))
         cancelled = rec._cancel_unpaid_invoice(detach=True)
         rec.write({"partner_id": target.id, "to_reconcile": False})
         number = form.member_number
@@ -380,21 +397,26 @@ class Membership(models.Model):
         form_name = form.display_name
         outcome = rec._remove_form_partner(form)
         texts = {
-            "deleted": _("Demande rattachée au contact existant %(target)s. Le contact créé par le "
-                         "formulaire (%(form)s) est supprimé."),
-            "archived": _("Demande rattachée au contact existant %(target)s. Le contact créé par le "
-                          "formulaire (%(form)s) est archivé : une facture ou un paiement le porte encore."),
-            "kept": _("Demande rattachée au contact existant %(target)s. Le contact %(form)s est gardé "
-                      "tel quel : il a un accès ou d'autres adhésions."),
+            "deleted": _("Application linked to the existing contact "
+                         "%(target)s. The contact created by the form "
+                         "(%(form)s) is deleted."),
+            "archived": _("Application linked to the existing contact "
+                          "%(target)s. The contact created by the form "
+                          "(%(form)s) is archived: an invoice or a "
+                          "payment still refers to it."),
+            "kept": _("Application linked to the existing contact "
+                      "%(target)s. The contact %(form)s is kept as is: it "
+                      "has access or other memberships."),
         }
         body = Markup("<p>%s</p>") % (texts[outcome] % {"target": target.display_name, "form": form_name})
         if cancelled:
             body += Markup("<p>%s</p>") % _(
-                "La facture du formulaire %s, impayée, est annulée.", cancelled.name)
+                "The unpaid form invoice %s is cancelled.", cancelled.name)
         elif rec.invoice_id:
             body += Markup("<p>%s</p>") % _(
-                "La facture %s a reçu un paiement, ou un paiement en ligne est en cours : elle reste "
-                "liée à l'adhésion, au nom du contact du formulaire.", rec.invoice_id.name)
+                "Invoice %s has received a payment, or an online payment "
+                "is in progress: it stays linked to the membership, in "
+                "the form contact's name.", rec.invoice_id.name)
         rec.message_post(body=body, subtype_xmlid="mail.mt_note")
         return True
 
@@ -433,7 +455,8 @@ class Membership(models.Model):
                 cancelled = rec._cancel_unpaid_invoice(detach=True)
                 if cancelled:
                     rec.message_post(subtype_xmlid="mail.mt_note", body=_(
-                        "La facture du formulaire %s, impayée, est annulée avant le refus.", cancelled.name))
+                        "The unpaid form invoice %s is cancelled before "
+                        "the refusal.", cancelled.name))
         return super().action_refuse()
 
     # ------------------------------------------------------------------
@@ -462,10 +485,11 @@ class Membership(models.Model):
         forms = memberships.public_partner_id
         if dst_partner in forms:
             raise UserError(_(
-                "Le contact « %s » vient du formulaire public d'adhésion : il ne peut pas être le "
-                "contact gardé d'une fusion, ses données et ses consentements sont ceux qu'un inconnu "
-                "a tapés. Gardez le contact existant, ou utilisez « Rattacher au contact existant » "
-                "sur la demande.", dst_partner.display_name))
+                "The contact “%s” comes from the public membership form: "
+                "it cannot be the contact kept by a merge, since its data "
+                "and consents are what a stranger typed. Keep the "
+                "existing contact, or use “Link to existing contact” on "
+                "the application.", dst_partner.display_name))
         moves = self.env["account.move"].sudo().search([
             ("move_type", "in", ("out_invoice", "out_refund", "out_receipt")),
             "|", ("partner_id", "in", forms.ids), ("commercial_partner_id", "in", forms.ids),
@@ -473,10 +497,11 @@ class Membership(models.Model):
         invoiced = (moves.partner_id | moves.commercial_partner_id) & forms
         if invoiced:
             raise UserError(_(
-                "Le contact « %s » vient du formulaire public d'adhésion et porte une facture : la "
-                "fusion ferait passer cette facture, et ce que son lien de paiement montre, au nom de "
-                "l'autre contact. Ouvrez la demande d'adhésion et utilisez « Rattacher au contact "
-                "existant ».", invoiced[:1].display_name))
+                "The contact “%s” comes from the public membership form "
+                "and holds an invoice: the merge would move that invoice, "
+                "and what its payment link shows, to the other contact's "
+                "name. Open the membership application and use “Link to "
+                "existing contact”.", invoiced[:1].display_name))
         memberships.write({"public_partner_id": False})
 
     # ------------------------------------------------------------------
@@ -527,8 +552,9 @@ class Membership(models.Model):
                 with self.env.cr.savepoint():
                     rec._cancel_unpaid_invoice(detach=False)
                     rec.action_refuse()
-                    rec.message_post(subtype_xmlid="mail.mt_note", body=_(
-                        "Facture %(invoice)s annulée et demande refusée : impayée après %(days)s jours.",
+                    rec.message_post(subtype_xmlid="mail.mt_note", body=rec._reader_env()._(
+                        "Invoice %(invoice)s cancelled and application "
+                        "refused: unpaid after %(days)s days.",
                         invoice=move.name, days=PUBLIC_INVOICE_EXPIRY_DAYS))
             except UserError:
                 _logger.warning("Demande publique %s : facture %s non annulée", rec.id, move.name, exc_info=True)

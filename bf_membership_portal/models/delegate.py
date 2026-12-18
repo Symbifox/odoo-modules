@@ -6,8 +6,8 @@ class MembershipDelegate(models.Model):
     _inherit = "bf.membership.delegate"
 
     in_office = fields.Boolean(
-        string="En fonction aujourd'hui", compute="_compute_in_office", search="_search_in_office",
-        help="Le mandat couvre la date du jour.",
+        string="In office today", compute="_compute_in_office", search="_search_in_office",
+        help="The mandate covers today's date.",
     )
 
     def _compute_in_office(self):
@@ -26,7 +26,7 @@ class MembershipDelegate(models.Model):
         Ce champ, lui, calcule la date au moment de la recherche.
         """
         if operator not in ("=", "!=") or not isinstance(value, bool):
-            raise UserError(_("Recherche non prise en charge."))
+            raise UserError(_("Unsupported search."))
         today = fields.Date.context_today(self)
         domain = [
             "|", ("date_from", "=", False), ("date_from", "<=", today),

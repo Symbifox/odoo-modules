@@ -11,15 +11,16 @@ class MembershipAttach(models.TransientModel):
     """
 
     _name = "bf.membership.attach"
-    _description = "Rattacher une demande au contact existant"
+    _description = "Link an application to an existing contact"
 
-    membership_id = fields.Many2one("bf.membership", string="Demande", required=True, readonly=True)
+    membership_id = fields.Many2one("bf.membership", string="Application", required=True, readonly=True)
     form_partner_id = fields.Many2one(
-        "res.partner", string="Contact créé par le formulaire", related="membership_id.partner_id")
+        "res.partner", string="Contact created by the form", related="membership_id.partner_id")
     partner_id = fields.Many2one(
-        "res.partner", string="Contact existant", required=True,
+        "res.partner", string="Existing contact", required=True,
         domain="[('id', '!=', form_partner_id)]",
-        help="La personne ou l'organisation déjà au registre, à qui la demande revient.",
+        help="The person or organization already in the register that the "
+             "application belongs to.",
     )
 
     @api.model

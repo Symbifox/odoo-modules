@@ -1,16 +1,21 @@
 from odoo import http
 from odoo.http import content_disposition, request
 
+from odoo.tools.translate import LazyTranslate
+
 from odoo.addons.bf_membership.models.membership import LIVE_STATES
 from odoo.addons.portal.controllers.portal import CustomerPortal
 
+_lt = LazyTranslate(__name__)
+
 #: Les messages affichés après un geste, par clé : le texte n'est jamais repris
-#: de l'adresse, qui se fabrique.
+#: de l'adresse, qui se fabrique. 🔴 Paresseux, et traduits à l'affichage dans la
+#: langue du membre : en chaînes nues, ils restaient hors catalogue.
 PORTAL_MESSAGES = {
-    "consent": "Vos choix sont enregistrés.",
-    "renewed": "Votre adhésion est renouvelée.",
-    "renewal_office": "Votre renouvellement est préparé. Communiquez avec l'organisme pour le "
-                      "paiement de la cotisation.",
+    "consent": _lt("Your choices have been saved."),
+    "renewed": _lt("Your membership has been renewed."),
+    "renewal_office": _lt("Your renewal is ready. Contact the organization to pay "
+                          "the fee."),
 }
 
 
@@ -111,7 +116,8 @@ class MembershipPortal(CustomerPortal):
             # Le statut de CETTE société, comme la route de la carte : sinon le
             # bouton paraît, et la carte répond 404.
             "card_available": partner.sudo()._member_status_in(request.env.company) == "member",
-            "message": PORTAL_MESSAGES.get(message),
+            "message": (request.env._(PORTAL_MESSAGES[message])
+                        if message in PORTAL_MESSAGES else None),
         })
         return request.render("bf_membership_portal.portal_my_membership", values)
 
@@ -198,5 +204,5 @@ class MembershipPortal(CustomerPortal):
         return request.make_response(content, headers=[
             ("Content-Type", "application/pdf"),
             ("Content-Length", str(len(content))),
-            ("Content-Disposition", content_disposition("carte-de-membre.pdf")),
+            ("Content-Disposition", content_disposition(request.env._("membership-card") + ".pdf")),
         ])

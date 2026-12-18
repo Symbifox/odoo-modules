@@ -8,7 +8,7 @@
           rien.
         -->
         <record id="ir_cron_forget_public_ip" model="ir.cron">
-            <field name="name">Membres : ménage quotidien des demandes publiques</field>
+            <field name="name">Members: daily cleanup of public applications</field>
             <field name="model_id" ref="bf_membership.model_bf_membership"/>
             <field name="state">code</field>
             <field name="code">model._cron_public_requests_daily()</field>

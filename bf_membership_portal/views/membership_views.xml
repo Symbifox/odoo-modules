@@ -6,15 +6,15 @@
         <field name="inherit_id" ref="bf_membership.view_membership_form"/>
         <field name="arch" type="xml">
             <xpath expr="//header/button[@name='action_accept']" position="before">
-                <button name="action_attach_existing" type="object" string="Rattacher au contact existant"
+                <button name="action_attach_existing" type="object" string="Link to existing contact"
                         class="btn-primary" invisible="not to_reconcile"
                         groups="bf_membership.group_membership_user"/>
-                <button name="action_mark_reconciled" type="object" string="Rapprochée" invisible="not to_reconcile"
+                <button name="action_mark_reconciled" type="object" string="Checked" invisible="not to_reconcile"
                         groups="bf_membership.group_membership_user"
-                        confirm="Le contact de cette demande a-t-il été vérifié, et la demande n'est-elle pas celle d'un contact déjà au registre ? Sinon, rattachez-la au contact existant."/>
+                        confirm="Has this application's contact been checked? If it comes from a contact already in the register, link it to the existing contact instead."/>
             </xpath>
             <xpath expr="//div[hasclass('oe_title')]" position="before">
-                <widget name="web_ribbon" title="À rapprocher" bg_color="text-bg-warning" invisible="not to_reconcile"
+                <widget name="web_ribbon" title="To check" bg_color="text-bg-warning" invisible="not to_reconcile"
                         groups="bf_membership.group_membership_user"/>
             </xpath>
             <!-- `source` est réservé aux agents depuis que le portail lit les adhésions. -->
@@ -47,8 +47,8 @@
         <field name="inherit_id" ref="bf_membership.view_membership_search"/>
         <field name="arch" type="xml">
             <filter name="to_pay" position="after">
-                <filter name="to_reconcile" string="À rapprocher" domain="[('to_reconcile', '=', True)]"/>
-                <filter name="public_request" string="Formulaire public" domain="[('public_request', '=', True)]"/>
+                <filter name="to_reconcile" string="To check" domain="[('to_reconcile', '=', True)]"/>
+                <filter name="public_request" string="Public form" domain="[('public_request', '=', True)]"/>
             </filter>
         </field>
     </record>

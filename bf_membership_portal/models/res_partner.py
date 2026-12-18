@@ -38,7 +38,7 @@ class ResPartner(models.Model):
             [("public_partner_id", "in", partners.ids)]) - partners.membership_ids
         for request in requests:
             request._message_log(body=_(
-                "Contact du formulaire archivé au lieu d'être supprimé, par %s.", user.name))
+                "Form contact archived instead of deleted, by %s.", user.name))
 
     def _form_partners_with_invoices(self):
         """Les contacts créés par le formulaire public, parmi ceux-ci, qui
@@ -64,9 +64,10 @@ class ResPartner(models.Model):
         invoiced = self._form_partners_with_invoices()
         if invoiced:
             raise UserError(_(
-                "Le contact « %s », créé par le formulaire public d'adhésion, porte une facture "
-                "(même annulée) : la comptabilité la garde avec son contact. Archivez-le plutôt "
-                "que de le supprimer.", invoiced[:1].display_name))
+                "The contact “%s”, created by the public membership form, "
+                "holds an invoice (even a cancelled one): accounting "
+                "keeps it with its contact. Archive the contact instead "
+                "of deleting it.", invoiced[:1].display_name))
 
     def _membership_represented(self):
         """Les organisations membres que cette personne représente aujourd'hui

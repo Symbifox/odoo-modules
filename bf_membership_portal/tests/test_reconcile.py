@@ -182,7 +182,7 @@ class TestReconcile(MembershipPortalCase):
         self.env.flush_all()
         with self.assertRaises(UserError) as caught:
             form.unlink()
-        self.assertIn("Archivez", str(caught.exception))
+        self.assertIn("Archive the contact", str(caught.exception))
         self.env.invalidate_all()
         self.assertTrue(form.exists())
 
@@ -284,6 +284,7 @@ class TestReconcile(MembershipPortalCase):
         for message in readable.sudo():
             self.assertNotIn("suspendu", (message.body or "") + (message.subject or ""))
             self.assertNotIn("rapprocher", message.body or "")
+            self.assertNotIn("check it before", message.body or "")
 
     def test_agent_cannot_forge_a_public_request(self):
         """🔴 Par un appel direct, un agent forgeait une « demande publique » sur

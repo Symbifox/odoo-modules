@@ -47,18 +47,18 @@ class MembershipPublic(http.Controller):
         """
         required = ("type_id", "name", "email")
         if any(not (post.get(f) or "").strip() for f in required):
-            return _("Remplissez les champs obligatoires.")
+            return _("Fill in the required fields.")
         if any(len(post.get(f) or "") > MAX_FIELD_LENGTH
                for f in ("name", "email", "phone", "street", "city", "zip")):
-            return _("Un des champs est trop long.")
+            return _("One of the fields is too long.")
         if not email_normalize(post["email"]):
-            return _("L'adresse courriel n'est pas valide.")
+            return _("The email address is not valid.")
         try:
             type_id = int(post["type_id"])
         except ValueError:
-            return _("Choisissez une catégorie.")
+            return _("Choose a category.")
         if type_id not in types.ids:
-            return _("Choisissez une catégorie.")
+            return _("Choose a category.")
         return None
 
     @http.route("/membres/adhesion", type="http", auth="public", methods=["POST"], website=True,
@@ -81,8 +81,9 @@ class MembershipPublic(http.Controller):
         env = request.env(user=SUPERUSER_ID, su=True)
         Membership = env["bf.membership"]
         if not error and Membership._public_requests_exceeded(ip):
-            error = _("Trop de demandes sont parties d'ici dans la dernière heure. Réessayez plus tard, "
-                      "ou communiquez avec l'organisme.")
+            error = _("Too many applications were sent from here in the "
+                      "last hour. Try again later, or contact the "
+                      "organization.")
         if error:
             return self._render_signup(types, values=post, error=error)
 

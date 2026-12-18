@@ -8,8 +8,9 @@ against their will.
 
 This add-on opens those doors, and only those.
 
-The pages, the acknowledgement email and the card are in French; the labels
-below are quoted as they appear on screen.
+The pages, the acknowledgement email and the card are written in English and
+ship a complete French (`fr_CA`) catalogue. The labels below are quoted as a
+French-speaking user sees them.
 
 ## What it adds
 
@@ -394,6 +395,10 @@ odoo -d <database> -u bf_membership_portal --test-enable \
 
 ## Changelog
 
+- **18.0.1.2.4**: written in English with a complete `fr_CA` catalogue (see
+  « Languages »). The messages shown after a portal action and the card's file
+  name are now translated; what the public form and the nightly clean-up write
+  for the team is in the association's language.
 - **18.0.1.2.3**: the consent proof written from the public form names the
   fields in the association's language, not in the language of the visitor's page.
 - **18.0.1.2.2**: Each wizard is readable by its author only (see « Wizards are owner-scoped »).
@@ -413,6 +418,25 @@ like core's own wizard rules, so administrators do not read others' wizard
 rows either. (A file uploaded in a wizard before it is saved is stored as an
 attachment with `res_id` 0: Odoo lets its uploader and system administrators
 read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
+
+## Languages (v18.0.1.2.4)
+
+The module is written in English and ships a complete `fr_CA` catalogue: a French-speaking
+member or visitor reads it in French, an English-speaking one (`en_US`, `en_CA`) in English.
+
+* Portal and public pages follow the language of the page, and so do the messages shown
+  after an action and the file name of the membership card.
+* The acknowledgement email is written in the language of the contact the form created,
+  which is the language of the page the visitor filled in.
+* What the public form and the nightly clean-up write for the team (the consent proof, the
+  notice of a new application and its subject, the note on a cancelled invoice) is in the
+  language of the association (the company's contact), never in the visitor's.
+* The public URLs stay `/membres/adhesion` and `/membres/repertoire`.
+* A card printed from the office follows the language of whoever prints it.
+
+On upgrade, the migration switches the shipped acknowledgement email and the daily
+clean-up job to English only while they still carry the text the module shipped; a template
+edited by hand is left as it is, and its French stays readable.
 
 ## License
 

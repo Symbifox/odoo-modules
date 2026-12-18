@@ -1,0 +1,855 @@
+# Translation of Membres : portail, adhésion en ligne et répertoire - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_membership_portal 18.0.1.2.4\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 20:25+0000\n"
+"PO-Revision-Date: 2026-12-18 20:25+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_membership_portal
+#: model:mail.template,body_html:bf_membership_portal.mail_template_signup_ack
+msgid ""
+"\n"
+"    <p>Hello,</p>\n"
+"    <p>We have received your membership application (<t t-out=\"object.type_id.name or ''\"/>,\n"
+"        <t t-out=\"object.company_id.name or ''\"/>). The organization will process it and contact you if needed.</p>\n"
+"    <p>Didn't send this application? You can ignore this message: no membership will be\n"
+"        confirmed without the organization's decision or payment of the fee.</p>\n"
+"    <p>Thank you,<br/><t t-out=\"object.company_id.name or ''\"/></p>\n"
+msgstr ""
+"\n"
+"    <p>Bonjour,</p>\n"
+"    <p>Nous avons bien reçu votre demande d'adhésion (<t t-out=\"object.type_id.name or ''\"/>,\n"
+"        <t t-out=\"object.company_id.name or ''\"/>). L'organisme la traitera et communiquera avec vous au besoin.</p>\n"
+"    <p>Vous n'avez rien envoyé ? Vous pouvez ignorer ce message : aucune adhésion ne sera\n"
+"        confirmée sans la décision de l'organisme ou le paiement de la cotisation.</p>\n"
+"    <p>Merci,<br/><t t-out=\"object.company_id.name or ''\"/></p>\n"
+
+#. module: bf_membership_portal
+#: model:ir.actions.report,print_report_name:bf_membership_portal.action_report_membership_card
+msgid "'Membership card %s' % (object.member_number or object.name)"
+msgstr "'Carte de membre %s' % (object.member_number or object.name)"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup
+msgid ""
+") and to contact you about your membership.\n"
+"                        You can change your choices at any time."
+msgstr ""
+") et à communiquer avec vous au sujet de votre adhésion.\n"
+"                        Vous pouvez changer vos choix en tout temps."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup_done
+msgid ""
+") has been received. The organization will\n"
+"                        process it and contact you if needed."
+msgstr ""
+") est reçue. L'organisme la\n"
+"                        traitera et communiquera avec vous au besoin."
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,help:bf_membership_portal.field_bf_membership__to_reconcile
+msgid ""
+"A contact already had this email when the application arrived. The public "
+"form never touches an existing contact: it creates a new one, and a person "
+"checks, then links the application to the existing contact if needed."
+msgstr ""
+"Un contact avait déjà ce courriel quand la demande est arrivée. Le "
+"formulaire public ne touche jamais un contact existant : il en crée un neuf,"
+" et une personne vérifie, puis rattache la demande au contact existant au "
+"besoin."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup
+msgid "Address"
+msgstr "Adresse"
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid ""
+"An existing contact has the same email: check it before any decision. The "
+"form did not change any existing contact."
+msgstr ""
+"Un contact existant a le même courriel : à rapprocher avant toute décision. "
+"Le formulaire n'a modifié aucun contact existant."
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership_attach__membership_id
+msgid "Application"
+msgstr "Demande"
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid ""
+"Application linked to the existing contact %(target)s. The contact %(form)s "
+"is kept as is: it has access or other memberships."
+msgstr ""
+"Demande rattachée au contact existant %(target)s. Le contact %(form)s est "
+"gardé tel quel : il a un accès ou d'autres adhésions."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid ""
+"Application linked to the existing contact %(target)s. The contact created "
+"by the form (%(form)s) is archived: an invoice or a payment still refers to "
+"it."
+msgstr ""
+"Demande rattachée au contact existant %(target)s. Le contact créé par le "
+"formulaire (%(form)s) est archivé : une facture ou un paiement le porte "
+"encore."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid ""
+"Application linked to the existing contact %(target)s. The contact created "
+"by the form (%(form)s) is deleted."
+msgstr ""
+"Demande rattachée au contact existant %(target)s. Le contact créé par le "
+"formulaire (%(form)s) est supprimé."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "Be listed in the member directory (name and city only)"
+msgstr "Paraître au répertoire des membres (nom et ville seulement)"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup
+msgid "Become a member"
+msgstr "Devenir membre"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_membership_table
+msgid "Category"
+msgstr "Catégorie"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.view_membership_form_portal
+msgid "Checked"
+msgstr "Rapprochée"
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/controllers/public.py:0
+msgid "Choose a category."
+msgstr "Choisissez une catégorie."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid "Choose the existing contact to link the application to."
+msgstr "Choisissez le contact existant auquel rattacher la demande."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_directory
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup
+msgid "City"
+msgstr "Ville"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.view_membership_attach_form
+msgid "Close"
+msgstr "Fermer"
+
+#. module: bf_membership_portal
+#: model:ir.model.fields.selection,name:bf_membership_portal.selection__res_company__membership_directory__closed
+msgid "Closed"
+msgstr "Fermé"
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,help:bf_membership_portal.field_res_company__membership_directory
+#: model:ir.model.fields,help:bf_membership_portal.field_res_config_settings__membership_directory
+msgid ""
+"Closed by default (Law 25, s. 9.1: the most privacy-protective settings). "
+"When open, it shows only members in good standing who consented, and only "
+"their name and city."
+msgstr ""
+"Fermé d'office (Loi 25, art. 9.1 : les paramètres les plus protecteurs). "
+"Ouvert, il ne montre que les membres en règle qui y ont consenti, et "
+"seulement leur nom et leur ville."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.res_config_settings_view_form_membership_portal
+msgid ""
+"Closed by default. When open, it shows only members in good standing who "
+"consented, and only their name and city (/membres/repertoire)."
+msgstr ""
+"Fermé d'office. Ouvert, il ne montre que les membres en règle qui y ont "
+"consenti, et seulement leur nom et leur ville (/membres/repertoire)."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid ""
+"Consents given on the public form by the person who sent the application "
+"(%(name)s, %(email)s): %(directory_label)s: %(directory)s; %(notice_label)s:"
+" %(notice)s."
+msgstr ""
+"Consentements donnés au formulaire public par la personne qui a envoyé la "
+"demande (%(name)s, %(email)s) : %(directory_label)s : %(directory)s ; "
+"%(notice_label)s : %(notice)s."
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership__public_partner_id
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership_attach__form_partner_id
+msgid "Contact created by the form"
+msgstr "Contact créé par le formulaire"
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership_attach__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership_attach__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership_attach__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup
+msgid "Do not fill in this field"
+msgstr "Ne remplissez pas ce champ"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup
+msgid "Email"
+msgstr "Courriel"
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership_attach__partner_id
+msgid "Existing contact"
+msgstr "Contact existant"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_membership_table
+msgid "Fee"
+msgstr "Cotisation"
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/controllers/public.py:0
+msgid "Fill in the required fields."
+msgstr "Remplissez les champs obligatoires."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/res_partner.py:0
+msgid "Form contact archived instead of deleted, by %s."
+msgstr "Contact du formulaire archivé au lieu d'être supprimé, par %s."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.view_membership_form_portal
+msgid ""
+"Has this application's contact been checked? If it comes from a contact "
+"already in the register, link it to the existing contact instead."
+msgstr ""
+"Le contact de cette demande a-t-il été vérifié, et la demande n'est-elle pas"
+" celle d'un contact déjà au registre ? Sinon, rattachez-la au contact "
+"existant."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "History"
+msgstr "Historique"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup
+msgid "I agree to be listed in the member directory (name and city only)."
+msgstr ""
+"J'accepte de paraître au répertoire des membres (nom et ville seulement)."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup
+msgid "I agree to receive notices of meeting and meeting documents by email."
+msgstr ""
+"J'accepte de recevoir par courriel les avis de convocation et les documents "
+"d'assemblée."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup
+msgid "I am joining on behalf of an organization"
+msgstr "J'adhère au nom d'une organisation"
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership_attach__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.report_membership_card
+msgid "In good standing until"
+msgstr "En règle jusqu'au"
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership_delegate__in_office
+msgid "In office today"
+msgstr "En fonction aujourd'hui"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_membership_table
+msgid "Invoice"
+msgstr "Facture"
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid ""
+"Invoice %(invoice)s cancelled and application refused: unpaid after %(days)s"
+" days."
+msgstr ""
+"Facture %(invoice)s annulée et demande refusée : impayée après %(days)s "
+"jours."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid ""
+"Invoice %s has received a payment, or an online payment is in progress: it "
+"stays linked to the membership, in the form contact's name."
+msgstr ""
+"La facture %s a reçu un paiement, ou un paiement en ligne est en cours : "
+"elle reste liée à l'adhésion, au nom du contact du formulaire."
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership_attach__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership_attach__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.report_membership_card
+msgid "Lifetime member"
+msgstr "Membre à vie"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "Lifetime membership"
+msgstr "Adhésion à vie"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.view_membership_attach_form
+msgid "Link"
+msgstr "Rattacher"
+
+#. module: bf_membership_portal
+#: model:ir.model,name:bf_membership_portal.model_bf_membership_attach
+msgid "Link an application to an existing contact"
+msgstr "Rattacher une demande au contact existant"
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.view_membership_form_portal
+msgid "Link to existing contact"
+msgstr "Rattacher au contact existant"
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_res_company__membership_directory
+#: model:ir.model.fields,field_description:bf_membership_portal.field_res_config_settings__membership_directory
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_directory
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.res_config_settings_view_form_membership_portal
+msgid "Member directory"
+msgstr "Répertoire des membres"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "Member number"
+msgstr "N° de membre"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_directory
+msgid "Members who chose to be listed ("
+msgstr "Les membres qui ont choisi d'y paraître ("
+
+#. module: bf_membership_portal
+#: model:mail.template,name:bf_membership_portal.mail_template_signup_ack
+msgid "Members: application acknowledgement"
+msgstr "Membres : accusé de réception d'une demande"
+
+#. module: bf_membership_portal
+#: model:ir.actions.server,name:bf_membership_portal.ir_cron_forget_public_ip_ir_actions_server
+msgid "Members: daily cleanup of public applications"
+msgstr "Membres : ménage quotidien des demandes publiques"
+
+#. module: bf_membership_portal
+#: model:ir.model,name:bf_membership_portal.model_bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_membership_table
+msgid "Membership"
+msgstr "Adhésion"
+
+#. module: bf_membership_portal
+#: model:ir.actions.report,name:bf_membership_portal.action_report_membership_card
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.report_membership_card
+msgid "Membership card"
+msgstr "Carte de membre"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.report_membership_card
+msgid "Membership not in good standing"
+msgstr "Adhésion non en règle"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "Membership of"
+msgstr "Adhésion de"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "My choices"
+msgstr "Mes choix"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_breadcrumbs_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_home_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "My membership"
+msgstr "Mon adhésion"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "My membership card (PDF)"
+msgstr "Ma carte de membre (PDF)"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_directory
+msgid "Name"
+msgstr "Nom"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup
+msgid "Name (of the person or organization)"
+msgstr "Nom (de la personne ou de l'organisation)"
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid "New membership application"
+msgstr "Nouvelle demande d'adhésion"
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid ""
+"New membership application received from the public form: %(name)s "
+"(%(type)s)."
+msgstr ""
+"Nouvelle demande d'adhésion reçue du formulaire public : %(name)s "
+"(%(type)s)."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_directory
+msgid "No member is listed in the directory yet."
+msgstr "Aucun membre ne paraît au répertoire pour l'instant."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "No membership in your name."
+msgstr "Aucune adhésion à votre nom."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.report_membership_card
+msgid "No."
+msgstr "N°"
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/controllers/public.py:0
+msgid "One of the fields is too long."
+msgstr "Un des champs est trop long."
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership__public_invoice_id
+msgid "Online payment invoice"
+msgstr "Facture du paiement en ligne"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup_done
+msgid ""
+"Online payment is not available for this application. Contact the organization\n"
+"                    to pay the fee."
+msgstr ""
+"Le paiement en ligne n'est pas offert pour cette demande. Communiquez avec l'organisme\n"
+"                    pour le paiement de la cotisation."
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership_type__public_signup
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.res_config_settings_view_form_membership_portal
+msgid "Online signup"
+msgstr "Adhésion en ligne"
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid ""
+"Only an application from the public form, still held by the contact it "
+"created, can be linked to an existing contact."
+msgstr ""
+"Seule une demande du formulaire public, encore portée par le contact qu'il a"
+" créé, se rattache à un contact existant."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid "Only the public form creates a public application."
+msgstr "Seul le formulaire public crée une demande publique."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid "Only the public form sets these fields: %s."
+msgstr "Seul le formulaire public pose ces champs : %s."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_membership_table
+msgid "Pay"
+msgstr "Payer"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup_done
+msgid "Pay online"
+msgstr "Payer en ligne"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "Pay the renewal"
+msgstr "Payer le renouvellement"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_membership_table
+msgid "Payment"
+msgstr "Paiement"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_membership_table
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "Period"
+msgstr "Période"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup
+msgid "Phone"
+msgstr "Téléphone"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.res_config_settings_view_form_membership_portal
+msgid "Portal and directory"
+msgstr "Portail et répertoire"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup
+msgid "Postal code"
+msgstr "Code postal"
+
+#. module: bf_membership_portal
+#: model:ir.model.fields.selection,name:bf_membership_portal.selection__res_company__membership_directory__public
+msgid "Public"
+msgstr "Public"
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership__public_request
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.view_membership_search_portal
+msgid "Public form"
+msgstr "Formulaire public"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "Receive notices of meeting and meeting documents by email"
+msgstr ""
+"Recevoir par courriel les avis de convocation et les documents d'assemblée"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "Renew"
+msgstr "Renouveler"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "Save my choices"
+msgstr "Enregistrer mes choix"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup
+msgid "Send my application"
+msgstr "Envoyer ma demande"
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership__public_ip
+msgid "Sent from"
+msgstr "Envoyée depuis"
+
+#. module: bf_membership_portal
+#: model:ir.model.fields.selection,name:bf_membership_portal.selection__res_company__membership_directory__members
+msgid "Signed-in members"
+msgstr "Membres connectés"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "Status"
+msgstr "Statut"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_home_membership
+msgid "Status, membership card and renewal"
+msgstr "Statut, carte de membre et renouvellement"
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup_done
+msgid "Thank you"
+msgstr "Merci"
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,help:bf_membership_portal.field_bf_membership__public_ip
+msgid ""
+"The IP address of the public application, to slow down bulk submissions. "
+"Erased after a few days."
+msgstr ""
+"L'adresse IP de la demande publique, pour freiner les envois en rafale. "
+"Effacée au bout de quelques jours."
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,help:bf_membership_portal.field_bf_membership__public_request
+msgid "The application comes from the public membership form."
+msgstr "La demande vient du formulaire public d'adhésion."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.view_membership_attach_form
+msgid ""
+"The application moves to the existing contact. An unpaid invoice issued to the form\n"
+"                    contact is cancelled; the form contact no longer has a membership and can be\n"
+"                    deleted (or archived, if an invoice still refers to it). Do not merge the two\n"
+"                    contacts: the invoice would move to the other contact's name."
+msgstr ""
+"La demande passe au contact existant. Une facture impayée émise au contact du\n"
+"                    formulaire est annulée ; le contact du formulaire n'a plus d'adhésion et peut être\n"
+"                    supprimé (ou archivé, si une facture le porte encore). Ne fusionnez pas les deux\n"
+"                    contacts : la facture passerait au nom de l'autre contact."
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,help:bf_membership_portal.field_bf_membership_type__public_signup
+msgid ""
+"The category appears on the public membership form. Off by default: the "
+"organization chooses which categories are open to the public."
+msgstr ""
+"La catégorie paraît au formulaire public d'adhésion. Éteint d'office : "
+"l'organisme choisit les catégories ouvertes au public."
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,help:bf_membership_portal.field_bf_membership__public_partner_id
+msgid ""
+"The contact the public form created from what was typed into it. Only an "
+"application still held by this contact can be paid online from the form."
+msgstr ""
+"Le contact que le formulaire public a créé avec ce qu'on y a tapé. Seule une"
+" demande encore portée par ce contact se paie en ligne depuis le formulaire."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid ""
+"The contact “%s” comes from the public membership form and holds an invoice:"
+" the merge would move that invoice, and what its payment link shows, to the "
+"other contact's name. Open the membership application and use “Link to "
+"existing contact”."
+msgstr ""
+"Le contact « %s » vient du formulaire public d'adhésion et porte une facture"
+" : la fusion ferait passer cette facture, et ce que son lien de paiement "
+"montre, au nom de l'autre contact. Ouvrez la demande d'adhésion et utilisez "
+"« Rattacher au contact existant »."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid ""
+"The contact “%s” comes from the public membership form: it cannot be the "
+"contact kept by a merge, since its data and consents are what a stranger "
+"typed. Keep the existing contact, or use “Link to existing contact” on the "
+"application."
+msgstr ""
+"Le contact « %s » vient du formulaire public d'adhésion : il ne peut pas "
+"être le contact gardé d'une fusion, ses données et ses consentements sont "
+"ceux qu'un inconnu a tapés. Gardez le contact existant, ou utilisez « "
+"Rattacher au contact existant » sur la demande."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/res_partner.py:0
+msgid ""
+"The contact “%s”, created by the public membership form, holds an invoice "
+"(even a cancelled one): accounting keeps it with its contact. Archive the "
+"contact instead of deleting it."
+msgstr ""
+"Le contact « %s », créé par le formulaire public d'adhésion, porte une "
+"facture (même annulée) : la comptabilité la garde avec son contact. "
+"Archivez-le plutôt que de le supprimer."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/controllers/public.py:0
+msgid "The email address is not valid."
+msgstr "L'adresse courriel n'est pas valide."
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,help:bf_membership_portal.field_bf_membership_delegate__in_office
+msgid "The mandate covers today's date."
+msgstr "Le mandat couvre la date du jour."
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,help:bf_membership_portal.field_bf_membership_attach__partner_id
+msgid ""
+"The person or organization already in the register that the application "
+"belongs to."
+msgstr ""
+"La personne ou l'organisation déjà au registre, à qui la demande revient."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.res_config_settings_view_form_membership_portal
+msgid ""
+"The public form (/membres/adhesion) offers the categories with “Online "
+"signup” checked. Online payment goes through the payment providers and the "
+"“Invoice Online Payment” setting in Accounting."
+msgstr ""
+"Le formulaire public (/membres/adhesion) offre les catégories cochées « "
+"Adhésion en ligne ». Le paiement en ligne passe par les fournisseurs de "
+"paiement et le réglage « Paiement en ligne des factures » de la "
+"comptabilité."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid "The unpaid form invoice %s is cancelled before the refusal."
+msgstr "La facture du formulaire %s, impayée, est annulée avant le refus."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid "The unpaid form invoice %s is cancelled."
+msgstr "La facture du formulaire %s, impayée, est annulée."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup
+msgid ""
+"This information is used to keep the member register\n"
+"                        ("
+msgstr ""
+"Ces renseignements servent à tenir le registre des membres\n"
+"                        ("
+
+#. module: bf_membership_portal
+#: model:ir.model.fields,field_description:bf_membership_portal.field_bf_membership__to_reconcile
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.view_membership_form_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.view_membership_search_portal
+msgid "To check"
+msgstr "À rapprocher"
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/controllers/public.py:0
+msgid ""
+"Too many applications were sent from here in the last hour. Try again later,"
+" or contact the organization."
+msgstr ""
+"Trop de demandes sont parties d'ici dans la dernière heure. Réessayez plus "
+"tard, ou communiquez avec l'organisme."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/delegate.py:0
+msgid "Unsupported search."
+msgstr "Recherche non prise en charge."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid "What the public form recorded cannot be changed."
+msgstr "Ce que le formulaire public a noté ne se change pas."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid ""
+"You represent this organization. Its membership is shown here; changes are made\n"
+"                        through the organization."
+msgstr ""
+"Vous représentez cette organisation. Son adhésion se lit ici ; elle se change\n"
+"                        auprès de l'organisme."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/controllers/portal.py:0
+msgid "Your choices have been saved."
+msgstr "Vos choix sont enregistrés."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup_done
+msgid "Your fee can be paid online right now."
+msgstr "Votre cotisation peut se payer en ligne dès maintenant."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.membership_signup_done
+msgid "Your membership application ("
+msgstr "Votre demande d'adhésion ("
+
+#. module: bf_membership_portal
+#: model:mail.template,subject:bf_membership_portal.mail_template_signup_ack
+msgid "Your membership application has been received"
+msgstr "Votre demande d'adhésion est reçue"
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/controllers/portal.py:0
+msgid "Your membership has been renewed."
+msgstr "Votre adhésion est renouvelée."
+
+#. module: bf_membership_portal
+#: model_terms:ir.ui.view,arch_db:bf_membership_portal.portal_my_membership
+msgid "Your renewal is in good standing until"
+msgstr "Votre renouvellement est en règle jusqu'au"
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/controllers/portal.py:0
+msgid "Your renewal is ready. Contact the organization to pay the fee."
+msgstr ""
+"Votre renouvellement est préparé. Communiquez avec l'organisme pour le "
+"paiement de la cotisation."
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/controllers/portal.py:0
+msgid "membership-card"
+msgstr "carte-de-membre"
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid "no"
+msgstr "non"
+
+#. module: bf_membership_portal
+#. odoo-python
+#: code:addons/bf_membership_portal/models/membership.py:0
+msgid "yes"
+msgstr "oui"

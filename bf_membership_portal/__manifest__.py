@@ -2,7 +2,11 @@
     "name": "Membres : portail, adhésion en ligne et répertoire",
     "summary": "Le membre voit son adhésion, renouvelle et paie en ligne, imprime sa carte ; "
                "formulaire public d'adhésion ; répertoire des membres sur consentement",
-    "version": "18.0.1.2.3",
+    # 18.0.1.2.4: les libellés sont écrits en anglais dans la source, et
+    #   fr_CA.po porte le français. Odoo ne traduit jamais vers en_US,
+    #   la langue source : un usager réglé en anglais lisait le module
+    #   en français.
+    "version": "18.0.1.2.4",
     "category": "Association",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

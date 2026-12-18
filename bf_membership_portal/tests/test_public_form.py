@@ -59,11 +59,11 @@ class TestPublicForm(MembershipPortalCase):
         self.assertEqual(membership.state, "waiting")
         self.assertFalse(membership.invoice_id, "Aucune facture à l'envoi du formulaire.")
         self.assertFalse(self.env["account.move"].search_count([("partner_id", "=", partner.id)]))
-        self.assertIn("Votre demande d'adhésion", response.text)
+        self.assertIn("Your membership application", response.text)
         self.assertIn('action="/membres/adhesion/payer"', response.text)
         acks = self._mails_to(partner)
         self.assertEqual(len(acks), 1, "Un seul courriel : l'accusé de réception.")
-        self.assertEqual(acks.subject, "Votre demande d'adhésion est reçue")
+        self.assertEqual(acks.subject, "Your membership application has been received")
 
     def test_pay_click_creates_one_invoice_and_leads_to_payment(self):
         self._post()
@@ -104,9 +104,9 @@ class TestPublicForm(MembershipPortalCase):
         """Les responsables sont prévenus, pas l'agent ni l'employé."""
         self._post()
         membership = self._requests()
-        notice = membership.message_ids.filtered(lambda m: "Nouvelle demande d'adhésion" in (m.body or ""))
+        notice = membership.message_ids.filtered(lambda m: "New membership application" in (m.body or ""))
         self.assertEqual(len(notice), 1)
-        self.assertEqual(notice.subject, "Nouvelle demande d'adhésion",
+        self.assertEqual(notice.subject, "New membership application",
                          "Un objet générique : le nom tapé par un inconnu reste dans le corps.")
         self.assertTrue(notice.subtype_id.internal, "Une note interne, que le portail ne lit pas.")
         self.assertIn(self.manager.partner_id, notice.partner_ids)
@@ -125,11 +125,11 @@ class TestPublicForm(MembershipPortalCase):
                           for e in ("alice@essai.example", "inconnue@essai.example"))
         ack_known, ack_unknown = self._mails_to(known.partner_id), self._mails_to(unknown.partner_id)
         self.assertEqual((ack_known.subject, ack_known.body_html), (ack_unknown.subject, ack_unknown.body_html))
-        self.assertNotIn("rapprocher", ack_known.body_html)
+        self.assertNotIn("check it before", ack_known.body_html)
         self.assertFalse(self.env["mail.mail"].search([("recipient_ids", "in", self.alice.ids)]),
                          "Rien au contact existant lui-même.")
-        team = known.message_ids.filtered(lambda m: "Nouvelle demande" in (m.body or ""))
-        self.assertIn("rapprocher", team.body)
+        team = known.message_ids.filtered(lambda m: "New membership application" in (m.body or ""))
+        self.assertIn("check it before", team.body)
 
     def test_known_email_never_touches_the_existing_contact(self):
         """🔴 Le contact existant reste intact, et la réponse est la même."""
@@ -180,7 +180,7 @@ class TestPublicForm(MembershipPortalCase):
 
     def test_non_public_category_refused(self):
         response = self._post(type_id=str(self.type_review.id))
-        self.assertIn("Choisissez une catégorie", response.text)
+        self.assertIn("Choose a category", response.text)
         self.assertFalse(self._requests())
 
     def test_burst_from_one_address_is_capped(self):
@@ -193,7 +193,7 @@ class TestPublicForm(MembershipPortalCase):
                                "public_request": True, "public_ip": "127.0.0.1"})
         before = len(self._requests())
         response = self._post()
-        self.assertIn("Trop de demandes", response.text)
+        self.assertIn("Too many applications", response.text)
         self.assertEqual(len(self._requests()), before)
 
     def test_public_ip_is_forgotten(self):
@@ -214,7 +214,7 @@ class TestPublicForm(MembershipPortalCase):
         self.assertEqual(len(ack), 1)
         self.assertNotIn("Gilberte", ack.body_html)
         self.assertNotIn("exemple-test", ack.body_html)
-        self.assertIn("Bonjour,", ack.body_html)
+        self.assertIn("Hello,", ack.body_html)
         # L'en-tête « À » : l'adresse seule, sans le nom tapé.
         self.assertEqual(ack.email_to, "gilberte@essai.example")
         self.assertFalse(ack.recipient_ids)
@@ -260,11 +260,11 @@ class TestPublicForm(MembershipPortalCase):
         consigne, les deux consentements, cochés ou non."""
         self._post(directory_consent="1")
         request = self._requests()
-        log = request.message_ids.filtered(lambda m: "au formulaire public" in (m.body or ""))
+        log = request.message_ids.filtered(lambda m: "on the public form" in (m.body or ""))
         self.assertEqual(len(log), 1)
         self.assertIn("Gilberte Nouvelle", log.body)
-        self.assertIn("Listed in the member directory : oui", log.body)
-        self.assertIn("Accepts notices by email : non", log.body)
+        self.assertIn("Listed in the member directory: yes", log.body)
+        self.assertIn("Accepts notices by email: no", log.body)
         self.assertTrue(log.subtype_id.internal, "Lue des seuls agents.")
 
     def test_the_consent_proof_names_the_fields_in_the_language_of_the_association(self):
@@ -274,13 +274,44 @@ class TestPublicForm(MembershipPortalCase):
         self._post(directory_consent="1")
         request = self._requests()
         self.env["res.lang"]._activate_lang("fr_CA")
-        self.env["ir.module.module"]._load_module_terms(["bf_membership"], ["fr_CA"], overwrite=True)
+        self.env["ir.module.module"]._load_module_terms(
+            ["bf_membership", "bf_membership_portal"], ["fr_CA"], overwrite=True)
         request.company_id.partner_id.lang = "fr_CA"
         # Le visiteur lit le site en anglais : la preuve, elle, se lit à l'association.
         request.with_context(lang="en_US")._log_public_consents()
-        log = request.message_ids.filtered(lambda m: "au formulaire public" in (m.body or ""))[:1]
+        log = request.message_ids.filtered(lambda m: "Consentements donnés au formulaire public" in (m.body or ""))
+        self.assertEqual(len(log), 1, "La phrase aussi, pas seulement les libellés.")
         self.assertIn("Paraît au répertoire des membres : oui", log.body)
         self.assertNotIn("Listed in the member directory", log.body)
+        self.assertNotIn(": yes", log.body)
+
+    def test_what_the_form_and_the_nightly_cleanup_write_reads_in_the_language_of_the_association(self):
+        """La note à l'équipe, son objet, la preuve des consentements et la
+        note du ménage de nuit sont lus par l'équipe : dans la langue de
+        l'association, jamais dans celle du site du visiteur ni du robot."""
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.env["ir.module.module"]._load_module_terms(
+            ["bf_membership", "bf_membership_portal"], ["fr_CA"], overwrite=True)
+        self.company.partner_id.lang = "fr_CA"
+        self._post()  # le visiteur lit le site en anglais
+        request = self._requests()
+        notice = request.message_ids.filtered(lambda m: "reçue du formulaire public" in (m.body or ""))
+        self.assertEqual(len(notice), 1)
+        self.assertEqual(notice.subject, "Nouvelle demande d'adhésion")
+        proof = request.message_ids.filtered(lambda m: "Consentements donnés au formulaire public" in (m.body or ""))
+        self.assertEqual(len(proof), 1)
+        self.url_open("/membres/adhesion/payer", data={"csrf_token": self._csrf("/membres/adhesion/merci")})
+        invoice = request.invoice_id
+        self.assertTrue(invoice, "Le clic « Payer en ligne » a facturé : sinon le ménage n'a rien à faire.")
+        self.env.cr.execute("UPDATE account_move SET create_date = now() - interval '15 days' WHERE id = %s",
+                            [invoice.id])
+        self.env.invalidate_all()
+        self.env["bf.membership"].with_context(lang="en_US")._cron_public_requests_daily()
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertEqual(request.state, "refused")
+        self.assertTrue(request.message_ids.filtered(lambda m: "annulée et demande refusée" in (m.body or "")))
+        self.assertFalse(request.message_ids.filtered(lambda m: "application refused" in (m.body or "")))
 
     def test_changed_fee_is_not_invoiced_by_the_pay_click(self):
         """La garde du bouton « Facturer » vaut pour « Payer en ligne » : une
@@ -291,6 +322,6 @@ class TestPublicForm(MembershipPortalCase):
         response = self.url_open("/membres/adhesion/payer",
                                  data={"csrf_token": self._csrf("/membres/adhesion/merci")})
         self.assertIn("message=office", response.url)
-        self.assertIn("Communiquez avec l'organisme", response.text)
+        self.assertIn("Contact the organization", response.text)
         self.env.invalidate_all()
         self.assertFalse(request.invoice_id)

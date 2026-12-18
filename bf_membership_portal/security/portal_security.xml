@@ -11,7 +11,7 @@
           écrirait la date elle-même serait figée par le cache des règles.
         -->
         <record id="rule_membership_portal" model="ir.rule">
-            <field name="name">Adhésion : les siennes et celles des organisations représentées (portail)</field>
+            <field name="name">Membership: own and those of represented organizations (portal)</field>
             <field name="model_id" ref="bf_membership.model_bf_membership"/>
             <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
             <field name="domain_force">['|', ('partner_id', '=', user.partner_id.id), ('partner_id.delegate_ids', 'any', [('partner_id', '=', user.partner_id.id), ('in_office', '=', True)])]</field>

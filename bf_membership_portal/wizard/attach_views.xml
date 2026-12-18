@@ -6,10 +6,10 @@
         <field name="arch" type="xml">
             <form>
                 <p class="text-muted">
-                    La demande passe au contact existant. Une facture impayée émise au contact du
-                    formulaire est annulée ; le contact du formulaire n'a plus d'adhésion et peut être
-                    supprimé (ou archivé, si une facture le porte encore). Ne fusionnez pas les deux
-                    contacts : la facture passerait au nom de l'autre contact.
+                    The application moves to the existing contact. An unpaid invoice issued to the form
+                    contact is cancelled; the form contact no longer has a membership and can be
+                    deleted (or archived, if an invoice still refers to it). Do not merge the two
+                    contacts: the invoice would move to the other contact's name.
                 </p>
                 <group>
                     <field name="membership_id"/>
@@ -17,8 +17,8 @@
                     <field name="partner_id" options="{'no_create': True}"/>
                 </group>
                 <footer>
-                    <button name="action_confirm" type="object" string="Rattacher" class="btn-primary"/>
-                    <button special="cancel" string="Fermer"/>
+                    <button name="action_confirm" type="object" string="Link" class="btn-primary"/>
+                    <button special="cancel" string="Close"/>
                 </footer>
             </form>
         </field>

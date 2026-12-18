@@ -2,7 +2,7 @@
 <odoo>
     <!-- Le format d'une carte de crédit (ISO/CEI 7810 ID-1), lisible au téléphone et à imprimer. -->
     <record id="paperformat_membership_card" model="report.paperformat">
-        <field name="name">Carte de membre</field>
+        <field name="name">Membership card</field>
         <field name="format">custom</field>
         <field name="page_width">86</field>
         <field name="page_height">54</field>
@@ -17,12 +17,12 @@
     </record>
 
     <record id="action_report_membership_card" model="ir.actions.report">
-        <field name="name">Carte de membre</field>
+        <field name="name">Membership card</field>
         <field name="model">res.partner</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">bf_membership_portal.report_membership_card</field>
         <field name="report_file">bf_membership_portal.report_membership_card</field>
-        <field name="print_report_name">'Carte de membre %s' % (object.member_number or object.name)</field>
+        <field name="print_report_name">'Membership card %s' % (object.member_number or object.name)</field>
         <field name="paperformat_id" ref="paperformat_membership_card"/>
         <field name="binding_model_id" ref="base.model_res_partner"/>
         <field name="binding_type">report</field>
@@ -39,16 +39,16 @@
                     <div class="page" style="font-size: 9pt; line-height: 1.25;">
                         <div style="font-weight: bold; font-size: 10pt;"
                              t-out="(current.company_id or partner.env.company).name"/>
-                        <div class="text-muted" style="font-size: 7pt;">Carte de membre</div>
+                        <div class="text-muted" style="font-size: 7pt;">Membership card</div>
                         <div style="font-size: 12pt; font-weight: bold; margin-top: 3mm;" t-out="partner.name"/>
-                        <div>N° <t t-out="partner.member_number or ''"/></div>
+                        <div>No. <t t-out="partner.member_number or ''"/></div>
                         <div t-if="current" t-out="current.type_id.name"/>
                         <div style="margin-top: 2mm;">
                             <t t-if="current and current.date_end">
-                                En règle jusqu'au <span t-field="current.date_end"/>
+                                In good standing until <span t-field="current.date_end"/>
                             </t>
-                            <t t-elif="current">Membre à vie</t>
-                            <t t-else="">Adhésion non en règle</t>
+                            <t t-elif="current">Lifetime member</t>
+                            <t t-else="">Membership not in good standing</t>
                         </div>
                     </div>
                 </div>

@@ -77,7 +77,7 @@ class TestPortalPages(MembershipPortalCase):
     def test_delegate_page_shows_organization(self):
         self.authenticate("portail_carole", "portail_carole")
         page = self.url_open("/my/membership").text
-        self.assertIn("Adhésion de Organisation des Portails (essai)", page)
+        self.assertIn("Membership of Organisation des Portails (essai)", page)
         self.assertIn(self.org.member_number, page)
         self.authenticate("portail_denis", "portail_denis")
         self.assertNotIn("Organisation des Portails", self.url_open("/my/membership").text)
@@ -96,7 +96,7 @@ class TestPortalPages(MembershipPortalCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("Alice Portail", response.text)
         self.assertIn(self.u_alice.partner_id.member_number, response.text)
-        self.assertIn("En règle jusqu'au", response.text)
+        self.assertIn("In good standing until", response.text)
         self.authenticate("portail_personne", "portail_personne")
         self.assertEqual(self.url_open("/my/membership/card").status_code, 404)
 
@@ -120,6 +120,24 @@ class TestPortalPages(MembershipPortalCase):
         self.assertFalse(notes(partner))
         self.assertEqual(len(notes(self.m_alice)), 1, "Une seule ligne par changement.")
         self.assertIn("on the portal", notes(self.m_alice).body)
+
+    def test_the_message_after_a_gesture_reads_in_the_language_of_the_page(self):
+        """Les messages d'après un geste étaient des chaînes nues, hors de
+        tout catalogue : un membre lisait du français sur une page anglaise."""
+        fr = self.env["res.lang"]._activate_lang("fr_CA")
+        self.env["ir.module.module"]._load_module_terms(["bf_membership_portal"], ["fr_CA"], overwrite=True)
+        self.authenticate("portail_alice", "portail_alice")
+        # La langue de la page suit son adresse (/fr/…), comme au sélecteur du pied de page.
+        page_fr = html.unescape(self.url_open("/%s/my/membership?message=consent" % fr.url_code).text)
+        page_en = html.unescape(self.url_open("/en/my/membership?message=consent").text)
+        self.assertIn("Vos choix sont enregistrés.", page_fr)
+        self.assertNotIn("Your choices have been saved.", page_fr)
+        self.assertIn("Your choices have been saved.", page_en)
+        # Le nom du fichier de la carte était écrit en dur, en français.
+        carte_fr = self.url_open("/%s/my/membership/card" % fr.url_code).headers["Content-Disposition"]
+        carte_en = self.url_open("/en/my/membership/card").headers["Content-Disposition"]
+        self.assertIn("carte-de-membre.pdf", carte_fr)
+        self.assertIn("membership-card.pdf", carte_en)
 
     def test_card_reads_the_status_of_this_company(self):
         """🔴 La carte se lit dans la société du site : une personne en règle dans
@@ -156,7 +174,7 @@ class TestPortalPages(MembershipPortalCase):
         self.assertEqual(person.member_status, "member", "En règle, toutes sociétés confondues.")
         self.authenticate("portail_personne", "portail_personne")
         page = self.url_open("/my/membership").text
-        self.assertIn("Historique", page, "La page montre bien les adhésions d'ici.")
+        self.assertIn("History", page, "La page montre bien les adhésions d'ici.")
         self.assertNotIn('href="/my/membership/card"', page)
         self.assertEqual(self.url_open("/my/membership/card").status_code, 404)
 
@@ -189,7 +207,7 @@ class TestPortalRenewal(MembershipPortalCase):
         self.authenticate("portail_alice", "portail_alice")
         page = self.url_open("/my/membership").text
         self.assertNotIn('action="/my/membership/renew"', page, "Rien à renouveler n'est offert.")
-        self.assertNotIn("Payer le renouvellement", page)
+        self.assertNotIn('href="/my/invoices/', page)
         response = self._renew()
         self.assertNotIn("/my/invoices/", response.url)
         self.env.invalidate_all()
@@ -218,7 +236,7 @@ class TestPortalRenewal(MembershipPortalCase):
         self.authenticate("portail_alice", "portail_alice")
         response = self._renew()
         self.assertIn("message=renewal_office", response.url)
-        self.assertIn("Communiquez avec l'organisme", html.unescape(response.text))
+        self.assertIn("Contact the organization", html.unescape(response.text))
         self.env.invalidate_all()
         self.assertFalse(renewal.invoice_id)
         self.assertFalse(self.env["account.move"].search([("partner_id", "=", self.u_alice.partner_id.id)]))
@@ -243,7 +261,7 @@ class TestPortalRenewal(MembershipPortalCase):
 
     def test_renew_twice_makes_one_renewal_and_one_invoice(self):
         self.authenticate("portail_alice", "portail_alice")
-        self.assertIn("Renouveler", self.url_open("/my/membership").text)
+        self.assertIn('action="/my/membership/renew"', self.url_open("/my/membership").text)
         first = self._renew()
         second = self._renew()
         self.env.invalidate_all()
@@ -256,7 +274,7 @@ class TestPortalRenewal(MembershipPortalCase):
         self.assertFalse(invoice.invoice_user_id, "Le membre n'est pas vendeur de sa facture.")
         for response in (first, second):
             self.assertIn("/my/invoices/%s" % invoice.id, response.url)
-        self.assertIn("Payer le renouvellement", self.url_open("/my/membership").text)
+        self.assertIn("Pay the renewal", self.url_open("/my/membership").text)
         self._assert_nothing_sent(self.u_alice.partner_id)
 
     def test_payment_of_the_renewal_makes_it_current(self):
@@ -269,7 +287,7 @@ class TestPortalRenewal(MembershipPortalCase):
     def test_not_offered_too_early(self):
         self.m_alice.write({"date_start": self.today, "date_end": self._day(days=200)})
         self.authenticate("portail_alice", "portail_alice")
-        self.assertNotIn("Renouveler", self.url_open("/my/membership").text)
+        self.assertNotIn('action="/my/membership/renew"', self.url_open("/my/membership").text)
         self._renew()
         self.assertFalse(self.m_alice.renewal_ids)
 

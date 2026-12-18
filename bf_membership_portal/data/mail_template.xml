@@ -11,9 +11,9 @@
           l'organisme un texte de son choix vers une adresse de son choix.
         -->
         <record id="mail_template_signup_ack" model="mail.template">
-            <field name="name">Membres : accusé de réception d'une demande</field>
+            <field name="name">Members: application acknowledgement</field>
             <field name="model_id" ref="bf_membership.model_bf_membership"/>
-            <field name="subject">Votre demande d'adhésion est reçue</field>
+            <field name="subject">Your membership application has been received</field>
             <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
             <!-- 🔴 À l'adresse seule : avec `partner_to`, l'en-tête « À » porterait le nom tapé. -->
             <field name="email_to">{{ object.partner_id.email }}</field>
@@ -22,12 +22,12 @@
             <field name="auto_delete" eval="True"/>
             <field name="body_html" type="html">
 <div>
-    <p>Bonjour,</p>
-    <p>Nous avons bien reçu votre demande d'adhésion (<t t-out="object.type_id.name or ''"/>,
-        <t t-out="object.company_id.name or ''"/>). L'organisme la traitera et communiquera avec vous au besoin.</p>
-    <p>Vous n'avez rien envoyé ? Vous pouvez ignorer ce message : aucune adhésion ne sera
-        confirmée sans la décision de l'organisme ou le paiement de la cotisation.</p>
-    <p>Merci,<br/><t t-out="object.company_id.name or ''"/></p>
+    <p>Hello,</p>
+    <p>We have received your membership application (<t t-out="object.type_id.name or ''"/>,
+        <t t-out="object.company_id.name or ''"/>). The organization will process it and contact you if needed.</p>
+    <p>Didn't send this application? You can ignore this message: no membership will be
+        confirmed without the organization's decision or payment of the fee.</p>
+    <p>Thank you,<br/><t t-out="object.company_id.name or ''"/></p>
 </div>
             </field>
         </record>
