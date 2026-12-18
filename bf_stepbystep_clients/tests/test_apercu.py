@@ -12,7 +12,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 from .test_otp import TITRE_FERME
-from .test_portail import NOM_INTERNE, _Mandat
+from .test_portail import NOM_INTERNE, _Mandat, demander_le_code
 
 BANDEAU = "Internal preview"
 FIELDSET = re.compile(r'<fieldset class="o_progression_portal_body"([^>]*)>')
@@ -111,9 +111,13 @@ class TestApercuDuPortail(HttpCase, _Mandat):
         page = self._ouvrir(adresse).text
         self.assertIn(TITRE_FERME, page)
         self.assertNotIn("Pièces du client", page)
-        # 🔴 Le témoin positif : dans CE montage, la page à jeton fait bien
-        # naître un code. Sans lui, « aucun code » après l'aperçu passerait
-        # aussi bien si la création d'un code était impossible ici.
+        # le chargement n'envoie rien, le bouton est là.
+        self.assertFalse(self._codes())
+        self.assertIn("/envoyer", page)
+        # 🔴 Le témoin positif : dans CE montage, le bouton fait bien naître un
+        # code. Sans lui, « aucun code » après l'aperçu passerait aussi bien si
+        # la création d'un code était impossible ici.
+        demander_le_code(self, self.projet)
         self.assertTrue(self._codes())
 
     def test_l_apercu_ne_s_ouvre_qu_a_qui_peut_publier(self):

@@ -247,7 +247,18 @@
                          t-attf-class="alert alert-#{message_niveau}"
                          t-out="message_texte"/>
 
-                    <form method="post" class="o_progression_portal_code"
+                    <p t-if="invitation_texte" class="o_progression_portal_invitation"
+                       t-out="invitation_texte"/>
+
+                    <!-- Le code ne part que sur ce bouton (POST), jamais
+                         au chargement de la page. -->
+                    <form t-if="bouton_envoyer" method="post" class="o_progression_portal_envoyer"
+                          t-attf-action="/progression/#{project.id}/#{token}/envoyer">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="btn btn-primary">Send me a code</button>
+                    </form>
+
+                    <form t-if="code_en_vol" method="post" class="o_progression_portal_code"
                           t-attf-action="/progression/#{project.id}/#{token}/code">
                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                         <label for="code" class="form-label">Access code</label>

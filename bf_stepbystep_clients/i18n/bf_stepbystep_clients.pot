@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 07:26+0000\n"
-"PO-Revision-Date: 2026-12-10 07:26+0000\n"
+"POT-Creation-Date: 2026-12-11 00:41+0000\n"
+"PO-Revision-Date: 2026-12-11 00:41+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -19,8 +19,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_stepbystep_clients/models/progression_document.py:0
 msgid ""
-"\"%(nom)s\" has already received documents from clients: it cannot become a "
-"link. Add a new link instead."
+"\"%(nom)s\" has already received documents from clients: it can only stay a "
+"document to deposit. Add a new element instead."
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -592,6 +592,14 @@ msgid "E-mail"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model:ir.model.fields,help:bf_stepbystep_clients.field_project_project__progression_hidden_element_ids
+msgid ""
+"Elements of this project's stages (documents, links, questionnaire) that the"
+" client of THIS mandate does not see. The stage and the other mandates keep "
+"them."
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
 msgid "Email activity"
@@ -626,6 +634,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__event
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__event_label
 msgid "Event"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_portal
+msgid "Every element of the stages applies to this mandate"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -1432,6 +1445,12 @@ msgid "Stage"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_hidden_element_ids
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_portal
+msgid "Stage elements removed from this mandate"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__state
 msgid "Status"
 msgstr ""
@@ -1497,7 +1516,7 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #. odoo-python
 #: code:addons/bf_stepbystep_clients/controllers/portal.py:0
-msgid "That code has expired. Reload this page to get a new one."
+msgid "That code has expired. Ask for a new one below."
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -1991,4 +2010,15 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
 msgid "⏸️ Paused projects ("
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/controllers/portal.py:0
+msgid "To open this page, we will send a six-digit code to %(adresse)s."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.progression_portal_otp
+msgid "Send me a code"
 msgstr ""

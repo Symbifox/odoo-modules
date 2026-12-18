@@ -294,6 +294,47 @@ class ProgressionOtp(models.Model):
             return self.sent_at < grace
         return False
 
+    def _expediteur_sans_societe(self, projet):
+        """L'adresse sous laquelle part le code d'un mandat sans société.
+
+        Le responsable du mandat d'abord, si un serveur sortant envoie son
+        adresse TELLE QUELLE ; sinon l'adresse de la société courante.
+
+        🔴 18.0.2.13.1 : l'adresse de la société seule ne suffisait pas. Quand
+        aucun serveur sortant ne la couvre, Odoo la remplace à l'envoi par
+        l'adresse de notification de l'instance, souvent sur un autre domaine
+        que celui de la société. La messagerie du client, qui ne connaît pas
+        ce domaine, a écarté le code : le client ne l'a jamais vu. Avant
+        18.0.2.12.1, le code partait de la boîte du responsable, et arrivait.
+        """
+        societe = self.env.company
+        repli = societe.partner_id.email_formatted or societe.email
+        responsable = projet.user_id
+        adresse = responsable and (
+            responsable.partner_id.email_formatted or responsable.email)
+        if adresse and self._envoyable_tel_quel(adresse):
+            return adresse
+        return repli
+
+    @api.model
+    def _envoyable_tel_quel(self, adresse):
+        """Vrai si un serveur sortant actif couvre `adresse` par son filtre
+        d'expéditeur (`from_filter`, une adresse ou un domaine).
+
+        ⚠️ Pas l'adresse que rend `_find_mail_server` : quand l'instance n'a pas
+        d'adresse de notification, il garde l'adresse demandée sur un serveur
+        qui ne la couvre pas, et le courriel part usurpé. Un serveur sans
+        filtre ne couvre rien non plus : Odoo y remplace le « De ». Sans aucun
+        serveur, c'est le filtre de la configuration d'Odoo qui décide.
+        """
+        Serveur = self.env["ir.mail_server"].sudo()
+        serveurs = Serveur.search([])
+        if not serveurs:
+            filtre = Serveur._get_default_from_filter()
+            return Serveur._match_from_filter(adresse, filtre)
+        return any(s.from_filter and Serveur._match_from_filter(adresse, s.from_filter)
+                   for s in serveurs)
+
     def _poster_par_gabarit(self, gabarit, projet, code, destinataire):
         """Rend le `mail.mail` mis en file par le gabarit, ou un ensemble vide.
 
@@ -305,12 +346,10 @@ class ProgressionOtp(models.Model):
         if not projet.company_id:
             # 🔴 Mandat SANS société (18.0.2.12.1) : le gabarit lit
             # `object.company_id`, vide ici, et le code partait sous l'adresse
-            # par défaut de l'instance, celle d'aucune société. L'enveloppe du
-            # courriel, elle, prenait déjà la société courante : l'adresse la
-            # rejoint. Avec une société, le gabarit garde la main : un « De »
-            # réglé à l'écran reste respecté.
-            societe = self.env.company
-            expediteur = societe.partner_id.email_formatted or societe.email
+            # par défaut de l'instance, celle d'aucune société. Avec une
+            # société, le gabarit garde la main : un « De » réglé à l'écran
+            # reste respecté. Le choix de l'adresse : `_expediteur_sans_societe`.
+            expediteur = self._expediteur_sans_societe(projet)
             if expediteur:
                 valeurs["email_from"] = expediteur
         try:

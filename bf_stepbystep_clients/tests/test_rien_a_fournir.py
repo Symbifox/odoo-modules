@@ -17,7 +17,7 @@ from odoo.tools import SQL, mute_logger
 
 from .test_avis import _AvecResponsable
 from .test_otp import CODE, JETON_CSRF, JETON_CSRF_SCRIPT
-from .test_portail import _Mandat
+from .test_portail import _Mandat, demander_le_code
 
 BOUTON = "I have nothing to provide here"
 ECARTEE = "Nothing to provide"
@@ -269,9 +269,8 @@ class TestRienAFournir(HttpCase, _PageAvecPieces):
         self.assertEqual(self._ecarter(self.facultative).status_code, 404)
         self.assertFalse(self._declarations())
         # Une fois l'appareil reconnu, le même clic passe.
-        with patch("odoo.addons.bf_stepbystep_clients.models.progression_otp"
-                   ".secrets.randbelow", return_value=int(CODE)):
-            self.url_open(self.page, allow_redirects=False)
+        # charger la page, puis cliquer « Send me a code ».
+        demander_le_code(self, self.projet, code=CODE, jeton=self.jeton)
         reponse = self.url_open(
             "%s/code" % self.page, data={"csrf_token": self.csrf, "code": CODE},
             allow_redirects=False)

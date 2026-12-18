@@ -17,12 +17,12 @@ from urllib.parse import unquote, urlsplit
 from psycopg2 import IntegrityError, OperationalError
 from werkzeug.utils import redirect
 
-from odoo import _, http
+from odoo import _, fields, http
 from odoo.exceptions import AccessError
 from odoo.http import request
 
 from ..models.progression_document import DepotRefuse
-from ..models.project_project import jetons_egaux
+from ..models.project_project import adresse_livrable, jetons_egaux
 
 _logger = logging.getLogger(__name__)
 
@@ -111,6 +111,10 @@ class ProgressionPortail(http.Controller):
         # Un lien n'est pas une pièce : rien ne s'y dépose, ni par le dépôt
         # direct ni par le pont S3, qui passent tous deux par ici.
         if not document or not document.active or document.kind != "deposit":
+            return None
+        # 18.0.2.14.1 : une pièce que CE mandat a retirée n'est pas attendue de
+        # lui, même si l'étape la porte pour les autres.
+        if document in projet.sudo().progression_hidden_element_ids:
             return None
         permises = [e for e in projet._progression_portal_steps()
                     if e["state"] in ("done", "current")]
@@ -239,10 +243,10 @@ class ProgressionPortail(http.Controller):
             message = kw.get("message")
             valeurs["message"] = message if message in self.MESSAGES else None
         except (IntegrityError, OperationalError):
-            # 🔴 Cette page ÉCRIT depuis qu'elle envoie des codes (le plafond
-            # horaire prend une version de ligne du projet) : l'erreur de
-            # sérialisation doit remonter jusqu'au rejeu d'Odoo, comme sur les
-            # autres chemins qui écrivent.
+            # Depuis 18.0.2.13.2, ce chargement n'envoie plus de code
+            # et n'écrit plus que `last_seen` d'un appareil reconnu. L'erreur de
+            # sérialisation remonte quand même au rejeu d'Odoo, par prudence :
+            # un module pont peut écrire ici.
             raise
         except Exception:
             # ⚠️ Route PUBLIQUE : une donnée aberrante ne rend pas un 500 au
@@ -304,21 +308,22 @@ class ProgressionPortail(http.Controller):
             headers=EN_TETES)
 
     @classmethod
-    def _progression_demander_le_code(cls, projet, token, message=None, nomme=None):
-        """Rend le formulaire du code, et envoie le code s'il n'y en a pas déjà
-        un en vol.
+    def _progression_demander_le_code(cls, projet, token, message=None, nomme=None,
+                                      envoyer=False):
+        """Rend la page du code : le bouton « Send me a code » tant qu'aucun
+        code n'est en vol, le champ du code dès qu'il y en a un.
 
-        ⚠️ Un chargement de page envoie donc un courriel la première fois. Un
-        rechargement, un préchargeur de liens ou un antivirus de courriel ne
-        consomme rien de plus : le code en vol est réutilisé tel quel, et le
-        plafond horaire borne le reste.
+        🔴 18.0.2.13.2 : seul `envoyer=True`, c'est-à-dire le POST du
+        bouton, fait partir un courriel. Un GET n'envoie RIEN. Avant, le premier
+        chargement envoyait le code : un `curl` de vérification faisait partir
+        de vrais courriels « Votre code d'accès » chez des clients, et un
+        détonateur de liens (Safe Links, antivirus) le faisait
+        partir avant le clic du client. Un détonateur ne poste pas de formulaire.
         """
         Otp = request.env["bf.progression.otp"].sudo()
         destinataire = cls._progression_destinataire_du_code(projet, nomme=nomme)
-        if not message:
-            otp, raison = Otp._envoyer(
-                projet, destinataire=destinataire,
-                ip=request.httprequest.remote_addr)
+        if envoyer:
+            otp, raison = cls._progression_envoyer(projet, destinataire)
             # ⚠️ L'adresse ANNONCÉE est celle où le code est parti, pas celle
             # qu'on écrirait maintenant : corriger la fiche pendant qu'un code
             # est en vol faisait annoncer la nouvelle adresse pour un courriel
@@ -331,8 +336,38 @@ class ProgressionPortail(http.Controller):
             # le clic du client. Sans message, il trouvait un champ vide, sans
             # adresse ni échéance.
             message = raison
-        niveau, texte = cls._progression_texte_du_code(
-            message, cls._progression_courriel_masque(destinataire), Otp._minutes())
+        en_vol = Otp._code_en_vol(projet)
+        # Un code dont l'envoi a échoué n'est pas « en vol » pour la page. Le
+        # chargement le DIT (lecture seule : il ne tue rien), et le bouton
+        # revient ; c'est son POST qui tue le code mort et en envoie un autre.
+        if en_vol and en_vol._envoi_en_echec():
+            en_vol = Otp.browse()
+            if not message:
+                message = "not_sent"
+        if en_vol and not message:
+            # ⚠️ L'adresse ANNONCÉE est celle où le code est parti, pas celle
+            # qu'on écrirait maintenant.
+            message = "sent"
+        if en_vol and en_vol.email and message == "sent":
+            destinataire = en_vol.email
+        adresse = cls._progression_courriel_masque(destinataire)
+        # Sans code en vol, ce que le POST refuserait se lit sans rien écrire :
+        # le bouton ne promet pas un envoi qui sera refusé à coup sûr, et la
+        # page dit pourquoi. Il remplace « wrong » et « expired » quand le code
+        # vient de s'épuiser : « réessayez » ne mène plus nulle part.
+        refus = None if en_vol else cls._progression_refus_previsible(
+            Otp, projet, destinataire)
+        if refus and message in (None, "wrong", "expired"):
+            message = refus
+        # L'échéance annoncée est celle du code en vol, pas la durée d'un code
+        # neuf : rechargée à la 28e minute, la page disait encore « 30 minutes ».
+        minutes = Otp._minutes()
+        if en_vol:
+            reste = (en_vol.expires_at - fields.Datetime.now()).total_seconds()
+            minutes = max(1, -(-int(reste) // 60))
+        niveau, texte = cls._progression_texte_du_code(message, adresse, minutes)
+        bouton = not en_vol and not refus and message not in (
+            "no_email", "too_many", "too_many_today")
         valeurs = {
             "project": projet,
             "company": projet.company_id or request.env.company,
@@ -342,9 +377,57 @@ class ProgressionPortail(http.Controller):
             # (le module en porte déjà un : « The file is too large (maximum »).
             "message_niveau": niveau,
             "message_texte": texte,
+            "code_en_vol": bool(en_vol),
+            "bouton_envoyer": bouton,
+            "invitation_texte": _(
+                "To open this page, we will send a six-digit code to %(adresse)s.",
+                adresse=adresse) if bouton and not texte else "",
         }
         return request.render(
             "bf_stepbystep_clients.progression_portal_otp", valeurs, headers=EN_TETES)
+
+    @classmethod
+    def _progression_envoyer(cls, projet, destinataire):
+        """Envoie le code (ou réutilise celui en vol) : `(otp, raison)`.
+
+        Le seul appel à `_envoyer` du portail ; seul le POST du bouton y mène.
+        """
+        Otp = request.env["bf.progression.otp"].sudo()
+        # Un code dont l'envoi a échoué : le chargement l'a déjà DIT au
+        # client, et ce clic en demande un autre. On le tue avant
+        # `_envoyer`, qui sinon le tuerait sans rien renvoyer : un clic
+        # pour rien, puis un second pour l'envoi. Sa ligne reste au plafond.
+        mort = Otp._code_en_vol(projet)
+        if mort and mort._envoi_en_echec():
+            mort._tuer()
+        return Otp._envoyer(
+            projet, destinataire=destinataire,
+            ip=request.httprequest.remote_addr)
+
+    @classmethod
+    def _progression_refus_previsible(cls, Otp, projet, destinataire):
+        """Ce que `_envoyer` refuserait, lu SANS rien écrire ; None s'il
+        enverrait.
+
+        Mêmes gardes, même ordre que `_envoyer`, sauf le verrou de ligne : le
+        plafond horaire se relit ici sans verrou, et le POST le recompte sous
+        verrou. ⚠️ Ne vaut que sans code en vol : un code en vol se réutilise,
+        il ne passe par aucun plafond.
+        """
+        if not adresse_livrable(destinataire):
+            return "no_email"
+        if not Otp._file_courriel_tourne():
+            return "not_sent"
+        if Otp._code_epuise(projet):
+            return "too_many"
+        if Otp._essais_du_jour(projet) >= Otp._essais_par_jour():
+            return "too_many_today"
+        depuis = fields.Datetime.subtract(fields.Datetime.now(), hours=1)
+        recents = Otp.search_count([
+            ("project_id", "=", projet.id), ("sent_at", ">=", depuis)])
+        if recents >= Otp._codes_par_heure():
+            return "too_many"
+        return None
 
     @classmethod
     def _progression_texte_du_code(cls, message, adresse, minutes):
@@ -356,7 +439,7 @@ class ProgressionPortail(http.Controller):
         if message == "wrong":
             return "danger", _("That code does not match. Check the email and try again.")
         if message == "expired":
-            return "warning", _("That code has expired. Reload this page to get a new one.")
+            return "warning", _("That code has expired. Ask for a new one below.")
         if message == "too_many":
             return "danger", _("Too many codes have been asked for in the last hour. Try again later.")
         if message == "too_many_today":
@@ -395,6 +478,44 @@ class ProgressionPortail(http.Controller):
         if nomme and nomme != paye_et_lit:
             return nomme.email or ""
         return projet._progression_otp_courriel()
+
+    @http.route(
+        ["/progression/<int:project_id>/<string:token>/envoyer"],
+        # POST avec CSRF : un détonateur de liens ou un `curl` ne poste pas de
+        # formulaire, donc n'envoie plus de code.
+        type="http", auth="public", methods=["POST"], website=True,
+        multilang=False, sitemap=False)
+    def progression_envoyer_le_code(self, project_id, token, **kw):
+        """Le bouton « Send me a code » : le seul chemin qui envoie un code."""
+        projet = self._progression_projet(project_id, token, exiger_otp=False)
+        if projet is None:
+            return request.not_found()
+        try:
+            projet = self._progression_langue(projet)
+            if self._progression_appareil_reconnu(projet):
+                return redirect("/progression/%s/%s" % (projet.id, token), code=303)
+            nomme = self._progression_valeurs(projet).get("portal_client")
+            otp, raison = self._progression_envoyer(
+                projet, self._progression_destinataire_du_code(projet, nomme=nomme))
+            if raison == "not_sent" and not otp:
+                # ⚠️ La mise en file a échoué et le code est déjà mort : la
+                # page relue n'en garderait aucune trace et remontrerait le
+                # bouton sans rien dire. On rend l'échec ici, sans rejouer
+                # l'envoi (le rendu ne reçoit que la raison).
+                return self._progression_demander_le_code(
+                    projet, token, message=raison, nomme=nomme)
+            # 303 vers la page, qui relit ce qui s'est passé (code en vol
+            # annoncé, envoi en échec, refus) : la barre d'adresse ne reste
+            # pas sur `/envoyer`, et un onglet rechargé sur mobile ne demande
+            # pas de « renvoyer le formulaire ».
+            return redirect("/progression/%s/%s" % (projet.id, token), code=303)
+        except (IntegrityError, OperationalError):
+            # 🔴 Le plafond horaire tient au rejeu d'Odoo : l'erreur remonte.
+            raise
+        except Exception:
+            _logger.exception(
+                "Envoi du code de progression illisible pour le projet %s", project_id)
+            return request.not_found()
 
     @http.route(
         ["/progression/<int:project_id>/<string:token>/code"],

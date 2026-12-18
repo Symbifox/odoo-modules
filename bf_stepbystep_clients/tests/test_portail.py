@@ -4,11 +4,50 @@ Ce qui compte : le client voit ses étapes et la consigne de l'étape en cours,
 jamais le dossier interne ; l'adresse ne s'ouvre qu'avec son jeton et tant que
 le portail est publié ; seul un administrateur de projets publie.
 """
+import re
+from unittest.mock import patch
+
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
 NOM_INTERNE = "Revue interne du dossier fiscal 2026"
 
+ACTION_ENVOYER = re.compile(r'action="([^"]*/progression/\d+/[^"/]+/envoyer)"')
+JETON_CSRF_FORMULAIRE = re.compile(r'name="csrf_token"\s+value="([^"]+)"')
+JETON_CSRF_DE_LA_PAGE = re.compile(r'csrf_token:\s*"([^"]+)"')
+
+
+def demander_le_code(cas, projet, code="123456", jeton=None, headers=None, ouvrir=None,
+                     forcer=False):
+    """Le geste du client depuis 18.0.2.13.2 : charger la page fermée, puis cliquer
+    « Send me a code ». Le chargement seul n'envoie rien.
+
+    Rend la réponse au bouton, ou la page chargée s'il n'y a pas de bouton
+    (code déjà en vol, page ouverte, refus que la page dit déjà).
+
+    `forcer=True` : l'essai ANNONCE que la page n'a pas de bouton. L'outil le
+    vérifie, puis poste quand même `/envoyer` avec le jeton CSRF de la page,
+    comme un visiteur qui forge le clic : c'est la garde du serveur qui est
+    mesurée, pas seulement l'absence du bouton.
+    """
+    jeton = jeton or projet.progression_portal_token
+    url = "/progression/%s/%s" % (projet.id, jeton)
+    with patch("odoo.addons.bf_stepbystep_clients.models.progression_otp"
+               ".secrets.randbelow", return_value=int(code)):
+        page = (ouvrir or cas.url_open)(url, headers=headers, allow_redirects=False)
+        texte = page.text or ""
+        action = ACTION_ENVOYER.search(texte)
+        csrf = JETON_CSRF_FORMULAIRE.search(texte) or JETON_CSRF_DE_LA_PAGE.search(texte)
+        if forcer:
+            cas.assertFalse(action, "la page montre le bouton, l'essai ne l'attendait pas")
+            cas.assertTrue(csrf, "aucun jeton CSRF sur la page pour forger le clic")
+            return cas.url_open("%s/envoyer" % url, headers=headers,
+                                data={"csrf_token": csrf.group(1)})
+        if not (action and csrf):
+            return page
+        # Le bouton répond 303 vers la page : on suit, comme le navigateur.
+        return cas.url_open(action.group(1), headers=headers,
+                            data={"csrf_token": csrf.group(1)})
 
 class _Mandat:
 

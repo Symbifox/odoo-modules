@@ -14,7 +14,7 @@ from psycopg2.errors import SerializationFailure
 from odoo import fields
 from odoo.tests import HttpCase, tagged
 
-from .test_portail import NOM_INTERNE, _Mandat
+from .test_portail import NOM_INTERNE, _Mandat, demander_le_code
 
 JETON_CSRF = re.compile(r'name="csrf_token"\s+value="([^"]+)"')
 JETON_CSRF_SCRIPT = re.compile(r'csrf_token:\s*"([^"]+)"')
@@ -72,10 +72,11 @@ class TestCodeDuPortail(HttpCase, _Mandat):
             "/progression/%s/%s" % (projet.id, jeton or projet.progression_portal_token),
             allow_redirects=False)
 
-    def _demander(self, projet=None, jeton=None):
-        """Charge la page fermée : un code part, et c'est CODE."""
-        with self._avec_code_fixe():
-            return self._ouvrir(projet=projet, jeton=jeton)
+    def _demander(self, projet=None, jeton=None, forcer=False):
+        """Charge la page fermée et clique le bouton : un code part, et c'est CODE.
+        `forcer` : la page ne doit pas montrer de bouton, et le clic est forgé."""
+        return demander_le_code(self, projet or self.projet, code=CODE, jeton=jeton,
+                                forcer=forcer)
 
     def _csrf(self, page):
         trouve = JETON_CSRF.search(page) or JETON_CSRF_SCRIPT.search(page)
@@ -141,6 +142,47 @@ class TestCodeDuPortail(HttpCase, _Mandat):
         self.assertEqual(len(self._codes()), 1)
         self.assertIn("c***@essai.invalid", page)
 
+    def test_charger_la_page_n_envoie_rien(self):
+        """🔴 Un chargement (un `curl` de vérification, un détonateur de
+        liens, un antivirus) n'envoie AUCUN code. Avant 18.0.2.13.2, la lecture
+        des pages publiées faisait partir de vrais courriels."""
+        courriels_avant = self.env["mail.mail"].sudo().search_count([])
+        with self._avec_code_fixe():
+            page = self._ouvrir().text
+            self._ouvrir()
+        self.assertIn(TITRE_FERME, page)
+        self.assertIn("/envoyer", page, "le bouton « Send me a code » manque")
+        self.assertNotIn('name="code"', page, "pas de champ de code sans code en vol")
+        self.assertIn("c***@essai.invalid", page)
+        self.assertFalse(self._codes())
+        self.assertEqual(self.env["mail.mail"].sudo().search_count([]), courriels_avant)
+
+    def test_le_bouton_sans_jeton_csrf_n_envoie_rien(self):
+        """Le POST du bouton exige le jeton CSRF : une page tierce ne fait pas
+        partir de code au nom du visiteur."""
+        with self._avec_code_fixe():
+            reponse = self.url_open(
+                "/progression/%s/%s/envoyer" % (self.projet.id, self.jeton),
+                data={"csrf_token": "faux"}, allow_redirects=False)
+        self.assertEqual(reponse.status_code, 400)
+        self.assertFalse(self._codes())
+
+    def test_le_rechargement_annonce_le_temps_qui_reste(self):
+        """Le chargement annonce le code en vol à chaque fois ; il dit
+        donc le temps qui RESTE, pas la durée d'un code neuf."""
+        self._demander()
+        self._codes().sudo().write({
+            "expires_at": fields.Datetime.add(fields.Datetime.now(), minutes=3)})
+        page = self._ouvrir().text
+        self.assertIn("expires in 3 minutes", page)
+
+    def test_un_code_en_vol_montre_le_champ_et_pas_le_bouton(self):
+        self._demander()
+        page = self._ouvrir().text
+        self.assertIn('name="code"', page)
+        self.assertNotIn("/envoyer", page)
+        self.assertIn("c***@essai.invalid", page)
+
     def test_le_code_n_est_en_clair_nulle_part_de_durable(self):
         """🔴 L'empreinte du modèle ne vaut que si le code ne traîne pas
         ailleurs : le message qui le porte est `auto_delete`, et il ne pose
@@ -164,7 +206,8 @@ class TestCodeDuPortail(HttpCase, _Mandat):
 
     def test_sans_adresse_la_page_le_dit_au_lieu_d_attendre(self):
         self.projet.partner_id.email = False
-        page = self._demander().text
+        self.assertIn("no email address on file", self._ouvrir().text)
+        page = self._demander(forcer=True).text
         self.assertIn("no email address on file", page)
         self.assertFalse(self._codes())
 
@@ -201,7 +244,10 @@ class TestCodeDuPortail(HttpCase, _Mandat):
 
         with patch.object(Portail, "_progression_valeurs",
                           classmethod(avec_beneficiaire)):
-            page = self._demander().text
+            # 🔴 Le clic forgé : la garde `is None` de `_envoyer` se mesure au
+            # POST. Sans bouton, l'outil rendait le chargement, qui ne l'appelle
+            # jamais.
+            page = self._demander(forcer=True).text
         self.assertIn("no email address on file", page)
         self.assertFalse(self._codes())
         self.assertFalse(self._courriels())
@@ -247,7 +293,7 @@ class TestCodeDuPortail(HttpCase, _Mandat):
             with self.subTest(sale):
                 self._codes().sudo().unlink()
                 self.projet.partner_id.email = sale
-                page = self._demander().text
+                page = self._demander(forcer=True).text
                 self.assertIn("no email address on file", page)
                 self.assertFalse(self._codes())
 
@@ -269,11 +315,20 @@ class TestCodeDuPortail(HttpCase, _Mandat):
         chargement SUIVANT, sur l'état du message."""
         self._demander()
         self._courriels().sudo().write({"state": "exception"})
-        page = self._demander().text
+        # le CHARGEMENT le dit, en lecture seule, et rend le bouton.
+        page = self._ouvrir().text
         self.assertIn("could not be sent", page)
-        # Le code mort ne reste pas « en vol », et sa ligne reste au plafond.
+        self.assertIn("/envoyer", page)
+        self.assertNotIn('name="code"', page)
         self.assertEqual(len(self._codes()), 1)
-        self.assertFalse(self.Otp._code_en_vol(self.projet))
+        # Le clic tue le code mort ET en envoie un autre, en un seul geste ;
+        # la ligne du mort reste au plafond.
+        page = self._demander().text
+        self.assertIn("has been sent", page)
+        self.assertEqual(len(self._codes()), 2)
+        vivant = self.Otp._code_en_vol(self.projet)
+        self.assertEqual(len(vivant), 1)
+        self.assertFalse(vivant._envoi_en_echec())
 
     def test_un_echec_de_mise_en_file_ne_laisse_pas_de_code_vivant(self):
         """Si même la mise en file échoue, le code est mort tout de suite."""
@@ -282,8 +337,8 @@ class TestCodeDuPortail(HttpCase, _Mandat):
         def refuser(self, *a, **k):
             raise ValueError("file refusée")
 
-        with patch.object(Courriel, "create", refuser), self._avec_code_fixe():
-            page = self._ouvrir().text
+        with patch.object(Courriel, "create", refuser):
+            page = self._demander().text
         self.assertIn("could not be sent", page)
         self.assertFalse(self.Otp._code_en_vol(self.projet))
 
@@ -296,19 +351,35 @@ class TestCodeDuPortail(HttpCase, _Mandat):
         # Le temps passe : le message dort encore.
         self._codes().sudo().write({
             "sent_at": fields.Datetime.subtract(fields.Datetime.now(), minutes=10)})
-        page = self._demander().text
+        page = self._ouvrir().text
         self.assertIn("could not be sent", page)
+        self.assertIn("/envoyer", page)
 
     def test_la_file_eteinte_ne_fait_pas_naitre_de_code(self):
         """Rien ne partira : le dire tout de suite plutôt que de créer un code
         que personne ne recevra."""
         self.cron_file.sudo().active = False
         try:
-            page = self._demander().text
+            page = self._demander(forcer=True).text
         finally:
             self.cron_file.sudo().active = True
         self.assertIn("could not be sent", page)
         self.assertFalse(self._codes())
+
+    def test_le_bouton_renvoie_a_la_page_en_303(self):
+        """Après le clic, la barre d'adresse revient sur la page : un onglet
+        rechargé ne redemande pas de renvoyer le formulaire, et l'adresse
+        `/envoyer` ne reste ni copiée ni restaurée."""
+        url = "/progression/%s/%s" % (self.projet.id, self.projet.progression_portal_token)
+        page = self.url_open(url, allow_redirects=False).text
+        reponse = self.url_open("%s/envoyer" % url, allow_redirects=False,
+                                data={"csrf_token": self._csrf(page)})
+        self.assertEqual(reponse.status_code, 303)
+        self.assertTrue(reponse.headers.get("Location", "").endswith(url))
+        self.assertEqual(len(self._codes()), 1)
+        apres = self.url_open(url, allow_redirects=False).text
+        self.assertIn("Access code", apres)
+        self.assertEqual(len(self._codes()), 1, "la page relue renvoie un code")
 
     def test_le_plafond_horaire_borne_les_envois(self):
         """Cinq codes par heure, échecs compris : sinon chaque panne d'envoi
@@ -317,7 +388,9 @@ class TestCodeDuPortail(HttpCase, _Mandat):
             self._demander()
             self._perimer_les_codes()
         self.assertEqual(len(self._codes()), 5)
-        page = self._demander().text
+        # `forcer` : le clic est FORGÉ, c'est la garde de `_envoyer` qui est
+        # mesurée, pas seulement le refus que la page lit.
+        page = self._demander(forcer=True).text
         self.assertIn("Too many codes", page)
         self.assertEqual(len(self._codes()), 5)
 
@@ -338,8 +411,10 @@ class TestCodeDuPortail(HttpCase, _Mandat):
                 raise CourseSimulee("course simulée")
             return vrai(modele, projet, destinataire=destinataire, ip=ip)
 
-        with patch.object(Otp, "_envoyer", faux), self._avec_code_fixe():
-            reponse = self._ouvrir()
+        # seul le bouton (POST /envoyer) appelle `_envoyer`. C'est sa
+        # route qui doit laisser remonter l'erreur ; le chargement n'écrit rien.
+        with patch.object(Otp, "_envoyer", faux):
+            reponse = self._demander()
         self.assertEqual(len(appels), 2, "la requête n'a pas été rejouée")
         self.assertEqual(reponse.status_code, 200)
         self.assertIn(TITRE_FERME, reponse.text)
@@ -374,7 +449,10 @@ class TestCodeDuPortail(HttpCase, _Mandat):
         reponse = self._poster_le_code(FAUX)
         self.assertEqual(reponse.status_code, 200)
         self.assertIn("does not match", reponse.text)
-        self.assertFalse(self.Appareils.sudo().search_count([]))
+        # Borné au mandat : sur un clone de locataire, la table porte déjà
+        # les appareils de vrais clients.
+        self.assertFalse(self.Appareils.sudo().search_count(
+            [("project_id", "=", self.projet.id)]))
         self.assertEqual(self._codes().attempts, 1)
 
     def test_les_essais_epuises_ne_font_pas_naitre_un_code_neuf(self):
@@ -384,13 +462,20 @@ class TestCodeDuPortail(HttpCase, _Mandat):
         self._demander()
         for _i in range(5):
             self._poster_le_code(FAUX)
-        page = self._demander().text
+        # La page le dit au chargement, sans bouton : le clic serait refusé.
+        page = self._ouvrir().text
+        self.assertIn("Too many codes", page)
+        self.assertNotIn("Ask for a new one", page)
+        self.assertNotIn("/envoyer", page, "le bouton promet un envoi refusé")
+        page = self._demander(forcer=True).text
         self.assertEqual(len(self._codes()), 1, "un code neuf est né")
         self.assertIn("Too many codes", page)
-        self.assertNotIn("Reload this page", page)
         # Et le bon code ne vaut plus rien.
         self.assertEqual(self._poster_le_code(CODE).status_code, 200)
-        self.assertFalse(self.Appareils.sudo().search_count([]))
+        # Borné au mandat : sur un clone de locataire, la table porte déjà
+        # les appareils de vrais clients.
+        self.assertFalse(self.Appareils.sudo().search_count(
+            [("project_id", "=", self.projet.id)]))
 
     def test_les_essais_du_jour_sont_bornes(self):
         """Vingt essais par mandat et par jour, par-dessus les cinq par code :
@@ -407,7 +492,8 @@ class TestCodeDuPortail(HttpCase, _Mandat):
         self.assertIn("Too many attempts today", reponse.text)
         self.assertNotIn("does not match", reponse.text)
         self._perimer_les_codes()
-        self.assertIn("Too many attempts today", self._demander().text)
+        self.assertIn("Too many attempts today", self._demander(forcer=True).text)
+        self.assertEqual(len(self._codes()), 1)
 
     def test_un_code_perime_ne_passe_pas(self):
         self._demander()
@@ -416,7 +502,10 @@ class TestCodeDuPortail(HttpCase, _Mandat):
         reponse = self._poster_le_code(CODE)
         self.assertEqual(reponse.status_code, 200)
         self.assertIn("has expired", reponse.text)
-        self.assertFalse(self.Appareils.sudo().search_count([]))
+        # Borné au mandat : sur un clone de locataire, la table porte déjà
+        # les appareils de vrais clients.
+        self.assertFalse(self.Appareils.sudo().search_count(
+            [("project_id", "=", self.projet.id)]))
 
     def test_le_code_ne_sert_pas_deux_fois(self):
         self._demander()
@@ -476,7 +565,10 @@ class TestCodeDuPortail(HttpCase, _Mandat):
         self._poster_le_code(CODE)
         self.assertIn("Pièces du client", self._ouvrir().text)
         self.projet.action_progression_otp_reset()
-        self.assertFalse(self.Appareils.sudo().search_count([]))
+        # Borné au mandat : sur un clone de locataire, la table porte déjà
+        # les appareils de vrais clients.
+        self.assertFalse(self.Appareils.sudo().search_count(
+            [("project_id", "=", self.projet.id)]))
         self.assertFalse(self._codes())
         self.assertIn(TITRE_FERME, self._demander().text)
 

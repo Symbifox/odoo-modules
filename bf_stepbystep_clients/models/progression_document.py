@@ -23,6 +23,8 @@ import unicodedata
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from .project_project import GROUPE_PUBLICATION
+
 EXTENSIONS_ADMISES = {
     ".pdf", ".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".tif", ".tiff",
     ".doc", ".docx", ".odt", ".rtf", ".txt", ".xls", ".xlsx", ".ods", ".csv",
@@ -81,6 +83,15 @@ class ProgressionDocument(models.Model):
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
 
+    @api.depends("name", "stage_id.name", "stage_id.progression_step_name")
+    def _compute_display_name(self):
+        """« Autres documents (Ouverture du dossier) » : le même libellé sert à
+        plusieurs étapes, et la fiche du mandat doit dire LAQUELLE on retire."""
+        for element in self:
+            etape = element.stage_id.progression_step_name or element.stage_id.name
+            element.display_name = ("%s (%s)" % (element.name, etape)
+                                    if etape else element.name or "")
+
     @api.constrains("kind", "url")
     def _controler_le_lien(self):
         Depots = self.env["bf.progression.deposit"].sudo()
@@ -89,14 +100,17 @@ class ProgressionDocument(models.Model):
             # 🔴 Une pièce qui a reçu des dépôts ne devient pas un lien : sa trace
             # de dépôt pointerait sur un lien, et le client perdrait son « Reçu ».
             # Même chose pendant un envoi S3.
-            if element.kind == "link" and (
+            # 18.0.2.14.1 : vaut pour TOUT type autre que la pièce, y compris
+            # ceux qu'un pont ajoute (le questionnaire de bf_stepbystep_survey).
+            if element.kind != "deposit" and (
                     Depots.search_count([("document_id", "=", element.id)])
                     or (Envois is not None and Envois.sudo().search_count([
                         ("document_id", "=", element.id),
                         ("state", "not in", ("done", "failed"))]))):
                 raise ValidationError(_(
                     "\"%(nom)s\" has already received documents from clients: "
-                    "it cannot become a link. Add a new link instead.",
+                    "it can only stay a document to deposit. Add a new element "
+                    "instead.",
                     nom=element.name))
             if element.kind == "link" and not lien_admis(element.url):
                 raise ValidationError(_(
@@ -273,6 +287,36 @@ class ProjectProject(models.Model):
 
     progression_deposit_ids = fields.One2many(
         "bf.progression.deposit", "project_id", string="Documents deposited")
+    # 18.0.2.14.1 : une étape sert plusieurs mandats, et ses éléments
+    # valent pour tous. Un mandat qui n'en veut pas un le retire ici, sans
+    # toucher l'étape ni les autres mandats. Vaut pour tout type d'élément.
+    # 🔴 Réservé au groupe qui publie : remettre un élément RETIRÉ rouvre un
+    # dépôt ou un questionnaire sur une page déjà publiée. `copy=True` : le
+    # mandat né d'un gabarit « à dupliquer » garde ce que le gabarit retire.
+    progression_hidden_element_ids = fields.Many2many(
+        "bf.progression.document", "bf_progression_project_hidden_rel",
+        "project_id", "document_id",
+        string="Stage elements removed from this mandate",
+        copy=True,
+        groups=GROUPE_PUBLICATION,
+        help="Elements of this project's stages (documents, links, "
+             "questionnaire) that the client of THIS mandate does not see. "
+             "The stage and the other mandates keep them.")
+
+    def _progression_elements(self, stage_ids, kind):
+        """Les éléments actifs de ces colonnes, de ce type, sauf ceux que CE
+        mandat retire. Le seul chemin de lecture des éléments : la page, le
+        dépôt, « rien à fournir » et les ponts passent par ici."""
+        self.ensure_one()
+        # ⚠️ `active` nommé dans le domaine : appelé sous `active_test=False`
+        # (la garde du payeur du pont questionnaire), la recherche rendait
+        # aussi les éléments ARCHIVÉS, et un élément remplacé passait devant
+        # son successeur.
+        return self.env["bf.progression.document"].sudo().search([
+            ("stage_id", "in", list(stage_ids)), ("kind", "=", kind),
+            ("active", "=", True),
+            ("id", "not in", self.sudo().progression_hidden_element_ids.ids),
+        ])
 
     def _progression_tache_du_depot(self, colonne):
         """La tâche qui reçoit la pièce : la première tâche OUVERTE du projet dans
@@ -291,8 +335,7 @@ class ProjectProject(models.Model):
         self.ensure_one()
         if etape["state"] not in ("done", "current"):
             return []
-        liens = self.env["bf.progression.document"].sudo().search(
-            [("stage_id", "in", etape["stage_ids"]), ("kind", "=", "link")])
+        liens = self._progression_elements(etape["stage_ids"], "link")
         return [{
             "id": lien.id,
             "name": lien.name,
@@ -309,8 +352,7 @@ class ProjectProject(models.Model):
         self.ensure_one()
         if etape["state"] not in ("done", "current"):
             return []
-        documents = self.env["bf.progression.document"].sudo().search(
-            [("stage_id", "in", etape["stage_ids"]), ("kind", "=", "deposit")])
+        documents = self._progression_elements(etape["stage_ids"], "deposit")
         depots = self.env["bf.progression.deposit"].sudo().search([
             ("project_id", "=", self.id), ("document_id", "in", documents.ids)])
         # 18.0.2.12.0 : les pièces que CE mandat a écartées (« Je n'ai rien à

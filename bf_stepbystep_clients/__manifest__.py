@@ -117,7 +117,24 @@
     #   d'émission ne s'écrit pas à la main, même par l'API. ⚠️ Monter avec ses
     #   ponts en UN seul -u qui nomme ce module : un pont monté seul crée la
     #   colonne sans la remplir, et toutes les pages répondent 404.
-    "version": "18.0.2.13.0",
+    # 18.0.2.13.1: le code d'un mandat sans société part de la boîte du
+    #   responsable du mandat quand un serveur sortant l'envoie telle quelle,
+    #   sinon de la société courante. Sous l'adresse de la société seule, Odoo
+    #   la remplaçait par l'adresse de notification de l'instance quand aucun
+    #   serveur ne la couvrait, et le client ne recevait pas son code.
+    # 18.0.2.13.2: charger la page n'envoie plus de code. Le code part sur le
+    #   bouton « M'envoyer un code » (POST protégé), et un préchargeur de liens
+    #   ne le dépense plus avant le clic du client.
+    # 18.0.2.14.1: un mandat retire un élément d'étape pour lui seul.
+    #   Une étape sert plusieurs mandats et ses éléments valaient pour tous :
+    #   un mandat de coordination qui partage l'étape d'ouverture recevait
+    #   les pièces et le questionnaire des volets. La liste « Éléments d'étape
+    #   retirés de ce mandat » (onglet Portail client, administrateurs de
+    #   projets) vaut pour tout type : la page ne les montre plus, et le dépôt
+    #   comme « rien à fournir » répondent introuvable. Une pièce qui a reçu
+    #   des dépôts reste une pièce, quel que soit le type visé (un pont peut
+    #   en ajouter). Les éléments se nomment avec leur étape.
+    "version": "18.0.2.14.1",
     "category": "Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

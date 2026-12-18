@@ -147,6 +147,25 @@ right under its heading for modules that add a block to the page. The controller
 returns `"direct"`; a bridge module can switch it, for instance to upload through
 `bf_securetransfer` storage.
 
+### Elements removed from one mandate (v18.0.2.14.1)
+
+A stage serves several mandates, and its elements (documents, links, and the
+questionnaire of the `bf_stepbystep_survey` bridge) apply to each of them. When
+one mandate should not get an element of a shared stage, a project
+administrator lists it under **Stage elements removed from this mandate**, on
+the project's **Client portal** tab. Each element is named with its stage, for
+example *Other documents (Opening of the file)*.
+
+A removed element is not shown on that mandate's page, and the deposit route
+and *I have nothing to provide here* answer 404 for it. The stage and the other
+mandates keep it. Deposits already received for it stay in the list of the
+**Client portal** tab. Copying a project (a template "to duplicate") keeps the
+list. Putting an element back reopens it on a page that may already be
+published, so the field is limited to project administrators.
+
+A document that has already received deposits stays a document to deposit: it
+cannot become a link, nor any type a bridge adds.
+
 ## "I have nothing to provide here" (v18.0.2.12.0)
 
 An optional document without a file stays *To send*: the client cannot tell
@@ -250,9 +269,22 @@ mail scheduler), not through a synchronous send. A public route that waits on
 SMTP holds an HTTP worker for the whole exchange: on a tenant with two workers,
 two page loads during a slow relay are enough to take everyone down, internal
 users included. The failure is therefore noticed on the **next** page load, from
-the message's state, and the page says so then. A failed code is not deleted —
-it stays and still counts against the hourly cap, so an outage cannot reopen the
-burst.
+the message's state, and the page says so then, with the *Send me a code* button
+back: that click retires the dead code and sends a new one. A failed code is not
+deleted — it stays and still counts against the hourly cap, so an outage cannot
+reopen the burst.
+
+🔴 **Loading the page sends nothing (v18.0.2.13.2).** The code leaves only when
+the client clicks **Send me a code**, a CSRF-protected POST to
+`/progression/<id>/<token>/envoyer`. Before, the first load of an unknown device
+sent it: a link scanner (Safe Links, a mail antivirus) spent it before the
+client's click, and a `curl` check of the published pages sent real
+"Your access code" emails to clients. Link scanners and `curl` do not post
+forms. The load is read-only: it announces a code already in flight (masked
+address, minutes actually left) with its input field, or shows the button. When
+the click would be refused for certain (no deliverable address, mail queue
+stopped, attempts spent, daily or hourly cap reached), the page says why and
+shows no button, so the client is not sent round in circles.
 
 **Exhausted attempts do not mint a new code.** Whoever holds the link could
 otherwise burn five attempts, reload, and start again with five fresh ones; the
@@ -331,6 +363,17 @@ attempts and the hour's codes, leaving the real client locked out.
   sender address. It now leaves under the address of the company the page
   shows. A mandate with a company keeps the sender of the email template, as
   before.
+
+### The code leaves from the mandate manager's mailbox (v18.0.2.13.1)
+
+A mandate without a company now sends its code from the mailbox of its
+project manager, when an outgoing mail server sends that address as it is.
+Otherwise the code leaves under the address of the current company, as in
+v18.0.2.12.1. The company address alone was not enough: when no outgoing
+server covers it, Odoo replaces it at sending time with the instance's
+notification address, often on another domain, and a client's mail system
+that did not know that domain set the code aside. A mandate with a company
+keeps the sender of the email template, as before.
 
 ## The mandate manager is notified (v18.0.2.8.0)
 
@@ -509,5 +552,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-10, this version converts automatically to
+- **Change Date**: on 2028-12-18, this version converts automatically to
   **LGPL-3.0-or-later**.

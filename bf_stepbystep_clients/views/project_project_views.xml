@@ -59,6 +59,21 @@
                         <field name="progression_confidentiality_note"
                                placeholder="e.g. The documents of this mandate are confidential and stay between you and us."/>
                     </group>
+                    <!-- 18.0.2.14.1 : les éléments d'étape que CE mandat
+                         retire. Le même groupe que le champ : un champ restreint
+                         dans une vue sans ce groupe bloquerait la fiche aux autres.
+                         ⚠️ `type_ids` déclaré, invisible : Odoo valide les noms
+                         d'un `domain` contre les champs PRÉSENTS dans la vue. -->
+                    <group name="bf_stepbystep_hidden_elements"
+                           string="Stage elements removed from this mandate"
+                           groups="project.group_project_manager">
+                        <field name="type_ids" invisible="1"/>
+                        <field name="progression_hidden_element_ids" nolabel="1" colspan="2"
+                               widget="many2many_tags"
+                               domain="[('stage_id', 'in', type_ids)]"
+                               options="{'no_create': True}"
+                               placeholder="Every element of the stages applies to this mandate"/>
+                    </group>
                     <!-- Sortir du tableau un gabarit ou un essai. Pas de
                          groupe : la case n'ouvre aucun accès. -->
                     <group name="bf_stepbystep_dashboard" string="Progression dashboard">

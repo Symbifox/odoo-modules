@@ -18,7 +18,7 @@ from odoo.addons.mail.tests.common import MockEmail
 from odoo.tests import Form, HttpCase, TransactionCase, new_test_user, tagged
 
 from .test_otp import CODE, FAUX, JETON_CSRF, JETON_CSRF_SCRIPT, CourseSimulee
-from .test_portail import _Mandat
+from .test_portail import _Mandat, demander_le_code
 
 NOM_DU_FICHIER = "releve-confidentiel-NE-PAS-DIFFUSER.pdf"
 CONTENU = b"%PDF-1.4 piece du client"
@@ -405,11 +405,8 @@ class TestAvisDuCode(HttpCase, _AvecResponsable):
         self.depuis = self._dernier_courriel_id()
 
     def _demander(self):
-        with patch("odoo.addons.bf_stepbystep_clients.models.progression_otp"
-                   ".secrets.randbelow", return_value=int(CODE)):
-            self.url_open("/progression/%s/%s" % (
-                self.projet.id, self.projet.progression_portal_token),
-                allow_redirects=False)
+        # charger la page, puis cliquer « Send me a code ».
+        demander_le_code(self, self.projet, code=CODE)
 
     def _poster(self, code):
         return self.url_open(

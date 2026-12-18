@@ -19,7 +19,7 @@ from odoo.tools.mail import email_normalize
 
 from ..controllers.portal import ProgressionPortail
 from .test_otp import CODE
-from .test_portail import _Mandat
+from .test_portail import _Mandat, demander_le_code
 
 
 class _MandatDeSociete(_Mandat):
@@ -487,11 +487,8 @@ class TestDestinataireChoisiALaPage(HttpCase, _MandatDeSociete):
         self.env.ref("mail.ir_cron_mail_scheduler_action").sudo().active = True
 
     def _demander(self):
-        with patch("odoo.addons.bf_stepbystep_clients.models.progression_otp"
-                   ".secrets.randbelow", return_value=int(CODE)):
-            return self.url_open(
-                "/progression/%s/%s" % (self.projet.id, self.projet.progression_portal_token),
-                allow_redirects=False).text
+        # charger la page, puis cliquer « Send me a code ».
+        return demander_le_code(self, self.projet, code=CODE).text
 
     def _codes(self):
         self.env.invalidate_all()
