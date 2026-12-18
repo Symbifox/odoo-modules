@@ -18,3 +18,4 @@ from . import test_google_source
 from . import test_lieu_description
 from . import test_url_odj
 from . import test_odj_google
+from . import test_organisateur

@@ -99,9 +99,24 @@ class CalendarEvent(models.Model):
         lisent doivent répondre la MÊME chose : deux copies de « est-ce une
         invitation reçue ? » dérivent, et le jour où elles dérivent, l'une des
         deux laisse partir un courriel.
+
+        `x_imip_organizer` posé compte aussi. Une invitation acceptée dans un
+        client d'agenda (Thunderbird, téléphone) arrive par `bf_dav_server`,
+        qui consigne son organisateur externe dans ce champ SANS poser
+        `x_imip_uid`, et met le détenteur de l'agenda en `user_id`. Lue par le
+        seul `x_imip_uid`, elle passait pour une rencontre de chez nous.
+        `calendar_nextcloud_sync` le pose de la même façon quand l'ORGANIZER
+        d'un .ics importé est externe, et `bf_email_management` le recopie sur
+        chaque occurrence d'une série. ⚠️ « Externe » veut dire « aucun usager
+        interne ne porte cette adresse (fiche ou login) » : une rencontre de
+        chez nous dont l'agenda distant donne un alias inconnu d'Odoo est donc
+        lue comme reçue. C'est le sens sûr, pas le sens exact.
         """
         self.ensure_one()
-        return bool("x_imip_uid" in self._fields and self.x_imip_uid)
+        return bool(
+            ("x_imip_uid" in self._fields and self.x_imip_uid)
+            or ("x_imip_organizer" in self._fields and self.x_imip_organizer)
+        )
 
     def _bf_guest_attendee_url(self, base_url=None):
         """URL of the invitation page, or False when it cannot be shared.

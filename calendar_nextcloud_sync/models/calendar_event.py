@@ -11,7 +11,7 @@ from datetime import timedelta
 import requests
 
 from odoo import _, api, fields, models
-from odoo.tools import html2plaintext
+from odoo.tools import email_normalize, html2plaintext
 
 _logger = logging.getLogger(__name__)
 
@@ -85,6 +85,179 @@ class CalendarEvent(models.Model):
         help="Fingerprint of the series as Nextcloud last gave it, to recognise "
              "an unchanged series on the next pull instead of recreating it.",
     )
+    # L'adresse de l'ORGANIZER telle que la synchro l'a lue, la
+    # dernière fois que l'agenda distant en a donné un. Vide : l'événement n'est
+    # pas passé par une lecture qui le lit (avant la 2.33, ou un .ics muet).
+    x_sync_organizer = fields.Char(
+        string="Organizer (as synced)",
+        copy=False,
+        readonly=True,
+        help="Address of the organizer the remote calendar (Nextcloud or "
+             "Google) gave for this event at the last pull. Empty when the "
+             "pull never read one.",
+    )
+
+    # ------------------------------------------------------------------
+    # L'organisateur d'un événement importé
+    #
+    # Jusqu'à la 2.32, la lecture ne lisait pas l'ORGANIZER : `user_id` restait
+    # celui qui faisait tourner l'import (OdooBot pour le cron, l'usager pour un
+    # clic), et une invitation de client acceptée dans l'agenda ressemblait à
+    # une rencontre de chez nous. Tout ce qui écrit aux invités devait donc
+    # écarter en bloc les rencontres synchronisées.
+    #
+    # Ce que la lecture en fait maintenant :
+    #   - organisateur de chez nous (usager interne, archivé compris) : il
+    #     devient `user_id` s'il est actif, et l'événement n'est pas une
+    #     invitation reçue ;
+    #   - organisateur externe : son adresse va dans `x_imip_organizer` (champ
+    #     de `bf_email_management`, lien mou), comme le fait `bf_dav_server`
+    #     pour une invitation acceptée dans un client d'agenda. Les gardes de
+    #     `bf_calendar_invite` reconnaissent alors une invitation REÇUE.
+    #     `user_id` n'est pas touché ;
+    #   - .ics muet : rien ne bouge (même règle que STATUS et CLASS).
+    # ------------------------------------------------------------------
+
+    @api.model
+    def _bf_nc_courriel_organisateur(self, valeur):
+        """L'adresse nue d'un ORGANIZER (`mailto:` retiré, casse basse), ou False."""
+        valeur = (valeur or "").strip()
+        if valeur[:7].lower() == "mailto:":
+            valeur = valeur[7:]
+        return email_normalize(valeur) or False
+
+    @api.model
+    def _bf_nc_usager_interne(self, courriel, proprietaire_id=False):
+        """L'usager interne qui porte cette adresse, ARCHIVÉ compris, ou rien.
+
+        🔴 Archivé compris : OdooBot (uid 1) est archivé en Odoo 18, et une
+        poussée d'Odoo écrit l'ORGANIZER depuis `user_id`. Un événement créé par
+        un cron revient donc avec l'adresse d'OdooBot ; lu comme externe, il
+        devenait une « invitation reçue » et ses invités ne recevaient plus rien
+        (avis de changement, rappel de confirmation). Même chose pour une
+        personne partie : ses rencontres restent les nôtres.
+
+        Par l'adresse de la fiche (`email_normalized`) ou le login, comme
+        `bf_dav_server._internal_emails`. Une adresse portée par plusieurs
+        usagers : l'actif d'abord, puis le détenteur de l'agenda, puis le plus
+        ancien, pour que deux lectures rendent le même.
+        """
+        Users = self.env["res.users"].sudo().with_context(active_test=False)
+        if not courriel:
+            return Users.browse()
+        self.env["res.partner"].flush_model(["email_normalized"])
+        Users.flush_model(["login", "share", "active", "partner_id"])
+        self.env.cr.execute(
+            """
+            SELECT u.id FROM res_users u JOIN res_partner p ON p.id = u.partner_id
+             WHERE u.share IS NOT TRUE
+               AND (p.email_normalized = %s OR lower(trim(u.login)) = %s)
+             ORDER BY u.active DESC, (u.id = %s) DESC, u.id
+             LIMIT 1
+            """,
+            [courriel, courriel, proprietaire_id or 0],
+        )
+        ligne = self.env.cr.fetchone()
+        return Users.browse(ligne[0]) if ligne else Users.browse()
+
+    @api.model
+    def _bf_nc_vals_organisateur(self, organisateur, config, existant=None, interne=None):
+        """Les valeurs que l'ORGANIZER lu pose sur l'événement (voir plus haut).
+
+        ``organisateur`` : la valeur lue (``None`` = la source n'en dit rien).
+        ``interne`` : l'usager qu'une source a déjà reconnu (Google le dit par
+        ``organizer.self``) ; sinon il se cherche par l'adresse.
+        ``existant`` : l'événement déjà en base, ou rien à la création.
+        """
+        courriel = self._bf_nc_courriel_organisateur(organisateur)
+        if not courriel:
+            return {}
+        vals = {"x_sync_organizer": courriel}
+        if interne is None:
+            proprietaire = config.sudo().calendar_owner_id if config else False
+            interne = self._bf_nc_usager_interne(
+                courriel, proprietaire.id if proprietaire else False)
+        a_imip = "x_imip_organizer" in self._fields
+        # Un événement né d'une invitation reçue par courriel (`x_imip_uid`)
+        # garde l'organisateur que la voie iMIP a consigné : c'est lui qui
+        # authentifie une annulation ou un report arrivés plus tard.
+        imip = bool(existant and "x_imip_uid" in self._fields and existant.x_imip_uid)
+        if imip:
+            # Ni le marqueur ni `user_id` : la voie iMIP retrouve l'événement
+            # par `x_imip_uid` ET par `user_id` (le propriétaire de la boîte).
+            # Changer `user_id` lui ferait perdre une annulation du client, ou
+            # créer un doublon au report suivant.
+            return vals
+        if interne:
+            if interne.active and not interne._is_superuser():
+                vals["user_id"] = interne.id
+            # 🔴 N'effacer QUE le marqueur que la lecture a posé elle-même
+            #. Une invitation acceptée dans un client
+            # d'agenda (`bf_dav_server`) porte un marqueur sans `x_sync_organizer`.
+            # Poussée vers Nextcloud ou Google, elle revient avec l'ORGANIZER que
+            # la poussée a écrit depuis `user_id`, donc « de chez nous » :
+            # l'effacer en refaisait une rencontre à nous.
+            if (a_imip and existant and existant.x_imip_organizer
+                    and existant.x_imip_organizer == existant.x_sync_organizer):
+                vals["x_imip_organizer"] = False
+        elif a_imip:
+            vals["x_imip_organizer"] = courriel
+        return vals
+
+    @api.model
+    def _bf_nc_poser_organisateur(self, evenements, vals, ctx):
+        """Écrire les valeurs d'organisateur là où elles diffèrent seulement.
+
+        Une série porte son organisateur sur CHAQUE occurrence : `user_id` se
+        copie à la création d'une occurrence, mais pas `x_sync_organizer` ni
+        `x_imip_organizer` (`copy=False`). Rend les événements écrits.
+        """
+        ecrits = self.browse()
+        if not vals:
+            return ecrits
+        # Une écriture par DIFFÉRENCE, pas par occurrence : une longue série
+        # dont toutes les occurrences sont en retard du même champ s'écrit
+        # d'un coup.
+        groupes = {}
+        for evenement in evenements:
+            diff = {}
+            for cle, valeur in vals.items():
+                actuelle = evenement[cle]
+                if cle == "user_id":
+                    actuelle = actuelle.id
+                if (actuelle or False) != (valeur or False):
+                    diff[cle] = valeur
+            if diff:
+                cle_groupe = tuple(sorted(diff.items()))
+                groupes[cle_groupe] = groupes.get(cle_groupe, self.browse()) | evenement
+        for cle_groupe, lot in groupes.items():
+            lot.with_context(**ctx).write(dict(cle_groupe))
+            ecrits |= lot
+        return ecrits
+
+    def _bf_nc_rattraper_organisateur(self, data):
+        """Pose l'organisateur d'une ressource que la lecture saute (ETag inchangé).
+
+        Comme le rattrapage de CLASS : un événement lu avant la 2.33 garde son
+        ETag et serait sauté à jamais. N'écrit que si l'adresse lue diffère de
+        celle déjà consignée ; rend True si quelque chose a été écrit.
+        """
+        self.ensure_one()
+        courriel = self._bf_nc_courriel_organisateur(data.get("organizer"))
+        if not courriel:
+            return False
+        evenements = self
+        if self.recurrence_id:
+            evenements = self.recurrence_id.with_context(active_test=False).calendar_event_ids
+        # Toute la série, pas le seul porteur : une
+        # occurrence qu'Odoo a régénérée depuis arrive sans `x_sync_organizer`.
+        if all(e.x_sync_organizer == courriel for e in evenements):
+            return False
+        vals = self._bf_nc_vals_organisateur(
+            data.get("organizer"), self.x_nc_calendar_id, self)
+        ctx = {"no_mail_to_attendees": True, "skip_nc_sync": True,
+               "mail_create_nolog": True, "tracking_disable": True, "dont_notify": True}
+        return bool(self._bf_nc_poser_organisateur(evenements, vals, ctx))
 
     @api.model
     def _normalize_caldav_etag(self, etag):
@@ -1358,6 +1531,12 @@ class CalendarEvent(models.Model):
         # STATUS : un .ics muet laisse Odoo tel quel.
         vals.update(self._bf_nc_vals_classe_categories(data, existing))
 
+        # Organisateur (ORGANIZER), même règle encore : un .ics muet laisse
+        # Odoo tel quel.
+        vals_organisateur = self._bf_nc_vals_organisateur(
+            data.get("organizer"), config, existing)
+        vals.update(vals_organisateur)
+
         # Rappels. Le .ics est la source de vérité : ce que l'usager a posé
         # dans son client d'agenda doit exister dans Odoo, sinon la chaîne de
         # rappel d'Odoo (ntfy) n'a rien sur quoi se déclencher.
@@ -1411,6 +1590,12 @@ class CalendarEvent(models.Model):
                 existing.with_context(**ctx).write(tenue)
                 recurrence = existing.recurrence_id
                 self._bf_nc_estampiller(recurrence)
+                # L'organisateur n'entre pas dans l'empreinte, pour la même
+                # raison que CLASS : il se pose sur place, occurrence par
+                # occurrence.
+                self._bf_nc_poser_organisateur(
+                    recurrence.with_context(active_test=False).calendar_event_ids,
+                    vals_organisateur, ctx)
                 if data.get("exdates"):
                     # Série inchangée : une date exclue qui a encore son
                     # occurrence vient d'être supprimée DANS Nextcloud, par
@@ -1444,6 +1629,16 @@ class CalendarEvent(models.Model):
                     vals["privacy"] = modele.privacy
                 if data.get("categories") is None and modele.categ_ids:
                     vals["categ_ids"] = [(6, 0, modele.categ_ids.ids)]
+                # L'organisateur aussi : un .ics
+                # muet ne dit pas qu'il a changé, et la série recréée l'aurait
+                # perdu (champs `copy=False`, `user_id` de l'importeur).
+                if data.get("organizer") is None and modele.x_sync_organizer:
+                    report = {"x_sync_organizer": modele.x_sync_organizer,
+                              "user_id": modele.user_id.id}
+                    if "x_imip_organizer" in self._fields and modele.x_imip_organizer:
+                        report["x_imip_organizer"] = modele.x_imip_organizer
+                    vals_organisateur = report
+                    vals.update(report)
             # Delete old event + recurrence + instances if it exists
             if existing:
                 self._delete_recurring_event(existing)
@@ -1477,6 +1672,10 @@ class CalendarEvent(models.Model):
                         instance_vals["partner_ids"] = [
                             (4, pid) for pid in partner_ids
                         ]
+                    # `x_sync_organizer` et `x_imip_organizer` sont `copy=False` :
+                    # sans ce report, seule la première occurrence dirait qui
+                    # organise.
+                    instance_vals.update(vals_organisateur)
                     instances.with_context(**ctx).write(instance_vals)
 
             # 🔴 La série est tenue par sa récurrence, pas par `event` : un
@@ -2047,7 +2246,7 @@ class CalendarEvent(models.Model):
     def _bf_nc_rattraper_classe(self, data):
         """Pose CLASS / CATEGORIES d'une ressource que la lecture saute (ETag inchangé).
 
-        Relecture adverse, M1 : un événement déjà privé dans Nextcloud avant la
+        un événement déjà privé dans Nextcloud avant la
         2.26, au même ETag, était sauté à chaque lecture, la complète comprise,
         et restait « sans confidentialité » dans Odoo. Ce rattrapage ne pose
         QUE ce qui manque : une confidentialité qu'Odoo n'a

@@ -350,6 +350,19 @@ class GoogleCalendarBackend(models.AbstractModel):
             if commandes:
                 vals["partner_ids"] = commandes
 
+        # Organisateur. `organizer.self` dit que le detenteur de
+        # l'agenda organise : c'est lui, sans chercher l'adresse (un compte
+        # Google peut porter une autre adresse que la fiche Odoo). Sinon,
+        # l'adresse se cherche comme a la lecture Nextcloud. Un evenement sans
+        # `organizer` ne change rien.
+        organisateur_google = gcal_event.get("organizer") or {}
+        interne = None
+        proprietaire = config.sudo().calendar_owner_id
+        if organisateur_google.get("self") and proprietaire and not proprietaire.share:
+            interne = proprietaire
+        vals.update(CalendarEvent._bf_nc_vals_organisateur(
+            organisateur_google.get("email"), config, existing or None, interne=interne))
+
         ctx = {
             "skip_nc_sync": True,
             "skip_google_sync": True,

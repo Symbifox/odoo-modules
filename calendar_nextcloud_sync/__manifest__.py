@@ -191,7 +191,18 @@
     #   entrante (texte brut, CRLF, HTML de Google Agenda web) ; patch de la
     #   SEULE description quand un OdJ se lie, se délie ou s'annule.
     #   Occurrences de série laissées de côté. Comprend la 18.0.2.28.1.
-    "version": "18.0.2.32.0",
+    # 18.0.2.33.0 : la lecture garde l'organisateur (ORGANIZER du .ics,
+    #   `organizer` de Google). Jusqu'ici `user_id` restait celui qui faisait
+    #   tourner l'import, et une invitation de client acceptée dans l'agenda
+    #   ressemblait à une rencontre de chez nous. L'adresse lue va dans
+    #   `x_sync_organizer` ; un usager interne (archivé compris : OdooBot
+    #   revient de nos propres poussées) devient `user_id` s'il est actif ; un
+    #   organisateur externe va dans `x_imip_organizer` (lien mou vers
+    #   bf_email_management), comme bf_dav_server, et l'événement est alors une
+    #   invitation reçue. Un .ics muet ne change rien. Les occurrences d'une
+    #   série le portent toutes, et un événement sauté pour son ETag inchangé
+    #   le reçoit par le rattrapage de la lecture complète.
+    "version": "18.0.2.33.0",
     "category": "Calendar",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

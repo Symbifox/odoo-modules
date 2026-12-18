@@ -9,3 +9,4 @@ from . import test_confirm_reminder
 from . import test_wizard_owner
 from . import test_calendar_status_imip
 from . import test_identite_imposee
+from . import test_invitation_recue_par_organisateur

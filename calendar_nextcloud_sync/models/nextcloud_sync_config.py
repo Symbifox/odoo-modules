@@ -1025,7 +1025,7 @@ class NextcloudCalendarSyncConfig(models.Model):
                 "vus": len(distants)}
 
     def _bf_nc_rattraper_sans_casser(self, event, ev_data):
-        """Le rattrapage de CLASS / CATEGORIES, isolé dans un point de reprise.
+        """Le rattrapage de CLASS / CATEGORIES et de l'organisateur, isolé dans un point de reprise.
 
         Une erreur (course sur le nom d'une étiquette, droit refusé quand la
         lecture est lancée à la main) faisait échouer toute la lecture et
@@ -1033,12 +1033,20 @@ class NextcloudCalendarSyncConfig(models.Model):
 . Elle est journalisée, et
         l'événement passe pour sauté.
         """
+        ecrit = False
         try:
             with self.env.cr.savepoint():
-                return event._bf_nc_rattraper_classe(ev_data)
+                ecrit = event._bf_nc_rattraper_classe(ev_data)
         except Exception as e:  # noqa: BLE001 (journalisé ; la lecture continue)
             _logger.error("Rattrapage CLASS/CATEGORIES de %s en échec : %s", event.id, e)
-            return False
+        # L'organisateur, dans son propre point de reprise : un
+        # échec de l'un ne doit pas priver l'autre.
+        try:
+            with self.env.cr.savepoint():
+                ecrit = event._bf_nc_rattraper_organisateur(ev_data) or ecrit
+        except Exception as e:  # noqa: BLE001 (journalisé ; la lecture continue)
+            _logger.error("Rattrapage de l'organisateur de %s en échec : %s", event.id, e)
+        return ecrit
 
     def action_pull_from_nextcloud(self):
         """Pull all events from Nextcloud via CalDAV REPORT and upsert."""
@@ -1873,6 +1881,10 @@ class NextcloudCalendarSyncConfig(models.Model):
             elif prop_name == "EXDATE":
                 exdates_raw = props.setdefault("exdates_raw", [])
                 exdates_raw.append((value, params_str))
+            elif prop_name == "ORGANIZER":
+                # : gardé brut (`mailto:` compris). C'est
+                # `calendar.event._bf_nc_vals_organisateur` qui le lit.
+                props["organizer"] = value
             elif prop_name == "ATTENDEE":
                 # value is mailto:email
                 email = value.replace("mailto:", "").replace("MAILTO:", "")
@@ -1967,6 +1979,11 @@ class NextcloudCalendarSyncConfig(models.Model):
             # rien », et Odoo garde ce qu'il a.
             "classe": props.get("classe"),
             "categories": props.get("categories"),
+            # L'organisateur (ORGANIZER), même règle que STATUS : absent veut
+            # dire « ce .ics n'en dit rien », et Odoo garde ce qu'il a. Sans
+            # lui, rien ne distinguait une rencontre de chez nous d'une
+            # invitation d'un client acceptée dans l'agenda.
+            "organizer": props.get("organizer"),
             # Heure d'origine de l'occurrence qu'une exception remplace (UTC
             # naïf), absente d'un VEVENT ordinaire.
             "recurrence_id": recurrence_id,

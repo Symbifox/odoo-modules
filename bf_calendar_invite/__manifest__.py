@@ -171,7 +171,14 @@
     #   cell, as two blocks that stack when space runs out, and long addresses
     #   (the join link) wrap. In three columns the card overflowed by 8 to 14 px
     #   at 360 px.
-    "version": "18.0.7.6.2",
+    # 18.0.7.7.0: an invitation accepted in a calendar app was taken for one of
+    #   ours. `bf_dav_server` records its outside organizer in
+    #   `x_imip_organizer` WITHOUT `x_imip_uid`, and `_bf_est_une_invitation_recue`
+    #   only read `x_imip_uid`: the change notice and the confirmation reminder
+    #   could write to someone else's guests. It now reads both fields;
+    #   `calendar_nextcloud_sync` 18.0.2.33.0 sets `x_imip_organizer` the same
+    #   way for an outside ORGANIZER read on import.
+    "version": "18.0.7.7.0",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",
