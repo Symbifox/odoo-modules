@@ -39,8 +39,8 @@ class MergePartnerAutomatic(models.TransientModel):
     def _refuse_membership_merge(self):
         """Le refus neutre, un seul texte pour le socle et les greffons : il ne
         nomme ni le contact, ni l'adhésion, ni l'assemblée, et ne dit pas pourquoi."""
-        raise UserError(_("Ces contacts ne peuvent pas être fusionnés avec vos droits. "
-                          "Demandez à une personne administratrice."))
+        raise UserError(_("These contacts cannot be merged with your "
+                          "access rights. Ask an administrator."))
 
     def _merge(self, partner_ids, dst_partner=None, extra_checks=True):
         partners = self.env["res.partner"].browse(partner_ids).exists() | (dst_partner or self.env["res.partner"])
@@ -54,9 +54,9 @@ class MergePartnerAutomatic(models.TransientModel):
         changing = (partners - dst)._membership_held().filtered(lambda p: p.is_company != dst.is_company)
         if changing and not self.env.su:
             raise UserError(_(
-                "%s porte une adhésion, une délégation ou une ligne de votant : la fusion "
-                "la ferait passer à un contact d'une autre nature (personne ou organisation). "
-                "Gardez un contact de la même nature.", changing[:1].display_name))
+                "%s holds a membership, a delegation or a voter line: the "
+                "merge would move it to a contact of another type (person "
+                "or organization). Keep a contact of the same type.", changing[:1].display_name))
         origin = {m.id: m.partner_id.id for m in partners.sudo().membership_ids}
         # 🔴 Les consentements gardés sont ceux du contact qui porte l'adhésion,
         # lus AVANT la fusion : une fois les liens réécrits, le doublon gardé
@@ -81,7 +81,8 @@ class MergePartnerAutomatic(models.TransientModel):
         for membership in moved.filtered(lambda m: m.partner_id.id != origin[m.id]):
             # La fusion réécrit le lien en SQL, sans suivi : une ligne au fil.
             membership._message_log(body=_(
-                "Adhésion rattachée à %(partner)s par une fusion de contacts, par %(who)s.",
+                "Membership attached to %(partner)s by a contact merge, "
+                "by %(who)s.",
                 partner=membership.partner_id.display_name, who=self.env.user.name))
         return res
 

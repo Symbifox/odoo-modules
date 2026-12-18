@@ -8,20 +8,20 @@
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_view_memberships" type="object" class="oe_stat_button" icon="fa-id-card"
                         groups="bf_membership.group_membership_user" invisible="not membership_count">
-                    <field name="membership_count" widget="statinfo" string="Adhésions"/>
+                    <field name="membership_count" widget="statinfo" string="Memberships"/>
                 </button>
             </xpath>
             <xpath expr="//notebook" position="inside">
-                <page string="Membre" name="membership" groups="bf_membership.group_membership_user">
+                <page string="Member" name="membership" groups="bf_membership.group_membership_user">
                     <group>
-                        <group string="Statut">
+                        <group string="Status">
                             <field name="member_number"/>
                             <field name="member_status"/>
                             <field name="current_membership_id"/>
                             <field name="member_since"/>
                             <field name="member_until"/>
                         </group>
-                        <group string="Consentements">
+                        <group string="Consents">
                             <field name="directory_consent"/>
                             <field name="notice_email_consent"/>
                         </group>
@@ -34,11 +34,11 @@
                             <field name="state"/>
                         </list>
                     </field>
-                    <group string="Délégués" invisible="not is_company">
+                    <group string="Delegates" invisible="not is_company">
                         <field name="delegate_ids" nolabel="1" colspan="2"
                                context="{'list_view_ref': 'bf_membership.view_membership_delegate_list'}"/>
                     </group>
-                    <group string="Représente" invisible="is_company or not delegation_ids">
+                    <group string="Represents" invisible="is_company or not delegation_ids">
                         <field name="delegation_ids" nolabel="1" colspan="2" readonly="1">
                             <list>
                                 <field name="organization_id"/>
@@ -61,9 +61,9 @@
         <field name="arch" type="xml">
             <xpath expr="//filter[@name='inactive']" position="before">
                 <field name="member_number" groups="bf_membership.group_membership_user"/>
-                <filter groups="bf_membership.group_membership_user" name="members" string="Membres en règle" domain="[('member_status', '=', 'member')]"/>
-                <filter groups="bf_membership.group_membership_user" name="grace" string="En grâce" domain="[('member_status', '=', 'grace')]"/>
-                <filter groups="bf_membership.group_membership_user" name="former" string="Anciens membres" domain="[('member_status', '=', 'former')]"/>
+                <filter groups="bf_membership.group_membership_user" name="members" string="Members in good standing" domain="[('member_status', '=', 'member')]"/>
+                <filter groups="bf_membership.group_membership_user" name="grace" string="In grace period" domain="[('member_status', '=', 'grace')]"/>
+                <filter groups="bf_membership.group_membership_user" name="former" string="Former members" domain="[('member_status', '=', 'former')]"/>
                 <separator/>
             </xpath>
         </field>
@@ -82,7 +82,7 @@
             <list default_order="name">
                 <field name="member_number"/>
                 <field name="name"/>
-                <field name="function" string="Profession" optional="show"/>
+                <field name="function" string="Occupation" optional="show"/>
                 <field name="street" optional="show"/>
                 <field name="city" optional="show"/>
                 <field name="zip" optional="show"/>
@@ -98,7 +98,7 @@
     </record>
 
     <record id="action_members" model="ir.actions.act_window">
-        <field name="name">Membres</field>
+        <field name="name">Members</field>
         <field name="res_model">res.partner</field>
         <field name="view_mode">kanban,list,form</field>
         <field name="domain">[('member_status', 'in', ('member', 'grace', 'pending'))]</field>
@@ -106,7 +106,7 @@
     </record>
 
     <record id="action_member_register" model="ir.actions.act_window">
-        <field name="name">Registre des membres</field>
+        <field name="name">Member register</field>
         <field name="res_model">res.partner</field>
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_partner_register_list"/>
@@ -116,7 +116,7 @@
         <field name="domain">[('membership_ids', 'any', [('ever_settled', '=', True)])]</field>
         <field name="context">{'active_test': False}</field>
         <field name="help" type="html">
-            <p>Le registre garde toutes les personnes qui sont ou ont été membres, comme l'exige la loi.</p>
+            <p>The register keeps all persons who are or have been members, as required by law.</p>
         </field>
     </record>
 </odoo>

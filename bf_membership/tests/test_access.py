@@ -209,7 +209,7 @@ class TestAccess(MembershipCase):
         self.assertTrue(spam.exists())
         self.assertFalse(spam.active)
         self.assertFalse(plain.exists())
-        self.assertIn("archivé", " ".join(request.sudo().message_ids.mapped("body")))
+        self.assertIn("archived instead of deleted", " ".join(request.sudo().message_ids.mapped("body")))
 
     def test_merge_without_the_role_moves_no_membership(self):
         """🔴 L'assistant d'Odoo réécrit les liens en SQL : une personne sans le
@@ -224,14 +224,14 @@ class TestAccess(MembershipCase):
                                  groups=",".join(groups))
         with self.assertRaises(UserError) as caught:
             Merge.with_user(contacts)._merge([self.alice.id, other.id], other)
-        self.assertNotIn("membre", str(caught.exception).lower())
+        self.assertNotIn("member", str(caught.exception).lower())
         self.assertEqual(membership.partner_id, self.alice)
         # Avec le rôle, la fusion passe, et l'adhésion déplacée le dit.
         agent = new_test_user(self.env, login="fusion_avec_role", context={"no_reset_password": True},
                               groups=",".join(groups + ["bf_membership.group_membership_user"]))
         Merge.with_user(agent)._merge([self.alice.id, other.id], other)
         self.assertEqual(membership.partner_id, other)
-        self.assertIn("fusion", " ".join(membership.sudo().message_ids.mapped("body")))
+        self.assertIn("contact merge", " ".join(membership.sudo().message_ids.mapped("body")))
 
     def test_writing_a_membership_field_without_the_role_reveals_nothing(self):
         """🔴 Comparer d'abord le numéro au numéro en place disait qui en a un."""
@@ -259,12 +259,63 @@ class TestAccess(MembershipCase):
         self.env.cr.precommit.run()
         self.env.invalidate_all()
         self.assertEqual(len(self.alice.message_ids), on_contact, "Rien au fil du contact.")
-        self.assertIn("répertoire", " ".join(membership.sudo().message_ids.mapped("body")))
+        self.assertIn("member directory", " ".join(membership.sudo().message_ids.mapped("body")))
         # Les clés qui font taire le suivi ne font pas taire cette preuve.
         self.alice.with_user(agent).with_context(tracking_disable=True, mail_notrack=True).write(
             {"notice_email_consent": True})
         self.env.invalidate_all()
-        self.assertIn("avis par courriel", " ".join(membership.sudo().message_ids.mapped("body")))
+        self.assertIn("notices by email", " ".join(membership.sudo().message_ids.mapped("body")))
+
+    def _french(self):
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.env["ir.module.module"]._load_module_terms(["bf_membership"], ["fr_CA"], overwrite=True)
+
+    def test_a_consent_proof_is_written_in_the_language_of_the_association(self):
+        """La preuve (Loi 25) se lit par l'équipe de l'association : sa
+        langue, pas celle de qui agit. Le libellé se lisait brut (`.string`),
+        donc anglais depuis la bascule, au milieu d'une preuve française."""
+        membership = self._membership(self.alice, payment_state="paid")
+        self._french()
+        self.company.partner_id.lang = "fr_CA"
+        agent = self._contacts_agent()
+        self.alice.with_user(agent).with_context(lang="en_US", tracking_disable=False).write(
+            {"directory_consent": True})
+        self.env.cr.precommit.run()
+        self.env.invalidate_all()
+        body = " ".join(membership.sudo().message_ids.mapped("body"))
+        self.assertIn("Paraît au répertoire des membres : non → oui", body)
+        self.assertNotIn("Listed in the member directory", body)
+
+    def test_a_member_without_language_gets_the_reminder_in_the_association_language(self):
+        """La source du rappel est anglaise ; un membre sans langue le lisait
+        en français avant la bascule. Il se replie sur la langue de l'association."""
+        self._french()
+        self.company.partner_id.lang = "fr_CA"
+        self.alice.lang = False
+        membership = self._membership(self.alice, payment_state="paid")
+        template = self.env.ref("bf_membership.mail_template_renewal_reminder")
+        self.assertEqual(template._render_lang(membership.ids)[membership.id], "fr_CA")
+        self.alice.lang = "en_US"
+        self.assertEqual(template._render_lang(membership.ids)[membership.id], "en_US",
+                         "la langue du membre, quand il en a une, l'emporte")
+
+    def test_the_member_list_prints_the_status_in_the_language_of_who_prints(self):
+        self._membership(self.alice, payment_state="paid")
+        self._french()
+        row = self.alice.with_context(lang="fr_CA")._member_list_row(self.company)
+        self.assertEqual(row["status"], "Membre en règle")
+        self.assertEqual(self.alice.with_context(lang="en_US")._member_list_row(self.company)["status"],
+                         "Member in good standing")
+
+    def test_the_import_offers_its_payment_sources_in_the_language_of_the_user(self):
+        self._french()
+        Import = self.env["bf.membership.import"]
+        en = dict(Import.with_context(lang="en_US")._fields["payment_source"]._description_selection(
+            Import.with_context(lang="en_US").env))
+        fr = dict(Import.with_context(lang="fr_CA")._fields["payment_source"]._description_selection(
+            Import.with_context(lang="fr_CA").env))
+        self.assertEqual(en["cheque"], "Cheque")
+        self.assertEqual(fr["cheque"], "Chèque")
 
     def test_a_delegate_change_always_leaves_its_trace(self):
         delegate = self.env["bf.membership.delegate"].create({
@@ -496,9 +547,9 @@ class TestAccess(MembershipCase):
         # arrive en clair au contact, et la garde le refuse (par son message, pas par les droits).
         for forged in ({"default_directory_consent": True}, {"default_member_status": "member"},
                        {"default_member_number": "00997"}):
-            with self.assertRaisesRegex(AccessError, "réservés au rôle Membres"):
+            with self.assertRaisesRegex(AccessError, "fields are reserved for the Members role"):
                 Users.with_context(**forged).create({"name": "Défaut forgé (essai)", "login": "defaut_forge_essai"})
-        with self.assertRaisesRegex(AccessError, "réservés au rôle Membres"):
+        with self.assertRaisesRegex(AccessError, "fields are reserved for the Members role"):
             Users.create({"name": "Consentement passé (essai)", "login": "consentement_passe_essai",
                           "directory_consent": True})
 
@@ -526,7 +577,7 @@ class TestAccess(MembershipCase):
             "organization_id": self.member_org.id, "partner_id": self.carole.id})
         self.carole.with_user(self._contacts_only("suppr_delegue")).unlink()
         self.assertFalse(self.carole.active)
-        self.assertIn("archivé", " ".join(delegate.sudo().message_ids.mapped("body")))
+        self.assertIn("archived instead of deleted", " ".join(delegate.sudo().message_ids.mapped("body")))
 
     def test_removing_a_delegate_and_correcting_a_number_leave_a_trace(self):
         membership = self._membership(self.member_org, self.type_org, payment_state="paid")
@@ -539,7 +590,7 @@ class TestAccess(MembershipCase):
                                 groups="base.group_user,base.group_partner_manager,bf_membership.group_membership_manager")
         self.member_org.with_user(manager).write({"member_number": "CORR-001"})
         bodies = " ".join(membership.sudo().message_ids.mapped("body"))
-        self.assertIn("Délégation retirée", bodies)
+        self.assertIn("Delegation removed", bodies)
         self.assertIn("CORR-001", bodies)
 
     def test_an_imported_expired_unpaid_line_can_go(self):
@@ -678,10 +729,10 @@ class TestAccess(MembershipCase):
         contacts = self._contacts_only("nature_contact")
         with self.assertRaises(UserError) as caught:
             self.alice.with_user(contacts).write({"is_company": True})
-        self.assertNotIn("adhésion", str(caught.exception))
+        self.assertNotIn("membership", str(caught.exception))
         with self.assertRaises(UserError) as caught:
             self.alice.with_user(self._contacts_agent()).write({"is_company": True})
-        self.assertIn("adhésion", str(caught.exception))
+        self.assertIn("membership", str(caught.exception))
         self.bruno.with_user(contacts).write({"is_company": True})
 
     def test_a_category_change_always_leaves_its_trace(self):
@@ -713,7 +764,7 @@ class TestAccess(MembershipCase):
             groups="base.group_user,base.group_partner_manager,bf_membership.group_membership_user")
         self.alice.with_user(both).write({"directory_consent": True})
         logged = self.alice.sudo().membership_ids.filtered(
-            lambda m: "répertoire" in " ".join(m.message_ids.mapped("body"))).company_id
+            lambda m: "member directory" in " ".join(m.message_ids.mapped("body"))).company_id
         self.assertEqual(logged, self.company | other)
 
     def test_a_merge_never_changes_the_nature_of_a_member(self):

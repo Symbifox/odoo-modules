@@ -44,7 +44,7 @@ class TestImport(MembershipCase):
         wizard = self._wizard()
         wizard.action_preview()
         self.assertEqual(wizard.state, "previewed")
-        self.assertIn("Aperçu", wizard.report_html)
+        self.assertIn("Preview", wizard.report_html)
         self.assertFalse(self._imported())
         self.assertEqual(self.env["res.partner"].search_count([]), partners_before)
         self.assertFalse(self.alice.member_number, "L'aperçu ne consomme aucun numéro.")
@@ -61,7 +61,7 @@ class TestImport(MembershipCase):
         self.assertEqual(gilles.payment_source, "platform")
         ivan = memberships.filtered(lambda m: m.partner_id.name == "Ivan Impayé")
         self.assertEqual(ivan.state, "waiting")
-        self.assertIn("Ligne 6", wizard.report_html)
+        self.assertIn("Row 6", wizard.report_html)
 
     def test_expired_rows_never_trigger_reminders(self):
         self.company.membership_reminders = True
@@ -88,14 +88,14 @@ class TestImport(MembershipCase):
         wizard.action_import()
         alice_rows = self._imported("Excel trésorière").filtered(lambda m: m.partner_id == self.alice)
         self.assertFalse(alice_rows, "Une adhésion en double a été créée pour la même période.")
-        self.assertIn("Déjà au registre pour cette période", wizard.report_html)
+        self.assertIn("Already in the register for this period", wizard.report_html)
 
     def test_ambiguous_email_is_a_conflict(self):
         self.env["res.partner"].create({"name": "Alice Doublon", "email": "alice@essai.example"})
         wizard = self._wizard()
         wizard.action_import()
         self.assertNotIn(self.alice, self._imported().partner_id)
-        self.assertIn("2 contacts ont le courriel", wizard.report_html)
+        self.assertIn("2 contacts have the email", wizard.report_html)
 
     def test_underscore_in_email_is_not_a_wildcard(self):
         """« jean_paul » ne rapproche pas « jeanXpaul » : `_` est un joker de LIKE."""

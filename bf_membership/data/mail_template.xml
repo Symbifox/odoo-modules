@@ -6,32 +6,32 @@
           allumé les rappels (éteints d'office) : voir `_send_due_reminders`.
         -->
         <record id="mail_template_renewal_reminder" model="mail.template">
-            <field name="name">Membres : rappel de renouvellement</field>
+            <field name="name">Members: renewal reminder</field>
             <field name="model_id" ref="model_bf_membership"/>
-            <field name="subject">Votre adhésion ({{ object.company_id.name }})</field>
+            <field name="subject">Your membership ({{ object.company_id.name }})</field>
             <field name="email_from">{{ object.company_id.email_formatted or user.email_formatted }}</field>
             <field name="partner_to">{{ object.partner_id.id }}</field>
-            <field name="lang">{{ object.partner_id.lang }}</field>
+            <field name="lang">{{ object.partner_id.lang or object.company_id.partner_id.lang }}</field>
             <field name="email_layout_xmlid">bf_onboarding_base.bf_mail_layout</field>
             <field name="auto_delete" eval="True"/>
             <field name="body_html" type="html">
 <div>
-    <p>Bonjour <t t-out="object.partner_id.name or ''"/>,</p>
+    <p>Hello <t t-out="object.partner_id.name or ''"/>,</p>
     <t t-if="ctx.get('reminder_stage') in ('first', 'second')">
-        <p>Votre adhésion (<t t-out="object.company_id.name or ''"/>) se termine le
-            <t t-out="format_date(object.date_end) or ''"/>. Vous pouvez la renouveler dès maintenant.</p>
+        <p>Your membership (<t t-out="object.company_id.name or ''"/>) ends on
+            <t t-out="format_date(object.date_end) or ''"/>. You can renew it now.</p>
     </t>
     <t t-elif="ctx.get('reminder_stage') == 'due'">
-        <p>Votre adhésion (<t t-out="object.company_id.name or ''"/>) se termine aujourd'hui.
-            Pour rester membre, il suffit de la renouveler.</p>
+        <p>Your membership (<t t-out="object.company_id.name or ''"/>) ends today.
+            To remain a member, simply renew it.</p>
     </t>
     <t t-else="">
-        <p>Votre adhésion (<t t-out="object.company_id.name or ''"/>) s'est terminée le
-            <t t-out="format_date(object.date_end) or ''"/>. Nous serions heureux de vous
-            compter de nouveau parmi nos membres : il suffit de la renouveler.</p>
+        <p>Your membership (<t t-out="object.company_id.name or ''"/>) ended on
+            <t t-out="format_date(object.date_end) or ''"/>. We would be glad to
+            count you among our members again: simply renew it.</p>
     </t>
-    <p>Votre numéro de membre : <t t-out="object.partner_id.member_number or ''"/>.</p>
-    <p>Merci,<br/><t t-out="object.company_id.name or ''"/></p>
+    <p>Your member number: <t t-out="object.partner_id.member_number or ''"/>.</p>
+    <p>Thank you,<br/><t t-out="object.company_id.name or ''"/></p>
 </div>
             </field>
         </record>

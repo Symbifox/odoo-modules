@@ -8,7 +8,7 @@
           des numéros de membre.
         -->
         <record id="seq_member_number" model="ir.sequence">
-            <field name="name">Numéro de membre</field>
+            <field name="name">Member number</field>
             <field name="code">bf.membership.member</field>
             <field name="implementation">no_gap</field>
             <field name="padding">5</field>

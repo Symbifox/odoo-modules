@@ -5,15 +5,15 @@
         <field name="model">bf.membership.withdraw</field>
         <field name="arch" type="xml">
             <form>
-                <p class="text-muted">Le membre reste au registre comme ancien membre. Rien n'est supprimé.</p>
+                <p class="text-muted">The member stays in the register as a former member. Nothing is deleted.</p>
                 <group>
                     <field name="membership_ids" widget="many2many_tags" readonly="1"/>
                     <field name="date"/>
-                    <field name="reason" placeholder="Démission, décès, exclusion décidée par le conseil…"/>
+                    <field name="reason" placeholder="Resignation, death, expulsion decided by the board…"/>
                 </group>
                 <footer>
-                    <button name="action_confirm" type="object" string="Retirer" class="btn-primary"/>
-                    <button special="cancel" string="Annuler"/>
+                    <button name="action_confirm" type="object" string="Withdraw" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
                 </footer>
             </form>
         </field>

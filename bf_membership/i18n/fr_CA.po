@@ -1,0 +1,2037 @@
+# Translation of Membres - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_membership 18.0.1.0.8\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 12:24+0000\n"
+"PO-Revision-Date: 2026-12-18 12:24+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_membership
+#: model:mail.template,body_html:bf_membership.mail_template_renewal_reminder
+msgid ""
+"\n"
+"    <p>Hello <t t-out=\"object.partner_id.name or ''\"/>,</p>\n"
+"    <t t-if=\"ctx.get('reminder_stage') in ('first', 'second')\">\n"
+"        <p>Your membership (<t t-out=\"object.company_id.name or ''\"/>) ends on\n"
+"            <t t-out=\"format_date(object.date_end) or ''\"/>. You can renew it now.</p>\n"
+"    </t>\n"
+"    <t t-elif=\"ctx.get('reminder_stage') == 'due'\">\n"
+"        <p>Your membership (<t t-out=\"object.company_id.name or ''\"/>) ends today.\n"
+"            To remain a member, simply renew it.</p>\n"
+"    </t>\n"
+"    <t t-else=\"\">\n"
+"        <p>Your membership (<t t-out=\"object.company_id.name or ''\"/>) ended on\n"
+"            <t t-out=\"format_date(object.date_end) or ''\"/>. We would be glad to\n"
+"            count you among our members again: simply renew it.</p>\n"
+"    </t>\n"
+"    <p>Your member number: <t t-out=\"object.partner_id.member_number or ''\"/>.</p>\n"
+"    <p>Thank you,<br/><t t-out=\"object.company_id.name or ''\"/></p>\n"
+msgstr ""
+"<div>\n"
+"    <p>Bonjour <t t-out=\"object.partner_id.name or ''\"/>,</p>\n"
+"    <t t-if=\"ctx.get('reminder_stage') in ('first', 'second')\">\n"
+"        <p>Votre adhésion (<t t-out=\"object.company_id.name or ''\"/>) se termine le\n"
+"            <t t-out=\"format_date(object.date_end) or ''\"/>. Vous pouvez la renouveler dès maintenant.</p>\n"
+"    </t>\n"
+"    <t t-elif=\"ctx.get('reminder_stage') == 'due'\">\n"
+"        <p>Votre adhésion (<t t-out=\"object.company_id.name or ''\"/>) se termine aujourd'hui.\n"
+"            Pour rester membre, il suffit de la renouveler.</p>\n"
+"    </t>\n"
+"    <t t-else=\"\">\n"
+"        <p>Votre adhésion (<t t-out=\"object.company_id.name or ''\"/>) s'est terminée le\n"
+"            <t t-out=\"format_date(object.date_end) or ''\"/>. Nous serions heureux de vous\n"
+"            compter de nouveau parmi nos membres : il suffit de la renouveler.</p>\n"
+"    </t>\n"
+"    <p>Votre numéro de membre : <t t-out=\"object.partner_id.member_number or ''\"/>.</p>\n"
+"    <p>Merci,<br/><t t-out=\"object.company_id.name or ''\"/></p>\n"
+"</div>\n"
+"            "
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/res_partner.py:0
+msgid "%(label)s: %(old)s → %(new)s"
+msgstr "%(label)s : %(old)s → %(new)s"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid "%(name)s already has a membership for this period (%(other)s)."
+msgstr "%(name)s a déjà une adhésion pour cette période (%(other)s)."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid ""
+"%(name)s is paid or has made someone a member: its member, category and "
+"company can no longer change."
+msgstr ""
+"%(name)s est payée ou a fait quelqu'un membre : son membre, sa catégorie et "
+"sa société ne changent plus."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/delegate.py:0
+msgid "%(org)s can designate %(n)s delegate(s) at a time."
+msgstr "%(org)s peut désigner %(n)s délégué(s) à la fois."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/delegate.py:0
+msgid "%(person)s for %(org)s"
+msgstr "%(person)s pour %(org)s"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid "%s cannot be renewed (status or period)."
+msgstr "%s ne se renouvelle pas (état ou période)."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "%s contacts are named %s at %s"
+msgstr "%s contacts s'appellent %s au %s"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "%s contacts have the email %s"
+msgstr "%s contacts ont le courriel %s"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/delegate.py:0
+msgid ""
+"%s has a single vote: only one delegate carries it at a time. The others are"
+" non-voting delegates or alternates."
+msgstr ""
+"%s a une seule voix : un seul délégué la porte à la fois. Les autres sont "
+"délégués sans vote ou substituts."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/res_partner.py:0
+msgid ""
+"%s holds a membership or a delegation: its type (person or organization) "
+"cannot change, otherwise its vote would change hands. Create a new contact "
+"instead."
+msgstr ""
+"%s porte une adhésion ou une délégation : sa nature (personne ou "
+"organisation) ne change pas, sans quoi sa voix changerait de porteur. Créez "
+"plutôt un nouveau contact."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/partner_merge.py:0
+msgid ""
+"%s holds a membership, a delegation or a voter line: the merge would move it"
+" to a contact of another type (person or organization). Keep a contact of "
+"the same type."
+msgstr ""
+"%s porte une adhésion, une délégation ou une ligne de votant : la fusion la "
+"ferait passer à un contact d'une autre nature (personne ou organisation). "
+"Gardez un contact de la même nature."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid "%s is already renewed."
+msgstr "%s est déjà renouvelée."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid "%s is no longer a live membership."
+msgstr "%s n'est plus une adhésion vivante."
+
+#. module: bf_membership
+#: model:ir.actions.report,print_report_name:bf_membership.action_report_member_list
+msgid "'Member list'"
+msgstr "'Liste des membres'"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/res_partner.py:0
+msgid ", on the portal"
+msgstr ", au portail"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_import_form
+msgid ""
+"A CSV file with a header row (French or English). Contacts are\n"
+"                    matched by member number, then by email, then by name and postal code.\n"
+"                    The preview runs the import without writing anything."
+msgstr ""
+"Un fichier CSV avec une ligne d'en-têtes (français ou anglais). Les contacts sont\n"
+"                    rapprochés par numéro de membre, puis par courriel, puis par nom et code postal.\n"
+"                    L'aperçu joue l'import sans rien écrire."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/delegate.py:0
+msgid "A delegate is a person, not an organization."
+msgstr "Un délégué est une personne, pas une organisation."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership_type.py:0
+msgid "A fixed fiscal year requires its start month."
+msgstr "Un exercice fixe exige son mois de début."
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_type__member_kind
+msgid ""
+"A member organization (an organization in a coalition, a business in a trade"
+" association) votes through its delegates, never in its own name."
+msgstr ""
+"Une organisation membre (un organisme dans un regroupement, une entreprise "
+"dans une association sectorielle) vote par ses délégués, jamais en son nom "
+"propre."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid "A membership starts as an application."
+msgstr "Une adhésion naît en demande."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid "A membership starts as an application: %s cannot be set at creation."
+msgstr "Une adhésion naît en demande : %s ne se fixe pas à la création."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid ""
+"A membership's status changes through its actions (accept, record payment, "
+"withdraw, refuse), not by a direct write."
+msgstr ""
+"L'état d'une adhésion change par ses actions (accepter, noter le paiement, "
+"retirer, refuser), pas par une écriture directe."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid "A payment cannot be recorded on a withdrawn or refused membership."
+msgstr "On ne note pas un paiement sur une adhésion retirée ou refusée."
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__member_kind__person
+msgid "A person"
+msgstr "Une personne"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership_type.py:0
+msgid "A rolling period lasts at least one month."
+msgstr "Une période glissante dure au moins un mois."
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_form
+msgid "Accept"
+msgstr "Accepter"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_res_partner__notice_email_consent
+#: model:ir.model.fields,field_description:bf_membership.field_res_users__notice_email_consent
+msgid "Accepts notices by email"
+msgstr "Accepte les avis par courriel"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__message_needaction
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__message_needaction
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__message_needaction
+msgid "Action Needed"
+msgstr "Nécessite une action"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__activity_ids
+msgid "Activities"
+msgstr "Activités"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr "Indicateur d’exception d’activité"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__activity_state
+msgid "Activity State"
+msgstr "Statut de l'activité"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__activity_type_icon
+msgid "Activity Type Icon"
+msgstr "Icône de type d'activité"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.report_member_list
+msgid "Address"
+msgstr "Adresse"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__admission
+msgid "Admission"
+msgstr "Admission"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_type__grace_days
+msgid ""
+"After the due date, a member who has not renewed stays “in grace period” for"
+" this time before becoming a former member."
+msgstr ""
+"Après l'échéance, le membre qui n'a pas renouvelé reste « en grâce » pendant"
+" ce délai avant de devenir un ancien membre."
+
+#. module: bf_membership
+#: model:res.groups,name:bf_membership.group_membership_user
+msgid "Agent"
+msgstr "Agent"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "Already in the register for this period"
+msgstr "Déjà au registre pour cette période"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_delegate__role__alternate
+msgid "Alternate"
+msgstr "Substitut"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid ""
+"An accepted membership cannot be deleted: the register keeps former members."
+" Withdraw it, or refuse an application that was never paid."
+msgstr ""
+"Une adhésion acceptée ne se supprime pas : le registre garde les anciens "
+"membres. Retirez-la, ou refusez une demande jamais payée."
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.res_config_settings_view_form_membership
+msgid ""
+"An email to the member before the due date, on the due date and at the end "
+"of the grace period. Off by default."
+msgstr ""
+"Un courriel au membre avant l'échéance, à l'échéance et à la fin du délai de"
+" grâce. Éteint d'office."
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__member_kind__organization
+msgid "An organization"
+msgstr "Une organisation"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__state__draft
+msgid "Application"
+msgstr "Demande"
+
+#. module: bf_membership
+#: model:ir.ui.menu,name:bf_membership.menu_membership_requests
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_search
+msgid "Applications"
+msgstr "Demandes"
+
+#. module: bf_membership
+#: model:ir.actions.act_window,name:bf_membership.action_membership_requests
+msgid "Applications to review"
+msgstr "Demandes à étudier"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__period_start_month__4
+msgid "April"
+msgstr "Avril"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_type_form
+msgid "Archived"
+msgstr "Archivée"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.report_member_list
+msgid "As of"
+msgstr "Au"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__member_number
+#: model:ir.model.fields,help:bf_membership.field_res_partner__member_number
+#: model:ir.model.fields,help:bf_membership.field_res_users__member_number
+msgid ""
+"Assigned with the first membership and kept for good, even after leaving: a "
+"former member who comes back gets their number back."
+msgstr ""
+"Attribué à la première adhésion et gardé pour toujours, même après un départ"
+" : un ancien membre qui revient reprend son numéro."
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_mail_followers__membership_out_of_company
+#: model:ir.model.fields,field_description:bf_membership.field_mail_notification__membership_out_of_company
+msgid "Association record outside my companies"
+msgstr "Fiche de l'association hors de mes sociétés"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__voting
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_type__voting
+msgid ""
+"At least one category must vote (s. 154 of the Canada Not-for-profit "
+"Corporations Act). A supporting or honorary member often does not vote."
+msgstr ""
+"Au moins une catégorie doit voter (art. 154 de la Loi canadienne sur les "
+"organisations à but non lucratif). Le membre de soutien ou honoraire, "
+"souvent, ne vote pas."
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__message_attachment_count
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__message_attachment_count
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__period_start_month__8
+msgid "August"
+msgstr "Août"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__admission__automatic
+msgid "Automatic"
+msgstr "D'office"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_form
+msgid "Back to review"
+msgstr "Remettre à l'étude"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__payment_source__transfer
+msgid "Bank transfer"
+msgstr "Virement"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__admission__decision
+msgid "By decision"
+msgstr "Sur décision"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_type__admission
+msgid ""
+"By decision: the application waits for someone to accept it (the board of "
+"directors, most often). Automatic: it is accepted as soon as it is created."
+msgstr ""
+"Sur décision : la demande attend qu'une personne l'accepte (le conseil "
+"d'administration, le plus souvent). D'office : elle est acceptée dès sa "
+"création."
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_import__file
+msgid "CSV file"
+msgstr "Fichier CSV"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_withdraw_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__payment_source__cash
+msgid "Cash"
+msgstr "Comptant"
+
+#. module: bf_membership
+#: model:ir.ui.menu,name:bf_membership.menu_membership_types
+msgid "Categories"
+msgstr "Catégories"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__type_id
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__name
+#: model_terms:ir.ui.view,arch_db:bf_membership.report_member_list
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_search
+msgid "Category"
+msgstr "Catégorie"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/res_partner.py:0
+msgid "Changed by %(who)s%(where)s: %(changes)s"
+msgstr "Changés par %(who)s%(where)s : %(changes)s"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__is_company
+msgid "Check if the contact is a company, otherwise it is a person"
+msgstr "Cochez si le contact est une société, sinon c'est une personne"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__payment_source__cheque
+msgid "Cheque"
+msgstr "Chèque"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_import_form
+msgid "Close"
+msgstr "Fermer"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__code
+msgid "Code"
+msgstr "Code"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__company_id
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_import__company_id
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__date_end
+msgid ""
+"Computed from the category, and editable: a founding membership or an "
+"extension decided by the board is entered here."
+msgstr ""
+"Calculée depuis la catégorie, et modifiable : une adhésion de fondation ou "
+"une prolongation décidée par le conseil s'écrivent ici."
+
+#. module: bf_membership
+#: model:ir.ui.menu,name:bf_membership.menu_membership_config
+msgid "Configuration"
+msgstr "Configuration"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_partner_form_membership
+msgid "Consents"
+msgstr "Consentements"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/res_partner.py:0
+msgid "Contact archived instead of deleted, by %s."
+msgstr "Contact archivé au lieu d'être supprimé, par %s."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "Contacts created"
+msgstr "Contacts créés"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "Contacts matched"
+msgstr "Contacts retrouvés"
+
+#. module: bf_membership
+#: model_terms:ir.actions.act_window,help:bf_membership.action_membership_type
+msgid "Create a first category"
+msgstr "Créer une première catégorie"
+
+#. module: bf_membership
+#: model_terms:ir.actions.act_window,help:bf_membership.action_membership
+msgid ""
+"Create a membership, or import an existing list (Configuration, Import a "
+"list)."
+msgstr ""
+"Créez une adhésion, ou importez une liste existante (Configuration, Importer"
+" une liste)."
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__create_uid
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__create_uid
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_import__create_uid
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__create_uid
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_withdraw__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__create_date
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__create_date
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_import__create_date
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__create_date
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_withdraw__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_res_company__membership_auto_renewal
+#: model:ir.model.fields,help:bf_membership.field_res_config_settings__membership_auto_renewal
+msgid ""
+"Creates the membership for the next period, to pay, a few days before the "
+"due date (lead time set per category)."
+msgstr ""
+"Crée l'adhésion de la période suivante, à payer, quelques jours avant "
+"l'échéance (délai fixé par catégorie)."
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.res_config_settings_view_form_membership
+msgid ""
+"Creates the membership for the next period, to pay, before the due date."
+msgstr "Crée l'adhésion de la période suivante, à payer, avant l'échéance."
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__currency_id
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_res_partner__current_membership_id
+#: model:ir.model.fields,field_description:bf_membership.field_res_users__current_membership_id
+msgid "Current membership"
+msgstr "Adhésion courante"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__period_start_month__12
+msgid "December"
+msgstr "Décembre"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__decided_by_id
+msgid "Decided by"
+msgstr "Décision par"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_form
+msgid "Decision and withdrawal"
+msgstr "Décision et retrait"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__decision_date
+msgid "Decision date"
+msgstr "Date de la décision"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__decision_note
+msgid "Decision reason"
+msgstr "Motif de la décision"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_import__type_id
+msgid "Default category"
+msgstr "Catégorie par défaut"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_delegate__role__delegate
+msgid "Delegate"
+msgstr "Délégué"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_res_partner__delegate_ids
+#: model:ir.model.fields,field_description:bf_membership.field_res_users__delegate_ids
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_partner_form_membership
+msgid "Delegates"
+msgstr "Délégués"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/delegate.py:0
+msgid "Delegation removed by %(who)s: %(delegate)s."
+msgstr "Délégation retirée par %(who)s : %(delegate)s."
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__delegate_count
+msgid "Designated delegates"
+msgstr "Délégués désignés"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__display_name
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__display_name
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_import__display_name
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__display_name
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_withdraw__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__reminder_stage__done
+msgid "Done"
+msgstr "Terminé"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__reminder_stage__due
+msgid "Due date"
+msgstr "Échéance"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__duration_months
+msgid "Duration (months)"
+msgstr "Durée (mois)"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__member_kind__both
+msgid "Either"
+msgstr "L'un ou l'autre"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__date_end
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_search
+msgid "End"
+msgstr "Fin"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__reminder_stage__grace_end
+msgid "End of grace period"
+msgstr "Fin du délai de grâce"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__payment_state__exempt
+msgid "Exempt"
+msgstr "Exempté"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__state__expired
+msgid "Expired"
+msgstr "Échue"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_search
+msgid "Expired or withdrawn"
+msgstr "Échues ou retirées"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__payment_source__platform
+msgid "External platform"
+msgstr "Plateforme externe"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__external_ref
+msgid "External reference"
+msgstr "Référence externe"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__period_start_month__2
+msgid "February"
+msgstr "Février"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__amount
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__fee
+msgid "Fee"
+msgstr "Cotisation"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_import__filename
+msgid "Filename"
+msgstr "Nom de fichier"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__reminder_stage__first
+msgid "First reminder"
+msgstr "Premier rappel"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_res_company__membership_reminder_first_days
+#: model:ir.model.fields,field_description:bf_membership.field_res_config_settings__membership_reminder_first_days
+msgid "First reminder (days before)"
+msgstr "Premier rappel (jours avant)"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.res_config_settings_view_form_membership
+msgid "First reminder, days before"
+msgstr "Premier rappel, jours avant"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__period_start_day
+msgid "Fiscal year start day"
+msgstr "Jour de début de l'exercice"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__period_start_month
+msgid "Fiscal year start month"
+msgstr "Mois de début de l'exercice"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__period_mode__fixed
+msgid "Fixed fiscal year"
+msgstr "Exercice fixe"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__message_follower_ids
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__message_follower_ids
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__message_partner_ids
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__message_partner_ids
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr "Icône Font Awesome par ex. fa-tasks"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_type__delegate_count
+msgid ""
+"For a member organization: how many persons it can designate at a time to "
+"represent it. It has only one vote, carried by a single one of its delegates"
+" (s. 154(6) of the Canada Not-for-profit Corporations Act). 0: no limit."
+msgstr ""
+"Pour une organisation membre : combien de personnes elle peut désigner à la "
+"fois pour la représenter. Elle n'a qu'une voix, portée par un seul de ses "
+"délégués (art. 154(6) de la Loi canadienne sur les OBNL). 0 : sans plafond."
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__res_partner__member_status__former
+msgid "Former member"
+msgstr "Ancien membre"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_partner_search_membership
+msgid "Former members"
+msgstr "Anciens membres"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__date_from
+msgid "From"
+msgstr "Depuis"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__grace_days
+msgid "Grace period (days)"
+msgstr "Délai de grâce (jours)"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_search
+msgid "Group By"
+msgstr "Regrouper par"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__has_message
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__has_message
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__ever_settled
+msgid "Has made someone a member"
+msgstr "A déjà fait quelqu'un membre"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__id
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__id
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_import__id
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__id
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_withdraw__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__activity_exception_icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr "Icône pour indiquer une activité d'exception."
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__message_needaction
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_delegate__message_needaction
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_type__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__message_has_error
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_delegate__message_has_error
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_type__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur de livraison."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "Ignored columns:"
+msgstr "Colonnes ignorées :"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_form
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_import_form
+msgid "Import"
+msgstr "Importer"
+
+#. module: bf_membership
+#: model:ir.actions.act_window,name:bf_membership.action_membership_import
+#: model:ir.ui.menu,name:bf_membership.menu_membership_import
+msgid "Import a list"
+msgstr "Importer une liste"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "Import done"
+msgstr "Import fait"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__source
+msgid "Import source"
+msgstr "Source de l'import"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_import__state__done
+msgid "Imported"
+msgstr "Importé"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__state__active
+msgid "In good standing"
+msgstr "En règle"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__is_current
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_search
+msgid "In good standing today"
+msgstr "En règle aujourd'hui"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_res_partner__member_until
+#: model:ir.model.fields,field_description:bf_membership.field_res_users__member_until
+msgid "In good standing until"
+msgstr "En règle jusqu'au"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__res_partner__member_status__grace
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_partner_search_membership
+msgid "In grace period"
+msgstr "En grâce"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__payment_source__invoice
+msgid "Invoice"
+msgstr "Facture"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__message_is_follower
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__message_is_follower
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__message_is_follower
+msgid "Is Follower"
+msgstr "Est un abonné"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__is_company
+msgid "Is a Company"
+msgstr "Est une société"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__period_start_month__1
+msgid "January"
+msgstr "Janvier"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__period_start_month__7
+msgid "July"
+msgstr "Juillet"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__period_start_month__6
+msgid "June"
+msgstr "Juin"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__write_uid
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__write_uid
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_import__write_uid
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__write_uid
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_withdraw__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__write_date
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__write_date
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_import__write_date
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__write_date
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_withdraw__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__reminder_stage
+msgid "Last reminder"
+msgstr "Dernier rappel"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership_type.py:0
+msgid "Lead times and the number of delegates cannot be negative."
+msgstr "Les délais et le nombre de délégués ne peuvent pas être négatifs."
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__period_mode__lifetime
+msgid "Lifetime"
+msgstr "À vie"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_res_partner__directory_consent
+#: model:ir.model.fields,field_description:bf_membership.field_res_users__directory_consent
+msgid "Listed in the member directory"
+msgstr "Paraît au répertoire des membres"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_search
+msgid "Live"
+msgstr "Vivantes"
+
+#. module: bf_membership
+#: model:res.groups,name:bf_membership.group_membership_manager
+msgid "Manager"
+msgstr "Responsable"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__note
+msgid "Mandate"
+msgstr "Mandat"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__period_start_month__3
+msgid "March"
+msgstr "Mars"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_form
+msgid "Mark exempt"
+msgstr "Exempter"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__period_start_month__5
+msgid "May"
+msgstr "Mai"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__partner_id
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_form
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_partner_form_membership
+msgid "Member"
+msgstr "Membre"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__res_partner__member_status__member
+msgid "Member in good standing"
+msgstr "Membre en règle"
+
+#. module: bf_membership
+#: model:ir.actions.report,name:bf_membership.action_report_member_list
+#: model_terms:ir.ui.view,arch_db:bf_membership.report_member_list
+msgid "Member list"
+msgstr "Liste des membres"
+
+#. module: bf_membership
+#: model:ir.model,name:bf_membership.model_bf_membership_import
+msgid "Member list import"
+msgstr "Import d'une liste de membres"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__member_number
+#: model:ir.model.fields,field_description:bf_membership.field_res_partner__member_number
+#: model:ir.model.fields,field_description:bf_membership.field_res_users__member_number
+msgid "Member number"
+msgstr "N° de membre"
+
+#. module: bf_membership
+#: model:ir.model,name:bf_membership.model_bf_membership_delegate
+msgid "Member organization delegate"
+msgstr "Délégué d'une organisation membre"
+
+#. module: bf_membership
+#: model:ir.actions.act_window,name:bf_membership.action_member_register
+msgid "Member register"
+msgstr "Registre des membres"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_res_partner__member_since
+#: model:ir.model.fields,field_description:bf_membership.field_res_users__member_since
+msgid "Member since"
+msgstr "Membre depuis"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_res_partner__member_status
+#: model:ir.model.fields,field_description:bf_membership.field_res_users__member_status
+msgid "Member status"
+msgstr "Statut de membre"
+
+#. module: bf_membership
+#: model:ir.actions.act_window,name:bf_membership.action_members
+#: model:ir.module.category,name:bf_membership.module_category_membership
+#: model:ir.ui.menu,name:bf_membership.menu_members
+#: model:ir.ui.menu,name:bf_membership.menu_membership_root
+#: model_terms:ir.ui.view,arch_db:bf_membership.res_config_settings_view_form_membership
+msgid "Members"
+msgstr "Membres"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_partner_search_membership
+msgid "Members in good standing"
+msgstr "Membres en règle"
+
+#. module: bf_membership
+#: model:ir.actions.server,name:bf_membership.cron_membership_daily_ir_actions_server
+msgid "Members: expiries, renewals and reminders"
+msgstr "Membres : échéances, renouvellements et rappels"
+
+#. module: bf_membership
+#: model:mail.template,name:bf_membership.mail_template_renewal_reminder
+msgid "Members: renewal reminder"
+msgstr "Membres : rappel de renouvellement"
+
+#. module: bf_membership
+#: model:ir.model,name:bf_membership.model_bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__state
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_form
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_search
+msgid "Membership"
+msgstr "Adhésion"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__membership_count
+#: model:ir.model.fields,field_description:bf_membership.field_res_partner__membership_count
+#: model:ir.model.fields,field_description:bf_membership.field_res_users__membership_count
+msgid "Membership Count"
+msgstr "Nombre d'adhésions"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/partner_merge.py:0
+msgid "Membership attached to %(partner)s by a contact merge, by %(who)s."
+msgstr ""
+"Adhésion rattachée à %(partner)s par une fusion de contacts, par %(who)s."
+
+#. module: bf_membership
+#: model:ir.actions.act_window,name:bf_membership.action_membership_type
+msgid "Membership categories"
+msgstr "Catégories d'adhésion"
+
+#. module: bf_membership
+#: model:ir.model,name:bf_membership.model_bf_membership_type
+msgid "Membership category"
+msgstr "Catégorie d'adhésion"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid "Membership notes changed by %s."
+msgstr "Notes de l'adhésion modifiées par %s."
+
+#. module: bf_membership
+#: model:ir.model,name:bf_membership.model_bf_membership_withdraw
+msgid "Membership withdrawal"
+msgstr "Retrait d'une adhésion"
+
+#. module: bf_membership
+#: model:ir.actions.act_window,name:bf_membership.action_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__membership_ids
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_withdraw__membership_ids
+#: model:ir.model.fields,field_description:bf_membership.field_res_partner__membership_ids
+#: model:ir.model.fields,field_description:bf_membership.field_res_users__membership_ids
+#: model:ir.ui.menu,name:bf_membership.menu_memberships
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_type_form
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_partner_form_membership
+msgid "Memberships"
+msgstr "Adhésions"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "Memberships created"
+msgstr "Adhésions créées"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "Memberships updated (same reference)"
+msgstr "Adhésions mises à jour (même référence)"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__message_has_error
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__message_has_error
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_mail_notification__membership_registre
+msgid "Message on an association record"
+msgstr "Message d'une fiche de l'association"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__message_ids
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__message_ids
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "Échéance de mon activité"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.report_member_list
+msgid "Name"
+msgstr "Nom"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_import__state__new
+msgid "New"
+msgstr "Nouveau"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "Échéance de la prochaine activité"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__activity_summary
+msgid "Next Activity Summary"
+msgstr "Résumé de l'activité suivante"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__activity_type_id
+msgid "Next Activity Type"
+msgstr "Type d'activités à venir"
+
+#. module: bf_membership
+#: model_terms:ir.actions.act_window,help:bf_membership.action_membership
+msgid "No memberships"
+msgstr "Aucune adhésion"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "No name or email column recognized. Headers read: %s"
+msgstr "Aucune colonne de nom ni de courriel reconnue. En-têtes lus : %s"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.report_member_list
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_form
+msgid "No."
+msgstr "N°"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__res_partner__member_status__none
+msgid "Non-member"
+msgstr "Non membre"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__note
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_form
+msgid "Notes"
+msgstr "Notes"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_res_partner__notice_email_consent
+#: model:ir.model.fields,help:bf_membership.field_res_users__notice_email_consent
+msgid ""
+"Notice of meeting and meeting documents by email. Without this consent, the "
+"notice goes by mail (the Canada Not-for-profit Corporations Act records the "
+"email address in the register only if the member has consented to it)."
+msgstr ""
+"Avis de convocation et documents d'assemblée par courriel. Sans ce "
+"consentement, l'avis part par la poste (la Loi canadienne sur les OBNL "
+"n'inscrit le courriel au registre que si le membre y a consenti)."
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__period_start_month__11
+msgid "November"
+msgstr "Novembre"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "Number %s already belongs to %s."
+msgstr "Le numéro %s appartient déjà à %s."
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__message_needaction_counter
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_delegate__message_needaction_counter
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_type__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages nécessitant une action"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__message_has_error_counter
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_delegate__message_has_error_counter
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_type__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec des erreurs d'envoi"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.report_member_list
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_partner_register_list
+msgid "Occupation"
+msgstr "Profession"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__period_start_month__10
+msgid "October"
+msgstr "Octobre"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__payment_source__online
+msgid "Online payment"
+msgstr "Paiement en ligne"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/res_partner.py:0
+msgid "Only a membership manager can change the member number."
+msgstr ""
+"Le numéro de membre ne se change que par une personne responsable des "
+"membres."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/res_partner.py:0
+msgid "Only a membership manager can set the member number."
+msgstr ""
+"Le numéro de membre ne se fixe que par une personne responsable des membres."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid "Only a refused application can go back to review."
+msgstr "Seule une demande refusée revient à l'étude."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid "Only an application can be accepted."
+msgstr "Seule une demande peut être acceptée."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid ""
+"Only an application, or a membership that never made anyone a member, can be"
+" refused. A person who has been a member is withdrawn."
+msgstr ""
+"Seule une demande, ou une adhésion qui n'a jamais fait de membre, peut être "
+"refusée. Une personne qui a été membre se retire."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/delegate.py:0
+msgid "Only an organization has delegates."
+msgstr "Seule une organisation a des délégués."
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__organization_id
+msgid "Organization"
+msgstr "Organisation"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__payment_source__other
+msgid "Other"
+msgstr "Autre"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__payment_state__paid
+msgid "Paid"
+msgstr "Payé"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__payment_source
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_import__payment_source
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_search
+msgid "Paid via"
+msgstr "Payé par"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__payment_state
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_form
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_search
+msgid "Payment"
+msgstr "Paiement"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__payment_date
+msgid "Payment date"
+msgstr "Date du paiement"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__payment_reference
+msgid "Payment reference"
+msgstr "Référence du paiement"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__res_partner__member_status__pending
+msgid "Pending (application or payment)"
+msgstr "En attente (demande ou paiement)"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__period_label
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__period_mode
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_list
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_type_form
+msgid "Period"
+msgstr "Période"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__partner_id
+msgid "Person"
+msgstr "Personne"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__renewal_days_before
+msgid "Prepare renewal (days before)"
+msgstr "Préparer le renouvellement (jours avant)"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_res_company__membership_auto_renewal
+#: model:ir.model.fields,field_description:bf_membership.field_res_config_settings__membership_auto_renewal
+#: model_terms:ir.ui.view,arch_db:bf_membership.res_config_settings_view_form_membership
+msgid "Prepare renewals"
+msgstr "Préparer les renouvellements"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_import__state__previewed
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_import_form
+msgid "Preview"
+msgstr "Aperçu"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "Preview: nothing was written"
+msgstr "Aperçu : rien n'a été écrit"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__rating_ids
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__rating_ids
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__rating_ids
+msgid "Ratings"
+msgstr "Évaluations"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_withdraw__reason
+msgid "Reason"
+msgstr "Motif"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_form
+msgid "Record payment"
+msgstr "Noter le paiement"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_form
+msgid "Refuse"
+msgstr "Refuser"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__state__refused
+msgid "Refused"
+msgstr "Refusée"
+
+#. module: bf_membership
+#: model:ir.ui.menu,name:bf_membership.menu_member_register
+msgid "Register"
+msgstr "Registre"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_type_form
+msgid "Regular member"
+msgstr "Membre régulier"
+
+#. module: bf_membership
+#: model_terms:ir.actions.act_window,help:bf_membership.action_membership_type
+msgid ""
+"Regular, supporting, honorary, family, organization: each has its own price,"
+" period and voting rights."
+msgstr ""
+"Régulier, soutien, honoraire, famille, organisation : chacune a son prix, sa"
+" période et son droit de vote."
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_form
+msgid "Renew"
+msgstr "Renouveler"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.res_config_settings_view_form_membership
+msgid "Renewal"
+msgstr "Renouvellement"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__renewal_ids
+msgid "Renewals"
+msgstr "Renouvellements"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_form
+msgid "Renewals and reminders"
+msgstr "Renouvellements et rappels"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__renewal_of_id
+msgid "Renews"
+msgstr "Renouvelle"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_import__report_html
+msgid "Report"
+msgstr "Rapport"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_res_partner__delegation_ids
+#: model:ir.model.fields,field_description:bf_membership.field_res_users__delegation_ids
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_partner_form_membership
+msgid "Represents"
+msgstr "Représente"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_withdraw_form
+msgid "Resignation, death, expulsion decided by the board…"
+msgstr "Démission, décès, exclusion décidée par le conseil…"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__activity_user_id
+msgid "Responsible User"
+msgstr "Utilisateur responsable"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__role
+msgid "Role"
+msgstr "Rôle"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__period_mode__rolling
+msgid "Rolling, from the joining date"
+msgstr "Glissante, depuis l'adhésion"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "Row"
+msgstr "Ligne"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "Row without a name."
+msgstr "Ligne sans nom."
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_import__rows_are_paid
+msgid "Rows are paid memberships"
+msgstr "Les lignes sont des adhésions payées"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "Rows read"
+msgstr "Lignes lues"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "Rows skipped"
+msgstr "Lignes écartées"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership_guard.py:0
+msgid ""
+"Searching by membership in the association is reserved for the Members role."
+msgstr ""
+"La recherche par l'appartenance à l'association est réservée au rôle "
+"Membres."
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__reminder_stage__second
+msgid "Second reminder"
+msgstr "Second rappel"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_res_company__membership_reminder_second_days
+#: model:ir.model.fields,field_description:bf_membership.field_res_config_settings__membership_reminder_second_days
+msgid "Second reminder (days before)"
+msgstr "Second rappel (jours avant)"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.res_config_settings_view_form_membership
+msgid "Second reminder, days before"
+msgstr "Second rappel, jours avant"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.res_config_settings_view_form_membership
+msgid "Send reminders"
+msgstr "Envoyer les rappels"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_res_company__membership_reminders
+#: model:ir.model.fields,field_description:bf_membership.field_res_config_settings__membership_reminders
+msgid "Send renewal reminders"
+msgstr "Envoyer les rappels de renouvellement"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership_type__period_start_month__9
+msgid "September"
+msgstr "Septembre"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__ever_settled
+msgid ""
+"Set when the membership first comes into good standing and never removed. It"
+" is this flag, not the current status, that locks the member and the "
+"category: setting the payment back to “to pay” does not reopen the "
+"membership to another person."
+msgstr ""
+"Posé à la première mise en règle et jamais retiré. C'est lui, et non l'état "
+"du jour, qui fige le membre et la catégorie : remettre le paiement « à payer"
+" » ne rouvre pas l'adhésion à une autre personne."
+
+#. module: bf_membership
+#: model:ir.actions.act_window,name:bf_membership.action_membership_settings
+#: model:ir.ui.menu,name:bf_membership.menu_membership_settings
+msgid "Settings"
+msgstr "Réglages"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_type__code
+msgid ""
+"Short code used in imports (“Category” column) and on the membership card."
+msgstr ""
+"Code court repris à l'import (colonne « Catégorie ») et sur la carte de "
+"membre."
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_import__source
+msgid "Source"
+msgstr "Source"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__date_start
+msgid "Start"
+msgstr "Début"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_import__state
+msgid "State"
+msgstr "Statut"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.report_member_list
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_partner_form_membership
+msgid "Status"
+msgstr "Statut"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+"Statut basé sur les activités\n"
+"En retard : la date d'échéance est déjà dépassée\n"
+"Aujourd'hui : la date d'activité est aujourd'hui\n"
+"Planifiée : activités futures"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__payment_source__stripe
+msgid "Stripe"
+msgstr "Stripe"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid "The category belongs to another company."
+msgstr "La catégorie appartient à une autre société."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "The file is empty."
+msgstr "Le fichier est vide."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "The file is neither UTF-8 nor Windows-1252."
+msgstr "Le fichier n'est ni en UTF-8 ni en Windows-1252."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership_type.py:0
+msgid "The fiscal year start day must be between 1 and %s."
+msgstr "Le jour de début de l'exercice doit être entre 1 et %s."
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__reminder_stage
+msgid ""
+"The last reminder sent for this membership. A reminder is never sent twice, "
+"and an imported membership that has already expired starts at “Done”: the "
+"import wakes no one up."
+msgstr ""
+"Le dernier rappel parti pour cette adhésion. Un rappel ne part jamais deux "
+"fois, et une adhésion importée déjà échue naît à « Terminé » : l'import ne "
+"réveille personne."
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__source
+msgid ""
+"The list the membership comes from (Zeffy, national platform, Excel). Empty "
+"when it was entered here."
+msgstr ""
+"La liste d'où vient l'adhésion (Zeffy, plateforme nationale, Excel). Vide "
+"quand elle a été saisie ici."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/delegate.py:0
+msgid "The mandate cannot end before it starts."
+msgstr "Le mandat ne peut pas finir avant de commencer."
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_res_partner__directory_consent
+#: model:ir.model.fields,help:bf_membership.field_res_users__directory_consent
+msgid ""
+"The member agrees to have their name appear in the directory. Unchecked by "
+"default: Law 25 (s. 9.1) requires the most privacy-protective settings by "
+"default."
+msgstr ""
+"Le membre accepte que son nom paraisse au répertoire. Décoché d'office : la "
+"Loi 25 (art. 9.1) veut les paramètres les plus protecteurs par défaut."
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_withdraw_form
+msgid ""
+"The member stays in the register as a former member. Nothing is deleted."
+msgstr "Le membre reste au registre comme ancien membre. Rien n'est supprimé."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid "The membership cannot end before it starts."
+msgstr "L'adhésion ne peut pas finir avant de commencer."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/res_partner.py:0
+msgid "The membership status is computed; it cannot be written (%s)."
+msgstr "Le statut de membre se calcule ; il ne s'écrit pas (%s)."
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_import__source
+msgid ""
+"The name of the list (“Zeffy 2026”, “National platform”). Reimporting the "
+"same source updates instead of duplicating."
+msgstr ""
+"Le nom de la liste (« Zeffy 2026 », « Plateforme nationale »). Réimporter la"
+" même source met à jour au lieu de doubler."
+
+#. module: bf_membership
+#: model_terms:ir.actions.act_window,help:bf_membership.action_member_register
+msgid ""
+"The register keeps all persons who are or have been members, as required by "
+"law."
+msgstr ""
+"Le registre garde toutes les personnes qui sont ou ont été membres, comme "
+"l'exige la loi."
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_delegate__note
+msgid "The resolution or letter that designates them."
+msgstr "La résolution ou la lettre qui le désigne."
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__external_ref
+msgid ""
+"The row's identifier in the source. Reimporting the same list updates the "
+"membership instead of creating a second one."
+msgstr ""
+"L'identifiant de la ligne dans la source. Réimporter la même liste met à "
+"jour l'adhésion au lieu d'en créer une seconde."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid ""
+"The “%(type)s” category is reserved for organizations; %(name)s is a person."
+msgstr ""
+"La catégorie « %(type)s » est réservée aux organisations ; %(name)s est une "
+"personne."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid ""
+"The “%(type)s” category is reserved for persons; %(name)s is an "
+"organization."
+msgstr ""
+"La catégorie « %(type)s » est réservée aux personnes ; %(name)s est une "
+"organisation."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/partner_merge.py:0
+msgid ""
+"These contacts cannot be merged with your access rights. Ask an "
+"administrator."
+msgstr ""
+"Ces contacts ne peuvent pas être fusionnés avec vos droits. Demandez à une "
+"personne administratrice."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid ""
+"These fields are filled in by the membership's actions, not by hand: %s."
+msgstr ""
+"Ces champs se remplissent par les actions de l'adhésion, pas à la main : %s."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/res_partner.py:0
+msgid "These fields are reserved for the Members role."
+msgstr "Ces champs sont réservés au rôle Membres."
+
+#. module: bf_membership
+#: model:ir.model.constraint,message:bf_membership.constraint_bf_membership_type_code_company_uniq
+msgid "This category code already exists in this company."
+msgstr "Ce code de catégorie existe déjà dans cette société."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/res_partner.py:0
+msgid ""
+"This change is not allowed with your access rights. Ask an administrator."
+msgstr ""
+"Ce changement n'est pas permis avec vos droits. Demandez à une personne "
+"administratrice."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/res_partner.py:0
+msgid ""
+"This contact holds a membership application: only a membership manager can "
+"delete it."
+msgstr ""
+"Ce contact porte une demande d'adhésion : seule une personne responsable des"
+" membres le supprime."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/res_partner.py:0
+msgid ""
+"This contact is or has been a member: the register keeps them. Archive the "
+"contact instead of deleting it."
+msgstr ""
+"Ce contact est ou a été membre : le registre le garde. Archivez-le plutôt "
+"que de le supprimer."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership.py:0
+msgid ""
+"This flag is set automatically, when the membership first comes into good "
+"standing."
+msgstr "Ce drapeau se pose seul, à la première mise en règle."
+
+#. module: bf_membership
+#: model:ir.model.constraint,message:bf_membership.constraint_res_partner_member_number_uniq
+msgid "This member number is already assigned."
+msgstr "Ce numéro de membre est déjà attribué."
+
+#. module: bf_membership
+#: model:ir.model.constraint,message:bf_membership.constraint_bf_membership_external_ref_uniq
+msgid "This row from this source has already been imported."
+msgstr "Cette ligne de cette source a déjà été importée."
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__payment_state__to_pay
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__state__waiting
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_search
+msgid "To pay"
+msgstr "À payer"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_list
+msgid "Total"
+msgstr "Total"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr "Type d'activité d'exception enregistrée."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "Unreadable date: “%s”."
+msgstr "Date illisible : « %s »."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/mail_followers.py:0
+#: code:addons/bf_membership/models/membership.py:0
+msgid "Unsupported search."
+msgstr "Recherche non prise en charge."
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__date_to
+msgid "Until"
+msgstr "Jusqu'au"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_delegate__voting
+msgid "Voting"
+msgstr "Vote"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__voting
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__voting
+msgid "Voting rights"
+msgstr "Droit de vote"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__description
+msgid "What the category provides"
+msgstr "Ce que la catégorie donne"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_type_form
+msgid "What the category provides: voting rights, event rates, newsletter…"
+msgstr ""
+"Ce que la catégorie donne : droit de vote, tarif aux activités, infolettre…"
+
+#. module: bf_membership
+#: model:ir.model.fields,help:bf_membership.field_bf_membership_import__rows_are_paid
+msgid ""
+"When the file has no payment column: a member export from a platform usually"
+" lists only paid memberships."
+msgstr ""
+"Quand le fichier n'a pas de colonne de paiement : un export de membres d'une"
+" plateforme ne liste d'ordinaire que les adhésions réglées."
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_type_form
+msgid "Who and how much"
+msgstr "Qui et combien"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_type__member_kind
+msgid "Who can join"
+msgstr "Qui peut adhérer"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_form
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_withdraw_form
+msgid "Withdraw"
+msgstr "Retirer"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__withdrawal_date
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership_withdraw__date
+msgid "Withdrawal date"
+msgstr "Date du retrait"
+
+#. module: bf_membership
+#: model:ir.model.fields,field_description:bf_membership.field_bf_membership__withdrawal_reason
+msgid "Withdrawal reason"
+msgstr "Motif du retrait"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__state__withdrawn
+msgid "Withdrawn"
+msgstr "Retirée"
+
+#. module: bf_membership
+#: model:mail.template,subject:bf_membership.mail_template_renewal_reminder
+msgid "Your membership ({{ object.company_id.name }})"
+msgstr "Votre adhésion ({{ object.company_id.name }})"
+
+#. module: bf_membership
+#: model:ir.model.fields.selection,name:bf_membership.selection__bf_membership__payment_source__zeffy
+msgid "Zeffy"
+msgstr "Zeffy"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.view_membership_import_form
+msgid "Zeffy 2026"
+msgstr "Zeffy 2026"
+
+#. module: bf_membership
+#: model_terms:ir.ui.view,arch_db:bf_membership.report_member_list
+msgid "contact(s)."
+msgstr "contact(s)."
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership_type.py:0
+msgid "from %(start)s to %(end)s"
+msgstr "du %(start)s au %(end)s"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/res_partner.py:0
+msgid "no"
+msgstr "non"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/res_partner.py:0
+msgid "none"
+msgstr "aucun"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/wizard/import_members.py:0
+msgid "of which already expired (no reminder)"
+msgstr "dont déjà échues (aucun rappel)"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/membership_type.py:0
+msgid "since %s"
+msgstr "depuis le %s"
+
+#. module: bf_membership
+#. odoo-python
+#: code:addons/bf_membership/models/res_partner.py:0
+msgid "yes"
+msgstr "oui"

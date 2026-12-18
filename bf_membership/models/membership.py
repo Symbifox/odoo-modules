@@ -4,37 +4,37 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 STATES = [
-    ("draft", "Demande"),
-    ("waiting", "À payer"),
-    ("active", "En règle"),
-    ("expired", "Échue"),
-    ("withdrawn", "Retirée"),
-    ("refused", "Refusée"),
+    ("draft", "Application"),
+    ("waiting", "To pay"),
+    ("active", "In good standing"),
+    ("expired", "Expired"),
+    ("withdrawn", "Withdrawn"),
+    ("refused", "Refused"),
 ]
 PAYMENT_STATES = [
-    ("to_pay", "À payer"),
-    ("paid", "Payé"),
-    ("exempt", "Exempté"),
+    ("to_pay", "To pay"),
+    ("paid", "Paid"),
+    ("exempt", "Exempt"),
 ]
 PAYMENT_SOURCES = [
-    ("invoice", "Facture"),
-    ("online", "Paiement en ligne"),
+    ("invoice", "Invoice"),
+    ("online", "Online payment"),
     ("zeffy", "Zeffy"),
     ("stripe", "Stripe"),
-    ("cheque", "Chèque"),
-    ("cash", "Comptant"),
-    ("transfer", "Virement"),
-    ("platform", "Plateforme externe"),
-    ("other", "Autre"),
+    ("cheque", "Cheque"),
+    ("cash", "Cash"),
+    ("transfer", "Bank transfer"),
+    ("platform", "External platform"),
+    ("other", "Other"),
 ]
 # Les rappels, dans l'ordre où ils partent. La clé est stockée sur l'adhésion
 # pour qu'un rappel ne parte jamais deux fois.
 REMINDER_STAGES = [
-    ("first", "Premier rappel"),
-    ("second", "Second rappel"),
-    ("due", "Échéance"),
-    ("grace_end", "Fin du délai de grâce"),
-    ("done", "Terminé"),
+    ("first", "First reminder"),
+    ("second", "Second reminder"),
+    ("due", "Due date"),
+    ("grace_end", "End of grace period"),
+    ("done", "Done"),
 ]
 LIVE_STATES = ("draft", "waiting", "active")
 IDENTITY_FIELDS = {"partner_id", "type_id", "company_id"}
@@ -87,113 +87,118 @@ class Membership(models.Model):
     """
 
     _name = "bf.membership"
-    _description = "Adhésion"
+    _description = "Membership"
     _inherit = ["mail.thread", "mail.activity.mixin"]
     _order = "date_start desc, id desc"
     _rec_names_search = ["partner_id.name", "partner_id.member_number"]
 
     partner_id = fields.Many2one(
-        "res.partner", string="Membre", required=True, index=True,
+        "res.partner", string="Member", required=True, index=True,
         ondelete="restrict", tracking=True,
     )
-    member_number = fields.Char(related="partner_id.member_number", string="N° de membre")
+    member_number = fields.Char(related="partner_id.member_number", string="Member "
+                                                                           "number")
     is_company = fields.Boolean(related="partner_id.is_company")
     type_id = fields.Many2one(
-        "bf.membership.type", string="Catégorie", required=True, index=True,
+        "bf.membership.type", string="Category", required=True, index=True,
         ondelete="restrict", tracking=True,
         domain="[('company_id', '=', company_id)]",
     )
     company_id = fields.Many2one(
-        "res.company", string="Société", required=True, index=True, tracking=True,
+        "res.company", string="Company", required=True, index=True, tracking=True,
         default=lambda self: self.env.company,
     )
     currency_id = fields.Many2one(related="company_id.currency_id", readonly=True)
-    voting = fields.Boolean(related="type_id.voting", string="Droit de vote")
+    voting = fields.Boolean(related="type_id.voting", string="Voting rights")
 
     date_start = fields.Date(
-        string="Début", required=True, tracking=True,
+        string="Start", required=True, tracking=True,
         default=fields.Date.context_today,
     )
     date_end = fields.Date(
-        string="Fin", tracking=True, store=True, readonly=False,
+        string="End", tracking=True, store=True, readonly=False,
         compute="_compute_date_end",
-        help="Calculée depuis la catégorie, et modifiable : une adhésion de "
-             "fondation ou une prolongation décidée par le conseil s'écrivent "
-             "ici.",
+        help="Computed from the category, and editable: a founding "
+             "membership or an extension decided by the board is entered "
+             "here.",
     )
-    period_label = fields.Char(string="Période", compute="_compute_period_label")
+    period_label = fields.Char(string="Period", compute="_compute_period_label")
 
     state = fields.Selection(
-        STATES, string="Adhésion", required=True, default="draft",
+        STATES, string="Membership", required=True, default="draft",
         index=True, tracking=True, copy=False,
     )
     payment_state = fields.Selection(
-        PAYMENT_STATES, string="Paiement", required=True, default="to_pay",
+        PAYMENT_STATES, string="Payment", required=True, default="to_pay",
         index=True, tracking=True, copy=False,
     )
-    payment_source = fields.Selection(PAYMENT_SOURCES, string="Payé par", tracking=True, copy=False)
-    payment_date = fields.Date(string="Date du paiement", tracking=True, copy=False)
-    payment_reference = fields.Char(string="Référence du paiement", copy=False, tracking=True,
+    payment_source = fields.Selection(PAYMENT_SOURCES, string="Paid via", tracking=True, copy=False)
+    payment_date = fields.Date(string="Payment date", tracking=True, copy=False)
+    payment_reference = fields.Char(string="Payment reference", copy=False, tracking=True,
                                     groups="bf_membership.group_membership_user")
     amount = fields.Monetary(
-        string="Cotisation", tracking=True, store=True, readonly=False,
+        string="Fee", tracking=True, store=True, readonly=False,
         compute="_compute_amount",
     )
 
     # 🔴 Les champs « de bureau » sont réservés aux agents : le portail donne au
     # membre le droit de LIRE ses adhésions, et ce droit passe aussi par les
     # appels RPC, champ par champ.
-    decided_by_id = fields.Many2one("res.users", string="Décision par", readonly=True, copy=False,
+    decided_by_id = fields.Many2one("res.users", string="Decided by", readonly=True, copy=False,
                                     groups="bf_membership.group_membership_user")
-    decision_date = fields.Date(string="Date de la décision", readonly=True, copy=False)
-    decision_note = fields.Text(string="Motif de la décision", copy=False, tracking=True,
+    decision_date = fields.Date(string="Decision date", readonly=True, copy=False)
+    decision_note = fields.Text(string="Decision reason", copy=False, tracking=True,
                                 groups="bf_membership.group_membership_user")
 
-    withdrawal_date = fields.Date(string="Date du retrait", readonly=True, copy=False, tracking=True)
-    withdrawal_reason = fields.Text(string="Motif du retrait", readonly=True, copy=False, groups="bf_membership.group_membership_user")
+    withdrawal_date = fields.Date(string="Withdrawal date", readonly=True, copy=False, tracking=True)
+    withdrawal_reason = fields.Text(string="Withdrawal reason", readonly=True, copy=False, groups="bf_membership.group_membership_user")
 
     renewal_of_id = fields.Many2one(
-        "bf.membership", string="Renouvelle", index=True, copy=False,
+        "bf.membership", string="Renews", index=True, copy=False,
         ondelete="set null",
     )
-    renewal_ids = fields.One2many("bf.membership", "renewal_of_id", string="Renouvellements")
+    renewal_ids = fields.One2many("bf.membership", "renewal_of_id", string="Renewals")
     reminder_stage = fields.Selection(
-        REMINDER_STAGES, string="Dernier rappel", copy=False, readonly=True,
+        REMINDER_STAGES, string="Last reminder", copy=False, readonly=True,
         groups="bf_membership.group_membership_user",
-        help="Le dernier rappel parti pour cette adhésion. Un rappel ne part "
-             "jamais deux fois, et une adhésion importée déjà échue naît à "
-             "« Terminé » : l'import ne réveille personne.",
+        help="The last reminder sent for this membership. A reminder is "
+             "never sent twice, and an imported membership that has "
+             "already expired starts at “Done”: the import wakes no one "
+             "up.",
     )
 
     source = fields.Char(
-        string="Source de l'import", copy=False, readonly=True,
+        string="Import source", copy=False, readonly=True,
         groups="bf_membership.group_membership_user",
-        help="La liste d'où vient l'adhésion (Zeffy, plateforme nationale, "
-             "Excel). Vide quand elle a été saisie ici.",
+        help="The list the membership comes from (Zeffy, national "
+             "platform, Excel). Empty when it was entered here.",
     )
     external_ref = fields.Char(
-        string="Référence externe", copy=False, index=True,
+        string="External reference", copy=False, index=True,
         groups="bf_membership.group_membership_user",
-        help="L'identifiant de la ligne dans la source. Réimporter la même "
-             "liste met à jour l'adhésion au lieu d'en créer une seconde.",
+        help="The row's identifier in the source. Reimporting the same "
+             "list updates the membership instead of creating a second "
+             "one.",
     )
     note = fields.Html(string="Notes", groups="bf_membership.group_membership_user")
 
     ever_settled = fields.Boolean(
-        string="A déjà fait quelqu'un membre", readonly=True, copy=False,
+        string="Has made someone a member", readonly=True, copy=False,
         groups="bf_membership.group_membership_user",
-        help="Posé à la première mise en règle et jamais retiré. C'est lui, et non "
-             "l'état du jour, qui fige le membre et la catégorie : remettre le "
-             "paiement « à payer » ne rouvre pas l'adhésion à une autre personne.",
+        help="Set when the membership first comes into good standing and "
+             "never removed. It is this flag, not the current status, "
+             "that locks the member and the category: setting the payment "
+             "back to “to pay” does not reopen the membership to another "
+             "person.",
     )
     is_current = fields.Boolean(
-        string="En règle aujourd'hui", compute="_compute_is_current",
+        string="In good standing today", compute="_compute_is_current",
         search="_search_is_current",
     )
 
     _sql_constraints = [
         ("external_ref_uniq", "unique(company_id, source, external_ref)",
-         "Cette ligne de cette source a déjà été importée."),
+         "This row from this source has already been imported."),
     ]
 
     # ------------------------------------------------------------------
@@ -214,11 +219,13 @@ class Membership(models.Model):
             rec.amount = rec.type_id.fee if rec.type_id else 0.0
 
     @api.depends("type_id", "date_start", "date_end")
+    @api.depends_context("lang")
     def _compute_period_label(self):
         for rec in self:
             rec.period_label = rec.type_id._period_label(rec.date_start, rec.date_end) if rec.type_id else ""
 
     @api.depends("partner_id", "period_label")
+    @api.depends_context("lang")
     def _compute_display_name(self):
         for rec in self:
             parts = [rec.partner_id.name or ""]
@@ -234,7 +241,7 @@ class Membership(models.Model):
 
     def _search_is_current(self, operator, value):
         if operator not in ("=", "!=") or not isinstance(value, bool):
-            raise UserError(_("Recherche non prise en charge."))
+            raise UserError(_("Unsupported search."))
         today = fields.Date.context_today(self)
         domain = [
             ("state", "=", "active"),
@@ -258,7 +265,8 @@ class Membership(models.Model):
     def _check_dates(self):
         for rec in self:
             if rec.date_end and rec.date_start and rec.date_end < rec.date_start:
-                raise ValidationError(_("L'adhésion ne peut pas finir avant de commencer."))
+                raise ValidationError(_("The membership cannot end before "
+                                        "it starts."))
 
     @api.constrains("partner_id", "type_id")
     def _check_member_kind(self):
@@ -266,11 +274,13 @@ class Membership(models.Model):
             kind = rec.type_id.member_kind
             if kind == "person" and rec.partner_id.is_company:
                 raise ValidationError(_(
-                    "La catégorie « %(type)s » est réservée aux personnes ; %(name)s est une organisation.",
+                    "The “%(type)s” category is reserved for persons; "
+                    "%(name)s is an organization.",
                     type=rec.type_id.name, name=rec.partner_id.name))
             if kind == "organization" and not rec.partner_id.is_company:
                 raise ValidationError(_(
-                    "La catégorie « %(type)s » est réservée aux organisations ; %(name)s est une personne.",
+                    "The “%(type)s” category is reserved for "
+                    "organizations; %(name)s is a person.",
                     type=rec.type_id.name, name=rec.partner_id.name))
 
     @api.constrains("partner_id", "company_id", "date_start", "date_end", "state")
@@ -294,14 +304,16 @@ class Membership(models.Model):
             other = self.sudo().search(domain, limit=1)
             if other:
                 raise ValidationError(_(
-                    "%(name)s a déjà une adhésion pour cette période (%(other)s).",
+                    "%(name)s already has a membership for this period "
+                    "(%(other)s).",
                     name=rec.partner_id.name, other=other.display_name))
 
     @api.constrains("company_id", "type_id")
     def _check_company(self):
         for rec in self:
             if rec.type_id.company_id and rec.type_id.company_id != rec.company_id:
-                raise ValidationError(_("La catégorie appartient à une autre société."))
+                raise ValidationError(_("The category belongs to another "
+                                        "company."))
 
     # ------------------------------------------------------------------
     # Cycle de vie
@@ -323,11 +335,12 @@ class Membership(models.Model):
                 forged = PROTECTED_ON_CREATE & {k for k, v in vals.items() if v and not (k == "state" and v == "draft")}
                 if forged:
                     raise UserError(_(
-                        "Une adhésion naît en demande : %s ne se fixe pas à la création.",
+                        "A membership starts as an application: %s cannot "
+                        "be set at creation.",
                         ", ".join(sorted(forged))))
         records = super().create(vals_list)
         if not self.env.su and any(rec.state != "draft" for rec in records):
-            raise UserError(_("Une adhésion naît en demande."))
+            raise UserError(_("A membership starts as an application."))
         for rec, vals in zip(records, vals_list):
             # Admission d'office : la demande est acceptée en naissant, sauf si
             # l'appelant fixe lui-même l'état (import d'une adhésion échue).
@@ -352,28 +365,33 @@ class Membership(models.Model):
                       if any((rec[k].id if hasattr(rec[k], "id") else rec[k]) != (vals[k] or False) for rec in self)]
             if locked:
                 raise UserError(_(
-                    "Ces champs se remplissent par les actions de l'adhésion, pas à la main : %s.",
+                    "These fields are filled in by the membership's "
+                    "actions, not by hand: %s.",
                     ", ".join(sorted(locked))))
             # 🔴 L'état ne s'écrit que par les actions (en superutilisateur, après
             # le contrôle du droit d'écrire) : sinon « en règle » sans paiement.
             if "ever_settled" in vals:
-                raise UserError(_("Ce drapeau se pose seul, à la première mise en règle."))
+                raise UserError(_("This flag is set automatically, when "
+                                  "the membership first comes into good "
+                                  "standing."))
             if "state" in vals and any(rec.state != vals["state"] for rec in self):
                 raise UserError(_(
-                    "L'état d'une adhésion change par ses actions (accepter, noter le "
-                    "paiement, retirer, refuser), pas par une écriture directe."))
+                    "A membership's status changes through its actions "
+                    "(accept, record payment, withdraw, refuse), not by a "
+                    "direct write."))
             for field in IDENTITY_FIELDS & vals.keys():
                 for rec in self:
                     if rec[field].id != (vals[field] or False) and rec._identity_frozen():
                         raise UserError(_(
-                            "%(name)s est payée ou a fait quelqu'un membre : son membre, sa "
-                            "catégorie et sa société ne changent plus.", name=rec.display_name))
+                            "%(name)s is paid or has made someone a "
+                            "member: its member, category and company can "
+                            "no longer change.", name=rec.display_name))
         notes_changed = self.filtered(lambda r: r.note != vals["note"]) if "note" in vals else self.browse()
         res = super().write(vals)
         for rec in notes_changed:
             # Odoo ne suit pas un champ HTML : une ligne au fil dit qui a changé
             # les notes, sans en recopier le contenu.
-            rec.sudo()._message_log(body=_("Notes de l'adhésion modifiées par %s.", self.env.user.name))
+            rec.sudo()._message_log(body=_("Membership notes changed by %s.", self.env.user.name))
         if "payment_state" in vals:
             self._sync_state_from_payment()
         if "payment_state" in vals or "state" in vals:
@@ -411,8 +429,9 @@ class Membership(models.Model):
     def unlink(self):
         if not all(rec._never_member() for rec in self):
             raise UserError(_(
-                "Une adhésion acceptée ne se supprime pas : le registre garde "
-                "les anciens membres. Retirez-la, ou refusez une demande jamais payée."))
+                "An accepted membership cannot be deleted: the register "
+                "keeps former members. Withdraw it, or refuse an "
+                "application that was never paid."))
         return super().unlink()
 
     def _sync_state_from_payment(self):
@@ -442,7 +461,7 @@ class Membership(models.Model):
 
     def action_accept(self):
         if any(rec.state != "draft" for rec in self):
-            raise UserError(_("Seule une demande peut être acceptée."))
+            raise UserError(_("Only an application can be accepted."))
         self._accept()
 
     def _refusable(self):
@@ -458,8 +477,9 @@ class Membership(models.Model):
     def action_refuse(self):
         if not all(rec._refusable() for rec in self):
             raise UserError(_(
-                "Seule une demande, ou une adhésion qui n'a jamais fait de membre, peut "
-                "être refusée. Une personne qui a été membre se retire."))
+                "Only an application, or a membership that never made "
+                "anyone a member, can be refused. A person who has been a "
+                "member is withdrawn."))
         self._write_state({
             "state": "refused",
             "decided_by_id": self.env.user.id,
@@ -468,13 +488,15 @@ class Membership(models.Model):
 
     def action_reset_draft(self):
         if any(rec.state != "refused" for rec in self):
-            raise UserError(_("Seule une demande refusée revient à l'étude."))
+            raise UserError(_("Only a refused application can go back to "
+                              "review."))
         self._write_state({"state": "draft", "decided_by_id": False, "decision_date": False})
 
     def action_mark_paid(self):
         for rec in self:
             if rec.state in ("withdrawn", "refused"):
-                raise UserError(_("On ne note pas un paiement sur une adhésion retirée ou refusée."))
+                raise UserError(_("A payment cannot be recorded on a "
+                                  "withdrawn or refused membership."))
             rec.write({
                 "payment_state": "paid",
                 "payment_date": rec.payment_date or fields.Date.context_today(rec),
@@ -496,7 +518,7 @@ class Membership(models.Model):
     def _withdraw(self, date, reason):
         for rec in self:
             if rec.state not in LIVE_STATES:
-                raise UserError(_("%s n'est plus une adhésion vivante.", rec.display_name))
+                raise UserError(_("%s is no longer a live membership.", rec.display_name))
         self._write_state({
             "state": "withdrawn",
             "withdrawal_date": date,
@@ -525,9 +547,9 @@ class Membership(models.Model):
         renewals = self.env["bf.membership"]
         for rec in self:
             if rec.state not in ("active", "expired") or not rec.date_end:
-                raise UserError(_("%s ne se renouvelle pas (état ou période).", rec.display_name))
+                raise UserError(_("%s cannot be renewed (status or period).", rec.display_name))
             if rec.renewal_ids.filtered(lambda r: r.state in LIVE_STATES):
-                raise UserError(_("%s est déjà renouvelée.", rec.display_name))
+                raise UserError(_("%s is already renewed.", rec.display_name))
             # Le renouvellement naît « à payer » : un état que seul le
             # superutilisateur fixe à la création, après le contrôle du droit.
             self.check_access("create")

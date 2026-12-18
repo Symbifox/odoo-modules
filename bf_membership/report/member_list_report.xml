@@ -6,12 +6,12 @@
       registre, sur les contacts choisis.
     -->
     <record id="action_report_member_list" model="ir.actions.report">
-        <field name="name">Liste des membres</field>
+        <field name="name">Member list</field>
         <field name="model">res.partner</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">bf_membership.report_member_list</field>
         <field name="report_file">bf_membership.report_member_list</field>
-        <field name="print_report_name">'Liste des membres'</field>
+        <field name="print_report_name">'Member list'</field>
         <field name="binding_model_id" ref="base.model_res_partner"/>
         <field name="binding_type">report</field>
         <field name="groups_id" eval="[(4, ref('bf_membership.group_membership_user'))]"/>
@@ -21,20 +21,20 @@
         <t t-call="web.html_container">
             <t t-call="web.external_layout">
                 <div class="page">
-                    <h2>Liste des membres</h2>
+                    <h2>Member list</h2>
                     <p class="text-muted">
-                        Au <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d')"/>,
+                        As of <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d')"/>,
                         <span t-esc="len(docs)"/> contact(s).
                     </p>
                     <table class="table table-sm">
                         <thead>
                             <tr>
-                                <th>N°</th>
-                                <th>Nom</th>
-                                <th>Adresse</th>
-                                <th>Profession</th>
-                                <th>Catégorie</th>
-                                <th>Statut</th>
+                                <th>No.</th>
+                                <th>Name</th>
+                                <th>Address</th>
+                                <th>Occupation</th>
+                                <th>Category</th>
+                                <th>Status</th>
                             </tr>
                         </thead>
                         <tbody>

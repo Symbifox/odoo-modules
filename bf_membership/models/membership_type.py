@@ -9,9 +9,9 @@ from odoo.exceptions import ValidationError
 from .membership import keep_trace
 
 MONTHS = [
-    ("1", "Janvier"), ("2", "Février"), ("3", "Mars"), ("4", "Avril"),
-    ("5", "Mai"), ("6", "Juin"), ("7", "Juillet"), ("8", "Août"),
-    ("9", "Septembre"), ("10", "Octobre"), ("11", "Novembre"), ("12", "Décembre"),
+    ("1", "January"), ("2", "February"), ("3", "March"), ("4", "April"),
+    ("5", "May"), ("6", "June"), ("7", "July"), ("8", "August"),
+    ("9", "September"), ("10", "October"), ("11", "November"), ("12", "December"),
 ]
 
 
@@ -28,7 +28,7 @@ class MembershipType(models.Model):
     """
 
     _name = "bf.membership.type"
-    _description = "Catégorie d'adhésion"
+    _description = "Membership category"
     _inherit = ["mail.thread"]
     _order = "sequence, name, id"
 
@@ -40,80 +40,80 @@ class MembershipType(models.Model):
     def write(self, vals):
         return super(MembershipType, keep_trace(self)).write(vals)
 
-    name = fields.Char(string="Catégorie", required=True, translate=True, tracking=True)
+    name = fields.Char(string="Category", required=True, translate=True, tracking=True)
     code = fields.Char(
         string="Code",
-        help="Code court repris à l'import (colonne « Catégorie ») et sur la "
-             "carte de membre.",
+        help="Short code used in imports (“Category” column) and on the "
+             "membership card.",
     )
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True, tracking=True)
     company_id = fields.Many2one(
-        "res.company", string="Société", required=True, index=True,
+        "res.company", string="Company", required=True, index=True,
         default=lambda self: self.env.company,
     )
     currency_id = fields.Many2one(related="company_id.currency_id", readonly=True)
-    description = fields.Html(string="Ce que la catégorie donne")
+    description = fields.Html(string="What the category provides")
 
     member_kind = fields.Selection(
-        [("person", "Une personne"),
-         ("organization", "Une organisation"),
-         ("both", "L'un ou l'autre")],
-        string="Qui peut adhérer", required=True, default="person", tracking=True,
-        help="Une organisation membre (un organisme dans un regroupement, une "
-             "entreprise dans une association sectorielle) vote par ses "
-             "délégués, jamais en son nom propre.",
+        [("person", "A person"),
+         ("organization", "An organization"),
+         ("both", "Either")],
+        string="Who can join", required=True, default="person", tracking=True,
+        help="A member organization (an organization in a coalition, a "
+             "business in a trade association) votes through its "
+             "delegates, never in its own name.",
     )
-    fee = fields.Monetary(string="Cotisation", tracking=True)
+    fee = fields.Monetary(string="Fee", tracking=True)
 
     period_mode = fields.Selection(
-        [("fixed", "Exercice fixe"),
-         ("rolling", "Glissante, depuis l'adhésion"),
-         ("lifetime", "À vie")],
-        string="Période", required=True, default="fixed", tracking=True,
+        [("fixed", "Fixed fiscal year"),
+         ("rolling", "Rolling, from the joining date"),
+         ("lifetime", "Lifetime")],
+        string="Period", required=True, default="fixed", tracking=True,
     )
     period_start_month = fields.Selection(
-        MONTHS, string="Mois de début de l'exercice", default="1",
+        MONTHS, string="Fiscal year start month", default="1",
     )
-    period_start_day = fields.Integer(string="Jour de début de l'exercice", default=1)
-    duration_months = fields.Integer(string="Durée (mois)", default=12)
+    period_start_day = fields.Integer(string="Fiscal year start day", default=1)
+    duration_months = fields.Integer(string="Duration (months)", default=12)
 
     voting = fields.Boolean(
-        string="Droit de vote", default=True, tracking=True,
-        help="Au moins une catégorie doit voter (art. 154 de la Loi canadienne "
-             "sur les organisations à but non lucratif). Le membre de soutien "
-             "ou honoraire, souvent, ne vote pas.",
+        string="Voting rights", default=True, tracking=True,
+        help="At least one category must vote (s. 154 of the Canada "
+             "Not-for-profit Corporations Act). A supporting or honorary "
+             "member often does not vote.",
     )
     delegate_count = fields.Integer(
-        string="Délégués désignés", default=1,
-        help="Pour une organisation membre : combien de personnes elle peut "
-             "désigner à la fois pour la représenter. Elle n'a qu'une voix, "
-             "portée par un seul de ses délégués (art. 154(6) de la Loi "
-             "canadienne sur les OBNL). 0 : sans plafond.",
+        string="Designated delegates", default=1,
+        help="For a member organization: how many persons it can "
+             "designate at a time to represent it. It has only one vote, "
+             "carried by a single one of its delegates (s. 154(6) of the "
+             "Canada Not-for-profit Corporations Act). 0: no limit.",
     )
     admission = fields.Selection(
-        [("automatic", "D'office"),
-         ("decision", "Sur décision")],
+        [("automatic", "Automatic"),
+         ("decision", "By decision")],
         string="Admission", required=True, default="automatic", tracking=True,
-        help="Sur décision : la demande attend qu'une personne l'accepte (le "
-             "conseil d'administration, le plus souvent). D'office : elle est "
-             "acceptée dès sa création.",
+        help="By decision: the application waits for someone to accept it "
+             "(the board of directors, most often). Automatic: it is "
+             "accepted as soon as it is created.",
     )
     grace_days = fields.Integer(
-        string="Délai de grâce (jours)", default=30,
-        help="Après l'échéance, le membre qui n'a pas renouvelé reste « en "
-             "grâce » pendant ce délai avant de devenir un ancien membre.",
+        string="Grace period (days)", default=30,
+        help="After the due date, a member who has not renewed stays “in "
+             "grace period” for this time before becoming a former member.",
     )
     renewal_days_before = fields.Integer(
-        string="Préparer le renouvellement (jours avant)", default=30,
+        string="Prepare renewal (days before)", default=30,
     )
 
-    membership_ids = fields.One2many("bf.membership", "type_id", string="Adhésions")
+    membership_ids = fields.One2many("bf.membership", "type_id", string="Memberships")
     membership_count = fields.Integer(compute="_compute_membership_count")
 
     _sql_constraints = [
         ("code_company_uniq", "unique(code, company_id)",
-         "Ce code de catégorie existe déjà dans cette société."),
+         "This category code already exists in this company."),
     ]
 
     @api.depends("membership_ids")
@@ -129,19 +129,22 @@ class MembershipType(models.Model):
         for rec in self:
             if rec.period_mode == "fixed":
                 if not rec.period_start_month:
-                    raise ValidationError(_("Un exercice fixe exige son mois de début."))
+                    raise ValidationError(_("A fixed fiscal year requires "
+                                            "its start month."))
                 last = calendar.monthrange(2000, int(rec.period_start_month))[1]  # année bissextile : le 29 février est permis
                 if not 1 <= rec.period_start_day <= last:
                     raise ValidationError(_(
-                        "Le jour de début de l'exercice doit être entre 1 et %s.", last))
+                        "The fiscal year start day must be between 1 and %s.", last))
             if rec.period_mode == "rolling" and rec.duration_months < 1:
-                raise ValidationError(_("Une période glissante dure au moins un mois."))
+                raise ValidationError(_("A rolling period lasts at least "
+                                        "one month."))
 
     @api.constrains("delegate_count", "grace_days", "renewal_days_before")
     def _check_counts(self):
         for rec in self:
             if rec.delegate_count < 0 or rec.grace_days < 0 or rec.renewal_days_before < 0:
-                raise ValidationError(_("Les délais et le nombre de délégués ne peuvent pas être négatifs."))
+                raise ValidationError(_("Lead times and the number of "
+                                        "delegates cannot be negative."))
 
     # ------------------------------------------------------------------
     # La période
@@ -183,12 +186,12 @@ class MembershipType(models.Model):
         if not date_start:
             return ""
         if not date_end:
-            return _("depuis le %s", date_start.isoformat())
+            return _("since %s", date_start.isoformat())
         if self.period_mode == "fixed":
             if date_start.year == date_end.year:
                 return str(date_start.year)
             return "%s-%s" % (date_start.year, date_end.year)
-        return _("du %(start)s au %(end)s", start=date_start.isoformat(), end=date_end.isoformat())
+        return _("from %(start)s to %(end)s", start=date_start.isoformat(), end=date_end.isoformat())
 
     def action_view_memberships(self):
         self.ensure_one()

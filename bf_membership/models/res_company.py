@@ -12,12 +12,16 @@ class ResCompany(models.Model):
     _inherit = "res.company"
 
     membership_auto_renewal = fields.Boolean(
-        string="Préparer les renouvellements",
-        help="Crée l'adhésion de la période suivante, à payer, quelques jours "
-             "avant l'échéance (délai fixé par catégorie).",
+        string="Prepare renewals",
+        help="Creates the membership for the next period, to pay, a few "
+             "days before the due date (lead time set per category).",
     )
     membership_reminders = fields.Boolean(
-        string="Envoyer les rappels de renouvellement",
+        string="Send renewal reminders",
     )
-    membership_reminder_first_days = fields.Integer(string="Premier rappel (jours avant)", default=30)
-    membership_reminder_second_days = fields.Integer(string="Second rappel (jours avant)", default=7)
+    membership_reminder_first_days = fields.Integer(string="First "
+                                                           "reminder "
+                                                           "(days before)", default=30)
+    membership_reminder_second_days = fields.Integer(string="Second "
+                                                            "reminder "
+                                                            "(days before)", default=7)

@@ -58,5 +58,7 @@ class Base(models.AbstractModel):
         # garde ne coûte rien aux autres recherches.
         if (not self.env.su and touches_membership(self, domain)
                 and not self.env.user.has_group("bf_membership.group_membership_user")):
-            raise AccessError(_("La recherche par l'appartenance à l'association est réservée au rôle Membres."))
+            raise AccessError(_("Searching by membership in the "
+                                "association is reserved for the Members "
+                                "role."))
         return super()._search(domain, offset=offset, limit=limit, order=order)

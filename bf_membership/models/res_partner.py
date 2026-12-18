@@ -18,11 +18,11 @@ MEMBERSHIP_FIELDS = {
 CONSENT_FIELDS = {"directory_consent", "notice_email_consent"}
 
 MEMBER_STATUSES = [
-    ("member", "Membre en règle"),
-    ("grace", "En grâce"),
-    ("pending", "En attente (demande ou paiement)"),
-    ("former", "Ancien membre"),
-    ("none", "Non membre"),
+    ("member", "Member in good standing"),
+    ("grace", "In grace period"),
+    ("pending", "Pending (application or payment)"),
+    ("former", "Former member"),
+    ("none", "Non-member"),
 ]
 
 
@@ -40,49 +40,51 @@ class ResPartner(models.Model):
     # une allégeance : ces champs sont réservés au rôle Membres, pas à tout
     # employé qui ouvre un contact (Loi 25).
     member_number = fields.Char(
-        string="N° de membre", copy=False, index=True, readonly=True, groups="bf_membership.group_membership_user",
-        help="Attribué à la première adhésion et gardé pour toujours, même "
-             "après un départ : un ancien membre qui revient reprend son "
-             "numéro.",
+        string="Member number", copy=False, index=True, readonly=True, groups="bf_membership.group_membership_user",
+        help="Assigned with the first membership and kept for good, even "
+             "after leaving: a former member who comes back gets their "
+             "number back.",
     )
-    membership_ids = fields.One2many("bf.membership", "partner_id", string="Adhésions", groups="bf_membership.group_membership_user")
+    membership_ids = fields.One2many("bf.membership", "partner_id", string="Memberships", groups="bf_membership.group_membership_user")
     member_status = fields.Selection(
-        MEMBER_STATUSES, string="Statut de membre", default="none",
+        MEMBER_STATUSES, string="Member status", default="none",
         compute="_compute_member_status", store=True, index=True, groups="bf_membership.group_membership_user",
     )
     current_membership_id = fields.Many2one(
-        "bf.membership", string="Adhésion courante",
+        "bf.membership", string="Current membership",
         compute="_compute_member_status", store=True, groups="bf_membership.group_membership_user",
     )
-    member_since = fields.Date(string="Membre depuis", compute="_compute_member_status", store=True,
+    member_since = fields.Date(string="Member since", compute="_compute_member_status", store=True,
                                groups="bf_membership.group_membership_user")
-    member_until = fields.Date(string="En règle jusqu'au", compute="_compute_member_status", store=True,
+    member_until = fields.Date(string="In good standing until", compute="_compute_member_status", store=True,
                                groups="bf_membership.group_membership_user")
     membership_count = fields.Integer(compute="_compute_membership_count", groups="bf_membership.group_membership_user")
 
     directory_consent = fields.Boolean(
-        string="Paraît au répertoire des membres", copy=False, groups="bf_membership.group_membership_user",
-        help="Le membre accepte que son nom paraisse au répertoire. Décoché "
-             "d'office : la Loi 25 (art. 9.1) veut les paramètres les plus "
-             "protecteurs par défaut.",
+        string="Listed in the member directory", copy=False, groups="bf_membership.group_membership_user",
+        help="The member agrees to have their name appear in the "
+             "directory. Unchecked by default: Law 25 (s. 9.1) requires "
+             "the most privacy-protective settings by default.",
     )
     notice_email_consent = fields.Boolean(
-        string="Accepte les avis par courriel", copy=False, groups="bf_membership.group_membership_user",
-        help="Avis de convocation et documents d'assemblée par courriel. Sans "
-             "ce consentement, l'avis part par la poste (la Loi canadienne sur "
-             "les OBNL n'inscrit le courriel au registre que si le membre y a "
-             "consenti).",
+        string="Accepts notices by email", copy=False, groups="bf_membership.group_membership_user",
+        help="Notice of meeting and meeting documents by email. Without "
+             "this consent, the notice goes by mail (the Canada "
+             "Not-for-profit Corporations Act records the email address "
+             "in the register only if the member has consented to it).",
     )
 
     delegate_ids = fields.One2many(
-        "bf.membership.delegate", "organization_id", string="Délégués", groups="bf_membership.group_membership_user",
+        "bf.membership.delegate", "organization_id", string="Delegates", groups="bf_membership.group_membership_user",
     )
     delegation_ids = fields.One2many(
-        "bf.membership.delegate", "partner_id", string="Représente", groups="bf_membership.group_membership_user",
+        "bf.membership.delegate", "partner_id", string="Represents", groups="bf_membership.group_membership_user",
     )
 
     _sql_constraints = [
-        ("member_number_uniq", "unique(member_number)", "Ce numéro de membre est déjà attribué."),
+        ("member_number_uniq", "unique(member_number)", "This member "
+                                                        "number is "
+                                                        "already assigned."),
     ]
 
     @api.depends(
@@ -191,9 +193,11 @@ class ResPartner(models.Model):
             self = self.with_context({k: v for k, v in self.env.context.items()
                                       if not (k.startswith("default_") and k[len("default_"):] in reserved)})
             if not role and any(vals.get(f) for vals in vals_list for f in MEMBERSHIP_FIELDS):
-                raise AccessError(_("Ces champs sont réservés au rôle Membres."))
+                raise AccessError(_("These fields are reserved for the "
+                                    "Members role."))
             if not manager and any(vals.get("member_number") for vals in vals_list):
-                raise UserError(_("Le numéro de membre ne se fixe que par une personne responsable des membres."))
+                raise UserError(_("Only a membership manager can set the "
+                                  "member number."))
         records = super().create(vals_list)
         consents = [(rec, {f: False for f in CONSENT_FIELDS}) for rec, vals in zip(records, vals_list)
                     if CONSENT_FIELDS & {k for k, v in vals.items() if v}]
@@ -211,19 +215,22 @@ class ResPartner(models.Model):
                 if not self.env.user.has_group("bf_membership.group_membership_user"):
                     self._refuse_membership_change()
                 raise UserError(_(
-                    "%s porte une adhésion ou une délégation : sa nature (personne ou "
-                    "organisation) ne change pas, sans quoi sa voix changerait de porteur. "
-                    "Créez plutôt un nouveau contact.", changed._membership_held()[:1].display_name))
+                    "%s holds a membership or a delegation: its type "
+                    "(person or organization) cannot change, otherwise "
+                    "its vote would change hands. Create a new contact "
+                    "instead.", changed._membership_held()[:1].display_name))
         if not self.env.su and MEMBERSHIP_FIELDS & vals.keys():
             # 🔴 Sans le rôle, un refus UNIFORME avant toute lecture : comparer
             # d'abord le numéro au numéro en place dirait qui en a un.
             if not self.env.user.has_group("bf_membership.group_membership_user"):
-                raise AccessError(_("Ces champs sont réservés au rôle Membres."))
+                raise AccessError(_("These fields are reserved for the "
+                                    "Members role."))
             # 🔴 Champs calculés stockés : l'ORM ne refuse pas de les écrire. Un
             # statut « membre » posé à la main ouvrirait la carte et le répertoire.
             calcules = {"member_status", "current_membership_id", "member_since", "member_until"} & vals.keys()
             if calcules:
-                raise UserError(_("Le statut de membre se calcule ; il ne s'écrit pas (%s).", ", ".join(sorted(calcules))))
+                raise UserError(_("The membership status is computed; it "
+                                  "cannot be written (%s).", ", ".join(sorted(calcules))))
             # 🔴 Le rôle d'une société ne s'étend pas aux membres d'une autre
             # association de la base : leurs consentements (le répertoire public
             # de l'autre) et leur numéro ne s'écrivent que depuis chez elle.
@@ -232,7 +239,8 @@ class ResPartner(models.Model):
             if "member_number" in vals and not self.env.user.has_group(
                     "bf_membership.group_membership_manager") and any(
                     p.sudo().member_number != (vals["member_number"] or False) for p in self):
-                raise UserError(_("Le numéro de membre ne se change que par une personne responsable des membres."))
+                raise UserError(_("Only a membership manager can change "
+                                  "the member number."))
         consents = (CONSENT_FIELDS | {"member_number"}) & vals.keys()
         before = {p.id: {f: p.sudo()[f] for f in consents} for p in self} if consents else {}
         res = super().write(vals)
@@ -249,31 +257,39 @@ class ResPartner(models.Model):
         est passée par là. Un contact sans adhésion n'a pas de consentement qui
         compte : rien à consigner."""
         Membership = self.env["bf.membership"].sudo()
-        where = _(", au portail") if self.env.user._is_portal() else ""
+        portal = self.env.user._is_portal()
         for partner in self.sudo():
-            # 🔴 `env._` et non `_` : dans une fonction imbriquée, `_()` ne trouve
-            # pas `self` dans son cadre, ni donc la langue (« no translation
-            # language detected »).
-            def shown(f, value):
-                if f in CONSENT_FIELDS:
-                    return self.env._("oui") if value else self.env._("non")
-                return value or self.env._("aucun")
-            changes = [
-                _("%(label)s : %(old)s → %(new)s", label=partner._fields[f].string,
-                  old=shown(f, before[partner.id][f]), new=shown(f, partner[f]))
-                for f in sorted(before.get(partner.id, {})) if before[partner.id][f] != partner[f]
-                # L'attribution d'un premier numéro est la mise en règle, déjà suivie.
-                and (f in CONSENT_FIELDS or before[partner.id][f])]
+            changed = [f for f in sorted(before.get(partner.id, {})) if before[partner.id][f] != partner[f]
+                       # L'attribution d'un premier numéro est la mise en règle, déjà suivie.
+                       and (f in CONSENT_FIELDS or before[partner.id][f])]
+            if not changed:
+                continue
             # Un consentement vaut pour toutes les associations de la base où la
             # personne a une adhésion : la preuve va sur la plus récente de
             # CHACUNE, que chaque équipe la lise chez elle.
             memberships = Membership.search([("partner_id", "=", partner.id)], order="date_start desc, id desc")
-            targets = [memberships.filtered(lambda m: m.company_id == company)[:1]
-                       for company in memberships.company_id]
-            if changes:
-                for target in targets:
-                    target._message_log(body=_("Changés par %(who)s%(where)s : %(changes)s",
-                                               who=self.env.user.name, where=where, changes=" ; ".join(changes)))
+            for company in memberships.company_id:
+                target = memberships.filtered(lambda m, c=company: m.company_id == c)[:1]
+                # 🔴 Dans la langue de l'association qui LIT la preuve (Loi 25), pas de
+                # qui agit : depuis la source anglaise, un membre du portail en anglais
+                # laissait sinon une preuve anglaise à une équipe francophone.
+                # `env._` et non `_` : `_()` lit la langue de `self`, pas celle-ci.
+                env = self.with_context(lang=company.partner_id.lang or self.env.lang).env
+                values = {}
+                for f in changed:
+                    for value in (before[partner.id][f], partner[f]):
+                        if f in CONSENT_FIELDS:
+                            values[f, value] = env._("yes") if value else env._("no")
+                        else:
+                            values[f, value] = value or env._("none")
+                changes = [env._("%(label)s: %(old)s → %(new)s",
+                                 label=partner._fields[f]._description_string(env),
+                                 old=values[f, before[partner.id][f]], new=values[f, partner[f]])
+                           for f in changed]
+                target._message_log(body=env._("Changed by %(who)s%(where)s: %(changes)s",
+                                               who=self.env.user.name,
+                                               where=env._(", on the portal") if portal else "",
+                                               changes=" ; ".join(changes)))
 
     def unlink(self):
         if not self.env.su and not self.env.user.has_group("bf_membership.group_membership_user"):
@@ -297,12 +313,12 @@ class ResPartner(models.Model):
         if memberships and not self.env.su and not self.env.user.has_group(
                 "bf_membership.group_membership_manager"):
             raise UserError(_(
-                "Ce contact porte une demande d'adhésion : seule une personne responsable "
-                "des membres le supprime."))
+                "This contact holds a membership application: only a "
+                "membership manager can delete it."))
         if not all(m._never_member() for m in memberships):
             raise UserError(_(
-                "Ce contact est ou a été membre : le registre le garde. "
-                "Archivez-le plutôt que de le supprimer."))
+                "This contact is or has been a member: the register keeps "
+                "them. Archive the contact instead of deleting it."))
         # Une demande jamais payée (pourriel, désistement) part avec son contact.
         memberships.unlink()
         return super().unlink()
@@ -330,13 +346,13 @@ class ResPartner(models.Model):
     def _refuse_membership_change(self):
         """Le refus neutre d'un changement de contact que l'appartenance interdit,
         un seul texte pour le socle et les greffons : il ne dit pas pourquoi."""
-        raise UserError(_("Ce changement n'est pas permis avec vos droits. "
-                          "Demandez à une personne administratrice."))
+        raise UserError(_("This change is not allowed with your access "
+                          "rights. Ask an administrator."))
 
     def _note_membership_archive(self, user):
         """La trace d'un archivage qui remplace une suppression, là où le rôle
         Membres la lit. Les greffons l'étendent."""
-        body = _("Contact archivé au lieu d'être supprimé, par %s.", user.name)
+        body = _("Contact archived instead of deleted, by %s.", user.name)
         partners = self.sudo()
         for records in (partners.membership_ids, partners.delegate_ids | partners.delegation_ids):
             for record in records:
@@ -349,7 +365,9 @@ class ResPartner(models.Model):
         memberships = self.sudo().membership_ids.filtered(lambda m: m.company_id == company)
         status = self._membership_status(memberships, fields.Date.context_today(self))[0]
         last = memberships.filtered(lambda m: m.state not in ("draft", "refused")).sorted("date_start")[-1:]
-        return {"category": last.type_id.name or "", "status": dict(MEMBER_STATUSES)[status]}
+        # Libellé traduit : la liste se lit dans la langue de qui l'imprime.
+        statuses = dict(self._fields["member_status"]._description_selection(self.env))
+        return {"category": last.type_id.name or "", "status": statuses[status]}
 
     def action_view_memberships(self):
         self.ensure_one()

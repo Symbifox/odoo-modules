@@ -81,7 +81,7 @@ class MailFollowers(models.Model):
 
     membership_out_of_company = fields.Boolean(
         compute="_compute_membership_out_of_company", search="_search_membership_out_of_company",
-        string="Fiche de l'association hors de mes sociétés")
+        string="Association record outside my companies")
 
     @api.model
     @tools.ormcache()
@@ -108,7 +108,7 @@ class MailFollowers(models.Model):
     def _search_membership_out_of_company(self, operator, value):
         domain = _domaine(operator, value, self._membership_out_of_company_sql())
         if domain is None:
-            raise UserError(_("Recherche non prise en charge."))
+            raise UserError(_("Unsupported search."))
         return domain
 
 
@@ -117,10 +117,10 @@ class MailNotification(models.Model):
 
     membership_registre = fields.Boolean(
         compute="_compute_membership_registre", search="_search_membership_registre",
-        string="Message d'une fiche de l'association")
+        string="Message on an association record")
     membership_out_of_company = fields.Boolean(
         compute="_compute_membership_out_of_company", search="_search_membership_out_of_company",
-        string="Fiche de l'association hors de mes sociétés")
+        string="Association record outside my companies")
 
     def _compute_membership_registre(self):
         ids = _calcul(self, "mail_notification", self._membership_registre_sql())
@@ -143,7 +143,7 @@ class MailNotification(models.Model):
     def _search_membership_registre(self, operator, value):
         domain = _domaine(operator, value, self._membership_registre_sql())
         if domain is None:
-            raise UserError(_("Recherche non prise en charge."))
+            raise UserError(_("Unsupported search."))
         return domain
 
     @api.depends_context("uid", "allowed_company_ids")
@@ -167,5 +167,5 @@ class MailNotification(models.Model):
     def _search_membership_out_of_company(self, operator, value):
         domain = _domaine(operator, value, self._membership_out_of_company_sql())
         if domain is None:
-            raise UserError(_("Recherche non prise en charge."))
+            raise UserError(_("Unsupported search."))
         return domain

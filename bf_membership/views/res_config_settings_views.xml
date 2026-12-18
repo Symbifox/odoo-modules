@@ -7,20 +7,20 @@
         <field name="inherit_id" ref="base.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
-                <app data-string="Membres" string="Membres" name="bf_membership" groups="bf_membership.group_membership_manager">
-                    <block title="Renouvellement" name="membership_renewal">
-                        <setting string="Préparer les renouvellements"
-                                 help="Crée l'adhésion de la période suivante, à payer, avant l'échéance.">
+                <app data-string="Members" string="Members" name="bf_membership" groups="bf_membership.group_membership_manager">
+                    <block title="Renewal" name="membership_renewal">
+                        <setting string="Prepare renewals"
+                                 help="Creates the membership for the next period, to pay, before the due date.">
                             <field name="membership_auto_renewal"/>
                         </setting>
-                        <setting string="Envoyer les rappels"
-                                 help="Un courriel au membre avant l'échéance, à l'échéance et à la fin du délai de grâce. Éteint d'office.">
+                        <setting string="Send reminders"
+                                 help="An email to the member before the due date, on the due date and at the end of the grace period. Off by default.">
                             <field name="membership_reminders"/>
                             <div class="mt-2" invisible="not membership_reminders">
-                                <label for="membership_reminder_first_days" string="Premier rappel, jours avant"/>
+                                <label for="membership_reminder_first_days" string="First reminder, days before"/>
                                 <field name="membership_reminder_first_days" class="oe_inline ms-2"/>
                                 <br/>
-                                <label for="membership_reminder_second_days" string="Second rappel, jours avant"/>
+                                <label for="membership_reminder_second_days" string="Second reminder, days before"/>
                                 <field name="membership_reminder_second_days" class="oe_inline ms-2"/>
                             </div>
                         </setting>
@@ -31,7 +31,7 @@
     </record>
 
     <record id="action_membership_settings" model="ir.actions.act_window">
-        <field name="name">Réglages</field>
+        <field name="name">Settings</field>
         <field name="res_model">res.config.settings</field>
         <field name="view_mode">form</field>
         <field name="target">inline</field>

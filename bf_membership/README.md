@@ -11,8 +11,9 @@ source. Odoo's own `membership` module takes a member's state from an invoice
 (draft, posted, paid), so an organisation that collects its fees elsewhere has
 no members in it; that module was also removed in Odoo 19.
 
-The interface, the email template and the printed list are in French; the
-labels below are quoted as they appear on screen.
+The interface, the email template and the printed list are written in English
+and ship a complete French (`fr_CA`) catalogue. The labels below are quoted as
+a French-speaking user sees them.
 
 ## The membership suite
 
@@ -412,6 +413,10 @@ odoo -d <database> -u bf_membership --test-enable \
 
 ## Changelog
 
+- **18.0.1.0.8**: the source is English, with a complete `fr_CA` catalogue (see
+  « Languages »). Consent proofs are written in the association's language, the
+  printed list and the import wizard follow the reader's language, and the renewal
+  reminder falls back to the association's language for a member without one.
 - **18.0.1.0.7**: Each wizard is readable by its author only (see « Wizards are owner-scoped »).
 - **18.0.1.0.6**: without the Members roles, defaults no longer fill a reserved
   contact field. A personal default (`ir.default`) set by an employee could check
@@ -445,6 +450,23 @@ rows either. (A file uploaded in a wizard before it is saved is stored as an
 attachment with `res_id` 0: Odoo lets its uploader and system administrators
 read it, whatever the rule.) Tests: `tests/test_wizard_owner.py`.
 
+## Languages (v18.0.1.0.8)
+
+The module is written in English and ships a complete `fr_CA` catalogue: a French-speaking
+user reads it in French, an English-speaking one (`en_US`, `en_CA`) in English.
+
+* The printed member list (statuses included) and its file name follow the language of
+  whoever prints it; so do the payment sources offered by the import wizard.
+* The renewal reminder is written in the member's language, or in the association's
+  language (the company's contact) when the member has none.
+* The consent proofs written in the contact's chatter (Law 25) are in the language of the
+  association that keeps them, whoever made the change.
+
+On upgrade, the migration switches the shipped email template and the member-number
+sequence to English only while they still carry the text the module shipped; a template
+edited by hand is left as it is, and its French stays readable. The sequence name is not
+translatable in Odoo 18: it reads « Member number » in every language.
+
 ## License
 
 Business Source License 1.1. The manifest says `Other proprietary` because the
@@ -455,6 +477,6 @@ manifest schema has no BUSL value; the `LICENSE` file governs.
   operations. Providing it to third parties as a product or service (hosted,
   managed or resold) requires a separate written agreement with the Licensor.
 * Each version converts to LGPL-3.0-or-later at its Change Date; for this
-  version, `LICENSE` sets 2028-11-29.
+  version, `LICENSE` sets 2028-12-18.
 
 See `LICENSE` for the full terms.

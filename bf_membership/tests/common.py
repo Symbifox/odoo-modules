@@ -19,6 +19,11 @@ class MembershipCase(TransactionCase):
         cls.env = cls.env(context=dict(cls.env.context, tracking_disable=True))
         cls.today = fields.Date.context_today(cls.env["res.company"])
         cls.company = cls.env.company
+        # Les preuves de consentement et les avis se lisent dans la langue de
+        # l'association : la fixer, sinon les attentes anglaises dépendent
+        # de la base d'essai (une copie de la démo est en fr_CA).
+        cls.env["res.lang"]._activate_lang("en_US")
+        cls.company.partner_id.lang = "en_US"
 
         cls.type_person = cls.env["bf.membership.type"].create({
             "name": "Membre régulier (essai)",

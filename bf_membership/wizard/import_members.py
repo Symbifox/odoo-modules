@@ -66,32 +66,33 @@ class MembershipImport(models.TransientModel):
     """
 
     _name = "bf.membership.import"
-    _description = "Import d'une liste de membres"
+    _description = "Member list import"
 
-    file = fields.Binary(string="Fichier CSV", required=True)
+    file = fields.Binary(string="CSV file", required=True)
     filename = fields.Char()
     source = fields.Char(
         string="Source", required=True,
-        help="Le nom de la liste (« Zeffy 2026 », « Plateforme nationale »). "
-             "Réimporter la même source met à jour au lieu de doubler.",
+        help="The name of the list (“Zeffy 2026”, “National platform”). "
+             "Reimporting the same source updates instead of duplicating.",
     )
     type_id = fields.Many2one(
-        "bf.membership.type", string="Catégorie par défaut", required=True,
+        "bf.membership.type", string="Default category", required=True,
         domain="[('company_id', '=', company_id)]",
     )
     company_id = fields.Many2one("res.company", required=True, default=lambda self: self.env.company)
     rows_are_paid = fields.Boolean(
-        string="Les lignes sont des adhésions payées", default=True,
-        help="Quand le fichier n'a pas de colonne de paiement : un export de "
-             "membres d'une plateforme ne liste d'ordinaire que les adhésions "
-             "réglées.",
+        string="Rows are paid memberships", default=True,
+        help="When the file has no payment column: a member export from a "
+             "platform usually lists only paid memberships.",
     )
     payment_source = fields.Selection(
-        selection=lambda self: self.env["bf.membership"]._fields["payment_source"].selection,
-        string="Payé par", default="platform",
+        # Une sélection rendue par une fonction n'est jamais traduite par Odoo : on rend
+        # la liste déjà traduite dans la langue de l'usager.
+        selection=lambda self: self.env["bf.membership"]._fields["payment_source"]._description_selection(self.env),
+        string="Paid via", default="platform",
     )
-    report_html = fields.Html(string="Rapport", readonly=True, sanitize=False)
-    state = fields.Selection([("new", "Nouveau"), ("previewed", "Aperçu"), ("done", "Importé")], default="new")
+    report_html = fields.Html(string="Report", readonly=True, sanitize=False)
+    state = fields.Selection([("new", "New"), ("previewed", "Preview"), ("done", "Imported")], default="new")
 
     # ------------------------------------------------------------------
 
@@ -104,7 +105,7 @@ class MembershipImport(models.TransientModel):
             except UnicodeDecodeError:
                 continue
         else:
-            raise UserError(_("Le fichier n'est ni en UTF-8 ni en Windows-1252."))
+            raise UserError(_("The file is neither UTF-8 nor Windows-1252."))
         sample = text[:4096]
         try:
             dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
@@ -113,7 +114,7 @@ class MembershipImport(models.TransientModel):
         reader = csv.reader(io.StringIO(text), dialect)
         rows = list(reader)
         if not rows:
-            raise UserError(_("Le fichier est vide."))
+            raise UserError(_("The file is empty."))
         header = [_norm(h) for h in rows[0]]
         columns = {}
         for key, names in ALIASES.items():
@@ -123,7 +124,7 @@ class MembershipImport(models.TransientModel):
                     break
         if not ({"email", "name", "last_name", "organization"} & columns.keys()):
             raise UserError(_(
-                "Aucune colonne de nom ni de courriel reconnue. En-têtes lus : %s",
+                "No name or email column recognized. Headers read: %s",
                 ", ".join(rows[0])))
         unknown = [rows[0][i] for i in range(len(header)) if i not in columns.values()]
         records = []
@@ -142,7 +143,7 @@ class MembershipImport(models.TransientModel):
                 return datetime.strptime(value, fmt).date()
             except ValueError:
                 continue
-        raise UserError(_("Date illisible : « %s ».", value))
+        raise UserError(_("Unreadable date: “%s”.", value))
 
     def _parse_amount(self, value):
         if not value:
@@ -176,7 +177,7 @@ class MembershipImport(models.TransientModel):
             if org and len(found) > 1:
                 found = found.filtered(lambda p: p.is_company or p.parent_id.name == org) or found
             if len(found) > 1:
-                return Partner, _("%s contacts ont le courriel %s", len(found), email)
+                return Partner, _("%s contacts have the email %s", len(found), email)
             if found:
                 return found, None
         name = self._partner_name(vals)
@@ -185,7 +186,7 @@ class MembershipImport(models.TransientModel):
             if len(found) == 1:
                 return found, None
             if len(found) > 1:
-                return Partner, _("%s contacts s'appellent %s au %s", len(found), name, vals["zip"])
+                return Partner, _("%s contacts are named %s at %s", len(found), name, vals["zip"])
         return Partner, None
 
     def _partner_name(self, vals):
@@ -246,14 +247,14 @@ class MembershipImport(models.TransientModel):
         else:
             pvals = self._partner_vals(vals, is_company)
             if not pvals.get("name"):
-                raise UserError(_("Ligne sans nom."))
+                raise UserError(_("Row without a name."))
             partner = self.env["res.partner"].create(pvals)
             outcome.append("partners_created")
         if vals.get("member_number") and not partner.member_number:
             clash = self.env["res.partner"].with_context(active_test=False).search(
                 [("member_number", "=", vals["member_number"])], limit=1)
             if clash:
-                raise UserError(_("Le numéro %s appartient déjà à %s.", vals["member_number"], clash.name))
+                raise UserError(_("Number %s already belongs to %s.", vals["member_number"], clash.name))
             partner.sudo().member_number = vals["member_number"]
 
         date_start = self._parse_date(vals.get("date_start")) or today
@@ -314,29 +315,30 @@ class MembershipImport(models.TransientModel):
         return outcome
 
     def _report(self, stats, problems, unknown, total, applied):
-        title = _("Import fait") if applied else _("Aperçu : rien n'a été écrit")
+        title = _("Import done") if applied else _("Preview: nothing was "
+                                                   "written")
         rows = [
-            (_("Lignes lues"), total),
-            (_("Contacts retrouvés"), stats["partners_matched"]),
-            (_("Contacts créés"), stats["partners_created"]),
-            (_("Adhésions créées"), stats["created"]),
-            (_("dont déjà échues (aucun rappel)"), stats["expired"]),
-            (_("Adhésions mises à jour (même référence)"), stats["updated"]),
-            (_("Déjà au registre pour cette période"), stats["duplicates"]),
-            (_("Lignes écartées"), len(problems)),
+            (_("Rows read"), total),
+            (_("Contacts matched"), stats["partners_matched"]),
+            (_("Contacts created"), stats["partners_created"]),
+            (_("Memberships created"), stats["created"]),
+            (_("of which already expired (no reminder)"), stats["expired"]),
+            (_("Memberships updated (same reference)"), stats["updated"]),
+            (_("Already in the register for this period"), stats["duplicates"]),
+            (_("Rows skipped"), len(problems)),
         ]
         html = Markup("<h4>%s</h4><table class='table table-sm'>") % title
         for label, value in rows:
             html += Markup("<tr><td>%s</td><td class='text-end'>%s</td></tr>") % (label, value)
         html += Markup("</table>")
         if problems:
-            html += Markup("<p><b>%s</b></p><ul>") % _("Lignes écartées")
+            html += Markup("<p><b>%s</b></p><ul>") % _("Rows skipped")
             for number, reason in problems:
-                html += Markup("<li>%s %s : %s</li>") % (_("Ligne"), number, reason)
+                html += Markup("<li>%s %s : %s</li>") % (_("Row"), number, reason)
             html += Markup("</ul>")
         if unknown:
             html += Markup("<p class='text-muted'>%s %s</p>") % (
-                _("Colonnes ignorées :"), escape(", ".join(unknown)))
+                _("Ignored columns:"), escape(", ".join(unknown)))
         return html
 
     def action_preview(self):
