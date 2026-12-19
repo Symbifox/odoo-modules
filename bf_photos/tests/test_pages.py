@@ -399,7 +399,7 @@ class TestPagesHttp(HttpCase):
         r = self.url_open(f"/photos/s/{self.token}")
         self.assertEqual(r.status_code, 200)
         text = r.text
-        i7, i9, nodate = text.index('data-date="2026-12-07"'), text.index('data-date="2026-12-09"'), text.index("No date")
+        i7, i9, nodate = text.index('data-key="2026-12-07"'), text.index('data-key="2026-12-09"'), text.index("No date")
         self.assertLess(i7, i9, "oldest day first")
         self.assertLess(i9, nodate, "undated last")
         self.assertIn('data-ratio="0.75"', text)

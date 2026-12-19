@@ -24,6 +24,7 @@ import { Component, onMounted, onPatched, onWillStart, onWillUnmount, useRef, us
 import { loadCSS, loadJS } from "@web/core/assets";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
+import { user } from "@web/core/user";
 import { _t } from "@web/core/l10n/translation";
 import { formatDate } from "@web/core/l10n/dates";
 import { escape } from "@web/core/utils/strings";
@@ -212,11 +213,14 @@ export class PhotoMosaic extends Component {
             loading: true,
         });
         onWillStart(async () => {
-            const [fieldsInfo, storages] = await Promise.all([
+            const [fieldsInfo, storages, pages] = await Promise.all([
                 this.orm.call("bf.photo.contribution", "fields_get", [["state"]], { attributes: ["selection"] }),
                 this.orm.searchRead("bf.photo.storage", [], ["name"], { context: { active_test: false } }),
+                user.hasGroup("bf_photos.group_photo_pages"),
                 this.loadCounts(),
             ]);
+            // 18.0.12.0.0: "Put on a page" for the photo pages group only
+            this.canPages = pages;
             this.stateOptions = fieldsInfo.state.selection;
             this.state.storages = storages;
             if (!this.state.filter) {
@@ -901,6 +905,13 @@ export class PhotoMosaic extends Component {
 
     download(ids) {
         return downloadPhotos(this.services, ids);
+    }
+
+    putOnPage(ids) {
+        /* The selected photos onto a shared page, new or existing (bf.photo.page.pick). */
+        return this.action.doAction("bf_photos.action_page_pick", {
+            additionalContext: { default_contribution_ids: [...ids] },
+        });
     }
 
     unselectAll() {

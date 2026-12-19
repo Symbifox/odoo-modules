@@ -16,7 +16,9 @@ from odoo.exceptions import UserError
 from odoo.http import request
 
 from ..models.bf_photo_contribution import RETOUCHED_STATES
-from ..models.bf_photo_page import HOST_PARAM, PHOTO_EXT, SIZES, clean_path
+from ..models.bf_photo_page import (
+    HOST_PARAM, MAP_DECIMALS, RENDER_BUDGET, PHOTO_EXT, SIZES, clean_path, map_round,
+)
 
 HEADERS = {
     # The secret link must not leave in a Referer when a visitor follows a link to Pexels.
@@ -52,37 +54,83 @@ class BfPhotoPages(http.Controller):
         return page
 
     @staticmethod
-    def _sections(page):
-        """The page's photos by day of capture (author's time zone), oldest first; undated last."""
+    def _figures(page):
+        """{line id: what the page's script needs to group a photo any way}: its rank in time
+        among the dated photos (never the instant itself: the page tells the order, not the
+        hour), the keys of its day, month, year and place in the author's time zone,
+        their labels, and the rounded position when the page shows a map."""
         try:
             tz = ZoneInfo(page.user_id.tz or "UTC")
         except (ZoneInfoNotFoundError, ValueError):
             tz = ZoneInfo("UTC")
         locale = page.lang
-        days, undated = {}, []
-        for line in page.line_ids:
+        figures = {}
+        dated = sorted((line for line in page.line_ids if line.taken_at), key=lambda line: line.taken_at)
+        rank = {line.id: i for i, line in enumerate(dated)}
+        for seq, line in enumerate(page.line_ids):
+            fig = {"seq": seq, "t": "", "kday": "", "kmonth": "", "kyear": "", "lday": "", "lmonth": "",
+                   "mday": "", "dnum": "", "kplace": (line.place or "").strip(), "lat": "", "lon": ""}
             if line.taken_at:
-                day = line.taken_at.replace(tzinfo=timezone.utc).astimezone(tz).date()
-                days.setdefault(day, []).append(line)
-            else:
-                undated.append(line)
-        sections = []
-        for day in sorted(days):
-            lines = sorted(days[day], key=lambda line: (line.taken_at, line.sequence, line.id))
-            sections.append({"date": day.isoformat(), "lines": lines,
-                             "label": format_date(day, format="full", locale=locale),
-                             "month": format_date(day, format="LLL y", locale=locale),
-                             "day": str(day.day)})
-        if undated:
-            sections.append({"date": "", "lines": undated, "label": False, "month": "", "day": ""})
-        return sections
+                when = line.taken_at.replace(tzinfo=timezone.utc)
+                day = when.astimezone(tz).date()
+                fig.update(t=str(rank[line.id]), kday=day.isoformat(), kmonth=day.strftime("%Y-%m"),
+                           kyear=str(day.year), lday=format_date(day, format="full", locale=locale),
+                           lmonth=format_date(day, format="LLLL y", locale=locale),
+                           mday=format_date(day, format="LLL y", locale=locale), dnum=str(day.day))
+            if page.show_map and (line.map_lat or line.map_lon):
+                # rounded by the line itself: never better than about 1 km
+                fig.update(lat=f"{map_round(line.map_lat):.{MAP_DECIMALS}f}",
+                           lon=f"{map_round(line.map_lon):.{MAP_DECIMALS}f}")
+            figures[line.id] = fig
+        return figures
+
+    @staticmethod
+    def _sections(page, figures, by=None, order=None):
+        """The page's photos grouped `by` day, month, year or place, in `order` (asc or desc).
+
+        The page's script does the same when a visitor chooses another grouping: keep the two in
+        step (photo_page.js, regroup). Within a group, dated photos by instant, then the undated
+        ones; groups by key, a place by the instant of its first photo; the group without a date
+        or a place last.
+        """
+        by = by or page.group_by or "day"
+        desc = (order or page.sort_order) == "desc"
+        groups = {}
+        for line in page.line_ids:
+            fig = figures[line.id]
+            groups.setdefault(fig["k" + by], []).append(line)
+
+        def inner(lines):
+            dated = sorted((line for line in lines if figures[line.id]["t"]),
+                           key=lambda line: (int(figures[line.id]["t"]), figures[line.id]["seq"]), reverse=desc)
+            undated = sorted((line for line in lines if not figures[line.id]["t"]),
+                             key=lambda line: figures[line.id]["seq"])
+            return dated + undated
+
+        sections = [{"key": key, "lines": inner(lines)} for key, lines in groups.items()]
+        named = [sec for sec in sections if sec["key"]]
+        if by == "place":
+            def first(sec):
+                t = figures[sec["lines"][0].id]["t"]
+                return (0, -int(t) if desc else int(t), sec["key"]) if t else (1, 0, sec["key"])
+            named.sort(key=first)
+        else:
+            named.sort(key=lambda sec: sec["key"], reverse=desc)
+        for sec in named:
+            fig = figures[sec["lines"][0].id]
+            sec["label"] = {"day": fig["lday"], "month": fig["lmonth"], "year": fig["kyear"],
+                            "place": fig["kplace"]}[by]
+        return named + [dict(sec, label=False) for sec in sections if not sec["key"]]
 
     def _render(self, page, key, private):
-        page.line_ids._ensure_meta()
+        page.line_ids._ensure_meta(budget=RENDER_BUDGET)
         kind = "s" if private else "p"
+        figures = self._figures(page)
         html = request.env["ir.qweb"].with_context(lang=page.lang)._render("bf_photos.photo_page", {
             "page": page,
-            "sections": self._sections(page),
+            "figures": figures,
+            "sections": self._sections(page, figures),
+            "has_map": page.show_map and any(fig["lat"] for fig in figures.values()),
             "img": lambda line, size: f"/photos/i/{line.id}/{size}/{kind}/{key}",
             "private": private,
         })

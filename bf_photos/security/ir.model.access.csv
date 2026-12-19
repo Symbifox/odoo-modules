@@ -6,3 +6,4 @@ access_bf_photo_page_line_publisher,bf.photo.page.line publisher,model_bf_photo_
 access_bf_photo_page_add_publisher,bf.photo.page.add publisher,model_bf_photo_page_add,group_photo_pages,1,1,1,1
 access_bf_photo_enhance_user,bf.photo.enhance user,model_bf_photo_enhance,base.group_user,1,1,1,1
 access_bf_photo_storage_user,bf.photo.storage user,model_bf_photo_storage,base.group_user,1,1,1,1
+access_bf_photo_page_pick_publisher,bf.photo.page.pick publisher,model_bf_photo_page_pick,group_photo_pages,1,1,1,1

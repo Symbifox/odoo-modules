@@ -2,7 +2,9 @@
 <odoo>
     <!-- A standalone page: no website module, no backend assets, no tracker.
          Rows of equal height, each photo as wide as its shape asks (like Nextcloud
-         Memories), by day of capture, with a date scroller on the right. -->
+         Memories), grouped by day, month, year or place (the author's default, the visitor's
+         choice), with a scroller on the right and, when the author turns it on, a map whose
+         positions are rounded to about 1 km. -->
     <template id="photo_page" name="Photos: shared page">
         <html t-att-lang="page.lang.replace('_', '-')">
             <head>
@@ -21,7 +23,22 @@
                              justify-content: space-between; margin-bottom: 1rem; }
                     h1 { font-weight: 600; margin: 0; }
                     .intro { white-space: pre-line; max-width: 70ch; opacity: .85; margin: .5rem 0 0; }
-                    .size { display: flex; align-items: center; gap: .5rem; font-size: .85rem; opacity: .8; }
+                    .size, .ctl { display: flex; align-items: center; gap: .5rem; font-size: .85rem; opacity: .85; }
+                    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+                    .ctl select, #mapbtn { font: inherit; color: inherit; background: Canvas; padding: .2rem .5rem;
+                                           border: 1px solid color-mix(in srgb, CanvasText 30%, transparent); border-radius: .4rem; }
+                    #mapbtn { cursor: pointer; }
+                    #mapbtn[aria-pressed="true"] { background: #29abe2; color: #fff; border-color: #29abe2; }
+                    #map { height: 60vh; min-height: 280px; margin-bottom: 1rem; border-radius: .5rem; z-index: 1; }
+                    #map[hidden] { display: none; }
+                    .pin { width: 52px; height: 52px; position: relative; }
+                    /* #map: Leaflet's own sheet sets marker images to width: auto (an oval otherwise) */
+                    #map .pin img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+                               border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); display: block; }
+                    .pin span { position: absolute; top: -4px; right: -4px; min-width: 1.4rem; padding: 0 .3rem;
+                                border-radius: .7rem; background: #29abe2; color: #fff; font-size: .75rem;
+                                line-height: 1.4rem; text-align: center; }
+                    .mapnote { font-size: .75rem; opacity: .7; margin: -.75rem 0 1rem; }
                     section { margin-top: 1.5rem; }
                     h2 { font-size: 1rem; font-weight: 600; margin: 0 0 .5rem; }
                     .rows { display: flex; flex-wrap: wrap; gap: var(--gap); }
@@ -33,7 +50,8 @@
                     #rail .tick { position: absolute; right: .6rem; width: .35rem; height: 1px;
                                   background: color-mix(in srgb, CanvasText 35%, transparent); }
                     #rail .tick.m { width: auto; height: auto; background: none; font-size: .7rem;
-                                    opacity: .75; transform: translateY(-50%); white-space: nowrap; }
+                                    opacity: .75; transform: translateY(-50%); white-space: nowrap;
+                                    max-width: 4.25rem; overflow: hidden; text-overflow: ellipsis; }
                     #rail .now { position: absolute; right: 0; width: 100%; height: 2px; background: #29abe2; }
                     #bubble { position: fixed; right: 3.75rem; padding: .2rem .6rem; border-radius: 1rem;
                               background: #29abe2; color: #fff; font-size: .8rem; pointer-events: none;
@@ -59,23 +77,52 @@
                             <h1 t-esc="page.name"/>
                             <p t-if="page.intro" class="intro" t-esc="page.intro"/>
                         </div>
-                        <label class="size">Size <input id="rowh" type="range" min="100" max="480" step="10"/></label>
+                        <div class="tools">
+                            <label class="ctl">Group by
+                                <select id="groupby">
+                                    <option value="day" t-att-selected="page.group_by == 'day'">Day</option>
+                                    <option value="month" t-att-selected="page.group_by == 'month'">Month</option>
+                                    <option value="year" t-att-selected="page.group_by == 'year'">Year</option>
+                                    <option value="place" t-att-selected="page.group_by == 'place'">Place</option>
+                                </select>
+                            </label>
+                            <label class="ctl">Order
+                                <select id="order">
+                                    <option value="asc" t-att-selected="page.sort_order != 'desc'">Oldest first</option>
+                                    <option value="desc" t-att-selected="page.sort_order == 'desc'">Newest first</option>
+                                </select>
+                            </label>
+                            <button t-if="has_map" id="mapbtn" type="button" aria-pressed="false" aria-controls="map">Map</button>
+                            <label class="size">Size <input id="rowh" type="range" min="100" max="480" step="10"/></label>
+                        </div>
                     </header>
-                    <section t-foreach="sections" t-as="sec" t-att-data-date="sec['date']"
-                             t-att-data-label="sec['label'] or ''" t-att-data-month="sec['month']"
-                             t-att-data-day="sec['day']">
+                    <t t-if="has_map">
+                        <div id="map" hidden=""/>
+                        <p id="mapnote" class="mapnote" hidden="">Positions are rounded to about 1 km.</p>
+                    </t>
+                    <div id="sections">
+                    <section t-foreach="sections" t-as="sec" t-att-data-key="sec['key']"
+                             t-att-data-label="sec['label'] or ''">
                         <h2 t-if="sec['label']" t-esc="sec['label']"/>
+                        <h2 t-elif="page.group_by == 'place'">No place</h2>
                         <h2 t-else="">No date</h2>
                         <div class="rows">
                             <figure t-foreach="sec['lines']" t-as="line" t-att-data-ratio="line.ratio or 1.5"
                                     t-att-data-full="img(line, 2048)" t-att-data-caption="line.caption or ''"
-                                    t-att-data-pub="line.public_url or ''" t-att-data-raw="line.raw_url or ''">
+                                    t-att-data-pub="line.public_url or ''" t-att-data-raw="line.raw_url or ''"
+                                    t-att-data-seq="figures[line.id]['seq']" t-att-data-t="figures[line.id]['t']"
+                                    t-att-data-kday="figures[line.id]['kday']" t-att-data-kmonth="figures[line.id]['kmonth']"
+                                    t-att-data-kyear="figures[line.id]['kyear']" t-att-data-kplace="figures[line.id]['kplace']"
+                                    t-att-data-lday="figures[line.id]['lday']" t-att-data-lmonth="figures[line.id]['lmonth']"
+                                    t-att-data-mday="figures[line.id]['mday']" t-att-data-dnum="figures[line.id]['dnum']"
+                                    t-att-data-lat="figures[line.id]['lat']" t-att-data-lon="figures[line.id]['lon']">
                                 <img t-att-srcset="'%s 512w, %s 2048w' % (img(line, 512), img(line, 2048))"
                                      t-att-src="img(line, 512)" sizes="300px"
                                      t-att-alt="line.alt_text or line.caption or ''" loading="lazy" decoding="async"/>
                             </figure>
                         </div>
                     </section>
+                    </div>
                 </main>
                 <div id="rail" aria-hidden="true"><div class="now"/></div>
                 <div id="bubble" hidden=""/>
@@ -88,6 +135,9 @@
                 </div>
                 <div id="label-pub" hidden="">See it on its platform</div>
                 <div id="label-raw" hidden="">Download the RAW</div>
+                <div id="label-nodate" hidden="">No date</div>
+                <div id="label-noplace" hidden="">No place</div>
+                <div id="label-photos" hidden="">%s photos</div>
                 <script src="/bf_photos/static/src/page/photo_page.js"/>
             </body>
         </html>

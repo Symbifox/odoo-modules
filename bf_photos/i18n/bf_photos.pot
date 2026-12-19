@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 01:21+0000\n"
-"PO-Revision-Date: 2026-12-17 01:21+0000\n"
+"POT-Creation-Date: 2026-12-19 01:42+0000\n"
+"PO-Revision-Date: 2026-12-19 01:42+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -47,6 +47,12 @@ msgstr ""
 #. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "%(n)s already on it."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
 msgid "%(n)s left out: outside the folders a page may show."
 msgstr ""
 
@@ -62,6 +68,18 @@ msgstr ""
 msgid ""
 "%(n)s photo(s) in %(folder)s. Drag that folder onto pexels.com/upload, then "
 "mark them as sent."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "%(n)s photo(s) not read again in time: click again to go on."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "%(n)s photo(s) put on the page."
 msgstr ""
 
 #. module: bf_photos
@@ -115,6 +133,7 @@ msgstr ""
 #. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
 msgid "%s photos"
 msgstr ""
 
@@ -200,6 +219,31 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_storage.py:0
 msgid "A folder starts with /."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page__show_map
+msgid ""
+"A map of where the photos were taken, above them. Positions are rounded to "
+"about 1 km: the exact spot never reaches the page. The map's tiles come from"
+" OpenStreetMap, which sees the area shown. A RAW link is another matter: "
+"whoever has it downloads the file as it is, location included."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_pick__target__new
+msgid "A new page"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_pick__target__existing
+msgid "A page I have"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "A page can only be filled by its author."
 msgstr ""
 
 #. module: bf_photos
@@ -553,6 +597,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_import_form
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_enhance_form
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_page_add_form
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_pick_form
 msgid "Cancel"
 msgstr ""
 
@@ -609,6 +654,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_storage.py:0
 msgid "Choose the Nextcloud this folder is in."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "Choose the page to put the photos on."
 msgstr ""
 
 #. module: bf_photos
@@ -710,6 +761,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__create_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__create_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__create_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__create_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__create_uid
 msgid "Created by"
 msgstr ""
@@ -721,6 +773,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__create_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__create_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__create_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__create_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__create_date
 msgid "Created on"
 msgstr ""
@@ -779,6 +832,13 @@ msgid "Dark: lift the shadows"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__group_by__day
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_pick__group_by__day
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "Day"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__interval_type__days
 msgid "Days"
 msgstr ""
@@ -803,6 +863,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__display_name
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__display_name
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__display_name
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__display_name
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__display_name
 msgid "Display Name"
 msgstr ""
@@ -1055,6 +1116,12 @@ msgstr ""
 #. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "Give the new page a title."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
 msgid "Give the path of the RAW first."
 msgstr ""
 
@@ -1081,6 +1148,9 @@ msgid "Green label"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__group_by
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__group_by
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
 msgid "Group by"
 msgstr ""
@@ -1098,6 +1168,13 @@ msgid "Hours"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page__group_by
+msgid ""
+"How the page groups its photos when it opens. A visitor can choose another "
+"grouping and order on their side."
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__edit_hue
@@ -1111,6 +1188,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__id
 msgid "ID"
 msgstr ""
@@ -1228,6 +1306,11 @@ msgid "Kept"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__picked
+msgid "Kept by hand"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
 msgid "Kept · waiting for retouch"
@@ -1278,6 +1361,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__write_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__write_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__write_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__write_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__write_uid
 msgid "Last Updated by"
 msgstr ""
@@ -1289,6 +1373,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__write_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__write_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__write_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__write_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__write_date
 msgid "Last Updated on"
 msgstr ""
@@ -1306,6 +1391,11 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__latitude
 msgid "Latitude"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__map_lat
+msgid "Latitude (about 1 km)"
 msgstr ""
 
 #. module: bf_photos
@@ -1360,10 +1450,17 @@ msgid "Longitude"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__map_lon
+msgid "Longitude (about 1 km)"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/view_switcher.js:0
 #: model:ir.actions.client,name:bf_photos.action_photos_map
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__show_map
 #: model:ir.ui.menu,name:bf_photos.menu_map
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
 msgid "Map"
 msgstr ""
 
@@ -1395,6 +1492,13 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__interval_type__minutes
 msgid "Minutes"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__group_by__month
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_pick__group_by__month
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "Month"
 msgstr ""
 
 #. module: bf_photos
@@ -1473,6 +1577,12 @@ msgstr ""
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
 msgid "New secret link"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__sort_order__desc
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "Newest first"
 msgstr ""
 
 #. module: bf_photos
@@ -1647,6 +1757,11 @@ msgid ""
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "No place"
+msgstr ""
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
 msgid "No public page yet"
 msgstr ""
@@ -1697,6 +1812,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 msgid "Oldest asked: %s UTC"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__sort_order__asc
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "Oldest first"
 msgstr ""
 
 #. module: bf_photos
@@ -1794,9 +1915,9 @@ msgid "Open the public page"
 msgstr ""
 
 #. module: bf_photos
-#. odoo-javascript
-#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
-msgid "Sort by"
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__sort_order
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "Order"
 msgstr ""
 
 #. module: bf_photos
@@ -1829,6 +1950,7 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__page_id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__page_id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__page_id
 msgid "Page"
 msgstr ""
 
@@ -1894,6 +2016,7 @@ msgstr ""
 
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__photo_count
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__photo_count
 msgid "Photo Count"
 msgstr ""
 
@@ -1948,6 +2071,7 @@ msgstr ""
 #: model:ir.actions.client,name:bf_photos.action_candidates_mosaic
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_enhance__contribution_ids
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__line_ids
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__contribution_ids
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__photo_count
 #: model:ir.ui.menu,name:bf_photos.menu_candidates
 #: model:ir.ui.menu,name:bf_photos.menu_photos_root
@@ -2007,6 +2131,14 @@ msgid "Pipeline"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__place
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__group_by__place
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_pick__group_by__place
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "Place"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__platform
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__platform
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__platform
@@ -2032,6 +2164,11 @@ msgstr ""
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
 msgid "Position"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "Positions are rounded to about 1 km."
 msgstr ""
 
 #. module: bf_photos
@@ -2111,10 +2248,8 @@ msgid ""
 msgstr ""
 
 #. module: bf_photos
-#. odoo-javascript
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
-#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__published
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution_import__state__published
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
@@ -2144,6 +2279,36 @@ msgstr ""
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__color__purple
 msgid "Purple"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: model:ir.actions.act_window,name:bf_photos.action_page_pick
+msgid "Put on a page"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_line__picked
+msgid ""
+"Put on the page from the mosaic or a list: a page that follows a platform "
+"keeps it, whatever the photo's status. Untick it to let the page follow the "
+"photo's status again."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model,name:bf_photos.model_bf_photo_page_pick
+msgid "Put photos on a page"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__target
+msgid "Put them on"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_pick_form
+msgid "Put them on the page"
 msgstr ""
 
 #. module: bf_photos
@@ -2324,10 +2489,8 @@ msgid "Sent on"
 msgstr ""
 
 #. module: bf_photos
-#. odoo-javascript
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
-#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
 msgid "Sent · in review"
 msgstr ""
@@ -2464,6 +2627,12 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__slug
 msgid "Slug"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Sort by"
 msgstr ""
 
 #. module: bf_photos
@@ -2653,6 +2822,13 @@ msgstr ""
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
 msgid "The last retouch failed:"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_pick_form
+msgid ""
+"The new page is shared by private link, unpublished: publish it from its "
+"form when it is ready."
 msgstr ""
 
 #. module: bf_photos
@@ -2887,11 +3063,23 @@ msgid "Thumbnail"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__name
+msgid "Title of the new page"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
 #: model:ir.actions.act_window,name:bf_photos.action_candidates
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
 msgid "To consider"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_line__place
+msgid ""
+"Town or neighbourhood, for grouping by place. Filled from the photo's entry "
+"or its file name (…__Pine-Hill.jpg); yours to change."
 msgstr ""
 
 #. module: bf_photos
@@ -3101,6 +3289,13 @@ msgid "X"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__group_by__year
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_pick__group_by__year
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "Year"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__color__yellow
@@ -3115,6 +3310,11 @@ msgstr ""
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
 msgid "e.g. My photos on Pexels"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_pick_form
+msgid "e.g. Road trip, December 2026"
 msgstr ""
 
 #. module: bf_photos
@@ -3138,6 +3338,14 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "photo(s)"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_pick_form
+msgid ""
+"photo(s). Each goes on the page as its retouched version when there is one, "
+"otherwise as its original. The page shows Nextcloud's previews, without "
+"their location; nothing is copied."
 msgstr ""
 
 #. module: bf_photos

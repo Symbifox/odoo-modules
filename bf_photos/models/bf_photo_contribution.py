@@ -223,7 +223,8 @@ class BfPhotoContribution(models.Model):
         string="Retouch etag", readonly=True, copy=False,
         help="The Nextcloud etag of the file the retouch last wrote. A file changed since "
              "(retouched by hand) is never overwritten by a later retouch.")
-    # Where the photo was taken, read from Nextcloud. Private: never shown on a page.
+    # Where the photo was taken, read from Nextcloud. Private: a page only ever shows it rounded
+    # to about 1 km (bf.photo.page.line map_lat/map_lon), and only when its author turns the map on.
     latitude = fields.Float(digits=(10, 7), readonly=True, copy=False)
     longitude = fields.Float(digits=(10, 7), readonly=True, copy=False)
     altitude = fields.Float(digits=(8, 1), readonly=True, copy=False)

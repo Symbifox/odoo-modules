@@ -42,6 +42,9 @@
                         </group>
                         <group>
                             <field name="lang"/>
+                            <field name="group_by"/>
+                            <field name="sort_order"/>
+                            <field name="show_map"/>
                             <field name="follow_platform"/>
                             <field name="url" widget="url" invisible="not url"/>
                             <field name="active" invisible="1"/>
@@ -55,6 +58,8 @@
                                     <field name="sequence" widget="handle"/>
                                     <field name="nc_path"/>
                                     <field name="caption"/>
+                                    <field name="place" optional="show"/>
+                                    <field name="picked" optional="hide" widget="boolean_toggle"/>
                                     <field name="alt_text"/>
                                     <field name="public_url" widget="url"/>
                                     <field name="raw_path" optional="show"/>
@@ -86,6 +91,40 @@
                 </footer>
             </form>
         </field>
+    </record>
+
+    <record id="view_page_pick_form" model="ir.ui.view">
+        <field name="name">bf.photo.page.pick.form</field>
+        <field name="model">bf.photo.page.pick</field>
+        <field name="arch" type="xml">
+            <form>
+                <p><field name="photo_count" class="fw-bold"/> photo(s). Each goes on the page as its retouched version when there is one, otherwise as its original. The page shows Nextcloud's previews, without their location; nothing is copied.</p>
+                <group>
+                    <field name="contribution_ids" invisible="1"/>
+                    <field name="target" widget="radio"/>
+                    <field name="name" invisible="target != 'new'" required="target == 'new'"
+                           placeholder="e.g. Road trip, December 2026"/>
+                    <field name="group_by" invisible="target != 'new'"/>
+                    <field name="page_id" invisible="target != 'existing'" required="target == 'existing'"
+                           domain="[('user_id', '=', uid)]" options="{'no_create': True}"/>
+                </group>
+                <p class="text-muted" invisible="target != 'new'">The new page is shared by private link, unpublished: publish it from its form when it is ready.</p>
+                <footer>
+                    <button name="action_put" type="object" string="Put them on the page" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_page_pick" model="ir.actions.act_window">
+        <field name="name">Put on a page</field>
+        <field name="res_model">bf.photo.page.pick</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_bf_photo_contribution"/>
+        <field name="binding_view_types">list,kanban</field>
+        <field name="groups_id" eval="[(4, ref('group_photo_pages'))]"/>
     </record>
 
     <record id="action_pages" model="ir.actions.act_window">

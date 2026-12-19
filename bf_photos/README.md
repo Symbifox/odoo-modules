@@ -124,7 +124,8 @@ thumbnail).
   longitude, altitude, read by the proposal script) show on an OpenStreetMap
   map, grouped when close; a pin opens the viewer. Tiles come from
   tile.openstreetmap.org, which sees the area shown, like any map, but no file
-  and no pin; the position is never put on a shared page. The map library, Leaflet 1.9.4 (BSD-2-Clause), is
+  and no pin. A shared page shows a map only when its author turns it on, and
+  then with positions rounded to about 1 km (see Shared pages). The map library, Leaflet 1.9.4 (BSD-2-Clause), is
   bundled in `static/lib/leaflet` and loaded only when the map opens.
 
 ### Pipeline
@@ -213,10 +214,37 @@ once the household's privacy assessment is done, published to everyone.
 - **Bounded.** A page shows images from the folders of `bf_photos.page_roots`
   only (one per line; `/Photos` and `/Documents/Pexels` by default), JPEG, HEIC, PNG or WebP; anything else is
   refused, so the relay cannot serve another file of the account.
-- **Layout.** The same justified rows as the mosaic, by day of capture (read in
-  Nextcloud, in the author's time zone, oldest first; undated photos last), a
-  size slider, a date scroller and a viewer. A private page is not indexed and
-  never sends its address in a Referer.
+- **Put on a page.** Select photos in the mosaic (or in the list) and **Put on a
+  page**: a new page, private and unpublished, or one you already have. A photo
+  put there by hand stays on a page that follows a platform, whatever its
+  status; one the page had let go is put back. Each
+  photo goes on as its retouched version when there is one, otherwise as its
+  original (a retouch made later does not follow by itself). Photos already on
+  the page, and photos outside the folders a page may show, are left out and
+  counted. The page's form opens.
+- **Layout.** The same justified rows as the mosaic, a size slider, a scroller
+  and a viewer. A private page is not indexed and never sends its address in a
+  Referer.
+- **Grouping.** By day, month, year or place, oldest or newest first: the
+  author sets how the page opens (**Group by**, **Order**), and a visitor can
+  choose otherwise on their side, without anything being written. Dates are
+  read in the author's time zone; a photo that came from the mosaic keeps the
+  capture instant of its entry, corrected by the ingestion (Nextcloud reads the
+  local time of a camera without a time zone as UTC). The place is the entry's,
+  or the one in the file name (`…__Pine-Hill.jpg`), and can be changed on the line.
+  Photos without a date, or a place, come last.
+- **Map** (off by default). When the author turns it on, a **Map** button shows
+  where the photos were taken, grouped when close; a pin opens the viewer.
+  Positions are **rounded to about 1 km** (two decimals of a degree) when they
+  are stored on the page's line, whoever writes them: the exact spot never
+  reaches the page, private or public, except through a **RAW link**, which
+  downloads the file as it is, location included. The page carries the order of
+  the photos, never their hour. They come from the photo's entry, or
+  from Nextcloud for a photo added by hand. The tiles come from
+  tile.openstreetmap.org, which sees the area shown and the site's name, never
+  the page's address. Leaflet is loaded only when the map opens; on the host of
+  the pages, `/bf_photos/static/lib/leaflet/` must be let through and the
+  Content-Security-Policy must allow images from `https://tile.openstreetmap.org`.
 - **Add my contributions** fills a page with the photos sent to a platform, with
   their alt text and their page there.
 - **Follows my published photos on** a platform keeps the page in step by
@@ -257,7 +285,24 @@ English, and French (Canada) in `i18n/fr_CA.po`.
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-17).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-18).
+
+## 18.0.12.0.0: pages from the mosaic, grouping and a map
+
+- **Put on a page** from the mosaic or the list: selected photos go on a new
+  page or one you have, retouched version first. Photos put there by hand stay
+  on a page that follows a platform.
+- A page groups by day, month, year or place, oldest or newest first. The
+  author sets how it opens; a visitor can choose otherwise without anything
+  being written.
+- An optional map on a page, off by default, with positions rounded to about
+  1 km when they are stored. The page carries the order of the photos, never
+  their hour.
+- **Refresh from Nextcloud** reads in bounded passes and says how many photos
+  are left; click again to go on. It now also reads the position.
+- The migration fills the place, rounded position and capture time of existing
+  lines; on a page already published, a place is kept only when it matches the
+  caption.
 
 ## 18.0.11.1.1: labels that read right in French
 

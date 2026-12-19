@@ -1,13 +1,85 @@
-/* bf_photos: shared photo page (justified rows, date scroller, viewer). No dependency. */
+/* bf_photos: shared photo page (justified rows, grouping, date scroller, viewer, map). No dependency.
+
+   18.0.12.0.0: the page opens grouped as its author chose (day, month, year or place, oldest or
+   newest first); a visitor may choose another grouping or order, on their side only. The groups
+   are rebuilt here from each photo's data, with the same rules as the server (controllers/pages.py,
+   _sections): keep the two in step. The map, when the author turned it on, loads Leaflet only once
+   opened; its positions come rounded to about 1 km from the server, never better. */
 (function () {
     "use strict";
-    var KEY = "bfPhotosRowHeight", GAP = 4;
+    var KEY = "bfPhotosRowHeight", GAP = 4, CLUSTER_PX = 64;
+    var TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+    var LEAFLET = "/bf_photos/static/lib/leaflet/leaflet";
     var slider = document.getElementById("rowh");
     var stored = parseInt(localStorage.getItem(KEY), 10);
     var H = stored || (window.innerWidth < 600 ? 150 : 240);
     slider.value = H;
+    var box = document.getElementById("sections");
+    var groupSel = document.getElementById("groupby"), orderSel = document.getElementById("order");
+    function text(id) { var el = document.getElementById(id); return el ? el.textContent : ""; }
+    var labels = { pub: text("label-pub"), raw: text("label-raw"), nodate: text("label-nodate"),
+                   noplace: text("label-noplace"), photos: text("label-photos") };
     var figs = Array.prototype.slice.call(document.querySelectorAll("figure"));
+    figs.forEach(function (f) { f._seq = parseInt(f.dataset.seq, 10) || 0; });
 
+    // --- grouping ----------------------------------------------------------
+    // the photo's rank in time among the dated ones (the page never carries the hour)
+    function instant(f) { return f.dataset.t ? parseInt(f.dataset.t, 10) : null; }
+    function byKey(a, b) { return a.key < b.key ? -1 : (a.key > b.key ? 1 : 0); }
+    function regroup(by, order) {
+        // a Map: a place may be called anything, "__proto__" or "hasOwnProperty" included
+        var desc = order === "desc", groups = new Map(), list = [];
+        figs.forEach(function (f) {
+            var k = f.dataset["k" + by] || "";
+            if (!groups.has(k)) { groups.set(k, { key: k, figs: [] }); list.push(groups.get(k)); }
+            groups.get(k).figs.push(f);
+        });
+        list.forEach(function (g) {
+            var dated = g.figs.filter(function (f) { return instant(f) !== null; });
+            var undated = g.figs.filter(function (f) { return instant(f) === null; });
+            dated.sort(function (a, b) {
+                var d = (instant(a) - instant(b)) || (a._seq - b._seq);
+                return desc ? -d : d;
+            });
+            undated.sort(function (a, b) { return a._seq - b._seq; });
+            g.figs = dated.concat(undated);
+        });
+        var named = list.filter(function (g) { return g.key; });
+        var nameless = list.filter(function (g) { return !g.key; });
+        if (by === "place") {
+            named.sort(function (a, b) {
+                var ta = instant(a.figs[0]), tb = instant(b.figs[0]);
+                if ((ta === null) !== (tb === null)) { return ta === null ? 1 : -1; }
+                if (ta !== null && ta !== tb) { return desc ? tb - ta : ta - tb; }
+                return byKey(a, b);
+            });
+        } else {
+            named.sort(function (a, b) { return desc ? byKey(b, a) : byKey(a, b); });
+        }
+        box.textContent = "";
+        named.concat(nameless).forEach(function (g) {
+            var first = g.figs[0].dataset, sec = document.createElement("section");
+            var label = !g.key ? (by === "place" ? labels.noplace : labels.nodate)
+                : ({ day: first.lday, month: first.lmonth, year: g.key, place: g.key })[by];
+            sec.dataset.key = g.key;
+            sec.dataset.label = label;
+            // the scroller's marks: the month of a day (its number when all are in one month), else the group
+            sec.dataset.mark = !g.key ? "" : (by === "day" ? first.mday : label);
+            sec.dataset.day = by === "day" && g.key ? first.dnum : "";
+            var h2 = document.createElement("h2");
+            h2.textContent = label;
+            var rows = document.createElement("div");
+            rows.className = "rows";
+            g.figs.forEach(function (f) { rows.appendChild(f); });
+            sec.appendChild(h2);
+            sec.appendChild(rows);
+            box.appendChild(sec);
+        });
+        figs = Array.prototype.slice.call(box.querySelectorAll("figure"));
+        layout();
+    }
+
+    // --- justified rows ----------------------------------------------------
     function place(row, h) {
         row.forEach(function (f) {
             var w = Math.floor(f._r * h * 100) / 100;
@@ -17,9 +89,9 @@
         });
     }
     function layout() {
-        document.querySelectorAll(".rows").forEach(function (box) {
-            var W = box.clientWidth - 1, row = [], sum = 0;
-            Array.prototype.forEach.call(box.children, function (f) {
+        document.querySelectorAll(".rows").forEach(function (rowsBox) {
+            var W = rowsBox.clientWidth - 1, row = [], sum = 0;
+            Array.prototype.forEach.call(rowsBox.children, function (f) {
                 f._r = Math.min(Math.max(parseFloat(f.dataset.ratio) || 1.5, 0.2), 6);
                 row.push(f);
                 sum += f._r;
@@ -31,23 +103,26 @@
         buildRail();
     }
 
-    // --- date scroller -----------------------------------------------------
+    // --- scroller ----------------------------------------------------------
     var rail = document.getElementById("rail"), now = rail.firstElementChild;
     var bubble = document.getElementById("bubble"), secs = [];
     function buildRail() {
         Array.prototype.slice.call(rail.querySelectorAll(".tick")).forEach(function (t) { t.remove(); });
         var total = document.documentElement.scrollHeight;
-        var all = Array.prototype.slice.call(document.querySelectorAll("section"));
-        var months = {};
-        all.forEach(function (s) { if (s.dataset.month) { months[s.dataset.month] = 1; } });
-        var oneMonth = Object.keys(months).length <= 1, last = null;
+        var all = Array.prototype.slice.call(box.querySelectorAll("section"));
+        var marks = {};
+        all.forEach(function (s) { if (s.dataset.mark) { marks[s.dataset.mark] = 1; } });
+        var oneMark = Object.keys(marks).length <= 1, last = null, lastTop = -100;
         secs = all.map(function (s) { return { top: s.offsetTop, el: s }; });
         secs.forEach(function (x) {
-            var t = document.createElement("div");
+            var t = document.createElement("div"), top = 100 * x.top / total;
             t.className = "tick";
-            t.style.top = (100 * x.top / total) + "%";
-            var mark = oneMonth ? x.el.dataset.day : x.el.dataset.month;
-            if (mark && mark !== last) { t.className = "tick m"; t.textContent = mark; last = mark; }
+            t.style.top = top + "%";
+            var mark = oneMark && x.el.dataset.day ? x.el.dataset.day : x.el.dataset.mark;
+            // a label too close to the one above it is left out (the tick and the bubble stay)
+            if (mark && mark !== last && top - lastTop >= 2.5) {
+                t.className = "tick m"; t.textContent = mark; last = mark; lastTop = top;
+            }
             rail.appendChild(t);
         });
         moveNow();
@@ -83,12 +158,10 @@
     window.addEventListener("scroll", moveNow, { passive: true });
 
     // --- viewer ------------------------------------------------------------
-    var lb = document.getElementById("lb"), lbImg = lb.querySelector("img"), cap = lb.querySelector(".cap");
-    var labels = { pub: document.getElementById("label-pub").textContent,
-                   raw: document.getElementById("label-raw").textContent }, at = -1;
-    function link(href, text) {
+    var lb = document.getElementById("lb"), lbImg = lb.querySelector("img"), cap = lb.querySelector(".cap"), at = -1;
+    function link(href, label) {
         var a = document.createElement("a");
-        a.href = href; a.textContent = text; a.rel = "noopener noreferrer";
+        a.href = href; a.textContent = label; a.rel = "noopener noreferrer";
         return a;
     }
     function show(i) {
@@ -102,7 +175,10 @@
         lb.hidden = false;
     }
     function close() { lb.hidden = true; lbImg.removeAttribute("src"); }
-    figs.forEach(function (f, i) { f.addEventListener("click", function () { show(i); }); });
+    box.addEventListener("click", function (e) {
+        var f = e.target.closest("figure");
+        if (f) { show(figs.indexOf(f)); }
+    });
     lb.querySelector(".x").addEventListener("click", close);
     lb.querySelector(".prev").addEventListener("click", function () { show(at - 1); });
     lb.querySelector(".next").addEventListener("click", function () { show(at + 1); });
@@ -114,6 +190,95 @@
         if (e.key === "ArrowRight") { show(at + 1); }
     });
 
+    // --- map ---------------------------------------------------------------
+    var mapBtn = document.getElementById("mapbtn"), mapEl = document.getElementById("map");
+    var mapNote = document.getElementById("mapnote"), map = null, pins = null, leafletAsked = false;
+    function located() { return figs.filter(function (f) { return f.dataset.lat && f.dataset.lon; }); }
+    function point(f) { return [parseFloat(f.dataset.lat), parseFloat(f.dataset.lon)]; }
+    function loadLeaflet(done) {
+        if (window.L) { done(); return; }
+        if (leafletAsked) { return; }
+        leafletAsked = true;
+        var css = document.createElement("link");
+        css.rel = "stylesheet"; css.href = LEAFLET + ".css";
+        document.head.appendChild(css);
+        var js = document.createElement("script");
+        js.src = LEAFLET + ".js";
+        js.onload = done;
+        document.head.appendChild(js);
+    }
+    function drawPins() {
+        var L = window.L;
+        pins.clearLayers();
+        var zoom = map.getZoom(), cells = {};
+        located().forEach(function (f) {
+            var p = map.project(point(f), zoom);
+            var k = Math.floor(p.x / CLUSTER_PX) + ":" + Math.floor(p.y / CLUSTER_PX);
+            (cells[k] = cells[k] || []).push(f);
+        });
+        Object.keys(cells).forEach(function (k) {
+            var group = cells[k], lead = group[0];
+            var lat = 0, lon = 0;
+            group.forEach(function (f) { var q = point(f); lat += q[0]; lon += q[1]; });
+            var el = document.createElement("div");
+            el.className = "pin";
+            var img = document.createElement("img");
+            img.src = lead.firstElementChild.getAttribute("src");
+            img.alt = "";
+            el.appendChild(img);
+            if (group.length > 1) {
+                var n = document.createElement("span");
+                n.textContent = group.length;
+                el.appendChild(n);
+            }
+            var title = group.length > 1 ? labels.photos.replace("%s", group.length) : (lead.dataset.caption || "");
+            var marker = L.marker([lat / group.length, lon / group.length], {
+                icon: L.divIcon({ className: "", html: el, iconSize: [52, 52], iconAnchor: [26, 26] }),
+                title: title, keyboard: true,
+            }).addTo(pins);
+            marker.on("click", function () {
+                var same = group.every(function (f) { return f.dataset.lat === lead.dataset.lat && f.dataset.lon === lead.dataset.lon; });
+                if (group.length > 1 && !same && zoom < map.getMaxZoom()) {
+                    map.fitBounds(L.latLngBounds(group.map(point)), { padding: [60, 60], maxZoom: zoom + 3 });
+                } else {
+                    show(figs.indexOf(lead)); // the viewer moves on to the others from there
+                }
+            });
+        });
+    }
+    function drawMap() {
+        var L = window.L;
+        if (!L || map) { return; }
+        map = L.map(mapEl, { zoomControl: true });
+        L.tileLayer(TILES, {
+            // the tile server sees the area shown and this site's name, never the page's address
+            maxZoom: 16, referrerPolicy: "strict-origin",
+            attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>',
+        }).addTo(map);
+        map.attributionControl.setPrefix(false);
+        pins = L.layerGroup().addTo(map);
+        map.on("zoomend moveend", drawPins);
+        var pts = located().map(point);
+        map.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 13 });
+        drawPins();
+    }
+    if (mapBtn) {
+        mapBtn.addEventListener("click", function () {
+            var open = mapEl.hidden;
+            mapEl.hidden = !open;
+            mapNote.hidden = !open;
+            mapBtn.setAttribute("aria-pressed", open ? "true" : "false");
+            if (open) {
+                loadLeaflet(function () { drawMap(); if (map) { map.invalidateSize(); } });
+            }
+            buildRail();
+        });
+    }
+
+    // --- controls ----------------------------------------------------------
+    function regroupNow() { regroup(groupSel.value, orderSel.value); if (map) { drawPins(); } }
+    groupSel.addEventListener("change", regroupNow);
+    orderSel.addEventListener("change", regroupNow);
     slider.addEventListener("input", function () {
         H = parseInt(slider.value, 10);
         localStorage.setItem(KEY, H);
@@ -127,5 +292,6 @@
         }).observe(document.querySelector("main"));
     }
     window.addEventListener("load", buildRail);
-    layout();
+    // a browser may restore the visitor's last choice in the selects: shown as they say
+    regroup(groupSel.value, orderSel.value);
 }());

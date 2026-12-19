@@ -3,6 +3,8 @@ import logging
 import posixpath
 import re
 import secrets
+import time
+import unicodedata
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from urllib.parse import quote, unquote, urlsplit
@@ -13,7 +15,8 @@ from PIL import Image
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
-from .bf_photo_contribution import GONE_STATES, PLATFORMS, SYNCED, valid_public_url
+from .bf_photo_contribution import GONE_STATES, PLATFORMS, RETOUCHED_STATES, SYNCED, valid_public_url
+from .bf_photo_storage import position
 
 # The service account the public pages read Nextcloud with (an app password of
 # the household's account). System parameters: only an administrator reads them.
@@ -41,6 +44,49 @@ PHOTO_EXT = (".jpg", ".jpeg", ".heic", ".png", ".webp")
 RAW_EXT = (".dng", ".arw", ".cr2", ".cr3", ".nef", ".raf", ".orf", ".rw2", ".pef", ".srw")
 SIZES = (512, 2048)
 TIMEOUT = 30
+# Seconds of Nextcloud reading a request may spend on a page's photos (one PROPFIND each, and a
+# preview for a photo without a size): a large page is read over several visits, never in one
+# request that the worker's time limit would kill, rolled back, again and again.
+RENDER_BUDGET = 8
+REFRESH_BUDGET = 40
+# 18.0.12.0.0: how a page groups its photos, and in which order (the author's default; a visitor
+# changes it on their side, nothing written).
+GROUPINGS = [("day", "Day"), ("month", "Month"), ("year", "Year"), ("place", "Place")]
+ORDERS = [("asc", "Oldest first"), ("desc", "Newest first")]
+# A page's map never knows where a photo was taken to better than this many decimal places of a
+# degree: 0.01 is about 1 km. The line stores the rounded value only.
+MAP_DECIMALS = 2
+# The place in a photo's name, as the household's routine writes it: Name__Neighbourhood.jpg
+PLACE_RE = re.compile(r"__([^._/]+)")
+
+
+def map_round(value):
+    return round(value or 0.0, MAP_DECIMALS)
+
+
+def place_of(path):
+    """The place written in a photo's file name (…__Pine-Hill.jpg → Pine Hill), or False."""
+    m = PLACE_RE.search(posixpath.basename(path or ""))
+    place = m.group(1).replace("-", " ").strip() if m else ""
+    # Screenshot__2026-12-14.png: a date, not a place
+    return place if place and not re.fullmatch(r"[\d ]+", place) else False
+
+
+def page_path(contribution):
+    """The file of a contribution a page shows: the retouched version once there is one, else
+    the original. The same choice as the mosaic's viewer."""
+    retouched = contribution.state in RETOUCHED_STATES and contribution.nc_path
+    return (contribution.nc_path if retouched else contribution.source_path) or contribution.nc_path or False
+
+
+def line_values(contribution):
+    """What a page line takes from its contribution: place, rounded position, capture instant."""
+    vals = {"place": contribution.location or place_of(contribution.source_path or contribution.nc_path)}
+    if contribution.located:
+        vals.update(map_lat=map_round(contribution.latitude), map_lon=map_round(contribution.longitude))
+    if contribution.taken_at:
+        vals["taken_at"] = contribution.taken_at
+    return vals
 
 
 def clean_path(path, roots, extensions):
@@ -86,6 +132,17 @@ class BfPhotoPage(models.Model):
         help="The page shows, by itself, every photo of yours marked Published on this platform, "
              "with its page there: a photo marked Published joins it, one sent back to another "
              "status leaves it. Photos added by hand, without a contribution, stay.")
+    group_by = fields.Selection(
+        GROUPINGS, string="Group by", default="day", required=True,
+        help="How the page groups its photos when it opens. A visitor can choose another grouping "
+             "and order on their side.")
+    sort_order = fields.Selection(ORDERS, string="Order", default="asc", required=True)
+    show_map = fields.Boolean(
+        string="Map",
+        help="A map of where the photos were taken, above them. Positions are rounded to about "
+             "1 km: the exact spot never reaches the page. The map's tiles come from "
+             "OpenStreetMap, which sees the area shown. A RAW link is another matter: whoever has "
+             "it downloads the file as it is, location included.")
     photo_count = fields.Integer(compute="_compute_photo_count")
     url = fields.Char(string="Address", compute="_compute_url")
     active = fields.Boolean(default=True)
@@ -166,7 +223,9 @@ class BfPhotoPage(models.Model):
                 ("state", "=", "published"), ("nc_path", "!=", False)])
             published = published.filtered(lambda c, roots=roots: clean_path(c.nc_path, roots, PHOTO_EXT) == c.nc_path)
             tied = Line.search([("page_id", "=", page.id), ("contribution_id", "!=", False)])
+            # a photo put on the page by hand (from the mosaic) stays, whatever its status
             tied.filtered(lambda line, keep=published, p=page.follow_platform: line.active
+                          and not line.picked
                           and line.contribution_id.platform == p
                           and line.contribution_id not in keep).write({"active": False})
             by_contrib = {}
@@ -179,7 +238,7 @@ class BfPhotoPage(models.Model):
                 if not line:
                     new.append({"page_id": page.id, "nc_path": c.nc_path, "contribution_id": c.id,
                                 "caption": c.location or False, "alt_text": c.alt_text or False,
-                                "public_url": url})
+                                "public_url": url, **line_values(c)})
                     continue
                 vals = {} if line.active else {"active": True}
                 if line.nc_path != c.nc_path:
@@ -208,8 +267,17 @@ class BfPhotoPage(models.Model):
         return {"type": "ir.actions.act_url", "url": self.url, "target": "new"}
 
     def action_refresh_from_nextcloud(self):
-        self.line_ids._ensure_meta(force=True)
-        return True
+        """Read every photo again in Nextcloud: id, instant, shape, position. Bounded in time:
+        the photos read first come first; the notification says how many were left."""
+        lines = self.line_ids
+        # nothing is cleared beforehand: a file Nextcloud no longer finds at its path (moved,
+        # renamed) keeps the id its preview is still read by
+        left = len(lines - lines._ensure_meta(force=True, budget=REFRESH_BUDGET))
+        if not left:
+            return True
+        return {"type": "ir.actions.client", "tag": "display_notification", "params": {
+            "type": "info", "message": _(
+                "%(n)s photo(s) not read again in time: click again to go on.", n=left)}}
 
     def action_add_contributions(self):
         """Add the photos the author sent to the platform of the page's name: Pexels page, etc."""
@@ -275,10 +343,11 @@ class BfPhotoPage(models.Model):
         return self.env["ir.config_parameter"].sudo().get_param(RAW_ROOT_PARAM) or DEFAULT_RAW_ROOT
 
     def _nc_meta(self, path, measure=True):
-        """{fileid, taken_at, ratio} of a photo in Nextcloud, or {} when it is not found.
+        """{fileid, taken_at, ratio, gps} of a photo in Nextcloud, or {} when it is not found.
 
         Nextcloud gives the capture instant (EXIF, as a true UTC epoch) for every photo,
         and the size of JPEGs only: the ratio of the others is read on their preview.
+        ``gps`` is (latitude, longitude, altitude) or None: the caller rounds it before keeping it.
         """
         base, user, password = self._nc()
         path = self._nc_path(path)
@@ -286,7 +355,7 @@ class BfPhotoPage(models.Model):
             return {}
         body = ('<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns" '
                 'xmlns:nc="http://nextcloud.org/ns"><d:prop><oc:fileid/><nc:metadata-photos-size/>'
-                "<nc:metadata-photos-original_date_time/></d:prop></d:propfind>")
+                "<nc:metadata-photos-original_date_time/><nc:metadata-photos-gps/></d:prop></d:propfind>")
         r = requests.request(
             "PROPFIND", f"{base}/remote.php/dav/files/{quote(user, safe='')}{quote(path)}",
             auth=(user, password), headers={"Depth": "0"}, data=body, timeout=TIMEOUT)
@@ -297,7 +366,7 @@ class BfPhotoPage(models.Model):
         fid = node.text if node is not None and (node.text or "").isdigit() else False
         if not fid:
             return {}
-        meta = {"fileid": fid, "taken_at": False, "ratio": 0.0}
+        meta = {"fileid": fid, "taken_at": False, "ratio": 0.0, "gps": position(root)}
         when = root.find(".//{http://nextcloud.org/ns}metadata-photos-original_date_time")
         if when is not None and (when.text or "").isdigit():
             meta["taken_at"] = datetime.fromtimestamp(int(when.text), timezone.utc).replace(tzinfo=None)
@@ -406,6 +475,17 @@ class BfPhotoPageLine(models.Model):
         help="Path of the RAW kept for this photo (DNG and the like). Its link is permanent and "
              "anyone who has it downloads the file as it is, location included.")
     raw_url = fields.Char(string="RAW link", readonly=True, copy=False)
+    picked = fields.Boolean(
+        string="Kept by hand", copy=False,
+        help="Put on the page from the mosaic or a list: a page that follows a platform keeps it, "
+             "whatever the photo's status. Untick it to let the page follow the photo's status again.")
+    place = fields.Char(
+        help="Town or neighbourhood, for grouping by place. Filled from the photo's entry or its "
+             "file name (…__Pine-Hill.jpg); yours to change.")
+    # 18.0.12.0.0: where the photo was taken, ROUNDED to about 1 km whatever writes it (create and
+    # write round): the page's map can only ever show this. (0, 0) = no position.
+    map_lat = fields.Float(string="Latitude (about 1 km)", digits=(5, MAP_DECIMALS), readonly=True, copy=False)
+    map_lon = fields.Float(string="Longitude (about 1 km)", digits=(6, MAP_DECIMALS), readonly=True, copy=False)
 
     @api.constrains("nc_path")
     def _check_nc_path(self):
@@ -436,26 +516,79 @@ class BfPhotoPageLine(models.Model):
             if not valid_public_url(line.public_url):
                 raise ValidationError(_("A page on a platform starts with http:// or https://."))
 
+    @staticmethod
+    def _round_position(vals):
+        for key in ("map_lat", "map_lon"):
+            if key in vals:
+                vals[key] = map_round(vals[key])
+        return vals
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            self._round_position(vals)
+            if "place" not in vals and vals.get("nc_path"):
+                vals["place"] = place_of(vals["nc_path"])
+        return super().create(vals_list)
+
     def write(self, vals):
-        if "nc_path" in vals:
-            # another file: its id, date and shape are looked up again
-            vals.update(nc_fileid=False, taken_at=False, ratio=0.0)
+        vals = self._round_position(dict(vals))  # never the caller's dict
         if "raw_path" in vals:
             vals["raw_url"] = False  # the old link stays in Nextcloud until removed there
-        return super().write(vals)
+        changed = self.filtered(lambda line: "nc_path" in vals and line.nc_path != vals["nc_path"])
+        if not changed:
+            return super().write(vals)
+        if "place" not in vals:
+            # a place taken from the old file's name (or the entry) follows the file; one
+            # written by hand stays
+            for line in changed:
+                entry = line.contribution_id.sudo().location or False
+                if not line.place or line.place in (place_of(line.nc_path), entry):
+                    super(BfPhotoPageLine, line).write({"place": place_of(vals["nc_path"]) or entry})
+        # another file: its id, date, shape and position are looked up again
+        reset = dict(vals, nc_fileid=False, taken_at=False, ratio=0.0)
+        reset.setdefault("map_lat", 0.0)
+        reset.setdefault("map_lon", 0.0)
+        super(BfPhotoPageLine, changed).write(reset)
+        if self - changed:
+            super(BfPhotoPageLine, self - changed).write(vals)
+        return True
 
-    def _ensure_meta(self, force=False):
-        """Look the photos up in Nextcloud once: id, capture instant, shape. Kept afterwards."""
+    def _ensure_meta(self, force=False, budget=None):
+        """Look the photos up in Nextcloud once: id, capture instant, shape, position. Kept
+        afterwards. `budget`: seconds to spend at most; the lines left are read another time."""
+        start = time.monotonic()
+        seen = self.browse()
         for line in self:
             if line.nc_fileid and line.ratio and not force:
                 continue
+            if budget is not None and time.monotonic() - start > budget:
+                break
+            seen |= line
             try:
                 meta = line.page_id._nc_meta(line.nc_path)
             except (requests.RequestException, ET.ParseError, UserError):
                 continue
-            if meta:
-                line.sudo().write({"nc_fileid": meta["fileid"], "taken_at": meta["taken_at"],
-                                   "ratio": meta["ratio"]})
+            if not meta:
+                continue
+            vals = {"nc_fileid": meta["fileid"], "taken_at": meta["taken_at"], "ratio": meta["ratio"]}
+            contrib = line.contribution_id.sudo()
+            if contrib.taken_at:
+                # the entry's instant is the one the ingestion corrected: Nextcloud reads the
+                # local time of a camera without a time zone as UTC (13 h off in New Zealand)
+                vals["taken_at"] = contrib.taken_at
+            # the position of the file as it is now: the entry's, else Nextcloud's, else none (a
+            # position taken off the file leaves the page too)
+            if contrib.located:
+                vals.update(map_lat=contrib.latitude, map_lon=contrib.longitude)
+            elif meta["gps"]:
+                vals.update(map_lat=meta["gps"][0], map_lon=meta["gps"][1])
+            elif force:
+                # read again on purpose (Refresh): a position taken off the file leaves the page.
+                # On a first read, a position the line already has (from its entry) stays.
+                vals.update(map_lat=0.0, map_lon=0.0)
+            line.sudo().write(vals)  # rounded by write
+        return seen
 
     def _fileid(self):
         self.ensure_one()
@@ -510,11 +643,126 @@ class BfPhotoPageAdd(models.TransientModel):
                 continue
             lines.append({"page_id": page.id, "nc_path": c.nc_path, "contribution_id": c.id,
                           "caption": c.location or False, "alt_text": c.alt_text or False,
-                          "public_url": c.public_url or False})
-        self.env["bf.photo.page.line"].create(lines)._ensure_meta()
+                          "public_url": c.public_url or False, **line_values(c)})
+        self.env["bf.photo.page.line"].create(lines)._ensure_meta(budget=REFRESH_BUDGET)
         message = _("%(n)s photo(s) added.", n=len(lines))
         if skipped:
             message += " " + _("%(n)s left out: outside the folders a page may show.", n=skipped)
         return {"type": "ir.actions.client", "tag": "display_notification",
                 "params": {"message": message, "type": "success", "sticky": False,
                            "next": {"type": "ir.actions.act_window_close"}}}
+
+
+class BfPhotoPagePick(models.TransientModel):
+    """18.0.12.0.0: photos selected in the mosaic (or a list) put on a page, new or existing."""
+    _name = "bf.photo.page.pick"
+    _description = "Put photos on a page"
+
+    contribution_ids = fields.Many2many("bf.photo.contribution", string="Photos", required=True)
+    photo_count = fields.Integer(compute="_compute_photo_count")
+    target = fields.Selection([("new", "A new page"), ("existing", "A page I have")],
+                              string="Put them on", default="new", required=True)
+    page_id = fields.Many2one("bf.photo.page", string="Page", ondelete="cascade")
+    name = fields.Char(string="Title of the new page")
+    group_by = fields.Selection(GROUPINGS, string="Group by", default="day")
+
+    @api.depends("contribution_ids")
+    def _compute_photo_count(self):
+        for wiz in self:
+            wiz.photo_count = len(wiz.contribution_ids)
+
+    @api.constrains("page_id")
+    def _check_page_owner(self):
+        # the page's title would read back through the wizard otherwise (a Many2one shows its name)
+        for wiz in self.filtered("page_id"):
+            if wiz.page_id.sudo().user_id != self.env.user and not self.env.su:
+                raise AccessError(_("A page can only be filled by its author."))
+
+    @api.model
+    def default_get(self, fields_list):
+        res = super().default_get(fields_list)
+        ctx = self.env.context
+        if "contribution_ids" in fields_list and not res.get("contribution_ids") \
+                and ctx.get("active_model") == "bf.photo.contribution" and ctx.get("active_ids"):
+            res["contribution_ids"] = [(6, 0, ctx["active_ids"])]
+        return res
+
+    @api.model
+    def _free_slug(self, name):
+        base = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode().lower()).strip("-")[:60].strip("-") or "photos"
+        Page = self.env["bf.photo.page"].sudo().with_context(active_test=False)
+        slug, n = base, 2
+        while Page.search_count([("slug", "=", slug)]):
+            slug, n = f"{base}-{n}", n + 1
+        return slug
+
+    def action_put(self):
+        self.ensure_one()
+        # record rules: one's own photos and pages only, whatever ids the wizard was given
+        photos = self.env["bf.photo.contribution"].search(
+            [("id", "in", self.contribution_ids.ids)], order="taken_at, taken_on, filename, id")
+        if self.target == "existing":
+            page = self.env["bf.photo.page"].search([("id", "=", self.page_id.id)])
+            if not page:
+                raise UserError(_("Choose the page to put the photos on."))
+        else:
+            name = (self.name or "").strip()
+            if not name:
+                raise UserError(_("Give the new page a title."))
+            page = self.env["bf.photo.page"].create({
+                "name": name, "slug": self._free_slug(name), "group_by": self.group_by or "day",
+                "lang": "fr_CA" if (self.env.user.lang or "").startswith("fr") else "en_US"})
+        roots = page._roots()
+        lines = page.with_context(active_test=False).line_ids
+        by_contrib = {line.contribution_id.id: line for line in lines if line.contribution_id}
+        by_path = {line.nc_path: line for line in lines}
+        seq = max(lines.mapped("sequence") or [0])
+        new, outside, already, added = [], 0, 0, set()
+        back = self.env["bf.photo.page.line"]
+        for c in photos:
+            path = page_path(c)
+            shown = by_path.get(path)
+            if path in added or (shown and shown.active):
+                already += 1
+                if shown and shown.contribution_id == c and not shown.picked:
+                    shown.picked = True  # on the page by the platform it follows: by hand now
+                continue
+            known = by_contrib.get(c.id) or shown
+            if known and (known.active or known in back):
+                already += 1
+                if not known.picked:
+                    known.picked = True
+                continue
+            if known:
+                # archived (a following page let it go, or its entry left): put back, by hand now,
+                # as the photo is today (its retouch may have changed)
+                if not path or clean_path(path, roots, PHOTO_EXT) != path:
+                    outside += 1
+                    continue
+                if known.nc_path != path:
+                    known.nc_path = path
+                back |= known
+                added.add(path)
+                continue
+            if not path or clean_path(path, roots, PHOTO_EXT) != path:
+                outside += 1
+                continue
+            seq += 1
+            added.add(path)
+            new.append({"page_id": page.id, "sequence": seq, "nc_path": path, "contribution_id": c.id, "picked": True,
+                        "caption": c.location or False, "alt_text": c.alt_text or False,
+                        "public_url": c.public_url if valid_public_url(c.public_url) else False,
+                        **line_values(c)})
+        # the shape and file id are read when the page is first shown, not here: a few hundred
+        # PROPFIND would hold the request
+        self.env["bf.photo.page.line"].create(new)
+        back.write({"active": True, "picked": True})
+        message = _("%(n)s photo(s) put on the page.", n=len(new) + len(back))
+        if already:
+            message += " " + _("%(n)s already on it.", n=already)
+        if outside:
+            message += " " + _("%(n)s left out: outside the folders a page may show.", n=outside)
+        return {"type": "ir.actions.client", "tag": "display_notification",
+                "params": {"message": message, "type": "warning" if outside else "success", "sticky": bool(outside),
+                           "next": {"type": "ir.actions.act_window", "res_model": "bf.photo.page",
+                                    "res_id": page.id, "views": [[False, "form"]], "target": "current"}}}

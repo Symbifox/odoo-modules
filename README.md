@@ -59,7 +59,7 @@ files are the reference its geometry was calibrated against.
 
 ### Bundled JavaScript libraries
 
-Two modules vendor a JavaScript library rather than calling a CDN, for the same
+Three modules vendor a JavaScript library rather than calling a CDN, for the same
 reason: no visitor IP reaches a third party, and the version cannot change
 under the module's feet. Each library is under its own licence, **not** the one
 covering the module around it, and its module carries a `THIRD-PARTY.md` and the
@@ -69,10 +69,12 @@ full licence text beside the file:
 |---|---|---|---|
 | `bf_softphone` | JsSIP | 3.11.1 | The MIT License |
 | `bf_route` | Leaflet | 1.9.4 | BSD 2-Clause License |
+| `bf_photos` | Leaflet | 1.9.4 | BSD 2-Clause License |
 
 `bf_softphone` loads it lazily, only for a member of the phone group who opens
 the panel, so its 240 KB never enter the back-end bundle served to everyone.
-`bf_route` does the same with Leaflet, the first time a route map opens.
+`bf_route` does the same with Leaflet, the first time a route map opens, and
+`bf_photos` the first time its mosaic map or a shared page's map opens.
 
 ## Bundles (recommended starting point)
 
@@ -369,7 +371,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_persona` | Persona des contacts | 18.0.3.3.3 | BUSL-1.1 | What to know before writing to a contact: register and salutation, who belongs in copy and who must never be, and a relationship measured on the mail actually exchanged |
 | `bf_persona_cx` | Persona des contacts - expérience client | 18.0.1.1.1 | BUSL-1.1 | The contact's own feedback in the composer: last score with its comment, open complaints, and the relationship state that follows from them |
 | `bf_persona_privacy` | Persona des contacts — pont Vie privée (Loi 25) | 18.0.1.0.0 | BUSL-1.1 | Privacy bridge for contact personas: relationship-profile and payer-rating purpose in the register, retention from the end of the relationship, verified destruction recorded in the register, classifiable personas |
-| `bf_photos` | Photos | 18.0.11.1.1 | BUSL-1.1 | The household photo library in Nextcloud (Memories), and the register of photos shared with Pexels, Unsplash, Flickr and Wikimedia Commons |
+| `bf_photos` | Photos | 18.0.12.0.0 | BUSL-1.1 | The household photo library in Nextcloud (Memories), and the register of photos shared with Pexels, Unsplash, Flickr and Wikimedia Commons |
 | `bf_planogram` | Planograms | 18.0.1.0.2 | BUSL-1.1 | The shelf drawn from the records: fixtures, shelves, facings, capacity, and a version frozen for the round that counts it |
 | `bf_planogram_floorplan` | Planograms on the floor plan | 18.0.1.0.0 | BUSL-1.1 | Where the fixture stands, on the plan of the store, and what the plan says about what is on it |
 | `bf_policy` | Symbifox — Blue Fox OS Policy | 18.0.2.15.1 | BUSL-1.1 | Manage Blue Fox OS workstations from Odoo: install, sign-in, disk encryption, apps and browser policy served to each machine, with machine enrolment and disk-passphrase escrow |

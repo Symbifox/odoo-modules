@@ -1,6 +1,6 @@
 {
     "name": "Photos",
-    "version": "18.0.11.1.1",
+    "version": "18.0.12.0.0",
     "category": "Productivity",
     "summary": "The household photo library in Nextcloud (Memories), and the register of photos shared with Pexels, Unsplash, Flickr and Wikimedia Commons",
     "description": """
@@ -38,13 +38,16 @@ in Odoo: a photo library would turn a 0.4 GB household database into hundreds of
   come as one .zip, streamed from Nextcloud with its exact length, by parts of at
   most 300 MiB.
 * Map: photos with a position on an OpenStreetMap map (Leaflet 1.9.4, BSD-2-Clause,
-  bundled and loaded on demand). The position never reaches a shared page.
+  bundled and loaded on demand). A shared page shows a map only when its author
+  turns it on, with positions rounded to about 1 km.
 * Shared pages: a page of photos (private link, or public once the household's
   privacy assessment is done) served on its own host. Images are Nextcloud's
   previews, relayed by Odoo without their metadata; nothing is copied, and no
   share link exposes the original. A page can link to each photo's page on a
   platform and to the RAW kept for it, and can follow its author's published
-  photos on a platform by itself.
+  photos on a platform by itself. Photos selected in the mosaic are put on a new
+  or existing page in one step; a page groups them by day, month, year or place,
+  as its author sets it and as a visitor chooses.
 * The address comes from the system parameter ``bf_photos.nextcloud_url``, set when
   the household Nextcloud is put in service. Without it, the tile says the library
   is not open yet.

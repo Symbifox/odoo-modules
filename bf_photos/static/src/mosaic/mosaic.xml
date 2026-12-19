@@ -112,6 +112,8 @@
                     </t>
                     <button type="button" class="btn btn-sm btn-secondary" title="D"
                             t-on-click="() => this.download(selectedIds)">⬇ Download</button>
+                    <button t-if="canPages" type="button" class="btn btn-sm btn-secondary"
+                            t-on-click="() => this.putOnPage(selectedIds)">Put on a page</button>
                     <button type="button" class="btn btn-sm btn-link" t-on-click="unselectAll">Unselect all</button>
                 </t>
                 <div class="ms-auto d-flex align-items-center gap-2 small text-muted">
