@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_insurance_requirement_profile_agreement,bf.insurance.requirement.profile agreement user,bf_insurance.model_bf_insurance_requirement_profile,bf_agreement.group_bf_agreement_user,1,0,0,0
+access_bf_insurance_requirement_line_agreement,bf.insurance.requirement.line agreement user,bf_insurance.model_bf_insurance_requirement_line,bf_agreement.group_bf_agreement_user,1,0,0,0
