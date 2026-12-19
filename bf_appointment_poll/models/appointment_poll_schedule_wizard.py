@@ -43,7 +43,8 @@ class AppointmentPollScheduleWizard(models.TransientModel):
         poll = self.env["appointment.poll"].browse(
             valeurs.get("poll_id") or self.env.context.get("default_poll_id"))
         if poll.exists() and not valeurs.get("slot_id"):
-            meilleur = poll._ranked_slots().filtered("is_viable")[:1]
+            meilleur = poll._ranked_slots().filtered(
+                lambda s: s.is_viable and s.is_bookable)[:1]
             if meilleur:
                 valeurs["slot_id"] = meilleur.id
         return valeurs
@@ -54,6 +55,8 @@ class AppointmentPollScheduleWizard(models.TransientModel):
             lignes = []
             for rang, creneau in enumerate(assistant.poll_id._ranked_slots(), 1):
                 etat = []
+                if not creneau.is_bookable:
+                    etat.append(_("no longer bookable"))
                 if not creneau.is_viable:
                     etat.append(_("ruled out"))
                 elif creneau.is_complete:

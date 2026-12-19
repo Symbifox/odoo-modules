@@ -77,6 +77,26 @@
                               else ' n\'étaient plus libres au moment de l\'envoi. La liste ci-dessous est à jour.'"/>
                 </div>
 
+                <div t-if="refuses_fermees" class="alert alert-warning">
+                    <strong t-out="refuses_fermees"/>
+                    <t t-out="' answer(s) were not saved: those slots are no longer available. The list below is up to date.' if _en
+                              else ' réponse(s) non enregistrée(s) : ces plages ne sont plus disponibles. La liste ci-dessous est à jour.'"/>
+                </div>
+
+                <div t-if="tz_appareil" class="alert alert-info bf-poll-tz-appareil">
+                    <t t-out="'Times are shown in the time zone on file for you: ' if _en
+                              else 'Les heures sont affichées dans le fuseau inscrit à votre dossier : '"/>
+                    <strong t-out="tz_lecteur_ville"/>.
+                    <t t-out="' Your device reports another one: ' if _en
+                              else ' Votre appareil en indique un autre : '"/>
+                    <strong t-out="tz_appareil_ville"/>.
+                    <a t-attf-href="/appointment/poll/#{participant.access_token}?tz=#{tz_appareil}"
+                       class="alert-link d-block mt-1">
+                        <t t-out="'Show the times for my device' if _en
+                                  else 'Afficher les heures selon mon appareil'"/>
+                    </a>
+                </div>
+
                 <div t-if="attend_amorce" class="alert alert-secondary">
                     <t t-out="'The grid is not set yet. The person leading this will propose the slots, and you will get a new notice.' if _en
                               else 'La grille n\'est pas encore posée. La personne qui mène le dossier proposera les plages, et vous recevrez un nouvel avis.'"/>
@@ -158,12 +178,16 @@
                            t-att-value="request.csrf_token()"/>
 
                     <t t-foreach="slots" t-as="slot">
-                        <div class="bf-poll-slot">
+                        <t t-set="ferme" t-value="not slot.is_bookable"/>
+                        <div t-attf-class="bf-poll-slot#{' bf-poll-slot-ferme' if ferme else ''}">
                             <div class="bf-poll-slot-when">
                                 <span class="bf-poll-slot-day"
                                       t-out="slot.display_day(_en)"/>
                                 <span class="bf-poll-slot-time"
                                       t-out="slot.display_time()"/>
+                                <span t-if="ferme" class="bf-poll-slot-ferme-motif">
+                                    <t t-out="'No longer available' if _en else 'Plus disponible'"/>
+                                </span>
                             </div>
 
                             <div class="bf-poll-choices" role="radiogroup">
@@ -177,7 +201,7 @@
                                                t-attf-name="slot_#{slot.id}"
                                                t-att-value="choice[0]"
                                                t-att-checked="current == choice[0] or None"
-                                               t-att-disabled="lecture_seule or None"/>
+                                               t-att-disabled="lecture_seule or ferme or None"/>
                                         <span t-out="choice[1]"/>
                                     </label>
                                 </t>

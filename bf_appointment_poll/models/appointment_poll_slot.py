@@ -65,6 +65,13 @@ class AppointmentPollSlot(models.Model):
         string="Still viable",
         help="False as soon as a REQUIRED participant has answered No.",
     )
+    is_bookable = fields.Boolean(
+        compute="_compute_is_bookable",
+        string="Still bookable",
+        help="False when the availability calendar no longer offers this "
+             "slot: a closure, another appointment, or too close to now. "
+             "It can then no longer be voted on or scheduled.",
+    )
     is_complete = fields.Boolean(
         compute="_compute_is_complete",
         string="All required people have answered",
@@ -87,6 +94,17 @@ class AppointmentPollSlot(models.Model):
     # stocké en lisant simplement un compteur, ce qui produit des écritures
     # inattendues. `is_viable` est stocké (il sert au tri et aux domaines),
     # les compteurs ne le sont pas : ils vivent séparés.
+
+    def _compute_is_bookable(self):
+        """Non stocké, et SANS `depends` : la réponse change avec l'agenda
+        (une fermeture, un autre rendez-vous), que rien ici ne voit bouger.
+        Un calcul par sondage, pas par plage."""
+        for poll in self.poll_id:
+            fermees = poll._unbookable_slots()
+            for slot in self.filtered(lambda s: s.poll_id == poll):
+                slot.is_bookable = slot not in fermees
+        for slot in self.filtered(lambda s: not s.poll_id):
+            slot.is_bookable = True
 
     @api.depends("vote_ids.answer")
     def _compute_counts(self):

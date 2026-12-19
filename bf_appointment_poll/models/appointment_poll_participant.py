@@ -53,10 +53,19 @@ class AppointmentPollParticipant(models.Model):
     tz = fields.Selection(
         lambda self: [(t, t) for t in sorted(pytz.all_timezones)],
         string="Timezone",
-        help="The time zone in which this person reads times. Captured "
-             "from the browser when they use the link, otherwise taken "
-             "from their contact record. Failing that, the availability "
-             "calendar's, then the default time zone set in Settings.",
+        help="The time zone in which this person reads times. A zone "
+             "chosen on the voting page (or set here) comes first, then "
+             "the one on their contact record, then the one captured from "
+             "their browser. Failing that, the availability calendar's, "
+             "then the default time zone set in Settings.",
+    )
+    tz_chosen = fields.Boolean(
+        string="Time zone chosen",
+        default=False,
+        help="Checked when the time zone was chosen on purpose: by the "
+             "person on the voting page, or set here. Unchecked when it was "
+             "only captured from a browser, in which case the contact "
+             "record wins.",
     )
     required = fields.Boolean(
         string="Attendance required",
@@ -162,6 +171,11 @@ class AppointmentPollParticipant(models.Model):
                 vals["access_token"] = secrets.token_urlsafe(24)
             if not vals.get("name") and vals.get("email"):
                 vals["name"] = vals["email"].split("@")[0]
+            # Un fuseau ÉCRIT (fiche du participant, essai, import)
+            # est un choix. Seul le témoin du navigateur dit le contraire, et
+            # il passe `tz_chosen` lui-même.
+            if "tz" in vals and "tz_chosen" not in vals:
+                vals["tz_chosen"] = bool(vals["tz"])
         return super().create(vals_list)
 
     @api.depends("access_token")
@@ -190,12 +204,49 @@ class AppointmentPollParticipant(models.Model):
         type de rencontre, puis le fuseau par défaut des Paramètres.
         """
         self.ensure_one()
+        # Un fuseau seulement CAPTÉ passe après la fiche. Un organisateur qui
+        # ouvrait depuis un autre continent le lien d'une répondante y laissait
+        # le fuseau de SON navigateur, et la répondante voyait toutes les
+        # plages décalées. Le témoin
+        # dit où est l'appareil qui a ouvert le lien, pas qui le lit.
+        choisi = self.tz if self.tz_chosen else None
         return self.env["bf.timezone"].resolve([
-            self.tz,
+            choisi,
             self.partner_id.tz,
+            self.tz,
             self.poll_id.type_id.resource_calendar_id.tz
             if self.poll_id.type_id else None,
         ])
+
+    def _device_tz_differs(self, tzid, tz_lecteur):
+        """Le fuseau de l'appareil à PROPOSER, ou False.
+
+        La page s'affiche dans le fuseau de la fiche ; si l'appareil de qui la
+        lit annonce une autre heure, on le dit et on offre de basculer, au
+        lieu de choisir à sa place. Rien à dire quand la personne a déjà
+        choisi, ni quand les deux fuseaux donnent la même heure aujourd'hui
+        (Montréal et Toronto, par exemple).
+        """
+        self.ensure_one()
+        if self.tz_chosen or not tzid:
+            return False
+        propre = self.env["bf.timezone"].normalize_name(tzid)
+        if not propre or propre not in pytz.all_timezones or propre == tz_lecteur:
+            return False
+        try:
+            # 🔴 Un INSTANT UTC, converti dans chaque fuseau. `utcoffset(naïf)`
+            # lisait l'heure UTC comme une heure locale : il levait dans le trou
+            # de l'heure d'été et dans l'heure doublée (erreur 500 sur la page
+            # de vote, une heure par changement d'heure), et se trompait de
+            # décalage autour du changement.
+            maintenant = pytz.utc.localize(fields.Datetime.now())
+            if (maintenant.astimezone(pytz.timezone(propre)).utcoffset()
+                    == maintenant.astimezone(
+                        pytz.timezone(tz_lecteur)).utcoffset()):
+                return False
+        except (pytz.UnknownTimeZoneError, AttributeError, ValueError):
+            return False
+        return propre
 
     def _remember_tz(self, tzid):
         """Retient le fuseau du navigateur, sans jamais écraser un choix connu.
@@ -209,7 +260,7 @@ class AppointmentPollParticipant(models.Model):
                 continue
             propre = self.env["bf.timezone"].normalize_name(tzid)
             if propre and propre in pytz.all_timezones:
-                participant.sudo().tz = propre
+                participant.sudo().write({"tz": propre, "tz_chosen": False})
         return True
 
     def _set_tz(self, tzid):
@@ -225,7 +276,7 @@ class AppointmentPollParticipant(models.Model):
         propre = self.env["bf.timezone"].normalize_name(tzid or "")
         if not propre or propre not in pytz.all_timezones:
             return False
-        self.sudo().tz = propre
+        self.sudo().write({"tz": propre, "tz_chosen": True})
         return True
 
     @api.model
@@ -445,7 +496,19 @@ class AppointmentPollParticipant(models.Model):
             booking = participant.poll_id.booking_id
             valeurs = {}
             if booking:
-                piece = booking._get_ics_attachment()
+                # Le .ics du demandeur porte ses liens à jeton
+                # (« Voir », « Modifier », « Annuler ») : ils donnent la main
+                # sur la réservation. Le demandeur seul les garde, parce que
+                # c'est le SEUL .ics à jetons qu'il reçoit à la fixation :
+                # `_bf_create_booking` n'envoie rien, et « Renvoyer les
+                # invitations » repasse par ici. Les autres participants
+                # reçoivent le fichier d'invité (bf_appointment 18.0.3.3.1).
+                # ⚠️ Écart voulu au README du parent 3.3.1, qui donnait ce
+                # .ics à tous les participants d'un sondage.
+                demandeur = bool(participant.partner_id) and (
+                    participant.partner_id == booking.partner_id)
+                piece = (booking._get_ics_attachment() if demandeur
+                         else booking._get_ics_attachment(audience="guest"))
                 if piece:
                     valeurs["attachment_ids"] = [(6, 0, piece.ids)]
             try:
@@ -571,6 +634,8 @@ class AppointmentPollParticipant(models.Model):
                 lambda p: (p.email or "").strip().lower() != neuve)
             deplaces.calendar_hold_ids._send_cancel("address")
             deplaces.filtered("calendar_holds").write({"calendar_holds": False})
+        if "tz" in vals and "tz_chosen" not in vals:
+            vals = dict(vals, tz_chosen=bool(vals["tz"]))
         return super().write(vals)
 
     def unlink(self):

@@ -33,6 +33,15 @@
                            statusbar_visible="draft,open,closed,scheduled"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not unbookable_slot_count or state not in ('draft', 'open', 'closed')">
+                        <field name="unbookable_slot_count" readonly="1" class="fw-bold"/>
+                        slot(s) can no longer be booked: the availability
+                        calendar no longer offers them (a closure, another
+                        appointment, or too close to now). Respondents see
+                        them as "No longer available" and can no longer
+                        answer them.
+                    </div>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_booking" type="object"
                                 class="oe_stat_button" icon="fa-calendar-check-o"
@@ -94,8 +103,8 @@
                     <notebook>
                         <page string="Proposed slots" name="slots">
                             <field name="slot_ids">
-                                <list editable="bottom" decoration-muted="not is_viable"
-                                      decoration-success="is_complete and is_viable">
+                                <list editable="bottom" decoration-muted="not is_viable or not is_bookable"
+                                      decoration-success="is_complete and is_viable and is_bookable">
                                     <field name="start"/>
                                     <field name="stop"/>
                                     <field name="proposed_by_id" optional="show"/>
@@ -110,8 +119,9 @@
                                     <button name="action_schedule_here" type="object"
                                             icon="fa-calendar-check-o"
                                             string="Schedule the meeting here"
-                                            invisible="not is_viable or poll_state in ('draft', 'scheduled', 'cancelled')"/>
+                                            invisible="not is_viable or not is_bookable or poll_state in ('draft', 'scheduled', 'cancelled')"/>
                                     <field name="is_viable"/>
+                                    <field name="is_bookable"/>
                                     <field name="is_complete"/>
                                 </list>
                             </field>
@@ -123,6 +133,7 @@
                                     <field name="email"/>
                                     <field name="tz" optional="show"
                                            placeholder="default"/>
+                                    <field name="tz_chosen" optional="hide"/>
                                     <field name="required"/>
                                     <field name="vote_url" widget="CopyClipboardURL"
                                            readonly="1" optional="show"/>

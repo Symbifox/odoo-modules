@@ -36,7 +36,19 @@ click.
   Settings. The whole page moves with it, not just a label: ticking an hour you
   have to convert in your head is the surest way to collect wrong answers. The
   choice is remembered, so the confirmation lands in the same time zone as the
-  page where the person answered.
+  page where the person answered. Since v18.0.1.20.0 the order is: a choice
+  made on the page, then the contact's own time zone, then the browser — and a
+  browser is only remembered when the person acts (vote, proposal, sign-up),
+  never from an internal session: an organizer who opens a respondent's link
+  from another continent no longer leaves their own time zone behind. When the
+  device's time zone differs from the one shown, a notice offers to switch
+  (not once the person has picked a time zone themselves).
+- **Slots the calendar no longer offers** (v18.0.1.20.0). A closure, another
+  appointment or the minimum notice can make a proposed slot unbookable after
+  the poll went out. Such a slot stays visible, marked "No longer available",
+  and refuses votes, proposals and scheduling, with a plain message to the
+  organizer instead of the parent module's technical refusal. The check is the
+  very grid used at scheduling time, read without the poll's own holds.
 - **The grid comes first.** Once somebody has proposed, a newcomer sees what is
   already on the table before being offered the pool, which folds behind
   "Suggest other times (x/y left)". The overlap only forms if you see what is
@@ -62,7 +74,11 @@ click.
   method without a slot takes the **best ranked** one, never the earliest.
 - **Everyone is told when it is set.** Each participant gets their own branded
   confirmation with the `.ics` attached, in their own time zone. The same mail
-  is what the "Resend invitations" button sends.
+  is what the "Resend invitations" button sends. Only the requester's `.ics`
+  carries the booking's token links (view, change, cancel); every other
+  participant gets the parent module's guest file (v18.0.1.20.0). On a phone
+  the video call address now wraps instead of widening the email past the
+  screen (v18.0.1.20.1).
 - **Respondents can hold their slots in their own calendar** (v18.0.1.19.0).
   Once they have answered, an optional button sends one tentative invitation
   per slot marked Yes or If need be, so nothing else lands on those hours while
@@ -102,8 +118,10 @@ rather than rise.
 
 ## Dependency
 
-Requires `bf_appointment` **18.0.2.40.0 or later**. It consumes four extension
-points:
+Requires `bf_appointment` **18.0.3.3.1 or later**: the opening batch
+(18.0.2.40.0), and `_get_ics_attachment(audience="guest")` (18.0.3.3.1) for the
+calendar file of every participant other than the requester. On an older
+parent, scheduling raises `TypeError`. It consumes these extension points:
 
 | Extension point | Used here for |
 |---|---|
@@ -111,6 +129,7 @@ points:
 | `resource.booking.type._bf_create_booking()` | turning the winning slot into a booking |
 | `bf_source` / `bf_source_ref` | provenance, with no typed relational field |
 | `bf_rate_limit()` | capping the public voting route |
+| `resource.booking._get_ics_attachment(audience="guest")` | the guest `.ics`, without the requester's token links |
 
 ⚠️ Odoo's `depends` cannot express a minimum version. Check the installed
 version of `bf_appointment` before installing this module.
@@ -169,10 +188,39 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-05, this version converts automatically to
+- **Change Date**: on 2028-12-18, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Changelog
+
+### 18.0.1.20.1
+
+- **The "meeting is set" email fits on a phone.** The video call address had no
+  break point and pushed the email past a 390 px screen. The link now carries
+  `word-break:break-word; overflow-wrap:anywhere`, on the link only. Once the
+  address can break, the table honours the 38% width of its label column, which
+  made the address wrap mid-word on desktop: with a video call link, the label
+  column now shrinks to its content (`width:1%`); without one, it keeps its 38%.
+- The template is `noupdate`: migration 18.0.1.20.1 rewrites each stored
+  language where both the original link and the label cell appear exactly once
+  (all or nothing), and leaves an edited template alone. Running it again
+  changes nothing.
+
+### 18.0.1.20.0
+
+- **Where the voting page takes its time zone from.** A choice made on the
+  page, then the contact's time zone, then the browser; nothing is remembered
+  from an internal session or from merely opening the link. A notice offers the
+  device's time zone when it differs, until the person picks one.
+- In French, a slot's date keeps the month in lower case ("Jeudi 31 décembre"):
+  only the first letter of the day is capitalised.
+- **Slots the calendar no longer offers** are marked "No longer available":
+  vote, proposal and scheduling refused, with a message the organizer can act
+  on. The pool, `is_bookable` and scheduling all read the availability grid
+  without the poll's own holds (context key `bf_poll_ignore_event_ids`).
+- **The requester's token links stay with the requester.** The other
+  participants' announcement carries the guest `.ics`. Requires `bf_appointment`
+  18.0.3.3.1.
 
 ### 18.0.1.19.1
 

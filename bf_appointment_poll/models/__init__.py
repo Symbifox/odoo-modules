@@ -5,5 +5,6 @@ from . import appointment_poll_vote
 from . import appointment_poll_calendar_hold
 from . import appointment_poll_schedule_wizard
 from . import resource_booking
+from . import calendar_event
 from . import mail_layout
 from . import privacy_appointment

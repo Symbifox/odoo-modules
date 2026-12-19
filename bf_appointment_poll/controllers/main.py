@@ -9,6 +9,8 @@ mêmes problèmes ici, et une copie divergerait au premier durcissement du paren
 
 import hmac
 import logging
+
+import pytz
 from urllib.parse import quote as url_quote
 
 from odoo import fields
@@ -25,16 +27,41 @@ from odoo.addons.bf_appointment.controllers.main import (
 _logger = logging.getLogger(__name__)
 
 
-def _tz_du_navigateur():
+def _tz_de_l_appareil():
     """Le fuseau que le site a posé en témoin avec `Intl.DateTimeFormat()`.
 
-    C'est la seule occasion d'apprendre où lit vraiment quelqu'un qui n'a pas
-    de fiche de contact — un inscrit libre n'en a pas.
+    Lu pour l'AFFICHER (l'avis « votre appareil est à … »), jamais retenu tel
+    quel : voir `_tz_du_navigateur`.
     """
     try:
         return request.httprequest.cookies.get("tz") or None
     except Exception:  # noqa: BLE001
         return None
+
+
+def _session_interne():
+    """Vrai quand le lien est ouvert depuis une session d'employé."""
+    try:
+        return request.env.user._is_internal()
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _tz_du_navigateur():
+    """Le fuseau du navigateur, bon à RETENIR sur le participant.
+
+    C'est la seule occasion d'apprendre où lit vraiment quelqu'un qui n'a pas
+    de fiche de contact — un inscrit libre n'en a pas.
+
+    🔴 Jamais depuis une session interne. Un organisateur qui ouvrait le
+    lien d'une répondante depuis un autre continent y laissait le fuseau
+    de son navigateur, et la répondante voyait ensuite toutes les plages
+    décalées. Qui ouvre le lien d'un
+    autre n'est pas celui qui le lit.
+    """
+    if _session_interne():
+        return None
+    return _tz_de_l_appareil()
 
 
 def _en_request():
@@ -275,10 +302,20 @@ class AppointmentPollController(Controller):
         # Un fuseau CHOISI dans la liste déroulante l'emporte, et il se
         # retient : la confirmation partira dans le fuseau de la page où la
         # personne a répondu, pas dans un autre.
+        #
+        # 🔴 La simple OUVERTURE ne retient plus rien. Le témoin se
+        # prend quand la personne agit (vote, proposition, inscription), et
+        # jamais depuis une session interne : l'organisateur qui ouvre le lien
+        # d'une répondante pour voir sa page ne doit pas lui laisser son
+        # fuseau. Son choix dans la liste vaut pour SON affichage seulement.
+        tz_vu = None
         if kwargs.get("tz"):
-            participant.sudo()._set_tz(kwargs["tz"])
-        else:
-            participant.sudo()._remember_tz(_tz_du_navigateur())
+            if _session_interne():
+                propre = request.env["bf.timezone"].sudo().normalize_name(
+                    kwargs["tz"])
+                tz_vu = propre if propre in pytz.all_timezones else None
+            else:
+                participant.sudo()._set_tz(kwargs["tz"])
         poll = participant.poll_id
         # 🔴 Le verrou vit ICI, sur la page elle-même, et pas seulement sur la
         # redirection qui suit l'inscription : sinon le lien personnel mis en
@@ -292,7 +329,11 @@ class AppointmentPollController(Controller):
         # l'heure de la confirmation : c'est ici qu'il coche, et cocher une
         # heure qu'il doit convertir de tête est le meilleur moyen de récolter
         # des réponses fausses.
-        tz_lecteur = participant._display_tz()
+        tz_lecteur = tz_vu or participant._display_tz()
+        # L'appareil annonce une autre heure que la fiche : on le DIT, avec le
+        # bouton pour basculer, au lieu de trancher à la place de la personne.
+        tz_appareil = (participant.sudo()._device_tz_differs(
+            _tz_de_l_appareil(), tz_lecteur) if not tz_vu else False)
         poll = poll.with_context(tz=tz_lecteur)
         participant = participant.with_context(tz=tz_lecteur)
 
@@ -315,6 +356,14 @@ class AppointmentPollController(Controller):
                 "poll": poll,
                 "tz_lecteur": tz_lecteur,
                 "tz_choix": participant._tz_choices(tz_lecteur),
+                "tz_appareil": tz_appareil,
+                "tz_lecteur_ville": (
+                    request.env["bf.timezone"].sudo().tz_city(tz_lecteur)
+                    or tz_lecteur),
+                "tz_appareil_ville": (
+                    request.env["bf.timezone"].sudo().tz_city(tz_appareil)
+                    or tz_appareil) if tz_appareil else "",
+                "refuses_fermees": _compte("fermees"),
                 "lecture_seule": lecture_seule,
                 "demande_code": bool(kwargs.get("code")),
                 "motif_code": kwargs.get("motif") or "",
@@ -385,9 +434,17 @@ class AppointmentPollController(Controller):
             return request.redirect(f"/appointment/poll/{token}?code=1")
         Vote = request.env["appointment.poll.vote"].sudo()
         valid_answers = {"yes", "ifneedbe", "no"}
+        # Une plage que l'agenda n'offre plus ne prend plus de vote.
+        # Les boutons sont désactivés sur la page ; ce contrôle couvre l'onglet
+        # resté ouvert pendant que la fermeture se posait.
+        fermees = poll.sudo()._unbookable_slots()
+        refusees = 0
         for slot in poll.slot_ids:
             answer = kwargs.get(f"slot_{slot.id}")
             if answer not in valid_answers:
+                continue
+            if slot in fermees:
+                refusees += 1
                 continue
             existing = Vote.search([
                 ("participant_id", "=", participant.id),
@@ -403,6 +460,9 @@ class AppointmentPollController(Controller):
                 })
         participant.sudo()._record_response()
         participant.sudo()._remember_tz(_tz_du_navigateur())
+        if refusees:
+            return request.redirect(
+                f"/appointment/poll/{token}?merci=1&fermees={refusees}")
         return request.redirect(f"/appointment/poll/{token}?merci=1")
 
     @route(

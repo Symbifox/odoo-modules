@@ -50,7 +50,43 @@
     .bf-poll-slot-day {
         font-weight: 600;
         color: var(--bf-appt-dark, #212529);
-        text-transform: capitalize;
+    }
+
+    // « Jeudi 31 décembre », pas « Jeudi 31 Décembre » : `capitalize`
+    // majusculait chaque mot, donc le mois en français.
+    // ⚠️ `::first-letter` ne vaut que pour un bloc : un `span` hors d'un
+    // parent flex resterait en ligne, et la majuscule disparaîtrait.
+    .bf-poll-slot-day {
+        display: inline-block;
+    }
+
+    .bf-poll-slot-day::first-letter {
+        text-transform: uppercase;
+    }
+
+    // Une plage que l'agenda n'offre plus reste visible (la
+    // personne y a peut-être déjà répondu) mais ne se coche plus.
+    .bf-poll-slot-ferme {
+        background: #f3f4f6;
+        color: #6b7280;
+
+        .bf-poll-slot-day,
+        .bf-poll-slot-time {
+            color: #6b7280;
+            text-decoration: line-through;
+        }
+
+        .bf-poll-choice {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+    }
+
+    .bf-poll-slot-ferme-motif {
+        margin-top: .25rem;
+        font-size: .85rem;
+        font-weight: 600;
+        color: #92400e;
     }
 
     .bf-poll-slot-time {

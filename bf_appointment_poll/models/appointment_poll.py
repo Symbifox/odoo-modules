@@ -255,6 +255,13 @@ class AppointmentPoll(models.Model):
         compute="_compute_counts",
         string="Slots still viable",
     )
+    unbookable_slot_count = fields.Integer(
+        compute="_compute_unbookable_slot_count",
+        string="Slots no longer bookable",
+        help="Slots the availability calendar no longer offers: a closure, "
+             "another appointment, or too close to now. They cannot be "
+             "voted on, proposed or scheduled.",
+    )
 
     @api.depends(
         "slot_ids.is_viable",
@@ -271,6 +278,52 @@ class AppointmentPoll(models.Model):
                 participants.filtered(lambda p: p.required and not p.responded_at)
             )
             poll.viable_slot_count = len(poll.slot_ids.filtered("is_viable"))
+
+    def _compute_unbookable_slot_count(self):
+        for poll in self:
+            poll.unbookable_slot_count = len(poll._unbookable_slots())
+
+    def _unbookable_slots(self):
+        """Les plages que la fixation refuserait aujourd'hui.
+
+        Des plages proposées, puis une fermeture d'agenda posée après elles :
+        le sondage ne revérifiait jamais. Une
+        répondante a encore voté sur des plages toutes fermées, et la fixation
+        a été refusée par `_bf_assert_slot_available`. Le contrôle est donc le
+        MÊME que celui de la fixation (la grille de `_bf_candidate_slots`) :
+        « réservable » veut dire « on pourra la fixer », ni plus ni moins.
+
+        ⚠️ Les retenues du sondage lui-même ne comptent pas. En mode
+        « bloquante », chaque plage porte un événement occupé de
+        l'organisateur ; sans les écarter, toutes les plages se déclareraient
+        fermées par leur propre retenue. `action_schedule` libère d'ailleurs
+        toutes les retenues du sondage avant de réserver, et `_slot_pool` lit
+        la grille sous le même écart : bassin, `is_bookable` et fixation
+        voient la même grille.
+
+        Un sondage fixé ou annulé ne répond plus : rien à protéger.
+        """
+        self.ensure_one()
+        Slot = self.env["appointment.poll.slot"]
+        if self.state not in ("draft", "open", "closed") or not self.type_id:
+            return Slot
+        plages = self.slot_ids.filtered("start")
+        maintenant = fields.Datetime.now()
+        futures = plages.filtered(lambda s: s.start > maintenant)
+        hors = plages - futures
+        if not futures:
+            return hors
+        duree = timedelta(hours=(self.type_id.duration or 1.0) + 1)
+        debut = pytz.utc.localize(min(futures.mapped("start")))
+        fin = pytz.utc.localize(max(futures.mapped("start"))) + duree
+        retenues = self.sudo().slot_ids.hold_event_id
+        type_ = self.type_id.sudo().with_context(
+            bf_poll_ignore_event_ids=tuple(retenues.ids))
+        offerts = {
+            c.astimezone(pytz.utc).replace(tzinfo=None)
+            for c in type_._bf_candidate_slots(debut, fin)
+        }
+        return hors | futures.filtered(lambda s: s.start not in offerts)
 
     # -- Cycle de vie ------------------------------------------------------
 
@@ -450,6 +503,12 @@ class AppointmentPoll(models.Model):
             raise UserError(_("This poll has already led to an appointment."))
         if not self.slot_ids.filtered("is_viable"):
             raise UserError(_("No viable slot to choose."))
+        if not self.slot_ids.filtered(lambda s: s.is_viable and s.is_bookable):
+            raise UserError(_(
+                "None of the viable slots can still be booked: the "
+                "availability calendar no longer offers them (a closure, "
+                "another appointment, or too close to now). Add slots that "
+                "are free, then schedule."))
         return {
             "type": "ir.actions.act_window",
             "name": _("Which slot?"),
@@ -475,11 +534,19 @@ class AppointmentPoll(models.Model):
         # réponse sur 19 h 30, et c'est 19 h 30 qui était réservé. Le
         # classement écrit pour cette décision existait depuis l'origine et
         # n'était appelé nulle part.
-        slot = slot or self._ranked_slots().filtered("is_viable")[:1]
+        slot = slot or self._ranked_slots().filtered(
+            lambda s: s.is_viable and s.is_bookable)[:1]
         if not slot:
             raise UserError(_("No viable slot to choose."))
         if self.booking_id:
             raise UserError(_("This poll has already led to an appointment."))
+        # Le refus du parent (« Passer par _bf_candidate_slots() »)
+        # parle au programmeur. L'organisateur, lui, doit savoir POURQUOI.
+        if not slot.is_bookable:
+            raise UserError(_(
+                "This slot can no longer be booked: the availability "
+                "calendar no longer offers it (a closure, another "
+                "appointment, or too close to now). Choose another slot."))
         partners = self.participant_ids._ensure_partners()
         # 🔴 Libérer la retenue de CE créneau AVANT de réserver. En mode
         # « réserver réellement », le sondage pose un événement `busy` sur la
@@ -488,11 +555,16 @@ class AppointmentPoll(models.Model):
         # le … ». Le module se bloquait lui-même, et le mode le plus protecteur
         # était le seul à ne pas pouvoir conclure.
         #
-        # Seulement celle-ci : les autres plages restent tenues jusqu'à ce que
-        # la rencontre soit acquise, sans quoi une réservation publique
-        # pourrait s'y glisser pendant qu'on conclut. Si la création échoue, la
-        # transaction ramène la retenue avec elle.
-        slot._release_hold()
+        # TOUTES les retenues du sondage, pas seulement celle-ci :
+        # `is_bookable` lit la grille sans aucune d'elles, et la grille du
+        # parent repart à la fin de chaque moment occupé. Une voisine encore
+        # retenue, même sans chevaucher (une plage posée à 10 h 15 décale tout
+        # ce qui suit), ferait refuser la plage qu'on vient de dire
+        # réservable. Rien ne peut s'y glisser pour autant : c'est la même
+        # transaction, aucune réservation publique ne voit ces heures libres
+        # avant le commit, et si la création échoue, la transaction ramène
+        # les retenues avec elle.
+        self.slot_ids._release_hold()
         booking = self.type_id._bf_create_booking(
             slot.start,
             partners=partners,
@@ -517,8 +589,6 @@ class AppointmentPoll(models.Model):
         # transaction à plat : c'est le premier endroit où la liste ne peut
         # plus être un artefact de cache.
         self._ensure_meeting_attendees(booking)
-        # Les autres, une fois la rencontre acquise.
-        self.slot_ids._release_hold()
         self.booking_id = booking
         self.state = "scheduled"
         self.message_post(
@@ -885,6 +955,8 @@ class AppointmentPoll(models.Model):
             # Capté du navigateur : sans lui, on écrirait à cette personne
             # dans le fuseau de quelqu'un d'autre.
             "tz": self.env["bf.timezone"].resolve([tz], fallback=False) or False,
+            # Capté, pas choisi : la fiche passerait devant s'il y en avait une.
+            "tz_chosen": False,
         })
         # ⚠️ `partner_ids` n'est pas décoratif. Sans lui, le message se dépose
         # au fil du sondage et ne notifie PERSONNE — vérifié le 2026-08-25 :
@@ -947,11 +1019,36 @@ class AppointmentPoll(models.Model):
         ) + timedelta(hours=1)
         fin = depart + timedelta(days=horizon_days or _DEFAULT_HORIZON_DAYS)
         deja = set(self.slot_ids.mapped("start"))
+        # La grille se lit SANS les retenues du sondage,
+        # comme dans `_unbookable_slots`. Avec elles, la grille du parent
+        # repartait à la fin de chaque retenue occupée : une plage posée à
+        # 10 h 15 faisait offrir 11 h 45, que `is_bookable` (calculé sans
+        # elles) déclarait aussitôt fermée. Bassin, `is_bookable` et fixation
+        # lisent désormais la même grille.
+        plages = self.sudo().slot_ids
+        type_ = self.type_id.with_context(
+            bf_poll_ignore_event_ids=tuple(plages.hold_event_id.ids))
+        # Ce que la retenue occupée faisait avant d'être écartée : sortir du
+        # bassin ce qui CHEVAUCHE une plage tenue. Une retenue « visible »
+        # (libre) ne fermait rien et ne ferme toujours rien.
+        tenues = [
+            (s.start, s.stop) for s in plages
+            if s.start and s.stop and s.hold_event_id.show_as == "busy"
+        ]
+        # La plage née d'un candidat (`_add_slot_from_pool`) va de `utc` à
+        # `utc + durée` ; le chevauchement se compte comme la fixation le
+        # comptait avant de tout libérer : fin = max(stop, start + durée).
+        arret_plage = timedelta(hours=self.type_id.duration or 1.0)
+        duree = timedelta(hours=self.type_id.duration or 0.0)
         pool = []
-        for candidat in self.type_id._bf_candidate_slots(depart, fin, limit=_POOL_MAX):
+        for candidat in type_._bf_candidate_slots(depart, fin, limit=_POOL_MAX):
             utc = candidat.astimezone(pytz.utc).replace(tzinfo=None)
-            if utc not in deja:
-                pool.append(utc)
+            if utc in deja:
+                continue
+            fin_plage = max(utc + arret_plage, utc + duree)
+            if any(debut < fin_plage and arret > utc for debut, arret in tenues):
+                continue
+            pool.append(utc)
         return pool
 
     def _add_slot_from_pool(self, participant, start_utc):
@@ -975,6 +1072,10 @@ class AppointmentPoll(models.Model):
         self.ensure_one()
         existant = self.slot_ids.filtered(lambda s: s.start == start_utc)
         if existant:
+            # Rejoindre une plage que l'agenda n'offre plus, c'est
+            # voter sur une heure qu'on ne pourra pas fixer.
+            if not existant[:1].is_bookable:
+                return self.env["appointment.poll.slot"]
             self._register_yes(participant, existant[:1])
             return existant[:1]
         if not self._participant_can_add_slots(participant):
@@ -1000,7 +1101,9 @@ class AppointmentPoll(models.Model):
         # tenue dans son agenda. Le recoupement ne s'en trouve pas empêché :
         # il se forme dans la GRILLE, que tout le monde continue de voter, et
         # non dans le bassin — d'où une plage retenue sort de toute façon,
-        # retenue ou pas (`_slot_pool` écarte déjà les plages existantes).
+        # retenue ou pas (`_slot_pool` écarte déjà les plages existantes, et
+        # désormais il écarte lui-même ce qui chevauche une plage tenue,
+        # puisqu'il lit la grille sans les retenues du sondage).
         if self.hold_mode != "none" and self.slot_source in ("seeder", "open"):
             creneau._create_hold()
         return creneau
@@ -1021,6 +1124,7 @@ class AppointmentPoll(models.Model):
         def cle(creneau):
             return (
                 creneau.is_viable,
+                creneau.is_bookable,
                 creneau.is_complete,
                 creneau.yes_count + creneau.ifneedbe_count * 0.5,
                 -(creneau.start.timestamp() if creneau.start else 0),

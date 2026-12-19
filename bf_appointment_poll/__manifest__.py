@@ -158,7 +158,25 @@
     #   compris. Repli sur la langue de l'environnement, sinon l'anglais.
     # 18.0.1.18.3: le cœur de réservation passe de `resource_booking` (OCA)
     #   à `bf_booking`, écrit pour la famille. Seuls les renvois changent.
-    "version": "18.0.1.19.1",
+    # 18.0.1.20.0: le fuseau de la page de vote ne vient plus du premier
+    #   navigateur venu : un organisateur qui ouvrait le lien d'une répondante
+    #   depuis un autre continent lui laissait son fuseau. Ordre : choix fait à
+    #   l'écran, fiche de contact, navigateur ; une session interne ne retient
+    #   plus rien ; un avis propose le fuseau de l'appareil quand il diffère.
+    #   Une plage que l'agenda ne peut plus offrir (fermeture, autre
+    #   rendez-vous, délai) est marquée « Plus disponible » : vote, proposition
+    #   et fixation refusés dessus, bandeau dans le sondage.
+    #   Le .ics joint à l'annonce de la rencontre ne porte les liens à jeton
+    #   du demandeur (voir, modifier, annuler) QUE dans son propre courriel ;
+    #   les autres participants reçoivent le fichier d'invité. Exige
+    #   bf_appointment 18.0.3.3.1 ou plus.
+    # 18.0.1.20.1: le lien de visio de l'annonce « C'est fixé » se coupe sur
+    #   un téléphone : adresse sans point de coupure, il élargissait le
+    #   courriel au-delà de l'écran. Le style vit sur le lien seul. Avec un
+    #   lien, la colonne des libellés se réduit à son contenu (1 % au lieu de
+    #   38 %) : sinon l'adresse se coupait en plein mot au bureau. Le gabarit
+    #   étant `noupdate`, chaque langue stockée est récrite par la migration.
+    "version": "18.0.1.20.1",
     "category": "Appointments",
     "summary": "Proposer plusieurs créneaux, récolter les disponibilités, "
                "puis fixer la rencontre",
@@ -194,16 +212,19 @@ Choix de conception
 Dépendance
 ----------
 
-Ce module dépend de ``bf_appointment`` et s'appuie sur son lot d'ouverture
-(2.40.0 et plus). La dépendance ne va **que** dans ce sens : ``bf_appointment``
+Ce module dépend de ``bf_appointment`` 18.0.3.3.1 ou plus : son lot
+d'ouverture (2.40.0), et le fichier d'agenda d'invité (3.3.1). La dépendance ne va **que** dans ce sens : ``bf_appointment``
 ne référence aucun modèle d'ici.
 """,
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
     "license": "Other proprietary",
-    # ⚠️ `depends` d'Odoo n'exprime pas de version minimale. Ce module exige le
-    # lot d'ouverture de bf_appointment 18.0.2.40.0 (_bf_candidate_slots,
-    # _bf_create_booking, bf_source/bf_source_ref, bf_rate_limit). Avant de
+    # ⚠️ `depends` d'Odoo n'exprime pas de version minimale. Ce module exige
+    # bf_appointment 18.0.3.3.1 ou plus : le lot d'ouverture 18.0.2.40.0
+    # (_bf_candidate_slots, _bf_create_booking, bf_source/bf_source_ref,
+    # bf_rate_limit), et `_get_ics_attachment(audience="guest")` (18.0.3.3.1)
+    # pour le .ics des participants autres que le demandeur : sur un parent
+    # plus ancien, la fixation lève TypeError. Avant de
     # l'installer sur un locataire, vérifier la version de sa copie —
     # elles dérivent d'un locataire à l'autre.
     "depends": ["bf_appointment"],

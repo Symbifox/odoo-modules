@@ -132,9 +132,9 @@ msgid ""
 "<p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">Hello <t t-out=\"object.name or ''\"/>,</p>\n"
 "     <p style=\"font-size:16px; line-height:26px; color:#374151; margin:0 0 16px 0;\">Thank you for sharing your availability. The meeting “<strong><t t-out=\"object.poll_id.name or ''\"/></strong>” is now scheduled.</p>\n"
 "     <table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" width=\"100%\" style=\"margin:16px 0 4px 0; border:1px solid #e5e7eb; border-radius:8px; border-collapse:separate;\"><tbody>\n"
-"      <tr><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:38%;\">When</td><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.poll_id.scheduled_display(object)\"/></td></tr>\n"
+"      <tr><td t-attf-style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px; width:{{ '1%' if booking and booking.videocall_location else '38%' }};\">When</td><td style=\"padding:12px 16px; background-color:#f9fafb; border-bottom:1px solid #e5e7eb; font-size:14px; font-weight:600; color:#374151;\"><t t-out=\"object.poll_id.scheduled_display(object)\"/></td></tr>\n"
 "      <tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Duration</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;\"><t t-out=\"object.poll_id.duration_display()\"/></td></tr>\n"
-"      <t t-if=\"booking and booking.videocall_location\"><tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Where</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;\"><a t-attf-href=\"{{ booking.videocall_location }}\" t-attf-style=\"color:{{ brand_primary }};\"><t t-out=\"booking.videocall_location\"/></a></td></tr></t>\n"
+"      <t t-if=\"booking and booking.videocall_location\"><tr><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; color:#6B7280; font-size:14px;\">Where</td><td style=\"padding:12px 16px; border-bottom:1px solid #e5e7eb; font-size:14px; color:#374151;\"><a t-attf-href=\"{{ booking.videocall_location }}\" t-attf-style=\"color:{{ brand_primary }};word-break:break-word;overflow-wrap:anywhere;\"><t t-out=\"booking.videocall_location\"/></a></td></tr></t>\n"
 "      <tr><td style=\"padding:12px 16px; color:#6B7280; font-size:14px;\">With</td><td style=\"padding:12px 16px; font-size:14px; color:#374151;\"><t t-out=\"object.poll_id.user_id.name or ''\"/></td></tr>\n"
 "     </tbody></table>\n"
 "     <p style=\"font-size:14px; line-height:22px; color:#6B7280; margin:16px 0 0 0;\">The attached file adds the meeting to your calendar in one click.</p>\n"
@@ -343,6 +343,14 @@ msgid ""
 msgstr ""
 
 #. module: bf_appointment_poll
+#: model:ir.model.fields,help:bf_appointment_poll.field_appointment_poll_participant__tz_chosen
+msgid ""
+"Checked when the time zone was chosen on purpose: by the person on the "
+"voting page, or set here. Unchecked when it was only captured from a "
+"browser, in which case the contact record wins."
+msgstr ""
+
+#. module: bf_appointment_poll
 #: model:ir.model,name:bf_appointment_poll.model_appointment_poll_schedule_wizard
 msgid "Choose the slot for the meeting"
 msgstr ""
@@ -498,6 +506,14 @@ msgstr ""
 #. module: bf_appointment_poll
 #: model:ir.model.fields,help:bf_appointment_poll.field_appointment_poll_slot__is_viable
 msgid "False as soon as a REQUIRED participant has answered No."
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:ir.model.fields,help:bf_appointment_poll.field_appointment_poll_slot__is_bookable
+msgid ""
+"False when the availability calendar no longer offers this slot: a closure, "
+"another appointment, or too close to now. It can then no longer be voted on "
+"or scheduled."
 msgstr ""
 
 #. module: bf_appointment_poll
@@ -776,6 +792,15 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_appointment_poll/models/appointment_poll.py:0
 msgid "No viable slot to choose."
+msgstr ""
+
+#. module: bf_appointment_poll
+#. odoo-python
+#: code:addons/bf_appointment_poll/models/appointment_poll.py:0
+msgid ""
+"None of the viable slots can still be booked: the availability calendar no "
+"longer offers them (a closure, another appointment, or too close to now). "
+"Add slots that are free, then schedule."
 msgstr ""
 
 #. module: bf_appointment_poll
@@ -1095,6 +1120,11 @@ msgid "Slots from best to worst, with who answered what."
 msgstr ""
 
 #. module: bf_appointment_poll
+#: model:ir.model.fields,field_description:bf_appointment_poll.field_appointment_poll__unbookable_slot_count
+msgid "Slots no longer bookable"
+msgstr ""
+
+#. module: bf_appointment_poll
 #: model:ir.model.fields,field_description:bf_appointment_poll.field_appointment_poll__max_picks_per_participant
 msgid "Slots per person"
 msgstr ""
@@ -1102,6 +1132,14 @@ msgstr ""
 #. module: bf_appointment_poll
 #: model:ir.model.fields,field_description:bf_appointment_poll.field_appointment_poll__viable_slot_count
 msgid "Slots still viable"
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:ir.model.fields,help:bf_appointment_poll.field_appointment_poll__unbookable_slot_count
+msgid ""
+"Slots the availability calendar no longer offers: a closure, another "
+"appointment, or too close to now. They cannot be voted on, proposed or "
+"scheduled."
 msgstr ""
 
 #. module: bf_appointment_poll
@@ -1126,6 +1164,11 @@ msgid ""
 "Overdue: Due date is already passed\n"
 "Today: Activity date is today\n"
 "Planned: Future activities."
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:ir.model.fields,field_description:bf_appointment_poll.field_appointment_poll_slot__is_bookable
+msgid "Still bookable"
 msgstr ""
 
 #. module: bf_appointment_poll
@@ -1171,10 +1214,10 @@ msgstr ""
 #. module: bf_appointment_poll
 #: model:ir.model.fields,help:bf_appointment_poll.field_appointment_poll_participant__tz
 msgid ""
-"The time zone in which this person reads times. Captured from the browser "
-"when they use the link, otherwise taken from their contact record. Failing "
-"that, the availability calendar's, then the default time zone set in "
-"Settings."
+"The time zone in which this person reads times. A zone chosen on the voting "
+"page (or set here) comes first, then the one on their contact record, then "
+"the one captured from their browser. Failing that, the availability "
+"calendar's, then the default time zone set in Settings."
 msgstr ""
 
 #. module: bf_appointment_poll
@@ -1197,8 +1240,22 @@ msgstr ""
 
 #. module: bf_appointment_poll
 #. odoo-python
+#: code:addons/bf_appointment_poll/models/appointment_poll.py:0
+msgid ""
+"This slot can no longer be booked: the availability calendar no longer "
+"offers it (a closure, another appointment, or too close to now). Choose "
+"another slot."
+msgstr ""
+
+#. module: bf_appointment_poll
+#. odoo-python
 #: code:addons/bf_appointment_poll/models/appointment_poll_schedule_wizard.py:0
 msgid "This slot does not belong to this poll."
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model:ir.model.fields,field_description:bf_appointment_poll.field_appointment_poll_participant__tz_chosen
+msgid "Time zone chosen"
 msgstr ""
 
 #. module: bf_appointment_poll
@@ -1334,7 +1391,23 @@ msgstr ""
 #. module: bf_appointment_poll
 #. odoo-python
 #: code:addons/bf_appointment_poll/models/appointment_poll_schedule_wizard.py:0
+msgid "no longer bookable"
+msgstr ""
+
+#. module: bf_appointment_poll
+#. odoo-python
+#: code:addons/bf_appointment_poll/models/appointment_poll_schedule_wizard.py:0
 msgid "ruled out"
+msgstr ""
+
+#. module: bf_appointment_poll
+#: model_terms:ir.ui.view,arch_db:bf_appointment_poll.appointment_poll_view_form
+msgid ""
+"slot(s) can no longer be booked: the availability\n"
+"                        calendar no longer offers them (a closure, another\n"
+"                        appointment, or too close to now). Respondents see\n"
+"                        them as \"No longer available\" and can no longer\n"
+"                        answer them."
 msgstr ""
 
 #. module: bf_appointment_poll
