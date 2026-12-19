@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_bf_insurance_claim" model="ir.sequence">
+        <field name="name">Insurance claims</field>
+        <field name="code">bf.insurance.claim</field>
+        <field name="prefix">CLM-%(year)s-</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

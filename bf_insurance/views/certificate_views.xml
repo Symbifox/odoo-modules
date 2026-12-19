@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_insurance_certificate_list" model="ir.ui.view">
+        <field name="name">bf.insurance.certificate.list</field>
+        <field name="model">bf.insurance.certificate</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'rejected'" decoration-info="state == 'draft'">
+                <field name="partner_id"/>
+                <field name="insurer_id" optional="show"/>
+                <field name="policy_number" optional="hide"/>
+                <field name="date_start" optional="hide"/>
+                <field name="date_end"/>
+                <field name="gap_text" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'checked'"
+                       decoration-info="state == 'draft'" decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_insurance_certificate_form" model="ir.ui.view">
+        <field name="name">bf.insurance.certificate.form</field>
+        <field name="model">bf.insurance.certificate</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_check" type="object" string="Checked against the document" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_reject" type="object" string="Reject" invisible="state != 'draft'"/>
+                    <button name="action_draft" type="object" string="Back to check" invisible="state != 'rejected'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,checked"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <div class="alert alert-warning" role="alert" invisible="not gap_text">
+                        <field name="gap_text" style="white-space: pre-line;"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="partner_id"/>
+                        <h1><field name="partner_id" readonly="state != 'draft'"/></h1>
+                    </div>
+                    <group>
+                        <group string="Policy">
+                            <field name="insurer_id" readonly="state != 'draft'"/>
+                            <field name="broker_id" readonly="state != 'draft'"/>
+                            <field name="policy_number" readonly="state != 'draft'"/>
+                            <field name="date_start" readonly="state != 'draft'"/>
+                            <field name="date_end" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Endorsements">
+                            <field name="additional_insured" readonly="state != 'draft'"/>
+                            <field name="waiver" readonly="state != 'draft'"/>
+                            <field name="primary" readonly="state != 'draft'"/>
+                            <field name="notice_days" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Follow-up">
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="checked_by_id" invisible="not checked_by_id"/>
+                            <field name="checked_date" invisible="not checked_date"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Coverages" name="coverages">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="coverage_type_id"/>
+                                    <field name="limit_occurrence" width="210px"/>
+                                    <field name="limit_aggregate" width="200px"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="company_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Documents" name="documents">
+                            <field name="document_ids" widget="many2many_binary" readonly="state != 'draft'"/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_insurance_certificate_search" model="ir.ui.view">
+        <field name="name">bf.insurance.certificate.search</field>
+        <field name="model">bf.insurance.certificate</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="insurer_id"/>
+                <field name="policy_number"/>
+                <filter name="to_check" string="To check" domain="[('state', '=', 'draft')]"/>
+                <filter name="checked" string="Checked" domain="[('state', '=', 'checked')]"/>
+                <separator/>
+                <filter name="expiring" string="Expiring within 30 days"
+                        domain="[('state', '=', 'checked'), ('date_end', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_partner" string="Insured" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_insurance_certificate" model="ir.actions.act_window">
+        <field name="name">Certificates received</field>
+        <field name="res_model">bf.insurance.certificate</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a certificate received</p>
+            <p>The certificates of insurance your subcontractors and suppliers send you,
+               checked against the document and compared with what you require from them.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_insurance_claim_list" model="ir.ui.view">
+        <field name="name">bf.insurance.claim.list</field>
+        <field name="model">bf.insurance.claim</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('settled', 'denied', 'withdrawn')">
+                <field name="name"/>
+                <field name="date_loss"/>
+                <field name="policy_id"/>
+                <field name="insurer_reference" optional="show"/>
+                <field name="amount_claimed" sum="Total"/>
+                <field name="amount_paid" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state in ('draft', 'reported', 'review')"
+                       decoration-success="state == 'settled'" decoration-danger="state == 'denied'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_insurance_claim_form" model="ir.ui.view">
+        <field name="name">bf.insurance.claim.form</field>
+        <field name="model">bf.insurance.claim</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_report" type="object" string="Reported to the insurer" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_review" type="object" string="Under review" invisible="state != 'reported'"/>
+                    <button name="action_settle" type="object" string="Settled" invisible="state not in ('reported', 'review')"/>
+                    <button name="action_deny" type="object" string="Denied" invisible="state not in ('reported', 'review')"/>
+                    <button name="action_withdraw" type="object" string="Withdraw" invisible="state not in ('draft', 'reported', 'review')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,reported,review,settled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="policy_id"/>
+                            <field name="date_loss"/>
+                            <field name="date_reported"/>
+                            <field name="insurer_reference"/>
+                            <field name="adjuster_id"/>
+                        </group>
+                        <group>
+                            <field name="amount_claimed"/>
+                            <field name="deductible_applied"/>
+                            <field name="amount_paid"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="What happened, who was involved, what was damaged."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_insurance_claim_search" model="ir.ui.view">
+        <field name="name">bf.insurance.claim.search</field>
+        <field name="model">bf.insurance.claim</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="policy_id"/>
+                <field name="insurer_reference"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ('draft', 'reported', 'review'))]"/>
+                <filter name="closed" string="Closed" domain="[('state', 'in', ('settled', 'denied', 'withdrawn'))]"/>
+                <separator/>
+                <filter name="last_5_years" string="Last 5 years"
+                        domain="[('date_loss', '&gt;=', (context_today() - relativedelta(years=5)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_policy" string="Policy" context="{'group_by': 'policy_id'}"/>
+                    <filter name="group_year" string="Year of loss" context="{'group_by': 'date_loss:year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_insurance_claim" model="ir.actions.act_window">
+        <field name="name">Claims</field>
+        <field name="res_model">bf.insurance.claim</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No claim</p>
+            <p>A claim is reported under one policy. The history of the last years is what the broker asks for at renewal.</p>
+        </field>
+    </record>
+</odoo>

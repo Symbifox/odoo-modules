@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_insurance_sector_list" model="ir.ui.view">
+        <field name="name">bf.insurance.sector.list</field>
+        <field name="model">bf.insurance.sector</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="description"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_insurance_sector_form" model="ir.ui.view">
+        <field name="name">bf.insurance.sector.form</field>
+        <field name="model">bf.insurance.sector</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <field name="active" invisible="1"/>
+                    <field name="description" placeholder="Who this profile is for."/>
+                    <field name="coverage_type_ids">
+                        <list>
+                            <field name="name"/>
+                            <field name="category"/>
+                            <field name="obligation"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bf_insurance_sector" model="ir.actions.act_window">
+        <field name="name">Lines of business</field>
+        <field name="res_model">bf.insurance.sector</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

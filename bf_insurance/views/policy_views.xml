@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_insurance_policy_list" model="ir.ui.view">
+        <field name="name">bf.insurance.policy.list</field>
+        <field name="model">bf.insurance.policy</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'expired'" decoration-muted="state in ('cancelled', 'renewed')"
+                  decoration-warning="state in ('active', 'renewing') and days_left &lt;= renewal_lead_days">
+                <field name="name"/>
+                <field name="policy_number" optional="show"/>
+                <field name="insurer_id"/>
+                <field name="broker_id" optional="show"/>
+                <field name="date_start" optional="hide"/>
+                <field name="date_end"/>
+                <field name="days_left" optional="show"/>
+                <field name="renewal_lead_days" column_invisible="1"/>
+                <field name="premium" sum="Total" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'" decoration-info="state in ('draft', 'renewing')"
+                       decoration-danger="state == 'expired'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_insurance_policy_form" model="ir.ui.view">
+        <field name="name">bf.insurance.policy.form</field>
+        <field name="model">bf.insurance.policy</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activate" type="object" string="Put in force" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_renew" type="object" string="Renew" class="btn-primary"
+                            invisible="state not in ('active', 'expired') or has_held_successor"/>
+                    <button name="action_renew" type="object" string="Open the renewal"
+                            invisible="state != 'renewing'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('cancelled', 'renewed', 'expired')"
+                            confirm="Cancel this policy? It will no longer count as coverage."/>
+                    <button name="action_draft" type="object" string="Back to draft"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,renewed,expired"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_claims" type="object" class="oe_stat_button" icon="fa-exclamation-triangle"
+                                groups="bf_insurance.group_bf_insurance_claims">
+                            <field name="history_claim_count" widget="statinfo" string="Claims"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Expired" bg_color="text-bg-danger" invisible="state != 'expired'"/>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-secondary" invisible="state != 'cancelled'"/>
+                    <div class="alert alert-warning" role="alert" invisible="not warning">
+                        <field name="warning" class="text-break" style="white-space: pre-line;"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Commercial general liability"/></h1>
+                    </div>
+                    <group>
+                        <group string="Contract">
+                            <field name="insurer_id"/>
+                            <field name="broker_id"/>
+                            <field name="policy_number"/>
+                            <field name="obligee_id" invisible="not has_bond"/>
+                            <field name="has_bond" invisible="1"/>
+                            <field name="has_held_successor" invisible="1"/>
+                            <field name="premium"/>
+                            <field name="payment_frequency"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Period">
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="days_left" invisible="state not in ('active', 'renewing', 'renewed')"/>
+                            <field name="trigger"/>
+                            <field name="retroactive_date" invisible="trigger != 'claims_made'"/>
+                            <field name="extended_reporting_until" invisible="trigger != 'claims_made'"/>
+                            <field name="previous_policy_id" readonly="state != 'draft'"/>
+                            <field name="date_cancelled" invisible="state != 'cancelled'"/>
+                        </group>
+                        <group string="Follow-up">
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="renewal_lead_days"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Coverages" name="coverages">
+                            <field name="coverage_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="coverage_type_id"/>
+                                    <field name="limit_occurrence" width="210px"/>
+                                    <field name="limit_aggregate" width="200px"/>
+                                    <field name="deductible" width="160px"/>
+                                    <field name="note" optional="hide"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="company_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Endorsements" name="endorsements">
+                            <field name="endorsement_ids">
+                                <list editable="bottom">
+                                    <field name="kind"/>
+                                    <field name="partner_id"/>
+                                    <field name="reference"/>
+                                    <field name="date"/>
+                                    <field name="notice_days" optional="show"/>
+                                    <field name="note" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Periods" name="periods" invisible="not next_policy_ids">
+                            <field name="next_policy_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_insurance_policy_search" model="ir.ui.view">
+        <field name="name">bf.insurance.policy.search</field>
+        <field name="model">bf.insurance.policy</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="policy_number"/>
+                <field name="insurer_id"/>
+                <field name="broker_id"/>
+                <field name="coverage_ids" string="Coverage" filter_domain="[('coverage_ids.coverage_type_id', 'ilike', self)]"/>
+                <filter name="held" string="In force" domain="[('state', 'in', ('active', 'renewing', 'renewed'))]"/>
+                <filter name="expiring" string="Expiring within 90 days"
+                        domain="[('state', 'in', ('active', 'renewing')), ('date_end', '&lt;=', (context_today() + relativedelta(days=90)).strftime('%Y-%m-%d'))]"/>
+                <filter name="expired" string="Expired" domain="[('state', '=', 'expired')]"/>
+                <filter name="draft" string="Drafts and renewals" domain="[('state', '=', 'draft')]"/>
+                <separator/>
+                <filter name="claims_made" string="Claims-made" domain="[('trigger', '=', 'claims_made')]"/>
+                <separator/>
+                <filter name="archived_states" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <group>
+                    <filter name="group_insurer" string="Insurer" context="{'group_by': 'insurer_id'}"/>
+                    <filter name="group_broker" string="Broker" context="{'group_by': 'broker_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_date_end" string="Expiry" context="{'group_by': 'date_end:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_insurance_policy" model="ir.actions.act_window">
+        <field name="name">Policies and bonds</field>
+        <field name="res_model">bf.insurance.policy</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record your first policy</p>
+            <p>One record per policy or bond: insurer, broker, period, limits and deductibles.
+               A reminder comes before each expiry.</p>
+        </field>
+    </record>
+</odoo>

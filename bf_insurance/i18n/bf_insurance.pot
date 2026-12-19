@@ -1,0 +1,2845 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_insurance
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_insurance 18.0.1.2.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 01:26+0000\n"
+"PO-Revision-Date: 2026-12-19 01:26+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+#: code:addons/bf_insurance/models/requirement.py:0
+msgid "%(coverage)s: %(gap)s"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/res_partner.py:0
+msgid "%(coverage)s: %(status)s"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/requirement.py:0
+msgid "%(coverage)s: %(what)s below %(amount)s."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/requirement.py:0
+msgid ""
+"%(coverage)s: no exchange rate for %(currency)s, the limit cannot be "
+"compared."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid "%(days)s day(s) without coverage between %(end)s and %(start)s."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid ""
+"%(name)s expires on %(end)s. Review it with the broker (changes in activity,"
+" payroll, claims) and get the written binder before that date."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "%(partner)s, until %(end)s"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/attachment_proof.py:0
+msgid "%s is attached to another record: upload the file here instead."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/requirement.py:0
+msgid "%s: no policy in force carries it."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid "%s: not on this certificate."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/res_partner.py:0
+msgid ""
+"<p class='o_view_nocontent_smiling_face'>Every partner is in "
+"order</p><p>Give a partner insurance requirements on its form (Insurance "
+"tab): its certificates are then followed here.</p>"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/coverage_type.py:0
+msgid ""
+"<p class='o_view_nocontent_smiling_face'>Pick your lines of "
+"business</p><p>In Configuration &gt; Company settings, the lines of business"
+" of the company say which coverages it usually needs. This list then shows "
+"which ones are in force, expiring or missing.</p>"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.requirement.profile,description:bf_insurance.profile_event_caterer
+msgid "A caterer or a bar service at an event the organization holds."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "A certificate cannot outlast the policies it attests."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid ""
+"A certificate given is a record of what the client received: record a new "
+"one instead of changing it."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "A certificate given is kept as proof."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid ""
+"A checked certificate is a record of what was received: record a new "
+"certificate instead of changing it."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid "A checked certificate is kept as proof."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/claim.py:0
+msgid "A claim belongs to the company of its policy."
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.actions.act_window,help:bf_insurance.action_bf_insurance_claim
+msgid ""
+"A claim is reported under one policy. The history of the last years is what "
+"the broker asks for at renewal."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/subcontract.py:0
+msgid "A closed subcontract is kept: its attestation is the proof."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/subcontract.py:0
+msgid ""
+"A closed subcontract is the record of how it was closed: it cannot be "
+"changed."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/subcontract.py:0
+msgid "A closed subcontract stays closed."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid "A coverage line stays on its certificate."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid "A policy cannot follow itself."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_policy__date_end
+msgid ""
+"A policy usually ends at 12:01 a.m. on its expiry date: it no longer covers "
+"that day."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid "A renewal belongs to the same company as its previous period."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/requirement.py:0
+msgid "A requirement cannot be negative."
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.requirement.profile,description:bf_insurance.profile_subcontractor
+msgid ""
+"A subcontractor working on the company's sites or its clients' premises."
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.requirement.profile,description:bf_insurance.profile_supplier_on_premises
+msgid ""
+"A supplier or contractor working on the company's premises: cleaning, "
+"maintenance, IT."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__category__accident
+msgid "Accident"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__message_needaction
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__message_needaction
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__message_needaction
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__message_needaction
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__active
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_profile__active
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_sector__active
+msgid "Active"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__activity_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__activity_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__activity_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__activity_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_mail_activity
+msgid "Activity"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__activity_exception_decoration
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__activity_exception_decoration
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__activity_exception_decoration
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__activity_exception_decoration
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__activity_state
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__activity_state
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__activity_state
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__activity_state
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__activity_type_icon
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__activity_type_icon
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__activity_type_icon
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__activity_type_icon
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid "Add at least one coverage before putting %s in force."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__additional_insured
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__additional_insured
+msgid "Additional Insured"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_endorsement__kind__additional_insured
+msgid "Additional insured"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_umbrella
+msgid ""
+"Adds limits above the general and automobile liability policies when a "
+"contract requires more than they carry."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__adjuster_id
+msgid "Adjuster"
+msgstr ""
+
+#. module: bf_insurance
+#: model:res.groups,name:bf_insurance.group_bf_insurance_manager
+msgid "Administrator"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__obligation__advised
+msgid "Advised"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_line__limit_aggregate
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__limit_aggregate
+msgid "Aggregate limit"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__amount_claimed
+msgid "Amount Claimed"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "An up-to-date certificate was given."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_policy__payment_frequency__annual
+msgid "Annual"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_coverage_type_form
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_coverage_type_search
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_requirement_profile_form
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_sector_form
+msgid "Archived"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid "Ask %s for an up-to-date certificate"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid "Attach the certificate as received: it is the proof."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "Attach the certificate the broker produced: it is the proof."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_ir_attachment
+msgid "Attachment"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__message_attachment_count
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__message_attachment_count
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__message_attachment_count
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__message_attachment_count
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__cnesst_document_ids
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__category__attestation
+msgid "Attestation"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__cnesst_attestation_date
+msgid "Attestation issued on"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__cnesst_needed
+msgid "Attestation needed to close"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__cnesst_attestation_number
+msgid "Attestation number"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__cnesst_waiver_reason
+msgid "Attestation waived because"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__category__auto
+msgid "Automobile"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_auto
+msgid "Automobile liability"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_form
+msgid "Back to check"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_subcontract_form
+msgid "Back to draft"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.sector,description:bf_insurance.sector_nonprofit
+msgid "Boards of volunteer directors, volunteers, events."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__category__bond
+msgid "Bond"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_coverage_type_search
+msgid "Bonds and attestations"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_coverage_type__is_insurance
+msgid ""
+"Bonds and attestations follow the same expiry mechanics but are not "
+"insurance."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__broker_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__broker_id
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_search
+msgid "Broker"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_res_company__bf_insurance_renewal_lead_days
+msgid ""
+"Brokers advise starting a renewal 60 to 90 days before the end of the "
+"period. New policies start with this lead time."
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_builders_risk
+msgid "Builder's risk (course of construction)"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_interruption
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__category__interruption
+msgid "Business interruption"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_requirement_profile_list
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_subcontract_form
+msgid "CNESST"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_cnesst_end
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_profile__cnesst_end_required
+msgid "CNESST end-of-contract attestation"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__cnesst_required
+msgid "CNESST end-of-contract attestation required"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/subcontract.py:0
+msgid "CNESST end-of-contract attestation: %s"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_company_setup_form
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_subcontract_form
+msgid "Cancel"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid "Cancel %s instead of deleting it: it was in force."
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+msgid "Cancel this policy? It will no longer count as coverage."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_policy__state__cancelled
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_subcontract__state__cancelled
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_search
+msgid "Cancelled"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__date_cancelled
+msgid "Cancelled on"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__category
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__category
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_coverage_type_search
+msgid "Category"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.requirement.profile,name:bf_insurance.profile_event_caterer
+msgid "Caterer or bar at an event"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_line__certificate_id
+msgid "Certificate"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "Certificate given."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_bf_insurance_certificate_issued
+msgid "Certificate of insurance given"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_bf_insurance_certificate
+msgid "Certificate of insurance received"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_company_setup__certificate_lead_days
+#: model:ir.model.fields,field_description:bf_insurance.field_res_company__bf_insurance_certificate_lead_days
+msgid "Certificate reminder (days before expiry)"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.actions.act_window,name:bf_insurance.action_bf_insurance_certificate_issued
+#: model:ir.ui.menu,name:bf_insurance.menu_bf_insurance_certificates_given
+msgid "Certificates given"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/res_partner.py:0
+#: model:ir.model.fields,field_description:bf_insurance.field_res_partner__bf_insurance_certificate_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_res_users__bf_insurance_certificate_ids
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_partner_form_bf_insurance
+msgid "Certificates of insurance"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.actions.act_window,name:bf_insurance.action_bf_insurance_certificate
+#: model:ir.ui.menu,name:bf_insurance.menu_bf_insurance_certificates
+msgid "Certificates received"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_certificate__state__checked
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_search
+msgid "Checked"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_form
+msgid "Checked against the document"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__checked_by_id
+msgid "Checked by"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__checked_date
+msgid "Checked on"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__category__liability
+msgid "Civil liability"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+#: model:ir.actions.act_window,name:bf_insurance.action_bf_insurance_claim
+#: model:ir.ui.menu,name:bf_insurance.menu_bf_insurance_claims
+#: model:res.groups,name:bf_insurance.group_bf_insurance_claims
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+msgid "Claims"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__history_claim_count
+msgid "Claims (all periods)"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__default_trigger__claims_made
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_policy__trigger__claims_made
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_search
+msgid "Claims-made"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_policy__extended_reporting_until
+msgid ""
+"Claims-made only: claims made after the end of the period, up to this date, "
+"for work done during it, are still covered (tail)."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_policy__retroactive_date
+msgid ""
+"Claims-made only: work done before this date is not covered. Keep it from "
+"one renewal to the next."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid ""
+"Claims-made policy without a retroactive date: ask the broker which date "
+"applies."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__profile_id
+msgid "Client requirements"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_subcontract_form
+msgid "Close"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_subcontract__state__closed
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_claim_search
+msgid "Closed"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/subcontract.py:0
+msgid ""
+"Closing %s needs the CNESST end-of-contract attestation: its number, its "
+"date and the document. Without it, the company can be held to pay the "
+"contributions the subcontractor owes for this contract."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__code
+msgid "Code"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_cgl
+msgid "Commercial general liability"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__company_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__company_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_line__company_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__company_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_company_setup__company_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__company_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__company_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_endorsement__company_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__company_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_profile__company_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__company_id
+msgid "Company"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.actions.act_window,name:bf_insurance.action_bf_insurance_company_setup
+#: model:ir.ui.menu,name:bf_insurance.menu_bf_insurance_settings
+msgid "Company settings"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__compliance_check_date
+msgid "Compliance check before the contract"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_subcontract__partner_status__ok
+#: model:ir.model.fields.selection,name:bf_insurance.selection__res_partner__bf_insurance_status__ok
+msgid "Compliant"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.ui.menu,name:bf_insurance.menu_bf_insurance_config
+msgid "Configuration"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.sector,name:bf_insurance.sector_construction
+msgid "Construction and trades"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+msgid "Contract"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_equipment
+msgid "Contractor's equipment"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_line__coverage_type_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__coverage_type_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__coverage_type_id
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_search
+msgid "Coverage"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.actions.act_window,name:bf_insurance.action_bf_insurance_coverage_type
+#: model:ir.ui.menu,name:bf_insurance.menu_bf_insurance_coverage_types
+msgid "Coverage catalogue"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_bf_insurance_coverage
+msgid "Coverage of a policy"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/coverage_type.py:0
+#: model:ir.actions.server,name:bf_insurance.action_bf_insurance_overview
+msgid "Coverage overview"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_bf_insurance_certificate_line
+msgid "Coverage shown on a certificate"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_bf_insurance_coverage_type
+msgid "Coverage type"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__line_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__coverage_ids
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_form
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+msgid "Coverages"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__overview_date_end
+msgid "Covered until"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_cgl
+msgid ""
+"Covers bodily injury and property damage caused to others by the business, "
+"its premises and its completed work. Leases, municipal permits and most "
+"supply contracts ask for proof of it, often with the other party named as "
+"additional insured."
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_liquor
+msgid ""
+"Covers claims after serving alcohol, at a restaurant or at an event. Venues "
+"and event permits often ask for it."
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_professional
+msgid ""
+"Covers claims arising from advice or professional services. Under the "
+"Professional Code (Québec), each professional order requires its members to "
+"hold such a guarantee, with an amount set by the order's regulation. Usually"
+" written on a claims-made basis: keep the retroactive date from one renewal "
+"to the next."
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_nonowned_auto
+msgid ""
+"Covers the business when employees or volunteers use their own vehicle for "
+"its errands."
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_property
+msgid ""
+"Covers the business's own building, equipment, furniture and stock. A lender"
+" or a landlord may require it."
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_cyber
+msgid ""
+"Covers the costs of a security incident: investigation, notification, "
+"recovery, claims. The Act respecting the protection of personal information "
+"in the private sector (Québec) requires reporting serious incidents; it does"
+" not require this insurance."
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_do
+msgid ""
+"Covers the personal liability of directors and officers for their decisions."
+" Volunteer boards of non-profit organizations often ask for it before "
+"agreeing to sit."
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_builders_risk
+msgid ""
+"Covers the work under construction until it is delivered. The construction "
+"contract says which party buys it."
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_crime
+msgid "Covers theft of money or goods by employees or volunteers, and fraud."
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_equipment
+msgid "Covers tools and equipment on site, in transit or in storage."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__create_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__create_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_line__create_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__create_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_company_setup__create_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__create_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__create_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_endorsement__create_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__create_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__create_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_profile__create_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_sector__create_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__create_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__create_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_line__create_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__create_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_company_setup__create_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__create_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__create_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_endorsement__create_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__create_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__create_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_profile__create_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_sector__create_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__category__crime
+msgid "Crime"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_crime
+msgid "Crime and employee dishonesty"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__currency_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_line__currency_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__currency_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__currency_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__currency_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__category__cyber
+msgid "Cyber"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_cyber
+msgid "Cyber and privacy"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__date_loss
+msgid "Date of loss"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_subcontract__compliance_check_date
+msgid ""
+"Date of the CNESST compliance check made before the contract. Noted for the "
+"file: it does not release the company."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_res_company__bf_insurance_certificate_lead_days
+msgid ""
+"Days before a partner's certificate expires when the person in charge is "
+"asked to get an up-to-date one."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_company_setup__renewal_lead_days
+msgid ""
+"Days before expiry when the person in charge gets a reminder. Brokers advise"
+" 60 to 90. New policies start with this lead time."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__days_left
+msgid "Days left"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__deductible_applied
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__deductible
+msgid "Deductible"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__default_trigger
+msgid "Default Trigger"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_claim__state__denied
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_claim_form
+msgid "Denied"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__description
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_profile__description
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_sector__description
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__description
+msgid "Description"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__category__management
+msgid "Directors and officers"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_do
+msgid "Directors and officers liability"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__display_name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__display_name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_line__display_name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__display_name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_company_setup__display_name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__display_name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__display_name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_endorsement__display_name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__display_name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__display_name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_profile__display_name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_sector__display_name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__document_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__document_ids
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_form
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_issued_form
+msgid "Documents"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_policy__state__draft
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_subcontract__state__draft
+msgid "Draft"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_search
+msgid "Drafts and renewals"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.actions.act_window,help:bf_insurance.action_bf_insurance_subcontract
+msgid ""
+"Each contract given to a subcontractor, closed with the CNESST end-of-"
+"contract attestation when its requirements ask for it."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_requirement_profile__cnesst_end_required
+msgid ""
+"Each subcontract with such a partner is closed only with the end-of-contract"
+" attestation of the CNESST, which releases the company from the "
+"contributions its contractor owes for that contract."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_endorsement__date
+msgid "Effective"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_coverage_type__company_id
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_requirement_profile__company_id
+msgid "Empty: shared by every company."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__end_activity_id
+msgid "End Activity"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__date_end
+msgid "End of work"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_endorsement__reference
+msgid "Endorsement number"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__endorsement_ids
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_form
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+msgid "Endorsements"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "Every policy the certificate attests must be held and not expired."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_policy__state__expired
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_subcontract__partner_status__expired
+#: model:ir.model.fields.selection,name:bf_insurance.selection__res_partner__bf_insurance_status__expired
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_search
+msgid "Expired"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid "Expired on %s."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__overview_state__expiring
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_subcontract__partner_status__expiring
+#: model:ir.model.fields.selection,name:bf_insurance.selection__res_partner__bf_insurance_status__expiring
+msgid "Expiring"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_issued_search
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_search
+msgid "Expiring within 30 days"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_search
+msgid "Expiring within 90 days"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__date_end
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__date_end
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__date_end
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_search
+msgid "Expiry"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__extended_reporting_until
+msgid "Extended reporting until"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.sector,description:bf_insurance.sector_professional
+msgid ""
+"Firms whose advice or work can cause a loss to a client; members of a "
+"professional order must hold the coverage the order sets."
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_form
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+msgid "Follow-up"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__message_follower_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__message_follower_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__message_follower_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__message_follower_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__message_partner_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__message_partner_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__message_partner_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__message_partner_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate__activity_type_icon
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate_issued__activity_type_icon
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_claim__activity_type_icon
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_policy__activity_type_icon
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_subcontract__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_coverage__limit_occurrence
+msgid "For a bond: the amount guaranteed."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_policy__obligee_id
+msgid ""
+"For a bond: the party it guarantees, for instance the regulator that issues "
+"the licence."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__gap_text
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__gap_text
+msgid "Gaps"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.sector,description:bf_insurance.sector_construction
+msgid ""
+"General and specialty contractors: licence bond, site risks, equipment, "
+"subcontractors."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "Give %s an up-to-date certificate"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_certificate_issued__state__given
+msgid "Given"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__given_by_id
+msgid "Given by"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "Given despite these gaps:"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__date_given
+msgid "Given on"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_issued_form
+msgid "Given to the client"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_issued_search
+msgid "Given, current"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_issued_search
+msgid "Given, expired"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__has_bond
+msgid "Has Bond"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__has_held_successor
+msgid "Has Held Successor"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__has_message
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__has_message
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__has_message
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__has_message
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__holder_id
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_issued_search
+msgid "Holder"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__commercial_holder_id
+msgid "Holder company"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_coverage_type__default_trigger
+msgid ""
+"How such policies are usually written. A claims-made policy covers claims "
+"made during its period, for work done after its retroactive date."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_line__id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_company_setup__id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_endorsement__id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_profile__id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_sector__id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__id
+msgid "ID"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__activity_exception_icon
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__activity_exception_icon
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__activity_exception_icon
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__activity_exception_icon
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate__activity_exception_icon
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate_issued__activity_exception_icon
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_claim__activity_exception_icon
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_policy__activity_exception_icon
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_subcontract__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate__message_needaction
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate_issued__message_needaction
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_claim__message_needaction
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_policy__message_needaction
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_subcontract__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate__message_has_error
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate_issued__message_has_error
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_claim__message_has_error
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_policy__message_has_error
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_subcontract__message_has_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_endorsement__partner_id
+msgid "In favour of"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__overview_state__in_force
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_policy__state__active
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_search
+msgid "In force"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_subcontract__partner_status__short
+#: model:ir.model.fields.selection,name:bf_insurance.selection__res_partner__bf_insurance_status__short
+msgid "Insufficient"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.ui.menu,name:bf_insurance.menu_bf_insurance_root
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_partner_form_bf_insurance
+msgid "Insurance"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_bf_insurance_claim
+msgid "Insurance claim"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.module.category,name:bf_insurance.module_category_bf_insurance
+#: model:ir.module.module,shortdesc:base.module_bf_insurance
+msgid "Insurance coverage"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_bf_insurance_policy
+msgid "Insurance policy or bond"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_bf_insurance_proof_mixin
+msgid "Insurance proof documents"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_res_partner__bf_insurance_profile_id
+#: model:ir.model.fields,field_description:bf_insurance.field_res_users__bf_insurance_profile_id
+msgid "Insurance requirements"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_bf_insurance_requirement_profile
+msgid "Insurance requirements for a kind of partner"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_bf_insurance_company_setup
+msgid "Insurance settings of the company"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__partner_status
+#: model:ir.model.fields,field_description:bf_insurance.field_res_partner__bf_insurance_status
+#: model:ir.model.fields,field_description:bf_insurance.field_res_users__bf_insurance_status
+msgid "Insurance status"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__partner_status_text
+#: model:ir.model.fields,field_description:bf_insurance.field_res_partner__bf_insurance_status_text
+#: model:ir.model.fields,field_description:bf_insurance.field_res_users__bf_insurance_status_text
+msgid "Insurance status details"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.actions.server,name:bf_insurance.cron_bf_insurance_subcontract_end_ir_actions_server
+msgid "Insurance: CNESST end-of-contract attestations to obtain"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.actions.server,name:bf_insurance.cron_bf_insurance_certificates_given_ir_actions_server
+msgid "Insurance: certificates given about to expire"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.actions.server,name:bf_insurance.cron_bf_insurance_certificates_ir_actions_server
+msgid "Insurance: certificates received about to expire"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.actions.server,name:bf_insurance.cron_bf_insurance_deadlines_ir_actions_server
+msgid "Insurance: expiries and renewal reminders"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__partner_id
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_search
+msgid "Insured"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__commercial_partner_id
+msgid "Insured company"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__insurer_id
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_search
+msgid "Insurer"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__insurer_id
+msgid "Insurer or surety"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__insurer_reference
+msgid "Insurer's claim number"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__message_is_follower
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__message_is_follower
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__message_is_follower
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__message_is_follower
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__is_insurance
+msgid "Is Insurance"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__keep_current
+msgid "Keep up to date"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_endorsement__kind
+msgid "Kind"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_claim_search
+msgid "Last 5 years"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__write_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__write_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_line__write_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__write_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_company_setup__write_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__write_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__write_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_endorsement__write_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__write_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__write_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_profile__write_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_sector__write_uid
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__write_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__write_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_line__write_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__write_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_company_setup__write_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__write_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__write_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_endorsement__write_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__write_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__write_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_profile__write_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_sector__write_date
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__legal_basis
+msgid "Legal Basis"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_rbq_bond
+msgid "Licence bond (RBQ)"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_line__limit_occurrence
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__limit_occurrence
+msgid "Limit per occurrence"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_bf_insurance_sector
+msgid "Line of business (insurance)"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.actions.act_window,name:bf_insurance.action_bf_insurance_sector
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_company_setup__sector_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__sector_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_profile__sector_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_res_company__bf_insurance_sector_ids
+#: model:ir.ui.menu,name:bf_insurance.menu_bf_insurance_sectors
+msgid "Lines of business"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_liquor
+msgid "Liquor liability"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__message_has_error
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__message_has_error
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__message_has_error
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__message_has_error
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__message_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__message_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__message_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__message_ids
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__min_limit_aggregate
+msgid "Minimum aggregate"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_requirement_line__notice_days
+msgid "Minimum notice of cancellation the insurer must promise."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__min_limit_occurrence
+msgid "Minimum per occurrence"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__overview_state__missing
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_subcontract__partner_status__missing
+#: model:ir.model.fields.selection,name:bf_insurance.selection__res_partner__bf_insurance_status__missing
+msgid "Missing"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_policy__payment_frequency__monthly
+msgid "Monthly"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__my_activity_date_deadline
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__my_activity_date_deadline
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__my_activity_date_deadline
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__my_activity_date_deadline
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_profile__name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_sector__name
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__name
+msgid "Name"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/claim.py:0
+msgid "New"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__activity_date_deadline
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__activity_date_deadline
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__activity_date_deadline
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__activity_date_deadline
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__activity_summary
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__activity_summary
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__activity_summary
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__activity_summary
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__activity_type_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__activity_type_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__activity_type_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__activity_type_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__next_policy_ids
+msgid "Next periods"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.actions.act_window,help:bf_insurance.action_bf_insurance_claim
+msgid "No claim"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_certificate_issued__state__withdrawn
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_issued_form
+msgid "No longer needed"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "No longer needed: the client is archived."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid ""
+"No longer needed: the partner is archived or has no requirements anymore."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid "No longer needed: the partner is in order."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_subcontract__partner_status__none
+#: model:ir.model.fields.selection,name:bf_insurance.selection__res_partner__bf_insurance_status__none
+msgid "No requirement"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_nonowned_auto
+msgid "Non-owned automobile liability"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.sector,name:bf_insurance.sector_nonprofit
+msgid "Non-profit organization"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_cnesst_end
+msgid ""
+"Not insurance. Under the Act respecting industrial accidents and "
+"occupational diseases (Québec), the principal of a contract can be held to "
+"pay the contributions its contractor owes the CNESST for that contract. The "
+"end-of-contract attestation issued by the CNESST releases the principal; a "
+"compliance check made before the contract does not."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__note
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__note
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__note
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_endorsement__note
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__note
+msgid "Note"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_form
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_issued_form
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+msgid "Notes"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_endorsement__notice_days
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__notice_days
+msgid "Notice (days)"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_endorsement__kind__notice
+msgid "Notice of cancellation"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__notice_days
+msgid "Notice of cancellation (days)"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_endorsement__notice_days
+msgid ""
+"Notice of cancellation: days the insurer promises before cancelling or "
+"reducing the coverage."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__message_needaction_counter
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__message_has_error_counter
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate__message_needaction_counter
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate_issued__message_needaction_counter
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_claim__message_needaction_counter
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_policy__message_needaction_counter
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_subcontract__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate__message_has_error_counter
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate_issued__message_has_error_counter
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_claim__message_has_error_counter
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_policy__message_has_error_counter
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_subcontract__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__obligation
+msgid "Obligation"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__obligee_id
+msgid "Obligee"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__obtain_activity_id
+msgid "Obtain Activity"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__default_trigger__occurrence
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_policy__trigger__occurrence
+msgid "Occurrence"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_policy__trigger
+msgid ""
+"Occurrence: covers what happens during the period, whenever the claim comes."
+" Claims-made: covers claims made during the period, for work done after the "
+"retroactive date."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__obligation__contract
+msgid "Often required by contracts"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.actions.act_window,help:bf_insurance.action_bf_insurance_policy
+msgid ""
+"One record per policy or bond: insurer, broker, period, limits and deductibles.\n"
+"               A reminder comes before each expiry."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_subcontract__state__ongoing
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_subcontract_search
+msgid "Ongoing"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid "Only a cancelled policy goes back to draft."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/subcontract.py:0
+msgid "Only a cancelled subcontract goes back to draft."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid "Only a certificate to check can be checked."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid "Only a certificate to check can be rejected."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "Only a certificate to obtain can be given."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "Only a certificate to obtain or given can be marked no longer needed."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid "Only a draft can be put in force."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/subcontract.py:0
+msgid "Only a draft subcontract can start."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid "Only a policy in force or expired can be renewed."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid "Only a rejected certificate goes back to check."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/subcontract.py:0
+msgid ""
+"Only an insurance administrator can waive the end-of-contract attestation."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/subcontract.py:0
+msgid "Only an ongoing subcontract can be closed."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/wizard/company_setup.py:0
+msgid "Only the insurance administrator changes these settings."
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_claim_search
+msgid "Open"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+msgid "Open the renewal"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__category__other
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_endorsement__kind__other
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_policy__payment_frequency__other
+msgid "Other"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.ui.menu,name:bf_insurance.menu_bf_insurance_overview
+msgid "Overview"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__amount_paid
+msgid "Paid by the insurer"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_partner_bf_insurance_follow_up
+msgid "Partner"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.ui.menu,name:bf_insurance.menu_bf_insurance_partners
+msgid "Partners"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/res_partner.py:0
+#: model:ir.actions.server,name:bf_insurance.action_bf_insurance_follow_up
+#: model:ir.ui.menu,name:bf_insurance.menu_bf_insurance_follow_up
+msgid "Partners to follow up"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__payment_frequency
+msgid "Payment Frequency"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_volunteer
+msgid "Pays benefits to volunteers injured while helping the organization."
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+msgid "Period"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+msgid "Periods"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__policy_ids
+msgid "Policies"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.actions.act_window,name:bf_insurance.action_bf_insurance_policy
+#: model:ir.ui.menu,name:bf_insurance.menu_bf_insurance_policies
+msgid "Policies and bonds"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__policy_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__policy_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__overview_policy_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_endorsement__policy_id
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_form
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_claim_search
+msgid "Policy"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_bf_insurance_endorsement
+msgid "Policy endorsement"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__policy_number
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__policy_number
+msgid "Policy number"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__premium
+msgid "Premium"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__previous_policy_id
+msgid "Previous period"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__primary
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__primary
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_endorsement__kind__primary
+msgid "Primary and non-contributory"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__category__professional
+msgid "Professional liability"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_professional
+msgid "Professional liability (errors and omissions)"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.sector,name:bf_insurance.sector_professional
+msgid "Professional services"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__profile_id
+msgid "Profile"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__category__property
+msgid "Property"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_property
+msgid "Property (building, contents, stock)"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+msgid "Put in force"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_policy__payment_frequency__quarterly
+msgid "Quarterly"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_policy__user_id
+msgid "Receives the renewal reminder."
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.actions.act_window,help:bf_insurance.action_bf_insurance_certificate_issued
+msgid "Record a certificate given to a client"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.actions.act_window,help:bf_insurance.action_bf_insurance_certificate
+msgid "Record a certificate received"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.actions.act_window,help:bf_insurance.action_bf_insurance_subcontract
+msgid "Record a subcontract"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid "Record the coverages the certificate shows."
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.actions.act_window,help:bf_insurance.action_bf_insurance_policy
+msgid "Record your first policy"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__name
+msgid "Reference"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_form
+msgid "Reject"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_certificate__state__rejected
+msgid "Rejected"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__renewal_lead_days
+msgid "Reminder (days before expiry)"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__reminder_activity_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__reminder_activity_id
+msgid "Reminder Activity"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+msgid "Renew"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid "Renew %s"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__renewal_activity_id
+msgid "Renewal Activity"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__renewal_reminder_done
+msgid "Renewal Reminder Done"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_policy__state__renewing
+msgid "Renewal in progress"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_company_setup__renewal_lead_days
+#: model:ir.model.fields,field_description:bf_insurance.field_res_company__bf_insurance_renewal_lead_days
+msgid "Renewal reminder (days before expiry)"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid "Renewal settled."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_policy__state__renewed
+msgid "Renewed"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_certificate_issued__state__replaced
+msgid "Replaced"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_interruption
+msgid ""
+"Replaces lost income and pays fixed costs while the business cannot operate "
+"after an insured loss."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_claim__state__reported
+msgid "Reported"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__date_reported
+msgid "Reported on"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_claim_form
+msgid "Reported to the insurer"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_coverage_type_search
+msgid "Required by law"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__obligation__legal
+msgid "Required by law or a regulator"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__obligation__legal_if
+msgid "Required by law when it applies"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_bf_insurance_requirement_line
+msgid "Required coverage"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_profile__line_ids
+msgid "Required coverages"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.actions.act_window,name:bf_insurance.action_bf_insurance_requirement_profile
+#: model:ir.ui.menu,name:bf_insurance.menu_bf_insurance_requirement_profiles
+msgid "Requirement profiles"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__user_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__user_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__user_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__user_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__user_id
+msgid "Responsible"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__activity_user_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__activity_user_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__activity_user_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__activity_user_id
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.sector,name:bf_insurance.sector_retail_food
+msgid "Retail and food service"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__retroactive_date
+msgid "Retroactive Date"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_company_setup_form
+msgid "Save"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage__sequence
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__sequence
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__sequence
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_sector__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_subcontract__cnesst_waiver_reason
+msgid ""
+"Set by an insurance administrator only, when the requirements ask for the "
+"attestation but it cannot be had (a self-employed person without workers, "
+"for instance). The subcontract then closes without it."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "Set the policies the certificate attests and its expiry."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/subcontract.py:0
+msgid "Set the start of the work."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_claim__state__settled
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_claim_form
+msgid "Settled"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.sector,description:bf_insurance.sector_retail_food
+msgid ""
+"Shops, restaurants and caterers: premises open to the public, stock, alcohol"
+" service, business interruption."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__date_start
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__date_start
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__date_start
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_subcontract_form
+msgid "Start"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__state
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate_issued__state
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_claim__state
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__state
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__state
+msgid "State"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_coverage_type__overview_state
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_search
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_search
+msgid "Status"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate__activity_state
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate_issued__activity_state
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_claim__activity_state
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_policy__activity_state
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_subcontract__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model,name:bf_insurance.model_bf_insurance_subcontract
+msgid "Subcontract"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/subcontract.py:0
+msgid "Subcontract closed."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__partner_id
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_subcontract_search
+msgid "Subcontractor"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.requirement.profile,name:bf_insurance.profile_subcontractor
+msgid "Subcontractor on site"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.actions.act_window,name:bf_insurance.action_bf_insurance_subcontract
+#: model:ir.ui.menu,name:bf_insurance.menu_bf_insurance_subcontracts
+msgid "Subcontracts"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.requirement.profile,name:bf_insurance.profile_supplier_on_premises
+msgid "Supplier on the premises"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_auto
+msgid ""
+"The Automobile Insurance Act (Québec) requires the owner of a vehicle to "
+"hold civil liability insurance for property damage caused to others; bodily "
+"injury falls under the public plan of the SAAQ. Covers vehicles owned or "
+"leased by the business."
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,legal_basis:bf_insurance.coverage_type_rbq_bond
+msgid ""
+"The Régie du bâtiment du Québec requires a licence bond from every "
+"contractor who holds a licence, in an amount set by regulation according to "
+"the licence. If the bond lapses, the licence can be suspended. Record the "
+"amount guaranteed as the limit and the RBQ as the obligee."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate_issued__obtain_activity_id
+msgid "The activity asking to obtain this certificate from the broker."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate__document_ids
+msgid "The certificate and its endorsements, as received."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate_issued__document_ids
+msgid "The certificate as the broker produced it."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid ""
+"The certificate given to %(partner)s expires on %(end)s. Ask the broker for "
+"an up-to-date one, record it here and give it."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate__additional_insured
+msgid ""
+"The certificate names the company as additional insured, backed by an "
+"endorsement."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid "The certificate of %(partner)s expires on %(end)s."
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.actions.act_window,help:bf_insurance.action_bf_insurance_certificate_issued
+msgid ""
+"The certificates of insurance your broker produces for your clients: what each one\n"
+"               attests, until when, and who needs an up-to-date one at the next renewal."
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.actions.act_window,help:bf_insurance.action_bf_insurance_certificate
+msgid ""
+"The certificates of insurance your subcontractors and suppliers send you,\n"
+"               checked against the document and compared with what you require from them."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate_issued__keep_current
+msgid ""
+"The client expects an up-to-date certificate at each renewal: a reminder "
+"comes before this one expires."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "The client no longer needs it."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate_issued__holder_id
+msgid "The client, landlord or principal the certificate is given to."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_endorsement__partner_id
+msgid "The client, landlord or principal the endorsement names."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_requirement_line__additional_insured
+msgid "The company must be named additional insured on this coverage."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_res_company__bf_insurance_sector_ids
+msgid ""
+"The company's lines of business. Each one proposes the coverages it usually "
+"needs; the coverage overview compares them with the policies in force."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate_issued__policy_ids
+msgid "The company's policies the certificate attests."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_company_setup__sector_ids
+msgid ""
+"The coverage overview compares the policies in force with the coverages "
+"these lines of business usually need."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.constraint,message:bf_insurance.constraint_bf_insurance_subcontract_dates_ordered
+msgid "The end of work cannot come before the start."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/subcontract.py:0
+msgid "The end-of-contract attestation cannot predate the contract."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.constraint,message:bf_insurance.constraint_bf_insurance_certificate_dates_ordered
+#: model:ir.model.constraint,message:bf_insurance.constraint_bf_insurance_policy_dates_ordered
+msgid "The expiry must come after the start."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate_issued__date_end
+msgid ""
+"The expiry the certificate states: by default the nearest expiry of its "
+"policies."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid "The previous period is chosen while the policy is a draft."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid ""
+"The previous period was claims-made and this one is occurrence: a claim made"
+" from now on about work done before %(start)s is covered by neither, unless "
+"the previous policy gets an extended reporting period."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+#: code:addons/bf_insurance/models/res_company.py:0
+msgid "The reminder comes at least one day before the expiry."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid "The retroactive date cannot come after the start of the period."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid ""
+"The retroactive date moves forward from %(old)s to %(new)s: claims about "
+"work done between those dates are no longer covered."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "The status of a certificate changes through its buttons only."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/policy.py:0
+msgid ""
+"The status of a policy and its reminder change through its buttons only "
+"(%s)."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/subcontract.py:0
+msgid "The status of a subcontract changes through its buttons only."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/subcontract.py:0
+msgid "The subcontractor is set while the subcontract is a draft."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/subcontract.py:0
+msgid ""
+"The work of %(name)s ended on %(end)s. Ask the CNESST for the end-of-"
+"contract attestation of %(partner)s and record it before closing the "
+"subcontract."
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_subcontract_form
+msgid "The work, the site, the amount."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate_issued.py:0
+msgid "This certificate has already expired."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/wizard/company_setup.py:0
+msgid "This company is not one of yours."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/attachment_proof.py:0
+msgid ""
+"This document is the proof kept on a certificate checked or given, or on a "
+"closed subcontract: it cannot be changed or deleted."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid "This line belongs to the company of its certificate."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/coverage.py:0
+#: code:addons/bf_insurance/models/endorsement.py:0
+msgid "This line belongs to the company of its policy."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_certificate__state__draft
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_search
+msgid "To check"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_certificate_issued__state__draft
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_certificate_issued_search
+msgid "To obtain"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_claim__state__draft
+msgid "To report"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_claim_list
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_list
+msgid "Total"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__trigger
+msgid "Trigger"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate__activity_exception_decoration
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate_issued__activity_exception_decoration
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_claim__activity_exception_decoration
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_policy__activity_exception_decoration
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_subcontract__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_coverage_type__category__umbrella
+msgid "Umbrella"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_umbrella
+msgid "Umbrella liability"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_claim__state__review
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_claim_form
+msgid "Under review"
+msgstr ""
+
+#. module: bf_insurance
+#: model:res.groups,name:bf_insurance.group_bf_insurance_user
+msgid "User"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_sector__coverage_type_ids
+msgid "Usual coverages"
+msgstr ""
+
+#. module: bf_insurance
+#: model:bf.insurance.coverage.type,name:bf_insurance.coverage_type_volunteer
+msgid "Volunteer accident"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__waiver
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_requirement_line__waiver
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_endorsement__kind__waiver
+msgid "Waiver of subrogation"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__warning
+msgid "Warning"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__was_in_force
+msgid "Was In Force"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_claim_form
+msgid "What happened, who was involved, what was damaged."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_certificate_issued__profile_id
+msgid ""
+"What the client requires: compared with the policies in force before the "
+"certificate is given."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_res_partner__bf_insurance_profile_id
+#: model:ir.model.fields,help:bf_insurance.field_res_users__bf_insurance_profile_id
+msgid ""
+"What the company requires from this partner. Its certificates are compared "
+"with it, coverage by coverage."
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_requirement_profile_form
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_sector_form
+msgid "Who this profile is for."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields,help:bf_insurance.field_bf_insurance_coverage_type__legal_basis
+msgid ""
+"Why this coverage is required or usual. Informational: check the current "
+"text with the regulator or a broker."
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_claim_form
+msgid "Withdraw"
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_claim__state__withdrawn
+msgid "Withdrawn"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_subcontract_search
+msgid "Work ended, not closed"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_claim_search
+msgid "Year of loss"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/requirement.py:0
+msgid "aggregate limit"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid "aggregate limit below %s."
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
+msgid "e.g. Commercial general liability"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_subcontract_form
+msgid "e.g. Electrical work, 125 Main Street"
+msgstr ""
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_requirement_profile_form
+msgid "e.g. Subcontractor on site"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/requirement.py:0
+msgid "limit per occurrence"
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid "limit per occurrence below %s."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+#: code:addons/bf_insurance/models/requirement.py:0
+msgid "no waiver of subrogation."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+#: code:addons/bf_insurance/models/requirement.py:0
+msgid "not primary and non-contributory."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+#: code:addons/bf_insurance/models/requirement.py:0
+msgid ""
+"notice of cancellation too short (days: %(given)s given, %(required)s "
+"required)."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/requirement.py:0
+msgid "the client is not named additional insured."
+msgstr ""
+
+#. module: bf_insurance
+#. odoo-python
+#: code:addons/bf_insurance/models/certificate.py:0
+msgid "the company is not named additional insured."
+msgstr ""
+
+#. module: bf_insurance
+#: model:ir.module.module,summary:base.module_bf_insurance
+msgid ""
+"The company's insurance policies and bonds with their expiry, renewal "
+"reminders, retroactive-date gaps, endorsements and claims, checked against "
+"what its line of business usually requires"
+msgstr ""

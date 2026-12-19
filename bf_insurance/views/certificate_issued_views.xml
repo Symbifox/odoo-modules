@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_insurance_certificate_issued_list" model="ir.ui.view">
+        <field name="name">bf.insurance.certificate.issued.list</field>
+        <field name="model">bf.insurance.certificate.issued</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('replaced', 'withdrawn')" decoration-info="state == 'draft'">
+                <field name="holder_id"/>
+                <field name="policy_ids" widget="many2many_tags" optional="show"/>
+                <field name="date_given" optional="show"/>
+                <field name="date_end"/>
+                <field name="keep_current" optional="hide"/>
+                <field name="gap_text" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'given'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_insurance_certificate_issued_form" model="ir.ui.view">
+        <field name="name">bf.insurance.certificate.issued.form</field>
+        <field name="model">bf.insurance.certificate.issued</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_give" type="object" string="Given to the client" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_withdraw" type="object" string="No longer needed"
+                            invisible="state not in ('draft', 'given')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,given"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <div class="alert alert-warning" role="alert" invisible="not gap_text">
+                        <field name="gap_text" style="white-space: pre-line;"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="holder_id"/>
+                        <h1><field name="holder_id" readonly="state != 'draft'"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="policy_ids" widget="many2many_tags" readonly="state != 'draft'"/>
+                            <field name="profile_id" readonly="state != 'draft'"/>
+                            <field name="date_end" readonly="state != 'draft'"/>
+                            <field name="keep_current" invisible="state in ('replaced', 'withdrawn')"/>
+                        </group>
+                        <group>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="date_given" invisible="not date_given"/>
+                            <field name="given_by_id" invisible="not given_by_id"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Documents" name="documents">
+                            <field name="document_ids" widget="many2many_binary" readonly="state != 'draft'"/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_insurance_certificate_issued_search" model="ir.ui.view">
+        <field name="name">bf.insurance.certificate.issued.search</field>
+        <field name="model">bf.insurance.certificate.issued</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="holder_id"/>
+                <field name="policy_ids"/>
+                <filter name="to_obtain" string="To obtain" domain="[('state', '=', 'draft')]"/>
+                <filter name="given" string="Given, current"
+                        domain="[('state', '=', 'given'), ('date_end', '&gt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="given_expired" string="Given, expired"
+                        domain="[('state', '=', 'given'), ('date_end', '&lt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="expiring" string="Expiring within 30 days"
+                        domain="[('state', '=', 'given'), ('date_end', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_holder" string="Holder" context="{'group_by': 'holder_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_insurance_certificate_issued" model="ir.actions.act_window">
+        <field name="name">Certificates given</field>
+        <field name="res_model">bf.insurance.certificate.issued</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_to_obtain': 1, 'search_default_given': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a certificate given to a client</p>
+            <p>The certificates of insurance your broker produces for your clients: what each one
+               attests, until when, and who needs an up-to-date one at the next renewal.</p>
+        </field>
+    </record>
+</odoo>

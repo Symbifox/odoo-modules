@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_bf_insurance" model="ir.module.category">
+        <field name="name">Insurance coverage</field>
+        <field name="sequence">61</field>
+    </record>
+
+    <!-- Users keep the policies. Claims often name an injured person: they get
+         their own group, which the administrator has and a user does not. -->
+    <record id="group_bf_insurance_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="category_id" ref="module_category_bf_insurance"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_bf_insurance_claims" model="res.groups">
+        <field name="name">Claims</field>
+        <field name="category_id" ref="module_category_bf_insurance"/>
+        <field name="implied_ids" eval="[(4, ref('group_bf_insurance_user'))]"/>
+    </record>
+
+    <record id="group_bf_insurance_manager" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="category_id" ref="module_category_bf_insurance"/>
+        <field name="implied_ids" eval="[(4, ref('group_bf_insurance_claims'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <record id="rule_bf_insurance_policy_company" model="ir.rule">
+        <field name="name">Insurance policies: allowed companies</field>
+        <field name="model_id" ref="model_bf_insurance_policy"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_insurance_coverage_company" model="ir.rule">
+        <field name="name">Policy coverages: allowed companies</field>
+        <field name="model_id" ref="model_bf_insurance_coverage"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_insurance_endorsement_company" model="ir.rule">
+        <field name="name">Policy endorsements: allowed companies</field>
+        <field name="model_id" ref="model_bf_insurance_endorsement"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_insurance_claim_company" model="ir.rule">
+        <field name="name">Insurance claims: allowed companies</field>
+        <field name="model_id" ref="model_bf_insurance_claim"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_insurance_coverage_type_company" model="ir.rule">
+        <field name="name">Coverage types: shared or allowed companies</field>
+        <field name="model_id" ref="model_bf_insurance_coverage_type"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_insurance_certificate_company" model="ir.rule">
+        <field name="name">Certificates received: allowed companies</field>
+        <field name="model_id" ref="model_bf_insurance_certificate"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_insurance_certificate_line_company" model="ir.rule">
+        <field name="name">Certificate lines: allowed companies</field>
+        <field name="model_id" ref="model_bf_insurance_certificate_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_insurance_subcontract_company" model="ir.rule">
+        <field name="name">Subcontracts: allowed companies</field>
+        <field name="model_id" ref="model_bf_insurance_subcontract"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_insurance_requirement_profile_company" model="ir.rule">
+        <field name="name">Requirement profiles: shared or allowed companies</field>
+        <field name="model_id" ref="model_bf_insurance_requirement_profile"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_insurance_requirement_line_company" model="ir.rule">
+        <field name="name">Requirement lines: shared or allowed companies</field>
+        <field name="model_id" ref="model_bf_insurance_requirement_line"/>
+        <field name="domain_force">['|', ('profile_id.company_id', '=', False), ('profile_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_insurance_certificate_issued_company" model="ir.rule">
+        <field name="name">Certificates given: allowed companies</field>
+        <field name="model_id" ref="model_bf_insurance_certificate_issued"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

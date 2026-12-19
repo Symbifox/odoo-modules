@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Starter profiles: amounts are common asks, not rules. Each company
+         adapts them to its contracts. -->
+    <record id="profile_subcontractor" model="bf.insurance.requirement.profile">
+        <field name="name">Subcontractor on site</field>
+        <field name="description">A subcontractor working on the company's sites or its clients' premises.</field>
+        <field name="cnesst_end_required" eval="True"/>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_construction')])]"/>
+    </record>
+    <record id="profile_subcontractor_cgl" model="bf.insurance.requirement.line">
+        <field name="profile_id" ref="profile_subcontractor"/>
+        <field name="coverage_type_id" ref="coverage_type_cgl"/>
+        <field name="min_limit_occurrence">2000000</field>
+        <field name="additional_insured" eval="True"/>
+        <field name="waiver" eval="True"/>
+        <field name="notice_days">30</field>
+    </record>
+    <record id="profile_subcontractor_auto" model="bf.insurance.requirement.line">
+        <field name="profile_id" ref="profile_subcontractor"/>
+        <field name="coverage_type_id" ref="coverage_type_auto"/>
+        <field name="min_limit_occurrence">1000000</field>
+    </record>
+
+    <record id="profile_supplier_on_premises" model="bf.insurance.requirement.profile">
+        <field name="name">Supplier on the premises</field>
+        <field name="description">A supplier or contractor working on the company's premises: cleaning, maintenance, IT.</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_professional'), ref('sector_retail_food'), ref('sector_nonprofit')])]"/>
+    </record>
+    <record id="profile_supplier_cgl" model="bf.insurance.requirement.line">
+        <field name="profile_id" ref="profile_supplier_on_premises"/>
+        <field name="coverage_type_id" ref="coverage_type_cgl"/>
+        <field name="min_limit_occurrence">2000000</field>
+    </record>
+
+    <record id="profile_event_caterer" model="bf.insurance.requirement.profile">
+        <field name="name">Caterer or bar at an event</field>
+        <field name="description">A caterer or a bar service at an event the organization holds.</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_nonprofit'), ref('sector_retail_food')])]"/>
+    </record>
+    <record id="profile_caterer_cgl" model="bf.insurance.requirement.line">
+        <field name="profile_id" ref="profile_event_caterer"/>
+        <field name="coverage_type_id" ref="coverage_type_cgl"/>
+        <field name="min_limit_occurrence">2000000</field>
+        <field name="additional_insured" eval="True"/>
+    </record>
+    <record id="profile_caterer_liquor" model="bf.insurance.requirement.line">
+        <field name="profile_id" ref="profile_event_caterer"/>
+        <field name="coverage_type_id" ref="coverage_type_liquor"/>
+        <field name="min_limit_occurrence">2000000</field>
+    </record>
+</odoo>

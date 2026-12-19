@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="sector_construction" model="bf.insurance.sector">
+        <field name="name">Construction and trades</field>
+        <field name="sequence">10</field>
+        <field name="description">General and specialty contractors: licence bond, site risks, equipment, subcontractors.</field>
+    </record>
+    <record id="sector_professional" model="bf.insurance.sector">
+        <field name="name">Professional services</field>
+        <field name="sequence">20</field>
+        <field name="description">Firms whose advice or work can cause a loss to a client; members of a professional order must hold the coverage the order sets.</field>
+    </record>
+    <record id="sector_retail_food" model="bf.insurance.sector">
+        <field name="name">Retail and food service</field>
+        <field name="sequence">30</field>
+        <field name="description">Shops, restaurants and caterers: premises open to the public, stock, alcohol service, business interruption.</field>
+    </record>
+    <record id="sector_nonprofit" model="bf.insurance.sector">
+        <field name="name">Non-profit organization</field>
+        <field name="sequence">40</field>
+        <field name="description">Boards of volunteer directors, volunteers, events.</field>
+    </record>
+</odoo>

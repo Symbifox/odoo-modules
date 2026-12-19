@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_insurance_subcontract_list" model="ir.ui.view">
+        <field name="name">bf.insurance.subcontract.list</field>
+        <field name="model">bf.insurance.subcontract</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('closed', 'cancelled')">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="cnesst_required" optional="show"/>
+                <field name="cnesst_attestation_date" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'ongoing'" decoration-success="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bf_insurance_subcontract_form" model="ir.ui.view">
+        <field name="name">bf.insurance.subcontract.form</field>
+        <field name="model">bf.insurance.subcontract</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Start" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_close" type="object" string="Close" class="btn-primary" invisible="state != 'ongoing'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('closed', 'cancelled')"/>
+                    <button name="action_draft" type="object" string="Back to draft" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,ongoing,closed"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="partner_status in (False, 'ok', 'none') or state in ('closed', 'cancelled')">
+                        <field name="partner_status_text" style="white-space: pre-line;"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Electrical work, 125 Main Street" readonly="state == 'closed'"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="partner_status" widget="badge"
+                                   decoration-success="partner_status == 'ok'" decoration-warning="partner_status in ('expiring', 'short')"
+                                   decoration-danger="partner_status in ('expired', 'missing')"/>
+                            <field name="date_start" readonly="state == 'closed'"/>
+                            <field name="date_end" readonly="state == 'closed'"/>
+                        </group>
+                        <group>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="CNESST">
+                        <group>
+                            <field name="cnesst_required" readonly="state in ('closed', 'cancelled')"/>
+                            <field name="cnesst_needed" invisible="1"/>
+                            <field name="compliance_check_date" readonly="state == 'closed'"/>
+                            <field name="cnesst_waiver_reason" readonly="state == 'closed'"
+                                   invisible="not cnesst_waiver_reason and state == 'closed'"
+                                   groups="bf_insurance.group_bf_insurance_manager"/>
+                        </group>
+                        <group invisible="not cnesst_needed and not cnesst_attestation_number">
+                            <field name="cnesst_attestation_number" readonly="state == 'closed'"/>
+                            <field name="cnesst_attestation_date" readonly="state == 'closed'"/>
+                            <field name="cnesst_document_ids" widget="many2many_binary" readonly="state == 'closed'"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="The work, the site, the amount."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bf_insurance_subcontract_search" model="ir.ui.view">
+        <field name="name">bf.insurance.subcontract.search</field>
+        <field name="model">bf.insurance.subcontract</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <filter name="ongoing" string="Ongoing" domain="[('state', '=', 'ongoing')]"/>
+                <filter name="work_ended" string="Work ended, not closed"
+                        domain="[('state', '=', 'ongoing'), ('date_end', '&lt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_partner" string="Subcontractor" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_bf_insurance_subcontract" model="ir.actions.act_window">
+        <field name="name">Subcontracts</field>
+        <field name="res_model">bf.insurance.subcontract</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a subcontract</p>
+            <p>Each contract given to a subcontractor, closed with the CNESST end-of-contract attestation when its requirements ask for it.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_bf_insurance_root" name="Insurance" sequence="47"
+              web_icon="bf_insurance,static/description/icon.png"
+              groups="bf_insurance.group_bf_insurance_user"/>
+    <menuitem id="menu_bf_insurance_overview" name="Overview" parent="menu_bf_insurance_root"
+              action="action_bf_insurance_overview" sequence="5"/>
+    <menuitem id="menu_bf_insurance_policies" name="Policies and bonds" parent="menu_bf_insurance_root"
+              action="action_bf_insurance_policy" sequence="10"/>
+    <menuitem id="menu_bf_insurance_claims" name="Claims" parent="menu_bf_insurance_root"
+              action="action_bf_insurance_claim" sequence="20"
+              groups="bf_insurance.group_bf_insurance_claims"/>
+    <menuitem id="menu_bf_insurance_partners" name="Partners" parent="menu_bf_insurance_root" sequence="30"/>
+    <menuitem id="menu_bf_insurance_follow_up" name="Partners to follow up" parent="menu_bf_insurance_partners"
+              action="action_bf_insurance_follow_up" sequence="10"/>
+    <menuitem id="menu_bf_insurance_certificates" name="Certificates received" parent="menu_bf_insurance_partners"
+              action="action_bf_insurance_certificate" sequence="20"/>
+    <menuitem id="menu_bf_insurance_certificates_given" name="Certificates given" parent="menu_bf_insurance_partners"
+              action="action_bf_insurance_certificate_issued" sequence="25"/>
+    <menuitem id="menu_bf_insurance_subcontracts" name="Subcontracts" parent="menu_bf_insurance_partners"
+              action="action_bf_insurance_subcontract" sequence="30"/>
+    <menuitem id="menu_bf_insurance_config" name="Configuration" parent="menu_bf_insurance_root"
+              sequence="90" groups="bf_insurance.group_bf_insurance_manager"/>
+    <menuitem id="menu_bf_insurance_settings" name="Company settings" parent="menu_bf_insurance_config"
+              action="action_bf_insurance_company_setup" sequence="5"/>
+    <menuitem id="menu_bf_insurance_coverage_types" name="Coverage catalogue" parent="menu_bf_insurance_config"
+              action="action_bf_insurance_coverage_type" sequence="10"/>
+    <menuitem id="menu_bf_insurance_requirement_profiles" name="Requirement profiles" parent="menu_bf_insurance_config"
+              action="action_bf_insurance_requirement_profile" sequence="15"/>
+    <menuitem id="menu_bf_insurance_sectors" name="Lines of business" parent="menu_bf_insurance_config"
+              action="action_bf_insurance_sector" sequence="20"/>
+</odoo>

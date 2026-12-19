@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_bf_insurance" model="ir.ui.view">
+        <field name="name">res.partner.form.bf_insurance</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <notebook position="inside">
+                <page string="Insurance" name="bf_insurance" groups="bf_insurance.group_bf_insurance_user">
+                    <group>
+                        <group>
+                            <field name="bf_insurance_profile_id"/>
+                            <field name="bf_insurance_status" widget="badge" invisible="bf_insurance_status == 'none'"
+                                   decoration-success="bf_insurance_status == 'ok'"
+                                   decoration-warning="bf_insurance_status in ('expiring', 'short')"
+                                   decoration-danger="bf_insurance_status in ('expired', 'missing')"/>
+                        </group>
+                        <group>
+                            <field name="bf_insurance_status_text" nolabel="1" colspan="2" style="white-space: pre-line;"
+                                   invisible="bf_insurance_status == 'none'"/>
+                        </group>
+                    </group>
+                    <button name="action_bf_insurance_certificates" type="object" class="btn-link"
+                            icon="fa-shield" string="Certificates of insurance"/>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <record id="view_partner_bf_insurance_follow_up" model="ir.ui.view">
+        <field name="name">res.partner.list.bf_insurance_follow_up</field>
+        <field name="model">res.partner</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <field name="display_name" string="Partner"/>
+                <field name="bf_insurance_profile_id"/>
+                <field name="bf_insurance_status" widget="badge"
+                       decoration-warning="bf_insurance_status in ('expiring', 'short')"
+                       decoration-danger="bf_insurance_status in ('expired', 'missing')"/>
+                <field name="bf_insurance_status_text"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_bf_insurance_follow_up" model="ir.actions.server">
+        <field name="name">Partners to follow up</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="state">code</field>
+        <field name="code">action = model._action_bf_insurance_follow_up()</field>
+        <!-- With a group, Odoo does not require the right to write on partners. -->
+        <field name="groups_id" eval="[(4, ref('bf_insurance.group_bf_insurance_user'))]"/>
+    </record>
+</odoo>

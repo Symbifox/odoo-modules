@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="coverage_type_cgl" model="bf.insurance.coverage.type">
+        <field name="name">Commercial general liability</field>
+        <field name="code">CGL</field>
+        <field name="sequence">10</field>
+        <field name="category">liability</field>
+        <field name="obligation">contract</field>
+        <field name="default_trigger">occurrence</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_construction'), ref('sector_professional'), ref('sector_retail_food'), ref('sector_nonprofit')])]"/>
+        <field name="legal_basis">Covers bodily injury and property damage caused to others by the business, its premises and its completed work. Leases, municipal permits and most supply contracts ask for proof of it, often with the other party named as additional insured.</field>
+    </record>
+    <record id="coverage_type_professional" model="bf.insurance.coverage.type">
+        <field name="name">Professional liability (errors and omissions)</field>
+        <field name="code">E&amp;O</field>
+        <field name="sequence">20</field>
+        <field name="category">professional</field>
+        <field name="obligation">legal_if</field>
+        <field name="default_trigger">claims_made</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_professional')])]"/>
+        <field name="legal_basis">Covers claims arising from advice or professional services. Under the Professional Code (Québec), each professional order requires its members to hold such a guarantee, with an amount set by the order's regulation. Usually written on a claims-made basis: keep the retroactive date from one renewal to the next.</field>
+    </record>
+    <record id="coverage_type_property" model="bf.insurance.coverage.type">
+        <field name="name">Property (building, contents, stock)</field>
+        <field name="code">PROP</field>
+        <field name="sequence">30</field>
+        <field name="category">property</field>
+        <field name="obligation">advised</field>
+        <field name="default_trigger">occurrence</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_construction'), ref('sector_professional'), ref('sector_retail_food'), ref('sector_nonprofit')])]"/>
+        <field name="legal_basis">Covers the business's own building, equipment, furniture and stock. A lender or a landlord may require it.</field>
+    </record>
+    <record id="coverage_type_interruption" model="bf.insurance.coverage.type">
+        <field name="name">Business interruption</field>
+        <field name="code">BI</field>
+        <field name="sequence">40</field>
+        <field name="category">interruption</field>
+        <field name="obligation">advised</field>
+        <field name="default_trigger">occurrence</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_retail_food'), ref('sector_professional')])]"/>
+        <field name="legal_basis">Replaces lost income and pays fixed costs while the business cannot operate after an insured loss.</field>
+    </record>
+    <record id="coverage_type_auto" model="bf.insurance.coverage.type">
+        <field name="name">Automobile liability</field>
+        <field name="code">AUTO</field>
+        <field name="sequence">50</field>
+        <field name="category">auto</field>
+        <field name="obligation">legal_if</field>
+        <field name="default_trigger">occurrence</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_construction'), ref('sector_professional'), ref('sector_retail_food'), ref('sector_nonprofit')])]"/>
+        <field name="legal_basis">The Automobile Insurance Act (Québec) requires the owner of a vehicle to hold civil liability insurance for property damage caused to others; bodily injury falls under the public plan of the SAAQ. Covers vehicles owned or leased by the business.</field>
+    </record>
+    <record id="coverage_type_nonowned_auto" model="bf.insurance.coverage.type">
+        <field name="name">Non-owned automobile liability</field>
+        <field name="code">NOA</field>
+        <field name="sequence">60</field>
+        <field name="category">auto</field>
+        <field name="obligation">advised</field>
+        <field name="default_trigger">occurrence</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_professional'), ref('sector_nonprofit'), ref('sector_retail_food')])]"/>
+        <field name="legal_basis">Covers the business when employees or volunteers use their own vehicle for its errands.</field>
+    </record>
+    <record id="coverage_type_cyber" model="bf.insurance.coverage.type">
+        <field name="name">Cyber and privacy</field>
+        <field name="code">CYBER</field>
+        <field name="sequence">70</field>
+        <field name="category">cyber</field>
+        <field name="obligation">advised</field>
+        <field name="default_trigger">claims_made</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_construction'), ref('sector_professional'), ref('sector_retail_food'), ref('sector_nonprofit')])]"/>
+        <field name="legal_basis">Covers the costs of a security incident: investigation, notification, recovery, claims. The Act respecting the protection of personal information in the private sector (Québec) requires reporting serious incidents; it does not require this insurance.</field>
+    </record>
+    <record id="coverage_type_do" model="bf.insurance.coverage.type">
+        <field name="name">Directors and officers liability</field>
+        <field name="code">D&amp;O</field>
+        <field name="sequence">80</field>
+        <field name="category">management</field>
+        <field name="obligation">advised</field>
+        <field name="default_trigger">claims_made</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_nonprofit'), ref('sector_professional')])]"/>
+        <field name="legal_basis">Covers the personal liability of directors and officers for their decisions. Volunteer boards of non-profit organizations often ask for it before agreeing to sit.</field>
+    </record>
+    <record id="coverage_type_crime" model="bf.insurance.coverage.type">
+        <field name="name">Crime and employee dishonesty</field>
+        <field name="code">CRIME</field>
+        <field name="sequence">90</field>
+        <field name="category">crime</field>
+        <field name="obligation">advised</field>
+        <field name="default_trigger">occurrence</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_retail_food'), ref('sector_nonprofit')])]"/>
+        <field name="legal_basis">Covers theft of money or goods by employees or volunteers, and fraud.</field>
+    </record>
+    <record id="coverage_type_liquor" model="bf.insurance.coverage.type">
+        <field name="name">Liquor liability</field>
+        <field name="code">LIQ</field>
+        <field name="sequence">100</field>
+        <field name="category">liability</field>
+        <field name="obligation">contract</field>
+        <field name="default_trigger">occurrence</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_retail_food'), ref('sector_nonprofit')])]"/>
+        <field name="legal_basis">Covers claims after serving alcohol, at a restaurant or at an event. Venues and event permits often ask for it.</field>
+    </record>
+    <record id="coverage_type_volunteer" model="bf.insurance.coverage.type">
+        <field name="name">Volunteer accident</field>
+        <field name="code">VOL</field>
+        <field name="sequence">110</field>
+        <field name="category">accident</field>
+        <field name="obligation">advised</field>
+        <field name="default_trigger">occurrence</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_nonprofit')])]"/>
+        <field name="legal_basis">Pays benefits to volunteers injured while helping the organization.</field>
+    </record>
+    <record id="coverage_type_equipment" model="bf.insurance.coverage.type">
+        <field name="name">Contractor's equipment</field>
+        <field name="code">EQUIP</field>
+        <field name="sequence">120</field>
+        <field name="category">property</field>
+        <field name="obligation">advised</field>
+        <field name="default_trigger">occurrence</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_construction')])]"/>
+        <field name="legal_basis">Covers tools and equipment on site, in transit or in storage.</field>
+    </record>
+    <record id="coverage_type_builders_risk" model="bf.insurance.coverage.type">
+        <field name="name">Builder's risk (course of construction)</field>
+        <field name="code">BR</field>
+        <field name="sequence">130</field>
+        <field name="category">property</field>
+        <field name="obligation">contract</field>
+        <field name="default_trigger">occurrence</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_construction')])]"/>
+        <field name="legal_basis">Covers the work under construction until it is delivered. The construction contract says which party buys it.</field>
+    </record>
+    <record id="coverage_type_umbrella" model="bf.insurance.coverage.type">
+        <field name="name">Umbrella liability</field>
+        <field name="code">UMB</field>
+        <field name="sequence">140</field>
+        <field name="category">umbrella</field>
+        <field name="obligation">contract</field>
+        <field name="default_trigger">occurrence</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_construction'), ref('sector_retail_food')])]"/>
+        <field name="legal_basis">Adds limits above the general and automobile liability policies when a contract requires more than they carry.</field>
+    </record>
+    <record id="coverage_type_rbq_bond" model="bf.insurance.coverage.type">
+        <field name="name">Licence bond (RBQ)</field>
+        <field name="code">RBQ</field>
+        <field name="sequence">150</field>
+        <field name="category">bond</field>
+        <field name="obligation">legal</field>
+        <field name="default_trigger">occurrence</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_construction')])]"/>
+        <field name="legal_basis">The Régie du bâtiment du Québec requires a licence bond from every contractor who holds a licence, in an amount set by regulation according to the licence. If the bond lapses, the licence can be suspended. Record the amount guaranteed as the limit and the RBQ as the obligee.</field>
+    </record>
+    <record id="coverage_type_cnesst_end" model="bf.insurance.coverage.type">
+        <field name="name">CNESST end-of-contract attestation</field>
+        <field name="code">CNESST</field>
+        <field name="sequence">160</field>
+        <field name="category">attestation</field>
+        <field name="obligation">legal_if</field>
+        <field name="default_trigger">occurrence</field>
+        <field name="sector_ids" eval="[(6, 0, [ref('sector_construction')])]"/>
+        <field name="legal_basis">Not insurance. Under the Act respecting industrial accidents and occupational diseases (Québec), the principal of a contract can be held to pay the contributions its contractor owes the CNESST for that contract. The end-of-contract attestation issued by the CNESST releases the principal; a compliance check made before the contract does not.</field>
+    </record>
+</odoo>
