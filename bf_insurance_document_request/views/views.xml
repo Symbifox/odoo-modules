@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_insurance_certificate_form_document_request" model="ir.ui.view">
+        <field name="name">bf.insurance.certificate.form.document_request</field>
+        <field name="model">bf.insurance.certificate</field>
+        <field name="inherit_id" ref="bf_insurance.view_bf_insurance_certificate_form"/>
+        <field name="arch" type="xml">
+            <button name="action_draft" position="after">
+                <button name="action_bf_insurance_ask_certificate" type="object" string="Ask for an up-to-date certificate"
+                        invisible="state != 'checked'" groups="bf_securetransfer.group_securetransfer_user"/>
+            </button>
+        </field>
+    </record>
+
+    <record id="view_partner_form_bf_insurance_document_request" model="ir.ui.view">
+        <field name="name">res.partner.form.bf_insurance.document_request</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="bf_insurance.view_partner_form_bf_insurance"/>
+        <field name="arch" type="xml">
+            <button name="action_bf_insurance_certificates" position="after">
+                <button name="action_bf_insurance_ask_certificate" type="object" class="btn-link"
+                        icon="fa-paper-plane" string="Ask for a certificate"
+                        groups="bf_securetransfer.group_securetransfer_user"/>
+            </button>
+        </field>
+    </record>
+</odoo>
