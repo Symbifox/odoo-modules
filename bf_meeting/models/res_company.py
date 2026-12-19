@@ -12,6 +12,14 @@ class ResCompany(models.Model):
              "défaut : annoncer au client qu'un sujet a été retiré de l'ordre "
              "du jour est un choix, pas une habitude qu'on prend sans le savoir.",
     )
+    meeting_speaking_time_in_report = fields.Boolean(
+        string="Temps de parole au PDF et au courriel du compte rendu",
+        default=False,
+        help="Coché, le PDF et le courriel d'un compte rendu montrent le temps de "
+             "parole de chaque personne, tiré du verbatim. Il reste toujours visible "
+             "dans le formulaire. Le décocher quand la reconnaissance des voix est "
+             "trop peu fiable pour le montrer à un client.",
+    )
     meeting_logo = fields.Image(
         string="Logo Rencontres",
         help=(

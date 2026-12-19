@@ -402,6 +402,11 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Temps de parole" name="speaking_time"
+                              invisible="not speaking_stats_json">
+                            <field name="speaking_stats_json" invisible="1"/>
+                            <field name="speaking_time_html" nolabel="1" readonly="1"/>
+                        </page>
                         <page string="Verbatim" name="verbatim">
                             <field name="verbatim_html" nolabel="1"/>
                             <separator string="Transcription brute" invisible="not verbatim"/>

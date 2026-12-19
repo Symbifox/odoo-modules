@@ -176,6 +176,18 @@ class TestLiensCliquables(TransactionCase):
         cls.project = cls.env['project.project'].create({'name': 'Projet des liens'})
         cls.alice = cls.env['res.partner'].create({
             'name': 'Alice Exemple', 'email': 'alice@essai.test', 'lang': 'fr_CA'})
+        # Les formulaires de rencontre s'ouvrent au nom d'une organisatrice qui a le
+        # groupe des rencontres. Ouverts au nom de l'utilisateur de l'essai (__system__),
+        # ils dépendaient de la base : là où __system__ n'a pas ce groupe, la vue ne
+        # porte pas `meeting_agenda_id` et l'OdJ ne remplit rien.
+        cls.organisatrice = cls.env['res.users'].create({
+            'name': 'Organisatrice des liens',
+            'login': 'organisatrice.liens@essai.test',
+            'groups_id': [Command.set([cls.env.ref('base.group_user').id,
+                                       cls.env.ref('bf_meeting.group_meeting_user').id])],
+        })
+        # Membre du projet : la règle des ordres du jour ne lui ouvre que ceux-là.
+        cls.project.message_subscribe(partner_ids=cls.organisatrice.partner_id.ids)
 
     # -- outils ------------------------------------------------------------
 
@@ -214,6 +226,10 @@ class TestLiensCliquables(TransactionCase):
                 'stop': _quand(days=3, hours=1)}
         base.update(vals)
         return self.env['calendar.event'].create(base)
+
+    def _form_rencontre(self, odj):
+        return Form(self.env['calendar.event'].with_user(self.organisatrice).with_context(
+            default_meeting_agenda_id=odj.id))
 
     def _courriel(self, rec, lang='fr_CA'):
         xmlid = ('bf_meeting.meeting_agenda_mail_template' if rec._name == 'meeting.agenda'
@@ -285,16 +301,14 @@ class TestLiensCliquables(TransactionCase):
         event = self._event(location=carte)
         lie = self._odj(meeting_type='in_person', calendar_event_id=event.id)
         self.assertFalse(lie.videocall_location)
-        with Form(self.env['calendar.event'].with_context(
-                default_meeting_agenda_id=odj.id)) as form:
+        with self._form_rencontre(odj) as form:
             form.name = 'Visite'
             self.assertEqual(form.location, carte + 'd')
             self.assertFalse(form.videocall_location)
 
     def test_hors_visio_le_lien_va_au_lieu_de_la_rencontre(self):
         odj = self._odj(meeting_type='phone', videocall_location=VISIO)
-        with Form(self.env['calendar.event'].with_context(
-                default_meeting_agenda_id=odj.id)) as form:
+        with self._form_rencontre(odj) as form:
             form.name = 'Appel'
             self.assertEqual(form.location, VISIO)
 
@@ -364,8 +378,7 @@ class TestLiensCliquables(TransactionCase):
 
     def test_odj_vers_rencontre(self):
         odj = self._odj(location='Salle 3', videocall_location=VISIO, meeting_type='hybrid')
-        with Form(self.env['calendar.event'].with_context(
-                default_meeting_agenda_id=odj.id)) as form:
+        with self._form_rencontre(odj) as form:
             form.name = 'Rencontre'
             self.assertEqual(form.videocall_location, VISIO)
             self.assertEqual(form.location, 'Salle 3')

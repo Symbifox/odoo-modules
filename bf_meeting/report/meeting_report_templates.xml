@@ -406,6 +406,12 @@
                                 </ul>
                             </t>
 
+                            <!-- Temps de parole, si la société le montre -->
+                            <t t-if="doc._bf_speaking_time_in_report()">
+                                <div class="mr-section-title">Speaking time</div>
+                                <t t-out="doc._bf_speaking_time_html(surface='pdf')"/>
+                            </t>
+
                             <!-- Documents : ceux de l'onglet, fenêtre d'après la rencontre -->
                             <t t-set="shared_documents" t-value="doc._bf_shared_document_links()"/>
                             <t t-if="shared_documents">

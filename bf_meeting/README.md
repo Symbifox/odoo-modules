@@ -89,6 +89,7 @@ tracking decisions as knowledge matrix lines.
 - **The report exists as soon as the recording is picked up** (v18.0.3.78.0): between the end of a recording and the birth of its report, the app showed nothing, often for an hour or more. A meeting processor can now open the `meeting.record` when it queues the recording, move it through its stages (queued, transcribing, correcting, writing) and **fill it in place** at the end, keeping the same id throughout. The **Meeting reports** menu carries a badge with the number of reports in progress, red when one has failed, updated over the bus. A failure stays red until someone acknowledges it (**Acknowledge the failure** archives the record). Nothing but the processor can touch a record in progress: no write, no report action (send, review, refine, PDF), and no topic, decision, attendance, task, agenda or knowledge item can attach to it before it is filled, context defaults included. Only meeting managers see such records. A processor that does not use the new methods creates its reports as before. Fixed along the way: a service account that belongs to one company could not create a report for a project of another company (the company's machine-copy preference was read with the account's own rights).
 - **Agenda and report emails fit on a phone** (v18.0.3.78.2): an address shown as text (the video call link, links in the text) carries a style that lets it wrap, set on the link alone so ordinary words never break. The columns of the agenda's "Topics" and "Tasks to discuss" tables move from fixed widths (their sum already exceeded the content width at 360 px) to percentages close to the desktop rendering, and cell side padding drops from 10 to 6 px. The stored fr_CA translation of the agenda email follows, through a migration that rewrites a translation only when every anchor is found exactly as many times as expected. Known limit: **Send with options** goes through `message_post`, whose body is sanitized (`sanitize_style`) and loses the wrap style; the direct send keeps it.
 - **The Gen pass shows in the lists, and an agenda can be pre-filled again** (v18.0.3.79.0): the state column of reports and agendas says **Refinement in progress** (**Pre-filling** on agendas) while a pass runs, and **interrupted** or **failed** on a draft whose pass went wrong (widget `bf_refine_state_badge`); cards show the in-progress badge, and two filters list the passes **in progress** and **to resume**. `refine_in_progress` can now be searched: without a search method, Odoo returned the whole table. On an agenda, changing the project of a draft relaunches the pre-fill for the new project (reason "project"), and the button opens an instructions wizard, as on reports (reason "manual"). See *Re-filling an agenda* below. "Raffinage" becomes "Raffinement" throughout the French interface.
+- **Speaking time per participant** (v18.0.3.80.0): a report shows, for each person in its transcript, their share of the speaking time, their minutes, their number of turns, their longest turn and the questions they asked, in a **Speaking time** tab of the form and, when the company ticks **Speaking time in the report PDF and email** (`res.company.meeting_speaking_time_in_report`, unticked by default), in the PDF and the email. See *Speaking time* below.
 - **Dashboard** — an OWL view aggregating agendas and reports to follow up into KPI tiles and a 30-day completion rate, with per-user horizons (`bf_meeting_dashboard_lookahead_days` / `lookback_days`, capped at +90 / -180 days) and optional exclusion per contact (`bf_skip_dashboard`)
 
 ## Technical architecture
@@ -278,6 +279,40 @@ auth="public", csrf=False`) follows the `bf_sign` model:
 - **Rate limiting** — two per-IP limiters: token failures (10 / 300 s) and POST volume (5 / 60 s). The IP used is **the socket peer's**, never `X-Real-IP` / `X-Forwarded-For`: those headers are forgeable if the endpoint is directly reachable, and reading them ourselves would make the limiter bypassable. Under `proxy_mode = True`, werkzeug (ProxyFix) has already rewritten `remote_addr` from a trusted hop count.
 - **Read allowlist** — the public page receives only the title, the formatted date, the objectives (text) and the **names of accepted topics**. No context, preparation, notes, tasks, attachments, participants, chatter, or another contributor's proposal.
 - **Writes under `sudo()`** — the public user has no ORM rights; every write is explicit with safe dictionaries. Notes are posted with `author_id=False` (the contributor's identity lives in the body, never forged into a `res.partner`).
+
+### Speaking time (v18.0.3.80.0)
+
+The figures are read from the report's transcript (`verbatim`), with no extra
+service: `models/speaking_time.py` is pure Python and the tests exercise it
+without a database. They are stored on the report (`speaking_stats_json`,
+`speaking_time_source`) and rendered as one inline-styled HTML table, the same in
+the form, the PDF and the email.
+
+- **Timed transcripts** (`**[12:34] Name:** text`, or `[00:12:34] Name : text`
+  for a transcript imported as text): a turn lasts until the next one, capped at
+  its word count at a slow speaking rate plus five seconds, so a silence is not
+  counted as speech. The last turn, and a turn without a time after the first
+  timed one, are estimated from their words; the table says how many.
+- **Transcripts without times** (older formats, such as `Name  00:04` on its own
+  line or `Name: text`, read only when no other format matches): only the
+  **shares** are shown, because minutes estimated from words alone run well
+  below the real duration. The footer says so.
+- **Labels that are not people** — diarisation labels (`Speaker 2`,
+  `Intervenant 3`, `Unknown`), a phone system, a voicemail — are shown greyed
+  and in italics, and the footer reports how many turns are not
+  attributed to a named person. Speaker recognition can mix people up, which the
+  table also says.
+- A question is a `?` outside a web address.
+- In the email, each person is a stacked card rather than a table row, so the
+  block fits a phone screen.
+- **The company decides** whether the table leaves Odoo: the box is unticked by
+  default and the form always shows it. Untick it when speaker recognition is
+  not reliable enough to show a client.
+
+The migration adds the table's line to the translations of the report email
+only where its anchor appears exactly once, and logs a hand-edited translation
+it leaves alone. The stored figures are computed for existing reports when the
+column is created.
 
 ## Installation
 

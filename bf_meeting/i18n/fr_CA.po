@@ -489,6 +489,8 @@ msgid ""
 "</ul>\n"
 "</t>\n"
 "\n"
+"<t t-out=\"object._bf_speaking_time_html(surface='mail')\"/>\n"
+"\n"
 "<t t-set=\"shared_documents\" t-value=\"object._bf_shared_document_links()\"/>\n"
 "<t t-if=\"shared_documents\">\n"
 "<h3 t-attf-style=\"color:{{ brand_dark }}; font-size:16px; font-weight:600; margin:24px 0 10px 0; padding-left:10px; border-left-width:4px; border-left-style:solid; border-left-color:{{ brand_primary }};\">Documents</h3>\n"
@@ -618,6 +620,8 @@ msgstr ""
 "    </t>\n"
 "</ul>\n"
 "</t>\n"
+"\n"
+"<t t-out=\"object._bf_speaking_time_html(surface='mail')\"/>\n"
 "\n"
 "<t t-set=\"shared_documents\" t-value=\"object._bf_shared_document_links()\"/>\n"
 "<t t-if=\"shared_documents\">\n"
@@ -985,3 +989,110 @@ msgstr "retiré : %s"
 #: model_terms:ir.ui.view,arch_db:bf_meeting.report_meeting_agenda
 msgid "Video link"
 msgstr "Lien de visio"
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s of %(total)s turns are not attributed to a named person."
+msgstr "%(n)s interventions sur %(total)s ne sont attribuées à aucune personne nommée."
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid ""
+"Approximate: each turn runs from its start time in the transcript to the "
+"next one, without long silences."
+msgstr ""
+"Approché : chaque intervention va de son heure de début dans le verbatim "
+"jusqu'à la suivante, sans les longs silences."
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Shares estimated from the number of words: the transcript has no timestamps."
+msgstr "Parts estimées d'après le nombre de mots : le verbatim ne porte pas d'heures."
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Longest turn"
+msgstr "Plus longue intervention"
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Participant"
+msgstr "Participant"
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Questions"
+msgstr "Questions"
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+#: model_terms:ir.ui.view,arch_db:bf_meeting.report_meeting_record
+msgid "Speaking time"
+msgstr "Temps de parole"
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Speakers are recognized automatically and can be mixed up."
+msgstr "Les voix sont reconnues automatiquement et peuvent être confondues."
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Turns"
+msgstr "Interventions"
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s turn"
+msgstr "%(n)s intervention"
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s turns"
+msgstr "%(n)s interventions"
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "longest %(t)s"
+msgstr "la plus longue %(t)s"
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s question"
+msgstr "%(n)s question"
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s questions"
+msgstr "%(n)s questions"
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s of %(total)s turns is not attributed to a named person."
+msgstr "%(n)s intervention sur %(total)s n'est attribuée à aucune personne nommée."
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s turn without a time is estimated from its words."
+msgstr "%(n)s intervention sans heure est estimée d'après ses mots."
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s turns without a time are estimated from their words."
+msgstr "%(n)s interventions sans heure sont estimées d'après leurs mots."

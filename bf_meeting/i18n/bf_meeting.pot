@@ -325,6 +325,8 @@ msgid ""
 "</ul>\n"
 "</t>\n"
 "\n"
+"<t t-out=\"object._bf_speaking_time_html(surface='mail')\"/>\n"
+"\n"
 "<t t-set=\"shared_documents\" t-value=\"object._bf_shared_document_links()\"/>\n"
 "<t t-if=\"shared_documents\">\n"
 "<h3 t-attf-style=\"color:{{ brand_dark }}; font-size:16px; font-weight:600; margin:24px 0 10px 0; padding-left:10px; border-left-width:4px; border-left-style:solid; border-left-color:{{ brand_primary }};\">Documents</h3>\n"
@@ -686,4 +688,109 @@ msgstr ""
 #: code:addons/bf_meeting/models/meeting_agenda.py:0
 #: model_terms:ir.ui.view,arch_db:bf_meeting.report_meeting_agenda
 msgid "Video link"
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s of %(total)s turns are not attributed to a named person."
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid ""
+"Approximate: each turn runs from its start time in the transcript to the "
+"next one, without long silences."
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Shares estimated from the number of words: the transcript has no timestamps."
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Longest turn"
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Participant"
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Questions"
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+#: model_terms:ir.ui.view,arch_db:bf_meeting.report_meeting_record
+msgid "Speaking time"
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Speakers are recognized automatically and can be mixed up."
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Turns"
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s turn"
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s turns"
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "longest %(t)s"
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s question"
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s questions"
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s of %(total)s turns is not attributed to a named person."
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s turn without a time is estimated from its words."
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "%(n)s turns without a time are estimated from their words."
 msgstr ""

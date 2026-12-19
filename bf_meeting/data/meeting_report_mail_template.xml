@@ -122,6 +122,8 @@
 </ul>
 </t>
 
+<t t-out="object._bf_speaking_time_html(surface='mail')"/>
+
 <t t-set="shared_documents" t-value="object._bf_shared_document_links()"/>
 <t t-if="shared_documents">
 <h3 t-attf-style="color:{{ brand_dark }}; font-size:16px; font-weight:600; margin:24px 0 10px 0; padding-left:10px; border-left-width:4px; border-left-style:solid; border-left-color:{{ brand_primary }};">Documents</h3>
