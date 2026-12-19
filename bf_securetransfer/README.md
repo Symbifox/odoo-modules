@@ -8,8 +8,8 @@ artefact), **automatic purging**, **multi-brand** resolution by hostname,
 **personal drop pages** (`/to/<slug>`), **anti-piggyback allowlists** and
 **automatic suspension on abuse reports**.
 
-- **Version**: `18.0.1.28.0`.
-- **Licence**: **BUSL-1.1** — production use allowed for your own internal business operations; providing the module as a product or service to third parties (hosted, managed or resold) requires a written agreement. Converts to **LGPL-3.0-or-later** on **2028-12-13**. See [`LICENSE`](LICENSE).
+- **Version**: `18.0.1.29.1`.
+- **Licence**: **BUSL-1.1** — production use allowed for your own internal business operations; providing the module as a product or service to third parties (hosted, managed or resold) requires a written agreement. Converts to **LGPL-3.0-or-later** on **2028-12-18**. See [`LICENSE`](LICENSE).
 - **Threat model & non-guarantees**: see [`SECURITY.md`](SECURITY.md).
 - **Multiple tiers**: the multi-brand system supports a limited free tier
   (default brand, optional "Powered by" mention) and a paid white-label tier on
@@ -347,6 +347,70 @@ the transient clean-up runs. Reload open tabs after the upgrade.
 | An error-tracking module (Sentry with `include_local_variables`) | **No** if enabled: an exception during the send would carry away the local variables, the key among them. Weigh it before enabling one. |
 | A message Odoo composed itself (delivering a mandate's password, bridge `bf_document_protection_securetransfer`) | **Partly**: Odoo knew the text at send time; it does not keep it afterwards. |
 
+## Sending from a record (18.0.1.29.0)
+
+Opened from a record with a chatter (the "Send securely" button of a task or a
+project, a contact's Action menu, or any button that passes `active_model` and
+`active_id`), the send wizard **keeps that record** as the transfer's origin
+(`origin_model`, `origin_res_id`), and the transfer shows it ("Sent from").
+
+**What the record's chatter receives**, as internal notes (`_message_log`, note
+subtype: nobody is notified and the portal does not see them), in the language
+of the person who composed the send:
+
+| Moment | Note | How often |
+|---|---|---|
+| The send | transfer number (clickable), recipients, files, code channel, expiry date | once, for the whole batch of a split send |
+| A kept draft | "nothing has left yet" | once |
+| Code entered (`audience_joined`), message read (`message_revealed`) | who | once per person |
+| A file downloaded (`download`) | who, which file | once per file and per person; the access log keeps everything |
+| End of life (`expired`, `extended`, `suspended`, `reactivated`, resend and reminder) | the event and its reason | every time (an extension reopens the link, so its second expiry is written too) |
+| A message-only link that was NOT delivered (`zk_link_failed`) | the reason | every time (the chatter said "sent") |
+
+The hash-chained access log remains the evidence. A note that fails (record
+deleted, right withdrawn) is written to the server log and swallowed under a
+savepoint: it brings down neither the download nor the log entry.
+
+**The record's attachments** are offered in the wizard, to tick. They leave as
+**copies**: the original stays on the record. This is the opposite of files
+uploaded in the wizard, which Odoo deletes after the send. Both count together
+toward the screen's size limit.
+
+**The subject** is pre-filled with a neutral reference ("Your file #1234"),
+never with the record's name: the subject travels in clear text. From a contact
+it stays empty. A module that numbers its records overrides
+`_origin_reference()`.
+
+The origin and the ticked attachments come from the browser, so everything is
+checked again at send time with the user's own rights (`_origin_check`): a
+record they cannot read, a model without a chatter, or an attachment of another
+record is refused. Several records ticked in a list view give no origin. The
+user also needs the right to post on the record's chatter (`_mail_post_access`:
+write, or read for a task); without it the send leaves as before, with no
+origin. A transfer's origin is written by code only (`create`/`write` outside
+sudo are refused), even for a manager.
+
+**Uploaded files: only the wizard's own copies (security fix).** The wizard's
+file field (and the one of "Add a file" on a kept draft) can be written over
+RPC. Up to 18.0.1.28.0 it accepted any Odoo attachment: in Odoo 18,
+`ir.attachment` has no record rule and reading its bytes works even when the
+record it hangs on is unreadable. The attachment was sent, then
+`_drop_attachments` deleted it from its record as superuser.
+`composer_copies_only` now accepts only an attachment the user created on the
+wizard's model (`res_id` 0 or the wizard's id), which is how the upload widget
+creates it. Attachments of a record go through `origin_attachment_ids`, kept
+apart and never deleted.
+
+## Phone-sized emails (18.0.1.29.1)
+
+The fallback link of the emails ("if the button does not work, copy this link"),
+a 64-character `/s/…` address with no break point, pushed the card to 486 px on
+a 390 px phone; a long file name with no space did the same in the file list.
+Both now carry a style that lets them wrap, set on the link and on the file
+name cell **only**, so ordinary words are not cut on a desktop. The email
+templates are `noupdate`: the `end` migration rewrites every stored language
+(en_US, fr_CA, en_CA…) of the three templates, and the catalogues follow.
+
 ## Flow overview
 
 A visitor opens the public send page (`/secrets`, or `/to/<slug>` for a personal
@@ -610,11 +674,12 @@ on request, or **automatic recurring** billing through `sale.subscription`
 
 ## Tests
 
-`672 tests` across 32 files (lifecycle, S3 gateway, multipart, the public HTTP
+`741 tests` across 36 files (lifecycle, S3 gateway, multipart, the public HTTP
 routes, email/i18n, wizards, crons, operator actions, ACL surface, brand
 provisioning, download gates, chatter link retention, one send per recipient,
 kept drafts and their owner gate, "Powered by", wizard owner rules, the bucket
-lifecycle net, the zero-knowledge message). Run on a fresh database: `tests/common.py` (`BaseNeuve`)
+lifecycle net, the zero-knowledge message, sending from a record, phone-sized
+emails). Run on a fresh database: `tests/common.py` (`BaseNeuve`)
 activates the two Canadian languages and an outgoing mail domain. **Every** S3 interaction
 is mocked on
 `odoo.addons.bf_securetransfer.models.s3`: the suite runs without boto3 and
@@ -662,6 +727,8 @@ defensible; "beyond the reach of any foreign access" is not, until Phase 3
 
 | Version | Highlights |
 |---|---|
+| `18.0.1.29.1` | **Emails fit on a phone.** The fallback `/s/…` link and long file names wrap (style on those two elements only); the `end` migration rewrites every stored language of the three `noupdate` templates. See "Phone-sized emails". **Upgrade (`-u`) required.** |
+| `18.0.1.29.0` | **Sending from a record.** The wizard keeps the record it is opened from; that record's chatter receives the send, the code entered, the message read, each file's first download per person and the end of life, as internal notes. The record's attachments leave as copies; the subject is a neutral reference. See "Sending from a record". 🔴 **Security**: the wizard's uploaded-files field accepts only the wizard's own uploads (an attachment of any record could be sent over RPC, then deleted). **Upgrade (`-u`) required** (new columns). |
 | `18.0.1.28.0` | **Zero-knowledge message.** A message without files is encrypted in the browser (AES-GCM 256); Odoo keeps only the ciphertext, the key travels in the link's anchor. By default the full link is emailed right after the commit, the key appended to the body that leaves and nowhere else; "I will hand the link over myself" sends no link email and shows the link once. "Opens only once", reveal through `POST /s/<token>/zk` (CSRF, gates replayed), a scheduled job for undelivered links. New Python dependency: `cryptography`. See "Zero-knowledge message". **Upgrade (`-u`) required** (new fields, scheduled job, assets). |
 | `18.0.1.26.0` | **The bucket net follows the longest retention.** The lifecycle rule `st-expire-orphans-<prefix>` kept the value of the day "Configure the S3 bucket" was last run: raising a brand's retention did not post it again, and a kept draft's form announced the old date. Raising a brand's `max_retention_days` or a tier default now **triggers** the new scheduled job `cron_st_sync_lifecycle`, which posts the rule again and records the delay; the draft form follows with no manual step. Nothing is sent to the provider inside the screen's transaction (a slow bucket would make saving a brand fail). **Ratchet**: neither the job nor the manual action lowers the net any more, because a brand brought down from 90 to 30 days still has sends granted for 90; the ratchet also reads the rule **back from the bucket**, not only the recorded value, and the daily pass restores our rule when a neighbour rewrote the shared configuration lower. Unknown net, no storage, or a provider refusal: nothing is posted or recorded, and the job does not raise. `s3.apply_lifecycle()` comes out of the action to be shared. **Upgrade (`-u`) required** (new scheduled job). |
 | `18.0.1.25.1` | **Wizards are scoped to their owner.** Each wizard carries a global record rule on its creator, so an internal user can no longer read a colleague's wizard rows before the autovacuum clears them (see "Wizards are owner-scoped" below). |
@@ -722,5 +789,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-13, this version converts automatically to
+- **Change Date**: on 2028-12-18, this version converts automatically to
   **LGPL-3.0-or-later**.

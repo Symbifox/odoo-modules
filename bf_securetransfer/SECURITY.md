@@ -231,6 +231,30 @@ of the code plus its expiry), never on the record. Consequences:
 - ⚠ The "Debugging" box of an outgoing mail server logs the SMTP
   conversation, full link included.
 
+### Files of the send wizard and the record it comes from (18.0.1.29.0)
+
+- 🔴 **Fixed in 18.0.1.29.0.** The wizard's uploaded-files field, and the one
+  of "Add a file" on a kept draft, can be written over RPC. In Odoo 18
+  `ir.attachment` has no record rule, and reading an attachment's bytes works
+  even when the record it hangs on is unreadable: up to 18.0.1.28.0 an internal
+  user could send **any** attachment of the database (another company's
+  included) to a recipient of their choice, after which `_drop_attachments`
+  deleted it from its record as superuser. `composer_copies_only` now refuses
+  anything but an attachment the user created on the wizard's model, at
+  `res_id` 0 or the wizard's id (what the upload widget creates).
+- A record's own attachments go through a separate field
+  (`origin_attachment_ids`), are sent as **copies** and are never deleted. Each
+  is checked at send time with `check("read")` on the attachment, which reads
+  the rights on the record it hangs on, and must belong to the origin record.
+- The origin (`origin_model`, `origin_res_id`) comes from the browser and is
+  checked again at send time with the user's rights: the record must exist,
+  have a chatter, be readable, and the user must be allowed to post on it
+  (`_mail_post_access`). Otherwise the send leaves without an origin, or is
+  refused. Outside sudo, `create`/`write` of the origin fields are refused, for
+  managers too.
+- The pre-filled subject is a neutral reference, never the record's name: the
+  subject of an email travels in clear text.
+
 ## Non-guarantees
 
 - The log's hash chain is **secretless**: it detects tampering but does not

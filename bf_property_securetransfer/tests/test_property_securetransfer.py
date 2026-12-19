@@ -111,6 +111,29 @@ class TestPropertySecureTransfer(TransactionCase):
         self.assertTrue(frozen.name.endswith(".pdf"))
         self.assertTrue(base64.b64decode(frozen.datas).startswith(b"%PDF"))
 
+    def test_the_working_copies_pass_the_wizard_guard(self):
+        """🔴 La maquette de l'envoi passe ici par la VRAIE garde de
+        l'assistant. bf_securetransfer 18.0.1.29.0 refuse toute pièce qui n'a
+        pas été téléversée dans sa fenêtre (`composer_copies_only`) ; les
+        autres essais remplacent `action_send` en entier et ne la voient pas.
+        Une copie de travail sans modèle passait ici, et aurait été refusée
+        en production."""
+        from odoo.addons.bf_securetransfer.wizards.secure_send_wizard import (
+            composer_copies_only,
+        )
+
+        seen = []
+
+        def send(wizard):
+            composer_copies_only(wizard, wizard.attachment_ids)
+            seen.append(len(wizard.attachment_ids))
+            return self._sent()
+
+        with patch(SEND, autospec=True, side_effect=send):
+            self._attestation().action_secure_send()
+        self.assertEqual(len(seen), 1, "l'assistant a bien été appelé")
+        self.assertGreater(seen[0], 0, "et il avait au moins une pièce")
+
     def test_a_piece_does_not_go_out_twice(self):
         attestation = self._attestation()
         with patch(SEND, return_value=self._sent()):

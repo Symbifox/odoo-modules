@@ -37,6 +37,8 @@ from unittest.mock import patch
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from .zk_helpers import televerse_par
+
 S3_MOD = "odoo.addons.bf_securetransfer.models.s3"
 SMS_MOD = "odoo.addons.bf_securetransfer.models.sms"
 MAIL_SEND = "odoo.addons.mail.models.mail_mail.MailMail.send"
@@ -135,7 +137,7 @@ class TestBrouillonRegressions(TransactionCase):
             "retention_days": 7,
             "extra_emails": self._addr(),
         })
-        wiz.attachment_ids = [(6, 0, [self._attachment().id])]
+        wiz.attachment_ids = televerse_par(user, [(6, 0, [self._attachment().id])])
         with self._offline():
             res = wiz.action_save_draft()
         return self.env["secure.transfer"].browse(res["res_id"])

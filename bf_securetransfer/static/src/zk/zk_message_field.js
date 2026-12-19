@@ -46,8 +46,15 @@ export class ZkMessageField extends Component {
     }
 
     get hasFiles() {
-        const files = this.props.record.data.attachment_ids;
-        return Boolean(files && files.count);
+        // Les pièces cochées de la fiche d'origine comptent aussi : avec elles,
+        // l'envoi porte des fichiers, et le serveur lit le message en clair
+        // comme mot d'accompagnement. Les oublier ici chiffrerait le texte et
+        // le ferait disparaître sans un mot.
+        const data = this.props.record.data;
+        return ["attachment_ids", "origin_attachment_ids"].some((name) => {
+            const files = data[name];
+            return Boolean(files && files.count);
+        });
     }
 
     get entry() {

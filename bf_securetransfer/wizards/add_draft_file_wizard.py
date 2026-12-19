@@ -15,6 +15,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 from ..models import s3
+from .secure_send_wizard import composer_copies_only
 
 _logger = logging.getLogger(__name__)
 
@@ -86,6 +87,7 @@ class SecureTransferAddFileWizard(models.TransientModel):
         transfer._assert_draft_editable()
         if not self.attachment_ids:
             raise UserError(_("Pick at least one file."))
+        composer_copies_only(self, self.attachment_ids)
 
         ceiling = self.env["secure.transfer"]._backend_max_upload_bytes()
         payload = []

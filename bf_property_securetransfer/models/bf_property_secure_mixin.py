@@ -215,13 +215,18 @@ class BfPropertySecureDelivery(models.AbstractModel):
         documents = self._secure_documents()
         Attachment = self.env["ir.attachment"]
         # La copie de travail, que l'assistant efface après l'envoi.
+        # 🔴 Elle naît sur le modèle de l'assistant, à `res_id` 0, et par
+        # l'usager qui envoie : c'est la forme d'un téléversement dans la
+        # fenêtre, la seule que bf_securetransfer accepte depuis 18.0.1.29.0
+        # (`composer_copies_only`). Une copie sans modèle y est refusée, et
+        # l'envoi de la pièce avec elle.
         working = Attachment
         for filename, content in documents:
             working |= Attachment.create(
                 {
                     "name": filename,
                     "datas": base64.b64encode(content),
-                    "res_model": False,
+                    "res_model": "secure.transfer.send.wizard",
                     "res_id": 0,
                 }
             )
@@ -252,7 +257,7 @@ class BfPropertySecureDelivery(models.AbstractModel):
                 )
         except Exception:
             # 🔴 Un envoi qui échoue ne laisse pas ses octets derrière lui.
-            # Ces pièces n'ont ni modèle ni fiche : personne ne les reverrait,
+            # Ces pièces ne sont rattachées à aucune fiche : personne ne les reverrait,
             # et elles resteraient dans les sauvegardes nocturnes.
             working.exists().unlink()
             raise

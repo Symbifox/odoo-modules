@@ -1,7 +1,7 @@
 {
     "name": "Copropriété : remise sécurisée des documents",
     "summary": "Remettre l'attestation, l'état des charges et les documents à l'acquéreur par transfert sécurisé, et savoir s'ils ont été lus",
-    "version": "18.0.2.4.0",
+    "version": "18.0.2.4.1",
     "category": "Services/Property",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

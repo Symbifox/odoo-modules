@@ -40,7 +40,27 @@
     #   courriel de lien, le lien complet est montré une fois à l'expéditeur.
     #   Option « Ne s'ouvre qu'une fois ». Les messages en clair d'avant restent
     #   lisibles.
-    'version': '18.0.1.28.0',
+    # 18.0.1.29.0: l'envoi ouvert depuis une fiche (tâche, projet, contact,
+    #   billet…) garde cette fiche (`origin_model`, `origin_res_id`) et la
+    #   tient au courant par des notes internes à son fil : l'envoi, le code
+    #   saisi et le message lu, chaque fichier téléchargé une première fois par
+    #   personne, la fin de vie du lien. Le journal chaîné reste la preuve : une
+    #   note qui échoue ne fait rien tomber. L'assistant propose les pièces de
+    #   la fiche, envoyées en COPIE (l'original reste), et pré-remplit l'objet
+    #   d'une référence neutre (« Votre dossier #1234 »), jamais du nom de la
+    #   fiche : l'objet voyage en clair.
+    #   Correctif de sécurité dans la même version : le champ des fichiers
+    #   téléversés (assistant d'envoi ET ajout à un brouillon) acceptait par
+    #   RPC n'importe quelle pièce jointe d'Odoo, même d'une fiche que l'usager
+    #   ne lit pas ; elle partait, puis était EFFACÉE de sa fiche en sudo.
+    #   Seules les copies téléversées dans la fenêtre, par l'usager, passent
+    #   (`composer_copies_only`).
+    # 18.0.1.29.1: les courriels tiennent sur un téléphone. Le lien de secours
+    #   `/s/…` et le nom d'un fichier long se coupent (style posé sur le lien
+    #   et sur la cellule du nom seulement) ; à 390 px, la carte faisait
+    #   486 px. Gabarits noupdate : chaque langue en base est récrite par la
+    #   migration (end-) ; les catalogues suivent.
+    'version': '18.0.1.29.1',
     'category': 'Website',
     'summary': "Transfert de fichiers sécurisé : téléversement direct navigateur → S3, "
                "liens tokenisés avec expiration et mot de passe, journal d'accès "

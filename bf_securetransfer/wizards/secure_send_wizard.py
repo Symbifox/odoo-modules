@@ -40,6 +40,32 @@ _logger = logging.getLogger(__name__)
 MAX_RECIPIENTS = 10
 
 
+def composer_copies_only(wizard, attachments):
+    """Refuser toute pièce qui n'a pas été téléversée dans CETTE fenêtre.
+
+    🔴 Le champ des fichiers est un many2many écrit par le navigateur, et un
+    transitoire s'écrit par RPC. En Odoo 18, `ir.attachment` n'a pas de règle
+    d'enregistrement : lire `raw` d'une pièce attachée à une fiche passe même
+    quand l'usager ne peut pas lire la fiche. Sans cette garde, n'importe
+    quelle pièce de n'importe quelle fiche (d'une autre société comprise)
+    partait chez le destinataire de son choix, puis `_drop_attachments`
+    l'EFFAÇAIT en sudo de la fiche de sa propriétaire.
+    Le widget de téléversement crée ses copies sur
+    le modèle de l'assistant, à `res_id` 0 (fenêtre pas encore enregistrée)
+    ou à l'id de la fenêtre : c'est la seule forme acceptée. Les pièces d'une
+    fiche passent par `origin_attachment_ids`, gardé à part et jamais effacé.
+    Mêmes règles pour l'ajout d'un fichier à un brouillon.
+    """
+    for att in attachments.sudo():
+        # L'auteur aussi : une copie à `res_id` 0 n'est rattachée à aucune
+        # fenêtre, celle d'un collègue se réutiliserait sinon.
+        if att.res_model != wizard._name or att.res_id not in (0, wizard.id) \
+                or att.res_field or att.create_uid != wizard.env.user:
+            raise UserError(wizard.env._(
+                "The file \"%s\" was not uploaded in this window: only the "
+                "files added here can be sent.", att.name or "?"))
+
+
 class SecureSendWizard(models.TransientModel):
     _name = "secure.transfer.send.wizard"
     _description = "Send a secure message or files (recipient code)"
@@ -471,6 +497,7 @@ class SecureSendWizard(models.TransientModel):
         self.ensure_one()
         if not self.attachment_ids:
             return []
+        composer_copies_only(self, self.attachment_ids)
         ceiling = self.env["secure.transfer"]._backend_max_upload_bytes()
         total = sum(att.file_size or 0 for att in self.attachment_ids)
         if total > ceiling:

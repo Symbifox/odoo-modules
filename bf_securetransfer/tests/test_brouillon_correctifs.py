@@ -45,7 +45,7 @@ from odoo.addons.bf_securetransfer.models import s3
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
-from .zk_helpers import as_browser
+from .zk_helpers import as_browser, televerse_par
 
 S3_MOD = "odoo.addons.bf_securetransfer.models.s3"
 SMS_MOD = "odoo.addons.bf_securetransfer.models.sms"
@@ -188,6 +188,7 @@ class TestBrouillonCorrectifs(TransactionCase):
     def _add_file_wizard(self, transfer, user, **overrides):
         vals = {"transfer_id": transfer.id}
         vals.update(overrides)
+        televerse_par(user, vals.get("attachment_ids"))
         return self.env["secure.transfer.add.file.wizard"].with_user(
             user).with_context(default_transfer_id=transfer.id).create(vals)
 
@@ -408,7 +409,8 @@ class TestBrouillonCorrectifs(TransactionCase):
             raise UserError("entente exigée, aucun document à signer")
 
         wiz = self._wizard(self.proprietaire)
-        wiz.attachment_ids = [(6, 0, [self._attachment().id])]
+        wiz.attachment_ids = televerse_par(
+            self.proprietaire, [(6, 0, [self._attachment().id])])
         avant = self.env["secure.transfer"].sudo().search_count([])
         with self._offline(), \
                 patch.object(Wizard, "action_send", surcharge_de_pont):
@@ -432,7 +434,8 @@ class TestBrouillonCorrectifs(TransactionCase):
         self.assertFalse(t.audience_ids)
         # Et sans le drapeau, l'envoi part : le même chemin, deux issues.
         wiz = self._wizard(self.proprietaire)
-        wiz.attachment_ids = [(6, 0, [self._attachment().id])]
+        wiz.attachment_ids = televerse_par(
+            self.proprietaire, [(6, 0, [self._attachment().id])])
         with self._offline():
             res = wiz.action_send()
         parti = self.env["secure.transfer"].browse(res["res_id"])

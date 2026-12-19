@@ -15,6 +15,21 @@
                     they enter a <strong>one-time verification code</strong>
                     (email or SMS). Every access is journaled (Law 25).
                 </div>
+                <!-- Ouvert depuis une fiche : on dit laquelle, et ce que son
+                     fil recevra. Les champs d'origine sont revérifiés à
+                     l'envoi (un transitoire s'écrit par RPC). -->
+                <field name="origin_model" invisible="1"/>
+                <field name="origin_res_id" invisible="1"/>
+                <div class="alert alert-light border" role="status"
+                     invisible="not origin_label">
+                    <!-- Texte nu, sans balise ni icône autour : Odoo fait des
+                         éléments en ligne voisins UN seul terme de traduction
+                         (« <i/> <span>Sent from</span> »), et le libellé ne se
+                         traduisait plus. -->
+                    Sent from
+                    <field name="origin_label" nolabel="1" readonly="1" class="fw-bold ms-1"/>
+                    <div class="text-muted small">A note goes to the chatter of this record when the transfer leaves, then each time the recipient opens it or downloads a file, and when it ends.</div>
+                </div>
                 <div class="alert alert-warning" role="alert"
                      invisible="not brand_warning">
                     <field name="brand_warning" nolabel="1" readonly="1"/>
@@ -79,11 +94,21 @@
                 <field name="zk_ciphertext" invisible="1"/>
                 <field name="message" placeholder="Your secure message…"
                        nolabel="1" widget="st_zk_message"/>
-                <group invisible="attachment_ids">
+                <group invisible="attachment_ids or origin_attachment_ids">
                     <field name="zk_manual"/>
                     <field name="read_once"/>
                 </group>
                 <group string="Files">
+                    <!-- Les pièces de la fiche partent en COPIE : l'original
+                         reste sur la fiche, contrairement aux fichiers
+                         téléversés ci-dessous, qu'Odoo efface après l'envoi. -->
+                    <field name="origin_attachment_count" invisible="1"/>
+                    <field name="origin_attachment_ids" widget="many2many_checkboxes"
+                           colspan="2" invisible="not origin_attachment_count"/>
+                    <div colspan="2" class="text-muted small"
+                         invisible="not origin_attachment_count">
+                        A copy of each ticked file leaves with the transfer; the file stays on the record.
+                    </div>
                     <field name="attachment_ids" widget="many2many_binary"
                            nolabel="1" colspan="2"/>
                     <div colspan="2" class="text-muted">
@@ -108,7 +133,7 @@
                          réindentation du fichier. -->
                     <button string="Keep as a draft" name="action_save_draft"
                             type="object" class="btn-secondary"
-                            invisible="not attachment_ids"
+                            invisible="not attachment_ids and not origin_attachment_ids"
                             help="Prepare the transfer now and send it later: the files go to storage, nothing goes out, and no link exists yet. Add the missing piece when it arrives, then send."/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>

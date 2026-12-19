@@ -32,7 +32,11 @@ present (`auto_install`).
     mandate is refused (a file uploaded in the wizard has no mandate: another
     Mandate would have sent it in clear, or under another password);
   - files attached to a record of **another** mandate, when either is
-    protected, are refused;
+    protected, are refused. Since 18.0.1.1.0 this also holds for the
+    attachments of the origin record ticked in the wizard
+    (`origin_attachment_ids`, `bf_securetransfer` 18.0.1.29.0): they go
+    through the same mandate rule as uploaded files, are encrypted the same
+    way, and the original stays on its record;
   - a PDF under another name ("contract.txt" starting with `%PDF-`) is
     refused: the attachment rule follows the name, it would have left in
     clear.
@@ -89,8 +93,8 @@ and holds the key in memory while sending.
 
 ## Dependencies
 
-`bf_document_protection`, `bf_securetransfer` 18.0.1.28.0 or later (encrypted
-message), `project`.
+`bf_document_protection`, `bf_securetransfer` 18.0.1.29.0 or later (encrypted
+message, attachments of the origin record), `project`.
 
 ## Licence
 

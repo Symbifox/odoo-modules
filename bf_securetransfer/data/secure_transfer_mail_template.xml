@@ -45,7 +45,7 @@
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse; margin:12px 0;">
                             <tbody>
                                 <tr t-foreach="object.file_ids.filtered(lambda f: f.state == 'verified')" t-as="f">
-                                    <td style="padding:6px 0; border-bottom:1px solid #eef1f4;" t-out="f.filename"/>
+                                    <td style="padding:6px 0; border-bottom:1px solid #eef1f4; word-break:break-word; overflow-wrap:anywhere;" t-out="f.filename"/>
                                     <td align="right" style="padding:6px 0; border-bottom:1px solid #eef1f4; color:#777; white-space:nowrap;"
                                         t-out="f._size_label()"/>
                                 </tr>
@@ -61,7 +61,7 @@
                         </p>
                         <p>This link will expire on <strong t-out="format_date(object.expiry_date, lang_code=object.locale)"/>, after which the files will be permanently deleted.</p>
                         <p style="color:#777; font-size:12px;">If the button does not work, copy this link into your browser:<br/>
-                            <a t-att-href="share" t-out="share"/></p>
+                            <a t-att-href="share" t-out="share" style="word-break:break-word;overflow-wrap:anywhere;"/></p>
                         <p style="color:#777; font-size:12px;">You do not know this sender? Do not open the files and delete this email.</p>
 </t>
 <t t-if="commune">
@@ -139,7 +139,7 @@
                         </p>
                         <p>This link will expire on <strong t-out="format_date(object.expiry_date, lang_code=object.locale)"/>.</p>
                         <p style="color:#777; font-size:12px;">If the button does not work, copy this link into your browser:<br/>
-                            <a t-att-href="share" t-out="share"/></p>
+                            <a t-att-href="share" t-out="share" style="word-break:break-word;overflow-wrap:anywhere;"/></p>
                         <p style="color:#777; font-size:12px;">Weren't expecting this message? Don't access it and delete this email.</p>
 </t>
 <t t-if="commune">
@@ -198,7 +198,7 @@
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse; margin:12px 0;">
                             <tbody>
                                 <tr t-foreach="object.file_ids.filtered(lambda f: f.state == 'verified')" t-as="f">
-                                    <td style="padding:6px 0; border-bottom:1px solid #eef1f4;" t-out="f.filename"/>
+                                    <td style="padding:6px 0; border-bottom:1px solid #eef1f4; word-break:break-word; overflow-wrap:anywhere;" t-out="f.filename"/>
                                     <td align="right" style="padding:6px 0; border-bottom:1px solid #eef1f4; color:#777; white-space:nowrap;"
                                         t-out="f._size_label()"/>
                                 </tr>
@@ -210,7 +210,7 @@
                                 View the transfer</a>
                         </p>
                         <p style="color:#777; font-size:12px;">Share link:<br/>
-                            <a t-att-href="share" t-out="share"/></p>
+                            <a t-att-href="share" t-out="share" style="word-break:break-word;overflow-wrap:anywhere;"/></p>
                         <p t-if="object.has_password" style="color:#777; font-size:12px;">
                             Reminder: this transfer is password-protected. Share it with the recipients through another channel (phone, text…), never by email.</p>
                         <p>Expiry date: <strong t-out="format_date(object.expiry_date, lang_code=object.locale)"/> (the files will then be deleted automatically and permanently).</p>

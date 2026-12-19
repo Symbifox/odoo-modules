@@ -513,7 +513,7 @@ msgid ""
 "                        </p>\n"
 "                        <p>This link will expire on <strong t-out=\"format_date(object.expiry_date, lang_code=object.locale)\"/>.</p>\n"
 "                        <p style=\"color:#777; font-size:12px;\">If the button does not work, copy this link into your browser:<br/>\n"
-"                            <a t-att-href=\"share\" t-out=\"share\"/></p>\n"
+"                            <a t-att-href=\"share\" t-out=\"share\" style=\"word-break:break-word;overflow-wrap:anywhere;\"/></p>\n"
 "                        <p style=\"color:#777; font-size:12px;\">Weren't expecting this message? Don't access it and delete this email.</p>\n"
 "</t>\n"
 "<t t-if=\"commune\">\n"
@@ -568,7 +568,7 @@ msgid ""
 "                        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse; margin:12px 0;\">\n"
 "                            <tbody>\n"
 "                                <tr t-foreach=\"object.file_ids.filtered(lambda f: f.state == 'verified')\" t-as=\"f\">\n"
-"                                    <td style=\"padding:6px 0; border-bottom:1px solid #eef1f4;\" t-out=\"f.filename\"/>\n"
+"                                    <td style=\"padding:6px 0; border-bottom:1px solid #eef1f4; word-break:break-word; overflow-wrap:anywhere;\" t-out=\"f.filename\"/>\n"
 "                                    <td align=\"right\" style=\"padding:6px 0; border-bottom:1px solid #eef1f4; color:#777; white-space:nowrap;\" t-out=\"f._size_label()\"/>\n"
 "                                </tr>\n"
 "                            </tbody>\n"
@@ -582,7 +582,7 @@ msgid ""
 "                        </p>\n"
 "                        <p>This link will expire on <strong t-out=\"format_date(object.expiry_date, lang_code=object.locale)\"/>, after which the files will be permanently deleted.</p>\n"
 "                        <p style=\"color:#777; font-size:12px;\">If the button does not work, copy this link into your browser:<br/>\n"
-"                            <a t-att-href=\"share\" t-out=\"share\"/></p>\n"
+"                            <a t-att-href=\"share\" t-out=\"share\" style=\"word-break:break-word;overflow-wrap:anywhere;\"/></p>\n"
 "                        <p style=\"color:#777; font-size:12px;\">You do not know this sender? Do not open the files and delete this email.</p>\n"
 "</t>\n"
 "<t t-if=\"commune\">\n"
@@ -634,7 +634,7 @@ msgid ""
 "                        <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse; margin:12px 0;\">\n"
 "                            <tbody>\n"
 "                                <tr t-foreach=\"object.file_ids.filtered(lambda f: f.state == 'verified')\" t-as=\"f\">\n"
-"                                    <td style=\"padding:6px 0; border-bottom:1px solid #eef1f4;\" t-out=\"f.filename\"/>\n"
+"                                    <td style=\"padding:6px 0; border-bottom:1px solid #eef1f4; word-break:break-word; overflow-wrap:anywhere;\" t-out=\"f.filename\"/>\n"
 "                                    <td align=\"right\" style=\"padding:6px 0; border-bottom:1px solid #eef1f4; color:#777; white-space:nowrap;\" t-out=\"f._size_label()\"/>\n"
 "                                </tr>\n"
 "                            </tbody>\n"
@@ -644,7 +644,7 @@ msgid ""
 "                                View the transfer</a>\n"
 "                        </p>\n"
 "                        <p style=\"color:#777; font-size:12px;\">Share link:<br/>\n"
-"                            <a t-att-href=\"share\" t-out=\"share\"/></p>\n"
+"                            <a t-att-href=\"share\" t-out=\"share\" style=\"word-break:break-word;overflow-wrap:anywhere;\"/></p>\n"
 "                        <p t-if=\"object.has_password\" style=\"color:#777; font-size:12px;\">\n"
 "                            Reminder: this transfer is password-protected. Share it with the recipients through another channel (phone, text…), never by email.</p>\n"
 "                        <p>Expiry date: <strong t-out=\"format_date(object.expiry_date, lang_code=object.locale)\"/> (the files will then be deleted automatically and permanently).</p>\n"
@@ -7040,4 +7040,186 @@ msgstr ""
 msgid ""
 "Without files, this message is encrypted in your browser: Odoo keeps only "
 "the encrypted text, and the key travels in the link."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
+msgid "A recipient"
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
+msgid "%(who)s entered their code and opened %(transfer)s."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
+msgid "%(who)s read the message of %(transfer)s."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
+msgid "%(who)s downloaded “%(file)s” (%(transfer)s)."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
+msgid "%(transfer)s: %(event)s"
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
+msgid "%s file(s)"
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
+msgid "a message"
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
+msgid "%(transfer)s sent by %(user)s as an open link (%(what)s), available until %(expiry)s: the link goes back to the sender, who shares it; each visitor identifies themselves with a code."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
+msgid "%(transfer)s prepared by %(user)s for %(to)s (%(what)s), available until %(expiry)s: no email, the sender hands the link over."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
+msgid "by SMS"
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
+msgid "by email"
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
+msgid "%(transfer)s sent securely to %(to)s by %(user)s (%(what)s), available until %(expiry)s. The recipient opens it with a code sent %(channel)s."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
+msgid "Each recipient has their own link (%s links)."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
+msgid "%(transfer)s prepared as a draft for %(to)s: nothing has left yet."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/wizards/secure_send_wizard_origin.py:0
+msgid "Your file %s"
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/wizards/secure_send_wizard_origin.py:0
+msgid "These files do not belong to the record of this send."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/wizards/secure_send_wizard_origin.py:0
+msgid "This send cannot be attached to that kind of record."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/wizards/secure_send_wizard_origin.py:0
+msgid "The record this send comes from no longer exists."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/wizards/secure_send_wizard_origin.py:0
+msgid "The file “%s” does not belong to the record of this send."
+msgstr ""
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer__origin_model
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer_send_wizard__origin_model
+msgid "Origin model"
+msgstr ""
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer__origin_res_id
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer_send_wizard__origin_res_id
+msgid "Origin record ID"
+msgstr ""
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer__origin_ref
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer_send_wizard__origin_label
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.secure_send_wizard_view_form
+msgid "Sent from"
+msgstr ""
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer_send_wizard__origin_attachment_ids
+msgid "Files of the record"
+msgstr ""
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,field_description:bf_securetransfer.field_secure_transfer_send_wizard__origin_attachment_count
+msgid "Origin Attachment Count"
+msgstr ""
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,help:bf_securetransfer.field_secure_transfer__origin_model
+msgid "Technical name of the record this transfer was sent from."
+msgstr ""
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,help:bf_securetransfer.field_secure_transfer__origin_ref
+msgid "The record this transfer was composed from. Every step of the transfer (send, opening, downloads, end) is noted on its chatter."
+msgstr ""
+
+#. module: bf_securetransfer
+#: model:ir.model.fields,help:bf_securetransfer.field_secure_transfer_send_wizard__origin_attachment_ids
+msgid "Files already attached to the record. A copy leaves with the transfer; the file stays on the record."
+msgstr ""
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.secure_send_wizard_view_form
+msgid "A note goes to the chatter of this record when the transfer leaves, then each time the recipient opens it or downloads a file, and when it ends."
+msgstr ""
+
+#. module: bf_securetransfer
+#: model_terms:ir.ui.view,arch_db:bf_securetransfer.secure_send_wizard_view_form
+msgid "A copy of each ticked file leaves with the transfer; the file stays on the record."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/wizards/secure_send_wizard.py:0
+msgid ""
+"The file \"%s\" was not uploaded in this window: only the files added "
+"here can be sent."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
+msgid "The origin of a transfer is set by Odoo only."
 msgstr ""

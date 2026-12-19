@@ -32,3 +32,5 @@ from . import test_wizard_owner
 from . import test_filet_seau
 from . import test_mise_en_page_commune
 from . import test_zk
+from . import test_origine_fiche
+from . import test_telephone

@@ -42,10 +42,14 @@ class SecureSendWizard(models.TransientModel):
 
     def _bf_doc_attachment_mandates(self):
         """Les mandats des fiches auxquelles les fichiers choisis sont
-        attachés (un fichier téléversé dans l'assistant n'en a aucun)."""
+        attachés (un fichier téléversé dans l'assistant n'en a aucun). Les
+        pièces cochées de la fiche d'origine en sont : une pièce d'une tâche
+        d'un autre mandat protégé ne part pas sous le mot de passe de
+        celui-ci."""
         mandates = self.env["project.project"].sudo()
         Protection = self.env["bf.document.protection"]
-        for attachment in self.attachment_ids.sudo():
+        chosen = self.attachment_ids | self.origin_attachment_ids
+        for attachment in chosen.sudo():
             if attachment.res_model in MANDATE_SOURCES and attachment.res_id:
                 record = self.env[attachment.res_model].sudo().browse(attachment.res_id).exists()
                 if record:

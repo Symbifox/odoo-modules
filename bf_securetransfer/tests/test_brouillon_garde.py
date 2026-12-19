@@ -35,7 +35,7 @@ from odoo.addons.bf_securetransfer.models import s3
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
-from .zk_helpers import as_browser
+from .zk_helpers import as_browser, televerse_par
 
 S3_MOD = "odoo.addons.bf_securetransfer.models.s3"
 SMS_MOD = "odoo.addons.bf_securetransfer.models.sms"
@@ -225,7 +225,7 @@ class TestBrouillonGarde(TransactionCase):
         att = self._attachment()
         att_id = att.id
         wiz = self._wizard(user=self.operator)
-        wiz.attachment_ids = [(6, 0, [att.id])]
+        wiz.attachment_ids = televerse_par(self.operator, [(6, 0, [att.id])])
         with self._offline():
             wiz.action_save_draft()
         self.assertFalse(
@@ -305,6 +305,7 @@ class TestBrouillonGarde(TransactionCase):
         model = self.env["secure.transfer.add.file.wizard"]
         if user:
             model = model.with_user(user)
+        televerse_par(model.env.user, vals.get("attachment_ids"))
         return model.with_context(default_transfer_id=transfer.id).create(vals)
 
     def test_ajouter_la_signature_au_brouillon(self):

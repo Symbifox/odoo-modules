@@ -192,6 +192,10 @@
                         </group>
                         <group string="Transfer">
                             <field name="brand_id" readonly="1"/>
+                            <!-- La fiche d'où l'envoi est parti, montrée à qui
+                                 peut la lire (champ calculé, voir le modèle). -->
+                            <field name="origin_ref" readonly="1"
+                                   invisible="not origin_ref"/>
                             <field name="locale" readonly="1"/>
                             <field name="has_password" readonly="1"/>
                             <!-- The EFFECTIVE gate, not the per-transfer flag:

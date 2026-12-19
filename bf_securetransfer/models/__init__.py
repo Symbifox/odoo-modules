@@ -11,3 +11,4 @@ from . import secure_transfer
 from . import res_config_settings
 from . import res_users
 from . import mail_mail
+from . import secure_transfer_origin

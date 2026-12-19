@@ -151,11 +151,14 @@ behalf.
 - `bf_property_records`
 - `bf_property_finance` (the charge statement of art. 1069 para. 2 CCQ lives
   there)
-- `bf_securetransfer`
+- `bf_securetransfer` 18.0.1.29.0 or later. Since 18.0.2.4.1 the working
+  copies handed to the send wizard are created on the wizard's model, as an
+  upload in its window: that is the only form `bf_securetransfer` 18.0.1.29.0
+  accepts, and an older copy without a model is refused there.
 
 ## Tests
 
-18 tests. What they measure is deliberately not "the method raises" but
+19 tests. What they measure is deliberately not "the method raises" but
 "nothing left the building": the send wizard is mocked and the assertions are
 on whether it was called, on the attachment count, and on the state left on the
 record. They cover, among others, a resident trying to hand a document to a
@@ -182,7 +185,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
 - **Requires a written agreement**: administering immovables for the account of
   others, and providing the module as a product or service to third parties,
   whether hosted, managed or resold.
-- **Change Date**: on 2028-10-16, this version converts automatically to
+- **Change Date**: on 2028-12-18, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Acknowledgements

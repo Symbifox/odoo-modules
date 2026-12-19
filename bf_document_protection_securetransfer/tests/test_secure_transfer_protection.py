@@ -91,7 +91,11 @@ class _Case(TransactionCase):
             yield
 
     def _attachment(self, name, raw, record=None):
-        return self.env["ir.attachment"].create(
+        # Sans fiche, c'est un téléversement : la copie naît sur la fenêtre,
+        # PAR l'usager qui envoie, comme le widget la crée (le socle refuse
+        # depuis 18.0.1.29.0 une copie qui n'est pas la sienne).
+        env = self.env if record else self.env(user=self.manager)
+        return env["ir.attachment"].create(
             {
                 "name": name,
                 "raw": raw,
@@ -252,6 +256,51 @@ class TestTransferProtection(_Case):
         )
         with self.assertRaises(UserError), self._offline():
             wizard.action_send()
+
+    def test_files_of_the_task_leave_protected_and_stay_on_it(self):
+        """Les pièces cochées de la tâche (bf_securetransfer 18.0.1.29.0)
+        partent comme un fichier téléversé : chiffrées au mot de passe du
+        mandat. Et l'original reste sur la tâche, en clair, à sa place."""
+        pdf = _plain_pdf("Pièce de la tâche")
+        piece = self._attachment("piece.pdf", pdf, record=self.task)
+        wizard = self._wizard(
+            user=self.manager, source=self.task,
+            origin_attachment_ids=[(6, 0, piece.ids)],
+        )
+        origin = ("project.task", self.task.id)
+        self.assertEqual((wizard.origin_model, wizard.origin_res_id), origin)
+        self.assertNotIn("Rapport", wizard.subject or "", "l'objet voyage en clair")
+        transfer = self._send(wizard)
+        stored = transfer.file_ids
+        self.assertEqual(stored.bf_doc_state, "protected")
+        password = self.mandate.sudo().bf_doc_password
+        self.assertTrue(_opens_with(self._bytes(stored), password))
+        self.assertTrue(piece.exists())
+        self.assertEqual(piece.raw, pdf)
+        self.assertEqual((transfer.origin_model, transfer.origin_res_id), origin)
+        notes = self.task.sudo().message_ids.filtered(
+            lambda m: transfer.name in (m.body or ""))
+        self.assertEqual(len(notes), 1)
+
+    def test_a_ticked_file_under_another_protected_mandate_is_refused(self):
+        """Une pièce d'une tâche d'un mandat ouvert, envoyée sous un autre
+        mandat, protégé : la règle des fichiers d'un autre mandat vaut aussi
+        pour les pièces cochées."""
+        task = self.env["project.task"].create(
+            {"name": "Ouverte", "project_id": self.open_project.id})
+        piece = self._attachment("ouverte.pdf", _plain_pdf(), record=task)
+        wizard = self._wizard(
+            user=self.manager, source=task,
+            origin_attachment_ids=[(6, 0, piece.ids)],
+            bf_doc_project_id=self.other.id,
+            extra_emails="destinataire-mandat@example.com",
+        )
+        # On vise la phrase de la règle : refusé pour une autre raison (pas de
+        # destinataire, par exemple), l'essai passerait sans rien mesurer.
+        with self.assertRaises(UserError) as refus, self._offline():
+            wizard.action_send()
+        # L'usager de l'essai lit l'anglais (new_test_user, en_US).
+        self.assertIn("do not all belong to the mandate", str(refus.exception))
 
     def test_a_renewed_password_stops_a_kept_draft(self):
         wizard = self._wizard(
