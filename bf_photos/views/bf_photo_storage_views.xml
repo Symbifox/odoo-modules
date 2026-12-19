@@ -34,6 +34,8 @@
                     <button name="action_propose_anyway" type="object" string="Propose them anyway"
                             invisible="status != 'refused'"
                             confirm="Every photo found is proposed in To consider, by batches, at each check. Go on?"/>
+                    <button name="action_test_connection" type="object" string="Test the connection"
+                            invisible="not id or kind not in ('webdav', 'sftp')"/>
                     <button name="action_share_with_service" type="object" string="Share with the service account"
                             invisible="not id or kind != 'nextcloud' or service_path"
                             help="The viewer's large previews, the downloads and the Pexels batches read the photos through the household's service account: share the folder with it, read only."/>
@@ -51,7 +53,13 @@
                         <field name="last_error" class="d-inline"/>
                     </div>
                     <div class="alert alert-info" role="status" invisible="kind != 'nextcloud' or nextcloud_available">
-                        Connect your Nextcloud account first (Nextcloud › My connection), then come back: the folder is read with your own connection.
+                        Connect your Nextcloud account first (Nextcloud › Connections), then come back: the folder is read with your own connection.
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="kind not in ('webdav', 'sftp')">
+                        The folder is only read on the other server: nothing there is changed or deleted. A photo you keep is copied into the household's Nextcloud, in the folder given below.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="kind != 'sftp' or sftp_available">
+                        SFTP needs the Python package paramiko on the server, which this instance does not have: ask the person who administers it.
                     </div>
                     <div class="alert alert-info" role="status" invisible="kind != 'script'">
                         A script of the server reads this folder by itself, with rules of its own. Here: its name, how often it is read, and pausing it.
@@ -62,11 +70,30 @@
                     </div>
                     <group>
                         <group string="Where">
-                            <!-- SFTP and WebDAV come with 18.0.12.0.0: a Nextcloud folder for now -->
-                            <field name="kind" readonly="1"/>
+                            <field name="kind" readonly="id"/>
                             <field name="nc_config" invisible="kind != 'nextcloud'" required="kind == 'nextcloud'"
                                    readonly="first_scan_done or photo_count"/>
                             <field name="path" placeholder="/Pictures/Camera" readonly="kind == 'script' or first_scan_done or photo_count"/>
+                            <field name="remote_url" invisible="kind != 'webdav'" required="kind == 'webdav'"
+                                   readonly="first_scan_done or photo_count"
+                                   placeholder="https://cloud.example.org/remote.php/dav/files/jane"/>
+                            <field name="remote_host" invisible="kind != 'sftp'" required="kind == 'sftp'"
+                                   readonly="first_scan_done or photo_count" placeholder="nas.example.org"/>
+                            <field name="remote_port" invisible="kind != 'sftp'" readonly="first_scan_done or photo_count"
+                                   options="{'format': false}"/>
+                            <field name="remote_user" invisible="kind not in ('webdav', 'sftp')" required="kind in ('webdav', 'sftp')"/>
+                            <field name="remote_secret_input" password="True" invisible="kind not in ('webdav', 'sftp')"
+                                   placeholder="Saved, never shown" autocomplete="new-password"/>
+                            <field name="remote_secret_set" invisible="kind not in ('webdav', 'sftp')"/>
+                            <field name="remote_key_input" password="True" invisible="kind != 'sftp'" autocomplete="new-password"
+                                   placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"/>
+                            <field name="remote_key_set" invisible="kind != 'sftp'"/>
+                            <field name="host_key" invisible="kind != 'sftp'" placeholder="SHA256:…"/>
+                            <field name="remote_verify_tls" invisible="kind != 'webdav'"/>
+                            <field name="copy_folder" invisible="kind not in ('webdav', 'sftp')" placeholder="/Photos/Imported/Phone"/>
+                            <button name="action_forget_secrets" type="object" string="Forget the password and the key"
+                                    class="btn-link ps-0" colspan="2"
+                                    invisible="not id or kind not in ('webdav', 'sftp') or not (remote_secret_set or remote_key_set)"/>
                             <field name="service_path" invisible="kind != 'nextcloud' or not service_path"/>
                             <field name="platform"/>
                             <field name="exclude" invisible="kind == 'script'" placeholder="screenshots&#10;whatsapp"/>
@@ -88,6 +115,7 @@
                     </group>
                     <field name="first_scan_done" invisible="1"/>
                     <field name="nextcloud_available" invisible="1"/>
+                    <field name="sftp_available" invisible="1"/>
                 </sheet>
             </form>
         </field>

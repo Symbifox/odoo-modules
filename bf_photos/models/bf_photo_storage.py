@@ -9,6 +9,8 @@ it has never seen in To consider. Two kinds for now:
 * Server script: a folder a script of the server reads by itself (the household's Events
   folder, with rules of its own). The script registers it, asks whether it is due, and says
   what it found; Odoo only keeps its frequency and its last result.
+* WebDAV and SFTP (18.0.13.0.0): a folder on another server, another Nextcloud most often. Read
+  only; a photo kept from there is copied into the household's Nextcloud (see photo_remote).
 
 A photo is known by its file id in its storage (it survives a rename or a move), then by the
 SHA-1 of its content: the same photo in two storages, or twice in one, is proposed once.
@@ -33,12 +35,16 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import SQL
 
+from . import photo_remote
 from .bf_photo_contribution import PLATFORMS, clean_filename
+from .photo_remote import REMOTE_KINDS, RemoteRefused
 
 _logger = logging.getLogger(__name__)
 
 KINDS = [
     ("nextcloud", "Nextcloud (my connection)"),
+    ("webdav", "Another Nextcloud (WebDAV)"),
+    ("sftp", "SFTP server"),
     ("script", "Server script"),
 ]
 INTERVAL_TYPES = [("minutes", "Minutes"), ("hours", "Hours"), ("days", "Days"), ("weeks", "Weeks")]
@@ -63,6 +69,10 @@ PER_RUN = 300
 # starts no storage after CRON_SECONDS
 SCAN_SECONDS = 240
 SCAN_AT_LEAST = 25
+# Reads failing one after another: the server refuses them all, the check stops there
+UNREAD_STOP = 5
+# ... but never past this, whatever was read: a slow server (200 MB a photo) holds the cron worker
+SCAN_MAX_SECONDS = 2 * SCAN_SECONDS
 CRON_SECONDS = 600
 # Set aside and archived without preview: cheap, many per run.
 ARCHIVE_PER_RUN = 5000
@@ -86,8 +96,8 @@ LIST_BODY = (
 SERVICE_USER_PARAM = "bf_photos.nc_user"
 
 
-class NcStorageError(Exception):
-    """A storage could not be read: its message is shown on the storage."""
+# A storage could not be read: its message is shown on the storage. One exception for every kind.
+NcStorageError = RemoteRefused
 
 
 def clean_folder(path):
@@ -124,8 +134,12 @@ def taken_from(name, exif_epoch, tz):
     as local time too.
     """
     local = None
-    if exif_epoch and str(exif_epoch).isdigit():
-        local = datetime.fromtimestamp(int(exif_epoch), timezone.utc).replace(tzinfo=None)
+    epoch = photo_remote.to_int(str(exif_epoch)) if exif_epoch else None
+    if epoch is not None:
+        try:
+            local = datetime.fromtimestamp(epoch, timezone.utc).replace(tzinfo=None)
+        except (OverflowError, OSError, ValueError):  # a time no camera wrote
+            local = None
     else:
         m = NAME_TIME.search(name or "")
         if m:
@@ -152,6 +166,8 @@ def position(resp):
     try:
         alt = round(float(gps.findtext("altitude")), 1)
     except (TypeError, ValueError):
+        alt = 0.0
+    if not -20000 <= alt <= 100000:  # also nan and infinity, which a server may write
         alt = 0.0
     return round(lat, 7), round(lon, 7), alt
 
@@ -214,6 +230,41 @@ class BfPhotoStorage(models.Model):
         compute="_compute_status")
     nextcloud_available = fields.Boolean(compute="_compute_nextcloud_available")
 
+    # 18.0.13.0.0: a folder on another server (WebDAV, SFTP). The secrets are readable by the
+    # administrators only: the owner types them in, and never reads them back.
+    remote_url = fields.Char(
+        string="WebDAV address",
+        help="The WebDAV address of the account's files on the other server. For another Nextcloud: "
+             "https://cloud.example.org/remote.php/dav/files/<user name>.")
+    remote_host = fields.Char(string="Server", help="The SFTP server's name or address.")
+    remote_port = fields.Integer(string="Port", default=22)
+    remote_user = fields.Char(string="User name")
+    remote_secret = fields.Char(string="Stored password", groups="base.group_system", copy=False)
+    remote_key = fields.Text(string="Stored private key", groups="base.group_system", copy=False)
+    remote_secret_input = fields.Char(
+        string="Password", compute="_compute_secret_inputs", inverse="_inverse_secret_input",
+        help="For another Nextcloud, an app password made for this use (Settings › Security). For an "
+             "SFTP server with a private key, the key's passphrase. Saved, never shown again.")
+    # a Char shown masked (password="True"): a Text field would show the key while it is pasted
+    remote_key_input = fields.Char(
+        string="Private key", compute="_compute_secret_inputs", inverse="_inverse_key_input",
+        help="For an SFTP server: the private key, OpenSSH or PEM, pasted whole. Saved, never shown again.")
+    remote_secret_set = fields.Boolean(string="Password saved", compute="_compute_secret_set")
+    remote_key_set = fields.Boolean(string="Private key saved", compute="_compute_secret_set")
+    host_key = fields.Char(
+        string="Server key",
+        help="The fingerprint of the SFTP server's key (SHA256:…), as ssh-keygen -l shows it. Nothing is "
+             "sent to a server whose key is another: check it with the person who runs the server.")
+    remote_verify_tls = fields.Boolean(
+        string="Check the certificate", default=True,
+        help="Refuse a server whose HTTPS certificate is not valid. Turn off only for a server of your "
+             "own with a certificate it signed itself.")
+    copy_folder = fields.Char(
+        string="Copy kept photos to",
+        help="The folder of the household's Nextcloud a kept photo of this storage is copied into, with "
+             "the folders it had on the server. The photo on the server is never changed or deleted.")
+    sftp_available = fields.Boolean(string="SFTP available", compute="_compute_sftp_available")
+
     _sql_constraints = [
         ("path_user_kind_unique", "unique(user_id, kind, path)", "This folder is already a storage of yours."),
     ]
@@ -250,6 +301,47 @@ class BfPhotoStorage(models.Model):
             if configs:
                 vals["nc_config"] = str(configs[0])
         return vals
+
+    def _compute_secret_inputs(self):
+        for rec in self:
+            rec.remote_secret_input = False
+            rec.remote_key_input = False
+
+    def _inverse_secret_input(self):
+        for rec in self:
+            if rec.remote_secret_input:
+                rec.sudo().remote_secret = rec.remote_secret_input
+        # what was typed is not kept in the cache: the form read after saving shows it empty
+        self.invalidate_recordset(["remote_secret_input"])
+
+    def _inverse_key_input(self):
+        for rec in self:
+            if rec.remote_key_input and rec.remote_key_input.strip():
+                rec.sudo().remote_key = photo_remote.clean_private_key(rec.remote_key_input)
+        self.invalidate_recordset(["remote_key_input"])
+
+    def _compute_secret_set(self):
+        for rec in self:
+            secrets = rec.sudo()
+            rec.remote_secret_set = bool(secrets.remote_secret)
+            rec.remote_key_set = bool(secrets.remote_key)
+
+    @api.depends("kind")  # without a dependency, a new storage's form never computes it
+    def _compute_sftp_available(self):
+        try:
+            photo_remote.paramiko_module(self.env)
+            available = True
+        except RemoteRefused:
+            available = False
+        for rec in self:
+            rec.sftp_available = available
+
+    def action_forget_secrets(self):
+        """Forget the saved password and private key (another one is typed in afterwards)."""
+        # the secrets are written as superuser: the caller's right on the storage is checked first
+        self.check_access("write")
+        self.sudo().write({"remote_secret": False, "remote_key": False})
+        return True
 
     def _compute_photo_count(self):
         counts = dict(self.env["bf.photo.contribution"]._read_group(
@@ -289,16 +381,87 @@ class BfPhotoStorage(models.Model):
             if clean_folder(rec.path) != rec.path:
                 raise ValidationError(_("A folder starts with / and has no .. in it: %s", rec.path))
 
-    @api.constrains("kind", "nc_config")
+    @api.constrains("kind", "nc_config", "remote_url", "remote_host", "remote_port", "remote_user", "copy_folder")
     def _check_kind(self):
         for rec in self:
             if rec.kind == "nextcloud" and not rec.nc_config:
                 raise ValidationError(_("Choose the Nextcloud this folder is in."))
+            if rec.kind == "webdav":
+                parts = urlsplit(rec.remote_url or "")
+                if parts.scheme not in ("https", "http") or not parts.hostname:
+                    raise ValidationError(_("The WebDAV address starts with https:// and names a server."))
+                if parts.username or parts.password or parts.query or parts.fragment:
+                    raise ValidationError(_(
+                        "The WebDAV address carries no user name, password or parameter: give them in "
+                        "their own fields."))
+            if rec.kind == "sftp":
+                if not (rec.remote_host or "").strip() or not (0 < rec.remote_port < 65536):
+                    raise ValidationError(_("Give the SFTP server's name and its port."))
+            if rec.kind in REMOTE_KINDS:
+                if not (rec.remote_user or "").strip():
+                    raise ValidationError(_("Give the user name on the other server."))
+                if not rec.copy_folder or clean_folder(rec.copy_folder) != rec.copy_folder or rec.copy_folder == "/":
+                    raise ValidationError(_("Choose the folder of the household's Nextcloud kept photos are copied to."))
+                if not rec._under_copy_root(rec.copy_folder):
+                    # the service account writes there: never beside the household's own folders
+                    raise ValidationError(_("Kept photos are copied under %s: choose a folder there.",
+                                            rec._copy_root()))
+                if rec._copy_folder_taken(rec.copy_folder, rec.id):
+                    # two storages in one folder: one photo's copy could be taken for another's
+                    raise ValidationError(_("This folder already receives the copies of another storage: choose another one."))
+
+    @api.constrains("kind")
+    def _check_sftp_available(self):
+        for rec in self.filtered(lambda r: r.kind == "sftp"):
+            try:
+                photo_remote.paramiko_module(self.env)
+            except RemoteRefused as e:
+                raise ValidationError(str(e)) from e
 
     def _clean_vals(self, vals):
         if "path" in vals:
             vals["path"] = clean_folder(vals["path"]) or vals["path"]
+        if "copy_folder" in vals and vals["copy_folder"]:
+            vals["copy_folder"] = clean_folder(vals["copy_folder"]) or vals["copy_folder"]
+        if vals.get("remote_url"):
+            vals["remote_url"] = vals["remote_url"].strip().rstrip("/")
+        if "host_key" in vals and vals["host_key"]:
+            # a fingerprint is kept only in its plain form: anything else would never match
+            vals["host_key"] = photo_remote.clean_fingerprint(vals["host_key"]) or vals["host_key"]
         return vals
+
+    @api.constrains("host_key")
+    def _check_host_key(self):
+        for rec in self:
+            if rec.host_key and photo_remote.clean_fingerprint(rec.host_key) != rec.host_key:
+                raise ValidationError(_("The server key is a SHA-256 fingerprint: SHA256: followed by 43 characters."))
+
+    @api.model
+    def _copy_root(self):
+        """The folder of the household's Nextcloud every copy goes under (set by the administrator)."""
+        return clean_folder(self.env["ir.config_parameter"].sudo().get_param(photo_remote.COPY_ROOT_PARAM)
+                            or photo_remote.DEFAULT_COPY_ROOT) or photo_remote.DEFAULT_COPY_ROOT
+
+    def _under_copy_root(self, folder):
+        """Strictly under the copy root: the root itself would mix every storage's copies."""
+        root = self._copy_root().rstrip("/")
+        return bool(folder) and folder.startswith(root + "/")
+
+    def _copy_folder_taken(self, folder, exclude_id=None):
+        """Is `folder` already the copy folder of another storage (anyone's, archived too)?"""
+        folder = (folder or "").rstrip("/")
+        return bool(self.sudo().with_context(active_test=False).search_count([
+            ("id", "!=", exclude_id or 0), ("copy_folder", "in", [folder, folder + "/"])]))
+
+    def _default_copy_folder(self, name):
+        root = self._copy_root()
+        leaf = "".join(c if c.isalnum() or c in " -_.'" else "-" for c in (name or "").strip()).strip(" .") or "Storage"
+        folder = clean_folder(f"{root}/{leaf}")
+        for n in range(2, 1000):
+            if not self._copy_folder_taken(folder):
+                return folder
+            folder = clean_folder(f"{root}/{leaf} {n}")
+        return folder
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -310,6 +473,10 @@ class BfPhotoStorage(models.Model):
                 raise AccessError(_("A storage is always its owner's: you cannot make one for someone else."))
             if (vals.get("service_path") or vals.get("share_id")) and not self.env.su:
                 raise AccessError(_("Only sharing the folder sets where the service account sees it."))
+            if (vals.get("remote_secret") or vals.get("remote_key")) and not self.env.su:
+                raise AccessError(_("A password or a key is typed in its own field."))
+            if vals.get("kind") in REMOTE_KINDS and not vals.get("copy_folder"):
+                vals["copy_folder"] = self._default_copy_folder(vals.get("name"))
             vals.setdefault("next_check", fields.Datetime.now())
         return super().create(vals_list)
 
@@ -323,7 +490,10 @@ class BfPhotoStorage(models.Model):
             raise AccessError(_("A storage cannot be handed to someone else."))
         if "kind" in vals and any(r.kind != vals["kind"] for r in self):
             raise UserError(_("The kind of a storage does not change: make another one."))
-        if ("path" in vals or "nc_config" in vals) and any(r.first_scan_done or r.photo_count for r in self):
+        if {"remote_secret", "remote_key"} & set(vals) and not self.env.su:
+            raise AccessError(_("A password or a key is typed in its own field."))
+        moving = {"path", "nc_config", "remote_url", "remote_host", "remote_port"} & set(vals)
+        if moving and any(r.first_scan_done or r.photo_count for r in self):
             raise UserError(_("This storage has proposed photos already: its folder does not change. "
                               "Archive it and make another one."))
         if ("path" in vals or "nc_config" in vals) and self.filtered("service_path"):
@@ -467,10 +637,25 @@ class BfPhotoStorage(models.Model):
         return dav, session, session.bf_base
 
     def _nc_propfind(self, session, url, depth, timeout=LIST_TIMEOUT):
+        remote = getattr(session, "bf_remote", False)
         try:
-            r = session.request("PROPFIND", url, headers={"Depth": depth}, data=LIST_BODY, timeout=timeout)
+            # another server never redirects the request, nor its credentials, elsewhere
+            r = session.request("PROPFIND", url, headers={"Depth": depth}, data=LIST_BODY, timeout=timeout,
+                                allow_redirects=not remote, stream=remote)
         except requests.RequestException as e:
+            if remote:
+                raise NcStorageError(_("The server did not answer: %s", type(e).__name__)) from e
             raise NcStorageError(_("Nextcloud did not answer: %s", e)) from e
+        if remote:
+            if 300 <= r.status_code < 400:
+                raise NcStorageError(_("The server sends this folder elsewhere (%s): give the address it ends up at.",
+                                       r.status_code))
+            if r.status_code == 404:
+                raise NcStorageError(_("This folder is not on the server: %s", unquote(urlsplit(url).path)))
+            if r.status_code in (401, 403):
+                raise NcStorageError(_("The server refused the user name or the password (%s).", r.status_code))
+            if r.status_code != 207:
+                raise NcStorageError(_("The server refused to list the folder (%s).", r.status_code))
         if r.status_code == 404:
             raise NcStorageError(_("This folder is not in your Nextcloud: %s", self.path))
         if r.status_code in (401, 403):
@@ -478,8 +663,12 @@ class BfPhotoStorage(models.Model):
         if r.status_code != 207:
             raise NcStorageError(_("Nextcloud refused to list the folder (%s).", r.status_code))
         try:
+            if remote:
+                return ET.fromstring(photo_remote.bounded_body(self.env, r, photo_remote.LIST_MAX_BYTES))
             return ET.fromstring(r.content)
         except ET.ParseError as e:
+            if remote:
+                raise NcStorageError(_("The server's answer could not be read.")) from e
             raise NcStorageError(_("Nextcloud's answer could not be read.")) from e
 
     def _nc_list(self):
@@ -514,7 +703,7 @@ class BfPhotoStorage(models.Model):
                     "path": path,
                     "fileid": resp.findtext(f".//{OC}fileid") or "",
                     "sha1": sha1_of(resp.findtext(f".//{OC}checksum") or ""),
-                    "size": int(size) if size.isdigit() else 0,
+                    "size": photo_remote.to_int(size) or 0,
                     "exif": resp.findtext(f".//{NC}metadata-photos-original_date_time") or "",
                     "gps": position(resp),
                     "ratio": ratio,
@@ -526,6 +715,164 @@ class BfPhotoStorage(models.Model):
         for folder in top:
             read(self._nc_propfind(session, dav + quote(folder) + "/", "infinity"), folder)
         return files, session, dav
+
+    # --- another server (18.0.13.0.0) ------------------------------------------------------
+
+    def _webdav_session(self):
+        """(WebDAV root of the account's files, requests session) on another server, checked."""
+        self.ensure_one()
+        secrets = self.sudo()
+        parts = urlsplit(self.remote_url or "")
+        if parts.scheme not in ("https", "http") or not parts.hostname:
+            raise NcStorageError(_("The WebDAV address starts with https:// and names a server."))
+        if parts.scheme == "http" and not photo_remote.private_allowed(self.env):
+            raise NcStorageError(_("The WebDAV address must start with https://: the password would travel in clear."))
+        photo_remote.check_host(self.env, parts.hostname, parts.port or (443 if parts.scheme == "https" else 80))
+        if not secrets.remote_secret:
+            raise NcStorageError(_("Give the password (an app password) of the account on the other server."))
+        # every connection is checked again on the address it reached (a name may resolve
+        # otherwise the second time): photo_remote.guarded_session
+        session = photo_remote.guarded_session(self.env)
+        session.auth = (self.remote_user or "", secrets.remote_secret)
+        session.verify = bool(self.remote_verify_tls)
+        session.bf_remote = True
+        return self.remote_url.rstrip("/"), session
+
+    def _webdav_walk(self, dav, session):
+        """Every file under the folder on another WebDAV server, one folder at a time (Depth 1):
+        a plain WebDAV server may refuse a listing of a whole tree."""
+        prefix = unquote(urlsplit(dav).path).rstrip("/")
+        files, todo, seen = [], [self.path.rstrip("/") or "/"], 0
+        while todo:
+            folder = todo.pop()
+            seen += 1
+            if seen > photo_remote.MAX_FOLDERS or len(files) > photo_remote.MAX_ENTRIES:
+                raise NcStorageError(_(
+                    "More than %(folders)s folders or %(entries)s files under this folder: choose a "
+                    "narrower one.", folders=photo_remote.MAX_FOLDERS, entries=photo_remote.MAX_ENTRIES))
+            root = self._nc_propfind(session, dav + quote(folder.rstrip("/")) + "/", "1", timeout=120)
+            for resp in root.findall("{DAV:}response"):
+                path = unquote(urlsplit(resp.findtext("{DAV:}href") or "").path)
+                if not path.startswith(prefix + "/"):
+                    continue  # an answer about another place is not read
+                path = clean_folder(path[len(prefix):])
+                if not path or path.rstrip("/") == folder.rstrip("/"):
+                    continue
+                if resp.find(".//{DAV:}collection") is not None:
+                    if path.startswith(folder.rstrip("/") + "/"):
+                        todo.append(path)
+                    continue
+                if not path.startswith((folder.rstrip("/") or "") + "/"):
+                    continue
+                size = resp.findtext(".//{DAV:}getcontentlength") or ""
+                w = resp.findtext(f".//{NC}metadata-photos-size/width")
+                h = resp.findtext(f".//{NC}metadata-photos-size/height")
+                try:
+                    ratio = int(w) / int(h)
+                except (TypeError, ValueError, ZeroDivisionError):
+                    ratio = 0.0
+                files.append({
+                    "path": path,
+                    # another Nextcloud gives its file id; a plain server, the path only
+                    "fileid": resp.findtext(f".//{OC}fileid") or path,
+                    "sha1": sha1_of(resp.findtext(f".//{OC}checksum") or ""),
+                    "size": photo_remote.to_int(size) or 0,
+                    "exif": resp.findtext(f".//{NC}metadata-photos-original_date_time") or "",
+                    "gps": position(resp),
+                    "ratio": ratio,
+                })
+        return files
+
+    def _sftp_session(self):
+        self.ensure_one()
+        secrets = self.sudo()
+        if not (secrets.remote_secret or secrets.remote_key):
+            raise NcStorageError(_("Give the password or the private key of the account on the server."))
+        client, transport = photo_remote.sftp_open(
+            self.env, self.remote_host.strip(), self.remote_port, self.remote_user or "",
+            secrets.remote_secret, secrets.remote_key, self.host_key)
+        client.bf_transport = transport
+        return client
+
+    def _list(self):
+        """(files, session, dav) of the storage's folder, whatever its kind. The session is closed
+        by _close_session."""
+        if self.kind in REMOTE_KINDS:
+            if self.kind == "webdav":
+                dav, session = self._webdav_session()
+            else:
+                dav, session = False, self._sftp_session()
+            try:
+                if self.kind == "webdav":
+                    return self._webdav_walk(dav, session), session, dav
+                return photo_remote.sftp_walk(self.env, session, self.path), session, dav
+            except BaseException:
+                self._close_session(session)  # the SSH transport too
+                raise
+        return self._nc_list()
+
+    @staticmethod
+    def _close_session(session):
+        for thing in (session, getattr(session, "bf_transport", None)):
+            close = getattr(thing, "close", None)
+            if close:
+                try:
+                    close()
+                except Exception:  # noqa: BLE001 - closing what is already gone
+                    pass
+
+    def _remote_chunks(self, session, dav, path):
+        """The bytes of a file on another server, by pieces."""
+        if self.kind == "sftp":
+            return photo_remote.sftp_chunks(session, path)
+        return self._webdav_chunks(session, dav, path)
+
+    @staticmethod
+    def _webdav_chunks(session, dav, path):
+        r = session.get(dav + quote(path), stream=True, timeout=photo_remote.READ_TIMEOUT, allow_redirects=False)
+        try:
+            if r.status_code != 200:
+                raise RemoteRefused(f"HTTP {r.status_code}")
+            yield from r.iter_content(photo_remote.CHUNK)
+        finally:
+            r.close()
+
+    def _remote_read(self, session, dav, f):
+        """{sha1, thumbnail, exif, gps} of a file on another server, read once; empty when it is
+        too large to be read, None when the read failed (the photo is then proposed at a later
+        check, read whole, rather than now without its SHA-1 and never read again)."""
+        nothing = {"sha1": False, "thumbnail": False, "exif": "", "gps": None}
+        if f["size"] > photo_remote.READ_MAX_BYTES:
+            return nothing
+        try:
+            chunks = photo_remote.within(self._remote_chunks(session, dav, f["path"]), photo_remote.READ_SECONDS)
+            return photo_remote.read_photo(chunks, f["size"])
+        except Exception as e:  # noqa: BLE001 - a refused or cut read: tried again at the next check
+            _logger.info("bf_photos: storage %s, %s not read: %s", self.id, f["path"], type(e).__name__)
+            return None
+
+    def _connection_lost(self, session):
+        """Is the SSH connection of an SFTP storage gone (the rest of the check would fail too)?"""
+        transport = getattr(session, "bf_transport", None)
+        return self.kind == "sftp" and transport is not None and not transport.is_active()
+
+    def action_test_connection(self):
+        """Read the folder once, without proposing anything: says how many photos are there."""
+        self.ensure_one()
+        self.check_access("write")  # the owner's: it reads with the saved password
+        if self.kind not in REMOTE_KINDS:
+            raise UserError(_("Only a storage on another server is tested this way."))
+        try:
+            files, session, _dav = self._list()
+            self._close_session(session)
+        except NcStorageError as e:
+            raise UserError(str(e)) from e
+        except Exception as e:  # noqa: BLE001 - said in a word, never as a trace
+            _logger.info("bf_photos: storage %s, test of the connection: %s", self.id, type(e).__name__)
+            raise UserError(_("The server did not answer: %s", type(e).__name__)) from e
+        photos = sum(1 for f in files if PHOTO_RE.search(f["path"]))
+        return self._notify(_("Connected"), _("%(n)s photo(s) in this folder and the folders under it.", n=photos),
+                            "success")
 
     def _nc_preview(self, fileid, size):
         """(bytes, content type) of the owner's Nextcloud preview of a file, or False."""
@@ -589,7 +936,7 @@ class BfPhotoStorage(models.Model):
     def _cron_scan(self, limit_storages=20):
         """Every storage Odoo reads, when it is due. One storage at a time, each committed."""
         now = fields.Datetime.now()
-        due = self.sudo().search([("kind", "=", "nextcloud"), ("active", "=", True), "|",
+        due = self.sudo().search([("kind", "in", ("nextcloud", *REMOTE_KINDS)), ("active", "=", True), "|",
                                   ("next_check", "=", False), ("next_check", "<=", now + EARLY)],
                                  order="next_check", limit=limit_storages)
         t0 = time.monotonic()
@@ -629,16 +976,30 @@ class BfPhotoStorage(models.Model):
         """Read the folder, propose what was never seen. Runs as the owner."""
         self.ensure_one()
         t0 = time.monotonic()
-        files, session, dav = self._nc_list()
+        files, session, dav = self._list()
+        try:
+            self._scan_files(files, session, dav, t0)
+        finally:
+            if self.kind in REMOTE_KINDS:
+                self._close_session(session)
+
+    def _scan_files(self, files, session, dav, t0):
+        remote = self.kind in REMOTE_KINDS
+        # a photo of another server is not in the household's Nextcloud until it is copied there:
+        # its place on the server is kept apart, and source_path waits for the copy
+        path_field = "remote_path" if remote else "source_path"
         Contribution = self.env["bf.photo.contribution"].with_context(active_test=False)
+        # the storage, the place on the server and the file id are written by the scan only
+        # (as superuser, for the owner it runs as): bf_photo_copy refuses them to anyone else
+        Writer = Contribution.sudo()
         patterns = [p.strip().lower() for p in (self.exclude or "").splitlines() if p.strip()]
-        known = Contribution.search_read([("storage_id", "=", self.id)], ["source_fileid", "source_path"])
+        known = Contribution.search_read([("storage_id", "=", self.id)], ["source_fileid", path_field])
         by_fid = {r["source_fileid"]: r for r in known if r["source_fileid"]}
         moved = 0
         for f in files:
             rec = by_fid.get(f["fileid"])
-            if rec and rec["source_path"] != f["path"]:
-                Contribution.browse(rec["id"]).write({"source_path": f["path"],
+            if rec and rec[path_field] != f["path"]:
+                Writer.browse(rec["id"]).write({path_field: f["path"],
                                                       "batch": posixpath.basename(posixpath.dirname(f["path"]))})
                 moved += 1
         dupes = set(json.loads(self.seen_duplicates or "[]"))
@@ -656,11 +1017,12 @@ class BfPhotoStorage(models.Model):
             [("user_id", "=", self.env.uid), ("platform", "=", self.platform), ("content_sha1", "!=", False)]
         ).mapped("content_sha1"))
         tz = self._owner_tz()
-        made, same, refused = 0, 0, 0
+        made, same, refused, unread, unread_row, lost = 0, 0, 0, 0, 0, False
         batch_size = ARCHIVE_PER_RUN if archive else PER_RUN
         taken = 0
         for f in new[:batch_size]:
-            if taken >= SCAN_AT_LEAST and time.monotonic() - t0 > SCAN_SECONDS:
+            elapsed = time.monotonic() - t0
+            if (taken >= SCAN_AT_LEAST and elapsed > SCAN_SECONDS) or (taken and elapsed > SCAN_MAX_SECONDS):
                 break  # the rest at the next tick, in this transaction's time
             taken += 1
             name = clean_filename(posixpath.basename(f["path"]))
@@ -668,30 +1030,48 @@ class BfPhotoStorage(models.Model):
                 refused += 1
                 dupes.add(f["fileid"])
                 continue
-            sha1 = f["sha1"] or (not archive and self._nc_hash(session, dav, f["path"], f["size"]))
+            read = {"sha1": False, "thumbnail": False, "exif": "", "gps": None}
+            if remote:
+                # the listing's SHA-1 (another Nextcloud gives it) spares reading a known photo
+                if not archive and not (f["sha1"] and f["sha1"] in sha_known):
+                    read = self._remote_read(session, dav, f)
+                    if read is None:
+                        unread += 1
+                        unread_row += 1
+                        lost = self._connection_lost(session)
+                        if lost or unread_row >= UNREAD_STOP:
+                            break  # the server is gone, or refuses every read: the rest later
+                        continue
+                    unread_row = 0
+                sha1 = f["sha1"] or read["sha1"]
+            else:
+                sha1 = f["sha1"] or (not archive and self._nc_hash(session, dav, f["path"], f["size"]))
             if sha1 and sha1 in sha_known:
                 same += 1
                 dupes.add(f["fileid"])
                 continue
-            instant, day = taken_from(name, f["exif"], tz)
+            instant, day = taken_from(name, f["exif"] or read["exif"], tz)
             place = NAME_PLACE.search(name)
             vals = {
                 "filename": name, "platform": self.platform, "storage_id": self.id,
                 "state": "dismissed" if archive else "to_consider",
                 "batch": posixpath.basename(posixpath.dirname(f["path"])) or False,
-                "source_path": f["path"], "source_fileid": f["fileid"], "content_sha1": sha1 or False,
+                path_field: f["path"], "source_fileid": f["fileid"], "content_sha1": sha1 or False,
                 "taken_at": instant, "taken_on": day,
                 "location": place.group(1).replace("-", " ") if place else False,
             }
-            if f["gps"]:
-                vals.update(latitude=f["gps"][0], longitude=f["gps"][1], altitude=f["gps"][2])
+            gps = f["gps"] or read["gps"]
+            if gps:
+                vals.update(latitude=gps[0], longitude=gps[1], altitude=gps[2])
             if archive:
                 vals["active"] = False
+            elif remote:
+                vals["thumbnail"] = read["thumbnail"]
             else:
                 vals["thumbnail"] = self._fetch_thumbnail(session, f["fileid"])
             try:
                 with self.env.cr.savepoint():
-                    Contribution.create(vals)
+                    Writer.create(vals)
             except Exception as e:  # noqa: BLE001 - the same content, written meanwhile: left out
                 _logger.info("bf_photos: %s not proposed: %s", f["path"], e)
                 same += 1
@@ -700,7 +1080,7 @@ class BfPhotoStorage(models.Model):
             if sha1:
                 sha_known.add(sha1)
             made += 1
-        left = len(new) - taken
+        left = len(new) - taken + unread
         parts = [_("%(n)s proposed", n=made) if not archive else _("%(n)s set aside and archived", n=made)]
         if same:
             parts.append(_("%s already in the register (same content)", same))
@@ -710,7 +1090,12 @@ class BfPhotoStorage(models.Model):
             parts.append(_("%s moved or renamed, followed", moved))
         if left:
             parts.append(_("%s more at the next checks", left))
-        self._checked(result=", ".join(parts), backlog=left, soon=bool(left),
+        error = False
+        if lost:
+            error = _("The connection to the server was lost while reading the photos: the rest at the next check.")
+        elif unread:
+            error = _("%s photo(s) could not be read on the server: tried again at the next check.", unread)
+        self._checked(result=", ".join(parts), error=error, backlog=left, soon=bool(left),
                       seen_duplicates=json.dumps(sorted(dupes)) if dupes else False,
                       first_scan_done=self.first_scan_done or not left,
                       force_once=self.force_once and bool(left))

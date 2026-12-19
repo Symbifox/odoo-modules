@@ -1,6 +1,6 @@
 {
     "name": "Photos",
-    "version": "18.0.12.0.0",
+    "version": "18.0.13.0.0",
     "category": "Productivity",
     "summary": "The household photo library in Nextcloud (Memories), and the register of photos shared with Pexels, Unsplash, Flickr and Wikimedia Commons",
     "description": """
@@ -22,9 +22,12 @@ in Odoo: a photo library would turn a 0.4 GB household database into hundreds of
   crop drawn on the original and rendered by the optional retouch service.
 * Storages (Configuration › Storages): the folders new photos are proposed from, each
   checked at its own frequency (a folder of one's own Nextcloud, read with one's connection
-  through ``bf_nextcloud_browser``; or a folder a server script reads). A photo is known by
+  through ``bf_nextcloud_browser``; a folder of another server, another Nextcloud over WebDAV
+  or an SFTP server, read only; or a folder a server script reads). A photo is known by
   its file id, then by the SHA-1 of its content: two photos of the same name are two photos,
-  the same photo twice is one.
+  the same photo twice is one. A photo kept from another server is copied into the
+  household's Nextcloud. SFTP needs the Python package paramiko on the server (optional:
+  the module installs and runs without it, SFTP storages are then refused).
 * Photos: one mosaic for every status, a tab each with its count, ordered by date, Published
   first, the pipeline's order, stars or storage; a search; the next photos read as one
   scrolls. Mosaic, Pipeline, List and Map switch from one to another on the same photos.
@@ -62,6 +65,7 @@ Labels are written in English; French (Canada) comes from ``i18n/fr_CA.po``.
         "security/bf_photos_security.xml",
         "security/ir.model.access.csv",
         "data/bf_photo_storage_cron.xml",
+        "data/bf_photo_copy_cron.xml",
         "views/bf_photos_views.xml",
         "views/bf_photo_storage_views.xml",
         "views/bf_photo_contribution_views.xml",

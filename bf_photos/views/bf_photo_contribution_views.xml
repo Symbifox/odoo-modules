@@ -80,6 +80,15 @@
                         <button name="action_retry_enhance" type="object" string="Try again" class="btn btn-sm btn-secondary"
                                 invisible="not retouch_service or enhance_requested or state not in ('kept', 'prepared')"/>
                     </div>
+                    <div class="alert alert-info" role="status" invisible="not copy_requested or copy_error">
+                        Kept from another server: it is being copied into the household's Nextcloud, within minutes.
+                    </div>
+                    <div class="alert alert-warning d-flex align-items-center gap-2" role="alert" invisible="not copy_error">
+                        <span>The copy into the household's Nextcloud did not happen yet: <field name="copy_error" class="d-inline"/></span>
+                        <button name="action_copy_now" type="object" string="Try again" class="btn btn-sm btn-secondary"
+                                invisible="not copy_requested"/>
+                    </div>
+                    <field name="copy_requested" invisible="1"/>
                     <field name="thumbnail" widget="image" class="oe_avatar" invisible="not thumbnail"/>
                     <div class="oe_title">
                         <label for="filename"/>
@@ -100,6 +109,7 @@
                             <field name="taken_on"/>
                             <field name="taken_at"/>
                             <field name="source_path" invisible="not source_path"/>
+                            <field name="remote_path" invisible="not remote_path"/>
                             <field name="storage_id" invisible="not storage_id"/>
                             <field name="source_fileid" invisible="not source_fileid" groups="base.group_no_one"/>
                             <field name="content_sha1" invisible="not content_sha1" groups="base.group_no_one"/>

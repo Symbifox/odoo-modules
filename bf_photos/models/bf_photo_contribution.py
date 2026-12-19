@@ -250,7 +250,7 @@ class BfPhotoContribution(models.Model):
     # 18.0.11.0.0: where the photo was found, and its content's SHA-1. Two photos of the same
     # name are two photos (IMG_0001.JPG of two cameras); the same content twice is one photo.
     storage_id = fields.Many2one(
-        "bf.photo.storage", string="Storage", index=True, readonly=True, ondelete="set null",
+        "bf.photo.storage", string="Storage", index=True, readonly=True, ondelete="set null", copy=False,
         help="The storage this photo was found in.")
     content_sha1 = fields.Char(
         string="SHA-1", index=True, readonly=True, copy=False,

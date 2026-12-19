@@ -198,6 +198,66 @@ Ready to upload when the photo went up without being marked Sent. The viewer
 takes the photo's page on the platform next to it. **Back to Sent** undoes it.
 Both states keep the RAW.
 
+### Storages
+
+**Configuration › Storages** lists the folders new photos are proposed from, each checked at
+its own frequency (15 minutes at the shortest). A photo is known by its file id in its storage,
+then by the SHA-1 of its content: the same photo in two storages, or twice in one, is proposed
+once. A first check proposes what the folder already holds, or sets it aside, as chosen; more
+than 2,000 new photos at once wait for **Propose them anyway**.
+
+- **Nextcloud (my connection).** A folder of your own Nextcloud, read with your connection
+  (`bf_nextcloud_browser`, **Nextcloud › Connections**). **Share with the service account**
+  lets the viewer's large previews, the downloads and the batches read it.
+- **Another Nextcloud (WebDAV).** A folder of another server, another Nextcloud most often:
+  its WebDAV address (`https://cloud.example.org/remote.php/dav/files/<user name>`), the user
+  name and an app password. Any WebDAV server works; another Nextcloud also gives its file ids,
+  checksums and photo dates in the listing.
+- **SFTP server.** A folder on a server reached over SSH: name, port, user name, and a password
+  or a private key (OpenSSH or PEM, its passphrase as the password). The **Server key** is the
+  fingerprint of the server's key (`SHA256:…`, as `ssh-keygen -l` shows it): a server whose key
+  is unknown, or another, receives neither the password nor the key. The first **Test the
+  connection** says which key the server presented, to check with whoever runs it. SFTP needs
+  the Python package `paramiko` on the Odoo server; without it, the module installs and runs,
+  and SFTP storages are refused with that reason.
+- **Server script.** A folder a script of the server reads by itself, with rules of its own;
+  Odoo keeps its frequency and its last result.
+
+On another server, a folder is only read: nothing there is ever written, moved or deleted. Each
+new photo is read once, for its SHA-1, a 256 px preview without metadata, and the date and
+position of its EXIF (another Nextcloud gives them in the listing). A photo that cannot be read
+(the server refuses, the transfer is cut or takes more than 3 minutes) is not proposed yet: it is
+read again at the next check, and the storage says how many waited. A lost SSH connection, or
+five refused reads in a row, ends the check there. The password and the key are
+typed into their own masked fields and never shown again: only system administrators can read
+them, and **Forget the password and the key** removes them. They are stored as they are typed,
+not encrypted (as the service account's app password is): whoever can read the database, or is a
+system administrator, can read them; give an app password made for this use, one you can revoke.
+An address that is not on the public Internet (the server's own, a LAN, 100.64.0.0/10…) is
+refused unless `bf_photos.remote_private_allowed` is set, both when the name is resolved and on
+the address the connection really reached; a plain `http://` address too, and redirections are
+never followed.
+
+The **Server key** is trusted as the person confirms it: Odoo checks that the server presents that
+key, not that it is the right one. Compare it with what whoever runs the server says (`ssh-keygen
+-l -f` on its host key), never with what the first connection showed alone.
+
+**A kept photo is copied into the household's Nextcloud.** Once a photo of another server is
+kept, or moved further, it is copied by the household's service account into the storage's
+**Copy kept photos to** folder (`bf_photos.copy_root`, `/Photos/Imported` by default, then one
+folder per storage), with the folders it had on the server. From then on it is a photo like the
+others: viewer, downloads, pages, batches. Only a photo found by its owner's own storage, under
+the storage's folder, is ever copied: its storage and its place on the server are written by the
+checks only. The copy is checked against the SHA-1 read when the
+photo was proposed; a file already there with the same content is taken as the copy, another
+file of the same name is left alone and the copy takes a name of its own. A copy that fails says
+why on the photo and is tried again (**Photos: copy kept photos to Nextcloud**, every 15
+minutes); a photo set aside before its copy is not copied. A storage's copy folder is its own (two
+storages never share one), strictly under `bf_photos.copy_root`, where the service account writes, and that must be under the folders the
+household's photos are read from (`bf_photos.page_roots`). When `bf_photos.nc_path_map` is set,
+the copy root must also be under one of its folders: otherwise the copies wait, and each photo
+says that the service account does not see its folder.
+
 ## Shared pages
 
 **Photos › Shared pages** (group *Photos: shared pages*, granted by hand) builds
@@ -275,6 +335,8 @@ Labels are written in English; French (Canada) comes from `i18n/fr_CA.po`.
   Pipeline, the list and the map still work on the thumbnails.
 * Optional: [`bf_nextcloud_browser`](../bf_nextcloud_browser), to read a
   storage with the person's own Nextcloud connection.
+* Optional: the Python package `paramiko`, for SFTP storages. Without it the
+  module installs and runs, and SFTP storages are refused with that reason.
 * Optional: a retouch service next to Odoo (see *The retouch service*); it is
   not part of this module.
 
@@ -286,6 +348,22 @@ English, and French (Canada) in `i18n/fr_CA.po`.
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
 under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-18).
+
+## 18.0.13.0.0: photos from another server, WebDAV or SFTP
+
+- Two new kinds of storage: a folder of another server read over WebDAV
+  (another Nextcloud most often) or over SFTP. The folder is only read; each
+  new photo is read once for its SHA-1, a preview and its EXIF date and position.
+- A photo kept from another server is copied by the service account into the
+  household's Nextcloud, under `bf_photos.copy_root` (one folder per storage),
+  checked against its SHA-1, then works like any other photo. A copy that
+  fails says why on the photo and is tried again every 15 minutes.
+- Only addresses on the public Internet are reached, checked again on the
+  address the connection really reached; the SFTP server must present the key
+  the person confirmed. Passwords and keys sit in masked fields, readable by
+  system administrators only, and can be forgotten in one click.
+- A storage's photos, and where they are on their server, are written by the
+  storage's checks only; only its owner's photos, under its folder, are copied.
 
 ## 18.0.12.0.0: pages from the mosaic, grouping and a map
 

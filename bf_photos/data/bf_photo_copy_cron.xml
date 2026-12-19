@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- 18.0.13.0.0: a photo kept from another server (WebDAV, SFTP) is copied into the household's
+         Nextcloud. Triggered when a photo is kept; this run picks up the copies that failed. -->
+    <record id="cron_copy_kept" model="ir.cron">
+        <field name="name">Photos: copy kept photos to Nextcloud</field>
+        <field name="model_id" ref="model_bf_photo_contribution"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_copy_kept()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

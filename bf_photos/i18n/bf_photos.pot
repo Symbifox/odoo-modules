@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 01:42+0000\n"
-"PO-Revision-Date: 2026-12-19 01:42+0000\n"
+"POT-Creation-Date: 2026-12-19 04:33+0000\n"
+"PO-Revision-Date: 2026-12-19 04:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -72,6 +72,12 @@ msgstr ""
 
 #. module: bf_photos
 #. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "%(n)s photo(s) in this folder and the folders under it."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
 #: code:addons/bf_photos/models/bf_photo_page.py:0
 msgid "%(n)s photo(s) not read again in time: click again to go on."
 msgstr ""
@@ -131,6 +137,13 @@ msgid "%s moved or renamed, followed"
 msgstr ""
 
 #. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid ""
+"%s photo(s) could not be read on the server: tried again at the next check."
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
@@ -161,8 +174,18 @@ msgid "): it is redone within the minute."
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "-----BEGIN OPENSSH PRIVATE KEY-----"
+msgstr ""
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_import_form
 msgid "/Documents/Pexels/2026-12-03 - UPLOADED"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "/Photos/Imported/Phone"
 msgstr ""
 
 #. module: bf_photos
@@ -205,8 +228,20 @@ msgstr ""
 
 #. module: bf_photos
 #. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid "A file appeared at the destination during the copy: tried again later."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
 msgid "A file name, without folders: %s"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid "A folder of the same name is already at the destination."
 msgstr ""
 
 #. module: bf_photos
@@ -277,6 +312,12 @@ msgstr ""
 msgid ""
 "A page shows photos from these folders only (JPEG, HEIC, PNG or WebP): "
 "%(roots)s. Refused: %(path)s"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "A password or a key is typed in its own field."
 msgstr ""
 
 #. module: bf_photos
@@ -450,6 +491,11 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__user_id
 msgid "Always the person who records it; it cannot be handed to someone else."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__kind__webdav
+msgid "Another Nextcloud (WebDAV)"
 msgstr ""
 
 #. module: bf_photos
@@ -646,6 +692,11 @@ msgid "Check now"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__remote_verify_tls
+msgid "Check the certificate"
+msgstr ""
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
 msgid "Checked"
 msgstr ""
@@ -654,6 +705,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_storage.py:0
 msgid "Choose the Nextcloud this folder is in."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid ""
+"Choose the folder of the household's Nextcloud kept photos are copied to."
 msgstr ""
 
 #. module: bf_photos
@@ -722,7 +780,7 @@ msgstr ""
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
 msgid ""
-"Connect your Nextcloud account first (Nextcloud › My connection), then come "
+"Connect your Nextcloud account first (Nextcloud › Connections), then come "
 "back: the folder is read with your own connection."
 msgstr ""
 
@@ -730,6 +788,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_storage.py:0
 msgid "Connect your Nextcloud account first."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Connected"
 msgstr ""
 
 #. module: bf_photos
@@ -747,6 +811,21 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.actions.act_window,name:bf_photos.action_contributions
 msgid "Contributions"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__copy_folder
+msgid "Copy kept photos to"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__copy_error
+msgid "Copy problem"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__copy_requested
+msgid "Copy to Nextcloud asked on"
 msgstr ""
 
 #. module: bf_photos
@@ -1054,8 +1133,28 @@ msgid ""
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__remote_key_input
+msgid ""
+"For an SFTP server: the private key, OpenSSH or PEM, pasted whole. Saved, "
+"never shown again."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__remote_secret_input
+msgid ""
+"For another Nextcloud, an app password made for this use (Settings › "
+"Security). For an SFTP server with a private key, the key's passphrase. "
+"Saved, never shown again."
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__force_once
 msgid "Force Once"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "Forget the password and the key"
 msgstr ""
 
 #. module: bf_photos
@@ -1115,14 +1214,39 @@ msgstr ""
 
 #. module: bf_photos
 #. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Give the SFTP server's name and its port."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
 #: code:addons/bf_photos/models/bf_photo_page.py:0
 msgid "Give the new page a title."
 msgstr ""
 
 #. module: bf_photos
 #. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid ""
+"Give the password (an app password) of the account on the other server."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Give the password or the private key of the account on the server."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
 #: code:addons/bf_photos/models/bf_photo_page.py:0
 msgid "Give the path of the RAW first."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Give the user name on the other server."
 msgstr ""
 
 #. module: bf_photos
@@ -1272,6 +1396,12 @@ msgid "Its page on the platform (https://…)"
 msgstr ""
 
 #. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid "Its storage is gone: the photo cannot be read on its server."
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 #: code:addons/bf_photos/static/src/view_switcher.js:0
@@ -1308,6 +1438,26 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__picked
 msgid "Kept by hand"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid ""
+"Kept from another server: it is being copied into the household's Nextcloud,"
+" within minutes."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__copy_requested
+msgid ""
+"Kept from another server: the copy into the household's Nextcloud is on its "
+"way."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Kept photos are copied under %s: choose a folder there."
 msgstr ""
 
 #. module: bf_photos
@@ -1499,6 +1649,15 @@ msgstr ""
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_pick__group_by__month
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
 msgid "Month"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid ""
+"More than %(folders)s folders or %(entries)s files under this folder: choose"
+" a narrower one."
 msgstr ""
 
 #. module: bf_photos
@@ -1862,6 +2021,18 @@ msgstr ""
 
 #. module: bf_photos
 #. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid "Only a photo of another server is copied."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "Only a storage on another server is tested this way."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
 msgid ""
 "Only photos sent to the platform, or ready to upload, can be marked "
@@ -1931,6 +2102,17 @@ msgid "Original in Nextcloud"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__remote_path
+msgid "Original on its storage"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid "Other files already have this photo's name at the destination: %s"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__user_id
 msgid "Owner"
 msgstr ""
@@ -1969,6 +2151,16 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/photo_actions.js:0
 msgid "Part %(part)s of %(parts)s · %(count)s photo(s) · %(size)s"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__remote_secret_input
+msgid "Password"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__remote_secret_set
+msgid "Password saved"
 msgstr ""
 
 #. module: bf_photos
@@ -2118,6 +2310,11 @@ msgid "Photos: check the storages"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.actions.server,name:bf_photos.cron_copy_kept_ir_actions_server
+msgid "Photos: copy kept photos to Nextcloud"
+msgstr ""
+
+#. module: bf_photos
 #: model:res.groups,name:bf_photos.group_photo_pages
 msgid "Photos: shared pages"
 msgstr ""
@@ -2145,6 +2342,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__platform
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
 msgid "Platform"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__remote_port
+msgid "Port"
 msgstr ""
 
 #. module: bf_photos
@@ -2199,6 +2401,16 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/view_switcher.js:0
 msgid "Previous, next"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__remote_key_input
+msgid "Private key"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__remote_key_set
+msgid "Private key saved"
 msgstr ""
 
 #. module: bf_photos
@@ -2385,6 +2597,13 @@ msgid "Red label"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__remote_verify_tls
+msgid ""
+"Refuse a server whose HTTPS certificate is not valid. Turn off only for a "
+"server of your own with a certificate it signed itself."
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "Reset"
@@ -2411,8 +2630,32 @@ msgid "Retouch setting"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__sftp_available
+msgid "SFTP available"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/photo_remote.py:0
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid ""
+"SFTP needs the Python package paramiko on the server, which this instance "
+"does not have: ask the person who administers it."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__kind__sftp
+msgid "SFTP server"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__content_sha1
 msgid "SHA-1"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "SHA256:…"
 msgstr ""
 
 #. module: bf_photos
@@ -2426,6 +2669,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "Save (Enter)"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "Saved, never shown"
 msgstr ""
 
 #. module: bf_photos
@@ -2499,6 +2747,16 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__sequence
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__sequence
 msgid "Sequence"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__remote_host
+msgid "Server"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__host_key
+msgid "Server key"
 msgstr ""
 
 #. module: bf_photos
@@ -2683,6 +2941,16 @@ msgid "Storages"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__remote_secret
+msgid "Stored password"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__remote_key
+msgid "Stored private key"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__edit_straighten
@@ -2723,6 +2991,11 @@ msgstr ""
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__edit_temperature
 msgid "Temperature"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "Test the connection"
 msgstr ""
 
 #. module: bf_photos
@@ -2772,10 +3045,44 @@ msgid "The Nextcloud server, read with your own connection to it."
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__remote_host
+msgid "The SFTP server's name or address."
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__content_sha1
 msgid ""
 "The SHA-1 of the original's content: the same photo is never proposed twice,"
 " whatever its name or folder."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid ""
+"The WebDAV address carries no user name, password or parameter: give them in"
+" their own fields."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid ""
+"The WebDAV address must start with https://: the password would travel in "
+"clear."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__remote_url
+msgid ""
+"The WebDAV address of the account's files on the other server. For another "
+"Nextcloud: https://cloud.example.org/remote.php/dav/files/<user name>."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "The WebDAV address starts with https:// and names a server."
 msgstr ""
 
 #. module: bf_photos
@@ -2798,13 +3105,91 @@ msgstr ""
 
 #. module: bf_photos
 #. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid ""
+"The connection to the server was lost while reading the photos: the rest at "
+"the next check."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid ""
+"The copy folder %(f)s is not under %(root)s, where kept photos are copied: "
+"choose another one on the storage."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid ""
+"The copy folder %s is outside the folders the household's photos are read "
+"from: ask the person who administers the instance."
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "The copy into the household's Nextcloud did not happen yet:"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
 msgid "The crop must stay inside the photo: %s"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__host_key
+msgid ""
+"The fingerprint of the SFTP server's key (SHA256:…), as ssh-keygen -l shows "
+"it. Nothing is sent to a server whose key is another: check it with the "
+"person who runs the server."
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid ""
+"The folder is only read on the other server: nothing there is changed or "
+"deleted. A photo you keep is copied into the household's Nextcloud, in the "
+"folder given below."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__copy_folder
+msgid ""
+"The folder of the household's Nextcloud a kept photo of this storage is "
+"copied into, with the folders it had on the server. The photo on the server "
+"is never changed or deleted."
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__path
 msgid "The folder read, and everything under it, e.g. /Pictures/Camera."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid "The household's Nextcloud refused the copy (%s)."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid "The household's Nextcloud refused to make the folder %(f)s (%(s)s)."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid ""
+"The household's Nextcloud refused to say what is at the destination (%s)."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid "The household's service account does not see %s: the copy waits."
 msgstr ""
 
 #. module: bf_photos
@@ -2882,9 +3267,33 @@ msgstr ""
 
 #. module: bf_photos
 #. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid "The photo changed on the server since it was proposed: nothing copied."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid "The photo is no longer on the server at %s: was it moved?"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid "The photo is too large to be copied (%s MB): copy it by hand."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
 #: code:addons/bf_photos/controllers/main.py:0
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
 msgid "The photo library of this household is not open yet."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid "The photo's name or folder cannot be copied as it is: %s"
 msgstr ""
 
 #. module: bf_photos
@@ -2907,6 +3316,19 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__crop_ratio
 msgid "The preset the crop was drawn with: free, 3:2, 4:5, 1:1, 16:9."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid ""
+"The private key could not be read (OpenSSH or PEM, Ed25519, ECDSA or RSA)."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid "The private key is protected: give its passphrase as the password."
 msgstr ""
 
 #. module: bf_photos
@@ -2955,8 +3377,138 @@ msgstr ""
 
 #. module: bf_photos
 #. odoo-python
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid "The server %(host)s does not answer on port %(port)s."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid "The server %s cannot be found."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid "The server %s does not speak SSH."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid ""
+"The server %s is on a private network: reading it must be allowed by the "
+"person who administers this instance."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid "The server closed the connection while logging in."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid "The server could not list %s."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "The server did not answer: %s"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid "The server does not give the photo's size: it is not copied."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid ""
+"The server key is a SHA-256 fingerprint: SHA256: followed by 43 characters."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid ""
+"The server presented the key %(seen)s, not the one confirmed "
+"(%(confirmed)s): nothing was sent to it. If the server was reinstalled, "
+"check the new key before pasting it."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "The server refused the user name or the password (%s)."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid "The server refused the user name, the password or the key."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid "The server refused to give the photo (%s)."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "The server refused to list the folder (%s)."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid "The server refuses to list this folder: %s"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
 #: code:addons/bf_photos/models/bf_photo_storage.py:0
 msgid "The server script reads it at its next run, within 15 minutes."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid ""
+"The server sends this folder elsewhere (%s): give the address it ends up at."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid "The server's address is missing."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid "The server's answer could not be read."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid "The server's answer is larger than %s MB: choose a narrower folder."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid ""
+"The server's key is not confirmed yet. It presented %s: check it with the "
+"person who runs the server, then paste it in Server key."
 msgstr ""
 
 #. module: bf_photos
@@ -2990,8 +3542,22 @@ msgid "The sliders replace 🪄; Gen is not asked again."
 msgstr ""
 
 #. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid ""
+"The storage of a photo, and where it is on its server, are set by the "
+"storage's checks."
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__storage_id
 msgid "The storage this photo was found in."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid "The transfer was cut (%s): tried again later."
 msgstr ""
 
 #. module: bf_photos
@@ -3029,6 +3595,14 @@ msgid "This contribution has no file in Nextcloud."
 msgstr ""
 
 #. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+msgid ""
+"This folder already receives the copies of another storage: choose another "
+"one."
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.constraint,message:bf_photos.constraint_bf_photo_storage_path_user_kind_unique
 msgid "This folder is already a storage of yours."
 msgstr ""
@@ -3040,8 +3614,23 @@ msgid "This folder is not in your Nextcloud: %s"
 msgstr ""
 
 #. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_storage.py:0
+#: code:addons/bf_photos/models/photo_remote.py:0
+msgid "This folder is not on the server: %s"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.constraint,message:bf_photos.constraint_bf_photo_contribution_sha1_platform_user_unique
 msgid "This photo is already in your contributions for this platform."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_copy.py:0
+msgid ""
+"This photo is not under its storage's folder, or not its owner's: not "
+"copied."
 msgstr ""
 
 #. module: bf_photos
@@ -3174,6 +3763,11 @@ msgid "Updated on"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__remote_user
+msgid "User name"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/view_switcher.xml:0
 msgid "Views"
@@ -3193,6 +3787,11 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__status__refused
 msgid "Waiting for you"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__remote_url
+msgid "WebDAV address"
 msgstr ""
 
 #. module: bf_photos
@@ -3226,6 +3825,14 @@ msgid ""
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__remote_path
+msgid ""
+"Where the photo is on the other server its storage reads (WebDAV, SFTP). It "
+"is copied into the household's Nextcloud once kept; the one on the server is"
+" never changed."
+msgstr ""
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
 msgid "Whoever has the current link will lose the page. Continue?"
 msgstr ""
@@ -3235,6 +3842,13 @@ msgstr ""
 msgid ""
 "Why Gen could not rewrite the texts last time (Ask Gen again); the image is "
 "not concerned."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__copy_error
+msgid ""
+"Why the copy into the household's Nextcloud did not happen yet. It is tried "
+"again."
 msgstr ""
 
 #. module: bf_photos
@@ -3324,6 +3938,11 @@ msgid "failed"
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "https://cloud.example.org/remote.php/dav/files/jane"
+msgstr ""
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
 msgid "m"
 msgstr ""
@@ -3332,6 +3951,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "minutes: the photos asked with 🪄 are waiting. Tell your administrator."
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
+msgid "nas.example.org"
 msgstr ""
 
 #. module: bf_photos

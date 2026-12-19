@@ -6,3 +6,4 @@ from . import test_lot9
 from . import test_lot10
 from . import test_lot11
 from . import test_lot12
+from . import test_lot13
