@@ -299,6 +299,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_insurance` | Insurance coverage | 18.0.1.2.1 | BUSL-1.1 | The company's insurance policies and bonds with their expiry, renewal reminders, retroactive-date gaps, endorsements and claims, checked against what its line of business usually requires |
 | `bf_insurance_agreement` | Insurance coverage: service agreements | 18.0.1.0.1 | BUSL-1.1 | The insurance a service agreement requires, compared with the company's policies in force, and the certificate to give the client |
 | `bf_insurance_document_request` | Insurance coverage: document requests | 18.0.1.0.1 | BUSL-1.1 | Ask a partner for its certificate of insurance through a document request, and get a reminder to record it once received |
+| `bf_insurance_fleet` | Insurance coverage: fleet | 18.0.1.0.1 | BUSL-1.1 | Which automobile policy covers each vehicle, and the vehicles on the road that none covers |
 | `bf_invoice_followup` | Relances de factures | 18.0.1.3.1 | BUSL-1.1 | Suivi et relances des factures clients en retard (statut manuel, activités automatiques, digest hebdomadaire) |
 | `bf_invoice_followup_digest` | Recevables en retard — section du digest quotidien | 18.0.1.0.5 | BUSL-1.1 | Ajoute une section « Factures en retard » au digest quotidien et retire le courriel séparé de bf_invoice_followup |
 | `bf_invoice_ocr` | Symbifox — Invoice OCR Scanner | 18.0.1.5.0 | BUSL-1.1 | Extract vendor bill data from PDF attachments via the bf_llm gateway |

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Policy: the vehicles it covers -->
+    <record id="view_bf_insurance_policy_form_fleet" model="ir.ui.view">
+        <field name="name">bf.insurance.policy.form.fleet</field>
+        <field name="model">bf.insurance.policy</field>
+        <field name="inherit_id" ref="bf_insurance.view_bf_insurance_policy_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_view_vehicles" type="object" class="oe_stat_button" icon="fa-car"
+                        groups="fleet.fleet_group_user"
+                        invisible="not covers_vehicles or covers_all_vehicles">
+                    <field name="vehicle_count" widget="statinfo" string="Vehicles"/>
+                </button>
+            </div>
+            <page name="endorsements" position="before">
+                <field name="covers_vehicles" invisible="1"/>
+                <page string="Vehicles" name="vehicles" invisible="not covers_vehicles"
+                      groups="fleet.fleet_group_user">
+                    <group>
+                        <field name="covers_all_vehicles"/>
+                    </group>
+                    <field name="vehicle_ids" invisible="covers_all_vehicles" readonly="state in ('cancelled', 'expired', 'renewed')">
+                        <list>
+                            <field name="license_plate"/>
+                            <field name="model_id"/>
+                            <field name="state_id"/>
+                            <field name="bf_insurance_status" widget="badge"
+                                   decoration-success="bf_insurance_status == 'covered'"
+                                   decoration-warning="bf_insurance_status == 'expiring'"
+                                   decoration-danger="bf_insurance_status == 'uncovered'"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
+        </field>
+    </record>
+
+    <record id="view_bf_insurance_coverage_type_form_fleet" model="ir.ui.view">
+        <field name="name">bf.insurance.coverage.type.form.fleet</field>
+        <field name="model">bf.insurance.coverage.type</field>
+        <field name="inherit_id" ref="bf_insurance.view_bf_insurance_coverage_type_form"/>
+        <field name="arch" type="xml">
+            <field name="is_insurance" position="after">
+                <field name="covers_vehicles" invisible="category != 'auto'"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Vehicle: is it insured? -->
+    <record id="fleet_vehicle_view_form_bf_insurance" model="ir.ui.view">
+        <field name="name">fleet.vehicle.form.bf.insurance</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_bf_insurance_policies" type="object" class="oe_stat_button"
+                        icon="fa-shield" groups="bf_insurance.group_bf_insurance_user">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Insurance</span>
+                        <field name="bf_insurance_until" class="o_stat_value" invisible="not bf_insurance_until"/>
+                    </div>
+                </button>
+            </div>
+            <div name="button_box" position="after">
+                <field name="bf_insurance_status" invisible="1"/>
+                <div class="alert alert-danger" role="alert" invisible="bf_insurance_status != 'uncovered'">
+                    No automobile policy in force covers this vehicle.
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="bf_insurance_status != 'expiring'">
+                    The policy covering this vehicle expires on
+                    <field name="bf_insurance_until" readonly="1" class="oe_inline"/>
+                    and no renewal covering it is in force yet.
+                </div>
+            </div>
+        </field>
+    </record>
+
+    <record id="fleet_vehicle_view_tree_bf_insurance" model="ir.ui.view">
+        <field name="name">fleet.vehicle.list.bf.insurance</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="state_id" position="after">
+                <field name="bf_insurance_status" widget="badge" optional="show"
+                       decoration-success="bf_insurance_status == 'covered'"
+                       decoration-warning="bf_insurance_status == 'expiring'"
+                       decoration-danger="bf_insurance_status == 'uncovered'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="fleet_vehicle_view_kanban_bf_insurance" model="ir.ui.view">
+        <field name="name">fleet.vehicle.kanban.bf.insurance</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_kanban"/>
+        <field name="arch" type="xml">
+            <field name="tag_ids" position="before">
+                <field name="bf_insurance_status" widget="badge" class="small"
+                       invisible="bf_insurance_status not in ('uncovered', 'expiring')"
+                       decoration-warning="bf_insurance_status == 'expiring'"
+                       decoration-danger="bf_insurance_status == 'uncovered'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="fleet_vehicle_view_search_bf_insurance" model="ir.ui.view">
+        <field name="name">fleet.vehicle.search.bf.insurance</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_search"/>
+        <field name="arch" type="xml">
+            <filter name="alert_true" position="after">
+                <filter name="bf_insurance_uncovered" string="Not insured"
+                        domain="[('bf_insurance_status', '=', 'uncovered')]"/>
+                <filter name="bf_insurance_expiring" string="Insurance expiring"
+                        domain="[('bf_insurance_status', '=', 'expiring')]"/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="fleet_vehicle_state_view_tree_bf_insurance" model="ir.ui.view">
+        <field name="name">fleet.vehicle.state.list.bf.insurance</field>
+        <field name="model">fleet.vehicle.state</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_state_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="bf_insurance_required"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="fleet_vehicle_state_view_form_bf_insurance" model="ir.ui.view">
+        <field name="name">fleet.vehicle.state.form.bf.insurance</field>
+        <field name="model">fleet.vehicle.state</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_state_view_form"/>
+        <field name="arch" type="xml">
+            <field name="sequence" position="after">
+                <field name="bf_insurance_required"/>
+            </field>
+        </field>
+    </record>
+</odoo>
