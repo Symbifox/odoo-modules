@@ -7,7 +7,7 @@ Custom Odoo 18 Community Edition modules developed by [Les services de consultat
 Every module in this repository ships its full source. What differs is what you
 may do with it, and there are three regimes.
 
-**122 modules are LGPL-3.** Use them, modify them, redistribute them, build a
+**123 modules are LGPL-3.** Use them, modify them, redistribute them, build a
 product on them. Nothing is asked in return. These are the single-purpose
 modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
@@ -546,6 +546,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_work_category_timesheet` | BF Work Category - Timesheets | 18.0.1.0.2 | LGPL-3 | Work category on timesheet lines, from their task or their project |
 | `bf_work_hours` | BF Working Hours | 18.0.1.2.0 | LGPL-3 | Each person's real working time, reconstructed from their own traces with an uncertainty band, seen by the person and the colleagues they name; off until the person turns it on |
 | `bf_work_hours_claude_chat` | BF Working Hours - Gen | 18.0.1.0.1 | BUSL-1.1 | Prompts a person sends to Gen count as traces of their working time |
+| `bf_work_hours_digest` | BF Working Hours - Daily digest | 18.0.1.0.0 | LGPL-3 | My working time in my own daily digest: off until the person turns it on, never by the template |
 | `bf_work_hours_email` | BF Working Hours - Email | 18.0.1.0.0 | BUSL-1.1 | Emails a person sends from their mail client count as traces of their working time |
 | `bf_work_hours_meeting` | BF Working Hours - Meetings | 18.0.1.0.0 | BUSL-1.1 | Meeting reports where a person was present count as meetings in their working time |
 | `bf_work_hours_notes` | BF Working Hours - Notes | 18.0.1.0.0 | LGPL-3 | Notes a person writes count as traces of their working time |
@@ -624,7 +625,7 @@ file inside each module governs and carries its exact parameters.
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later two years after its release** (four years until
   2026-12-16, when every published version was brought forward).
-- **122 modules: LGPL-3.** Use, modify and redistribute them freely. The
+- **123 modules: LGPL-3.** Use, modify and redistribute them freely. The
   repository-root [`LICENSE`](LICENSE) carries the LGPL-3 text.
 - **14 modules: AGPL-3**, inherited rather than chosen: they extend Odoo
   Community Association code that is itself AGPL-3. Five are the fundraising

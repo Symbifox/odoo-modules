@@ -1,0 +1,261 @@
+# Translation template for BF Working Hours - Daily digest.
+# The module's source strings are written in English.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_work_hours_digest 18.0.1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 12:33+0000\n"
+"PO-Revision-Date: 2026-12-20 12:33+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/work_digest.py:0
+msgid "%(band)s, %(count)s day(s) with some work"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model.fields,field_description:bf_work_hours_digest.field_bf_work_choices__digest_covered
+msgid "A daily digest reaches me"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/work_digest.py:0
+msgid ""
+"An estimate from your traces, with its band: time away from the screen is "
+"not seen. Only you receive this section; you can turn it off in Working Time"
+" > My choices."
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model.fields,field_description:bf_work_hours_digest.field_bf_work_digest__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model.fields,field_description:bf_work_hours_digest.field_bf_work_digest__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model,name:bf_work_hours_digest.model_daily_digest_config
+msgid "Daily Digest Configuration"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model.fields,field_description:bf_work_hours_digest.field_bf_work_digest__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model.fields,field_description:bf_work_hours_digest.field_bf_work_digest__id
+msgid "ID"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/work_collector.py:0
+msgid ""
+"If you also choose to receive your working time in your daily digest (My "
+"choices), these figures leave Odoo: they are sent to your email address, "
+"through the mail server, and anyone who reads that mailbox reads them. Off "
+"until you turn it on, apart from these features."
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/work_digest.py:0
+msgid "In meetings"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model.fields,field_description:bf_work_hours_digest.field_bf_work_choices__digest_enabled
+#: model_terms:ir.ui.view,arch_db:bf_work_hours_digest.view_bf_work_choices_form_digest
+msgid "In my daily digest"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model.fields,field_description:bf_work_hours_digest.field_bf_work_digest__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model.fields,field_description:bf_work_hours_digest.field_bf_work_digest__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/work_digest.py:0
+msgid "Last week (from %(date)s)"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model.fields,field_description:bf_work_hours_digest.field_bf_work_choices__digest_moved
+msgid "My address changed"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/work_digest.py:0
+msgid "My working time"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model_terms:ir.ui.view,arch_db:bf_work_hours_digest.view_bf_work_choices_form_digest
+msgid ""
+"No daily digest reaches you yet: ask your administrator to include you in "
+"one."
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model.constraint,message:bf_work_hours_digest.constraint_bf_work_digest_user_unique
+msgid "One choice per person."
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/work_digest.py:0
+msgid "Only the person concerned can turn this off, in their own session."
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/work_digest.py:0
+msgid "Only the person concerned can turn this on, in their own session."
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/work_digest.py:0
+msgid "Only the person concerned can turn this on."
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/work_digest.py:0
+msgid "Outside working hours"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/work_digest.py:0
+msgid "Same days last week"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model_terms:ir.ui.view,arch_db:bf_work_hours_digest.view_bf_work_choices_form_digest
+msgid "Send it to me"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model.fields,field_description:bf_work_hours_digest.field_bf_work_digest__email
+msgid "Sent to"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model_terms:ir.ui.view,arch_db:bf_work_hours_digest.view_bf_work_choices_form_digest
+msgid "Stop sending it"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/work_digest.py:0
+msgid "This week so far"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/choices.py:0
+msgid "Turn on “Propose my hours” first: the digest shows your hours."
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model.fields,field_description:bf_work_hours_digest.field_bf_work_digest__turned_on_at
+msgid "Turned on"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model,name:bf_work_hours_digest.model_res_users
+#: model:ir.model.fields,field_description:bf_work_hours_digest.field_bf_work_digest__user_id
+msgid "User"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model,name:bf_work_hours_digest.model_bf_work_digest
+msgid "Working time: in my daily digest"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model,name:bf_work_hours_digest.model_bf_work_choices
+msgid "Working time: my choices"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.model,name:bf_work_hours_digest.model_bf_work_collector
+msgid "Working time: sources of traces"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/work_digest.py:0
+msgid "Yesterday, %(date)s"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model_terms:ir.ui.view,arch_db:bf_work_hours_digest.view_bf_work_choices_form_digest
+msgid ""
+"Yesterday, this week so far, and on Mondays the week that ended, in your own"
+" daily digest. Your figures then leave Odoo: they go to your email address, "
+"and anyone who reads that mailbox reads them."
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/choices.py:0
+msgid "Your account has no email address: the digest has nowhere to go."
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model_terms:ir.ui.view,arch_db:bf_work_hours_digest.view_bf_work_choices_form_digest
+msgid ""
+"Your email address changed since you turned it on: it is no longer sent. "
+"Turn it on again to send it to your address now."
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model_terms:ir.ui.view,arch_db:bf_work_hours_digest.view_bf_work_choices_form_digest
+msgid ""
+"Your working time will be sent to your email address every time your digest "
+"leaves. Continue?"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/work_digest.py:0
+msgid "between %(low)s and %(high)s"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#. odoo-python
+#: code:addons/bf_work_hours_digest/models/work_digest.py:0
+msgid "no trace"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.module.module,shortdesc:base.module_bf_work_hours_digest
+msgid "BF Working Hours - Daily digest"
+msgstr ""
+
+#. module: bf_work_hours_digest
+#: model:ir.module.module,summary:base.module_bf_work_hours_digest
+msgid ""
+"My working time in my own daily digest: off until the person turns it on, "
+"never by the template"
+msgstr ""

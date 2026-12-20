@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bf_work_choices_form_digest" model="ir.ui.view">
+        <field name="name">bf.work.choices.form.digest</field>
+        <field name="model">bf.work.choices</field>
+        <field name="inherit_id" ref="bf_work_hours.view_bf_work_choices_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='bf_work_last_days']" position="before">
+                <group string="In my daily digest" invisible="not hours_enabled" name="bf_work_digest">
+                    <field name="digest_enabled" readonly="1"/>
+                    <field name="digest_covered" invisible="1"/>
+                    <field name="digest_moved" invisible="1"/>
+                    <div colspan="2" class="text-warning" invisible="not digest_moved">
+                        Your email address changed since you turned it on: it is no longer sent. Turn it on again to send it to your address now.
+                    </div>
+                    <div colspan="2" class="text-muted">Yesterday, this week so far, and on Mondays the week that ended, in your own daily digest. Your figures then leave Odoo: they go to your email address, and anyone who reads that mailbox reads them.</div>
+                    <div colspan="2" class="text-warning" invisible="digest_covered">
+                        No daily digest reaches you yet: ask your administrator to include you in one.
+                    </div>
+                    <div colspan="2">
+                        <button name="action_digest_on" type="object" class="btn-primary"
+                                string="Send it to me" invisible="digest_enabled and not digest_moved"
+                                confirm="Your working time will be sent to your email address every time your digest leaves. Continue?"/>
+                        <button name="action_digest_off" type="object" class="btn-secondary"
+                                string="Stop sending it" invisible="not digest_enabled"/>
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

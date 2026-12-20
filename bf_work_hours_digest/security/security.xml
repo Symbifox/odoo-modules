@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Global: binds every user, administrators included. -->
+    <record id="rule_bf_work_digest_own" model="ir.rule">
+        <field name="name">Working time: own digest choice only</field>
+        <field name="model_id" ref="model_bf_work_digest"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="global" eval="True"/>
+    </record>
+</odoo>
