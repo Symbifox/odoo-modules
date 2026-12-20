@@ -69,8 +69,8 @@
                 <field name="name"/>
                 <field name="policy_id"/>
                 <field name="insurer_reference"/>
-                <filter name="open" string="Open" domain="[('state', 'in', ('draft', 'reported', 'review'))]"/>
-                <filter name="closed" string="Closed" domain="[('state', 'in', ('settled', 'denied', 'withdrawn'))]"/>
+                <filter name="open" string="Open claims" domain="[('state', 'in', ('draft', 'reported', 'review'))]"/>
+                <filter name="closed" string="Closed claims" domain="[('state', 'in', ('settled', 'denied', 'withdrawn'))]"/>
                 <separator/>
                 <filter name="last_5_years" string="Last 5 years"
                         domain="[('date_loss', '&gt;=', (context_today() - relativedelta(years=5)).strftime('%Y-%m-%d'))]"/>

@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_insurance 18.0.1.2.1\n"
+"Project-Id-Version: bf_insurance 18.0.1.2.2\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-19 01:26+0000\n"
 "PO-Revision-Date: 2026-12-19 01:26+0000\n"
@@ -715,9 +715,13 @@ msgstr "Fermer"
 
 #. module: bf_insurance
 #: model:ir.model.fields.selection,name:bf_insurance.selection__bf_insurance_subcontract__state__closed
-#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_claim_search
 msgid "Closed"
 msgstr "Fermé"
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_claim_search
+msgid "Closed claims"
+msgstr "Sinistres fermés"
 
 #. module: bf_insurance
 #. odoo-python
@@ -2037,8 +2041,8 @@ msgstr "Seul l'administrateur des assurances modifie ces réglages."
 
 #. module: bf_insurance
 #: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_claim_search
-msgid "Open"
-msgstr "Ouverts"
+msgid "Open claims"
+msgstr "Sinistres ouverts"
 
 #. module: bf_insurance
 #: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_policy_form
@@ -2433,9 +2437,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__date_start
 #: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_policy__date_start
 #: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_subcontract__date_start
-#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_subcontract_form
 msgid "Start"
 msgstr "Début"
+
+#. module: bf_insurance
+#: model_terms:ir.ui.view,arch_db:bf_insurance.view_bf_insurance_subcontract_form
+msgid "Start work"
+msgstr "Démarrer"
 
 #. module: bf_insurance
 #: model:ir.model.fields,field_description:bf_insurance.field_bf_insurance_certificate__state

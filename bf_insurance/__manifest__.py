@@ -2,7 +2,12 @@
     "name": "Insurance coverage",
     # 18.0.1.2.1: fr_CA.po traduit le nom et le résumé du module dans
     #   Apps (ir.module.module, identifiant base.module_bf_insurance).
-    "version": "18.0.1.2.1",
+    # 18.0.1.2.2: le bouton qui démarre une sous-traitance devient « Start work »
+    #   (« Démarrer ») : il partageait le msgid « Start » (« Début ») des dates.
+    #   Les filtres des sinistres deviennent « Open claims » / « Closed claims »
+    #   (« Sinistres ouverts / fermés ») : ils partageaient « Closed » avec l'état
+    #   d'un contrat.
+    "version": "18.0.1.2.2",
     "category": "Productivity",
     "summary": "The company's insurance policies and bonds with their expiry, "
     "renewal reminders, retroactive-date gaps, endorsements and claims, "

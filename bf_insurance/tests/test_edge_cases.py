@@ -1,6 +1,7 @@
 from datetime import date
 
 from dateutil.relativedelta import relativedelta
+from lxml import etree
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import new_test_user, tagged
@@ -134,3 +135,36 @@ class TestEdgeCases(BfInsuranceCase):
         policy.action_activate()
         action = policy.with_user(nomail).action_renew()
         self.assertTrue(action["res_id"])
+
+    def test_start_button_and_start_date_translated_apart(self):
+        """Labels that shared one source string are translated apart: the
+        button that starts a subcontract reads « Démarrer » while its start
+        date keeps « Début »; a closed contract stays « Fermé » while the
+        claim filters read « Sinistres ouverts / fermés »."""
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.env["ir.module.module"]._load_module_terms(
+            ["bf_insurance"], ["fr_CA"], overwrite=True
+        )
+        # get_views is cached per view and language: read what the terms just loaded.
+        self.env.registry.clear_cache("templates")
+        view = self.env.ref("bf_insurance.view_bf_insurance_subcontract_form")
+        sub = self.env["bf.insurance.subcontract"].with_context(lang="fr_CA")
+        result = sub.get_views([(view.id, "form")])
+        arch = etree.fromstring(result["views"]["form"]["arch"])
+        [button] = arch.xpath("//button[@name='action_start']")
+        self.assertEqual(button.get("string"), "Démarrer")
+        fields = result["models"]["bf.insurance.subcontract"]["fields"]
+        self.assertEqual(fields["date_start"]["string"], "Début")
+        states = dict(fields["state"]["selection"])
+        self.assertEqual(states["closed"], "Fermé")
+        claim_search = self.env.ref("bf_insurance.view_bf_insurance_claim_search")
+        claims = self.env["bf.insurance.claim"].with_context(lang="fr_CA")
+        result = claims.get_views([(claim_search.id, "search")])
+        arch = etree.fromstring(result["views"]["search"]["arch"])
+        labels = {f.get("name"): f.get("string") for f in arch.xpath("//filter")}
+        self.assertEqual(labels["open"], "Sinistres ouverts")
+        self.assertEqual(labels["closed"], "Sinistres fermés")
+        en = sub.with_context(lang="en_US").get_views([(view.id, "form")])
+        arch = etree.fromstring(en["views"]["form"]["arch"])
+        [button] = arch.xpath("//button[@name='action_start']")
+        self.assertEqual(button.get("string"), "Start work")

@@ -23,7 +23,7 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_start" type="object" string="Start" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_start" type="object" string="Start work" class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_close" type="object" string="Close" class="btn-primary" invisible="state != 'ongoing'"/>
                     <button name="action_cancel" type="object" string="Cancel" invisible="state in ('closed', 'cancelled')"/>
                     <button name="action_draft" type="object" string="Back to draft" invisible="state != 'cancelled'"/>
