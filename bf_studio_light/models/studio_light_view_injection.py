@@ -318,6 +318,31 @@ class StudioLightViewInjection(models.Model):
             raise ValidationError(_("Generated xpath is invalid: %s") % e)
         return arch
 
+    @staticmethod
+    def _changed_view_vals(view, vals):
+        """Sous-ensemble de ``vals`` qui diffère de ce que porte ``view``.
+
+        ``arch`` se compare à ``arch_db`` lu dans le même contexte que
+        l'écriture : en cas de doute, la valeur passe pour changée, et la vue
+        est réécrite comme avant.
+        """
+        current = {
+            "name": view.name,
+            "model": view.model,
+            "type": view.type,
+            "inherit_id": view.inherit_id.id,
+            "mode": view.mode,
+            "arch": view.arch_db,
+            "active": view.active,
+            "priority": view.priority,
+        }
+        missing = object()
+        return {
+            key: value
+            for key, value in vals.items()
+            if current.get(key, missing) != value
+        }
+
     def _ensure_ir_view(self):
         """Create or refresh the ir.ui.view; return it."""
         Views = self.env["ir.ui.view"].sudo()
@@ -339,7 +364,17 @@ class StudioLightViewInjection(models.Model):
                 view = False
                 rec.ir_view_id = False
             if view:
-                view.write(vals)
+                # Seulement ce qui diffère : ``ir.ui.view.write`` vide
+                # le cache des gabarits de TOUS les workers, même sans
+                # changement, et le contrôle quotidien le faisait pour chaque
+                # injection.
+                changed = rec._changed_view_vals(view.sudo(), vals)
+                if changed:
+                    view.write(changed)
+                if "arch" not in changed:
+                    # Écrire ``arch`` validait la vue combinée (contrainte
+                    # _check_xml) ; sans lui, on la valide nous-mêmes.
+                    view.sudo()._check_xml()
             else:
                 view = Views.create(vals)
                 rec.ir_view_id = view.id

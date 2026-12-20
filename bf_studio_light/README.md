@@ -183,6 +183,25 @@ opened as Odoo's generic form.
 Tests: `tests/test_nettoyage_vues_orphelines.py` (the module's views survive a
 cleanup; a generated orphan is still removed).
 
+## The integrity check no longer flushes caches (18.0.7.1.4)
+
+The nightly "Forge: integrity check" rewrote every injected view and every
+selection value it manages, even when nothing had changed. Both writes are
+expensive for the whole server, not just for the check:
+
+- `ir.ui.view.write` clears the template cache of **every** worker, so the next
+  page each worker serves is rendered cold.
+- Writing an `ir.model.fields.selection` row runs `setup_models()`, so **every**
+  worker reloads the entire registry.
+
+The check now compares first and writes only the values that differ. When a
+view's `arch` is not rewritten, the combined view is still validated
+(`_check_xml`), so a view that its parent can no longer carry is still counted
+as a failure. Any real drift (a priority, an arch, a label or sequence) is
+corrected as before.
+
+Tests: `tests/test_controle_sans_reecriture.py`.
+
 ## Licence
 
 Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
@@ -192,7 +211,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-11-30, this version converts automatically to
+- **Change Date**: on 2028-12-20, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 Versions up to and including 18.0.6.1.0 were released under LGPL-3 and stay

@@ -639,7 +639,19 @@ class StudioLightField(models.Model):
                     "sequence": wvals["sequence"],
                 }
                 if existing:
-                    existing.write(vals)
+                    # Seulement ce qui diffère : écrire une ligne de
+                    # ir.model.fields.selection relance setup_models() et fait
+                    # recharger le registre entier par TOUS les workers ; le
+                    # contrôle quotidien le faisait chaque jour pour chaque
+                    # valeur.
+                    changed = {
+                        key: val
+                        for key, val in vals.items()
+                        if key not in ("field_id", "value")
+                        and existing[key] != val
+                    }
+                    if changed:
+                        existing.write(changed)
                 else:
                     IMFS.create(vals)
 
