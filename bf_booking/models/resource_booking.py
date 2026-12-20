@@ -62,11 +62,6 @@ class ResourceBooking(models.Model):
     _order = "start desc"
     _sql_constraints = (
         (
-            "combination_required_if_event",
-            "CHECK(meeting_id IS NULL OR combination_id IS NOT NULL)",
-            "Une réservation planifiée doit avoir une combinaison de ressources.",
-        ),
-        (
             "unique_meeting_id",
             "UNIQUE(meeting_id)",
             "Un événement ne peut appartenir qu'à une seule réservation.",
@@ -736,7 +731,9 @@ class ResourceBooking(models.Model):
         vals_list = self._bf_creer_les_participants_neufs(vals_list)
         records = super().create(vals_list)
         records._bf_combler_demandeur()
-        records._sync_meeting()
+        # Créée par un événement qui naît : voir `write`.
+        if not self.env.context.get("bf_booking_evenement_naissant"):
+            records._sync_meeting()
         records._sync_activities()
         return records
 
@@ -744,7 +741,10 @@ class ResourceBooking(models.Model):
         result = super().write(vals)
         if "partner_id" in vals or "partner_ids" in vals:
             self._bf_combler_demandeur()
-        self._sync_meeting()
+        # Liée par un événement qui naît : il se synchronisera à la fin de sa
+        # création (`calendar.event.create`), pas pendant.
+        if not self.env.context.get("bf_booking_evenement_naissant"):
+            self._sync_meeting()
         if vals.get("start") or "meeting_id" in vals:
             self._sync_activities()
         return result

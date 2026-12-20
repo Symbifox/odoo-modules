@@ -16,7 +16,10 @@ comme avec la famille :
 * « lire la réservation » s'entend des règles d'enregistrement, pas des seuls
   droits du modèle : un usager Réservations qui n'est ni participant ni
   ressource, ou un gestionnaire d'une seule société devant la réservation
-  d'une autre, reçoit le refus générique.
+  d'une autre, reçoit le refus générique ;
+* la combinaison et le type passent par le même contrôle : un
+  gestionnaire d'une seule société ne peut plus imposer à une combinaison
+  partagée un horaire qui déloge, sans refus, la réservation d'une autre.
 """
 
 from datetime import timedelta
@@ -344,3 +347,93 @@ class TestControleSansGroupe(CoeurCase):
                 allowed_company_ids=deux_societes.ids
             ).write({"tz": "Pacific/Auckland"})
         self._assert_detaille(str(refus.exception))
+
+    # -- Combinaison et type : le même contrôle ------------------------------
+
+    def _apres_midi_impose(self):
+        """Un horaire de 14 h à 22 h : la réservation de 10 h n'y tient plus."""
+        return self._horaire("Essai cœur 14-22 imposé", range(7), 14.0, 22.0)
+
+    def test_combinaison_refusee_sans_rien_nommer_au_gestionnaire_d_une_autre_societe(
+        self,
+    ):
+        gestionnaire = new_test_user(
+            self.env,
+            login="coeur-gestionnaire-combinaison",
+            groups="base.group_user,bf_booking.group_manager",
+        )
+        self.assertEqual(gestionnaire.company_ids, self.env.company)
+        reservation = self._reservation_10h()
+        autre_societe = self.env["res.company"].create(
+            {"name": "Autre société essai cœur combinaison"}
+        )
+        self.type_controle.company_id = autre_societe
+        self._illisible_par_les_regles(reservation, gestionnaire)
+        apres_midi = self._apres_midi_impose()
+        # Sans cache : Odoo 18 ne contrôle les règles qu'en lisant la base.
+        self.env.invalidate_all()
+        with self.assertRaises(ValidationError) as refus:
+            self.combinaison.with_user(gestionnaire).write(
+                {"forced_calendar_id": apres_midi.id}
+            )
+        self._assert_generique(str(refus.exception))
+        gestionnaire.company_ids = [Command.link(autre_societe.id)]
+        deux_societes = self.env.company | autre_societe
+        self.env.invalidate_all()
+        with self.assertRaises(ValidationError) as refus:
+            self.combinaison.with_user(gestionnaire).with_context(
+                allowed_company_ids=deux_societes.ids
+            ).write({"forced_calendar_id": apres_midi.id})
+        self._assert_detaille(str(refus.exception))
+
+    def test_type_refuse_sans_rien_nommer_a_qui_une_regle_cache_la_reservation(self):
+        # Un gestionnaire lit les réservations de ses types : il faut une règle
+        # globale pour lui en cacher une. Une famille peut en poser.
+        reservation = self._reservation_10h()
+        self.env["ir.rule"].create(
+            {
+                "name": "Essai cœur : une réservation cachée",
+                "model_id": self.env["ir.model"]._get_id("resource.booking"),
+                "domain_force": f"[('id', '!=', {reservation.id})]",
+            }
+        )
+        self._illisible_par_les_regles(reservation, self.gestionnaire)
+        apres_midi = self._apres_midi_impose()
+        self.env.invalidate_all()
+        with self.assertRaises(ValidationError) as refus:
+            self.type_controle.with_user(self.gestionnaire).write(
+                {"resource_calendar_id": apres_midi.id}
+            )
+        self._assert_generique(str(refus.exception))
+
+    def test_type_refuse_en_detail_a_son_gestionnaire(self):
+        self._reservation_10h()
+        apres_midi = self._apres_midi_impose()
+        self.env.invalidate_all()
+        with self.assertRaises(ValidationError) as refus:
+            self.type_controle.with_user(self.gestionnaire).write(
+                {"resource_calendar_id": apres_midi.id}
+            )
+        self._assert_detaille(str(refus.exception))
+
+    def test_evenement_cree_par_un_usager_sans_groupe(self):
+        # La création d'un événement cherche ses réservations pour les
+        # synchroniser : qui n'a aucun droit sur elles crée
+        # quand même un événement ordinaire.
+        self._sans_reservations(self.conseillere)
+        debut = (fields.Datetime.now() + timedelta(days=3)).replace(
+            hour=10, minute=0, second=0, microsecond=0
+        )
+        self.env.invalidate_all()
+        evenement = (
+            self.env["calendar.event"]
+            .with_user(self.conseillere)
+            .create(
+                {
+                    "name": "Rencontre sans réservation",
+                    "start": debut,
+                    "stop": debut + timedelta(hours=1),
+                }
+            )
+        )
+        self.assertTrue(evenement.exists())

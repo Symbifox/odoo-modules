@@ -9,8 +9,11 @@ temps : elle n'est libre que si chacune l'est.
 from functools import reduce
 
 from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 from odoo.addons.resource.models.utils import Intervals
+
+from .resource_calendar import _controler_en_sudo
 
 
 class ResourceBookingCombination(models.Model):
@@ -78,7 +81,43 @@ class ResourceBookingCombination(models.Model):
 
     @api.constrains("booking_ids", "forced_calendar_id", "resource_ids")
     def _check_bookings_scheduling(self):
-        self.mapped("booking_ids")._check_scheduling()
+        """Une combinaison retouchée ne déloge pas ses réservations.
+
+        En sudo, comme les horaires et les ressources (`resource_calendar.py`) :
+        une règle qui cache à l'usager une partie des réservations, celle des
+        sociétés surtout, ne doit pas les soustraire au contrôle.
+        """
+        _controler_en_sudo(self, [("combination_id", "in", self.ids)])
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_planned_bookings(self):
+        """Refuser de supprimer une combinaison qui tient une réservation planifiée.
+
+        La base vide `combination_id` des réservations (`ON DELETE SET NULL`)
+        sans passer par l'ORM : aucune contrainte Python ne le voit. Jusqu'en
+        18.0.2.2.1, la contrainte SQL `combination_required_if_event` refusait ;
+        sans elle, la réservation restait planifiée sans ressource et le
+        créneau se libérait. Même portée que
+        cette contrainte : toute réservation qui a un événement, archivée
+        comprise, cherchée en sudo. Le refus n'en nomme aucune.
+        """
+        planifiees = (
+            self.env["resource.booking"]
+            .sudo()
+            .with_context(active_test=False)
+            .search_count(
+                [("combination_id", "in", self.ids), ("meeting_id", "!=", False)],
+                limit=1,
+            )
+        )
+        if planifiees:
+            raise UserError(
+                _(
+                    "Cette combinaison tient encore des réservations planifiées. "
+                    "Déplanifiez-les ou donnez-leur une autre combinaison avant de "
+                    "la supprimer, ou archivez-la."
+                )
+            )
 
     def _get_intervals(self, start_dt, end_dt):
         """Les heures où toutes les ressources d'une combinaison sont libres (R24).

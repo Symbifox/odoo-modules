@@ -7,6 +7,7 @@ import random
 from odoo import Command, api, fields, models
 
 from .resource_booking import _heures_minutes
+from .resource_calendar import _controler_en_sudo
 
 
 class ResourceBookingType(models.Model):
@@ -95,7 +96,8 @@ class ResourceBookingType(models.Model):
 
     @api.constrains("booking_ids", "resource_calendar_id", "combination_rel_ids")
     def _check_bookings_scheduling(self):
-        self.mapped("booking_ids")._check_scheduling()
+        """Un type retouché ne déloge pas ses réservations : voir la combinaison."""
+        _controler_en_sudo(self, [("type_id", "in", self.ids)])
 
     def _get_combinations_priorized(self):
         """Les combinaisons du type, dans l'ordre où les essayer (R26)."""

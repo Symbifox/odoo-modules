@@ -39,7 +39,26 @@
     #   porte sur toutes les réservations en cause, pas seulement celles que l'usager
     #   voit. Qui ne peut pas lire toutes les réservations contrôlées reçoit un refus
     #   générique, qui n'en nomme aucune (même texte que bf_appointment).
-    "version": "18.0.2.2.1",
+    # 18.0.2.2.2 : les contrôles de la combinaison et du type passent
+    #   aussi en sudo. Un gestionnaire d'une seule société imposait à une combinaison
+    #   partagée un horaire qui délogeait, sans refus, la réservation d'une autre
+    #   société ; il reçoit maintenant le refus générique.
+    #   Et « Planifier » une réservation sans heure depuis l'agenda ne plante plus.
+    #   La réservation recevait son événement avant sa combinaison. Une lecture en
+    #   base pendant le choix de la combinaison écrivait la ligne à moitié, et la
+    #   contrainte SQL `combination_required_if_event` la refusait (cœur seul, ou
+    #   avec la famille dès qu'un autre événement occupait le créneau). Cette
+    #   contrainte est retirée : `_check_scheduling` refuse déjà, avec un message, une
+    #   réservation planifiée sans ressource, et Odoo le rejoue après chaque recalcul
+    #   de la combinaison. Avec la famille, la synchronisation réécrivait aussi
+    #   l'événement encore en création ; elle attend maintenant la fin de la création.
+    #   Ce que la contrainte SQL gardait encore est repris par deux refus : supprimer
+    #   une combinaison qui tient une réservation planifiée (la base vidait son
+    #   `combination_id` sans passer par l'ORM), et lier à un nouvel événement une
+    #   réservation déjà planifiée (l'agenda de « Planifier » garde la réservation en
+    #   valeur par défaut : un deuxième événement la déplaçait).
+    #   Rien à migrer : la montée retire la contrainte de la base.
+    "version": "18.0.2.2.2",
     "category": "Productivity",
     "summary": "Réservation de ressources combinées, avec agenda et portail",
     "author": "Les services de consultation Blue Fox, Inc.",

@@ -31,12 +31,24 @@ its extensions), which adds public booking pages, reminders and the rest.
 - Changing a type, a combination, a resource, a working schedule or a calendar
   event re-checks the bookings involved. Bookings that are already over are
   not checked.
-- When a resource or a working schedule changes, that re-check does not depend
-  on who makes the change: it runs with elevated rights over every booking
-  involved, so a user without a *Bookings* group (an HR officer creating an
-  employee, an administrator creating a company) is not stopped by an access
-  error. A user who cannot read every booking the check involves gets a
-  generic refusal that names none of them (18.0.2.2.1).
+- That re-check does not depend on who makes the change: it runs with elevated
+  rights over every booking involved, so a user without a *Bookings* group
+  (an HR officer creating an employee, an administrator creating a company)
+  is not stopped by an access error, and a manager of one company cannot
+  impose a schedule that silently unseats a booking of another company. A
+  user who cannot read every booking the check involves gets a generic
+  refusal that names none of them (resources and working schedules since
+  18.0.2.2.1, types and combinations since 18.0.2.2.2).
+- A booking without a start is scheduled from the calendar (*Schedule*). The
+  combination is chosen for the slot picked there, then the event takes the
+  booking's name and attendees, and the type's advice to the requester as its
+  description (what was typed in the calendar is replaced). When no
+  combination is free, the slot is refused with a validation message. A
+  booking that is already scheduled cannot be given a second event: move its
+  event instead (18.0.2.2.2; before, *Schedule* failed with a database error).
+- A combination still used by a scheduled booking cannot be deleted; unschedule
+  the booking, give it another combination, or archive the combination
+  (18.0.2.2.2).
 - Moving or deleting the event of a booking whose modification deadline has
   passed is refused, except for booking managers.
 - When the combination was chosen by hand, the users of its resources are added
@@ -144,7 +156,7 @@ This module is licensed under the **Business Source License 1.1**; see
   own internal business operations. Providing it to third parties as a product
   or service (hosted, managed or resold) requires a separate written agreement
   with the Licensor.
-- **Change Date:** 2028-12-18. On that date, the Licensed Work becomes available
+- **Change Date:** 2028-12-20. On that date, the Licensed Work becomes available
   under the **LGPL-3.0-or-later**.
 
 The manifest declares `"license": "Other proprietary"`, the closest value Odoo

@@ -4,7 +4,8 @@
 
 Changer un horaire ou une ressource ne doit pas faire sortir une réservation
 déjà placée de ses disponibilités : deux contraintes `_check_bookings_scheduling`
-cherchent les réservations concernées et les contrôlent.
+cherchent les réservations concernées et les contrôlent. Les contraintes du même
+nom sur la combinaison et le type passent aussi par `_controler_en_sudo`.
 
 Le contrôle n'a pas à dépendre de qui écrit : il est fait en sudo, entier. Au nom
 de l'usager courant, un usager sans groupe Réservations (un agent RH qui crée un

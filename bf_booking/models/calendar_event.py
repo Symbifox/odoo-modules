@@ -6,7 +6,8 @@ import pytz
 from babel.dates import format_datetime
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools import clean_context
 
 _FORMATS_INTERVALLE = {
     "dayname": "EEEE",
@@ -44,12 +45,25 @@ class CalendarEvent(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        """Créer les événements, puis faire suivre ceux des réservations liées.
+
+        Une réservation liée à la création (« Planifier » : l'agenda reçoit
+        `default_resource_booking_ids`) reçoit son `meeting_id` PENDANT que
+        l'événement naît. Sa synchronisation (R17) réécrivait alors cet
+        événement à moitié créé, et l'ORM refusait (`AssertionError` sur la
+        description, mesuré avec la famille). Elle attend donc la
+        fin de la création.
+        """
+        self._refuser_une_reservation_deja_planifiee(vals_list)
+        naissance = self.with_context(bf_booking_evenement_naissant=True)
         crees = [None] * len(vals_list)
         ordinaires = [
             i for i, vals in enumerate(vals_list) if "resource_booking_ids" not in vals
         ]
         if ordinaires:
-            lot = super().create([vals_list[i] for i in ordinaires])
+            lot = super(CalendarEvent, naissance).create(
+                [vals_list[i] for i in ordinaires]
+            )
             for i, evenement in zip(ordinaires, lot, strict=True):
                 crees[i] = evenement
         for i, vals in enumerate(vals_list):
@@ -57,12 +71,58 @@ class CalendarEvent(models.Model):
                 continue
             crees[i] = super(
                 CalendarEvent,
-                self.with_context(
+                naissance.with_context(
                     resource_booking_ids=vals["resource_booking_ids"],
                     mail_notify_author=True,
                 ),
             ).create([vals])
-        return self.browse([evenement.id for evenement in crees])
+        evenements = self.browse([evenement.id for evenement in crees])
+        # En sudo pour TROUVER les réservations : qui crée un événement sans
+        # droit sur les réservations ne doit pas tomber sur une AccessError.
+        # La synchronisation, elle, se fait au nom de l'usager, comme avant,
+        # et sans les valeurs par défaut de l'agenda.
+        liees = evenements.sudo().resource_booking_ids
+        if liees:
+            self.env["resource.booking"].with_context(
+                clean_context(self.env.context)
+            ).browse(liees.ids)._sync_meeting()
+        return evenements
+
+    def _refuser_une_reservation_deja_planifiee(self, vals_list):
+        """Une réservation déjà planifiée ne se lie pas à un nouvel événement.
+
+        L'agenda ouvert par « Planifier » garde `default_resource_booking_ids` :
+        un deuxième événement créé dans la même vue y déplaçait la réservation,
+        et le premier restait au nom du client, client invité. Pour changer
+        l'heure, on déplace l'événement.
+        """
+        defaut = self.env.context.get("default_resource_booking_ids")
+        ids = set()
+        for vals in vals_list:
+            commandes = vals.get("resource_booking_ids", defaut) or []
+            for commande in commandes:
+                if not isinstance(commande, (list, tuple)) or not commande:
+                    continue
+                if commande[0] == 6:
+                    ids.update(commande[2] or [])
+                elif commande[0] == 4:
+                    ids.add(commande[1])
+        if not ids:
+            return
+        planifiees = (
+            self.env["resource.booking"]
+            .sudo()
+            .browse(ids)
+            .exists()
+            .filtered("meeting_id")
+        )
+        if planifiees:
+            raise UserError(
+                _(
+                    "Cette réservation est déjà planifiée. Pour changer son heure, "
+                    "déplacez son événement dans l'agenda."
+                )
+            )
 
     def write(self, vals):
         avant = {evenement.id: (evenement.start, evenement.stop) for evenement in self}

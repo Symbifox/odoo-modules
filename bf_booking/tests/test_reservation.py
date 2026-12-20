@@ -6,8 +6,8 @@ from datetime import date, timedelta
 from unittest.mock import patch
 
 from odoo import Command, fields
-from odoo.exceptions import ValidationError
-from odoo.tests import Form, tagged
+from odoo.exceptions import UserError, ValidationError
+from odoo.tests import Form, new_test_user, tagged
 
 from .common import Coeur, CoeurCase
 
@@ -570,6 +570,122 @@ class TestReservation(CoeurCase):
         self.assertEqual(contexte["default_name"], "")
         self.assertFalse(contexte["default_res_model_id"])
         self.assertFalse(contexte["default_res_id"])
+
+    def _planifier_depuis_l_agenda(self, booking, debut):
+        """Ce que fait l'agenda que « Planifier » ouvre : créer l'événement avec
+        le contexte de l'action, pour une réservation sans heure ni combinaison.
+        """
+        contexte = booking.action_schedule()["context"]
+        evenement = (
+            self.env["calendar.event"]
+            .with_context(**contexte)
+            .create(
+                {
+                    "name": "Planifiée depuis l'agenda",
+                    "start": debut,
+                    "stop": debut + timedelta(hours=1),
+                }
+            )
+        )
+        self.env.flush_all()
+        return evenement
+
+    def test_r23_planifier_depuis_l_agenda_a_cote_d_un_autre_evenement(self):
+        # La réservation recevait son événement avant sa
+        # combinaison. Une lecture en base pendant le choix de la combinaison
+        # écrivait la ligne à moitié (contrainte SQL rompue), et la
+        # synchronisation réécrivait l'événement encore en création.
+        booking = self._reservation()
+        self.assertFalse(booking.combination_id)
+        # Un événement sans réservation, au même moment : la famille lit les
+        # réservations de chaque événement de la fenêtre.
+        self._evenement(self.lundi)
+        evenement = self._planifier_depuis_l_agenda(booking, self.lundi)
+        self.assertEqual(booking.meeting_id, evenement)
+        self.assertEqual(booking.start, self.lundi)
+        self.assertEqual(booking.combination_id, self.combi_a)
+        # La synchronisation a suivi la création : le demandeur est invité.
+        self.assertIn(self.demandeur, evenement.partner_ids)
+
+    def test_r23_planifier_sans_combinaison_libre_est_refuse_proprement(self):
+        for combinaison in (self.combi_a, self.combi_b):
+            self._reservation(
+                self.lundi,
+                combination_auto_assign=False,
+                combination_id=combinaison.id,
+            )
+        booking = self._reservation()
+        # Un refus de validation, pas une erreur de base de données.
+        with self.assertRaises(ValidationError):
+            self._planifier_depuis_l_agenda(booking, self.lundi)
+
+    def test_r23_planifier_deux_fois_depuis_le_meme_agenda_est_refuse(self):
+        # L'agenda de « Planifier » garde la réservation en valeur par défaut :
+        # un deuxième événement l'y déplaçait.
+        booking = self._reservation()
+        contexte = booking.action_schedule()["context"]
+        premier = self._planifier_depuis_l_agenda(booking, self.lundi)
+        autre_jour = self.lundi + timedelta(days=2)
+        with self.assertRaisesRegex(UserError, "déjà planifiée"):
+            self.env["calendar.event"].with_context(**contexte).create(
+                {
+                    "name": "Deuxième clic dans le même agenda",
+                    "start": autre_jour,
+                    "stop": autre_jour + timedelta(hours=1),
+                }
+            )
+        # Le formulaire complet de l'agenda envoie un lien, pas la valeur par défaut.
+        with self.assertRaisesRegex(UserError, "déjà planifiée"):
+            self.env["calendar.event"].create(
+                {
+                    "name": "Lien explicite",
+                    "start": autre_jour,
+                    "stop": autre_jour + timedelta(hours=1),
+                    "resource_booking_ids": [Command.link(booking.id)],
+                }
+            )
+        self.assertEqual(booking.meeting_id, premier)
+        self.assertEqual(booking.start, self.lundi)
+
+    def test_combinaison_d_une_reservation_planifiee_ne_se_supprime_pas(self):
+        # La base vidait `combination_id` sans passer par l'ORM : la
+        # réservation restait planifiée sans ressource.
+        planifiee = self._reservation(
+            self.lundi, combination_auto_assign=False, combination_id=self.combi_a.id
+        )
+        self.assertTrue(planifiee.meeting_id)
+        with self.assertRaisesRegex(UserError, "réservations planifiées"):
+            self.combi_a.unlink()
+        self.assertEqual(planifiee.combination_id, self.combi_a)
+        # Archivée sans perdre son événement, elle la retient encore, comme la
+        # contrainte SQL d'avant.
+        planifiee.active = False
+        self.assertTrue(planifiee.meeting_id)
+        with self.assertRaisesRegex(UserError, "réservations planifiées"):
+            self.combi_a.unlink()
+        planifiee.active = True
+        # Le gestionnaire d'une seule société, à qui la règle cache la
+        # réservation d'un type d'une autre : la garde cherche en sudo.
+        autre_societe = self.env["res.company"].create(
+            {"name": "Autre société essai suppression"}
+        )
+        self.type.company_id = autre_societe
+        gestionnaire = new_test_user(
+            self.env,
+            login="coeur-gestionnaire-suppression",
+            groups="base.group_user,bf_booking.group_manager",
+        )
+        self.assertEqual(gestionnaire.company_ids, self.env.company)
+        self.env.invalidate_all()
+        self.assertFalse(planifiee.with_user(gestionnaire).has_access("read"))
+        with self.assertRaisesRegex(UserError, "réservations planifiées"):
+            self.combi_a.with_user(gestionnaire).unlink()
+        self.type.company_id = self.env.company
+        # Déplanifiée, elle ne retient plus la combinaison.
+        planifiee.action_unschedule()
+        self.assertFalse(planifiee.meeting_id)
+        self.combi_a.unlink()
+        self.assertFalse(self.combi_a.exists())
 
     def test_r23_confirmer(self):
         type_u = self._type("Type usager confirmer essai", self.horaire, [self.combi_u])
