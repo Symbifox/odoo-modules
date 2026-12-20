@@ -1,0 +1,65 @@
+# Translation of BF Working Hours - Home - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_work_hours_home 18.0.1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 12:33+0000\n"
+"PO-Revision-Date: 2026-12-20 12:33+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_work_hours_home
+#. odoo-python
+#: code:addons/bf_work_hours_home/models/bf_home.py:0
+msgid "Band (5 to 30 min)"
+msgstr "Marge (5 à 30 min)"
+
+#. module: bf_work_hours_home
+#. odoo-python
+#: code:addons/bf_work_hours_home/models/bf_home.py:0
+msgid "Monday to yesterday"
+msgstr "Du lundi à hier"
+
+#. module: bf_work_hours_home
+#. odoo-python
+#: code:addons/bf_work_hours_home/models/bf_home.py:0
+msgid "My working time"
+msgstr "Mon temps de travail"
+
+#. module: bf_work_hours_home
+#: model:ir.model,name:bf_work_hours_home.model_bf_home
+msgid "Symbifox home screen"
+msgstr "Écran d'accueil Symbifox"
+
+#. module: bf_work_hours_home
+#. odoo-python
+#: code:addons/bf_work_hours_home/models/bf_home.py:0
+msgid "The same days last week"
+msgstr "Les mêmes jours la semaine dernière"
+
+#. module: bf_work_hours_home
+#. odoo-python
+#: code:addons/bf_work_hours_home/models/bf_home.py:0
+msgid "Widget"
+msgstr "Widget"
+
+#. module: bf_work_hours_home
+#: model:ir.module.module,shortdesc:base.module_bf_work_hours_home
+msgid "BF Working Hours - Home"
+msgstr "BF Temps de travail - Accueil"
+
+#. module: bf_work_hours_home
+#: model:ir.module.module,summary:base.module_bf_work_hours_home
+msgid ""
+"A “My working time” widget for the Home screen: the person's own week, "
+"hidden until they add it"
+msgstr ""
+"Un widget « Mon temps de travail » pour l'Accueil : la semaine de la "
+"personne, masqué tant qu'elle ne l'ajoute pas"
