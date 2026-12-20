@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**351 modules are BUSL-1.1.** The source is published and auditable, and **you
+**352 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -494,6 +494,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_statement_import_desjardins` | Symbifox: Desjardins OFX import (new platform) | 18.0.1.1.1 | AGPL-3 | Recognise the OFX files of Desjardins' new credit card platform and import them right |
 | `bf_stepbystep_beneficiary` | Step-by-Step: beneficiary on the client page | 18.0.1.2.0 | BUSL-1.1 | The progress page names the beneficiary of the mandate, speaks its language and sends it the access code, when someone else orders and pays |
 | `bf_stepbystep_clients` | Step-by-Step — Suivi d'accompagnement client | 18.0.2.15.0 | BUSL-1.1 | Internal dashboard tracking each client mandate's linear step-by-step progression, plus a token-protected client portal where the client sees their steps, deposits the expected documents and opens the links set on each step. |
+| `bf_stepbystep_digest` | Progression - mandats sans mouvement dans le digest quotidien | 18.0.1.0.0 | BUSL-1.1 | The daily to-do digest lists the mandates that have not moved for longer than their own threshold, with the days since the last movement |
 | `bf_stepbystep_securetransfer` | Progression: deposit through secure transfer storage | 18.0.1.0.2 | BUSL-1.1 | Client portal deposits go straight to the S3 storage of the secure transfer when it is configured; large files stay there. |
 | `bf_stepbystep_survey` | Step-by-Step — Questionnaire on the client page | 18.0.1.4.2 | BUSL-1.1 | A questionnaire button on the client's progression page, and the answer tied to the mandate itself. |
 | `bf_studio_light` | Symbifox — Forge | 18.0.7.1.4 | BUSL-1.1 | Field builder for Odoo Community: add custom fields (incl. polymorphic reference with model whitelist), smart buttons (count via JSON controller, no compute Python), and inject them in views without writing a module — survives `-u all` upgrades |
@@ -621,7 +622,7 @@ Three regimes — see [Licensing](#licensing) above for the details, and the
 `License` column of the table for the module you care about. The `LICENSE`
 file inside each module governs and carries its exact parameters.
 
-- **351 modules: BUSL-1.1.** Production use for your own internal business
+- **352 modules: BUSL-1.1.** Production use for your own internal business
   operations is permitted; providing them as a product or service to third
   parties requires an agreement. Each version converts to
   **LGPL-3.0-or-later two years after its release** (four years until

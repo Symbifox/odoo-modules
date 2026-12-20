@@ -1,0 +1,105 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_stepbystep_digest
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 18:07+0000\n"
+"PO-Revision-Date: 2026-12-20 18:07+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_stepbystep_digest
+#. odoo-python
+#: code:addons/bf_stepbystep_digest/models/daily_digest_config.py:0
+msgid "%(count)s mandates"
+msgstr ""
+
+#. module: bf_stepbystep_digest
+#. odoo-python
+#: code:addons/bf_stepbystep_digest/models/daily_digest_config.py:0
+msgid "%(days)s d"
+msgstr ""
+
+#. module: bf_stepbystep_digest
+#. odoo-python
+#: code:addons/bf_stepbystep_digest/models/daily_digest_config.py:0
+msgid "%(days)s days"
+msgstr ""
+
+#. module: bf_stepbystep_digest
+#. odoo-python
+#: code:addons/bf_stepbystep_digest/models/daily_digest_config.py:0
+msgid "1 day"
+msgstr ""
+
+#. module: bf_stepbystep_digest
+#. odoo-python
+#: code:addons/bf_stepbystep_digest/models/daily_digest_config.py:0
+msgid "1 mandate"
+msgstr ""
+
+#. module: bf_stepbystep_digest
+#. odoo-python
+#: code:addons/bf_stepbystep_digest/models/daily_digest_config.py:0
+msgid "Client"
+msgstr ""
+
+#. module: bf_stepbystep_digest
+#: model:ir.model,name:bf_stepbystep_digest.model_daily_digest_config
+msgid "Daily Digest Configuration"
+msgstr ""
+
+#. module: bf_stepbystep_digest
+#: model:ir.model.fields,field_description:bf_stepbystep_digest.field_daily_digest_config__include_progression_stale
+msgid "Include mandates without movement"
+msgstr ""
+
+#. module: bf_stepbystep_digest
+#. odoo-python
+#: code:addons/bf_stepbystep_digest/models/daily_digest_config.py:0
+msgid "Last movement"
+msgstr ""
+
+#. module: bf_stepbystep_digest
+#: model:ir.model.fields,help:bf_stepbystep_digest.field_daily_digest_config__include_progression_stale
+msgid ""
+"Lists the running mandates past their own threshold of days without "
+"movement, as the progression dashboard flags them."
+msgstr ""
+
+#. module: bf_stepbystep_digest
+#. odoo-python
+#: code:addons/bf_stepbystep_digest/models/daily_digest_config.py:0
+msgid "Mandate"
+msgstr ""
+
+#. module: bf_stepbystep_digest
+#. odoo-python
+#: code:addons/bf_stepbystep_digest/models/daily_digest_config.py:0
+msgid "Mandates without movement"
+msgstr ""
+
+#. module: bf_stepbystep_digest
+#. odoo-python
+#: code:addons/bf_stepbystep_digest/models/daily_digest_config.py:0
+msgid "No movement yet"
+msgstr ""
+
+#. module: bf_stepbystep_digest
+#. odoo-python
+#: code:addons/bf_stepbystep_digest/models/daily_digest_config.py:0
+msgid "Threshold"
+msgstr ""
+
+#. module: bf_stepbystep_digest
+#. odoo-python
+#: code:addons/bf_stepbystep_digest/models/daily_digest_config.py:0
+msgid "Without movement"
+msgstr ""
