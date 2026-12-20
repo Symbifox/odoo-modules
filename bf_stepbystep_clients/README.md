@@ -530,9 +530,11 @@ A **movement** is what moves the mandate itself:
 
 - a timesheet line on the project;
 - an email received or sent, on the project or one of its tasks, even when it
-  was filed in the chatter as a note;
+  was filed in the chatter as a note, and an automatic email to the client (a
+  stage's email template, a rating request);
 - a message posted to the followers;
-- a task changing stage or state (closed, reopened, moved on);
+- a task changing stage or state (closed, reopened, moved on), unless a batch
+  processing account made the change (see below);
 - the client depositing a document on the progression page, or declaring they
   have nothing to provide (the dashboard then names the client, not a user).
 
@@ -543,6 +545,23 @@ busy.
 A mandate past its threshold, neither paused nor complete, carries the flag of
 the daily list: the bridge `bf_stepbystep_digest` lists it in the daily digest
 of every project user who receives one, until it moves.
+
+## Batch processing accounts (v18.0.2.16.1)
+
+**Settings > Progress > Mandates without movement > Batch processing
+accounts** names the accounts that run scheduled scripts, imports or clean-up
+passes. A task closed or moved to another stage by one of them does **not**
+count as a movement: a pass that closes tasks in bulk says nothing of how the
+mandates are doing, and counted, it took stalled mandates off the flag in one
+minute. OdooBot (scheduled actions) never counts, listed or not.
+
+What those accounts write to the client or the followers still counts: a batch
+that wants its gesture to count says so in a message. The list is set for each
+company and read by the mandate's company; empty by default, nothing changes
+until someone is named.
+
+Name only accounts that nobody also uses by hand: the stage changes a person
+makes under a listed account stop counting too.
 
 ## Alarm before the end of a mandate (v18.0.2.15.0)
 

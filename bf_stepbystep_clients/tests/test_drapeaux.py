@@ -147,7 +147,10 @@ class TestDrapeauSansMouvement(TransactionCase):
         # suivi : en vrai, ce sont deux transactions.
         self.env.flush_all()
         self.env.cr.precommit.run()
-        tache.state = "1_done"
+        # Une personne la ferme : l'usager des essais est OdooBot, dont les
+        # gestes ne comptent jamais (comptes de traitement par lot).
+        self.env.company.progression_batch_user_ids = [(5, 0, 0)]
+        tache.with_user(self.env.ref("base.user_admin")).state = "1_done"
         self.env.flush_all()
         self.env.cr.precommit.run()  # le suivi s'écrit au précommit
         suivi = self.env["mail.message"].search([

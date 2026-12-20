@@ -2179,3 +2179,26 @@ msgid ""
 "                        someone opens no access: they are neither added as followers nor given an\n"
 "                        account or a page."
 msgstr "Qui est attribué à ce mandat, dans quel rôle et pour combien d'heures. Une ligne par rôle : une même personne peut tenir les rôles d'expert et d'aviseur. Attribuer quelqu'un n'ouvre aucun accès : la personne n'est ni abonnée au mandat, ni dotée d'un compte ou d'une page."
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_res_company__progression_batch_user_ids
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_res_config_settings__progression_batch_user_ids
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.res_config_settings_view_form_progression_lots
+msgid "Batch processing accounts"
+msgstr "Comptes de traitement par lot"
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,help:bf_stepbystep_clients.field_res_company__progression_batch_user_ids
+#: model:ir.model.fields,help:bf_stepbystep_clients.field_res_config_settings__progression_batch_user_ids
+msgid "Accounts that run scheduled scripts, imports or clean-up passes. A task they close or move to another stage does not count as a movement of the mandate; a message they send to the client or to the followers still does. OdooBot never counts. Set for each company."
+msgstr "Comptes qui font tourner des scripts planifiés, des importations ou des passes de ménage. Une tâche qu'ils ferment ou changent d'étape ne compte pas comme un mouvement du mandat ; un message qu'ils envoient au client ou aux abonnés, si. OdooBot ne compte jamais. Réglé pour chaque société."
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.res_config_settings_view_form_progression_lots
+msgid "A task closed or moved to another stage by one of these accounts does not count as a movement of the mandate. Their messages to the client or to the followers still count. OdooBot never counts. Set for each company."
+msgstr "Une tâche fermée ou changée d'étape par l'un de ces comptes ne compte pas comme un mouvement du mandat. Leurs messages au client ou aux abonnés comptent toujours. OdooBot ne compte jamais. Réglé pour chaque société."
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.res_config_settings_view_form_progression_lots
+msgid "Mandates without movement"
+msgstr "Mandats sans mouvement"

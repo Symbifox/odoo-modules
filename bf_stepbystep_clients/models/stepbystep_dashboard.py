@@ -711,7 +711,11 @@ class BfStepbystepDashboard(models.AbstractModel):
             are mostly housekeeping (a scripted pass once touched nine
             mandates in one minute), and they hid the mandates that had stood
             still for weeks;
-          - a task changing stage or state (closed, reopened, moved on);
+          - a task changing stage or state (closed, reopened, moved on),
+            unless the change was made by a batch processing account named
+            in the settings, or by OdooBot: a scripted pass closing tasks
+            says nothing of the mandate. What those accounts send to the
+            client or the followers still counts;
           - the client depositing a document on the progression page, or
             declaring they have nothing to provide.
 
@@ -733,6 +737,10 @@ class BfStepbystepDashboard(models.AbstractModel):
             WHERE model = 'project.task' AND name IN ('stage_id', 'state')
         """)
         champs_suivis = [r[0] for r in self.env.cr.fetchall()]
+        # Who runs batches: OdooBot, always, and the accounts each company
+        # names. Read from the relation table, by the task's company
+        # (it follows the project's); a task without a company follows every list.
+        odoobot = self.env.ref("base.partner_root").id
         candidats = []
 
         self.env.cr.execute("""
@@ -749,13 +757,15 @@ class BfStepbystepDashboard(models.AbstractModel):
         candidats += self.env.cr.dictfetchall()
 
         # Messages on the tasks and on the project itself. An email always
-        # counts. A comment counts unless it is internal: `is_internal` is the
+        # counts, and so does an automatic email to the client (a stage's
+        # template, a rating request: `auto_comment`), whoever triggered it.
+        # A comment counts unless it is internal: `is_internal` is the
         # message's own flag, `mms.internal` the note subtype's. A tracking
         # message counts only for a change of stage or state: the deadline or
         # the assignees moving is housekeeping, not the mandate moving.
         self.env.cr.execute("""
             WITH taches AS (
-                SELECT id, project_id FROM project_task
+                SELECT id, project_id, company_id FROM project_task
                 WHERE project_id = ANY(%(ids)s)
             ), messages AS (
                 SELECT t.project_id, mm.date, mm.id, mm.author_id
@@ -763,7 +773,7 @@ class BfStepbystepDashboard(models.AbstractModel):
                 JOIN taches t ON t.id = mm.res_id
                 LEFT JOIN mail_message_subtype mms ON mms.id = mm.subtype_id
                 WHERE mm.model = 'project.task'
-                  AND (mm.message_type IN ('email', 'email_outgoing')
+                  AND (mm.message_type IN ('email', 'email_outgoing', 'auto_comment')
                        OR (mm.message_type = 'comment'
                            AND NOT COALESCE(mm.is_internal, false)
                            AND NOT COALESCE(mms.internal, false)))
@@ -773,7 +783,7 @@ class BfStepbystepDashboard(models.AbstractModel):
                 LEFT JOIN mail_message_subtype mms ON mms.id = mm.subtype_id
                 WHERE mm.model = 'project.project'
                   AND mm.res_id = ANY(%(ids)s)
-                  AND (mm.message_type IN ('email', 'email_outgoing')
+                  AND (mm.message_type IN ('email', 'email_outgoing', 'auto_comment')
                        OR (mm.message_type = 'comment'
                            AND NOT COALESCE(mm.is_internal, false)
                            AND NOT COALESCE(mms.internal, false)))
@@ -788,6 +798,14 @@ class BfStepbystepDashboard(models.AbstractModel):
                       WHERE mtv.mail_message_id = mm.id
                         AND mtv.field_id = ANY(%(champs)s)
                   )
+                  AND mm.author_id IS DISTINCT FROM %(odoobot)s
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM res_company_progression_batch_user_rel lot
+                      JOIN res_users ru_lot ON ru_lot.id = lot.user_id
+                      WHERE ru_lot.partner_id = mm.author_id
+                        AND (t.company_id IS NULL OR lot.company_id = t.company_id)
+                  )
             )
             SELECT DISTINCT ON (m.project_id)
                 m.project_id,
@@ -796,7 +814,7 @@ class BfStepbystepDashboard(models.AbstractModel):
             FROM messages m
             LEFT JOIN res_partner rp ON rp.id = m.author_id
             ORDER BY m.project_id, m.date DESC, m.id DESC
-        """, {"ids": ids, "champs": champs_suivis})
+        """, {"ids": ids, "champs": champs_suivis, "odoobot": odoobot})
         candidats += self.env.cr.dictfetchall()
 
         # What the client did on the progression page. Named "Client", not after

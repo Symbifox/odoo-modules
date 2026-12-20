@@ -8,3 +8,4 @@ from . import progression_avis
 from . import progression_waiver
 from . import res_partner
 from . import progression_assignment
+from . import progression_lots

@@ -2280,3 +2280,26 @@ msgid ""
 "                        someone opens no access: they are neither added as followers nor given an\n"
 "                        account or a page."
 msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_res_company__progression_batch_user_ids
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_res_config_settings__progression_batch_user_ids
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.res_config_settings_view_form_progression_lots
+msgid "Batch processing accounts"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,help:bf_stepbystep_clients.field_res_company__progression_batch_user_ids
+#: model:ir.model.fields,help:bf_stepbystep_clients.field_res_config_settings__progression_batch_user_ids
+msgid "Accounts that run scheduled scripts, imports or clean-up passes. A task they close or move to another stage does not count as a movement of the mandate; a message they send to the client or to the followers still does. OdooBot never counts. Set for each company."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.res_config_settings_view_form_progression_lots
+msgid "A task closed or moved to another stage by one of these accounts does not count as a movement of the mandate. Their messages to the client or to the followers still count. OdooBot never counts. Set for each company."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.res_config_settings_view_form_progression_lots
+msgid "Mandates without movement"
+msgstr ""

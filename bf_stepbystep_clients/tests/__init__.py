@@ -14,3 +14,4 @@ from . import test_jeton_partie
 from . import test_elements_retires
 from . import test_drapeaux
 from . import test_intervenants
+from . import test_lots

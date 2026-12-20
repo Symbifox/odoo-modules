@@ -154,7 +154,11 @@
     #   administrateurs de projets. Un contact d'une autre société est refusé.
     #   Rien n'ouvre d'accès : ni abonnement, ni compte, ni page. La copie d'un
     #   gabarit repart sans intervenants.
-    "version": "18.0.2.16.0",
+    # 18.0.2.16.1: les comptes de traitement par lot (Paramètres > Progression).
+    #   Une tâche qu'ils ferment ou changent d'étape ne fait pas bouger le
+    #   mandat ; leurs messages au client ou aux abonnés comptent toujours.
+    #   OdooBot ne compte jamais.
+    "version": "18.0.2.16.1",
     "category": "Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -185,6 +189,7 @@
         "views/project_project_views.xml",
         "views/progression_portal_templates.xml",
         "views/progression_assignment_views.xml",
+        "views/progression_lots_views.xml",
     ],
     "assets": {
         "web.assets_backend": [
