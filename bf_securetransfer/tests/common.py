@@ -41,3 +41,12 @@ class BaseNeuve:
             })
         cls.env.company.sudo().alias_domain_id = domaine
         cls.env.registry.clear_cache()
+
+
+def adresse_de_marque(brand):
+    """Une adresse d'envoi à la marque. Sans elle, une base neuve n'a aucune
+    boîte partagée où la réponse à un lien puisse aller : ni marque, ni
+    courriel de société, ni domaine d'alias, et le From retombe sur l'usager
+    qui envoie, une adresse personnelle. Un tel envoi y est refusé depuis la
+    18.0.1.30.1 (``_reply_would_reach_sender``)."""
+    brand.sudo().email_from = "marque-essais@example.com"

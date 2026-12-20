@@ -38,7 +38,7 @@
                 <filter name="f_password_fail" string="Wrong passwords" domain="[('action', '=', 'password_fail')]"/>
                 <filter name="f_integrity" string="Integrity compromised" domain="[('action', '=', 'integrity_mismatch')]"/>
                 <filter name="f_abuse" string="Abuse reports" domain="[('action', '=', 'abuse_report')]"/>
-                <filter name="f_revealed" string="Revealed links" domain="[('action', '=', 'link_revealed')]"/>
+                <filter name="f_revealed" string="Revealed links" domain="[('action', 'in', ['link_revealed', 'link_shown'])]"/>
                 <filter name="f_purged" string="Purges" domain="[('action', '=', 'purged')]"/>
                 <separator/>
                 <filter name="g_transfer" string="Transfer" context="{'group_by': 'transfer_id'}"/>

@@ -8,8 +8,8 @@ artefact), **automatic purging**, **multi-brand** resolution by hostname,
 **personal drop pages** (`/to/<slug>`), **anti-piggyback allowlists** and
 **automatic suspension on abuse reports**.
 
-- **Version**: `18.0.1.29.1`.
-- **Licence**: **BUSL-1.1** — production use allowed for your own internal business operations; providing the module as a product or service to third parties (hosted, managed or resold) requires a written agreement. Converts to **LGPL-3.0-or-later** on **2028-12-18**. See [`LICENSE`](LICENSE).
+- **Version**: `18.0.1.30.1`.
+- **Licence**: **BUSL-1.1** — production use allowed for your own internal business operations; providing the module as a product or service to third parties (hosted, managed or resold) requires a written agreement. Converts to **LGPL-3.0-or-later** on **2028-12-20**. See [`LICENSE`](LICENSE).
 - **Threat model & non-guarantees**: see [`SECURITY.md`](SECURITY.md).
 - **Multiple tiers**: the multi-brand system supports a limited free tier
   (default brand, optional "Powered by" mention) and a paid white-label tier on
@@ -48,12 +48,22 @@ artefact), **automatic purging**, **multi-brand** resolution by hostname,
   model's `create()`/`write()` along with the other header-bound fields (CR/LF
   and control characters removed, length capped) — a controller alone would be
   bypassed by any ORM write.
-- **Conditional `Reply-To`**: "Reply" reaches the person rather than the brand
-  mailbox — but only where the destination is not the sender's to choose (a drop
-  page, a brand with a sender allow-list, or a back-office send). On a brand open
-  to any sender the header is not set: the reply must come back to the brand
-  mailbox, the only place abuse surfaces. The `From` stays the brand, so
-  SPF/DKIM/DMARC are untouched. See [`SECURITY.md`](SECURITY.md).
+- **`Reply-To` to the brand** (since 18.0.1.30.0; conditional from 18.0.1.17.1
+  to 18.0.1.29.x): "Reply" reaches the brand mailbox (failing that, the
+  company's email, then the catchall of the company's email domain), **never**
+  the human sender — a reply quotes the full link, and the sender keeps no copy
+  of it. These are shared mailboxes: one of them stays the `Reply-To` even when
+  the sender writes from the same address (a one-person company, a user who
+  shares the company's email; 18.0.1.30.1). With no shared mailbox left, the
+  `From` falls back to the sending user's own address; when that is a personal
+  address (the sender's, the sending user's or the operator's; the system user
+  that runs scheduled actions does not count), the send is **refused** with a
+  message saying what to set. A reply that comes back to the
+  transfer's thread is masked there before followers are notified, its
+  attachments included. Whoever reads the shared mailbox sees the replies, and
+  the delivery-failure notices when no email domain sets a bounce address. On a drop page, the owner who replies therefore no
+  longer reaches the depositor that way. The `From` is unchanged (the brand,
+  failing that the company, failing that the user). See [`SECURITY.md`](SECURITY.md).
 - **Code-protected secure message (recipient OTP)**: from the backend, a send
   can **hold the content behind a one-time code** delivered by email or SMS —
   the message is shown only after the recipient proves their identity. Sender-
@@ -96,10 +106,20 @@ artefact), **automatic purging**, **multi-brand** resolution by hostname,
   stored on the transfer (`mail.mail` inherits `mail.message`), so the raw token
   used to sit in clear in the chatter — around both the manager-only `token`
   field and the journaled reveal wizard. The token is now masked as soon as the
-  queue has delivered the mail, **unless** a recipient code guards the content
-  (the link alone then opens nothing). The predicate is re-evaluated on every
-  sweep, so turning the instance-wide setting off masks the older messages too.
+  queue has delivered the mail, **recipient code or not** (since 18.0.1.30.0:
+  before, a transfer guarded by a code left its link in clear).
   A mail still queued is never touched — it would go out with a dead link.
+- **The sender keeps no full copy of the link** (18.0.1.30.0): the "your
+  transfer is online" receipt says who the link went to, the files and the
+  deadline, **without the link**, even when no recipient received an email.
+  With no named recipient, the link is **shown once on screen** after the send
+  (public success page, and the back office since 18.0.1.30.0: `link_shown` in
+  the log); after that, a manager reads it through "Reveal the link", journaled.
+  The back-office screen also removes the link from the copy of the action the
+  browser tab keeps in `sessionStorage` (18.0.1.30.1).
+  The **Reply-To** of the link emails is the brand mailbox, never the sender: a
+  reply quotes the full link. `action_finalize` and `confirm_sender_otp`, which
+  return the link, cannot be called over RPC (`@api.private`, 18.0.1.30.1).
 - **Optional password** (passlib pbkdf2_sha512), **never** sent in the link
   email.
 - **Burn after download** (`burn_after_download`) and **download notification**
@@ -292,7 +312,8 @@ by code (`create`, API) with a clear `message`.
   - A process killed between the commit and the send leaves a held email with no
     key: the hourly scheduled job "Secure transfer: undelivered links of encrypted messages"
     cancels it after 60 minutes and reports it the same way.
-  - The **sender's receipt** carries the link **without** the key.
+  - The **sender's receipt** no longer carries the link (since 18.0.1.30.0): it
+    says who it went to, without the link or the key.
 - **"I will hand the link over myself"**: no link email. The full link is shown
   **once** to the sender (the public success page, or the
   `bf_securetransfer.zk_link` screen in Odoo, which appends the key kept in the
@@ -727,6 +748,8 @@ defensible; "beyond the reach of any foreign access" is not, until Phase 3
 
 | Version | Highlights |
 |---|---|
+| `18.0.1.30.1` | **Ways back to the sender, closed.** **RPC**: `action_finalize` and `confirm_sender_otp` return the full link of an active transfer, and every internal user reads the transfers: any of them obtained it over RPC, with nothing in the log. Both are `@api.private`; `call_kw`, `call_button` and XML-RPC `execute_kw` refuse them for every user, the transfer's own sender included, and the server-side callers (public controllers, "Send" of a kept draft) are unchanged. **One-time screen**: Odoo 18 keeps a JSON copy of the current action in the tab's `sessionStorage["current_action"]`, written when the screen mounts; it held the full link until the next action. `forgetShownLink` (`static/src/zk/zk_link_forget.js`) rewrites that copy without the link in `setup()`, before the mount, and keeps the rest (breadcrumbs, "Open the transfer"); a reload still says the link is no longer in the page. **Reply-To**: `_reply_to_brand` falls back from the brand and the company's email to the company's catchall (`catchall_formatted` of its `mail.alias.domain`). These are shared mailboxes, kept even when the sender writes from the same address (a one-person company, a user who shares the company's email). With none left, the `From` falls back to the sending user; when it is a personal address (the sender's, the sending user's or the operator's, `_reply_would_reach_sender`; the system user that runs scheduled actions does not count), the send is refused instead of sent. **Thread attachments**: `message_post` also masks the token in the `attachments` it receives, such as the `original_email.eml` an incoming server set to keep the original attaches; an attached email is read decoded (base64, quoted-printable, encoded headers), and read again header by header (`compat32`) when a header is malformed, so an email without the token is no longer dropped. Any other attachment gets a mask of the token's length: a PDF keeps its size and offsets. An attachment without the token is passed through untouched. **Receipt on phones**: `end-migrate` gives the filename cell of the receipt its wrapping style where 18.0.1.29.1 left it out (a receipt whose link was removed before 18.0.1.29.1); each stored language once, a styled one is left as is. **Upgrade (`-u`) required** (assets, template). |
+| `18.0.1.30.0` | **The sender keeps no full copy of the recipient's link.** The receipt to the sender loses the "View the transfer" button and the share link in clear, open audience and no-named-recipient sends included. `end-migrate` rewrites every stored language of the `noupdate` template (three fragments, each expected once; otherwise the language is left as is, in the log). Safety net: `_receipt_without_link` masks the token in a queued receipt before it leaves, for a customised or unmigrated template. The chatter **always** masks the link, recipient code or not (`_keeps_share_link` returns false): that retained copy is what a copy to "Sent" lifted whole into the sender's mailbox. The `link_redacted` log note no longer says "no recipient code guards access to it". **One-time screen**: a back-office send with no named recipient (open audience, link only; the encrypted message has its own) returns the `bf_securetransfer.zk_link` action in `plain` mode instead of the record, and logs `link_shown`; without it, a non-manager user lost their own link. **Reply-To = the brand** (`_reply_to_brand`), no longer the sender (`_reply_to_sender` stays, unused): a recipient's reply quoted the full link into the sender's mailbox. ⚠ Intended consequence: on a drop page, the owner who replies no longer reaches the depositor (the reply goes to the brand). **Transfer thread**: `message_post` masks THIS transfer's token in the body and subject of every posted message, before storage and notification: where the brand address is the catchall Odoo fetches, the reply came back to the thread and the followers' notice (the sender) left with the link. The one-time screen leaves the breadcrumbs and does not show again; the "Revealed links" filter counts `link_shown`. **Upgrade (`-u`) required.** |
 | `18.0.1.29.1` | **Emails fit on a phone.** The fallback `/s/…` link and long file names wrap (style on those two elements only); the `end` migration rewrites every stored language of the three `noupdate` templates. See "Phone-sized emails". **Upgrade (`-u`) required.** |
 | `18.0.1.29.0` | **Sending from a record.** The wizard keeps the record it is opened from; that record's chatter receives the send, the code entered, the message read, each file's first download per person and the end of life, as internal notes. The record's attachments leave as copies; the subject is a neutral reference. See "Sending from a record". 🔴 **Security**: the wizard's uploaded-files field accepts only the wizard's own uploads (an attachment of any record could be sent over RPC, then deleted). **Upgrade (`-u`) required** (new columns). |
 | `18.0.1.28.0` | **Zero-knowledge message.** A message without files is encrypted in the browser (AES-GCM 256); Odoo keeps only the ciphertext, the key travels in the link's anchor. By default the full link is emailed right after the commit, the key appended to the body that leaves and nowhere else; "I will hand the link over myself" sends no link email and shows the link once. "Opens only once", reveal through `POST /s/<token>/zk` (CSRF, gates replayed), a scheduled job for undelivered links. New Python dependency: `cryptography`. See "Zero-knowledge message". **Upgrade (`-u`) required** (new fields, scheduled job, assets). |
@@ -789,5 +812,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-18, this version converts automatically to
+- **Change Date**: on 2028-12-20, this version converts automatically to
   **LGPL-3.0-or-later**.

@@ -26,8 +26,12 @@ class TestTelephone(TransactionCase):
             self.env.cr.execute("SELECT body_html FROM mail_template WHERE id = %s", [template.id])
             for lang, corps in self.env.cr.fetchone()[0].items():
                 with self.subTest(gabarit=nom, lang=lang):
-                    self.assertIn('t-out="share" style="word-break:break-word;'
-                                  'overflow-wrap:anywhere;"', corps)
+                    if nom == "mail_template_transfer_receipt":
+                        # Depuis 18.0.1.30.0, l'accusé à l'expéditeur ne porte plus de lien.
+                        self.assertNotIn('t-out="share"', corps)
+                    else:
+                        self.assertIn('t-out="share" style="word-break:break-word;'
+                                      'overflow-wrap:anywhere;"', corps)
                     if nom != "mail_template_secure_message":
                         self.assertIn('overflow-wrap:anywhere;" t-out="f.filename"', corps)
 

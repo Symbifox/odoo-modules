@@ -2,9 +2,13 @@
 <templates xml:space="preserve">
     <t t-name="bf_securetransfer.ZkLinkAction">
         <div class="o_action o_st_zk_link container py-4" style="max-width: 760px;">
-            <h2>Full link of the message <t t-esc="params.name or ''"/></h2>
+            <h2 t-if="plain or !params.ref">Link of the transfer <t t-esc="params.name or ''"/></h2>
+            <h2 t-else="">Full link of the message <t t-esc="params.name or ''"/></h2>
             <t t-if="url">
-                <div class="alert alert-warning" role="alert">
+                <div t-if="plain" class="alert alert-warning" role="alert">
+                    This link is shown only once, here: the receipt you receive does not carry it. Copy it now and share it yourself. Afterwards, only a manager can reveal it again, and that is logged.
+                </div>
+                <div t-else="" class="alert alert-warning" role="alert">
                     This link is shown only once. Odoo does not keep its key (the part after #): copy it now and hand it to the recipient by the channel of your choice. They will still have to confirm their address with a code.
                 </div>
                 <div class="input-group mb-3">
@@ -14,10 +18,16 @@
                 </div>
                 <p t-if="state.copied" class="text-success">Link copied.</p>
             </t>
-            <div t-else="" class="alert alert-danger" role="alert">
+            <div t-elif="plain" class="alert alert-info" role="alert">
+                This link was already shown and is no longer in this page. A manager can reveal it again from the transfer, and that is logged.
+            </div>
+            <div t-elif="params.ref" class="alert alert-danger" role="alert">
                 The key of this message is no longer in this page (was it reloaded?): the link could not be opened. Expire the transfer and send the message again.
             </div>
-            <button type="button" class="btn btn-secondary o_st_zk_open" t-on-click="openTransfer">Open the transfer</button>
+            <div t-else="" class="alert alert-info" role="alert">
+                This page was reloaded and no longer holds the link. For a message encrypted in the browser, its key is lost: expire the transfer and send the message again. Otherwise, a manager can reveal the link from the transfer, and that is logged.
+            </div>
+            <button t-if="params.transfer_id" type="button" class="btn btn-secondary o_st_zk_open" t-on-click="openTransfer">Open the transfer</button>
         </div>
     </t>
 </templates>

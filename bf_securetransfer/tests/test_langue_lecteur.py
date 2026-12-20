@@ -433,12 +433,15 @@ class TestLangueDuLecteur(_Outils, TransactionCase):
         self.assertTrue(any(n.startswith("Link sent to: ") for n in self._notes(t, "emailed")))
         t._notify_download()
         self.assertEqual(self._note(t, "notified"), "Download notice sent to the sender")
-        t.message_post(body=Markup("<p>Lien : %s</p>") % t._share_url())
+        # Un lien laissé par une version d'avant 18.0.1.30.0 : message_post le
+        # masquerait d'office, on l'écrit donc directement.
+        self.env["mail.message"].sudo().create({
+            "model": t._name, "res_id": t.id, "message_type": "comment",
+            "body": Markup("<p>Lien : %s</p>") % t._share_url()})
         self.assertTrue(t._redact_chatter_links(force=True))
         self.assertEqual(
             self._note(t, "link_redacted"),
-            "Share link masked in the transfer log (no recipient code guards "
-            "access to it).")
+            "Share link masked in the transfer log.")
         t.max_downloads = 1
         t._register_download(t.file_ids[:1], "198.51.100.7", "agent-essai/1.0")
         self.assertEqual(t.state, "expired")

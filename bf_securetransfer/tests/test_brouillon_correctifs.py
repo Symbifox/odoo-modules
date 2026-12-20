@@ -45,6 +45,7 @@ from odoo.addons.bf_securetransfer.models import s3
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
+from .common import adresse_de_marque
 from .zk_helpers import as_browser, televerse_par
 
 S3_MOD = "odoo.addons.bf_securetransfer.models.s3"
@@ -59,6 +60,7 @@ class TestBrouillonCorrectifs(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.brand = cls.env.ref("bf_securetransfer.brand_default")
+        adresse_de_marque(cls.brand)
         icp = cls.env["ir.config_parameter"].sudo()
         icp.set_param("bf_securetransfer.quota_daily_transfers_per_ip", "500")
         icp.set_param("bf_securetransfer.quota_daily_transfers_per_sender", "500")

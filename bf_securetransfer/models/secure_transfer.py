@@ -15,9 +15,14 @@ import hmac
 import io
 import json
 import logging
+import quopri
 import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
+from email import message_from_bytes, message_from_string
+from email import policy as email_policy
+from email.header import decode_header, make_header
+from email.message import Message
 
 from passlib.context import CryptContext
 from werkzeug.utils import secure_filename
@@ -86,6 +91,123 @@ SHARE_TOKEN_MASK = "jeton-masque"
 # (`process_email_queue` ne prend que `scheduled_date <= maintenant`) ; il part
 # juste après la validation, depuis la mémoire (`_zk_deliver`).
 ZK_MAIL_HOLD_DATE = datetime(2999, 1, 1)
+
+
+# Seconde lecture d'un courriel joint : en ``compat32``, un en-tête reste une
+# chaîne et un en-tête mal formé ne fait rien lever. Fins de ligne CRLF, comme
+# la lecture moderne (``policy.SMTP``).
+_COMPAT32_CRLF = email_policy.compat32.clone(linesep="\r\n")
+
+
+def _entete_decode(valeur, politique):
+    """La valeur d'un en-tête telle qu'un lecteur la voit. En ``compat32``, les
+    mots encodés (``=?utf-8?q?…?=``) sont décodés ici ; un mot encodé
+    illisible lève, puisqu'il peut cacher le jeton."""
+    texte = str(valeur)
+    if politique is not _COMPAT32_CRLF:
+        return texte
+    try:
+        return str(make_header(decode_header(texte)))
+    except Exception:  # noqa: BLE001 — décidé juste en dessous
+        if "=?" in texte:
+            raise
+        return texte
+
+
+def _courriel_relu_sans_jeton(brut, token, politique):
+    """``_courriel_sans_jeton`` sous une politique de lecture donnée."""
+    texte = isinstance(brut, str)
+    msg = (message_from_string(brut, policy=politique) if texte
+           else message_from_bytes(brut, policy=politique))
+    cle, masque = token.encode(), SHARE_TOKEN_MASK.encode()
+    touche = False
+    for part in msg.walk():
+        noms = {k for k, v in part.items()
+                if token in _entete_decode(v, politique)}
+        for nom in noms:
+            valeurs = [_entete_decode(v, politique).replace(token, SHARE_TOKEN_MASK)
+                       for v in part.get_all(nom)]
+            del part[nom]
+            for valeur in valeurs:
+                part[nom] = valeur
+            touche = True
+        if part.is_multipart():
+            continue
+        cte = str(part.get("Content-Transfer-Encoding") or "").strip().lower()
+        if cte not in ("base64", "quoted-printable"):
+            # 7bit, 8bit, binaire : le jeton y est en clair, déjà remplacé.
+            continue
+        donnees = part.get_payload(decode=True)
+        if not donnees or cle not in donnees:
+            continue
+        donnees = donnees.replace(cle, masque)
+        encode = base64.encodebytes if cte == "base64" else quopri.encodestring
+        part.set_payload(encode(donnees).decode("ascii"))
+        touche = True
+    if not touche:
+        return None
+    return msg.as_string() if texte else msg.as_bytes()
+
+
+def _courriel_sans_jeton(brut, token):
+    """Le courriel ``brut`` (str ou bytes) sans le jeton, là où un simple
+    remplacement ne le voit pas : une partie en base64 ou en quoted-printable
+    (une coupure douce tombe souvent au milieu d'un lien), un en-tête encodé.
+    Rend None quand rien n'y change ; lève si le courriel ne se récrit pas.
+
+    Un seul en-tête mal formé (``Resent-To: a:b:c;;;<>@@``) fait lever la
+    lecture moderne dès que les en-têtes sont parcourus. Le courriel est alors
+    relu en ``compat32``, chaque en-tête décodé à part : une pièce sans jeton
+    passe intacte, une pièce qui le porte est récrite. Elle n'est écartée que
+    si aucune des deux lectures ne la récrit."""
+    try:
+        return _courriel_relu_sans_jeton(brut, token, email_policy.SMTP)
+    except Exception:  # noqa: BLE001 — relue autrement juste en dessous
+        return _courriel_relu_sans_jeton(brut, token, _COMPAT32_CRLF)
+
+
+def _masque_meme_longueur(token):
+    """Le masque d'une pièce qui n'est pas un courriel : autant de caractères
+    que le jeton. Un PDF repère ses objets par leur position en octets (table
+    ``xref``) ; un masque plus court les décalerait tous et rendrait le
+    fichier illisible."""
+    return SHARE_TOKEN_MASK.ljust(len(token), "-")[:len(token)]
+
+
+def _contenu_sans_jeton(nom, contenu, token):
+    """Le contenu d'une pièce passée à ``message_post`` sans le jeton.
+
+    Une pièce qui ne porte pas le jeton est rendue telle quelle (le même
+    objet, octets intacts). Un courriel joint (``.eml`` comme l'original que
+    garde un serveur entrant, ou un message transféré) est aussi relu décodé,
+    et le jeton y devient ``SHARE_TOKEN_MASK``, comme dans le corps. Dans
+    toute autre pièce (un PDF, une image), le masque a la longueur du jeton :
+    la pièce garde sa taille. Rend None pour un courriel qu'aucune lecture ne
+    récrit (un mot encodé illisible peut cacher le jeton) : Odoo saute une
+    pièce sans contenu, et la règle passe avant la pièce."""
+    if isinstance(contenu, Message):
+        brut, courriel = contenu.as_bytes(), True
+    elif isinstance(contenu, (str, bytes)):
+        brut, courriel = contenu, (nom or "").lower().endswith(".eml")
+    else:
+        return contenu
+    # Un courriel joint se relit : le masque y est celui du corps. Toute autre
+    # pièce garde sa taille au caractère près (``_masque_meme_longueur``).
+    masque = SHARE_TOKEN_MASK if courriel else _masque_meme_longueur(token)
+    if isinstance(brut, str):
+        neuf = brut.replace(token, masque)
+    else:
+        neuf = brut.replace(token.encode(), masque.encode())
+    if courriel:
+        try:
+            neuf = _courriel_sans_jeton(neuf, token) or neuf
+        except Exception:  # noqa: BLE001 — un courriel mal formé ne doit pas fuir
+            _logger.warning("bf_securetransfer: pièce %r illisible comme "
+                            "courriel ; écartée du message", nom)
+            return None
+    if neuf == brut:
+        return contenu
+    return neuf
 
 
 class SecureTransfer(models.Model):
@@ -1258,6 +1380,11 @@ class SecureTransfer(models.Model):
         return rec_file
 
     # ------------------------------------------------------------------ finalize
+    # Privée (18.0.1.30.1) : sur un transfert actif, elle rend le lien
+    # complet. Tout usager interne lit les transferts ; par RPC, n'importe
+    # lequel obtenait ainsi le lien, sans trace au journal. Seuls les appels
+    # Python côté serveur l'atteignent (contrôleurs, ``action_send_now``).
+    @api.private
     def action_finalize(self, password=None):
         """Verify every file on S3 (HEAD: exists + exact size, ETag pinned),
         rotate the upload token, arm the expiry, activate and send the
@@ -1631,6 +1758,8 @@ class SecureTransfer(models.Model):
         self._log("otp_sent", actor=self.sender_email,
                   note=self._log_env()._("Confirmation code sent to the sender"))
 
+    # Privée (18.0.1.30.1), comme ``action_finalize`` : elle rend le même lien.
+    @api.private
     def confirm_sender_otp(self, code):
         """Verify the sender code and, on success, activate the transfer.
         Returns the same payload as finalize. Raises UserError on a bad or
@@ -2313,13 +2442,58 @@ class SecureTransfer(models.Model):
     # journaled reveal wizard. Anyone allowed to READ a transfer could read a
     # live link out of the chatter instead, and nothing recorded that they did.
     #
-    # When a recipient code holds the content, the link alone opens nothing, so
-    # the copy is harmless and is left in place. Without that code, the link IS
-    # the credential — it gets blotted out of everything the record retains.
+    # Depuis 18.0.1.30.0, aucune copie reprise ne garde le lien complet, code
+    # destinataire ou non. Avant, un transfert protégé par un code gardait son
+    # lien en clair au chatter (« le lien seul n'ouvre rien ») ; c'est de cette
+    # copie que la recopie vers « Sent » tirait le courriel entier. Le lien se
+    # lit désormais par « Révéler le lien », qui est journalisé, et nulle part
+    # ailleurs.
     def _keeps_share_link(self):
-        """Whether this transfer may retain its raw link in the chatter."""
+        """Whether this transfer may retain its raw link in the chatter.
+
+        Never, since 18.0.1.30.0. Kept as a hook for a module that would need it."""
         self.ensure_one()
-        return self._recipient_otp_required()
+        return False
+
+    def message_post(self, **kwargs):
+        """Masquer le lien de CE transfert dans tout message posté à son fil,
+        avant le stockage et avant les notifications.
+
+        Une réponse de destinataire cite le courriel de lien, jeton compris.
+        Quand l'adresse de la marque est le catchall que relève Odoo, la
+        réponse revient par In-Reply-To au fil du transfert, dont
+        l'expéditeur est abonné, et la notification partait avec le lien
+        complet (le caviardage d'après envoi saute un courriel en file). Les
+        courriels de lien eux-mêmes ne passent pas par ici (send_mail crée
+        le mail.mail directement) : ils gardent leur vrai lien jusqu'à
+        l'envoi.
+        """
+        if len(self) == 1:
+            token = self.sudo().token
+            if token:
+                for cle in ("body", "subject"):
+                    valeur = kwargs.get(cle)
+                    if valeur and token in valeur:
+                        kwargs[cle] = valeur.replace(token, SHARE_TOKEN_MASK)
+                # Les pièces aussi (18.0.1.30.1) : un serveur entrant réglé
+                # pour garder l'original joint ``original_email.eml``, qui
+                # porte la réponse entière, lien cité compris.
+                pieces = kwargs.get("attachments")
+                if pieces:
+                    kwargs["attachments"] = [
+                        self._piece_sans_jeton(piece, token) for piece in pieces]
+        return super().message_post(**kwargs)
+
+    @api.model
+    def _piece_sans_jeton(self, piece, token):
+        """Une pièce ``(nom, contenu[, info])`` de ``message_post`` sans le
+        jeton ; la même pièce quand il n'y est pas."""
+        if not isinstance(piece, (tuple, list)) or len(piece) not in (2, 3):
+            return piece
+        contenu = _contenu_sans_jeton(piece[0], piece[1], token)
+        if contenu is piece[1]:
+            return piece
+        return (piece[0], contenu, *piece[2:])
 
     def _redact_chatter_links(self, force=False):
         """Mask the share token in every message body retained on these
@@ -2360,9 +2534,42 @@ class SecureTransfer(models.Model):
                 rec._log(
                     "link_redacted", actor="system",
                     note=rec._log_env()._(
-                        "Share link masked in the transfer log (no "
-                        "recipient code guards access to it)."),
+                        "Share link masked in the transfer log."),
                 )
+        return rewritten
+
+    def _receipt_without_link(self, mail_id):
+        """Masquer le jeton dans l'accusé à l'expéditeur, avant qu'il parte.
+
+        L'expéditeur ne garde aucune copie complète du lien de
+        téléchargement du destinataire, même quand aucun destinataire n'a reçu
+        de courriel. Le gabarit livré ne porte plus le lien depuis la
+        18.0.1.30.0 ; ce garde tient la règle quand même pour un gabarit
+        retouché par le locataire, ou resté en arrière parce que la migration
+        n'a pas reconnu son corps. Le courriel est en file (``force_send=False``) :
+        son corps se récrit avant tout envoi. Rend le nombre de corps récrits.
+        """
+        self.ensure_one()
+        token = self.sudo().token
+        mail = self.env["mail.mail"].sudo().browse(mail_id).exists()
+        if not token or not mail:
+            return 0
+        rewritten = 0
+        if token in (mail.body_html or ""):
+            mail.body_html = mail.body_html.replace(token, SHARE_TOKEN_MASK)
+            rewritten += 1
+        if token in (mail.subject or ""):
+            mail.subject = mail.subject.replace(token, SHARE_TOKEN_MASK)
+            rewritten += 1
+        message = mail.mail_message_id
+        if message and token in (message.body or ""):
+            message.body = message.body.replace(token, SHARE_TOKEN_MASK)
+            rewritten += 1
+        if rewritten:
+            _logger.warning(
+                "bf_securetransfer: %s : l'accusé à l'expéditeur portait encore "
+                "le lien (gabarit retouché ou non migré) ; jeton masqué avant "
+                "l'envoi", self.name)
         return rewritten
 
     @api.model
@@ -2495,6 +2702,62 @@ class SecureTransfer(models.Model):
             return False
         return formataddr((self.sender_name or "", self.sender_email))
 
+    def _reply_to_brand(self):
+        """Reply-To des courriels de lien : l'adresse de la marque (18.0.1.30.0).
+
+        Avant, un envoi dont la marque répondait de l'expéditeur mettait
+        l'expéditeur en Reply-To (``_reply_to_sender``). Une réponse du
+        destinataire cite le courriel, lien complet compris, et le ramenait
+        dans la boîte de l'expéditeur : c'est une copie complète que la règle
+        interdit. La réponse va désormais à la boîte de la marque, comme le
+        From.
+
+        Ordre (18.0.1.30.1) : l'adresse de la marque, puis celle de la
+        société (``email_formatted`` : le courriel de sa fiche, à défaut son
+        catchall), puis le catchall du domaine d'alias de la société
+        (``catchall_formatted``). Ce sont des boîtes partagées : aucune n'est
+        traitée comme l'adresse personnelle de l'expéditeur, même quand il
+        écrit avec la même (société d'une personne, usager qui partage le
+        courriel de la société). Rend False s'il ne reste aucune boîte
+        partagée : le From retombe alors sur l'usager, et
+        ``_send_link_emails`` refuse l'envoi (``_reply_would_reach_sender``).
+        """
+        self.ensure_one()
+        societe = self.company_id.sudo()
+        for adresse in (self.brand_id.email_from, societe.email_formatted,
+                        societe.catchall_formatted):
+            adresse = (adresse or "").strip()
+            if adresse:
+                return adresse
+        return False
+
+    def _adresses_personnelles(self):
+        """Les adresses de ceux qui ne gardent aucune copie du lien :
+        l'expéditeur, l'opérateur du transfert et l'usager qui envoie.
+        Normalisées. L'usager système (OdooBot, sous lequel tournent les
+        tâches planifiées) n'est la boîte de personne : son adresse n'est pas
+        comptée, qu'il envoie ou qu'il soit l'opérateur."""
+        self.ensure_one()
+        usagers = self.sudo().operator_id | self.env.user.sudo()
+        adresses = [self.sender_email] + [
+            u.email for u in usagers if not u._is_superuser()]
+        return {email_normalize(a) for a in adresses if a} - {False}
+
+    def _reply_would_reach_sender(self):
+        """Vrai quand la réponse à un courriel de lien irait à une adresse
+        personnelle : aucune boîte partagée ne la reçoit (ni marque, ni
+        courriel de société, ni catchall : ``_reply_to_brand`` rend False),
+        et le From des gabarits (même expression, voir ``_brand_email_from``)
+        retombe sur l'usager, dont l'adresse est celle de l'expéditeur, de
+        l'usager qui envoie ou de l'opérateur (``_adresses_personnelles``).
+        Une boîte partagée n'est jamais ce cas, même quand elle est aussi
+        l'adresse de l'expéditeur."""
+        self.ensure_one()
+        if self._reply_to_brand():
+            return False
+        de = email_normalize(self._brand_email_from() or "")
+        return bool(de and de in self._adresses_personnelles())
+
     def _send_link_emails(self, recipients_only=False, only=None):
         """Queue the branded emails: the download link to EACH recipient (in
         that recipient's contact language when known) and the receipt to the
@@ -2559,7 +2822,7 @@ class SecureTransfer(models.Model):
             message_only = not rec.file_ids and rec._has_message()
             use_secure = (rec._recipient_otp_required() or message_only) and secure_tmpl
             tmpl = secure_tmpl if use_secure else link_tmpl
-            reply_to = rec._reply_to_sender()
+            reply_to = rec._reply_to_brand()
             contexte, mise_en_page = rec._mise_en_page_commune(tmpl) if tmpl else ({}, False)
             # Message à connaissance nulle : le lien des destinataires porte la
             # clé, qu'Odoo ne garde pas. « Je transmets le lien moi-même » :
@@ -2573,6 +2836,15 @@ class SecureTransfer(models.Model):
                 elif recipients:
                     zk_key = rec._zk_key_from_context()
             zk_mail_ids = []
+            if tmpl and recipients and not reply_to \
+                    and rec._reply_would_reach_sender():
+                # Aucune boîte partagée ne recevrait la réponse : elle irait
+                # à une adresse personnelle. La règle passe avant l'envoi.
+                raise UserError(_(
+                    "Replies to this link would reach a personal address, "
+                    "while the sender must keep no copy of the link: set a "
+                    "sending address on the brand, an email on the company, "
+                    "or an email domain, then send again."))
             if tmpl:
                 # One email per recipient so each renders in their own language.
                 for r in recipients:
@@ -2600,10 +2872,11 @@ class SecureTransfer(models.Model):
                 lang = rec._lang_for_email(rec.sender_email)
                 subject = rec.with_context(lang=lang)._email_subject_line("receipt")
                 ctx_accuse, mise_en_page_accuse = rec._mise_en_page_commune(receipt_tmpl)
-                receipt_tmpl.sudo().with_context(lang=lang, **ctx_accuse).send_mail(
+                receipt_id = receipt_tmpl.sudo().with_context(lang=lang, **ctx_accuse).send_mail(
                     rec.id, force_send=False,
                     email_values={"subject": subject} if subject else None,
                     email_layout_xmlid=mise_en_page_accuse)
+                rec._receipt_without_link(receipt_id)
             actor = rec.env.context.get("st_resend_actor")
             kind = rec.env.context.get("st_resend_kind")
             log_env = rec._log_env()
@@ -3057,6 +3330,40 @@ class SecureTransfer(models.Model):
             "context": {"default_transfer_id": self.id},
         }
 
+    def _link_shown_once(self):
+        """Vrai quand le lien n'est parti à personne par courriel et que
+        l'expéditeur doit le voir une fois à l'écran (18.0.1.30.0).
+
+        L'accusé ne porte plus le lien : sans cet écran, un envoi du backend
+        sans destinataire nommé (audience ouverte, mode lien seul) laissait
+        l'expéditeur sans son propre lien, et « Révéler le lien » est réservé
+        aux gestionnaires. Le message chiffré a déjà son écran à lui
+        (« Je transmets le lien moi-même ») : il n'entre pas ici."""
+        self.ensure_one()
+        return bool(not self.message_zk and self.state == "active"
+                    and (self.audience_mode == "open"
+                         or not self._recipient_list()))
+
+    def _action_link_once(self):
+        """L'écran qui montre le lien une fois, journalisé."""
+        self.ensure_one()
+        self._log("link_shown", actor=self.env.user.login,
+                  note=self._log_env()._(
+                      "Link shown once to the sender after sending from the "
+                      "backend; the receipt does not carry it."))
+        return {
+            "type": "ir.actions.client",
+            "name": _("Link of the transfer"),
+            "tag": "bf_securetransfer.zk_link",
+            "context": {"st_zk_key": False},
+            "params": {
+                "url": self._share_url(),
+                "plain": True,
+                "transfer_id": self.id,
+                "name": self.name,
+            },
+        }
+
     def action_send_now(self):
         """Envoyer un brouillon gardé : même chemin que l'assistant.
 
@@ -3072,6 +3379,8 @@ class SecureTransfer(models.Model):
         if not self.file_ids and not self._has_message():
             raise UserError(_("Add at least one file or a message."))
         self.sudo().action_finalize()
+        if self._link_shown_once():
+            return self.sudo()._action_link_once()
         return {
             "type": "ir.actions.act_window",
             "name": _("Secure transfer"),

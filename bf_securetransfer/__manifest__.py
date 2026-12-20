@@ -60,7 +60,27 @@
     #   et sur la cellule du nom seulement) ; à 390 px, la carte faisait
     #   486 px. Gabarits noupdate : chaque langue en base est récrite par la
     #   migration (end-) ; les catalogues suivent.
-    'version': '18.0.1.29.1',
+    # 18.0.1.30.0: l'expéditeur ne garde aucune copie complète du lien du
+    #   destinataire. L'accusé ne porte plus le lien ; sans destinataire nommé,
+    #   le lien est montré une fois à l'écran (journal `link_shown`). Le chatter
+    #   masque le lien toujours, code destinataire ou non ; `message_post` masque
+    #   le jeton du transfert avant stockage et notification. Reply-To = la
+    #   marque. Gabarit noupdate : l'accusé est récrit par la migration (end-).
+    # 18.0.1.30.1: les fuites du lien vers l'expéditeur, fermées.
+    #   `action_finalize` et `confirm_sender_otp` sont privées (@api.private) :
+    #   par RPC, tout usager interne obtenait le lien d'un transfert actif.
+    #   L'écran « une fois » retire le lien de la copie de l'action que
+    #   l'onglet range dans sessionStorage. Le Reply-To se replie sur le
+    #   catchall de la société ; la marque, la société et le catchall sont des
+    #   boîtes partagées, gardées même quand l'expéditeur écrit avec la même
+    #   adresse. Sans boîte partagée, un envoi dont le From serait une adresse
+    #   personnelle (expéditeur, usager, opérateur) est refusé. `message_post`
+    #   masque aussi le jeton dans les pièces : un .eml relu décodé (en
+    #   compat32 si un en-tête est mal formé), toute autre pièce avec un
+    #   masque de même longueur. Migration (end-) : la cellule du nom de
+    #   fichier de l'accusé reçoit le style de coupure là où la 18.0.1.29.1
+    #   ne l'a pas posé.
+    'version': '18.0.1.30.1',
     'category': 'Website',
     'summary': "Transfert de fichiers sécurisé : téléversement direct navigateur → S3, "
                "liens tokenisés avec expiration et mot de passe, journal d'accès "

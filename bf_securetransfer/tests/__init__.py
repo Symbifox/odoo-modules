@@ -34,3 +34,5 @@ from . import test_mise_en_page_commune
 from . import test_zk
 from . import test_origine_fiche
 from . import test_telephone
+from . import test_accuse_sans_lien
+from . import test_rpc_prive

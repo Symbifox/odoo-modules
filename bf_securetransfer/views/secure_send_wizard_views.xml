@@ -73,7 +73,7 @@
                 </group>
                 <group string="Open audience" invisible="audience_mode != 'open'">
                     <div class="alert alert-warning" role="alert" colspan="2">
-                        The link will be sent <strong>to no one</strong>: you receive it in your receipt and you share it yourself. Each person who opens it enters their email (or mobile), receives a code, and only reaches the content after confirming it. Their identity is recorded in the log and stamped on the downloaded PDFs.
+                        The link will be sent <strong>to no one</strong>: it is shown to you once, right after sending, and you share it yourself. Each person who opens it enters their email (or mobile), receives a code, and only reaches the content after confirming it. Their identity is recorded in the log and stamped on the downloaded PDFs.
                     </div>
                     <field name="audience_max"
                            placeholder="0 = brand value"/>

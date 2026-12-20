@@ -186,7 +186,6 @@
                 <t t-set="primary" t-value="visuals['primary']"/>
                 <t t-set="dark" t-value="visuals['dark']"/>
                 <t t-set="logo_src" t-value="visuals['logo_url'] and (visuals['logo_url'].startswith('http') and visuals['logo_url'] or base + visuals['logo_url']) or False"/>
-                <t t-set="share" t-value="object._share_url()"/>
 <t t-set="commune" t-value="ctx.get('bf_mise_en_page_commune')"></t>
 <t t-set="bouton" t-value="dark if commune else primary"></t>
 <t t-set="contenu">
@@ -204,13 +203,6 @@
                                 </tr>
                             </tbody>
                         </table>
-                        <p style="margin:24px 0;">
-                            <a t-att-href="share"
-                               t-attf-style="background-color:#{bouton}; color:#ffffff; text-decoration:none; padding:12px 26px; border-radius:8px; font-weight:600; display:inline-block;">
-                                View the transfer</a>
-                        </p>
-                        <p style="color:#777; font-size:12px;">Share link:<br/>
-                            <a t-att-href="share" t-out="share" style="word-break:break-word;overflow-wrap:anywhere;"/></p>
                         <p t-if="object.has_password" style="color:#777; font-size:12px;">
                             Reminder: this transfer is password-protected. Share it with the recipients through another channel (phone, text…), never by email.</p>
                         <p>Expiry date: <strong t-out="format_date(object.expiry_date, lang_code=object.locale)"/> (the files will then be deleted automatically and permanently).</p>

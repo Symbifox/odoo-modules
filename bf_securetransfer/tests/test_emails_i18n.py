@@ -155,8 +155,9 @@ class TestEmailsI18n(BaseNeuve, TransactionCase):
 
     # -------------------------------------------------------------- 2. accusé expéditeur
     def test_receipt_goes_to_sender_only(self):
-        """Si ça casse : l'expéditeur ne reçoit plus la preuve d'envoi ni le
-        lien de partage — il n'a aucun moyen de retrouver son transfert."""
+        """Si ça casse : l'expéditeur ne reçoit plus la preuve d'envoi. Elle
+        ne porte plus le lien de partage (18.0.1.30.0) : le bouton « Consulter le
+        transfert » en est absent."""
         t = self._create(recipient_emails="dest@example.com")
         self._finalize_with_file(t)
 
@@ -168,7 +169,8 @@ class TestEmailsI18n(BaseNeuve, TransactionCase):
         self.assertIn(t.name, receipt.subject or "")
         # Marqueurs propres au gabarit mail_template_transfer_receipt.
         self.assertIn("Transfert envoyé", receipt.body_html or "")
-        self.assertIn("Consulter le transfert", receipt.body_html or "")
+        self.assertNotIn("Consulter le transfert", receipt.body_html or "")
+        self.assertNotIn(t.sudo().token, receipt.body_html or "")
         # …et absents du gabarit destinataire, pour prouver qu'ils diffèrent.
         to_recipient = self._new_mails().filtered(
             lambda m: (m.email_to or "").strip() == "dest@example.com")
@@ -240,7 +242,10 @@ class TestEmailsI18n(BaseNeuve, TransactionCase):
         expected = "https://secrets.i18n-test.example/s/" + t.sudo().token
         new = self._new_mails()
         self.assertEqual(len(new), 2)
-        for m in new:
+        # L'accusé à l'expéditeur ne porte plus le lien.
+        liens = new.filtered(lambda m: (m.email_to or "").strip() == "dest@example.com")
+        self.assertEqual(len(liens), 1)
+        for m in liens:
             self.assertIn(expected, m.body_html or "",
                           "le lien de marque manque dans %s" % m.email_to)
         base_url = (self.env["ir.config_parameter"].sudo()

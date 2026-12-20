@@ -35,6 +35,8 @@ from unittest.mock import MagicMock, patch
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+from .common import adresse_de_marque
+
 S3_MOD = "odoo.addons.bf_securetransfer.models.s3"
 
 
@@ -208,6 +210,9 @@ class TestEnvoiIndividuel(TransactionCase):
     def test_la_relance_ne_touche_qu_une_personne(self):
         """`action_resend_emails` repart vers TOUT le monde. Le bouton par
         ligne est le geste que la demande réclamait."""
+        # Une boîte partagée : sans elle, le From de la relance serait
+        # l'adresse personnelle du gestionnaire, et l'envoi est refusé.
+        adresse_de_marque(self.brand)
         t = self._active("un@example.com, deux@example.com, trois@example.com")
         self._mails_before = self.Mail.search([])
         ligne = t.audience_ids.filtered(lambda a: a.email == "deux@example.com")
@@ -223,6 +228,9 @@ class TestEnvoiIndividuel(TransactionCase):
         """« Lien renvoyé à tout le monde » sur la relance d'une personne
         rendrait le journal inutilisable pour la seule question qu'on lui
         pose : qui a été relancé, et quand."""
+        # Une boîte partagée : sans elle, le From de la relance serait
+        # l'adresse personnelle du gestionnaire, et l'envoi est refusé.
+        adresse_de_marque(self.brand)
         t = self._active("un@example.com, deux@example.com")
         ligne = t.audience_ids.filtered(lambda a: a.email == "deux@example.com")
         ligne.with_user(self._manager()).action_resend_link()

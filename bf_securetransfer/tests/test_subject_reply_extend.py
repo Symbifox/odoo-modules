@@ -6,8 +6,8 @@ personne ne les surveille :
 * **l'objet** part dans un en-tête de courriel — donc il doit être nettoyé
   (CR/LF) et il doit rester HORS des portes (mot de passe, code destinataire),
   puisqu'il est justement la ligne qui dit au destinataire de quoi il s'agit ;
-* le **Reply-To** doit désigner l'expéditeur humain, sinon une réponse atterrit
-  dans la boîte de marque et personne ne la voit ;
+* le **Reply-To** désigne la boîte de la marque, jamais l'expéditeur : une
+  réponse cite le lien complet et le lui ramènerait ;
 * la **prolongation** doit rester sur la grille de durées offerte par la
   marque : c'est cette grille qui fixe le filet de cycle de vie du seau, et une
   date hors grille promet un jour que le fournisseur de stockage ne tiendra pas.
@@ -212,24 +212,24 @@ class TestSubjectReplyExtend(BaseNeuve, TransactionCase):
         self._finalize_with_file(t)
         mail = self._to("dest@example.com")
         self.assertEqual(len(mail), 1)
-        self.assertFalse(mail.reply_to,
-                         "Reply-To posé sur une marque qui accepte n'importe "
-                         "quel expéditeur : %r" % mail.reply_to)
+        self.assertNotIn("sender@example.com", mail.reply_to or "",
+                         "Reply-To vers l'expéditeur sur une marque qui accepte "
+                         "n'importe quel expéditeur : %r" % mail.reply_to)
 
-    def test_reply_to_is_set_when_the_brand_vouches_for_the_sender(self):
-        """Une liste d'expéditeurs, c'est l'opérateur qui dit qu'il répond de
-        qui la franchit."""
+    def test_reply_to_is_the_brand_even_when_it_vouches_for_the_sender(self):
+        """Une réponse cite le lien complet. Même quand la marque
+        répond de l'expéditeur, elle revient à la marque, pas à lui."""
         self.brand.sudo().write({"sender_allowlist": "@example.com"})
         t = self._create(subject="Baux 2026")
         self._finalize_with_file(t)
         mail = self._to("dest@example.com")
-        self.assertIn("sender@example.com", mail.reply_to or "")
-        self.assertIn("Test Sender", mail.reply_to or "")
+        self.assertNotIn("sender@example.com", mail.reply_to or "")
+        self.assertEqual(mail.reply_to, t._reply_to_brand())
         # Le From reste la marque : seul l'en-tête de courtoisie bouge, donc
         # SPF/DKIM/DMARC ne sont pas touchés.
         self.assertNotIn("sender@example.com", mail.email_from or "")
 
-    def test_reply_to_is_set_on_a_drop_page(self):
+    def test_reply_to_on_a_drop_page_is_not_the_depositor(self):
         """Le cas pour lequel l'en-tête existe : un dépôt ne peut atteindre que
         le propriétaire de la page, qui l'a demandé — répondre au déposant n'a
         aucune valeur d'hameçonnage."""
@@ -245,15 +245,17 @@ class TestSubjectReplyExtend(BaseNeuve, TransactionCase):
         self._finalize_with_file(t)
         mail = self._to("proprio@example.com")
         self.assertEqual(len(mail), 1)
-        self.assertIn("depot@ailleurs.com", mail.reply_to or "")
+        # Le déposant est l'expéditeur ; la réponse du propriétaire
+        # citerait le lien de la page, elle revient à la marque.
+        self.assertNotIn("depot@ailleurs.com", mail.reply_to or "")
 
-    def test_reply_to_is_set_for_a_backend_send(self):
+    def test_reply_to_for_a_backend_send_is_not_the_sender(self):
         """Un envoi parti du backend vient d'un utilisateur interne."""
         t = self._create(subject="")
         t.sudo().ip_created = "backend"
         self._finalize_with_file(t)
         mail = self._to("dest@example.com")
-        self.assertIn("sender@example.com", mail.reply_to or "")
+        self.assertNotIn("sender@example.com", mail.reply_to or "")
 
     # ================================================== bureau d'abus (1.17.2)
     def test_abuse_desk_uses_the_tenant_setting_first(self):

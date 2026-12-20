@@ -57,6 +57,7 @@ class SecureTransferAccessLog(models.Model):
             ("integrity_mismatch", "Integrity compromised (ETag)"),
             ("abuse_report", "Abuse report"),
             ("link_revealed", "Link revealed (manager)"),
+            ("link_shown", "Link shown once to the sender"),
             ("link_redacted", "Link masked in the log"),
             ("otp_forced", "Recipient code required after the fact"),
             ("audience_requested", "Identity declared (open audience)"),

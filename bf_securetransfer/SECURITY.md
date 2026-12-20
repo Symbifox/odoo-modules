@@ -31,6 +31,14 @@ the S3 bucket (presigned URLs) and come back through a 302 redirect.
   revealing a link goes through a dedicated wizard and is **written to the log**.
 - **ACLs**: the public has **no** model access — everything goes through
   `sudo()` behind the token check in the controllers.
+- 🔴 **Fixed in 18.0.1.30.1.** `action_finalize` and `confirm_sender_otp`
+  return the public API payload, full link included, for an active transfer.
+  Every internal user reads the transfers, so any of them could obtain the
+  link of any active transfer by RPC, with nothing in the log. Both are now
+  `@api.private`: `/web/dataset/call_kw`, `/web/dataset/call_button` and
+  XML-RPC `execute_kw` refuse them, for every user, the transfer's own sender
+  included. Only server-side Python reaches them (the public controllers, the
+  "Send" button of a kept draft).
 
 - **A token that opens nothing gets one of two answers, not one.** Neither
   discloses metadata, but they are distinguishable from each other:
@@ -93,13 +101,31 @@ the S3 bucket (presigned URLs) and come back through a 302 redirect.
   ≤ 255); the mimetype is determined **server-side**.
 - **Kill switches**: `public_upload_enabled` (the send page) and the
   `suspended` state per transfer (abuse reported).
-- **Conditional `Reply-To`.** The header points at the human sender — but
-  **only** where the destination is not theirs to choose: a drop page
-  (`fixed_recipient`, so the mail can only ever reach the page owner), a brand
-  or instance whose **sender allow-list is set**, or a send originated in the
-  back office. On a brand that accepts any sender it is **not** set: the reply
-  must come back to the brand mailbox, which is the only place such abuse shows
-  up. The `From` always stays the brand — SPF/DKIM/DMARC untouched.
+- **`Reply-To` to the brand** (since 18.0.1.30.0; conditional from 18.0.1.17.1
+  to 18.0.1.29.x). Link emails carry the brand mailbox (failing that, the
+  company's email, then the catchall of the company's email domain) as
+  `Reply-To`, **never** the human sender's own mailbox: a reply quotes the full
+  link, and the sender keeps no copy of it. These are **shared mailboxes**
+  (18.0.1.30.1): one of them is never treated as the sender's personal address,
+  even when the sender writes from the same address (a one-person company, a
+  user who shares the company's email); it stays the `Reply-To`. When no shared
+  mailbox is left, the `From` falls back to the sending user's own address; if
+  that address is the sender's, the sending user's or the transfer operator's
+  (a personal address), the send is **refused** rather than sent. The system
+  user that runs scheduled actions is nobody's mailbox and does not count. A
+  reply that comes back to the transfer's thread is masked there before
+  followers are notified, body, subject and attachments: an attached email (the original
+  `.eml` an incoming server keeps) is read decoded, and read again header by
+  header (`compat32`) when one of its headers is malformed; any other
+  attachment gets a mask of the token's exact length, so a PDF keeps its size
+  and byte offsets. On a drop page, the owner who replies therefore no longer
+  reaches the depositor that way. The `From` is unchanged (the brand, failing
+  that the company, failing that the user) — SPF/DKIM/DMARC untouched.
+- ⚠ **Shared mailbox, known limit.** Whoever reads the shared mailbox sees
+  the replies that quote the link, and so do delivery-failure notices: when no
+  email domain sets a bounce address, the envelope sender (`Return-Path`) is
+  the `From`, the brand or company mailbox, and a bounce usually quotes the
+  message. Keep that mailbox to people allowed to see the transfers.
 
 ### Fields that end up in a mail header
 

@@ -6,10 +6,10 @@ around both: ``mail.template.send_mail`` stores the rendered body on the record,
 so the live link sat there in clear, readable by anyone allowed to read the
 transfer, and nothing in the Loi 25 trail said they had read it.
 
-The rule under test: a link that no recipient code gates IS the credential, so
-it must not survive in what the record keeps. A link held behind a code opens
-nothing on its own and is left alone — and the predicate is re-read on every
-sweep, so turning the instance-wide setting off later blots the old messages.
+The rule under test: the link must not survive in what the record keeps. Until
+18.0.1.30.0 a link held behind a recipient code was left in clear (« it opens nothing
+on its own »); since then it is masked too, because that retained copy is what
+the copy to « Sent » lifted whole into the sender's mailbox.
 
 The companion feature is the retroactive gate: arming the recipient code on a
 transfer that is already out, which is what makes the rule
@@ -145,34 +145,42 @@ class TestChatterLinkRetention(BaseNeuve, TransactionCase):
         for mail in mails.exists():
             self.assertNotIn(token, mail.body_html or "")
 
-    def test_a_gated_link_is_left_alone(self):
-        """A link held behind a recipient code opens nothing on its own, so the
-        operator keeps the convenience of reading it from the chatter. Masking
-        it anyway would be a change nobody asked for."""
+    def test_a_gated_link_is_masked_too(self):
+        """A recipient code does not make a retained copy acceptable.
+        The sender keeps no full copy of the recipient's link, and the copy to
+        « Sent » reads its body from here."""
         transfer = self._sent_transfer(force_recipient_otp=True)
         self._deliver(transfer)
-        self.assertTrue(
+        self.assertFalse(
             self._has_token(transfer),
-            "the link was masked even though a recipient code gates it")
-        self.assertNotIn("link_redacted",
-                         transfer.access_log_ids.mapped("action"))
+            "the link survived in the chatter of a code-gated transfer")
+        self.assertIn("link_redacted",
+                      transfer.access_log_ids.mapped("action"))
 
-    def test_dropping_the_instance_gate_blots_the_old_messages(self):
-        """The instance-wide setting is what protected these transfers. The day
-        it is turned off, every link it was covering becomes a live credential
-        sitting in a chatter — the sweep must catch up, not only apply to new
-        sends."""
+    def test_the_instance_gate_does_not_keep_the_link_either(self):
+        """The instance-wide setting no longer spares the retained
+        copy, at send time or in the sweep."""
         self.env["ir.config_parameter"].sudo().set_param(
             "bf_securetransfer.require_recipient_otp", "1")
         transfer = self._sent_transfer()
         self._deliver(transfer)
+        self.assertFalse(self._has_token(transfer))
+
+    def test_the_sweep_catches_a_link_left_by_an_older_version(self):
+        """Before 18.0.1.30.0 a gated transfer kept its link: the hourly sweep must
+        blot those old copies, not only new sends."""
+        transfer = self._sent_transfer(force_recipient_otp=True)
+        self._deliver(transfer)
+        token = transfer.sudo().token
+        self.env["mail.message"].sudo().create({
+            "model": transfer._name, "res_id": transfer.id,
+            "message_type": "comment",
+            "body": "Lien : %s/s/%s" % ("https://x.test", token)})
         self.assertTrue(self._has_token(transfer))
-        self.env["ir.config_parameter"].sudo().set_param(
-            "bf_securetransfer.require_recipient_otp", "0")
         self.env["secure.transfer"]._cron_redact_chatter_links()
         self.assertFalse(
             self._has_token(transfer),
-            "the sweep did not re-evaluate the gate for older messages")
+            "the sweep left a link retained by an older version")
 
     def test_redaction_is_idempotent(self):
         """The sweep runs hourly for the life of the record: a second pass must
@@ -183,11 +191,12 @@ class TestChatterLinkRetention(BaseNeuve, TransactionCase):
         self.assertEqual(transfer._redact_chatter_links(), 0)
         self.assertEqual(len(transfer.access_log_ids), before)
 
-    def test_force_masks_a_gated_transfer_too(self):
-        """The escape hatch for an operator who wants nothing retained, gate or
-        no gate."""
+    def test_force_still_masks(self):
+        """``force`` stays for a module that overrides ``_keeps_share_link``."""
         transfer = self._sent_transfer(force_recipient_otp=True)
+        self.patch(type(transfer), "_keeps_share_link", lambda self: True)
         self._deliver(transfer)
+        self.assertTrue(self._has_token(transfer))
         self.assertTrue(transfer._redact_chatter_links(force=True))
         self.assertFalse(self._has_token(transfer))
 

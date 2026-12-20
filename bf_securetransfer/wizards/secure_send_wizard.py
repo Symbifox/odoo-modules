@@ -820,6 +820,10 @@ class SecureSendWizard(models.TransientModel):
                     "name": transfer.name,
                 },
             }
+        if transfer._link_shown_once():
+            # L'accusé ne porte plus le lien ; sans destinataire
+            # nommé, c'est ici que l'expéditeur le voit, une fois.
+            return transfer._action_link_once()
         return {
             "type": "ir.actions.act_window",
             "name": _("Secure transfer"),

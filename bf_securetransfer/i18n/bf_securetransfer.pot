@@ -622,7 +622,6 @@ msgid ""
 "                <t t-set=\"primary\" t-value=\"visuals['primary']\"/>\n"
 "                <t t-set=\"dark\" t-value=\"visuals['dark']\"/>\n"
 "                <t t-set=\"logo_src\" t-value=\"visuals['logo_url'] and (visuals['logo_url'].startswith('http') and visuals['logo_url'] or base + visuals['logo_url']) or False\"/>\n"
-"                <t t-set=\"share\" t-value=\"object._share_url()\"/>\n"
 "<t t-set=\"commune\" t-value=\"ctx.get('bf_mise_en_page_commune')\"></t>\n"
 "<t t-set=\"bouton\" t-value=\"dark if commune else primary\"></t>\n"
 "<t t-set=\"contenu\">\n"
@@ -639,12 +638,6 @@ msgid ""
 "                                </tr>\n"
 "                            </tbody>\n"
 "                        </table>\n"
-"                        <p style=\"margin:24px 0;\">\n"
-"                            <a t-att-href=\"share\" t-attf-style=\"background-color:#{bouton}; color:#ffffff; text-decoration:none; padding:12px 26px; border-radius:8px; font-weight:600; display:inline-block;\">\n"
-"                                View the transfer</a>\n"
-"                        </p>\n"
-"                        <p style=\"color:#777; font-size:12px;\">Share link:<br/>\n"
-"                            <a t-att-href=\"share\" t-out=\"share\" style=\"word-break:break-word;overflow-wrap:anywhere;\"/></p>\n"
 "                        <p t-if=\"object.has_password\" style=\"color:#777; font-size:12px;\">\n"
 "                            Reminder: this transfer is password-protected. Share it with the recipients through another channel (phone, text…), never by email.</p>\n"
 "                        <p>Expiry date: <strong t-out=\"format_date(object.expiry_date, lang_code=object.locale)\"/> (the files will then be deleted automatically and permanently).</p>\n"
@@ -4130,6 +4123,15 @@ msgid ""
 msgstr ""
 
 #. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid ""
+"Replies to this link would reach a personal address, while the sender must "
+"keep no copy of the link: set a sending address on the brand, an email on "
+"the company, or an email domain, then send again."
+msgstr ""
+
+#. module: bf_securetransfer
 #: model_terms:ir.ui.view,arch_db:bf_securetransfer.page_download
 msgid "Report abuse"
 msgstr ""
@@ -4743,9 +4745,7 @@ msgstr ""
 #. module: bf_securetransfer
 #. odoo-python
 #: code:addons/bf_securetransfer/models/secure_transfer.py:0
-msgid ""
-"Share link masked in the transfer log (no recipient code guards access to "
-"it)."
+msgid "Share link masked in the transfer log."
 msgstr ""
 
 #. module: bf_securetransfer
@@ -5279,8 +5279,9 @@ msgstr ""
 #. module: bf_securetransfer
 #: model_terms:ir.ui.view,arch_db:bf_securetransfer.secure_send_wizard_view_form
 msgid ""
-"The link will be sent <strong>to no one</strong>: you receive it in your "
-"receipt and you share it yourself. Each person who opens it enters their "
+"The link will be sent <strong>to no one</strong>: it is shown to you once, "
+"right after sending, and you share it yourself. Each person who opens it "
+"enters their "
 "email (or mobile), receives a code, and only reaches the content after "
 "confirming it. Their identity is recorded in the log and stamped on the "
 "downloaded PDFs."
@@ -7222,4 +7223,52 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_securetransfer/models/secure_transfer_origin.py:0
 msgid "The origin of a transfer is set by Odoo only."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-javascript
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+#: code:addons/bf_securetransfer/static/src/zk/zk_link_action.xml:0
+msgid "Link of the transfer"
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-javascript
+#: code:addons/bf_securetransfer/static/src/zk/zk_link_action.xml:0
+msgid ""
+"This link is shown only once, here: the receipt you receive does not "
+"carry it. Copy it now and share it yourself. Afterwards, only a "
+"manager can reveal it again, and that is logged."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-python
+#: code:addons/bf_securetransfer/models/secure_transfer.py:0
+msgid ""
+"Link shown once to the sender after sending from the backend; the "
+"receipt does not carry it."
+msgstr ""
+
+#. module: bf_securetransfer
+#: model:ir.model.fields.selection,name:bf_securetransfer.selection__secure_transfer_access_log__action__link_shown
+msgid "Link shown once to the sender"
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-javascript
+#: code:addons/bf_securetransfer/static/src/zk/zk_link_action.xml:0
+msgid ""
+"This link was already shown and is no longer in this page. A manager "
+"can reveal it again from the transfer, and that is logged."
+msgstr ""
+
+#. module: bf_securetransfer
+#. odoo-javascript
+#: code:addons/bf_securetransfer/static/src/zk/zk_link_action.xml:0
+msgid ""
+"This page was reloaded and no longer holds the link. For a message "
+"encrypted in the browser, its key is lost: expire the transfer and "
+"send the message again. Otherwise, a manager can reveal the link from "
+"the transfer, and that is logged."
 msgstr ""

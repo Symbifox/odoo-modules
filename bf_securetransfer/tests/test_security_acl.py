@@ -168,12 +168,16 @@ class TestSecurityAcl(BaseNeuve, TransactionCase):
             get_public_method(t.with_user(self.reader), "_send_recipient_otp")
 
     def test_public_api_methods_are_reachable_by_design(self):
-        """The other side of the coin: the three genuinely public entry points
-        must stay callable, or the public page breaks."""
+        """The other side of the coin: ``api_create`` stays callable. The two
+        that return the full link of an active transfer are private since
+        18.0.1.30.1 (``@api.private``): the public page reaches them through
+        its controllers, in Python, never over RPC."""
         from odoo.service.model import get_public_method
         t = self._active()
-        for name in ("api_create", "action_finalize", "confirm_sender_otp"):
-            get_public_method(t.with_user(self.manager), name)
+        get_public_method(t.with_user(self.manager), "api_create")
+        for name in ("action_finalize", "confirm_sender_otp"):
+            with self.assertRaises(AccessError):
+                get_public_method(t.with_user(self.manager), name)
 
     def test_mpu_sign_refuses_a_bare_string(self):
         """`mpu_sign` is RPC surface (no leading underscore). A bare string
