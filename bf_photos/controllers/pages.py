@@ -3,8 +3,10 @@
 A visitor never reaches Nextcloud: the page and each image come from Odoo. The photos in
 their rows, and a travel journal's cover, are the page's own reduced copies
 (18.0.13.1.0), made once from Nextcloud's preview and written again without any metadata, so
-without the location; the large photo of the viewer is Nextcloud's preview passed on. No
-share link exposes the original.
+without the location; the large photo of the viewer is Nextcloud's preview passed on. A photo
+Nextcloud gives no preview of (18.0.13.2.0: above its limits, a 108 MP JPEG) is read whole by
+Odoo and reduced there, the viewer's photo included, kept like the others. No share link
+exposes the original.
 """
 import xml.etree.ElementTree as ET
 from datetime import timezone
@@ -20,7 +22,7 @@ from odoo.http import request
 
 from ..models.bf_photo_contribution import RETOUCHED_STATES
 from ..models.bf_photo_page import (
-    HOST_PARAM, MAP_DECIMALS, RENDER_BUDGET, PHOTO_EXT, REDUCED, SIZES, clean_path, map_round,
+    HOST_PARAM, MAP_DECIMALS, RENDER_BUDGET, PHOTO_EXT, SIZES, clean_path, map_round,
 )
 
 # A reduced copy's address carries its key: once the bytes change, so does the address, and a
@@ -178,12 +180,22 @@ class BfPhotoPages(http.Controller):
     def private_page(self, token, **kw):
         return self._render(self._page(token, private=True), token, private=True)
 
+    @staticmethod
+    def _no_copy():
+        """A 404 that keeps what the visit wrote: the memory of an original that could not be
+        reduced (raising NotFound would roll it back, and the next visit would read it again)."""
+        headers = dict(HEADERS)
+        headers["Cache-Control"] = "no-store"
+        return request.make_response(b"", headers=list(headers.items()), status=404)
+
     @http.route("/photos/r/<int:line_id>/<string:variant>/<string:version>/<string:kind>/<string:key>",
                 type="http", auth="public", methods=["GET"], sitemap=False)
     def reduced(self, line_id, variant, version, kind, key, **kw):
         """A page's reduced copy of one of its photos: made on the first visit that asks for it,
         then served from Odoo, without waiting on Nextcloud."""
-        if variant not in REDUCED or kind not in ("s", "p") or len(version) > 40:
+        # "v", the viewer's copy, is made by the viewer's own address only, for a photo without a
+        # preview: never on demand here, where any photo of the page could be given one
+        if variant not in ("t", "c") or kind not in ("s", "p") or len(version) > 40:
             raise NotFound()
         private = kind == "s"
         page = self._page(key, private=private)
@@ -192,7 +204,7 @@ class BfPhotoPages(http.Controller):
             raise NotFound()
         data, current = line.sudo()._reduced(variant)
         if not data:
-            raise NotFound()
+            return self._no_copy()
         headers = dict(HEADERS)
         headers["ETag"] = f'"{current}"'
         # the address of the bytes they are: kept a year by the visitor's own browser; a week only
@@ -222,7 +234,15 @@ class BfPhotoPages(http.Controller):
         if not line:
             raise NotFound()
         fid = line._fileid()
-        preview = fid and page._nc_preview(fid, size)
+        preview, refused = page._nc_preview_answer(fid, size) if fid else (False, False)
+        if not preview and (refused or line.sudo().view_key):
+            # Nextcloud refuses a preview of a photo it has (18.0.13.2.0: above its limits): the
+            # page's own copy, made once from the photo itself, so a visitor never has it read
+            # again; kept, it is served while Nextcloud is down too
+            data, _key = line.sudo()._reduced("v", preview_refused=refused)
+            if not data:
+                return self._no_copy()
+            preview = (data, "image/webp")
         if not preview:
             raise NotFound()
         content, ctype = preview

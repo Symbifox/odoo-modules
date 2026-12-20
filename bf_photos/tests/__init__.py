@@ -8,3 +8,5 @@ from . import test_lot11
 from . import test_lot12
 from . import test_lot13
 from . import test_lot13_1
+from . import test_lot13_2
+from . import test_lot14

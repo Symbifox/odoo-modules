@@ -5,8 +5,10 @@ import logging
 import posixpath
 import re
 import secrets
+import tempfile
 import time
 import unicodedata
+import warnings
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote, unquote, urlsplit
@@ -64,8 +66,27 @@ MAP_DECIMALS = 2
 # Nextcloud's preview (already without metadata) and written again without any: a visit no
 # longer waits on Nextcloud for every photo. "t" is the photo in its row, "c" the cover of a
 # page that has one. (box it fits in, preview asked of Nextcloud, WebP quality)
-REDUCED = {"t": ((1600, 640), 1536, 78), "c": ((2400, 1600), 2048, 80)}
-REDUCED_FIELD = {"t": "thumb", "c": "cover"}  # the line's fields: <name>, <name>_key, <name>_etag
+REDUCED = {"t": ((1600, 640), 1536, 78), "c": ((2400, 1600), 2048, 80), "v": ((2048, 2048), 2048, 82)}
+REDUCED_FIELD = {"t": "thumb", "c": "cover", "v": "view"}  # the line's fields: <name>, <name>_key, <name>_etag
+# every field of every copy, emptied together when the file changes
+COPY_FIELDS = tuple(f"{name}{suffix}" for name in REDUCED_FIELD.values() for suffix in ("", "_key", "_etag"))
+# 18.0.13.2.0: a photo Nextcloud refuses a preview of (a 404: above its limits, a 108 MP JPEG
+# needs 432 MB where it allows 192 by default, a file over 50 MB is not even tried) is read whole
+# and reduced here; Nextcloud down or slow (no answer, a 5xx) never sends a visit to the original.
+# A baseline JPEG is decoded at a reduced scale (draft): about the memory of the reduced size. A
+# progressive one keeps the whole image's coefficients while it decodes: smaller, it is refused
+# above ORIGINAL_MAX_PROGRESSIVE_PIXELS. "v" is the viewer's large photo, kept only for such a
+# photo: the others' still come from Nextcloud's preview, as before.
+ORIGINAL_EXT = (".jpg", ".jpeg")
+ORIGINAL_FORMATS = ("JPEG",)  # a JPEG that carries a second image (MPO) opens as a JPEG too
+ORIGINAL_MAX_BYTES = 128 * 1024 * 1024
+ORIGINAL_MAX_PIXELS = 120_000_000  # a 108 MP photo, not a 200 MP one (Pillow refuses those anyway)
+ORIGINAL_MAX_PROGRESSIVE_PIXELS = 50_000_000
+ORIGINAL_HEAD = 256 * 1024  # enough for a phone JPEG's size to be read before the rest
+# An original that could not be reduced is not read again for that version of the file before
+# this delay: a visitor cannot make Odoo read it again and again
+ORIGINAL_RETRY = timedelta(hours=6)
+ORIGINAL_FIELDS = ("original_refused_on", "original_refused_etag")
 # A photo Nextcloud no longer finds is not looked for again by a visit before this delay
 # (Refresh looks at once): a page used to ask for it at every visit, and every image request.
 MISSING_RETRY = timedelta(hours=6)
@@ -348,9 +369,15 @@ class BfPhotoPage(models.Model):
         read = lines._ensure_meta(force=True, budget=REFRESH_BUDGET)
         left_time = max(REFRESH_BUDGET - (time.monotonic() - start), 0)
         lines._ensure_reduced("t", budget=left_time)
+        # the viewer's own copy (a photo without a preview) is made at its next view, not here:
+        # one made from another version of the file is dropped
+        stale = lines.filtered(lambda line: line.view_key and line._reduced_stale("v"))
+        if stale:
+            stale.sudo().write(dict.fromkeys(("view", "view_key", "view_etag"), False))
         for page in self.filtered(lambda p: p.template == "journal"):
             page._cover()._ensure_reduced("c", budget=max(REFRESH_BUDGET - (time.monotonic() - start), 0))
-        left = len((lines - read) | lines.filtered(lambda line: line.nc_fileid and line._reduced_stale("t")))
+        left = len((lines - read) | lines.filtered(
+            lambda line: line.nc_fileid and line._reduced_stale("t") and not line._original_refused()))
         if not left:
             return True
         return {"type": "ir.actions.client", "tag": "display_notification", "params": {
@@ -527,18 +554,108 @@ class BfPhotoPage(models.Model):
             return False
         return r.status_code == 404
 
-    def _nc_preview(self, fileid, size):
-        """(bytes, content type) of Nextcloud's preview of a file: re-encoded, without metadata."""
+    def _nc_original(self, path, size):
+        """The photo itself, read in Nextcloud and decoded at no less than `size` pixels a side
+        when it is larger (a loaded PIL image, its metadata still in it), or None when it cannot
+        be reduced here: not a JPEG, too large, unreadable. Nextcloud not answering raises
+        (requests.RequestException): nothing is concluded about the file.
+
+        Only for a photo Nextcloud refuses a preview of. Refused before it is read: by its
+        name, then by its first bytes, then by the size its header gives (read in the first
+        ORIGINAL_HEAD bytes). Kept on disk while it is read, not in memory."""
+        if posixpath.splitext(path or "")[1].lower() not in ORIGINAL_EXT:
+            return None
+        url, auth = self._nc_dav_url(path)
+        if not url:
+            return None
+        with tempfile.SpooledTemporaryFile(max_size=16 * 1024 * 1024) as buf:
+            with requests.get(url, auth=auth, timeout=TIMEOUT, stream=True) as r:
+                if r.status_code >= 500:
+                    raise requests.HTTPError(f"Nextcloud answered {r.status_code}", response=r)
+                if r.status_code != 200:
+                    return None
+                length = r.headers.get("Content-Length") or ""
+                if length.isdigit() and int(length) > ORIGINAL_MAX_BYTES:
+                    _logger.info("bf_photos: %s not reduced here: %s bytes", path, length)
+                    return None
+                read, head, checked = 0, b"", False
+                for chunk in r.iter_content(ORIGINAL_HEAD):
+                    read += len(chunk)
+                    if read > ORIGINAL_MAX_BYTES:
+                        _logger.info("bf_photos: %s not reduced here: over %s bytes", path, read)
+                        return None
+                    buf.write(chunk)
+                    if not checked:
+                        head += chunk
+                        if len(head) >= ORIGINAL_HEAD:
+                            checked = True
+                            if not self._original_head_ok(path, head):
+                                return None
+                if not checked and not self._original_head_ok(path, head):
+                    return None
+            buf.seek(0)
+            try:
+                with warnings.catch_warnings():
+                    # a 108 MP photo is above Pillow's warning threshold (89 MP), not its limit
+                    warnings.simplefilter("ignore", Image.DecompressionBombWarning)
+                    im = Image.open(buf, formats=ORIGINAL_FORMATS)
+                    if not self._original_size_ok(path, im):
+                        im.close()
+                        return None
+                    im.draft("RGB", (size, size))
+                    im.load()
+                return im
+            except Exception as e:  # noqa: BLE001 - an unreadable file (truncated, not a JPEG): no copy
+                _logger.info("bf_photos: %s not read whole: %s", path, e)
+                return None
+
+    @staticmethod
+    def _original_size_ok(path, im):
+        """True when a photo's size (its header, read lazily) can be decoded here."""
+        pixels = im.width * im.height
+        progressive = bool(im.info.get("progressive") or im.info.get("progression"))
+        limit = ORIGINAL_MAX_PROGRESSIVE_PIXELS if progressive else ORIGINAL_MAX_PIXELS
+        if pixels > limit:
+            _logger.info("bf_photos: %s not reduced here: %sx%s%s", path, im.width, im.height,
+                         " progressive" if progressive else "")
+            return False
+        return True
+
+    def _original_head_ok(self, path, head):
+        """The first bytes of a photo: a JPEG, of a size that can be decoded here (when its
+        header is in them; otherwise the whole file is read, and checked again before decoding)."""
+        if not head.startswith(b"\xff\xd8\xff"):
+            _logger.info("bf_photos: %s not reduced here: not a JPEG", path)
+            return False
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", Image.DecompressionBombWarning)
+                with Image.open(io.BytesIO(head), formats=ORIGINAL_FORMATS) as im:
+                    return self._original_size_ok(path, im)
+        except Image.DecompressionBombError:
+            _logger.info("bf_photos: %s not reduced here: too many pixels", path)
+            return False
+        except Exception:  # noqa: BLE001 - the header is further on: checked on the whole file
+            return True
+
+    def _nc_preview_answer(self, fileid, size):
+        """(preview, refused) of a file: Nextcloud's preview as _nc_preview gives it, or False;
+        `refused` only when Nextcloud answered that it has none (a 404), not when it could
+        not answer."""
         base, user, password = self._nc()
         try:
             r = requests.get(f"{base}/index.php/core/preview", auth=(user, password), timeout=TIMEOUT,
                              params={"fileId": fileid, "x": size, "y": size, "a": 1})
         except requests.RequestException:
-            return False
+            return False, False
         ctype = r.headers.get("Content-Type", "").split(";")[0].strip().lower()
         if r.status_code != 200 or ctype not in ("image/jpeg", "image/png", "image/webp"):
-            return False
-        return r.content, ctype
+            return False, r.status_code == 404
+        return (r.content, ctype), False
+
+    def _nc_preview(self, fileid, size):
+        """(bytes, content type) of Nextcloud's preview of a file: re-encoded, without metadata."""
+        return self._nc_preview_answer(fileid, size)[0]
 
 
 class BfPhotoPageLine(models.Model):
@@ -596,6 +713,11 @@ class BfPhotoPageLine(models.Model):
     cover = fields.Binary(attachment=True, readonly=True, copy=False)
     cover_key = fields.Char(readonly=True, copy=False)
     cover_etag = fields.Char(readonly=True, copy=False)
+    view = fields.Binary(attachment=True, readonly=True, copy=False)
+    view_key = fields.Char(readonly=True, copy=False)
+    view_etag = fields.Char(readonly=True, copy=False)
+    original_refused_on = fields.Datetime(readonly=True, copy=False)
+    original_refused_etag = fields.Char(readonly=True, copy=False)
 
     @api.constrains("nc_path")
     def _check_nc_path(self):
@@ -657,7 +779,7 @@ class BfPhotoPageLine(models.Model):
                     super(BfPhotoPageLine, line).write({"place": place_of(vals["nc_path"]) or entry})
         # another file: its id, date, shape and position are looked up again, its copies made again
         reset = dict(vals, nc_fileid=False, taken_at=False, ratio=0.0, nc_etag=False, nc_missing=False,
-                     **{f"{v}{suffix}": False for v in ("thumb", "cover") for suffix in ("", "_key", "_etag")})
+                     **dict.fromkeys(COPY_FIELDS + ORIGINAL_FIELDS, False))
         reset.setdefault("map_lat", 0.0)
         reset.setdefault("map_lon", 0.0)
         super(BfPhotoPageLine, changed).write(reset)
@@ -693,14 +815,14 @@ class BfPhotoPageLine(models.Model):
                 if force and line.nc_fileid and line.page_id._nc_fileid_gone(line.nc_fileid):
                     # not at its path, and no longer anywhere by its id: deleted. Off the page,
                     # its copies with it (moved, its preview by id still comes: it stays)
-                    vals.update(nc_fileid=False, nc_etag=False, **{f"{v}{suffix}": False for v in ("thumb", "cover") for suffix in ("", "_key", "_etag")})
+                    vals.update(nc_fileid=False, nc_etag=False, **dict.fromkeys(COPY_FIELDS + ORIGINAL_FIELDS, False))
                 line.sudo().write(vals)
                 continue
             vals = {"nc_fileid": meta["fileid"], "taken_at": meta["taken_at"], "ratio": meta["ratio"],
                     "nc_etag": meta.get("etag") or False, "nc_missing": False}
             if line.nc_fileid and line.nc_fileid != meta["fileid"]:
                 # another file now at that path: its copies are made again
-                vals.update({f"{v}{suffix}": False for v in ("thumb", "cover") for suffix in ("", "_key", "_etag")})
+                vals.update(dict.fromkeys(COPY_FIELDS + ORIGINAL_FIELDS, False))
             contrib = line.contribution_id.sudo()
             if contrib.taken_at:
                 # the entry's instant is the one the ingestion corrected: Nextcloud reads the
@@ -743,6 +865,12 @@ class BfPhotoPageLine(models.Model):
             return False
         return True
 
+    def _original_refused(self):
+        """True while this version of the file is known not to be reducible here."""
+        self.ensure_one()
+        return bool(self.original_refused_on and self.original_refused_etag == (self.nc_etag or False)
+                    and fields.Datetime.now() - self.original_refused_on < ORIGINAL_RETRY)
+
     def _reduced_stale(self, variant):
         """True when the copy is missing, or was made from another version of the file than the
         one Nextcloud last reported (a photo retouched in place, read again by Refresh)."""
@@ -755,18 +883,36 @@ class BfPhotoPageLine(models.Model):
         # is made again once Refresh knows it
         return bool(self.nc_etag and self.nc_etag != made_from)
 
-    def _make_reduced(self, variant):
-        """Bytes of a reduced copy (WebP) of the photo, or False: Nextcloud's preview, made
-        smaller and written again without metadata (no EXIF, no position, no colour profile: the
-        colours are turned into sRGB first, so a Display P3 photo keeps them)."""
+    def _make_reduced(self, variant, preview_refused=False):
+        """Bytes of a reduced copy (WebP) of the photo, or False: Nextcloud's preview (or, when it
+        gives none, the photo itself), made smaller and written again without metadata (no EXIF,
+        no position, no colour profile: the colours are turned into sRGB first, so a Display P3
+        photo keeps them)."""
         self.ensure_one()
         box, source, quality = REDUCED[variant]
-        preview = self.nc_fileid and self.page_id._nc_preview(self.nc_fileid, source)
+        preview, refused = False, preview_refused
+        if not refused and self.nc_fileid:
+            # `preview_refused`: the caller was just refused one (the viewer): not asked twice
+            preview, refused = self.page_id._nc_preview_answer(self.nc_fileid, source)
+        original = None
         if not preview:
-            return False
+            # 18.0.13.2.0: Nextcloud refuses a preview of a file it has (above its limits): the
+            # photo itself, reduced here, once, by the one transaction holding the line
+            if not (refused and self.nc_fileid and self.nc_path) or self._original_refused() \
+                    or not self._try_lock():
+                return False
+            try:
+                original = self.page_id._nc_original(self.nc_path, source)
+            except requests.RequestException as e:
+                _logger.info("bf_photos: %s not read whole, Nextcloud not answering: %s", self.nc_path, e)
+                return False
+            if not original:
+                self.sudo().write({"original_refused_on": fields.Datetime.now(),
+                                   "original_refused_etag": self.nc_etag or False})
+                return False
         try:
-            with Image.open(io.BytesIO(preview[0])) as im:
-                im = ImageOps.exif_transpose(im)  # a preview turned by its own tag, if it had one
+            with original if original is not None else Image.open(io.BytesIO(preview[0])) as im:
+                im = ImageOps.exif_transpose(im)  # turned by its own tag: the original's, a preview has none
                 icc = im.info.get("icc_profile")
                 if im.mode == "P" and "transparency" in im.info:
                     im = im.convert("RGBA")
@@ -819,10 +965,11 @@ class BfPhotoPageLine(models.Model):
             if data:
                 line._store_reduced(variant, data)
 
-    def _reduced(self, variant):
+    def _reduced(self, variant, preview_refused=False):
         """(bytes, key) of the copy, made now if it is missing; (False, False) otherwise. Asked by
         a visit: a line another transaction holds (Refresh, another visitor making the same copy)
-        gets its copy all the same, without its being kept."""
+        gets its copy all the same, without its being kept; but not one made from the photo
+        itself (18.0.13.2.0), which one transaction at a time reads."""
         self.ensure_one()
         name = REDUCED_FIELD[variant]
         if self[f"{name}_key"]:
@@ -831,7 +978,7 @@ class BfPhotoPageLine(models.Model):
                 return base64.b64decode(data), self[f"{name}_key"]
         if not self.nc_fileid:
             self._ensure_meta(measure=False)
-        data = self.nc_fileid and self._make_reduced(variant)
+        data = self.nc_fileid and self._make_reduced(variant, preview_refused=preview_refused)
         if not data:
             return False, False
         if self._try_lock():

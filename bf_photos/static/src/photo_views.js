@@ -5,16 +5,21 @@
  *   the form; the form stays one click away (Details, in the viewer).
  * - A card dropped in another column moves the photo by move_to: any status to any other, the
  *   moves with a consequence confirmed first. On No, the card stays where it was.
- * - A click on the form's status bar does the same. */
+ * - A click on the form's status bar does the same.
+ *
+ * 18.0.14.0.0: the Pipeline's columns are the person's steps (the server's group_expand); a step
+ * left out that still holds photos keeps its column, its title saying so. */
+import { onWillStart } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { registry } from "@web/core/registry";
 import { kanbanView } from "@web/views/kanban/kanban_view";
 import { KanbanController } from "@web/views/kanban/kanban_controller";
+import { KanbanHeader } from "@web/views/kanban/kanban_header";
 import { KanbanRenderer } from "@web/views/kanban/kanban_renderer";
 import { StatusBarField, statusBarField } from "@web/views/fields/statusbar/statusbar_field";
 import { listView } from "@web/views/list/list_view";
 import { ListController } from "@web/views/list/list_controller";
-import { movePhotos } from "./photo_actions";
+import { loadSteps, movePhotos, offLabel, photoSteps } from "./photo_actions";
 import { openPhotoView, PhotoViewSwitcher } from "./view_switcher";
 
 export class PhotoKanbanController extends KanbanController {
@@ -24,6 +29,7 @@ export class PhotoKanbanController extends KanbanController {
     setup() {
         super.setup();
         this.photoOrm = useService("orm");
+        onWillStart(() => loadSteps(this.photoOrm));
     }
 
     get switcherCurrent() {
@@ -54,7 +60,17 @@ export class PhotoKanbanController extends KanbanController {
     }
 }
 
+export class PhotoKanbanHeader extends KanbanHeader {
+    get groupName() {
+        const name = super.groupName;
+        const { groupByField, value } = this.group;
+        return groupByField.name === "state" && photoSteps.off.includes(value) ? offLabel(name) : name;
+    }
+}
+
 export class PhotoKanbanRenderer extends KanbanRenderer {
+    static components = { ...KanbanRenderer.components, KanbanHeader: PhotoKanbanHeader };
+
     setup() {
         super.setup();
         this.orm = useService("orm");

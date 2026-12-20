@@ -13,7 +13,7 @@
         <select class="form-select form-select-sm w-auto o_bf_move" aria-label="Move to"
                 t-on-change="(ev) => this.onMoveSelect(moveIds, ev)">
             <option value="">Move to…</option>
-            <t t-foreach="stateOptions" t-as="opt" t-key="opt[0]">
+            <t t-foreach="moveOptions" t-as="opt" t-key="opt[0]">
                 <option t-att-value="opt[0]" t-att-disabled="moveFrom === opt[0]" t-esc="opt[1]"/>
             </t>
         </select>
@@ -33,6 +33,8 @@
                         </button>
                     </t>
                 </div>
+                <button type="button" class="btn btn-sm btn-link o_bf_steps" t-on-click="openSteps"
+                        title="The steps you use: take out those you do not need">Steps…</button>
                 <div class="ms-auto">
                     <PhotoViewSwitcher current="state.mode === 'map' ? 'map' : 'mosaic'" onSwitch.bind="switchView"
                                        help="state.help" onHelp="() => { state.help = !state.help; }"/>
@@ -305,7 +307,7 @@
                         <span class="badge" t-att-class="statusClass(viewed)"
                               t-att-title="viewed.enhance_error or viewed.describe_error or ''" t-esc="statusLabel(viewed) or stateLabel(viewed)"/>
                         <button t-if="canKeep(viewed)" type="button" class="btn btn-sm btn-primary"
-                                t-on-click="() => this.keep([viewed.id])" title="P">Keep</button>
+                                t-on-click="() => this.keep([viewed.id])" t-att-title="keepTitle">Keep</button>
                         <button t-if="state.queue.service" type="button" class="btn btn-sm btn-primary" t-att-disabled="!canEnhance(viewed)"
                                 t-on-click="() => this.enhance([viewed.id])"
                                 t-att-title="canEnhance(viewed) ? 'E' : goneTitle">🪄 Enhance the image</button>
@@ -321,8 +323,8 @@
                                 t-on-click="() => { state.before = !state.before; }" title="B">Before / after</button>
                         <button t-if="canPublish(viewed)" type="button" class="btn btn-sm btn-success"
                                 t-on-click="() => this.setPublished(viewed, true)">Mark as published</button>
-                        <button t-if="viewed.state === 'published'" type="button" class="btn btn-sm btn-outline-light"
-                                t-on-click="() => this.setPublished(viewed, false)">Back to Sent</button>
+                        <button t-if="viewed.state === 'published'" type="button" class="btn btn-sm btn-outline-light o_bf_unpublish"
+                                t-on-click="() => this.setPublished(viewed, false)" t-esc="backLabel"/>
                         <input t-if="['submitted', 'published'].includes(viewed.state)" type="url"
                                class="form-control form-control-sm o_bf_puburl" t-att-value="viewed.public_url or ''"
                                placeholder="Its page on the platform (https://…)" aria-label="Its page on the platform"

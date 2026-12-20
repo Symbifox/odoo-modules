@@ -19,7 +19,11 @@
  * order (by date; Published first; the pipeline's order; by stars; by storage), a search, and the
  * same view switcher as the Pipeline and the List. The photos are read page by page as one
  * scrolls; the date rail is drawn from the counts of every day, loaded or not, and a jump to a
- * day not read yet reads up to it. */
+ * day not read yet reads up to it.
+ *
+ * 18.0.14.0.0: the person's steps (Steps…). A step left out has no tab, no place in Move to…,
+ * and Keep, Mark as published and Back go past it; while it still holds photos, its tab stays,
+ * with a word. */
 import { Component, onMounted, onPatched, onWillStart, onWillUnmount, useRef, useState } from "@odoo/owl";
 import { loadCSS, loadJS } from "@web/core/assets";
 import { registry } from "@web/core/registry";
@@ -28,7 +32,7 @@ import { user } from "@web/core/user";
 import { _t } from "@web/core/l10n/translation";
 import { formatDate } from "@web/core/l10n/dates";
 import { escape } from "@web/core/utils/strings";
-import { confirmKeep, downloadPhotos, movePhotos } from "../photo_actions";
+import { confirmKeep, downloadPhotos, loadSteps, movePhotos, offLabel, photoSteps, PhotoStepsDialog } from "../photo_actions";
 import * as adjust from "../photo_adjust";
 import { openPhotoView, photoShortcuts, PhotoViewSwitcher } from "../view_switcher";
 
@@ -177,6 +181,7 @@ export class PhotoMosaic extends Component {
         this.cursor = { seg: 0, offset: 0 };
         this.cursorShift = 0;
         this.stateOptions = [];
+        this.steps = useState(photoSteps);
         this.scroller = useRef("scroller");
         this.rail = useRef("rail");
         this.mapRef = useRef("map");
@@ -218,6 +223,7 @@ export class PhotoMosaic extends Component {
                 this.orm.searchRead("bf.photo.storage", [], ["name"], { context: { active_test: false } }),
                 user.hasGroup("bf_photos.group_photo_pages"),
                 this.loadCounts(),
+                loadSteps(this.orm),
             ]);
             // 18.0.12.0.0: "Put on a page" for the photo pages group only
             this.canPages = pages;
@@ -340,12 +346,44 @@ export class PhotoMosaic extends Component {
     get tabs() {
         const labels = Object.fromEntries(this.stateOptions.map((o) => [o[0], o[1]]));
         const counts = this.state.counts;
+        const off = this.steps.off;
         const total = Object.values(counts).reduce((a, b) => a + b, 0);
-        return TAB_ORDER.filter((t) => !RARE_TABS.includes(t) || counts[t] || this.state.filter === t).map((t) => ({
+        // a step left out shows only while it holds photos (or is the tab in view), with a word
+        const shown = (t) => counts[t] || this.state.filter === t || (!RARE_TABS.includes(t) && !off.includes(t));
+        return TAB_ORDER.filter(shown).map((t) => ({
             key: t,
-            label: t === "all" ? _t("Everything") : labels[t] || t,
+            label: t === "all" ? _t("Everything") : off.includes(t) ? offLabel(labels[t] || t) : labels[t] || t,
             count: t === "all" ? total : counts[t] || 0,
         }));
+    }
+
+    get moveOptions() {
+        // Move to… offers the person's steps only
+        return this.stateOptions.filter((o) => !this.steps.off.includes(o[0]));
+    }
+
+    stepLabel(state) {
+        return (this.stateOptions.find((o) => o[0] === state) || [])[1] || state;
+    }
+
+    get keepTitle() {
+        return _t("Keep (P): to %s", this.stepLabel(this.steps.keep_to));
+    }
+
+    get backLabel() {
+        return this.steps.back_to === "submitted" ? _t("Back to Sent") : _t("Back to %s", this.stepLabel(this.steps.back_to));
+    }
+
+    openSteps() {
+        this.dialog.add(PhotoStepsDialog, {
+            orm: this.orm,
+            labels: Object.fromEntries(this.stateOptions),
+            onSaved: async () => {
+                // the List's filters and the form's status bar are read again from the server
+                this.env.bus.trigger("CLEAR-CACHES");
+                await this.loadCounts();
+            },
+        });
     }
 
     async fetchPage(size, token) {
@@ -944,8 +982,9 @@ export class PhotoMosaic extends Component {
     }
 
     async keep(ids) {
-        /* As the Keep button, through move_to: a photo with a retouched file is asked first. */
-        if (ids.length && (await movePhotos(this.services, ids, "kept"))) {
+        /* As the Keep button, through move_to: a photo with a retouched file is asked first.
+         * To the next step the person uses (18.0.14.0.0). */
+        if (ids.length && (await movePhotos(this.services, ids, this.steps.keep_to))) {
             await this.settle(ids, true);
         }
     }
@@ -957,14 +996,24 @@ export class PhotoMosaic extends Component {
     }
 
     canPublish(rec) {
-        return Boolean(rec && ["submitted", "prepared"].includes(rec.state));
+        return Boolean(rec && ["submitted", ...this.steps.ready].includes(rec.state));
     }
 
     async setPublished(rec, published) {
         // the platform's answer, given by hand; the photo stays in view to give its page there
-        const method = published ? "action_mark_published" : "action_unmark_published";
-        await this.orm.call("bf.photo.contribution", method, [[rec.id]]);
-        const state = published ? "published" : "submitted";
+        let state = "published";
+        if (published) {
+            await this.orm.call("bf.photo.contribution", "action_mark_published", [[rec.id]]);
+        } else if (this.steps.back_to === "submitted") {
+            await this.orm.call("bf.photo.contribution", "action_unmark_published", [[rec.id]]);
+            state = "submitted";
+        } else {
+            // Sent left out: back to the step before, out of Published (asked first: its RAW)
+            state = this.steps.back_to;
+            if (!(await movePhotos(this.services, [rec.id], state))) {
+                return;
+            }
+        }
         if (TABS[this.state.filter].includes(state)) {
             rec.state = state;
         } else {
@@ -974,8 +1023,8 @@ export class PhotoMosaic extends Component {
                 this.state.viewer = this.state.records.length ? Math.min(at, this.state.records.length - 1) : -1;
             }
         }
-        this.notification.add(published ? _t("Marked as published.") : _t("Back to Sent · in review."),
-            { type: "success" });
+        this.notification.add(published ? _t("Marked as published.") : state === "submitted"
+            ? _t("Back to Sent · in review.") : _t("Back to %s.", this.stepLabel(state)), { type: "success" });
         this.refreshStats();
     }
 

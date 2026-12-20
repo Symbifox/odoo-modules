@@ -1,6 +1,6 @@
 {
     "name": "Photos",
-    "version": "18.0.13.1.0",
+    "version": "18.0.14.0.0",
     "category": "Productivity",
     "summary": "The household photo library in Nextcloud (Memories), and the register of photos shared with Pexels, Unsplash, Flickr and Wikimedia Commons",
     "description": """
@@ -37,6 +37,9 @@ in Odoo: a photo library would turn a 0.4 GB household database into hundreds of
   form's status bar, "Move to…"); a move that would expose its RAW to the purge or
   redo its retouch is asked first. One viewer, with all its tools, opens from every
   screen; retouching a photo keeps it.
+* My steps: each person takes out the steps they do not use (Kept, Ready to upload,
+  Sent, Declined and withdrawn); their screens hide them and Keep, Mark as sent and
+  Back go past them. No photo moves.
 * Download: the retouched file, else the original, metadata kept; several photos
   come as one .zip, streamed from Nextcloud with its exact length, by parts of at
   most 300 MiB.
@@ -44,9 +47,10 @@ in Odoo: a photo library would turn a 0.4 GB household database into hundreds of
   bundled and loaded on demand). A shared page shows a map only when its author
   turns it on, with positions rounded to about 1 km.
 * Shared pages: a page of photos (private link, or public once the household's
-  privacy assessment is done) served on its own host. Images are Nextcloud's
-  previews, relayed by Odoo without their metadata; nothing is copied, and no
-  share link exposes the original. A page can link to each photo's page on a
+  privacy assessment is done) served on its own host. Its images are reduced
+  copies kept by Odoo, made from Nextcloud's previews (or, for a photo Nextcloud
+  gives no preview of, from the photo itself) and written again without their
+  metadata; no share link exposes the original. A page can link to each photo's page on a
   platform and to the RAW kept for it, and can follow its author's published
   photos on a platform by itself. Photos selected in the mosaic are put on a new
   or existing page in one step; a page groups them by day, month, year or place,
@@ -71,6 +75,7 @@ Labels are written in English; French (Canada) comes from ``i18n/fr_CA.po``.
         "views/bf_photo_contribution_views.xml",
         "views/bf_photo_page_views.xml",
         "views/bf_photo_page_templates.xml",
+        "views/res_users_views.xml",
     ],
     "assets": {
         "web.assets_backend": [

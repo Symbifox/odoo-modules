@@ -198,6 +198,35 @@ Ready to upload when the photo went up without being marked Sent. The viewer
 takes the photo's page on the platform next to it. **Back to Sent** undoes it.
 Both states keep the RAW.
 
+### My steps (18.0.14.0.0)
+
+Not everyone uses every step. Each person chooses theirs, for themselves only:
+**Steps…** next to the mosaic's tabs, or **Photos: my steps** in their
+preferences. **To consider**, **Set aside** and **Published** are always there;
+**Kept**, **Ready to upload**, **Sent · in review**, and **Declined and
+withdrawn** (together) can be taken out. Every step is used until the person
+takes one out: nothing changes for anyone else.
+
+- A step taken out disappears from that person's screens: the mosaic's tabs, the
+  Pipeline's columns, **Move to…**, the form's status bar and the List's filters.
+  While it still holds some of their photos, it stays shown with "(not in your
+  steps)" until it is empty. Taking a step out moves no photo.
+- **Keep** (**P**) goes to the next step in use: Ready, Sent or even Published
+  (a keep into Sent or Published dates the sending, as a move by hand).
+- **Mark as sent** takes the photos of Ready to upload, or of the step used
+  before Sent when Ready is out; without Sent, it marks them Published, dated
+  today. **Mark as published** works from the same steps. The Pexels batch
+  starts from them too.
+- **Back** from Published goes to Sent, or to the step used before it. Out of
+  Sent and Published, it is asked first (the RAW may be purged again).
+- A move by hand into a step taken out is refused. The import, the scripts and
+  the retouch write the status as before.
+- **The retouch still works on Kept.** 🪄 and Adjust keep a photo first, into
+  Kept, whatever the steps: it is where the retouch waits. A person without Kept
+  sees it, with its word, while the retouch runs; the retouch then puts the photo
+  in Ready to upload, which shows the same way if it was taken out. Without Kept,
+  **Keep** sends a photo to Ready with its original, as without the retouch.
+
 ### Storages
 
 **Configuration › Storages** lists the folders new photos are proposed from, each checked at
@@ -284,6 +313,19 @@ once the household's privacy assessment is done, published to everyone.
   changed (their Nextcloud etag). The large photo of the viewer is still
   Nextcloud's preview passed on. About 70 KB a photo (30 to 178 KB measured on
   real photos), against 133 KB for the smaller preview the rows used to relay.
+- **A photo Nextcloud gives no preview of** (above its preview limits: a
+  108 MP JPEG needs 432 MB where Nextcloud allows 192 MB by default, and a file
+  over 50 MB is not even tried) is read whole by Odoo, once, and reduced there:
+  its copy in the rows, and a copy for the viewer (at most 2048 × 2048), kept
+  like the others and made again when the file changes. Only when Nextcloud
+  answers that it has no preview: Nextcloud down or slow never sends a visit to
+  the original. A JPEG only, of 128 MB and 120 MP at most (50 MP when
+  progressive), checked on its name, its first bytes and its header before the
+  rest is read; a baseline JPEG is decoded at a half, a quarter or an eighth of
+  its size (about 105 MB more for a 108 MP photo, measured). One transaction
+  reads it at a time, and a file that could not be reduced is not read again
+  for six hours, unless it changes. Without it, the photo stayed broken on the
+  page and in the viewer.
 - **A photo Nextcloud no longer finds** at its place, and that the page never
   could read, is left off the page and shown in red on the form, with a warning;
   a visit does not look for it again for six hours (Refresh looks at once). Only
@@ -378,6 +420,25 @@ English, and French (Canada) in `i18n/fr_CA.po`.
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
 under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-20).
+
+## 18.0.14.0.0: my steps
+
+- Each person can take out the steps they do not use: Kept, Ready to upload,
+  Sent · in review, and Declined and withdrawn together. Their mosaic, Pipeline,
+  list, form and **Move to…** hide them; **Keep**, **Mark as sent**, **Mark as
+  published**, **Back** and the Pexels batch go past them. No photo moves, and
+  nothing changes for anyone else. See *My steps*.
+- French (Canada) labels for the new steps screens.
+
+## 18.0.13.2.0: photos Nextcloud gives no preview of
+
+- A photo above Nextcloud's preview limits (a 108 MP JPEG, a file over 50 MB)
+  no longer stays broken on a shared page: Odoo reads it once, reduces it and
+  keeps the copy, for the rows and for the viewer, without metadata. Only on
+  Nextcloud's own refusal (a 404), never while Nextcloud is down; a JPEG only,
+  checked before it is read, and a file that could not be reduced is not read
+  again for six hours. See *Shared pages*.
+- While Nextcloud is down, the viewer still shows a photo whose copy Odoo kept.
 
 ## 18.0.13.1.0: faster pages, and three looks
 

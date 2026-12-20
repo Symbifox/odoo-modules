@@ -30,6 +30,17 @@ class FakeResponse:
             raise ValueError("no json")
         return self._json
 
+    # as requests gives it with stream=True (18.0.13.2.0 reads an original that way)
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def iter_content(self, size):
+        for i in range(0, len(self.content), size):
+            yield self.content[i:i + size]
+
 
 def naive(*args):
     """A UTC instant as Odoo keeps it: without a time zone."""

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 18.0.14.0.0: each person chooses the steps of their photos, in their own preferences
+         (also Steps… in the mosaic). Not in the users' form: nobody sets someone else's. -->
+    <record id="view_users_form_simple_modif_photo_steps" model="ir.ui.view">
+        <field name="name">res.users.preferences.bf_photos.steps</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='preferences_page']/group[@name='signature']" position="after">
+                <group name="bf_photo_steps" string="Photos: my steps" groups="base.group_user">
+                    <div class="text-muted" colspan="2">
+                        To consider, Set aside and Published are always there. A step you take out
+                        disappears from your screens (it stays shown while it still holds some of
+                        your photos) and Keep, Mark as sent and Back go past it. No photo moves.
+                    </div>
+                    <field name="bf_photo_step_kept" readonly="0"/>
+                    <field name="bf_photo_step_prepared" readonly="0"/>
+                    <field name="bf_photo_step_submitted" readonly="0"/>
+                    <field name="bf_photo_step_declined" readonly="0"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

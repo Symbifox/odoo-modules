@@ -4,6 +4,7 @@ import re
 from urllib.parse import quote, urlsplit
 
 import requests
+from lxml import etree
 
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -120,6 +121,21 @@ GONE_STATES = ("submitted", "published")
 # touches one the person has declined or withdrawn. A candidate set aside and
 # then sent anyway moves forward like any other.
 STATE_RANK = {"to_consider": -1, "dismissed": -1, "kept": -1, "prepared": 0, "submitted": 1, "published": 2}
+
+# 18.0.14.0.0: the steps each person uses. To consider, Set aside and Published are always
+# there; each of these can be left out, by its own person (res.users, see res_users.py). A step
+# left out is skipped by the moves forward and back, refused to a move by hand, and hidden from
+# the screens while it holds none of the person's photos. Leaving one out moves no photo.
+STEP_FIELDS = {
+    "kept": "bf_photo_step_kept",
+    "prepared": "bf_photo_step_prepared",
+    "submitted": "bf_photo_step_submitted",
+    "declined": "bf_photo_step_declined",
+}
+STEP_STATES = {"kept": ("kept",), "prepared": ("prepared",), "submitted": ("submitted",),
+               "declined": ("declined", "withdrawn")}
+# The way forward: Keep, Mark as sent and Back to… follow it, past the steps left out.
+FORWARD = ["to_consider", "kept", "prepared", "submitted", "published"]
 
 
 # One rule for a page on a platform, on the contribution and on the page line that copies it:
@@ -246,6 +262,12 @@ class BfPhotoContribution(models.Model):
     gone_to_platform = fields.Boolean(
         compute="_compute_gone_to_platform", store=True,
         help="Submitted or published: the RAW of this photo is kept.")
+    # 18.0.14.0.0: what the form offers, by the steps of the person reading it
+    step_back = fields.Selection(
+        selection="_state_selection", compute="_compute_steps",
+        help="Where Back from Published takes this photo: Sent, or the step used before it.")
+    step_ready = fields.Boolean(
+        compute="_compute_steps", help="In a step a photo is sent from: it can be marked Published.")
 
     # 18.0.11.0.0: where the photo was found, and its content's SHA-1. Two photos of the same
     # name are two photos (IMG_0001.JPG of two cameras); the same content twice is one photo.
@@ -270,8 +292,86 @@ class BfPhotoContribution(models.Model):
 
     @api.model
     def _expand_states(self, states, domain):
-        """Every column of the pipeline board, even when empty, in the pipeline's order."""
-        return PIPELINE
+        """The columns of the pipeline board, in its order: every step the person uses, even
+        empty, and a step they left out only while it holds photos (18.0.14.0.0)."""
+        off = self._steps_off()
+        return [s for s in PIPELINE if s not in off or s in states]
+
+    # --- 18.0.14.0.0: the steps each person uses ------------------------------------------
+
+    @api.model
+    def _steps_off(self):
+        """The states the current person left out of their steps."""
+        user = self.env.user
+        return {state for step, field in STEP_FIELDS.items() if not user[field] for state in STEP_STATES[step]}
+
+    @api.model
+    def _step_after(self, state, off=None):
+        """The first step in use after `state` on the way forward (Set aside counts as To
+        consider). Published is always used: there is always one."""
+        off = self._steps_off() if off is None else off
+        at = FORWARD.index("to_consider" if state == "dismissed" else state)
+        return next(s for s in FORWARD[at + 1:] if s not in off)
+
+    @api.model
+    def _step_before(self, state, off=None):
+        """The last step in use before `state` on the way forward (To consider at worst)."""
+        off = self._steps_off() if off is None else off
+        return next(s for s in reversed(FORWARD[:FORWARD.index(state)]) if s not in off)
+
+    @api.model
+    def _ready_states(self, off=None):
+        """The states a photo is sent from: Ready to upload (where the retouch puts it), and the
+        step in use before Sent when Ready is left out."""
+        return tuple(dict.fromkeys(("prepared", self._step_before("submitted", off))))
+
+    @api.model
+    def photo_steps(self):
+        """The caller's steps, for the screens: what they use, the steps left out that still
+        hold some of their photos ({state: count}), and where each move forward or back goes."""
+        off = self._steps_off()
+        optional = [s for states in STEP_STATES.values() for s in states]
+        # how many photos each step that may be left out holds (the Steps… window says it)
+        counts = dict(self._read_group([("user_id", "=", self.env.uid), ("state", "in", optional)],
+                                       ["state"], ["__count"]))
+        return {
+            "use": {step: bool(self.env.user[field]) for step, field in STEP_FIELDS.items()},
+            "off": [s for s in PIPELINE if s in off],
+            "held": {s: n for s, n in counts.items() if s in off},
+            "counts": counts,
+            "keep_to": self._step_after("to_consider", off),
+            "send_to": self._step_after("prepared", off),
+            "back_to": self._step_before("published", off),
+            "ready": list(self._ready_states(off)),
+        }
+
+    @api.model
+    def get_view(self, view_id=None, view_type="form", **options):
+        """The filters and the status bar of the steps the person left out are taken away (a
+        filter stays, with a word, while its step holds photos). After the view cache: per person."""
+        res = super().get_view(view_id, view_type, **options)
+        if view_type not in ("search", "form"):
+            return res
+        steps = self.photo_steps()
+        if not steps["off"]:
+            return res
+        node = etree.fromstring(res["arch"])
+        if view_type == "search":
+            for flt in node.iter("filter"):
+                state = flt.get("name")
+                if state not in steps["off"]:
+                    continue
+                if steps["held"].get(state):
+                    flt.set("string", _("%s (not in your steps)", flt.get("string")))
+                else:
+                    flt.getparent().remove(flt)
+        else:
+            for fld in node.iter("field"):
+                if fld.get("name") == "state" and fld.get("widget") == "bf_photo_statusbar":
+                    # the photo's own status stays shown whatever it is
+                    fld.set("statusbar_visible", ",".join(s for s in PIPELINE if s not in steps["off"]))
+        res["arch"] = etree.tostring(node, encoding="unicode")
+        return res
 
     @api.constrains("crop_x", "crop_y", "crop_w", "crop_h")
     def _check_crop(self):
@@ -283,6 +383,15 @@ class BfPhotoContribution(models.Model):
             if (min(x, y) < 0 or w < CROP_MIN or h < CROP_MIN
                     or x + w > 1.0001 or y + h > 1.0001):
                 raise ValidationError(_("The crop must stay inside the photo: %s", rec.filename))
+
+    @api.depends("state")
+    @api.depends_context("uid")
+    def _compute_steps(self):
+        off = self._steps_off()
+        back, ready = self._step_before("published", off), self._ready_states(off)
+        for rec in self:
+            rec.step_back = back
+            rec.step_ready = rec.state in ready
 
     @api.depends("state")
     def _compute_gone_to_platform(self):
@@ -402,10 +511,16 @@ class BfPhotoContribution(models.Model):
 
     def _check_move(self, target):
         """Refuse the moves that would leave a photo in a state its scripts cannot handle."""
+        moving = self.filtered(lambda r: r.state != target)
+        off = self._steps_off()
+        if moving and target in off:
+            raise UserError(_(
+                "%s is not one of your steps (Steps… in the mosaic, or your preferences): put it "
+                "back to move photos there.", dict(self._fields["state"]._description_selection(self.env))[target]))
         if target != "prepared":
             return
-        moving = self.filtered(lambda r: r.state != target)
-        if self._retouch_service():
+        # 18.0.14.0.0: without Kept, Ready takes the original, as without the retouch
+        if self._retouch_service() and "kept" not in off:
             if moving.filtered(lambda r: not r.nc_path):
                 raise UserError(_(
                     "Ready to upload is where the retouch puts a photo once its file is made: move it "
@@ -589,13 +704,13 @@ class BfPhotoContribution(models.Model):
         url = f"{base}/apps/files/files?dir={quote(folder or '/')}&scrollto={quote(name)}"
         return {"type": "ir.actions.act_url", "url": url, "target": "new"}
 
-    def _check_keep_confirmed(self):
+    def _check_keep_confirmed(self, target="kept"):
         """Keeping a photo that has a retouched file redoes it over that file: asked first.
 
         Context `bf_photos_confirmed`: the warnings the person said yes to (keep_warnings), or
         True. A warning they did not see is refused.
         """
-        warnings = self._move_warnings("kept")
+        warnings = self._move_warnings(target)
         confirmed = self.env.context.get("bf_photos_confirmed")
         if not warnings or confirmed is True or not set(warnings) - set(confirmed or []):
             return
@@ -611,10 +726,15 @@ class BfPhotoContribution(models.Model):
         return self._to_keep_first()._move_warnings("kept")
 
     def action_keep(self):
-        """A candidate is kept: it becomes Prepared once retouched and described (outside Odoo)."""
+        """A candidate is kept: it becomes Prepared once retouched and described (outside Odoo).
+
+        18.0.14.0.0: to the next step the person uses (Ready, Sent or Published when Kept is
+        left out; a move into Sent or Published dates the sending, as by hand).
+        """
         recs = self.filtered(lambda r: r.state in ("to_consider", "dismissed"))
-        recs._check_keep_confirmed()
-        recs.with_context(bf_photos_board=False).write({"state": "kept"})
+        target = self._step_after("to_consider")
+        recs._check_keep_confirmed(target)
+        recs.move_to(target, confirmed=True)  # asked just above
         return True
 
     def action_set_aside(self):
@@ -957,7 +1077,8 @@ class BfPhotoContribution(models.Model):
 
         if not self.env.user.has_group("bf_photos.group_photo_pages"):
             raise AccessError(_("Preparing a batch reads Nextcloud with the household's service account."))
-        recs = self.filtered(lambda r: r.state == "prepared")
+        # 18.0.14.0.0: or the step used before Sent, when the person left Ready out
+        recs = self.filtered(lambda r: r.state in self._ready_states())
         if not recs:
             raise UserError(_("Select kept photos (state Prepared) to put in the batch."))
         if any(r.platform != "pexels" for r in recs):
@@ -1063,20 +1184,26 @@ class BfPhotoContribution(models.Model):
         return False
 
     def action_mark_submitted(self):
-        """The batch went to the platform: the kept photos become submitted, dated today."""
-        recs = self.filtered(lambda r: r.state == "prepared")
+        """The batch went to the platform: the kept photos become submitted, dated today.
+
+        18.0.14.0.0: from Ready to upload or the step used before Sent; to Published, dated
+        today, when the person left Sent out.
+        """
+        off = self._steps_off()
+        recs = self.filtered(lambda r: r.state in self._ready_states(off))
         if not recs:
             raise UserError(_("Select kept photos (state Prepared) that you have sent."))
+        target = self._step_after("prepared", off)
         today = fields.Date.context_today(self)
         for rec in recs:
-            rec.write({"state": "submitted", "date_submitted": today,
+            rec.write({"state": target, "date_submitted": today,
                        "batch": rec.batch or self._upload_batch_name()})
         return {"type": "ir.actions.client", "tag": "soft_reload"}
 
     def action_mark_published(self, public_url=False):
         """The platform accepted the photo: marked by hand, from Sent (or Ready to upload when it
         went up without being marked Sent). Its page on the platform can come with it."""
-        recs = self.filtered(lambda r: r.state in ("submitted", "prepared"))
+        recs = self.filtered(lambda r: r.state in ("submitted",) + self._ready_states())
         if not recs:
             raise UserError(_("Only photos sent to the platform, or ready to upload, can be marked Published."))
         if public_url and len(recs) > 1:
@@ -1089,8 +1216,19 @@ class BfPhotoContribution(models.Model):
         return True
 
     def action_unmark_published(self):
-        """Marked Published by mistake: back to Sent · in review."""
-        self.filtered(lambda r: r.state == "published").write({"state": "submitted"})
+        """Marked Published by mistake: back to Sent · in review.
+
+        18.0.14.0.0: or to the step used before it when Sent is left out, a move by hand
+        (out of Sent and Published, asked first: see _move_warnings).
+        """
+        recs = self.filtered(lambda r: r.state == "published")
+        target = self._step_before("published")
+        if target == "submitted":
+            recs.write({"state": "submitted"})
+            return True
+        res = recs.move_to(target, confirmed=self.env.context.get("bf_photos_confirmed"))
+        if res.get("confirm"):
+            raise UserError("\n\n".join(res["confirm"] + [_("Confirm it with Move to… or the status bar.")]))
         return True
 
     def action_open_public_url(self):

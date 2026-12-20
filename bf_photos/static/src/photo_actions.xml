@@ -13,4 +13,27 @@
             </t>
         </Dialog>
     </t>
+
+    <!-- 18.0.14.0.0: the steps the person uses (also in their preferences) -->
+    <t t-name="bf_photos.StepsDialog">
+        <Dialog title.translate="My steps" size="'md'">
+            <p>To consider, Set aside and Published are always there. A step you take out disappears
+                from your screens, and Keep, Mark as sent and Back go past it. No photo moves: a
+                step that still holds some of your photos stays shown until it is empty.</p>
+            <div t-foreach="steps" t-as="step" t-key="step.key" class="form-check mb-2">
+                <input type="checkbox" class="form-check-input" t-att-id="'o_bf_step_' + step.key"
+                       t-att-data-step="step.key" t-model="state.use[step.key]"/>
+                <label class="form-check-label" t-att-for="'o_bf_step_' + step.key">
+                    <t t-esc="step.label"/>
+                    <span t-if="step.held and !state.use[step.key]" class="text-muted small ms-1">
+                        · still <t t-esc="step.held"/> photo(s): shown until it is empty
+                    </span>
+                </label>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary o_bf_steps_save" t-att-disabled="state.saving" t-on-click="save">Save</button>
+                <button class="btn btn-secondary" t-on-click="props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
 </templates>

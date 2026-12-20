@@ -7,13 +7,81 @@
  *
  * downloadPhotos: each photo's best file (retouched, else the original), alone or as .zip files
  * the server cut to a size its worker can send. */
-import { Component } from "@odoo/owl";
+import { Component, reactive, useState } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { Dialog } from "@web/core/dialog/dialog";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
+import { user } from "@web/core/user";
 
 const MODEL = "bf.photo.contribution";
+
+/* 18.0.14.0.0: the steps the person uses (photo_steps on the server), shared by the screens.
+ * Every step until read: a screen that has not read them yet hides nothing. */
+export const photoSteps = reactive({
+    use: { kept: true, prepared: true, submitted: true, declined: true },
+    off: [],
+    held: {},
+    counts: {},
+    keep_to: "kept",
+    send_to: "submitted",
+    back_to: "submitted",
+    ready: ["prepared"],
+});
+
+export async function loadSteps(orm) {
+    Object.assign(photoSteps, await orm.call(MODEL, "photo_steps", []));
+    return photoSteps;
+}
+
+/** A label of a step left out that still holds photos: with a word saying so. */
+export function offLabel(label) {
+    return _t("%s (not in your steps)", label);
+}
+
+// The steps a person may take out, in the order of the work (declined and withdrawn together).
+const OPTIONAL_STEPS = ["kept", "prepared", "submitted", "declined"];
+
+export class PhotoStepsDialog extends Component {
+    static template = "bf_photos.StepsDialog";
+    static components = { Dialog };
+    static props = ["close", "orm", "labels", "onSaved"];
+
+    setup() {
+        this.state = useState({ use: { ...photoSteps.use }, saving: false });
+    }
+
+    get steps() {
+        const labels = this.props.labels;
+        const names = {
+            kept: labels.kept,
+            prepared: labels.prepared,
+            submitted: labels.submitted,
+            declined: _t("%(declined)s and %(withdrawn)s", { declined: labels.declined, withdrawn: labels.withdrawn }),
+        };
+        const held = photoSteps.counts;
+        return OPTIONAL_STEPS.map((key) => ({
+            key,
+            label: names[key],
+            // what a step taken out still holds stays shown: said here, before the Save
+            held: key === "declined" ? (held.declined || 0) + (held.withdrawn || 0) : held[key] || 0,
+        }));
+    }
+
+    async save() {
+        this.state.saving = true;
+        try {
+            // the person's own preferences (SELF_WRITEABLE_FIELDS): nobody sets someone else's
+            await this.props.orm.write("res.users", [user.userId], Object.fromEntries(
+                OPTIONAL_STEPS.map((key) => [`bf_photo_step_${key}`, this.state.use[key]])));
+            await loadSteps(this.props.orm);
+        } finally {
+            this.state.saving = false;
+        }
+        await this.props.onSaved();
+        this.props.close();
+    }
+}
 
 function ask(dialog, title, body, confirmLabel) {
     return new Promise((resolve) => {

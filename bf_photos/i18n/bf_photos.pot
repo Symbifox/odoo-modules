@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 12:01+0000\n"
-"PO-Revision-Date: 2026-12-20 12:01+0000\n"
+"POT-Creation-Date: 2026-12-20 20:04+0000\n"
+"PO-Revision-Date: 2026-12-20 20:04+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -42,6 +42,12 @@ msgid ""
 "%(count)s photo(s) went to a platform. Outside Sent and Published, the "
 "register no longer says so: a RAW that is not filed under RAW/ yet can be "
 "purged again (48 hours after the photo is set aside)."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.js:0
+msgid "%(declined)s and %(withdrawn)s"
 msgstr ""
 
 #. module: bf_photos
@@ -107,6 +113,14 @@ msgid "%r is not a file name."
 msgstr ""
 
 #. module: bf_photos
+#. odoo-javascript
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: code:addons/bf_photos/static/src/photo_actions.js:0
+msgid "%s (not in your steps)"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_storage.py:0
 msgid "%s already in the register (same content)"
@@ -122,6 +136,14 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
 msgid "%s has no file in the library: it cannot be made ready to upload."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_contribution.py:0
+msgid ""
+"%s is not one of your steps (Steps… in the mosaic, or your preferences): put"
+" it back to move photos there."
 msgstr ""
 
 #. module: bf_photos
@@ -556,7 +578,19 @@ msgstr ""
 
 #. module: bf_photos
 #. odoo-javascript
-#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Back to %s"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Back to %s."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
 msgid "Back to Sent"
 msgstr ""
@@ -645,6 +679,8 @@ msgid "C"
 msgstr ""
 
 #. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.xml:0
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_import_form
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_enhance_form
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_page_add_form
@@ -952,6 +988,11 @@ msgstr ""
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
 msgid "Declined"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_res_users__bf_photo_step_declined
+msgid "Declined and withdrawn"
 msgstr ""
 
 #. module: bf_photos
@@ -1391,6 +1432,11 @@ msgid "Imported contributions"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__step_ready
+msgid "In a step a photo is sent from: it can be marked Published."
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 msgid "In the pipeline's order"
@@ -1448,6 +1494,12 @@ msgstr ""
 
 #. module: bf_photos
 #. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
+msgid "Keep (P): to %s"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
 #: code:addons/bf_photos/static/src/photo_actions.js:0
 msgid "Keep them"
 msgstr ""
@@ -1461,6 +1513,7 @@ msgstr ""
 #. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: model:ir.model.fields,field_description:bf_photos.field_res_users__bf_photo_step_kept
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
 msgid "Kept"
 msgstr ""
@@ -1760,6 +1813,12 @@ msgid "Move to…"
 msgstr ""
 
 #. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.xml:0
+msgid "My steps"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__name
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__name
 msgid "Name"
@@ -2018,6 +2077,11 @@ msgid "Not found in Nextcloud"
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
+msgid "Not published after all"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "Nothing here"
@@ -2182,12 +2246,6 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__user_id
 msgid "Owner"
-msgstr ""
-
-#. module: bf_photos
-#. odoo-javascript
-#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
-msgid "P"
 msgstr ""
 
 #. module: bf_photos
@@ -2357,6 +2415,14 @@ msgid "Photos found but not yet proposed: the next checks go on with them."
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_res_users__bf_photo_step_kept
+msgid ""
+"Photos kept wait here for their retouch. Without it, Keep sends a photo to "
+"the next step you use. 🪄 and Adjust still go through Kept while the retouch "
+"works."
+msgstr ""
+
+#. module: bf_photos
 #: model_terms:ir.actions.act_window,help:bf_photos.action_candidates
 msgid ""
 "Photos proposed for your next batch appear here. Keep the ones you want to "
@@ -2372,9 +2438,28 @@ msgid ""
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_res_users__bf_photo_step_submitted
+msgid ""
+"Photos sent, waiting for the platform's answer. Without it, Mark as sent "
+"marks them Published, dated today."
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "Photos taken within 3 seconds of each other"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_res_users__bf_photo_step_declined
+msgid "Photos the platform declined, and photos you withdrew."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_res_users__bf_photo_step_prepared
+msgid ""
+"Photos whose file is ready to send. Without it, the step you use before Sent"
+" is the one a photo is sent from."
 msgstr ""
 
 #. module: bf_photos
@@ -2385,6 +2470,11 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.actions.server,name:bf_photos.cron_copy_kept_ir_actions_server
 msgid "Photos: copy kept photos to Nextcloud"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_users_form_simple_modif_photo_steps
+msgid "Photos: my steps"
 msgstr ""
 
 #. module: bf_photos
@@ -2631,6 +2721,7 @@ msgstr ""
 #. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: model:ir.model.fields,field_description:bf_photos.field_res_users__bf_photo_step_prepared
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
 msgid "Ready to upload"
 msgstr ""
@@ -2752,6 +2843,12 @@ msgstr ""
 
 #. module: bf_photos
 #. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.xml:0
+msgid "Save"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "Save (Enter)"
 msgstr ""
@@ -2824,6 +2921,7 @@ msgstr ""
 #. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
+#: model:ir.model.fields,field_description:bf_photos.field_res_users__bf_photo_step_submitted
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
 msgid "Sent · in review"
 msgstr ""
@@ -3009,6 +3107,22 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__status
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
 msgid "Status"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__step_back
+msgid "Step Back"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__step_ready
+msgid "Step Ready"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "Steps…"
 msgstr ""
 
 #. module: bf_photos
@@ -3645,6 +3759,12 @@ msgid "The sliders replace 🪄; Gen is not asked again."
 msgstr ""
 
 #. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
+msgid "The steps you use: take out those you do not need"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_copy.py:0
 msgid ""
@@ -3783,6 +3903,23 @@ msgid "To consider"
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_users_form_simple_modif_photo_steps
+msgid ""
+"To consider, Set aside and Published are always there. A step you take out\n"
+"                        disappears from your screens (it stays shown while it still holds some of\n"
+"                        your photos) and Keep, Mark as sent and Back go past it. No photo moves."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.xml:0
+msgid ""
+"To consider, Set aside and Published are always there. A step you take out disappears\n"
+"                from your screens, and Keep, Mark as sent and Back go past it. No photo moves: a\n"
+"                step that still holds some of your photos stays shown until it is empty."
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_page_line__place
 msgid ""
 "Town or neighbourhood, for grouping by place. Filled from the photo's entry "
@@ -3886,8 +4023,28 @@ msgid "Updated on"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model,name:bf_photos.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__remote_user
 msgid "User name"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__view
+msgid "View"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__view_etag
+msgid "View Etag"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__view_key
+msgid "View Key"
 msgstr ""
 
 #. module: bf_photos
@@ -3937,6 +4094,13 @@ msgstr ""
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
 msgid "Where"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__step_back
+msgid ""
+"Where Back from Published takes this photo: Sent, or the step used before "
+"it."
 msgstr ""
 
 #. module: bf_photos
@@ -4104,6 +4268,12 @@ msgid ""
 msgstr ""
 
 #. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.xml:0
+msgid "photo(s): shown until it is empty"
+msgstr ""
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
 msgid "photos"
 msgstr ""
@@ -4137,6 +4307,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "without a position"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-javascript
+#: code:addons/bf_photos/static/src/photo_actions.xml:0
+msgid "· still"
 msgstr ""
 
 #. module: bf_photos
