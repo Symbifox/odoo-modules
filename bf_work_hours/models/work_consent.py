@@ -10,7 +10,10 @@ from .tools import acting_in_own_web_session, own_record_vals
 # under an older notice stays valid, and keeps the text it was given under.
 # 2: the Gen source names the passes started with a button (BF Working Hours - Gen 18.0.1.0.1).
 # 3: the person may take in their earlier days, a separate choice with its own notice (18.0.1.1.0).
-NOTICE_VERSION = "3"
+# 4: the indicators name the hours of the day (18.0.1.2.0). Computed only under a notice
+#    that names them: an activation under 3 is renewed by the person, never by the upgrade.
+NOTICE_VERSION = "4"
+HOURS_OF_DAY_NOTICE = 4
 
 SCOPES = [
     ("hours", "Propose my hours"),
@@ -62,6 +65,10 @@ class WorkConsent(models.Model):
         help="The notice exactly as it was shown when the person activated the feature.",
     )
     withdrawn_at = fields.Datetime(readonly=True)
+    # A renewal under a newer notice: the activation it replaced, withdrawn at the same
+    # moment without destroying anything. The figures start from the first of the chain.
+    renews_id = fields.Many2one("bf.work.consent", string="Renews", readonly=True, index="btree_not_null",
+                                ondelete="set null")
     is_active = fields.Boolean(compute="_compute_is_active", store=True)
     # "My earlier days" only: how far back the person chose, and the moment it reaches,
     # both written by the server at the activation. Traces from before the hours are
@@ -105,7 +112,7 @@ class WorkConsent(models.Model):
                     raise UserError(_("Unknown choice."))
                 # An activation is dated now, under the current notice, written
                 # by the server: none of these are the caller's to set.
-                for forced in ("withdrawn_at", "granted_at", "notice_version"):
+                for forced in ("withdrawn_at", "granted_at", "notice_version", "renews_id"):
                     vals.pop(forced, None)
                 # Explicit values, so that no `default_*` of the context fills them.
                 span = vals.get("history_span") if vals.get("scope") == "history" else False
@@ -125,6 +132,10 @@ class WorkConsent(models.Model):
                         or abs((consent.granted_at - now).total_seconds()) > 60):
                     raise AccessError(_("Only the person concerned can activate this feature, now."))
                 if consent.computed_from:
+                    raise AccessError(_("Only the person concerned can activate this feature, now."))
+                # 🔴 Popped from vals, it would come back from `default_renews_id` or an ir.default,
+                # and move the start of reading back: only _bf_renew writes it, as superuser.
+                if consent.renews_id:
                     raise AccessError(_("Only the person concerned can activate this feature, now."))
                 if consent.scope == "history":
                     expected = consent.history_span and self._bf_history_start(consent.history_span)
@@ -184,8 +195,45 @@ class WorkConsent(models.Model):
         res = super().write(vals)
         if vals.get("withdrawn_at"):
             self._bf_work_changed()
-            self.sudo()._bf_after_withdrawal(vals["withdrawn_at"])
+            # A renewal (_bf_renew, server code only) replaces the activation: nothing to destroy.
+            if not (self.env.su and self.env.context.get("bf_work_renewal")):
+                self.sudo()._bf_after_withdrawal(vals["withdrawn_at"])
         return res
+
+    @api.model
+    def _bf_renewable(self, user, scope):
+        """The person's live activation of this scope, if it was given under an older notice."""
+        if scope != "insights":
+            return self.browse()
+        live = self.sudo().search([("user_id", "=", user.id), ("scope", "=", scope),
+                                   ("withdrawn_at", "=", False)], limit=1)
+        return live if live and live.notice_version != NOTICE_VERSION else self.browse()
+
+    @api.model
+    def _bf_renew(self, scope):
+        """The person agrees to the current notice of a scope already on: a new activation
+        replaces the old one, which is kept as evidence. Nothing is destroyed, and the
+        figures keep their start (_bf_since follows the chain). The person, in their own
+        session: the checks of create() apply to the new activation.
+        """
+        self._bf_check_actor()
+        old = self._bf_renewable(self.env["res.users"].browse(self.env.uid), scope)
+        if not old:
+            raise UserError(_("There is nothing to renew: this is on under the current notice."))
+        old.sudo().with_context(bf_work_renewal=True).write({"withdrawn_at": fields.Datetime.now()})
+        new = self.create({"user_id": self.env.uid, "scope": scope})
+        new.sudo().write({"renews_id": old.id})
+        return new
+
+    @api.model
+    def _bf_hours_of_day(self, user):
+        """The person agreed to a notice that names the hours of the day."""
+        live = self.sudo().search([("user_id", "=", user.id), ("scope", "=", "insights"),
+                                   ("withdrawn_at", "=", False)], limit=1)
+        try:
+            return bool(live) and int(live.notice_version) >= HOURS_OF_DAY_NOTICE
+        except (TypeError, ValueError):
+            return False
 
     def _bf_after_withdrawal(self, when):
         """What a withdrawal destroys, whatever path it took (preferences, RPC, register).
@@ -235,9 +283,22 @@ class WorkConsent(models.Model):
 
     @api.model
     def _bf_since(self, user, scope):
-        """When the person turned this scope on (the current activation), or None."""
+        """When the person turned this scope on (the current activation), or None.
+
+        A renewal under a newer notice keeps the start of the activation it renews.
+        """
         consent = self.sudo().search([("user_id", "=", user.id), ("scope", "=", scope),
                                       ("withdrawn_at", "=", False)], order="granted_at desc", limit=1)
+        seen = set()
+        while consent.renews_id and consent.renews_id.id not in seen:
+            previous = consent.renews_id
+            # Only a closed activation of the same person and scope, given before: anything
+            # else in the field is not a renewal, and never moves the start back.
+            if (previous.user_id != consent.user_id or previous.scope != consent.scope
+                    or not previous.withdrawn_at or previous.granted_at >= consent.granted_at):
+                break
+            seen.add(consent.id)
+            consent = previous
         return consent.granted_at or None
 
     @api.model

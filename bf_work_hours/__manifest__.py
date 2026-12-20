@@ -1,6 +1,6 @@
 {
     "name": "BF Working Hours",
-    "version": "18.0.1.1.1",
+    "version": "18.0.1.2.0",
     "category": "Human Resources",
     "summary": "Each person's real working time, reconstructed from their own traces with an uncertainty band, "
                "seen by the person and the colleagues they name; off until the person turns it on",
@@ -25,6 +25,9 @@
             "bf_work_hours/static/src/consent/consent_screen.js",
             "bf_work_hours/static/src/consent/consent_screen.xml",
             "bf_work_hours/static/src/consent/consent_screen.scss",
+            "bf_work_hours/static/src/dashboard/dashboard.js",
+            "bf_work_hours/static/src/dashboard/dashboard.xml",
+            "bf_work_hours/static/src/dashboard/dashboard.scss",
         ],
     },
     "post_init_hook": "post_init_hook",

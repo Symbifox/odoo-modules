@@ -77,8 +77,9 @@ class WorkActivateWizard(models.TransientModel):
                 Markup("<h4>%s</h4><p>%s</p>") % (
                     _("What it adds"),
                     _("For each day: the span from your first to your last trace, your longest stretch, "
-                      "your time in meetings, meetings without a 10-minute break, and your time outside "
-                      "your working schedule. No score, no ranking.")),
+                      "your time in meetings, meetings without a 10-minute break, your time outside "
+                      "your working schedule, and the minutes worked in each hour of the day (the hours of "
+                      "the day, averaged by weekday on your overview). No score, no ranking.")),
                 Markup("<p>%s</p>") % _(
                     "If you take in your earlier days, those days get these figures too."),
             ]
@@ -224,8 +225,8 @@ class WorkActivateWizard(models.TransientModel):
                       _("Odoo can reconstruct the time you really work from your own traces, and show it to you. "
                         "Read what it reads and who sees it, then decide.")),
             "insights": (_("Your indicators"),
-                         _("The span of your days, your longest stretch, your meetings and your time outside "
-                           "working hours, for you. Read the notice, then decide.")),
+                         _("The span of your days, your longest stretch, your meetings, your time outside "
+                           "working hours and the hours of your days, for you. Read the notice, then decide.")),
             "history": (_("Your earlier days"),
                         _("Take in the days before you turned your hours on, from the same traces. Read the notice, "
                           "then decide.")),
@@ -246,6 +247,7 @@ class WorkActivateWizard(models.TransientModel):
                     "available": not since or start < since,
                 })
         title, subtitle = titles[scope]
+        renewable = mine and Consent._bf_renewable(self.env["res.users"].browse(uid), scope)
         return {
             "scope": scope,
             "can_act": mine,
@@ -256,7 +258,17 @@ class WorkActivateWizard(models.TransientModel):
                          _("Nothing decided automatically")],
             "notice": str(self._bf_notice(scope)) if scope != "history" else "",
             "history": history,
+            # On under an older notice: the screen offers the current one, nothing is lost.
+            "renewal": _("You turned this on on %(date)s, under an earlier notice. The notice below adds the "
+                         "hours of the day. Your indicators stay as they are; agree to it to add this one.",
+                         date=self._bf_local_day_label(renewable.granted_at)) if renewable else "",
         }
+
+    def _bf_local_day_label(self, moment):
+        """A stored UTC moment as the reader's own calendar day."""
+        Day = self.env["bf.work.day"]
+        user = self.env["res.users"].browse(self.env.uid)
+        return format_date(self.env, Day._bf_local_date(moment, Day._bf_tz(user)))
 
     def action_confirm(self):
         self.ensure_one()
@@ -272,7 +284,9 @@ class WorkActivateWizard(models.TransientModel):
         span = self.history_span if self.history_span in dict(HISTORY_SPANS) else False
         if self.scope == "history" and not span:
             raise UserError(_("Choose how far back your earlier days are taken in."))
-        if user.id not in Consent._bf_active_user_ids(self.scope):
+        if Consent._bf_renewable(user, self.scope):
+            Consent._bf_renew(self.scope)
+        elif user.id not in Consent._bf_active_user_ids(self.scope):
             Consent.create({"user_id": user.id, "scope": self.scope,
                             "history_span": span if self.scope == "history" else False})
         if self.scope == "hours" and span and user.id not in Consent._bf_active_user_ids("history"):
@@ -286,6 +300,6 @@ class WorkActivateWizard(models.TransientModel):
             # The page shows the person's state, read again.
             return self.env["bf.work.choices"]._bf_page()
         if self.env.context.get("bf_work_back_to_mine"):
-            action = self.env.ref("bf_work_hours.action_bf_work_day_mine")
+            action = self.env.ref("bf_work_hours.action_bf_work_dashboard")
             return {"type": "ir.actions.client", "tag": "reload", "params": {"action_id": action.id}}
         return {"type": "ir.actions.client", "tag": "reload"}

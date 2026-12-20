@@ -128,10 +128,36 @@ def day_figures(items, day, tz, gap_minutes=DEFAULT_GAP, point_minutes=None, sch
         "meeting_hours": hours(meetings),
         "back_to_back_meetings": back_to_back(raw_meetings),
     }
+    figures["hour_minutes"] = hour_minutes(main, tz)
     if schedule is not None:
         inside = overlap_seconds(main, merge(schedule)) / 3600.0
         figures["outside_hours"] = max(0.0, figures["hours"] - inside)
     return figures
+
+
+def hour_minutes(spans, tz):
+    """Minutes worked in each hour of the local clock, 0 to 23: 24 whole numbers.
+
+    By the wall clock, so that a day reads the same whatever its length: on the
+    night the clocks go back, the hour that repeats adds up both times (up to
+    120 minutes); on the night they go forward, the skipped hour stays at 0.
+    Only how much of each hour, never when a stretch began or ended.
+    """
+    seconds = [0.0] * 24
+    for start, stop in spans:
+        cursor = start
+        while cursor < stop:
+            local = cursor.replace(tzinfo=timezone.utc).astimezone(tz)
+            # The next change of local hour, in UTC: the top of the next UTC hour is
+            # one too, for every zone whose offset is a whole number of hours, and
+            # never past it for the others (the half and quarter hours).
+            next_utc = (cursor.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1))
+            boundary = local.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+            boundary_utc = boundary.astimezone(timezone.utc).replace(tzinfo=None)
+            step_end = min(stop, max(min(next_utc, boundary_utc), cursor + timedelta(seconds=1)))
+            seconds[local.hour] += (step_end - cursor).total_seconds()
+            cursor = step_end
+    return [round(s / 60) for s in seconds]
 
 
 def back_to_back(meetings, pause_minutes=10):

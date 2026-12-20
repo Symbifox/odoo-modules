@@ -16,7 +16,7 @@ export class WorkConsentScreen extends Component {
         this.actionService = useService("action");
         const params = this.props.action?.params || {};
         this.scope = ["hours", "insights", "history"].includes(params.scope) ? params.scope : "hours";
-        this.mode = params.mode === "welcome" ? "welcome" : "activate";
+        this.mode = ["welcome", "renew"].includes(params.mode) ? params.mode : "activate";
         this.state = useState({
             understood: false,
             // With the hours, "from now on" unless the person picks more; alone, they must pick.
@@ -33,7 +33,8 @@ export class WorkConsentScreen extends Component {
     }
 
     get alreadyOn() {
-        return Boolean(this.data.state[this.scope]);
+        // On under an older notice: the screen offers the current one.
+        return Boolean(this.data.state[this.scope]) && !this.data.renewal;
     }
 
     get historyNotice() {
@@ -58,7 +59,10 @@ export class WorkConsentScreen extends Component {
         }
         this.state.busy = true;
         try {
-            const context = this.mode === "welcome" ? { bf_work_back_to_mine: true } : { bf_work_back_to_choices: true };
+            // From the overview (welcome, or the offer of a newer notice): back to it.
+            const context = ["welcome", "renew"].includes(this.mode)
+                ? { bf_work_back_to_mine: true }
+                : { bf_work_back_to_choices: true };
             const [wizardId] = await this.orm.create("bf.work.activate.wizard", [
                 { scope: this.scope, understood: true, history_span: this.state.span || "none" },
             ]);
@@ -70,6 +74,9 @@ export class WorkConsentScreen extends Component {
     }
 
     async goOn() {
+        if (this.mode === "renew") {
+            return this.openDays();
+        }
         if (this.mode === "welcome") {
             const next = await this.orm.call("bf.work.choices", "bf_welcome_skip", []);
             return this.actionService.doAction(next, { clearBreadcrumbs: true });
@@ -78,7 +85,7 @@ export class WorkConsentScreen extends Component {
     }
 
     async openDays() {
-        return this.actionService.doAction("bf_work_hours.action_bf_work_day_mine", { clearBreadcrumbs: true });
+        return this.actionService.doAction("bf_work_hours.action_bf_work_dashboard", { clearBreadcrumbs: true });
     }
 }
 

@@ -20,31 +20,33 @@ class TestFirstVisit(WorkHoursCase):
         self.assertEqual(action.get("tag"), "bf_work_hours.consent")
         self.assertEqual(action["params"], {"scope": "hours", "mode": "welcome"})
 
-    def assertDays(self, action):
-        self.assertEqual(action.get("res_model"), "bf.work.day")
+    def assertOverview(self, action):
+        """After the first screen, the overview (18.0.1.2.0; the list of days before)."""
+        self.assertEqual(action.get("tag"), "bf_work_hours.dashboard")
+        self.assertEqual(action.get("type"), "ir.actions.client")
 
     def test_first_visit_then_never_again(self):
         self.assertScreen(self.home(self.alice))
         self.assertScreen(self.home(self.alice))
-        self.assertDays(self.skip(self.alice))
-        self.assertDays(self.home(self.alice))
+        self.assertOverview(self.skip(self.alice))
+        self.assertOverview(self.home(self.alice))
         welcome = self.env["bf.work.welcome"].sudo().search([("user_id", "=", self.alice.id)])
         self.assertEqual(len(welcome), 1)
-        self.assertDays(self.skip(self.alice))
+        self.assertOverview(self.skip(self.alice))
         self.assertEqual(self.env["bf.work.welcome"].sudo().search_count([("user_id", "=", self.alice.id)]), 1)
         self.assertScreen(self.home(self.bob))  # each person answers for themselves
 
     def test_no_screen_once_turned_on_even_if_withdrawn(self):
         self.activate(self.alice)
-        self.assertDays(self.home(self.alice))
+        self.assertOverview(self.home(self.alice))
         self.withdraw(self.alice)
-        self.assertDays(self.home(self.alice))
+        self.assertOverview(self.home(self.alice))
 
     def test_never_to_someone_impersonating_or_an_api_key(self):
-        self.assertDays(self.home(self.alice, bf_impersonate=99))
-        self.assertDays(self.skip(self.alice, bf_impersonate=99))
-        self.assertDays(self.home(self.alice, path="/xmlrpc/2/object"))
-        self.assertDays(self.skip(self.alice, path="/json/2/bf.work.choices/bf_welcome_skip"))
+        self.assertOverview(self.home(self.alice, bf_impersonate=99))
+        self.assertOverview(self.skip(self.alice, bf_impersonate=99))
+        self.assertOverview(self.home(self.alice, path="/xmlrpc/2/object"))
+        self.assertOverview(self.skip(self.alice, path="/json/2/bf.work.choices/bf_welcome_skip"))
         self.assertFalse(self.env["bf.work.welcome"].sudo().search([("user_id", "=", self.alice.id)]),
                          "The person's first visit is still theirs.")
         self.assertScreen(self.home(self.alice))

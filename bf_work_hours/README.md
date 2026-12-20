@@ -31,8 +31,11 @@ by the person concerned**. So:
   turning it off, sharing and revoking.
 - Three switches: **Propose my hours** (the reconstructed hours), **My
   indicators** (span of the day, longest stretch, meetings, time outside the
-  working schedule) and **My earlier days** (see below). The last two need the
-  first.
+  working schedule, and since 18.0.1.2.0 the hours of the day) and **My earlier
+  days** (see below). The last two need the first. A figure added later is
+  computed only under a notice that names it: someone who agreed to an older
+  notice is offered the new one, and agreeing renews the activation without
+  destroying anything.
 - **Nobody else can turn it on, off, or read it in Odoo's screens and RPC**,
   managers and administrators included: global record rules bind every user.
   A system administrator who changes the security settings or runs code on the
@@ -89,7 +92,10 @@ seen.
 
 ## Who sees what
 
-- **The person**: *Working Time > My working time* (list, graph, pivot).
+- **The person**: *Working Time > Overview*, the person's own figures at a glance (this week so far,
+  the last 8 weeks and 14 days with their band, what each day rests on, and with *My indicators*
+  the hours of the day), and *Working Time > My days* (list, graph, pivot). Only in their own web
+  session; never a colleague's days on the overview, even shared.
 - **A colleague the person names**: *My shares* lets the person share their
   days (never the raw traces) with a named internal user, and revoke it at any
   time; revoking cuts access to the whole history at once. A shared day shows what
@@ -115,7 +121,7 @@ person at a time (a failure for one does not stop the others). Indicators are
 computed from the day they were turned on, and over the earlier days taken in
 (the days before the activation of the hours); the days between the activation
 of the hours and that of the indicators get none, as without earlier days.
-*Recompute my last days* redoes the same 7 days at once and says what it did:
+*Recompute my last days* (on the overview and in *My choices*) redoes the same 7 days at once and says what it did:
 how many days, and from when the traces are read.
 
 With **Privacy Consent** installed, each activation also appears in the privacy

@@ -3,10 +3,10 @@
 # the French that users of fr_CA read.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_work_hours 18.0.1.1.0\n"
+"Project-Id-Version: bf_work_hours 18.0.1.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-12 03:51+0000\n"
-"PO-Revision-Date: 2026-10-12 03:51+0000\n"
+"POT-Creation-Date: 2026-12-20 12:33+0000\n"
+"PO-Revision-Date: 2026-12-20 12:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: French (Canada)\n"
 "Language: fr_CA\n"
@@ -20,6 +20,12 @@ msgstr ""
 #: code:addons/bf_work_hours/models/work_day.py:0
 msgid "%(count)s day(s) recomputed, the last %(max)s at most."
 msgstr "%(count)s journée(s) recalculée(s), les %(max)s dernières au plus."
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.js:0
+msgid "%(minutes)s min on average"
+msgstr "%(minutes)s min en moyenne"
 
 #. module: bf_work_hours
 #. odoo-python
@@ -82,6 +88,12 @@ msgid "A trace must end after it starts, and not in the future."
 msgstr "Une trace doit finir après son début, et pas dans le futur."
 
 #. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "A working day, over 4 weeks"
+msgstr "Une journée de travail, sur 4 semaines"
+
+#. module: bf_work_hours
 #: model:ir.model.fields,field_description:bf_work_hours.field_bf_work_share__active
 msgid "Active"
 msgstr "Actif"
@@ -99,6 +111,12 @@ msgstr ""
 "vos indicateurs si vous les avez activés (première et dernière trace de la "
 "journée, rencontres, temps hors horaire). Jamais vos traces brutes. "
 "Révocable en tout temps."
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/consent/consent_screen.xml:0
+msgid "Agree to the new notice"
+msgstr "Accepter le nouvel avis"
 
 #. module: bf_work_hours
 #. odoo-python
@@ -125,6 +143,14 @@ msgstr "Une activation ne se modifie pas, elle se retire."
 #: code:addons/bf_work_hours/models/work_consent.py:0
 msgid "An activation is kept as evidence: withdraw it instead."
 msgstr "Une activation est gardée comme preuve : retirez-la plutôt."
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "An estimate from your traces, with its band. Only you see this page."
+msgstr ""
+"Une estimation tirée de vos traces, avec sa marge. Cette page n'est visible "
+"que par vous."
 
 #. module: bf_work_hours
 #: model_terms:ir.ui.view,arch_db:bf_work_hours.view_bf_work_day_form
@@ -188,10 +214,41 @@ msgid "At most %s traces per call."
 msgstr "Au plus %s traces par appel."
 
 #. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.js:0
+msgid ""
+"Average minutes in each hour, by weekday, over %(count)s day(s) of the last "
+"4 weeks. The stronger the colour, the more of the hour."
+msgstr ""
+"Minutes moyennes de chaque heure, par jour de la semaine, sur %(count)s "
+"jour(s) des 4 dernières semaines. Plus la couleur est intense, plus l'heure "
+"est occupée."
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.js:0
+msgid "Average of %(count)s day(s) with some work"
+msgstr "Moyenne de %(count)s jour(s) avec du travail"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "Band: idle gap of 5 to 30 minutes"
+msgstr "Marge : écart d'inactivité de 5 à 30 minutes"
+
+#. module: bf_work_hours
+#. odoo-javascript
 #. odoo-python
 #: code:addons/bf_work_hours/models/res_users.py:0
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.js:0
 msgid "Before you turn it on"
 msgstr "Avant de l'activer"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.js:0
+msgid "Between %(low)s and %(high)s"
+msgstr "Entre %(low)s et %(high)s"
 
 #. module: bf_work_hours
 #. odoo-python
@@ -261,6 +318,12 @@ msgid "Date Stop"
 msgstr "Fin"
 
 #. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.js:0
+msgid "Days with some work: %(count)s"
+msgstr "Jours avec du travail : %(count)s"
+
+#. module: bf_work_hours
 #. odoo-python
 #: code:addons/bf_work_hours/wizard/activate_wizard.py:0
 msgid ""
@@ -282,6 +345,24 @@ msgid "Display Name"
 msgstr "Nom d'affichage"
 
 #. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "Entered in timesheets"
+msgstr "Saisi aux feuilles de temps"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "Entered in timesheets this week"
+msgstr "Saisi aux feuilles de temps cette semaine"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.js:0
+msgid "Entered in timesheets: %(hours)s"
+msgstr "Saisi aux feuilles de temps : %(hours)s"
+
+#. module: bf_work_hours
 #: model:ir.model.fields,help:bf_work_hours.field_bf_work_day__schedule_known
 msgid ""
 "False when the person has no working schedule: the time outside working "
@@ -300,13 +381,17 @@ msgstr "Première trace"
 #: code:addons/bf_work_hours/wizard/activate_wizard.py:0
 msgid ""
 "For each day: the span from your first to your last trace, your longest "
-"stretch, your time in meetings, meetings without a 10-minute break, and your"
-" time outside your working schedule. No score, no ranking."
+"stretch, your time in meetings, meetings without a 10-minute break, your "
+"time outside your working schedule, and the minutes worked in each hour of "
+"the day (the hours of the day, averaged by weekday on your overview). No "
+"score, no ranking."
 msgstr ""
 "Pour chaque jour : l'amplitude de votre première à votre dernière trace, "
 "votre plus longue plage, votre temps en rencontre, les rencontres sans pause"
-" de 10 minutes, et votre temps hors de votre horaire de travail. Aucun "
-"score, aucun classement."
+" de 10 minutes, votre temps hors de votre horaire de travail, et les minutes"
+" travaillées dans chaque heure de la journée (les heures de la journée, en "
+"moyenne par jour de la semaine dans votre vue d'ensemble). Aucun score, "
+"aucun classement."
 
 #. module: bf_work_hours
 #. odoo-python
@@ -369,6 +454,12 @@ msgstr ""
 "chiffre repose."
 
 #. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "Hours of the day"
+msgstr "Heures de la journée"
+
+#. module: bf_work_hours
 #: model:ir.model.fields,field_description:bf_work_hours.field_bf_work_activate_wizard__history_span
 #: model:ir.model.fields,field_description:bf_work_hours.field_bf_work_consent__history_span
 msgid "How far back"
@@ -391,6 +482,12 @@ msgstr "Combien de temps c'est gardé"
 #: code:addons/bf_work_hours/static/src/consent/consent_screen.xml:0
 msgid "I have read these notices and I turn these features on myself"
 msgstr "J'ai lu ces avis et j'active moi-même ces fonctions"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/consent/consent_screen.xml:0
+msgid "I have read this notice and I agree to it myself"
+msgstr "J'ai lu cet avis et je l'accepte moi-même"
 
 #. module: bf_work_hours
 #. odoo-javascript
@@ -427,6 +524,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_work_hours.field_bf_work_day__meeting_hours
 msgid "In meetings"
 msgstr "En rencontre"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "In meetings this week"
+msgstr "En rencontre cette semaine"
 
 #. module: bf_work_hours
 #. odoo-python
@@ -506,6 +609,12 @@ msgid "Longest stretch"
 msgstr "Plus longue plage"
 
 #. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "Longest stretch this week"
+msgstr "Plus longue plage cette semaine"
+
+#. module: bf_work_hours
 #: model:ir.model.fields,field_description:bf_work_hours.field_bf_work_day__hours_low
 msgid "Low bound"
 msgstr "Borne basse"
@@ -516,12 +625,55 @@ msgid "Meetings without a 10-minute break"
 msgstr "Rencontres sans pause de 10 minutes"
 
 #. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.js:0
+msgid "Meetings without a 10-minute break: %(count)s"
+msgstr "Rencontres sans pause de 10 minutes : %(count)s"
+
+#. module: bf_work_hours
+#: model:ir.model,name:bf_work_hours.model_ir_ui_menu
+msgid "Menu"
+msgstr "Menu"
+
+#. module: bf_work_hours
+#: model:ir.model.fields,field_description:bf_work_hours.field_bf_work_day__hour_minutes
+msgid "Minutes in each hour"
+msgstr "Minutes de chaque heure"
+
+#. module: bf_work_hours
+#: model:ir.model.fields,help:bf_work_hours.field_bf_work_day__hour_minutes
+msgid ""
+"Minutes worked in each hour of the local clock (24 numbers), for the hours "
+"of the day on the overview. An indicator: kept only with “My indicators”."
+msgstr ""
+"Minutes travaillées dans chaque heure de l'horloge locale (24 nombres), pour"
+" les heures de la journée de la vue d'ensemble. Un indicateur : gardé "
+"seulement avec « Mes indicateurs »."
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.js:0
+msgid "Monday to yesterday: %(now)s; the same days last week: %(before)s"
+msgstr ""
+"Du lundi à hier : %(now)s ; les mêmes jours la semaine dernière : %(before)s"
+
+#. module: bf_work_hours
+#. odoo-javascript
 #. odoo-python
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
 #: code:addons/bf_work_hours/wizard/choices.py:0
 #: model:ir.actions.act_window,name:bf_work_hours.action_bf_work_choices
 #: model:ir.ui.menu,name:bf_work_hours.menu_bf_work_choices
 msgid "My choices"
 msgstr "Mes choix"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+#: model:ir.actions.act_window,name:bf_work_hours.action_bf_work_day_mine
+#: model:ir.ui.menu,name:bf_work_hours.menu_bf_work_days
+msgid "My days"
+msgstr "Mes jours"
 
 #. module: bf_work_hours
 #: model:ir.model.fields,field_description:bf_work_hours.field_bf_work_choices__history_enabled
@@ -544,17 +696,26 @@ msgid "My indicators"
 msgstr "Mes indicateurs"
 
 #. module: bf_work_hours
+#: model_terms:ir.ui.view,arch_db:bf_work_hours.view_bf_work_choices_form
+msgid "My last days"
+msgstr "Mes derniers jours"
+
+#. module: bf_work_hours
 #: model:ir.actions.act_window,name:bf_work_hours.action_bf_work_share_mine
 #: model:ir.ui.menu,name:bf_work_hours.menu_bf_work_shares
 msgid "My shares"
 msgstr "Mes partages"
 
 #. module: bf_work_hours
-#: model:ir.actions.act_window,name:bf_work_hours.action_bf_work_day_mine
 #: model:ir.actions.server,name:bf_work_hours.action_bf_work_home
-#: model:ir.ui.menu,name:bf_work_hours.menu_bf_work_mine
 msgid "My working time"
 msgstr "Mon temps de travail"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.js:0
+msgid "No trace"
+msgstr "Aucune trace"
 
 #. module: bf_work_hours
 #: model_terms:ir.actions.act_window,help:bf_work_hours.action_bf_work_day_shared
@@ -604,6 +765,16 @@ msgstr ""
 "vous saisissez et approuvez."
 
 #. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid ""
+"Nothing is read about you. Turn it on in My choices, after reading the "
+"notice."
+msgstr ""
+"Rien n'est lu à votre sujet. Activez-le dans Mes choix, après avoir lu "
+"l'avis."
+
+#. module: bf_work_hours
 #. odoo-python
 #: code:addons/bf_work_hours/models/work_day.py:0
 msgid ""
@@ -617,6 +788,16 @@ msgstr ""
 #: model_terms:ir.actions.act_window,help:bf_work_hours.action_bf_work_day_mine
 msgid "Nothing yet"
 msgstr "Rien encore"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid ""
+"Nothing yet: the hours of the day are kept from the next computation of your"
+" days."
+msgstr ""
+"Rien encore : les heures de la journée sont gardées à partir du prochain "
+"calcul de vos jours."
 
 #. module: bf_work_hours
 #: model:ir.model.fields,field_description:bf_work_hours.field_bf_work_activate_wizard__notice
@@ -698,6 +879,7 @@ msgstr ""
 
 #. module: bf_work_hours
 #. odoo-python
+#: code:addons/bf_work_hours/models/work_dashboard.py:0
 #: code:addons/bf_work_hours/wizard/activate_wizard.py:0
 #: code:addons/bf_work_hours/wizard/choices.py:0
 msgid "Only internal users can do this."
@@ -783,6 +965,17 @@ msgid "Outside working hours"
 msgstr "Hors horaire"
 
 #. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.js:0
+msgid "Outside working hours: %(hours)s"
+msgstr "Hors horaire : %(hours)s"
+
+#. module: bf_work_hours
+#: model:ir.ui.menu,name:bf_work_hours.menu_bf_work_mine
+msgid "Overview"
+msgstr "Vue d'ensemble"
+
+#. module: bf_work_hours
 #: model:ir.model.fields,field_description:bf_work_hours.field_res_users__bf_work_shared_owner_ids
 msgid "People who share their days with me"
 msgstr "Personnes qui me partagent leurs journées"
@@ -811,6 +1004,12 @@ msgid "Raw traces: %(signal_days)s days. Days: %(day_days)s days."
 msgstr "Traces brutes : %(signal_days)s jours. Journées : %(day_days)s jours."
 
 #. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "Read the new notice"
+msgstr "Lire le nouvel avis"
+
+#. module: bf_work_hours
 #: model_terms:ir.ui.view,arch_db:bf_work_hours.view_bf_work_choices_form
 #: model_terms:ir.ui.view,arch_db:bf_work_hours.view_users_form_simple_modif_bf_work
 msgid "Read the notice and take them in"
@@ -828,11 +1027,15 @@ msgid "Reads from"
 msgstr "Lit depuis"
 
 #. module: bf_work_hours
-#: model_terms:ir.ui.view,arch_db:bf_work_hours.view_bf_work_day_list
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+#: model_terms:ir.ui.view,arch_db:bf_work_hours.view_bf_work_choices_form
 msgid "Recompute my last days"
 msgstr "Recalculer mes derniers jours"
 
 #. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
 #: model:ir.model.fields,field_description:bf_work_hours.field_bf_work_day__hours
 msgid "Reconstructed hours"
 msgstr "Heures reconstituées"
@@ -841,6 +1044,17 @@ msgstr "Heures reconstituées"
 #: model:ir.model.fields,help:bf_work_hours.field_bf_work_day__outside_hours
 msgid "Reconstructed time outside the working schedule of the person."
 msgstr "Temps reconstitué en dehors de l'horaire de travail de la personne."
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.js:0
+msgid "Reconstructed: %(hours)s"
+msgstr "Reconstitué : %(hours)s"
+
+#. module: bf_work_hours
+#: model:ir.model.fields,field_description:bf_work_hours.field_bf_work_consent__renews_id
+msgid "Renews"
+msgstr "Renouvelle"
 
 #. module: bf_work_hours
 #: model_terms:ir.ui.view,arch_db:bf_work_hours.view_bf_work_share_form
@@ -869,6 +1083,12 @@ msgstr "Portée"
 #: code:addons/bf_work_hours/static/src/consent/consent_screen.xml:0
 msgid "See my days"
 msgstr "Voir mes journées"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "See the days as a table"
+msgstr "Voir les jours en tableau"
 
 #. module: bf_work_hours
 #. odoo-python
@@ -1004,12 +1224,49 @@ msgid "Terminal"
 msgstr "Terminal"
 
 #. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid ""
+"The hours each source would give alone. They overlap (a meeting in the "
+"calendar and in its report is counted once in the day), so they add up to "
+"more than the day."
+msgstr ""
+"Les heures que chaque source donnerait seule. Elles se chevauchent (une "
+"rencontre à l'agenda et dans son compte rendu compte une fois dans la "
+"journée) : leur somme dépasse donc la journée."
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid ""
+"The hours of the day were added to “My indicators” after you turned them on:"
+" the notice you agreed to does not name them. They are not computed until "
+"you agree to the new one. Your other indicators stay as they are."
+msgstr ""
+"Les heures de la journée se sont ajoutées à « Mes indicateurs » après leur "
+"activation : l'avis que vous avez accepté ne les nomme pas. Elles ne sont "
+"pas calculées tant que vous n'acceptez pas le nouveau. Vos autres "
+"indicateurs restent tels quels."
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "The last 14 days"
+msgstr "Les 14 derniers jours"
+
+#. module: bf_work_hours
 #. odoo-python
 #: code:addons/bf_work_hours/wizard/activate_wizard.py:0
 #: model:ir.model.fields.selection,name:bf_work_hours.selection__bf_work_activate_wizard__history_span__30
 #: model:ir.model.fields.selection,name:bf_work_hours.selection__bf_work_consent__history_span__30
 msgid "The last 30 days"
 msgstr "Les 30 derniers jours"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "The last 8 weeks"
+msgstr "Les 8 dernières semaines"
 
 #. module: bf_work_hours
 #: model:ir.model.fields,help:bf_work_hours.field_bf_work_consent__notice_text
@@ -1061,11 +1318,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_work_hours/wizard/activate_wizard.py:0
 msgid ""
-"The span of your days, your longest stretch, your meetings and your time "
-"outside working hours, for you. Read the notice, then decide."
+"The span of your days, your longest stretch, your meetings, your time "
+"outside working hours and the hours of your days, for you. Read the notice, "
+"then decide."
 msgstr ""
-"L'amplitude de vos journées, votre plus longue plage, vos rencontres et "
-"votre temps hors horaire, pour vous. Lisez l'avis, puis décidez."
+"L'amplitude de vos journées, votre plus longue plage, vos rencontres, votre "
+"temps hors horaire et les heures de vos journées, pour vous. Lisez l'avis, "
+"puis décidez."
+
+#. module: bf_work_hours
+#. odoo-python
+#: code:addons/bf_work_hours/models/work_consent.py:0
+msgid "There is nothing to renew: this is on under the current notice."
+msgstr "Rien à renouveler : c'est activé sous l'avis en vigueur."
 
 #. module: bf_work_hours
 #. odoo-python
@@ -1108,9 +1373,22 @@ msgstr ""
 " pour vous."
 
 #. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "This page is shown only to the person, in their own session."
+msgstr ""
+"Cette page ne s'affiche qu'à la personne elle-même, dans sa propre session."
+
+#. module: bf_work_hours
 #: model_terms:ir.ui.view,arch_db:bf_work_hours.view_bf_work_day_search
 msgid "This week"
 msgstr "Cette semaine"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "This week so far"
+msgstr "Cette semaine jusqu'ici"
 
 #. module: bf_work_hours
 #. odoo-python
@@ -1122,6 +1400,16 @@ msgstr "Cochez la case pour confirmer que vous avez lu l'avis."
 #: model_terms:ir.ui.view,arch_db:bf_work_hours.view_bf_work_day_form
 msgid "Time"
 msgstr "Temps"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid ""
+"Time away from the screen is not seen. Your timesheet remains the record of "
+"your hours."
+msgstr ""
+"Le temps loin de l'écran n'y est pas. Votre feuille de temps reste le "
+"registre de vos heures."
 
 #. module: bf_work_hours
 #: model_terms:ir.ui.view,arch_db:bf_work_hours.view_bf_work_day_list
@@ -1203,6 +1491,14 @@ msgid "Turning it off"
 msgstr "L'éteindre"
 
 #. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "Two numbers for two uses: what you entered says where the effort went."
+msgstr ""
+"Deux nombres pour deux usages : ce que vous saisissez dit où l'effort est "
+"allé."
+
+#. module: bf_work_hours
 #: model:ir.model.fields,help:bf_work_hours.field_bf_work_day__gap_minutes
 msgid "Two traces closer than this belong to the same stretch of work."
 msgstr ""
@@ -1233,6 +1529,18 @@ msgstr "Utilisateur"
 #: model_terms:ir.ui.view,arch_db:bf_work_hours.view_bf_work_day_search
 msgid "Week"
 msgstr "Semaine"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.js:0
+msgid "Week of %(date)s"
+msgstr "Semaine du %(date)s"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "What each day rests on"
+msgstr "Sur quoi repose chaque jour"
 
 #. module: bf_work_hours
 #. odoo-python
@@ -1271,6 +1579,16 @@ msgid "What it rests on"
 msgstr "Sur quoi ça repose"
 
 #. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid ""
+"When in the day you work describes how you work: it is shown only with “My "
+"indicators”, in My choices."
+msgstr ""
+"Le moment de la journée où vous travaillez décrit votre façon de travailler "
+": il ne s'affiche qu'avec « Mes indicateurs », dans Mes choix."
+
+#. module: bf_work_hours
 #. odoo-python
 #: code:addons/bf_work_hours/models/work_collector.py:0
 msgid ""
@@ -1305,9 +1623,12 @@ msgid "Working Time"
 msgstr "Temps de travail"
 
 #. module: bf_work_hours
+#. odoo-javascript
 #. odoo-python
 #: code:addons/bf_work_hours/models/work_day.py:0
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
 #: code:addons/bf_work_hours/wizard/choices.py:0
+#: model:ir.actions.client,name:bf_work_hours.action_bf_work_dashboard
 #: model_terms:ir.ui.view,arch_db:bf_work_hours.view_users_form_simple_modif_bf_work
 msgid "Working time"
 msgstr "Temps de travail"
@@ -1341,6 +1662,11 @@ msgstr "Temps de travail : mes choix"
 #: model:ir.model,name:bf_work_hours.model_bf_work_day
 msgid "Working time: one day"
 msgstr "Temps de travail : une journée"
+
+#. module: bf_work_hours
+#: model:ir.model,name:bf_work_hours.model_bf_work_dashboard
+msgid "Working time: overview"
+msgstr "Temps de travail : vue d'ensemble"
 
 #. module: bf_work_hours
 #: model:ir.actions.server,name:bf_work_hours.cron_bf_work_compute_ir_actions_server
@@ -1384,6 +1710,27 @@ msgstr ""
 #: model_terms:ir.actions.act_window,help:bf_work_hours.action_bf_work_share_mine
 msgid "You share your days with nobody"
 msgstr "Vous ne partagez vos journées avec personne"
+
+#. module: bf_work_hours
+#. odoo-python
+#: code:addons/bf_work_hours/wizard/activate_wizard.py:0
+msgid ""
+"You turned this on on %(date)s, under an earlier notice. The notice below "
+"adds the hours of the day. Your indicators stay as they are; agree to it to "
+"add this one."
+msgstr ""
+"Vous l'avez activé le %(date)s, sous un avis antérieur. L'avis ci-dessous "
+"ajoute les heures de la journée. Vos indicateurs restent tels quels ; "
+"acceptez-le pour ajouter celui-ci."
+
+#. module: bf_work_hours
+#: model_terms:ir.ui.view,arch_db:bf_work_hours.view_bf_work_choices_form
+msgid ""
+"Your days are recomputed every hour. To take in what you just did, recompute"
+" them now."
+msgstr ""
+"Vos jours sont recalculés chaque heure. Pour y prendre ce que vous venez de "
+"faire, recalculez-les maintenant."
 
 #. module: bf_work_hours
 #. odoo-python
@@ -1511,6 +1858,12 @@ msgstr "tout l'historique conservé"
 #: code:addons/bf_work_hours/wizard/activate_wizard.py:0
 msgid "the last 30 days"
 msgstr "les 30 derniers jours"
+
+#. module: bf_work_hours
+#. odoo-javascript
+#: code:addons/bf_work_hours/static/src/dashboard/dashboard.xml:0
+msgid "“Propose my hours” is off"
+msgstr "« Me proposer mes heures » est éteint"
 
 #. module: bf_work_hours
 #: model:ir.module.module,shortdesc:base.module_bf_work_hours

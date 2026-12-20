@@ -5,3 +5,4 @@ from . import test_days
 from . import test_share
 from . import test_history
 from . import test_welcome
+from . import test_dashboard

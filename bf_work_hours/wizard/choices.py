@@ -97,6 +97,10 @@ class WorkChoices(models.TransientModel):
             return self._bf_page()
         return result
 
+    def action_recompute(self):
+        """Recompute my last days now: the same as the overview's button."""
+        return self.env["bf.work.day"].action_bf_recompute()
+
     def action_activate_hours(self):
         return self._act("action_bf_work_activate", "hours")
 
@@ -121,7 +125,7 @@ class WorkChoices(models.TransientModel):
 
     @api.model
     def _bf_home(self):
-        """The app's entry: the consent screen the first time, the person's days after.
+        """The app's entry: the consent screen the first time, the overview after.
 
         "The first time" = the person never turned anything on and never chose to
         go on without it. Never to someone impersonating them: they could not
@@ -130,7 +134,11 @@ class WorkChoices(models.TransientModel):
         if self._bf_needs_welcome():
             return {"type": "ir.actions.client", "tag": "bf_work_hours.consent", "name": _("Working time"),
                     "target": "current", "params": {"scope": "hours", "mode": "welcome"}}
-        return self.env["ir.actions.act_window"]._for_xml_id("bf_work_hours.action_bf_work_day_mine")
+        return self._bf_overview()
+
+    @api.model
+    def _bf_overview(self):
+        return self.env["ir.actions.actions"]._for_xml_id("bf_work_hours.action_bf_work_dashboard")
 
     @api.model
     def _bf_needs_welcome(self):
@@ -148,4 +156,4 @@ class WorkChoices(models.TransientModel):
             raise AccessError(_("Only internal users can do this."))
         if self._bf_needs_welcome():
             self.env["bf.work.welcome"].sudo().create({"user_id": self.env.uid})
-        return self.env["ir.actions.act_window"]._for_xml_id("bf_work_hours.action_bf_work_day_mine")
+        return self._bf_overview()

@@ -1,0 +1,350 @@
+// Working time: the overview. Odoo 18's CSS variables, which a dark theme redefines
+// (bf_dark_mode does, on body.bf_dark_mode), with Odoo's SCSS values as fallback.
+// Series colours: the validated categorical order, a fixed slot per source; the
+// hours of the day: one hue, light to dark. Text never wears a series colour.
+.o_bf_work_dashboard {
+    --bf-work-surface: var(--o-view-background-color, #fff);
+    --bf-work-hours: #29abe1;
+    --bf-work-band: rgba(41, 171, 225, 0.22);
+    --bf-work-grid: rgba(0, 0, 0, 0.08);
+    --bf-work-series-1: #257de0;
+    --bf-work-series-2: #f47230;
+    --bf-work-series-3: #00b894;
+    --bf-work-series-4: #f2a600;
+    --bf-work-series-5: #ee7fac;
+    --bf-work-series-6: #008a17;
+    --bf-work-series-7: #6a4ce2;
+    --bf-work-series-8: #ec4647;
+    --bf-work-series-other: #8a8a8a;
+    --bf-work-seq-0: #cce3fd;
+    --bf-work-seq-1: #84b9f3;
+    --bf-work-seq-2: #338ced;
+    --bf-work-seq-3: #1b64be;
+    --bf-work-seq-4: #0e3d7e;
+
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: var(--body-bg, #{$o-gray-100});
+
+    h1, h2, h3 {
+        font-family: inherit;
+        word-spacing: normal;
+    }
+
+    h1 {
+        font-size: 1.6rem;
+        font-weight: 600;
+        margin: 0 0 0.25rem;
+    }
+
+    h2 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0 0 0.75rem;
+    }
+
+    h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .o_bf_work_dashboard_scroll {
+        flex: 1 1 auto;
+        overflow-y: auto;
+    }
+
+    .o_bf_work_dashboard_wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 1.5rem 1rem 2rem;
+    }
+
+    .o_bf_work_dashboard_head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .o_bf_work_dashboard_actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .o_bf_work_dashboard_card {
+        position: relative;
+        background-color: var(--bf-work-surface);
+        border: 1px solid var(--border-color, #{$o-gray-300});
+        border-radius: 8px;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .o_bf_work_dashboard_tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .o_bf_work_dashboard_tile {
+        background-color: var(--bf-work-surface);
+        border: 1px solid var(--border-color, #{$o-gray-300});
+        border-radius: 8px;
+        padding: 0.9rem 1rem;
+    }
+
+    .o_bf_work_dashboard_tile_label {
+        color: var(--text-muted, #{$o-gray-600});
+        font-size: 0.85rem;
+    }
+
+    .o_bf_work_dashboard_tile_value {
+        font-size: 1.6rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.3;
+    }
+
+    .o_bf_work_dashboard_tile_note {
+        color: var(--text-muted, #{$o-gray-600});
+        font-size: 0.8rem;
+    }
+
+    .o_bf_work_dashboard_legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-size: 0.8rem;
+        color: var(--text-muted, #{$o-gray-600});
+        margin-bottom: 0.5rem;
+    }
+
+    .o_bf_work_key {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        margin-right: 0.35rem;
+        vertical-align: -1px;
+    }
+
+    .o_bf_work_key_hours { background-color: var(--bf-work-hours); }
+    .o_bf_work_key_band { background-color: var(--bf-work-band); }
+    .o_bf_work_key_entered { background-color: var(--bf-work-series-2); }
+
+    // Bars: one axis, in hours; the band behind the bar, the bar anchored to zero.
+    .o_bf_work_chart {
+        display: flex;
+        gap: 0.5rem;
+        height: 200px;
+    }
+
+    .o_bf_work_axis {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: var(--text-muted, #{$o-gray-600});
+        text-align: right;
+        min-width: 3.5rem;
+        padding-bottom: 1.4rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .o_bf_work_plot {
+        flex: 1 1 auto;
+        display: flex;
+        gap: 2px;
+        background-image: linear-gradient(to top, var(--bf-work-grid) 1px, transparent 1px);
+        background-size: 100% calc((100% - 1.4rem) / 2);
+        background-repeat: repeat-y;
+    }
+
+    .o_bf_work_slot {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        border-radius: 4px;
+        outline: none;
+
+        &:hover, &:focus-visible {
+            background-color: var(--bf-work-grid);
+        }
+    }
+
+    .o_bf_work_weekend .o_bf_work_tick {
+        font-style: italic;
+    }
+
+    .o_bf_work_bars {
+        flex: 1 1 auto;
+        display: flex;
+        justify-content: center;
+        gap: 2px;
+        border-bottom: 1px solid var(--border-color, #{$o-gray-400});
+    }
+
+    .o_bf_work_barbox {
+        position: relative;
+        width: 60%;
+        max-width: 36px;
+    }
+
+    .o_bf_work_barbox_entered {
+        width: 30%;
+        max-width: 16px;
+    }
+
+    .o_bf_work_band {
+        position: absolute;
+        left: -4px;
+        right: -4px;
+        background-color: var(--bf-work-band);
+        border-radius: 3px;
+    }
+
+    .o_bf_work_bar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background-color: var(--bf-work-hours);
+        border-radius: 4px 4px 0 0;
+    }
+
+    // The week under way: not yet a week, hatched.
+    .o_bf_work_bar_current {
+        background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.35) 0 4px, transparent 4px 8px);
+    }
+
+    .o_bf_work_bar_entered {
+        background-color: var(--bf-work-series-2);
+    }
+
+    .o_bf_work_tick {
+        height: 1.4rem;
+        font-size: 0.72rem;
+        color: var(--text-muted, #{$o-gray-600});
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding-top: 0.2rem;
+    }
+
+    .o_bf_work_chart_days .o_bf_work_tick {
+        font-size: 0.68rem;
+    }
+
+    // What each day rests on: a row per source, a cell per day, under the day bars.
+    .o_bf_work_sources {
+        display: grid;
+        grid-template-columns: 4rem repeat(var(--bf-work-days), 1fr);
+        column-gap: 2px;
+        row-gap: 2px;
+        margin-left: 0;
+        font-size: 0.78rem;
+    }
+
+    .o_bf_work_source_label {
+        grid-column: 1 / -1;
+        margin-top: 0.35rem;
+        color: var(--text-muted, #{$o-gray-600});
+    }
+
+    .o_bf_work_source_label + .o_bf_work_source_cell {
+        grid-column-start: 2;
+    }
+
+    .o_bf_work_source_cell {
+        height: 14px;
+        border-radius: 2px;
+        background-color: var(--bf-work-grid);
+        overflow: hidden;
+        outline: none;
+
+        span {
+            display: block;
+            height: 100%;
+        }
+
+        &:hover, &:focus-visible {
+            box-shadow: 0 0 0 2px var(--bf-work-surface), 0 0 0 3px var(--text-muted, #{$o-gray-600});
+        }
+    }
+
+    // Hours of the day: 7 rows, 24 columns.
+    .o_bf_work_heat {
+        display: grid;
+        grid-template-columns: 3rem repeat(24, 1fr);
+        gap: 2px;
+        font-size: 0.72rem;
+        color: var(--text-muted, #{$o-gray-600});
+    }
+
+    .o_bf_work_heat_hour {
+        text-align: left;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .o_bf_work_heat_day {
+        align-self: center;
+    }
+
+    .o_bf_work_heat_cell {
+        aspect-ratio: 1.6;
+        min-height: 14px;
+        border-radius: 2px;
+        background-color: var(--bf-work-grid);
+        outline: none;
+
+        &:hover, &:focus-visible {
+            box-shadow: 0 0 0 2px var(--bf-work-surface), 0 0 0 3px var(--text-muted, #{$o-gray-600});
+        }
+    }
+
+    .o_bf_work_dashboard_tip {
+        position: absolute;
+        z-index: 10;
+        width: 200px;
+        transform: translateY(-100%);
+        pointer-events: none;
+        background-color: var(--bf-work-surface);
+        border: 1px solid var(--border-color, #{$o-gray-300});
+        border-radius: 6px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        padding: 0.45rem 0.6rem;
+        font-size: 0.8rem;
+    }
+
+    .o_bf_work_dashboard_off {
+        text-align: center;
+        padding: 2.5rem 1rem;
+    }
+}
+
+// Dark: its own steps, from the same ramps, for the dark surface.
+body.bf_dark_mode .o_bf_work_dashboard {
+    --bf-work-band: rgba(127, 205, 237, 0.22);
+    --bf-work-grid: rgba(255, 255, 255, 0.08);
+    --bf-work-series-1: #338ced;
+    --bf-work-series-2: #e76624;
+    --bf-work-series-3: #00a888;
+    --bf-work-series-4: #d28e05;
+    --bf-work-series-5: #e24d8b;
+    --bf-work-series-6: #0aac23;
+    --bf-work-series-7: #9887ef;
+    --bf-work-series-8: #eb6263;
+    --bf-work-seq-0: #0e3d7e;
+    --bf-work-seq-1: #1757ac;
+    --bf-work-seq-2: #2370cd;
+    --bf-work-seq-3: #338ced;
+    --bf-work-seq-4: #84b9f3;
+}

@@ -1,5 +1,34 @@
 # Changelog
 
+## 18.0.1.2.0 (2026-12-20)
+
+- **An overview at the entry of the app**: once the first screen is answered, *Working
+  Time* opens on the person's own figures instead of the list of days. This week so far with its
+  band, beside the same days of last week (never a whole week against a few days); a working day
+  over 4 weeks; the last 8 weeks and the last 14 days in bars, each with its band (idle gap of 5 to
+  30 minutes) behind the bar; what each day rests on, source by source, in a grid under the days
+  (the sources overlap, so they are never stacked into a bar taller than the day). With *My
+  indicators*: the week's meetings, longest stretch and time outside working hours, and the hours
+  of the day, a grid of weekday by hour, averaged over 4 weeks. The person's own days only, never a
+  colleague's even shared, and only in their own web session; no score, no colour that says good or
+  bad. The list of days stays one click away (*My days*), and is the table view of the charts.
+- **The hours of the day** are a new indicator of each day (`hour_minutes`: the minutes worked in
+  each hour of the local clock, not when a stretch began or ended), kept and destroyed with the
+  indicators. The notice of *My indicators* names them (notice 4), and they are computed only
+  under a notice that does: the upgrade computes nothing. Someone who turned the indicators on
+  under notice 3 keeps them as they are, and the overview offers the new notice; agreeing to it
+  **renews** the activation (the old one is kept as evidence, closed, and nothing is destroyed;
+  the indicators keep their start).
+- *This week so far* compares its complete days (Monday to yesterday) with the same days of last
+  week, never a day under way with a whole one; the working-day average leaves today out.
+- **Menus by use**: *Overview*, *My days*, *Shared with me* (only for someone a colleague shares
+  with; filtered after Odoo's cache of the menus, and always there under an impersonation, so
+  that it never tells someone impersonating the person whether a colleague shares with them),
+  *My shares*, *My choices*. *Recompute my last days* moves from the list to the overview and
+  to *My choices*.
+- Bridges can add blocks to the overview (`bf.work.dashboard`): the entered hours
+  (`bf_work_hours_timesheet`), Metronome's weekly reading (`bf_metronome`).
+
 ## 18.0.1.1.1 (2026-11-30)
 
 - **Gen reads only the person's own records**: each model now names the person who

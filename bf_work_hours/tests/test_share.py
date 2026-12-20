@@ -74,13 +74,15 @@ class TestShare(WorkHoursCase):
         self.assertEqual(share.sudo().revoked_at, first)
 
     def test_shared_with_me_offers_no_recompute(self):
-        """Recomputing redoes the reader's own days: not offered beside someone else's."""
+        """Recomputing redoes the reader's own days: not offered beside someone else's.
+
+        Since 18.0.1.2.0 it is offered in no list at all: the overview and My choices carry it."""
         action = self.env.ref("bf_work_hours.action_bf_work_day_shared")
         shared_list = {mode: view_id for view_id, mode in action.views}["list"]
         Day = self.env["bf.work.day"].with_user(self.bob)
         arch = Day.get_views([(shared_list, "list")])["views"]["list"]["arch"]
         self.assertNotIn("action_bf_recompute", arch)
-        self.assertIn("action_bf_recompute", Day.get_views([(False, "list")])["views"]["list"]["arch"])
+        self.assertNotIn("action_bf_recompute", Day.get_views([(False, "list")])["views"]["list"]["arch"])
 
     def test_no_oracle_on_someone_elses_state(self):
         """🔴 A unique index answers before any access check: creating for someone

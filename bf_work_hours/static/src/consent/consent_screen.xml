@@ -24,6 +24,11 @@
                     <span>It is already on. You can turn it off at any time from My choices.</span>
                 </div>
 
+                <div t-if="data.renewal" class="alert alert-info o_bf_work_consent_renewal">
+                    <i class="fa fa-info-circle" aria-hidden="true"/>
+                    <span t-esc="data.renewal"/>
+                </div>
+
                 <div t-if="data.notice" class="o_bf_work_consent_card">
                     <t t-out="notice"/>
                 </div>
@@ -60,13 +65,15 @@
                         <label class="o_bf_work_consent_check">
                             <input type="checkbox" class="form-check-input" t-model="state.understood"
                                    t-att-disabled="!data.can_act"/>
-                            <span t-if="scope === 'hours' and historyNotice">I have read these notices and I turn these features on myself</span>
+                            <span t-if="data.renewal">I have read this notice and I agree to it myself</span>
+                            <span t-elif="scope === 'hours' and historyNotice">I have read these notices and I turn these features on myself</span>
                             <span t-else="">I have read this notice and I turn the feature on myself</span>
                         </label>
                         <div class="o_bf_work_consent_buttons">
                             <button type="button" class="btn btn-primary btn-lg" t-att-disabled="!canTurnOn"
                                     t-on-click="turnOn">
                                 <t t-if="scope === 'history'">Take them in</t>
+                                <t t-elif="data.renewal">Agree to the new notice</t>
                                 <t t-else="">Turn on</t>
                             </button>
                             <button type="button" class="btn btn-secondary btn-lg" t-on-click="goOn">

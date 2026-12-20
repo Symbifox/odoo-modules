@@ -8,6 +8,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
+from ..models.work_consent import NOTICE_VERSION
 from .common import WorkHoursCase, acting_as
 
 MTL = ZoneInfo("America/Montreal")
@@ -87,7 +88,7 @@ class TestEarlierDays(WorkHoursCase):
         self.assertLess(abs((consent.read_from - expected).total_seconds()), 60)
         self.assertEqual(consent.history_span, "30")
         self.assertIn("o_bf_work_notice_history", consent.notice_text)
-        self.assertEqual(consent.notice_version, "3")
+        self.assertEqual(consent.notice_version, NOTICE_VERSION)
         self.withdraw(self.alice, "history")
         # A start sent by the caller, in vals or as a context default, never reaches the record.
         Consent = self.Consent.with_user(self.alice).with_context(

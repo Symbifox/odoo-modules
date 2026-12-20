@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="bf_work_hours.DashboardTip">
+        <div t-if="state.tip and state.tip.card === card" class="o_bf_work_dashboard_tip" role="tooltip"
+             t-attf-style="left: {{ state.tip.left }}px; top: {{ state.tip.top }}px;">
+            <t t-foreach="state.tip.lines" t-as="line" t-key="line_index">
+                <div t-att-class="line_first ? 'fw-bold' : ''" t-esc="line"/>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="bf_work_hours.Dashboard">
+        <div class="o_action o_bf_work_dashboard">
+            <div class="o_bf_work_dashboard_scroll">
+                <div class="o_bf_work_dashboard_wrap">
+                    <div class="o_bf_work_dashboard_head">
+                        <div>
+                            <h1>Working time</h1>
+                            <p class="text-muted mb-0">An estimate from your traces, with its band. Only you see this page.</p>
+                        </div>
+                        <div t-if="!data.hidden and data.state.hours" class="o_bf_work_dashboard_actions">
+                            <button type="button" class="btn btn-secondary" t-on-click="openDays">
+                                <i class="fa fa-list me-1"/>My days
+                            </button>
+                            <button type="button" class="btn btn-secondary" t-on-click="recompute"
+                                    t-att-disabled="state.busy">
+                                <i class="fa fa-refresh me-1"/>Recompute my last days
+                            </button>
+                            <button type="button" class="btn btn-secondary" t-on-click="openChoices">
+                                <i class="fa fa-sliders me-1"/>My choices
+                            </button>
+                        </div>
+                    </div>
+
+                    <div t-if="data.hidden" class="o_bf_work_dashboard_card">
+                        <p class="mb-0">This page is shown only to the person, in their own session.</p>
+                    </div>
+
+                    <div t-elif="!data.state.hours" class="o_bf_work_dashboard_card o_bf_work_dashboard_off">
+                        <h2>“Propose my hours” is off</h2>
+                        <p>Nothing is read about you. Turn it on in My choices, after reading the notice.</p>
+                        <button type="button" class="btn btn-primary" t-on-click="openChoices">My choices</button>
+                    </div>
+
+                    <t t-else="">
+                        <!-- The figures of the week. -->
+                        <div class="o_bf_work_dashboard_tiles">
+                            <div class="o_bf_work_dashboard_tile">
+                                <div class="o_bf_work_dashboard_tile_label">This week so far</div>
+                                <div class="o_bf_work_dashboard_tile_value" t-esc="formatHours(data.week_now.hours)"/>
+                                <div class="o_bf_work_dashboard_tile_note" t-esc="bandText(data.week_now)"/>
+                                <div class="o_bf_work_dashboard_tile_note" t-if="data.week_now.days_done" t-esc="sameDaysText"/>
+                            </div>
+                            <div class="o_bf_work_dashboard_tile" t-if="data.average">
+                                <div class="o_bf_work_dashboard_tile_label">A working day, over 4 weeks</div>
+                                <div class="o_bf_work_dashboard_tile_value" t-esc="formatHours(data.average.hours)"/>
+                                <div class="o_bf_work_dashboard_tile_note" t-esc="bandText(data.average)"/>
+                                <div class="o_bf_work_dashboard_tile_note" t-esc="averageText"/>
+                            </div>
+                            <div class="o_bf_work_dashboard_tile" t-if="data.entered">
+                                <div class="o_bf_work_dashboard_tile_label">Entered in timesheets this week</div>
+                                <div class="o_bf_work_dashboard_tile_value" t-esc="formatHours(data.week_now.entered)"/>
+                                <div class="o_bf_work_dashboard_tile_note">
+                                    Two numbers for two uses: what you entered says where the effort went.
+                                </div>
+                            </div>
+                            <t t-if="data.indicators">
+                                <div class="o_bf_work_dashboard_tile">
+                                    <div class="o_bf_work_dashboard_tile_label">In meetings this week</div>
+                                    <div class="o_bf_work_dashboard_tile_value" t-esc="formatHours(data.indicators.meeting_hours)"/>
+                                    <div class="o_bf_work_dashboard_tile_note" t-esc="backToBackText"/>
+                                </div>
+                                <div class="o_bf_work_dashboard_tile">
+                                    <div class="o_bf_work_dashboard_tile_label">Longest stretch this week</div>
+                                    <div class="o_bf_work_dashboard_tile_value" t-esc="formatHours(data.indicators.longest)"/>
+                                    <div class="o_bf_work_dashboard_tile_note" t-if="data.indicators.schedule_known"
+                                         t-esc="outsideText"/>
+                                </div>
+                            </t>
+                        </div>
+
+                        <!-- The last weeks. -->
+                        <div class="o_bf_work_dashboard_card" data-card="weeks">
+                            <h2>The last 8 weeks</h2>
+                            <div class="o_bf_work_dashboard_legend">
+                                <span><i class="o_bf_work_key o_bf_work_key_hours"/>Reconstructed hours</span>
+                                <span><i class="o_bf_work_key o_bf_work_key_band"/>Band: idle gap of 5 to 30 minutes</span>
+                                <span t-if="data.entered"><i class="o_bf_work_key o_bf_work_key_entered"/>Entered in timesheets</span>
+                            </div>
+                            <div class="o_bf_work_chart">
+                                <div class="o_bf_work_axis">
+                                    <span t-esc="formatHours(weekTop)"/>
+                                    <span t-esc="formatHours(weekTop / 2)"/>
+                                    <span>0</span>
+                                </div>
+                                <div class="o_bf_work_plot">
+                                    <t t-foreach="data.weeks" t-as="week" t-key="week.start">
+                                        <div class="o_bf_work_slot" t-on-mouseenter="(ev) => this.showTip(ev, this.weekTip(week))"
+                                             t-on-mouseleave="hideTip" tabindex="0"
+                                             t-on-focus="(ev) => this.showTip(ev, this.weekTip(week))" t-on-blur="hideTip"
+                                             t-att-aria-label="weekTip(week).join(', ')">
+                                            <div class="o_bf_work_bars">
+                                                <div class="o_bf_work_barbox">
+                                                    <div class="o_bf_work_band"
+                                                         t-attf-style="bottom: {{ pct(week.low, weekTop) }}; height: calc({{ pct(week.high, weekTop) }} - {{ pct(week.low, weekTop) }});"/>
+                                                    <div t-attf-class="o_bf_work_bar {{ week.current ? 'o_bf_work_bar_current' : '' }}"
+                                                         t-attf-style="height: {{ pct(week.hours, weekTop) }};"/>
+                                                </div>
+                                                <div t-if="data.entered" class="o_bf_work_barbox o_bf_work_barbox_entered">
+                                                    <div class="o_bf_work_bar o_bf_work_bar_entered"
+                                                         t-attf-style="height: {{ pct(week.entered, weekTop) }};"/>
+                                                </div>
+                                            </div>
+                                            <div class="o_bf_work_tick" t-esc="week.label"/>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                            <t t-call="bf_work_hours.DashboardTip"><t t-set="card" t-value="'weeks'"/></t>
+                        </div>
+
+                        <!-- The last days, and what each rests on. -->
+                        <div class="o_bf_work_dashboard_card" data-card="days">
+                            <h2>The last 14 days</h2>
+                            <div class="o_bf_work_dashboard_legend">
+                                <span><i class="o_bf_work_key o_bf_work_key_hours"/>Reconstructed hours</span>
+                                <span><i class="o_bf_work_key o_bf_work_key_band"/>Band: idle gap of 5 to 30 minutes</span>
+                            </div>
+                            <div class="o_bf_work_chart o_bf_work_chart_days">
+                                <div class="o_bf_work_axis">
+                                    <span t-esc="formatHours(dayTop)"/>
+                                    <span t-esc="formatHours(dayTop / 2)"/>
+                                    <span>0</span>
+                                </div>
+                                <div class="o_bf_work_plot">
+                                    <t t-foreach="data.days" t-as="day" t-key="day.date">
+                                        <div t-attf-class="o_bf_work_slot {{ day.weekend ? 'o_bf_work_weekend' : '' }}"
+                                             t-on-mouseenter="(ev) => this.showTip(ev, this.dayTip(day))" t-on-mouseleave="hideTip"
+                                             tabindex="0" t-on-focus="(ev) => this.showTip(ev, this.dayTip(day))" t-on-blur="hideTip"
+                                             t-att-aria-label="dayTip(day).join(', ')">
+                                            <div class="o_bf_work_bars">
+                                                <div class="o_bf_work_barbox">
+                                                    <div class="o_bf_work_band"
+                                                         t-attf-style="bottom: {{ pct(day.low, dayTop) }}; height: calc({{ pct(day.high, dayTop) }} - {{ pct(day.low, dayTop) }});"/>
+                                                    <div class="o_bf_work_bar" t-attf-style="height: {{ pct(day.hours, dayTop) }};"/>
+                                                </div>
+                                            </div>
+                                            <div class="o_bf_work_tick" t-esc="day.label"/>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                            <t t-if="sourceRows.length">
+                                <h3 class="mt-4">What each day rests on</h3>
+                                <p class="text-muted small">The hours each source would give alone. They overlap (a meeting in the calendar and in its report is counted once in the day), so they add up to more than the day.</p>
+                                <div class="o_bf_work_sources" t-attf-style="--bf-work-days: {{ data.days.length }};">
+                                    <t t-foreach="sourceRows" t-as="source" t-key="source.key">
+                                        <div class="o_bf_work_source_label">
+                                            <i t-attf-class="o_bf_work_key" t-attf-style="background-color: var(--bf-work-series-{{ source.slot || 'other' }});"/>
+                                            <t t-esc="source.label"/>
+                                        </div>
+                                        <t t-foreach="data.days" t-as="day" t-key="day.date">
+                                            <div class="o_bf_work_source_cell" tabindex="0"
+                                                 t-on-mouseenter="(ev) => this.showTip(ev, this.sourceTip(source, day))"
+                                                 t-on-mouseleave="hideTip"
+                                                 t-on-focus="(ev) => this.showTip(ev, this.sourceTip(source, day))" t-on-blur="hideTip"
+                                                 t-att-aria-label="sourceTip(source, day).join(', ')">
+                                                <span t-att-style="sourceCellStyle(source, day)"/>
+                                            </div>
+                                        </t>
+                                    </t>
+                                </div>
+                            </t>
+                            <t t-call="bf_work_hours.DashboardTip"><t t-set="card" t-value="'days'"/></t>
+                        </div>
+
+                        <!-- The hours of the day: an indicator, with "My indicators" only. -->
+                        <div class="o_bf_work_dashboard_card" data-card="heat">
+                            <h2>Hours of the day</h2>
+                            <t t-if="!data.state.insights">
+                                <p class="text-muted mb-0">When in the day you work describes how you work: it is shown only with “My indicators”, in My choices.</p>
+                            </t>
+                            <t t-elif="data.heat_renew">
+                                <p class="text-muted">The hours of the day were added to “My indicators” after you turned them on: the notice you agreed to does not name them. They are not computed until you agree to the new one. Your other indicators stay as they are.</p>
+                                <button type="button" class="btn btn-secondary btn-sm" t-on-click="renewHours">Read the new notice</button>
+                            </t>
+                            <t t-elif="!data.heat.days">
+                                <p class="text-muted mb-0">Nothing yet: the hours of the day are kept from the next computation of your days.</p>
+                            </t>
+                            <t t-else="">
+                                <p class="text-muted small" t-esc="heatNote"/>
+                                <div class="o_bf_work_heat">
+                                    <div/>
+                                    <t t-foreach="hoursOfDay" t-as="hour" t-key="hour">
+                                        <div class="o_bf_work_heat_hour"><t t-if="hour % 3 === 0" t-esc="hour"/></div>
+                                    </t>
+                                    <t t-foreach="data.heat.grid" t-as="row" t-key="row_index">
+                                        <div class="o_bf_work_heat_day" t-esc="data.heat.weekdays[row_index]"/>
+                                        <t t-foreach="row" t-as="minutes" t-key="minutes_index">
+                                            <div class="o_bf_work_heat_cell" tabindex="0"
+                                                 t-att-style="heatStyle(minutes)"
+                                                 t-on-mouseenter="(ev) => this.showTip(ev, this.heatTip(row_index, minutes_index, minutes))"
+                                                 t-on-mouseleave="hideTip"
+                                                 t-on-focus="(ev) => this.showTip(ev, this.heatTip(row_index, minutes_index, minutes))"
+                                                 t-on-blur="hideTip"
+                                                 t-att-aria-label="heatTip(row_index, minutes_index, minutes).join(', ')"/>
+                                        </t>
+                                    </t>
+                                </div>
+                            </t>
+                            <t t-call="bf_work_hours.DashboardTip"><t t-set="card" t-value="'heat'"/></t>
+                        </div>
+
+                        <!-- Blocks of other modules (Metronome's weekly reading). -->
+                        <t t-foreach="data.blocks" t-as="block" t-key="block.key">
+                            <div class="o_bf_work_dashboard_card">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <h2 t-esc="block.title"/>
+                                    <button t-if="block.action" type="button" class="btn btn-link p-0"
+                                            t-on-click="() => this.openBlock(block)" t-esc="block.action_label"/>
+                                </div>
+                                <p t-if="block.note" class="text-muted small" t-esc="block.note"/>
+                                <div class="o_bf_work_dashboard_tiles">
+                                    <t t-foreach="block.lines" t-as="line" t-key="line_index">
+                                        <div class="o_bf_work_dashboard_tile">
+                                            <div class="o_bf_work_dashboard_tile_label" t-esc="line.label"/>
+                                            <div class="o_bf_work_dashboard_tile_value"
+                                                 t-esc="line.hours !== undefined ? formatHours(line.hours) : line.value"/>
+                                            <div t-if="line.note" class="o_bf_work_dashboard_tile_note" t-esc="line.note"/>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </t>
+
+                        <p class="text-muted small o_bf_work_dashboard_foot">
+                            <span>Time away from the screen is not seen. Your timesheet remains the record of your hours.</span>
+                            <a href="#" class="ms-1" t-on-click.prevent="openDays">See the days as a table</a>
+                        </p>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

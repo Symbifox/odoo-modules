@@ -14,7 +14,7 @@ from .work_collector import LIVE_SOURCES
 # only for people who also activated "My indicators".
 INSIGHT_FIELDS = (
     "first_activity", "last_activity", "span_hours", "longest_session_hours",
-    "meeting_hours", "back_to_back_meetings", "outside_hours", "schedule_known",
+    "meeting_hours", "back_to_back_meetings", "outside_hours", "schedule_known", "hour_minutes",
 )
 RECOMPUTE_DAYS = 7
 # Taking in the earlier days: a slice of days per transaction, and a time budget per
@@ -72,6 +72,10 @@ class WorkDay(models.Model):
     back_to_back_meetings = fields.Integer(string="Meetings without a 10-minute break", readonly=True)
     outside_hours = fields.Float(string="Outside working hours", readonly=True, digits=(16, 2),
                                  help="Reconstructed time outside the working schedule of the person.")
+    hour_minutes = fields.Json(
+        string="Minutes in each hour", readonly=True,
+        help="Minutes worked in each hour of the local clock (24 numbers), for the hours of the day "
+             "on the overview. An indicator: kept only with “My indicators”.")
     schedule_known = fields.Boolean(readonly=True,
                                     help="False when the person has no working schedule: "
                                          "the time outside working hours is then not computed.")
@@ -148,6 +152,8 @@ class WorkDay(models.Model):
         insight_dates = [d for d in dates if insights_from and (
             d >= insights_from or (earlier and earlier[0] <= d < earlier[1]))]
         schedules = self._bf_schedules(user, insight_dates, tz) if insight_dates else {}
+        # Only under a notice that names them (an activation under an older one is renewed).
+        hours_of_day = bool(insight_dates) and Consent._bf_hours_of_day(user)
         days = self.browse()
         for day in dates:
             insights = day in insight_dates
@@ -163,6 +169,8 @@ class WorkDay(models.Model):
             }
             for name in INSIGHT_FIELDS:
                 vals[name] = figures.get(name, 0.0) if insights else False
+            if not hours_of_day:
+                vals["hour_minutes"] = False
             vals["schedule_known"] = insights and "outside_hours" in figures
             vals.update(self._bf_extra_values(user, day))
             record = self.sudo().search([("user_id", "=", user.id), ("date", "=", day)], limit=1)
@@ -334,7 +342,7 @@ class WorkDay(models.Model):
                     _logger.exception("Working time: the earlier days of user %s were not destroyed", user.id)
 
     def action_bf_recompute(self):
-        """Recompute my last days now (button of the person's own view), and say what was done."""
+        """Recompute my last days now (the overview, My choices), and say what was done."""
         user = self.env.user
         Consent = self.env["bf.work.consent"]
         if user.id not in Consent._bf_active_user_ids("hours"):

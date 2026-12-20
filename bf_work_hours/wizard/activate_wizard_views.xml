@@ -49,6 +49,15 @@
                                         string="Turn off" invisible="not insights_enabled"/>
                             </div>
                         </group>
+                        <group string="My last days" invisible="not hours_enabled" name="bf_work_last_days">
+                            <div colspan="2" class="text-muted">
+                                Your days are recomputed every hour. To take in what you just did, recompute them now.
+                            </div>
+                            <div colspan="2">
+                                <button name="action_recompute" type="object" class="btn-secondary"
+                                        string="Recompute my last days"/>
+                            </div>
+                        </group>
                         <group string="My earlier days" invisible="not hours_enabled">
                             <field name="history_enabled" readonly="1"/>
                             <field name="history_status" readonly="1" invisible="not history_enabled"/>
@@ -66,12 +75,18 @@
         </field>
     </record>
 
-    <!-- The app's entry: the consent screen at the first visit, the person's days after. -->
+    <!-- The app's entry: the consent screen at the first visit, the overview after. -->
     <record id="action_bf_work_home" model="ir.actions.server">
         <field name="name">My working time</field>
         <field name="model_id" ref="model_bf_work_choices"/>
         <field name="state">code</field>
         <field name="code">action = model._bf_home()</field>
+    </record>
+
+    <record id="action_bf_work_dashboard" model="ir.actions.client">
+        <field name="name">Working time</field>
+        <field name="tag">bf_work_hours.dashboard</field>
+        <field name="target">current</field>
     </record>
 
     <record id="action_bf_work_choices" model="ir.actions.act_window">
