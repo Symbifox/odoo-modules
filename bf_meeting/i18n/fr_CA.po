@@ -1096,3 +1096,15 @@ msgstr "%(n)s intervention sans heure est estimée d'après ses mots."
 #: code:addons/bf_meeting/models/meeting_record_speaking.py:0
 msgid "%(n)s turns without a time are estimated from their words."
 msgstr "%(n)s interventions sans heure sont estimées d'après leurs mots."
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Exact: measured on the recording, one audio track per connection: two people on the same device share one track."
+msgstr "Exact : mesuré sur l'enregistrement, une piste audio par connexion : deux personnes sur un même appareil partagent une piste."
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Exact: measured on the voice segments of the recording."
+msgstr "Exact : mesuré sur les segments de voix de l'enregistrement."

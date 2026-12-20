@@ -90,6 +90,7 @@ tracking decisions as knowledge matrix lines.
 - **Agenda and report emails fit on a phone** (v18.0.3.78.2): an address shown as text (the video call link, links in the text) carries a style that lets it wrap, set on the link alone so ordinary words never break. The columns of the agenda's "Topics" and "Tasks to discuss" tables move from fixed widths (their sum already exceeded the content width at 360 px) to percentages close to the desktop rendering, and cell side padding drops from 10 to 6 px. The stored fr_CA translation of the agenda email follows, through a migration that rewrites a translation only when every anchor is found exactly as many times as expected. Known limit: **Send with options** goes through `message_post`, whose body is sanitized (`sanitize_style`) and loses the wrap style; the direct send keeps it.
 - **The Gen pass shows in the lists, and an agenda can be pre-filled again** (v18.0.3.79.0): the state column of reports and agendas says **Refinement in progress** (**Pre-filling** on agendas) while a pass runs, and **interrupted** or **failed** on a draft whose pass went wrong (widget `bf_refine_state_badge`); cards show the in-progress badge, and two filters list the passes **in progress** and **to resume**. `refine_in_progress` can now be searched: without a search method, Odoo returned the whole table. On an agenda, changing the project of a draft relaunches the pre-fill for the new project (reason "project"), and the button opens an instructions wizard, as on reports (reason "manual"). See *Re-filling an agenda* below. "Raffinage" becomes "Raffinement" throughout the French interface.
 - **Speaking time per participant** (v18.0.3.80.0): a report shows, for each person in its transcript, their share of the speaking time, their minutes, their number of turns, their longest turn and the questions they asked, in a **Speaking time** tab of the form and, when the company ticks **Speaking time in the report PDF and email** (`res.company.meeting_speaking_time_in_report`, unticked by default), in the PDF and the email. See *Speaking time* below.
+- **Exact speaking time** (v18.0.3.81.0): when the meeting processor sends the speaking segments that produced the transcript (`speaking_segments_json`), speaking time and the longest turn come from the recording itself rather than from the transcript's timestamps. A transcript edited afterwards (a name changed, two names swapped, a turn moved) falls back to the approximate figures. See *Exact speaking time* below.
 - **Dashboard** — an OWL view aggregating agendas and reports to follow up into KPI tiles and a 30-day completion rate, with per-user horizons (`bf_meeting_dashboard_lookahead_days` / `lookback_days`, capped at +90 / -180 days) and optional exclusion per contact (`bf_skip_dashboard`)
 
 ## Technical architecture
@@ -314,6 +315,37 @@ only where its anchor appears exactly once, and logs a hand-edited translation
 it leaves alone. The stored figures are computed for existing reports when the
 column is created.
 
+### Exact speaking time (v18.0.3.81.0)
+
+The meeting processor can now also send the **speaking segments** that produced
+the transcript (`speaking_segments_json`: speaker, start and end in seconds).
+The figures then become **exact**:
+
+- speaking time and the longest turn come from the segments; questions are
+  still read in the text and joined by name;
+- the names of the segments and those of the transcript must be the same (case
+  and accents ignored), and the **sequence** of speakers in the transcript must
+  be the one it had when the segments arrived (fingerprint
+  `speaking_turns_sig`). A transcript edited afterwards (a name changed, two
+  names swapped, part of the turns of "Speaker 2" given to "Marie", the end of
+  a turn cut and given to the next person, the time of a turn moved) no longer
+  matches the segments: the figures go back to the approximate computation,
+  from the corrected text. Editing the text alone changes nothing;
+- an emptied transcript, or one without a readable turn, keeps neither names
+  nor times;
+- a turn counts the speaking time it covers, silences excluded: the longest
+  turn never exceeds the total;
+- the name shown is the transcript's spelling (the processor's glossary may
+  have corrected it);
+- with one audio track per connection to the call, two voices are not mixed
+  up, except two people on the same device: the table's footer says so;
+- the field is written over RPC: beyond 2 MB (in bytes), 30,000 segments or
+  200 names, it is refused whole, and the computation stays under a second.
+
+The processor only sends the field to a database that knows it (`fields_get`),
+so the two can be upgraded in either order. A transcript uploaded as a text
+file, or a skipped or failed diarisation, has no segments.
+
 ## Installation
 
 ```bash
@@ -355,7 +387,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-18, this version converts automatically to
+- **Change Date**: on 2028-12-20, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Acknowledgements

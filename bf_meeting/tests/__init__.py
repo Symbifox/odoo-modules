@@ -30,3 +30,4 @@ from . import test_traitement_en_cours
 from . import test_courriel_telephone
 from . import test_passe_gen_visible
 from . import test_temps_de_parole
+from . import test_temps_de_parole_exact

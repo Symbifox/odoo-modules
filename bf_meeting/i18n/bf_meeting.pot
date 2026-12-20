@@ -794,3 +794,15 @@ msgstr ""
 #: code:addons/bf_meeting/models/meeting_record_speaking.py:0
 msgid "%(n)s turns without a time are estimated from their words."
 msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Exact: measured on the recording, one audio track per connection: two people on the same device share one track."
+msgstr ""
+
+#. module: bf_meeting
+#. odoo-python
+#: code:addons/bf_meeting/models/meeting_record_speaking.py:0
+msgid "Exact: measured on the voice segments of the recording."
+msgstr ""

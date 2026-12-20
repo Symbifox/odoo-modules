@@ -16,12 +16,29 @@ from markupsafe import Markup, escape
 from odoo import api, fields, models
 from odoo.tools.misc import formatLang
 
-from .speaking_time import analyser
+from .speaking_time import analyser, exact, signature_tours
 
 
 class MeetingRecordSpeaking(models.Model):
     _inherit = 'meeting.record'
 
+    # Le processeur de rencontres envoie les segments de parole (locuteur,
+    # début, fin) qui ont produit le verbatim. Le temps de parole en devient EXACT tant
+    # que les noms des segments répondent à ceux du verbatim (`speaking_time.exact`).
+    speaking_segments_json = fields.Text(
+        string='Segments de parole',
+        copy=False,
+        readonly=True,
+        help="Écrit par le processeur de rencontres : qui parle, de quand à quand, "
+             "en secondes depuis le début de l'enregistrement.",
+    )
+    # Empreinte de la suite des locuteurs du verbatim, prise à l'arrivée des segments
+    # (`speaking_time.signature_tours`) : un verbatim retouché ensuite n'y répond plus.
+    speaking_turns_sig = fields.Char(
+        string='Empreinte des tours',
+        copy=False,
+        readonly=True,
+    )
     speaking_stats_json = fields.Text(
         string='Statistiques de parole',
         compute='_compute_speaking_stats',
@@ -31,7 +48,8 @@ class MeetingRecordSpeaking(models.Model):
              "par personne, tirés du verbatim.",
     )
     speaking_time_source = fields.Selection(
-        [('approx', 'Approché, d’après les heures du verbatim'),
+        [('exact', 'Exact, d’après les segments de l’enregistrement'),
+         ('approx', 'Approché, d’après les heures du verbatim'),
          ('words', 'Estimé, d’après les mots du verbatim')],
         string='Source du temps de parole',
         compute='_compute_speaking_stats',
@@ -44,10 +62,31 @@ class MeetingRecordSpeaking(models.Model):
         sanitize=False,
     )
 
-    @api.depends('verbatim')
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records.filtered('speaking_segments_json')._bf_prendre_signature_tours()
+        return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if 'speaking_segments_json' in vals:
+            self._bf_prendre_signature_tours()
+        return res
+
+    def _bf_prendre_signature_tours(self):
+        for rec in self:
+            sig = signature_tours(rec.verbatim) if rec.speaking_segments_json else False
+            if rec.speaking_turns_sig != sig:
+                rec.speaking_turns_sig = sig
+
+    @api.depends('verbatim', 'speaking_segments_json', 'speaking_turns_sig')
     def _compute_speaking_stats(self):
         for rec in self:
-            stats = analyser(rec.verbatim) if rec.verbatim else None
+            stats = exact(rec.speaking_segments_json, rec.verbatim,
+                          signature=rec.speaking_turns_sig or '') if rec.speaking_segments_json else None
+            if not stats:
+                stats = analyser(rec.verbatim) if rec.verbatim else None
             rec.speaking_stats_json = json.dumps(stats, ensure_ascii=False) if stats else False
             rec.speaking_time_source = stats['source'] if stats else False
 
@@ -80,8 +119,11 @@ class MeetingRecordSpeaking(models.Model):
                 'questions': int(p.get('questions') or 0),
                 'generic': bool(p.get('generic')),
             } for p in brut['speakers']]
+            source = brut.get('source') if brut.get('source') in ('exact', 'approx', 'words') else 'words'
             stats = {
-                'source': brut.get('source') if brut.get('source') in ('approx', 'words') else 'words',
+                'source': source,
+                'origin': (brut.get('origin') if source == 'exact'
+                           and brut.get('origin') in ('diarization', 'tracks') else None),
                 'turns': int(brut.get('turns') or 0),
                 'generic_turns': int(brut.get('generic_turns') or 0),
                 'untimed_turns': int(brut.get('untimed_turns') or 0),
@@ -140,7 +182,8 @@ class MeetingRecordSpeaking(models.Model):
 
         # Sans heures, les minutes estimées aux mots sont sous-estimées (entre la moitié et
         # les trois quarts de la durée, selon la base) ; les parts tiennent. On ne montre qu'elles.
-        aux_mots = stats.get('source') != 'approx'
+        aux_mots = stats.get('source') not in ('approx', 'exact')
+        pistes = stats.get('source') == 'exact' and stats.get('origin') == 'tracks'
 
         def temps(secondes, pct):
             if aux_mots:
@@ -218,12 +261,16 @@ class MeetingRecordSpeaking(models.Model):
                 th % 'right', _('Longest turn')),
             'q': _('Questions'),
         }
-        notes = [
-            _('Approximate: each turn runs from its start time in the transcript to the '
-              'next one, without long silences.')
-            if stats.get('source') == 'approx' else
-            _('Shares estimated from the number of words: the transcript has no timestamps.'),
-        ]
+        if pistes:
+            source_note = _('Exact: measured on the recording, one audio track per connection: two people on the same device share one track.')
+        elif stats.get('source') == 'exact':
+            source_note = _('Exact: measured on the voice segments of the recording.')
+        elif stats.get('source') == 'approx':
+            source_note = _('Approximate: each turn runs from its start time in the transcript to the '
+                            'next one, without long silences.')
+        else:
+            source_note = _('Shares estimated from the number of words: the transcript has no timestamps.')
+        notes = [source_note]
         if stats.get('generic_turns'):
             n, total = stats['generic_turns'], stats.get('turns') or 0
             notes.append(
@@ -236,7 +283,9 @@ class MeetingRecordSpeaking(models.Model):
                 _('%(n)s turn without a time is estimated from its words.', n=n)
                 if singulier(n) else
                 _('%(n)s turns without a time are estimated from their words.', n=n))
-        notes.append(_('Speakers are recognized automatically and can be mixed up.'))
+        if not pistes:
+            # Une piste par participant ne confond pas deux voix ; la diarisation, si.
+            notes.append(_('Speakers are recognized automatically and can be mixed up.'))
         pied = Markup('<p style="margin:6px 0 0 0; font-size:11px; line-height:16px; color:#6B7280;">%s</p>') % (
             Markup(' ').join(escape(n) for n in notes))
         titre = ''

@@ -21,7 +21,11 @@ Rien ici ne touche la base : `analyser()` prend du texte et rend un dict, pour q
 essais puissent l'éprouver sans Odoo.
 """
 
+import hashlib
+import json
+import math
 import re
+import unicodedata
 
 # Débit médian mesuré (mots par seconde) : estime un tour sans tour suivant.
 MOTS_PAR_SECONDE = 2.67
@@ -231,6 +235,209 @@ def analyser(verbatim):
         # Tours sans heure gardés dans un calcul « approché » : estimés à leurs mots.
         'untimed_turns': (sum(1 for t in tours if t['debut'] is None)
                           if source == 'approx' else 0),
+        'total_s': round(total, 1),
+        'turns': sum(s['turns'] for s in personnes),
+        'generic_turns': sum(s['turns'] for s in personnes if s['generic']),
+        'speakers': personnes,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Temps EXACT : les segments envoyés par le processeur
+# ---------------------------------------------------------------------------
+
+# Au-delà, ce n'est pas une rencontre : une journée de 12 h compte ~15 000 segments.
+# Bornes de l'entrée écrite par RPC : chaque valeur hostile doit rester sous la seconde
+# de calcul. Une rencontre de 12 h compte environ 15 000 segments (≈ 500 Ko).
+BRUT_MAX = 2 * 1024 * 1024
+SEGMENTS_MAX = 30000
+NOMS_MAX = 200
+NOM_BRUT_MAX = 400
+# Deux jours : un segment qui finit plus loin est une donnée fausse.
+FIN_MAX_S = 2 * 86400.0
+ORIGINES = ('diarization', 'tracks')
+
+
+def _cle(nom):
+    """Clé d'appariement d'un nom entre segments et verbatim : casse et accents ignorés.
+
+    Le glossaire du processeur peut corriger « Francois » en « François » dans le texte
+    après que les segments ont reçu leur nom.
+    """
+    decompose = unicodedata.normalize('NFKD', _nom(nom).casefold())
+    return ''.join(c for c in decompose if not unicodedata.combining(c))
+
+
+def lire_segments(brut):
+    """(origine, [(nom, début, fin)]) depuis `speaking_segments_json`, ou None.
+
+    Format (processeur, `speaking_segments`) :
+        {"version": 1, "source": "diarization" | "tracks",
+         "segments": [["Nom", début_s, fin_s], ...]}
+    Le champ s'écrit par RPC : tout ce qui ne tient pas exactement à ce format est
+    refusé en entier, plutôt qu'à moitié lu.
+    """
+    if not brut or not isinstance(brut, str) or len(brut) > BRUT_MAX:
+        return None
+    # La borne compte des octets : deux millions de caractères peuvent en peser huit.
+    if len(brut.encode('utf-8', 'surrogatepass')) > BRUT_MAX:
+        return None
+    try:
+        data = json.loads(brut)
+    except (ValueError, TypeError, RecursionError):
+        return None
+    if not isinstance(data, dict) or data.get('version') != 1:
+        return None
+    origine = data.get('source')
+    segments = data.get('segments')
+    if origine not in ORIGINES or not isinstance(segments, list):
+        return None
+    if not segments or len(segments) > SEGMENTS_MAX:
+        return None
+    lus = []
+    noms = {}
+    for s in segments:
+        if not isinstance(s, list) or len(s) != 3:
+            return None
+        brut_nom, debut, fin = s
+        if not isinstance(brut_nom, str):
+            return None
+        if any(isinstance(x, bool) or not isinstance(x, (int, float)) for x in (debut, fin)):
+            return None
+        try:
+            debut, fin = float(debut), float(fin)
+        except OverflowError:
+            # Un entier JSON de plus de 309 chiffres : refusé, pas une erreur.
+            return None
+        if not (math.isfinite(debut) and math.isfinite(fin)):
+            return None
+        if debut < 0 or fin > FIN_MAX_S:
+            return None
+        if fin <= debut or len(brut_nom) > NOM_BRUT_MAX:
+            continue
+        # Un nom se nettoie une fois, pas à chaque segment.
+        nom = noms.get(brut_nom)
+        if nom is None:
+            if len(noms) >= NOMS_MAX:
+                return None
+            nom = noms[brut_nom] = _nom(brut_nom)
+        # Un segment vide ou à rebours ne compte pas ; un nom vide ou trop long non plus,
+        # comme au verbatim.
+        if not nom or len(nom) > 80:
+            continue
+        lus.append((nom, debut, fin))
+    return (origine, lus) if lus else None
+
+
+def _union(intervalles):
+    """Durée couverte par des intervalles qui peuvent se chevaucher."""
+    total, fin_courante, debut_courant = 0.0, None, None
+    for debut, fin in sorted(intervalles):
+        if fin_courante is None or debut > fin_courante:
+            if fin_courante is not None:
+                total += fin_courante - debut_courant
+            debut_courant, fin_courante = debut, fin
+        else:
+            fin_courante = max(fin_courante, fin)
+    if fin_courante is not None:
+        total += fin_courante - debut_courant
+    return total
+
+
+def signature_tours(verbatim):
+    """Empreinte de la SUITE des locuteurs du verbatim (casse et accents ignorés).
+
+    Prise quand les segments arrivent : un verbatim retouché ensuite (deux noms échangés,
+    une partie des tours d'« Intervenant 2 » donnée à « Marie », la fin d'un tour coupée
+    et donnée à la personne suivante) n'a plus la même empreinte, même si l'ensemble des
+    noms ne change pas. Chaque tour compte, avec son heure : on ne replie pas deux tours
+    consécutifs d'une même personne (le verbatim du processeur n'en a jamais), sinon une
+    frontière déplacée (A, B devenu A, B, B) passerait inaperçue. Une retouche du texte
+    seul garde l'empreinte.
+    """
+    suite = ['%s\t%s' % (_cle(tour['nom']), tour['debut']) for tour in lire_tours(verbatim or '')]
+    return hashlib.sha256('\n'.join(suite).encode('utf-8')).hexdigest()
+
+
+def exact(segments_json, verbatim, signature=None):
+    """Statistiques EXACTES depuis les segments, ou None (on revient au verbatim).
+
+    Même forme que `analyser`, avec 'source': 'exact' et 'origin' : 'diarization' ou
+    'tracks'. Temps de parole et plus longue intervention viennent des segments ; les
+    questions, du texte du verbatim, joint par le nom.
+
+    🔴 Les noms des segments et ceux du verbatim doivent être les MÊMES ensembles. Un
+    verbatim renommé à la main après coup (« Intervenant 2 » devenu « Marie ») ne
+    répond plus aux segments : c'est le verbatim, corrigé par un humain, qui a raison,
+    et le temps redevient approché. Un renommage partiel (une partie des tours de
+    « Intervenant 2 » seulement) aussi. Les ensembles ne voient pas un échange de noms :
+    `signature`, l'empreinte de la suite des locuteurs prise à l'arrivée des segments
+    (`signature_tours`), doit aussi répondre au verbatim d'aujourd'hui.
+
+    Sans tour lisible au verbatim (vidé, par exemple), rien : pas de noms sans texte.
+    """
+    lus = lire_segments(segments_json)
+    if not lus:
+        return None
+    origine, segments = lus
+    texte = analyser(verbatim) if verbatim else None
+    if not texte or not texte['speakers']:
+        return None
+    if signature is not None and signature != signature_tours(verbatim):
+        return None
+    questions, mots, graphies = {}, {}, {}
+    for p in texte['speakers']:
+        k = _cle(p['name'])
+        questions[k] = questions.get(k, 0) + p['questions']
+        mots[k] = mots.get(k, 0) + p.get('words', 0)
+        # Le nom affiché est celui du verbatim (le glossaire a pu corriger « Francois »).
+        graphies.setdefault(k, p['name'])
+    cles = {}
+    for n, _d, _f in segments:
+        if n not in cles:
+            cles[n] = _cle(n)
+    if set(cles.values()) != set(questions):
+        return None
+    segments.sort(key=lambda s: (s[1], s[2]))
+    par_cle, rang, intervalles = {}, {}, {}
+    # Une intervention : des segments consécutifs de la même personne, sans personne
+    # d'autre qui commence entre eux. Sa durée est le temps de parole qu'elle couvre
+    # (union de ses segments, silences exclus) : la plus longue ne dépasse jamais le
+    # temps total, et un silence n'allonge rien.
+    courant, parole_run, fin_run = None, 0.0, 0.0
+    for nom, debut, fin in segments:
+        k = cles[nom]
+        if k not in par_cle:
+            par_cle[k] = {'name': graphies.get(k, nom), 'seconds': 0.0, 'turns': 0, 'longest_s': 0.0,
+                          'questions': questions.get(k, 0), 'words': mots.get(k, 0),
+                          'generic': etiquette_generique(nom)}
+            rang[k] = len(rang)
+            intervalles[k] = []
+        intervalles[k].append((debut, fin))
+        stats = par_cle[k]
+        if k == courant:
+            # Segments triés par début : l'union se tient au fil de l'eau.
+            if debut >= fin_run:
+                parole_run += fin - debut
+            elif fin > fin_run:
+                parole_run += fin - fin_run
+            fin_run = max(fin_run, fin)
+        else:
+            courant, parole_run, fin_run = k, fin - debut, fin
+            stats['turns'] += 1
+        stats['longest_s'] = max(stats['longest_s'], parole_run)
+    for k, stats in par_cle.items():
+        stats['seconds'] = _union(intervalles[k])
+    total = sum(s['seconds'] for s in par_cle.values())
+    personnes = sorted(par_cle.values(), key=lambda s: (-s['seconds'], rang[_cle(s['name'])]))
+    for s in personnes:
+        s['share'] = round(100.0 * s['seconds'] / total, 1) if total else 0.0
+        s['seconds'] = round(s['seconds'], 1)
+        s['longest_s'] = round(s['longest_s'], 1)
+    return {
+        'source': 'exact',
+        'origin': origine,
+        'untimed_turns': 0,
         'total_s': round(total, 1),
         'turns': sum(s['turns'] for s in personnes),
         'generic_turns': sum(s['turns'] for s in personnes if s['generic']),
