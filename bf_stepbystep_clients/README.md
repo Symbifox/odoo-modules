@@ -467,6 +467,50 @@ dashboard** in the project's *Client portal* tab to keep it off the cards and
 the counters. The box is not copied: a mandate created by duplicating a
 template appears on the dashboard without anyone unchecking it.
 
+## Days without movement, mandate by mandate (v18.0.2.15.0)
+
+Each mandate sets **Flag after (days without movement)** in its *Client
+portal* tab, 7 by default. A mandate is *Active* up to that many calendar days
+without movement, *Slowing* past it, and *Inactive* past twice as many. With 7,
+that is the 7 and 14 days the dashboard always used. The value is copied with
+the project: set it on the template, and every mandate opened from it inherits
+it.
+
+A **movement** is what moves the mandate itself:
+
+- a timesheet line on the project;
+- an email received or sent, on the project or one of its tasks, even when it
+  was filed in the chatter as a note;
+- a message posted to the followers;
+- a task changing stage or state (closed, reopened, moved on);
+- the client depositing a document on the progression page, or declaring they
+  have nothing to provide (the dashboard then names the client, not a user).
+
+An **internal note does not count**, whoever wrote it. Notes are mostly
+housekeeping: counted, they made mandates that had stood still for weeks look
+busy.
+
+A mandate past its threshold, neither paused nor complete, carries the flag of
+the daily list: the bridge `bf_stepbystep_digest` lists it in the daily digest
+of every project user who receives one, until it moves.
+
+## Alarm before the end of a mandate (v18.0.2.15.0)
+
+**Alarm before the end date (days)**, in the same tab, 0 by default (no
+alarm). Set to 10, an activity *To do* is scheduled for the project manager ten
+days before the project's end date, listing the interventions still open (the
+open tasks of the numbered stages, with a link to each). It is raised once per
+end date: if the end moves, it rings again for the new one. Nothing rings for a
+paused mandate, one whose interventions are all done, or one kept off the
+dashboard; a mandate without a manager waits until it gets one. A daily
+scheduled action, *Progression: alarm before the end of a mandate*, does the
+work.
+
+The alarm counts back from the end date, not forward from the start: a
+mandate's end can come before its nominal length (a window that closes with
+another deadline), and an alarm a fixed number of days after the start would
+ring after the end of a shorter mandate.
+
 ## The client page from the dashboard (v18.0.2.11.0)
 
 When a mandate's page is published, the dashboard offers it to members of
@@ -552,5 +596,5 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-18, this version converts automatically to
+- **Change Date**: on 2028-12-20, this version converts automatically to
   **LGPL-3.0-or-later**.

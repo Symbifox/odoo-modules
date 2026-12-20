@@ -78,6 +78,12 @@
                          groupe : la case n'ouvre aucun accès. -->
                     <group name="bf_stepbystep_dashboard" string="Progression dashboard">
                         <field name="progression_dashboard_hidden"/>
+                        <!-- Seuil et alarme du mandat. Copiés à la
+                             duplication : on les règle sur le gabarit. -->
+                        <field name="progression_stale_days"/>
+                        <field name="progression_window_alarm_days"/>
+                        <field name="progression_window_alarm_end"
+                               invisible="not progression_window_alarm_end"/>
                     </group>
                     <field name="progression_deposit_ids" readonly="1" groups="project.group_project_user">
                         <list create="0" delete="0">

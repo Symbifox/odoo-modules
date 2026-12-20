@@ -178,9 +178,9 @@
                                                 t-att-value="state.activityFilter"
                                                 t-on-change="onActivityChange">
                                             <option value="all">All activity</option>
-                                            <option value="green">Active (7d)</option>
-                                            <option value="amber">Slowing (8-14d)</option>
-                                            <option value="red">Inactive (15d+)</option>
+                                            <option value="green">Active (within its threshold)</option>
+                                            <option value="amber">Slowing (past its threshold)</option>
+                                            <option value="red">Inactive (past twice its threshold)</option>
                                             <option value="completed">Completed (100%)</option>
                                         </select>
                                     </div>

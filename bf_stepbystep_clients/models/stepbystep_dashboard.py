@@ -70,12 +70,26 @@ def _budget_status(pct):
     return "ok"
 
 
-def _activity_status(days):
+# Days without movement after which a mandate stops being "active", when the
+# project does not say otherwise (progression_stale_days). "Slowing" lasts as
+# long again; past twice the threshold the mandate is "inactive". With 7 this
+# is the 7 / 14 days the dashboard always used.
+STALE_DAYS_DEFAULT = 7
+
+
+def _stale_days(value):
+    """The mandate's threshold, never below one day."""
+    return max(1, int(value or STALE_DAYS_DEFAULT))
+
+
+def _activity_status(days, stale_days=STALE_DAYS_DEFAULT):
+    """green up to the threshold, amber up to twice it, red beyond or never."""
     if days is None:
         return "red"
-    if days <= 7:
+    seuil = _stale_days(stale_days)
+    if days <= seuil:
         return "green"
-    if days <= 14:
+    if days <= 2 * seuil:
         return "amber"
     return "red"
 
@@ -114,7 +128,7 @@ class BfStepbystepDashboard(models.AbstractModel):
             [("id", "in", [p["id"] for p in projects])]).ids)
         projects = [p for p in projects if p["id"] in readable]
         hours_map = self._get_hours_by_project()
-        activity_map = self._get_last_activity_by_project()
+        activity_map = self._get_last_activity_by_project([p["id"] for p in projects])
         task_count_map = self._get_task_counts_by_project()
         step_progress_map = self._get_step_progress_by_project()
         next_deadline_map = self._get_next_deadline_by_project()
@@ -143,11 +157,26 @@ class BfStepbystepDashboard(models.AbstractModel):
             activity = activity_map.get(pid, {})
             last_date = activity.get("date")
             last_user = activity.get("user", "")
+            # Opening the mandate is its first movement: creating a task, or
+            # duplicating a template, leaves no trace that counts, and a mandate
+            # opened yesterday would otherwise be "inactive" today. Its start
+            # date, when set and already reached, plays the same part.
+            ouvertures = [d for d in (proj.get("created_on"), proj.get("date_start"))
+                          if d and d <= today]
+            ouverture = max(ouvertures) if ouvertures else None
+            if ouverture and (not last_date or ouverture > last_date):
+                last_date, last_user = ouverture, _("Mandate opened")
             if last_date:
-                lat_days = (today - last_date).days
+                lat_days = max((today - last_date).days, 0)
             else:
                 lat_days = -1
-            a_status = _activity_status(lat_days if lat_days >= 0 else None)
+            stale_days = _stale_days(proj.get("stale_days"))
+            a_status = _activity_status(
+                lat_days if lat_days >= 0 else None, stale_days)
+            # A mandate that has not started yet cannot be late.
+            not_started = bool(proj.get("date_start") and proj["date_start"] > today)
+            if not_started:
+                a_status = "green"
 
             task_count = task_count_map.get(pid, 0)
             step_progress = step_progress_map.get(pid, {})
@@ -216,6 +245,12 @@ class BfStepbystepDashboard(models.AbstractModel):
                 "last_activity_user": last_user,
                 "last_activity_days": lat_days,
                 "activity_status": a_status,
+                "stale_days": stale_days,
+                # The flag of the daily list: past the mandate's own
+                # threshold, still running (neither paused nor complete).
+                "stale_flag": bool(
+                    a_status != "green" and not is_paused and not is_complete
+                    and not not_started),
                 "task_count": task_count,
                 "current_module": current_step_label,
                 "progress_pct": int(global_progress),
@@ -259,6 +294,19 @@ class BfStepbystepDashboard(models.AbstractModel):
             # adresse porte le jeton privé du client. Le serveur refait la garde.
             "can_view_client_portal": self._peut_voir_la_page_client(),
         }
+
+    @api.model
+    def _stale_mandates(self):
+        """The running mandates past their own threshold, for the daily list:
+        the cards of the dashboard that carry `stale_flag`, the one
+        that never moved first, then the longest still. Same reading rights as
+        the dashboard: a user who is not a project user gets none."""
+        if not self.env.su and not self.env.user.has_group("project.group_project_user"):
+            return []
+        cartes = [p for p in self.get_dashboard_data()["projects"] if p["stale_flag"]]
+        return sorted(cartes, key=lambda p: (
+            -(p["last_activity_days"] if p["last_activity_days"] >= 0 else 10 ** 6),
+            p["name"]))
 
     @api.model
     def get_client_detail(self, project_id):
@@ -607,6 +655,8 @@ class BfStepbystepDashboard(models.AbstractModel):
                    pp.date_start, pp.date AS date_end,
                    COALESCE(pp.allocated_hours, 0) AS allocated_hours,
                    COALESCE(pp.progression_portal_published, false) AS portal_published,
+                   pp.progression_stale_days AS stale_days,
+                   pp.create_date::date AS created_on,
                    EXISTS (
                        SELECT 1
                        FROM project_project_project_tags_rel rel
@@ -648,49 +698,140 @@ class BfStepbystepDashboard(models.AbstractModel):
         return {r["project_id"]: r["total_hours"] for r in self.env.cr.dictfetchall()}
 
     @api.model
-    def _get_last_activity_by_project(self):
-        """Most recent activity per project — timesheets + chatter merged."""
+    def _get_last_activity_by_project(self, project_ids=None):
+        """Last movement per project, and who made it.
+
+        A movement is what moves the mandate itself:
+          - a timesheet line on the project;
+          - a message on the project or on one of its tasks that leaves the
+            team: an email, received or sent, or a message posted to the
+            followers. An email counts even when it was filed in the chatter
+            as a note (a client's reply often is). An INTERNAL NOTE
+            written in the chatter does not count, whoever wrote it: the notes
+            are mostly housekeeping (a scripted pass once touched nine
+            mandates in one minute), and they hid the mandates that had stood
+            still for weeks;
+          - a task changing stage or state (closed, reopened, moved on);
+          - the client depositing a document on the progression page, or
+            declaring they have nothing to provide.
+
+        `project_ids` bounds every query to the mandates asked for: on a large
+        base, reading every message of every task took seconds.
+        """
+        # Raw SQL below: what is still in the ORM cache of this transaction (a
+        # timesheet, a message dated, a task closed just before) must be written.
+        self.env.flush_all()
+        if project_ids is None:
+            self.env.cr.execute("SELECT id FROM project_project")
+            project_ids = [r[0] for r in self.env.cr.fetchall()]
+        if not project_ids:
+            return {}
+        ids = list(project_ids)
+        # The two tracked fields that count, read once instead of joined.
+        self.env.cr.execute("""
+            SELECT id FROM ir_model_fields
+            WHERE model = 'project.task' AND name IN ('stage_id', 'state')
+        """)
+        champs_suivis = [r[0] for r in self.env.cr.fetchall()]
+        candidats = []
+
         self.env.cr.execute("""
             SELECT DISTINCT ON (aal.project_id)
                 aal.project_id,
-                aal.date,
+                aal.date AS activity_date,
                 COALESCE(rp.name, '') AS user_name
             FROM account_analytic_line aal
             LEFT JOIN res_users ru ON ru.id = aal.user_id
             LEFT JOIN res_partner rp ON rp.id = ru.partner_id
-            WHERE aal.project_id IS NOT NULL
-            ORDER BY aal.project_id, aal.date DESC
-        """)
-        result = {}
-        for r in self.env.cr.dictfetchall():
-            result[r["project_id"]] = {
-                "date": r["date"],
-                "user": _abbreviate(r["user_name"]),
-            }
+            WHERE aal.project_id = ANY(%(ids)s)
+            ORDER BY aal.project_id, aal.date DESC, aal.id DESC
+        """, {"ids": ids})
+        candidats += self.env.cr.dictfetchall()
 
+        # Messages on the tasks and on the project itself. An email always
+        # counts. A comment counts unless it is internal: `is_internal` is the
+        # message's own flag, `mms.internal` the note subtype's. A tracking
+        # message counts only for a change of stage or state: the deadline or
+        # the assignees moving is housekeeping, not the mandate moving.
         self.env.cr.execute("""
-            SELECT DISTINCT ON (pt.project_id)
-                pt.project_id,
-                mm.date::date AS activity_date,
+            WITH taches AS (
+                SELECT id, project_id FROM project_task
+                WHERE project_id = ANY(%(ids)s)
+            ), messages AS (
+                SELECT t.project_id, mm.date, mm.id, mm.author_id
+                FROM mail_message mm
+                JOIN taches t ON t.id = mm.res_id
+                LEFT JOIN mail_message_subtype mms ON mms.id = mm.subtype_id
+                WHERE mm.model = 'project.task'
+                  AND (mm.message_type IN ('email', 'email_outgoing')
+                       OR (mm.message_type = 'comment'
+                           AND NOT COALESCE(mm.is_internal, false)
+                           AND NOT COALESCE(mms.internal, false)))
+                UNION ALL
+                SELECT mm.res_id, mm.date, mm.id, mm.author_id
+                FROM mail_message mm
+                LEFT JOIN mail_message_subtype mms ON mms.id = mm.subtype_id
+                WHERE mm.model = 'project.project'
+                  AND mm.res_id = ANY(%(ids)s)
+                  AND (mm.message_type IN ('email', 'email_outgoing')
+                       OR (mm.message_type = 'comment'
+                           AND NOT COALESCE(mm.is_internal, false)
+                           AND NOT COALESCE(mms.internal, false)))
+                UNION ALL
+                SELECT t.project_id, mm.date, mm.id, mm.author_id
+                FROM mail_message mm
+                JOIN taches t ON t.id = mm.res_id
+                WHERE mm.model = 'project.task'
+                  AND mm.message_type = 'notification'
+                  AND EXISTS (
+                      SELECT 1 FROM mail_tracking_value mtv
+                      WHERE mtv.mail_message_id = mm.id
+                        AND mtv.field_id = ANY(%(champs)s)
+                  )
+            )
+            SELECT DISTINCT ON (m.project_id)
+                m.project_id,
+                m.date::date AS activity_date,
                 COALESCE(rp.name, '') AS user_name
-            FROM mail_message mm
-            JOIN project_task pt ON pt.id = mm.res_id
-                AND mm.model = 'project.task'
-            LEFT JOIN res_partner rp ON rp.id = mm.author_id
-            WHERE mm.message_type IN ('email', 'comment')
-              AND pt.project_id IS NOT NULL
-            ORDER BY pt.project_id, mm.date DESC
-        """)
-        for r in self.env.cr.dictfetchall():
-            pid = r["project_id"]
-            chatter_date = r["activity_date"]
-            existing = result.get(pid)
-            if not existing or (chatter_date and chatter_date > existing["date"]):
-                result[pid] = {
-                    "date": chatter_date,
-                    "user": _abbreviate(r["user_name"]),
-                }
+            FROM messages m
+            LEFT JOIN res_partner rp ON rp.id = m.author_id
+            ORDER BY m.project_id, m.date DESC, m.id DESC
+        """, {"ids": ids, "champs": champs_suivis})
+        candidats += self.env.cr.dictfetchall()
 
+        # What the client did on the progression page. Named "Client", not after
+        # the project's partner: on a mandate paid by one company for another
+        # (a funding body for the beneficiary), that partner is not who deposited.
+        self.env.cr.execute("""
+            WITH gestes AS (
+                SELECT project_id, deposited_at AS date, id
+                FROM bf_progression_deposit
+                WHERE project_id = ANY(%(ids)s) AND deposited_at IS NOT NULL
+                UNION ALL
+                SELECT project_id, declared_at, id
+                FROM bf_progression_waiver
+                WHERE project_id = ANY(%(ids)s) AND declared_at IS NOT NULL
+            )
+            SELECT DISTINCT ON (g.project_id)
+                g.project_id,
+                g.date::date AS activity_date
+            FROM gestes g
+            ORDER BY g.project_id, g.date DESC, g.id DESC
+        """, {"ids": ids})
+        client = _("Client")
+        candidats += [dict(r, label=client) for r in self.env.cr.dictfetchall()]
+
+        result = {}
+        for r in candidats:
+            quand = r["activity_date"]
+            if not quand:
+                continue
+            existant = result.get(r["project_id"])
+            if not existant or quand > existant["date"]:
+                result[r["project_id"]] = {
+                    "date": quand,
+                    "user": r.get("label") or _abbreviate(r.get("user_name")),
+                }
         return result
 
     @api.model

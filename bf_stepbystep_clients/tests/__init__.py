@@ -12,3 +12,4 @@ from . import test_destinataire
 from . import test_expediteur_et_langue
 from . import test_jeton_partie
 from . import test_elements_retires
+from . import test_drapeaux

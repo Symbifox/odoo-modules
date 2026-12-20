@@ -134,7 +134,15 @@
     #   comme « rien à fournir » répondent introuvable. Une pièce qui a reçu
     #   des dépôts reste une pièce, quel que soit le type visé (un pont peut
     #   en ajouter). Les éléments se nomment avec leur étape.
-    "version": "18.0.2.14.1",
+    # 18.0.2.15.0: le seuil de jours sans mouvement se règle par mandat,
+    #   7 par défaut (le 7 / 14 d'avant), copié avec le projet. Un mouvement
+    #   n'est plus une note interne : feuille de temps, courriel (même versé en
+    #   note), message aux abonnés, tâche qui change d'étape ou d'état, dépôt du
+    #   client. Le pont bf_stepbystep_digest met les mandats en drapeau dans le
+    #   digest quotidien. Et l'alarme de fin de fenêtre : une activité
+    #   chez le gestionnaire N jours avant la date de fin, avec les
+    #   interventions encore ouvertes, une fois par date de fin.
+    "version": "18.0.2.15.0",
     "category": "Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -155,6 +163,7 @@
         "security/ir.model.access.csv",
         "data/mail_template_otp.xml",
         "data/progression_avis_data.xml",
+        "data/progression_fenetre_data.xml",
         "security/progression_security.xml",
         "views/project_task_type_views.xml",
         "views/dashboard_views.xml",

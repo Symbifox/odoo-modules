@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 00:41+0000\n"
-"PO-Revision-Date: 2026-12-11 00:41+0000\n"
+"POT-Creation-Date: 2026-12-20 18:06+0000\n"
+"PO-Revision-Date: 2026-12-20 18:06+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -37,6 +37,12 @@ msgstr ""
 
 #. module: bf_stepbystep_clients
 #. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_fenetre.py:0
+msgid "%(count)s interventions are still open:"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
 #: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
 msgid ""
 "%(count)s wrong access codes in a row were entered on the progress page of "
@@ -51,6 +57,12 @@ msgid ""
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_fenetre.py:0
+msgid "%(days)s days left on the mandate (ends %(end)s)"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/js/bf_stepbystep_dashboard.js:0
 msgid "%s d"
@@ -59,6 +71,12 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.progression_portal_page
 msgid "(optional)"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_fenetre.py:0
+msgid "1 day left on the mandate (ends %(end)s)"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -125,6 +143,12 @@ msgstr ""
 
 #. module: bf_stepbystep_clients
 #. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_fenetre.py:0
+msgid "A mandate is flagged after at least one day without movement."
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
 #: code:addons/bf_stepbystep_clients/controllers/portal.py:0
 msgid ""
 "A six-digit code has been sent to %(adresse)s. It expires in %(minutes)s "
@@ -175,7 +199,7 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
-msgid "Active (7d)"
+msgid "Active (within its threshold)"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -193,6 +217,16 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_document__url
 msgid "Address"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_window_alarm_days
+msgid "Alarm before the end date (days)"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_window_alarm_end
+msgid "Alarm raised for the end date"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -280,6 +314,16 @@ msgid "CPE / Daycares ("
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model:ir.model.fields,help:bf_stepbystep_clients.field_project_project__progression_stale_days
+msgid ""
+"Calendar days without movement after which this mandate is flagged: "
+"\"Slowing\" on the progression dashboard and listed in the daily list, then "
+"\"Inactive\" past twice as many days. A movement is a timesheet, an email or"
+" message sent or received, a task changing stage or state, or a document the"
+" client deposits. Internal notes do not count. Copied with the project."
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model:ir.model.fields,help:bf_stepbystep_clients.field_project_task_type__progression_client_visible
 msgid ""
 "Check to show this stage on the client's public portal. Uncheck for internal"
@@ -295,6 +339,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
 msgid "Clear filters"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/stepbystep_dashboard.py:0
+msgid "Client"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -680,6 +730,11 @@ msgid "File name"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_stale_days
+msgid "Flag after (days without movement)"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model:ir.model.fields,help:bf_stepbystep_clients.field_bf_progression_document__url
 msgid ""
 "For a link: the https:// address the client opens (appointment booking, "
@@ -762,7 +817,7 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
-msgid "Inactive (15d+)"
+msgid "Inactive (past twice its threshold)"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -895,6 +950,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
 msgid "Mandate end"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_fenetre.py:0
+msgid "Mandate ends today (%(end)s)"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -1050,6 +1111,12 @@ msgid ""
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_fenetre.py:0
+msgid "One intervention is still open:"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #. odoo-javascript
 #. odoo-python
 #: code:addons/bf_stepbystep_clients/models/progression_avis.py:0
@@ -1200,6 +1267,11 @@ msgid "Progression step number"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model:ir.actions.server,name:bf_stepbystep_clients.ir_cron_progression_window_alarm_ir_actions_server
+msgid "Progression: alarm before the end of a mandate"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model:mail.template,name:bf_stepbystep_clients.mail_template_progression_otp
 msgid "Progression: client access code"
 msgstr ""
@@ -1343,6 +1415,11 @@ msgid "Send another version"
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.progression_portal_otp
+msgid "Send me a code"
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #: model:ir.model.fields.selection,name:bf_stepbystep_clients.selection__bf_progression_notice__state__done
 msgid "Sent"
 msgstr ""
@@ -1406,7 +1483,7 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
-msgid "Slowing (8-14d)"
+msgid "Slowing (past its threshold)"
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -1520,6 +1597,15 @@ msgid "That code has expired. Ask for a new one below."
 msgstr ""
 
 #. module: bf_stepbystep_clients
+#: model:ir.model.fields,help:bf_stepbystep_clients.field_project_project__progression_window_alarm_days
+msgid ""
+"That many days before the project's end date, an activity is scheduled for "
+"the project manager listing the interventions still open. 0: no alarm. "
+"Nothing is raised when every intervention is done or the mandate is paused. "
+"Copied with the project."
+msgstr ""
+
+#. module: bf_stepbystep_clients
 #. odoo-python
 #: code:addons/bf_stepbystep_clients/models/project_project.py:0
 msgid ""
@@ -1531,6 +1617,12 @@ msgstr ""
 #. module: bf_stepbystep_clients
 #: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_portal
 msgid "The address of the party named on the page"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_fenetre.py:0
+msgid "The alarm before the end date cannot be negative (0: no alarm)."
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -1752,6 +1844,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
 msgid "Timesheet"
+msgstr ""
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/controllers/portal.py:0
+msgid "To open this page, we will send a six-digit code to %(adresse)s."
 msgstr ""
 
 #. module: bf_stepbystep_clients
@@ -2014,11 +2112,6 @@ msgstr ""
 
 #. module: bf_stepbystep_clients
 #. odoo-python
-#: code:addons/bf_stepbystep_clients/controllers/portal.py:0
-msgid "To open this page, we will send a six-digit code to %(adresse)s."
-msgstr ""
-
-#. module: bf_stepbystep_clients
-#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.progression_portal_otp
-msgid "Send me a code"
+#: code:addons/bf_stepbystep_clients/models/stepbystep_dashboard.py:0
+msgid "Mandate opened"
 msgstr ""
