@@ -35,7 +35,10 @@ class _Case(TransactionCase):
         )
         cls.default_type = cls.env.ref("bf_document_protection.document_type_default")
         cls.brand = cls.env.ref("bf_securetransfer.brand_default")
-        cls.brand.sudo().write({"watermark_downloads": False})
+        # Une adresse de marque : sans aucune adresse, un envoi du backend dont la
+        # réponse reviendrait à l'expéditeur est refusé (bf_securetransfer 18.0.1.30.1).
+        cls.brand.sudo().write({"watermark_downloads": False,
+                                "email_from": "marque-essais@example.com"})
         cls.client = cls.env["res.partner"].create(
             {"name": "Client Alpha", "email": "client-alpha@example.com", "lang": "fr_CA"}
         )
