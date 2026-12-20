@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- L'interrupteur du temps de parole dans Progression. -->
+    <record id="res_config_settings_view_form_progression_meeting" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.bf_stepbystep_meeting</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="bf_stepbystep_clients.res_config_settings_view_form_progression"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='bf_progression_notify_block']" position="after">
+                <block title="Meetings" name="bf_progression_meeting_block">
+                    <setting id="bf_progression_speaking_time_setting"
+                             string="Speaking time of the meetings"
+                             help="In the detail of a mandate, the share of speaking time of the team, of the client and of the unidentified voices, for the last twelve meeting reports of the project.">
+                        <field name="progression_speaking_time"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

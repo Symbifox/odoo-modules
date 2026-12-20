@@ -1,0 +1,109 @@
+# Translation template for Step-by-Step — Speaking time in Progression.
+# The module's source strings are written in English.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_stepbystep_meeting 18.0.1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 17:20+0000\n"
+"PO-Revision-Date: 2026-12-20 17:20+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: bf_stepbystep_meeting
+#. odoo-javascript
+#: code:addons/bf_stepbystep_meeting/static/src/xml/stepbystep_speaking.xml:0
+msgid "Client and guests"
+msgstr ""
+
+#. module: bf_stepbystep_meeting
+#: model:ir.model,name:bf_stepbystep_meeting.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: bf_stepbystep_meeting
+#: model:ir.model,name:bf_stepbystep_meeting.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: bf_stepbystep_meeting
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_meeting.res_config_settings_view_form_progression_meeting
+msgid ""
+"In the detail of a mandate, the share of speaking time of the team, of the "
+"client and of the unidentified voices, for the last twelve meeting reports "
+"of the project."
+msgstr ""
+
+#. module: bf_stepbystep_meeting
+#: model:ir.model.fields,help:bf_stepbystep_meeting.field_res_company__progression_speaking_time
+#: model:ir.model.fields,help:bf_stepbystep_meeting.field_res_config_settings__progression_speaking_time
+msgid ""
+"In the detail of a mandate, the share of speaking time of the team, of the "
+"client and of the unidentified voices, meeting after meeting."
+msgstr ""
+
+#. module: bf_stepbystep_meeting
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_meeting.res_config_settings_view_form_progression_meeting
+msgid "Meetings"
+msgstr ""
+
+#. module: bf_stepbystep_meeting
+#: model:ir.model.fields,field_description:bf_stepbystep_meeting.field_res_company__progression_speaking_time
+#: model:ir.model.fields,field_description:bf_stepbystep_meeting.field_res_config_settings__progression_speaking_time
+msgid "Progress: speaking time of the meetings"
+msgstr ""
+
+#. module: bf_stepbystep_meeting
+#. odoo-javascript
+#: code:addons/bf_stepbystep_meeting/static/src/xml/stepbystep_speaking.xml:0
+msgid "Speaking time in meetings"
+msgstr ""
+
+#. module: bf_stepbystep_meeting
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_meeting.res_config_settings_view_form_progression_meeting
+msgid "Speaking time of the meetings"
+msgstr ""
+
+#. module: bf_stepbystep_meeting
+#: model:ir.model,name:bf_stepbystep_meeting.model_bf_stepbystep_dashboard
+msgid "Step-by-Step dashboard (client engagement tracking)"
+msgstr ""
+
+#. module: bf_stepbystep_meeting
+#. odoo-javascript
+#: code:addons/bf_stepbystep_meeting/static/src/xml/stepbystep_speaking.xml:0
+msgid "Team"
+msgstr ""
+
+#. module: bf_stepbystep_meeting
+#. odoo-javascript
+#: code:addons/bf_stepbystep_meeting/static/src/xml/stepbystep_speaking.xml:0
+msgid ""
+"The shares at the top are the average of these meetings, each weighted by "
+"its length."
+msgstr ""
+
+#. module: bf_stepbystep_meeting
+#. odoo-javascript
+#: code:addons/bf_stepbystep_meeting/static/src/xml/stepbystep_speaking.xml:0
+msgid "Unidentified"
+msgstr ""
+
+#. module: bf_stepbystep_meeting
+#. odoo-javascript
+#: code:addons/bf_stepbystep_meeting/static/src/xml/stepbystep_speaking.xml:0
+msgid ""
+"Voices are recognized automatically and can be mixed up. A name that matches"
+" no attendee, client contact or team member stays unidentified."
+msgstr ""
+
+#. module: bf_stepbystep_meeting
+#. odoo-javascript
+#: code:addons/bf_stepbystep_meeting/static/src/xml/stepbystep_speaking.xml:0
+msgid ""
+"≈: shares estimated from the words of the transcript, which has no "
+"timestamps."
+msgstr ""

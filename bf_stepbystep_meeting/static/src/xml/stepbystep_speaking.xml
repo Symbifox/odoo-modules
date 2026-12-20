@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Le temps de parole au fil du mandat : une barre par
+         rencontre, équipe / client / non identifié, et la moyenne pondérée par la
+         durée. Les parts seulement : en mode « estimé aux mots », les minutes sont
+         sous-estimées, les parts tiennent. -->
+    <t t-name="bf_stepbystep_meeting.SpeakingTime" t-inherit="bf_stepbystep_clients.Dashboard" t-inherit-mode="extension">
+        <xpath expr="//div[@t-if='state.detailData.recent_activity.length &gt; 0']" position="before">
+            <div t-if="state.detailData.speaking_time" class="row mb-4 o_bf_stepbystep_speaking">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <h6 class="mb-0"><i class="fa fa-comments-o me-2"/>Speaking time in meetings</h6>
+                            <small class="text-muted">
+                                <span class="d-inline-block me-1 align-middle" style="width:10px; height:10px; background-color:#29ABE1;"/>Team
+                                <t t-esc="state.detailData.speaking_time.labels.team"/>&#160;%
+                                <span class="d-inline-block ms-3 me-1 align-middle" style="width:10px; height:10px; background-color:#F2994A;"/>Client and guests
+                                <t t-esc="state.detailData.speaking_time.labels.client"/>&#160;%
+                                <span class="d-inline-block ms-3 me-1 align-middle" style="width:10px; height:10px; background-color:#C9CED6;"/>Unidentified
+                                <t t-esc="state.detailData.speaking_time.labels.other"/>&#160;%
+                            </small>
+                        </div>
+                        <div class="card-body py-2">
+                            <t t-foreach="state.detailData.speaking_time.meetings" t-as="rencontre" t-key="rencontre.id">
+                                <div class="d-flex flex-wrap align-items-center py-1 column-gap-2"
+                                     t-att-title="rencontre.name + ' — ' + rencontre.labels.team + ' % / ' + rencontre.labels.client + ' % / ' + rencontre.labels.other + ' %'">
+                                    <small class="text-muted text-nowrap" style="width: 6.5rem;" t-esc="formatDate(rencontre.date)"/>
+                                    <small class="text-truncate" style="flex: 1 1 10rem; max-width: 14rem; min-width: 0;" t-esc="rencontre.name"/>
+                                    <div class="progress" style="flex: 1 1 12rem; height: 12px;">
+                                        <div class="progress-bar"
+                                             t-att-style="'background-color:#29ABE1; width:' + rencontre.team + '%'"/>
+                                        <div class="progress-bar"
+                                             t-att-style="'background-color:#F2994A; width:' + rencontre.client + '%'"/>
+                                        <div class="progress-bar"
+                                             t-att-style="'background-color:#C9CED6; width:' + rencontre.other + '%'"/>
+                                    </div>
+                                    <small class="text-muted text-nowrap" t-if="rencontre.source === 'words'">≈</small>
+                                </div>
+                            </t>
+                            <p class="small text-muted mb-0 mt-2">
+                                <span>The shares at the top are the average of these meetings, each weighted by its length.</span> <span>Voices are recognized automatically and can be mixed up. A name that matches no attendee, client contact or team member stays unidentified.</span> <span>≈: shares estimated from the words of the transcript, which has no timestamps.</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </t>
+
+</templates>
