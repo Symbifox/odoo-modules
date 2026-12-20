@@ -163,6 +163,14 @@ The suite asserts the contract the client action relies on, not the figures, whi
 
 ## Changelog
 
+### 18.0.3.1.2
+
+- Tests only: the tests that read a model from another module (tasks, calendar, Documents, accounting) skip when that module is absent, instead of failing on a database where `bf_home` is installed alone. The test that proves one broken figure cannot take the others down now checks the activity figure, which every database has. Nothing changes in the served code.
+
+### 18.0.3.1.1
+
+- Tests only: the test that wants every key of the widget catalogue carried by the screen also recognises the widgets a satellite module adds (such as `bf_work_hours_home`). Nothing changes in the served code.
+
 ### 18.0.3.1.0
 
 - Four widgets — My week, Upcoming meetings, Pipeline, Shortcuts and notes — arranged like any other block and **hidden at first**, in every layout; a hidden widget is not computed (see « Widgets »).

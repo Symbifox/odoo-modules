@@ -151,6 +151,8 @@ class TestDispositionAccueil(TransactionCase):
             tuiles = set(re.findall(r'data-bfh-key="([a-z0-9_.-]+)"', fh.read()))
         # Les tuiles des satellites installés, posées par xpath dans le même gabarit.
         import glob
+
+        from odoo.addons.bf_home.models.bf_home_widgets import WIDGET_MODELS
         satellites = set()
         for module in self.env["ir.module.module"].search(
                 [("state", "=", "installed")]).mapped("name"):
@@ -168,6 +170,10 @@ class TestDispositionAccueil(TransactionCase):
                     texte = fh.read()
                 if '_inherit = "bf.home"' in texte:
                     satellites |= {"band_" + k for k in re.findall(r'"key": "([a-z_]+)", "title"', texte)}
+                    # Les widgets qu'un satellite ajoute (bf_work_hours_home), rendus par
+                    # une forme de home.xml : la clé est un littéral de son module.
+                    satellites |= {k for k in re.findall(r'"(widget_[a-z_]+)"', texte)
+                                   if k not in WIDGET_MODELS}
         with open("%s/static/src/xml/home.xml" % base, encoding="utf-8") as fh:
             accueil = fh.read()
         self.assertIn("t-att-data-bfh-key=\"'band_' + band.key\"", accueil)
@@ -179,7 +185,6 @@ class TestDispositionAccueil(TransactionCase):
         with open("%s/models/bf_home_widgets.py" % base, encoding="utf-8") as fh:
             widgets = set(re.findall(r'"key": "(widget_[a-z_]+)"', fh.read()))
         # Un widget n'est offert que là où son modèle existe.
-        from odoo.addons.bf_home.models.bf_home_widgets import WIDGET_MODELS
         self.assertEqual(widgets, set(WIDGET_MODELS))
         widgets = {k for k in widgets
                    if not WIDGET_MODELS[k] or self.env["bf.home"]._has(*WIDGET_MODELS[k])}

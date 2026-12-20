@@ -68,6 +68,8 @@ class TestHomeLanguage(TransactionCase):
         self.assertIn("Today at 13:05", en[0]["sub"])
 
     def test_waiting_state_label_is_translated(self):
+        if self.env.get("project.task") is None:
+            self.skipTest("project absent")
         Task = self.env["project.task"]
         etats = dict(Task._fields["state"].selection or [])
         if "05_waiting_client" not in etats:

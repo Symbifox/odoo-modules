@@ -79,9 +79,9 @@ class TestWidgetsAccueil(TransactionCase):
         self.assertEqual([w["key"] for w in data["widgets"]], ["widget_pad"])
         # Le défaut de l'admin vaut pour Bob, qui n'a rien à lui.
         self.home(self.env.ref("base.user_admin")).save_default_home_layout(
-            [{"key": "widget_agenda", "hidden": False}])
+            [{"key": "widget_pad", "hidden": False}])
         self.assertEqual([w["key"] for w in self.home(self.bob).get_home_data()["widgets"]],
-                         ["widget_agenda"])
+                         ["widget_pad"])
 
     def test_heures_au_format_des_feuilles_de_temps(self):
         self.assertEqual(_hours(12.5), "12:30")
@@ -141,6 +141,8 @@ class TestWidgetsAccueil(TransactionCase):
 
     # -------------------------------------------------------- rendez-vous
     def test_prochains_rendez_vous_les_miens(self):
+        if self.env.get("calendar.event") is None:
+            self.skipTest("calendar absent")
         Event = self.env["calendar.event"]
         demain = fields.Datetime.now() + timedelta(days=1)
         a_moi = Event.create({"name": "BFW avec Alice", "start": demain,
@@ -161,6 +163,8 @@ class TestWidgetsAccueil(TransactionCase):
 
     def test_journee_entiere_se_lit_en_dates(self):
         """Odoo range le stop d'une journée entière à 18 h UTC : on lit les dates."""
+        if self.env.get("calendar.event") is None:
+            self.skipTest("calendar absent")
         Event = self.env["calendar.event"]
         aujourd_hui = fields.Date.context_today(self.home(self.alice))
         hier = aujourd_hui - timedelta(days=1)
@@ -186,6 +190,8 @@ class TestWidgetsAccueil(TransactionCase):
         self.assertIn(e["day"], ("Today", "Aujourd'hui"))
 
     def test_rendez_vous_decline_et_passe(self):
+        if self.env.get("calendar.event") is None:
+            self.skipTest("calendar absent")
         Event = self.env["calendar.event"]
         maintenant = fields.Datetime.now()
         demain = maintenant + timedelta(days=1)

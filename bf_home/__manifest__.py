@@ -45,7 +45,13 @@ les collecteurs comptables passent par la même garde que les autres.
     # 18.0.3.1.0 : quatre widgets, masqués d'abord (Ma semaine,
     #   Prochains rendez-vous, Pipeline, Raccourcis et notes) et le modèle
     #   bf.home.shortcut. Les notes restent des bf.note.
-    "version": "18.0.3.1.0",
+    # 18.0.3.1.1 : essais seulement. L'essai qui veut que chaque clé du
+    #   catalogue soit portée par l'écran reconnaît aussi les widgets qu'un
+    #   satellite ajoute (bf_work_hours_home). Rien au code servi.
+    # 18.0.3.1.2 : essais seulement. Ceux qui lisent un modèle d'un autre module
+    #   (tâches, agenda, Documents, comptabilité) se sautent quand il est absent,
+    #   au lieu d'échouer sur une base où bf_home est installé seul.
+    "version": "18.0.3.1.2",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

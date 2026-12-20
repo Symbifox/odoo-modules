@@ -236,14 +236,21 @@ class TestBfDashboard(TransactionCase):
         self.assertIsNone(data["privacy"])
         self.assertTrue(data["failed"].get("privacy"),
                         "le collecteur en échec doit être nommé dans failed")
-        self.assertIsInstance(data["reconciliation"], dict,
-                              "le collecteur suivant a été emporté : le point de "
+        # Sans la comptabilité, la victime est le dernier collecteur, qui lit
+        # mail.activity : présent partout, et interrogé lui aussi APRÈS « privacy ».
+        if self.env.get("account.move.line") is not None:
+            self.assertIsInstance(data["reconciliation"], dict,
+                                  "le collecteur suivant a été emporté : le point de "
+                                  "reprise de _safe() ne joue pas son rôle")
+            self.assertIn("accounts", data["reconciliation"])
+        self.assertIsInstance(data["overdue_activities"], dict,
+                              "le dernier collecteur a été emporté : le point de "
                               "reprise de _safe() ne joue pas son rôle")
-        self.assertIn("accounts", data["reconciliation"])
         self.assertEqual(list(data["failed"]), ["privacy"],
                          "un seul collecteur devait échouer")
-        self.assertIsInstance(data["overdue_tasks"], dict)
-        self.assertIn("count", data["overdue_tasks"])
+        if self.env.get("project.task") is not None:
+            self.assertIsInstance(data["overdue_tasks"], dict)
+            self.assertIn("count", data["overdue_tasks"])
 
     def test_the_screen_has_a_way_in(self):
         """Un tableau de bord qu'aucun menu n'ouvre est du calcul perdu.
