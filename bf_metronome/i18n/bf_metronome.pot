@@ -275,6 +275,8 @@ msgid "Emails"
 msgstr ""
 
 #. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__emails_sent
 msgid "Emails sent"
 msgstr ""
@@ -345,6 +347,8 @@ msgid "Hours in those windows"
 msgstr ""
 
 #. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__protected_hours
 msgid "Hours protected by routines"
 msgstr ""
@@ -363,6 +367,8 @@ msgid "ID"
 msgstr ""
 
 #. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__meeting_hours
 msgid "In meetings"
 msgstr ""
@@ -664,6 +670,8 @@ msgid "Pomodoro durations and the cycle must be at least 1."
 msgstr ""
 
 #. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__pomodoros_done
 msgid "Pomodoros completed"
 msgstr ""
@@ -731,6 +739,8 @@ msgid "Read from"
 msgstr ""
 
 #. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__hours
 msgid "Reconstructed hours"
 msgstr ""
@@ -1077,6 +1087,8 @@ msgid ""
 msgstr ""
 
 #. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__focus_windows
 msgid "Windows of 2 hours or more"
 msgstr ""
@@ -1151,4 +1163,65 @@ msgstr ""
 msgid ""
 "%(day)s: the block had begun when the routine changed; the routine starts "
 "again with the next posting."
+msgstr ""
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "%(count)s interrupted"
+msgstr ""
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "%(count)s outside working hours"
+msgstr ""
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "%(kept)s kept free of meetings"
+msgstr ""
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "%(share)s %% of the hours"
+msgstr ""
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "All my weeks"
+msgstr ""
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid ""
+"No complete week read yet: the reading of a week is ready once it has ended."
+msgstr ""
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid ""
+"Week of %(date)s, %(count)s day(s) read. Beside each figure, the change from"
+" the week before."
+msgstr ""
+
+#. module: bf_metronome
+#: model:ir.ui.menu,name:bf_metronome.menu_bf_work_metronome_weeks
+msgid "Weekly reading"
+msgstr ""
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "Weekly reading (Metronome)"
+msgstr ""
+
+#. module: bf_metronome
+#: model:ir.model,name:bf_metronome.model_bf_work_dashboard
+msgid "Working time: overview"
 msgstr ""

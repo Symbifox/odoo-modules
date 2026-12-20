@@ -85,6 +85,8 @@ hours, meetings and their share, outside working hours, windows of 2 hours or
 more without meetings, protected and kept hours, emails sent (and outside the
 schedule), Pomodoros completed and interrupted, intentions met, and the
 change from the week before. Withdrawing the consent destroys the weeks.
+The last complete week also shows on the overview of *Working Time*, with a
+*Weekly reading* menu there (18.0.1.2.0).
 
 ### Privacy
 
@@ -106,7 +108,7 @@ during a focus Pomodoro and, if the person wants it, their Focus blocks.
 
 - Odoo 18.0 Community, `calendar`.
 - `bf_calendar_block` 18.0.1.1.0 or later (the typed work blocks the routines post).
-- `bf_work_hours` 18.0.1.1.1 or later (the days and the consent the weekly reading is built on).
+- `bf_work_hours` 18.0.1.2.0 or later (the days and the consent the weekly reading is built on, and the overview it shows on).
 
 ## Languages
 
@@ -116,6 +118,8 @@ The source is English; a French (`fr_CA`) translation ships in `i18n/`.
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 18.0.1.2.0 | 2026-12-20 | The weekly reading on the overview of Working Time, and a *Weekly reading* menu there |
+| 18.0.1.1.0 | 2026-12-08 | A routine can keep the hours of a time zone chosen by name; a change of the routine no longer posts a block that has already begun |
 | 18.0.1.0.1 | 2026-12-02 | Pomodoro: a new day starts with focus, even after a focus session the day before |
 | 18.0.1.0.0 | 2026-12-02 | First version: routines and presets, team routine, weekly reading, Pomodoro with intentions, warning to whoever invites during a protected slot, shortened meetings |
 

@@ -301,6 +301,8 @@ msgid "Emails"
 msgstr "Courriels"
 
 #. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__emails_sent
 msgid "Emails sent"
 msgstr "Courriels envoyés"
@@ -374,6 +376,8 @@ msgid "Hours in those windows"
 msgstr "Heures dans ces fenêtres"
 
 #. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__protected_hours
 msgid "Hours protected by routines"
 msgstr "Heures protégées par les routines"
@@ -392,6 +396,8 @@ msgid "ID"
 msgstr "ID"
 
 #. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__meeting_hours
 msgid "In meetings"
 msgstr "En rencontre"
@@ -697,6 +703,8 @@ msgid "Pomodoro durations and the cycle must be at least 1."
 msgstr "Les durées du Pomodoro et le cycle valent au moins 1."
 
 #. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__pomodoros_done
 msgid "Pomodoros completed"
 msgstr "Pomodoros terminés"
@@ -766,6 +774,8 @@ msgid "Read from"
 msgstr "Lue à partir de"
 
 #. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__hours
 msgid "Reconstructed hours"
 msgstr "Heures reconstituées"
@@ -1130,6 +1140,8 @@ msgstr ""
 "tardive que le début de la plage la pose pour le lendemain."
 
 #. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
 #: model:ir.model.fields,field_description:bf_metronome.field_bf_metronome_week__focus_windows
 msgid "Windows of 2 hours or more"
 msgstr "Fenêtres de 2 heures et plus"
@@ -1213,3 +1225,68 @@ msgid ""
 msgstr ""
 "%(day)s : le bloc avait commencé quand la routine a changé ; la routine "
 "reprend à la pose suivante."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "%(count)s interrupted"
+msgstr "%(count)s interrompus"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "%(count)s outside working hours"
+msgstr "%(count)s hors horaire"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "%(kept)s kept free of meetings"
+msgstr "%(kept)s gardées libres de rencontres"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "%(share)s %% of the hours"
+msgstr "%(share)s %% des heures"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "All my weeks"
+msgstr "Toutes mes semaines"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid ""
+"No complete week read yet: the reading of a week is ready once it has ended."
+msgstr ""
+"Aucune semaine complète lue encore : la lecture d'une semaine est prête une "
+"fois qu'elle est finie."
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid ""
+"Week of %(date)s, %(count)s day(s) read. Beside each figure, the change from"
+" the week before."
+msgstr ""
+"Semaine du %(date)s, %(count)s jour(s) lu(s). À côté de chaque chiffre, "
+"l'écart avec la semaine d'avant."
+
+#. module: bf_metronome
+#: model:ir.ui.menu,name:bf_metronome.menu_bf_work_metronome_weeks
+msgid "Weekly reading"
+msgstr "Lecture hebdomadaire"
+
+#. module: bf_metronome
+#. odoo-python
+#: code:addons/bf_metronome/models/work_dashboard.py:0
+msgid "Weekly reading (Metronome)"
+msgstr "Lecture hebdomadaire (Métronome)"
+
+#. module: bf_metronome
+#: model:ir.model,name:bf_metronome.model_bf_work_dashboard
+msgid "Working time: overview"
+msgstr "Temps de travail : vue d'ensemble"

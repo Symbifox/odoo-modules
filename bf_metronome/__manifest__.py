@@ -19,7 +19,9 @@
     # 18.0.1.1.0: a routine can keep the hours of a time zone chosen by name (a
     #   person who lives in one time zone and keeps the hours of another); a change of the routine
     #   no longer posts a block that has already begun.
-    "version": "18.0.1.1.0",
+    # 18.0.1.2.0: the weekly reading on the overview of Working Time,
+    #   and in its menu, under the same "My indicators" consent.
+    "version": "18.0.1.2.0",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

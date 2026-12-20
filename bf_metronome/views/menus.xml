@@ -6,6 +6,9 @@
               action="action_bf_metronome_routine" sequence="10"/>
     <menuitem id="menu_bf_metronome_weeks" name="My weeks" parent="menu_bf_metronome_root"
               action="action_bf_metronome_week" sequence="20"/>
+    <!-- The weekly reading, also where the hours it is made of are read. -->
+    <menuitem id="menu_bf_work_metronome_weeks" name="Weekly reading" parent="bf_work_hours.menu_bf_work_root"
+              action="action_bf_metronome_week" sequence="18"/>
     <menuitem id="menu_bf_metronome_team" name="Set up for a team" parent="menu_bf_metronome_root"
               action="action_bf_metronome_team_routine" sequence="90" groups="base.group_system"/>
 </odoo>

@@ -1,5 +1,11 @@
 # Changelog
 
+## 18.0.1.2.0 (2026-12-20)
+
+- **The weekly reading in Working Time**: the last complete week, with the change from the
+  week before, as a block of the overview of *Working Time*, and a *Weekly reading* menu there. Under
+  the same *My indicators* consent, read under the person's own rights.
+
 ## 18.0.1.1.0 (2026-12-08)
 
 - Routines: a third time zone choice, « A time zone I choose », for a person
