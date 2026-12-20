@@ -342,7 +342,8 @@ class TestPagesHttp(HttpCase):
         self.assertIn("noindex", r.headers.get("X-Robots-Tag", ""))
         self.assertEqual(r.headers.get("Referrer-Policy"), "no-referrer")
         self.assertIn("Trip &lt;b&gt;", r.text, "escaped")
-        self.assertIn(f"/photos/i/{self.line.id}/512/s/{self.token}", r.text)
+        # 18.0.13.1.0: the row shows the page's own reduced copy
+        self.assertIn(f"/photos/r/{self.line.id}/t/0/s/{self.token}", r.text)
         self.assertIn("https://www.pexels.com/photo/1/", r.text)
         self.assertNotIn("nc.example.test", r.text, "the visitor never sees Nextcloud")
         self.assertNotIn("/Photos/Events", r.text, "nor where the photos live")

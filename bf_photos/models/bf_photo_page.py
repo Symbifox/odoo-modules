@@ -1,3 +1,5 @@
+import base64
+import hashlib
 import io
 import logging
 import posixpath
@@ -6,11 +8,13 @@ import secrets
 import time
 import unicodedata
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import quote, unquote, urlsplit
 
+import psycopg2.errors
 import requests
-from PIL import Image
+from PIL import Image, ImageCms, ImageOps
+from PIL import WebPImagePlugin  # noqa: F401 - registers WebP: Odoo loads the common formats only (preinit)
 
 from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
@@ -56,6 +60,16 @@ ORDERS = [("asc", "Oldest first"), ("desc", "Newest first")]
 # A page's map never knows where a photo was taken to better than this many decimal places of a
 # degree: 0.01 is about 1 km. The line stores the rounded value only.
 MAP_DECIMALS = 2
+# 18.0.13.1.0: the page keeps its own reduced copy of each photo, made once from
+# Nextcloud's preview (already without metadata) and written again without any: a visit no
+# longer waits on Nextcloud for every photo. "t" is the photo in its row, "c" the cover of a
+# page that has one. (box it fits in, preview asked of Nextcloud, WebP quality)
+REDUCED = {"t": ((1600, 640), 1536, 78), "c": ((2400, 1600), 2048, 80)}
+REDUCED_FIELD = {"t": "thumb", "c": "cover"}  # the line's fields: <name>, <name>_key, <name>_etag
+# A photo Nextcloud no longer finds is not looked for again by a visit before this delay
+# (Refresh looks at once): a page used to ask for it at every visit, and every image request.
+MISSING_RETRY = timedelta(hours=6)
+TEMPLATES = [("mosaic", "Mosaic"), ("journal", "Travel journal"), ("gallery", "Gallery")]
 # The place in a photo's name, as the household's routine writes it: Name__Neighbourhood.jpg
 PLACE_RE = re.compile(r"__([^._/]+)")
 
@@ -143,7 +157,18 @@ class BfPhotoPage(models.Model):
              "1 km: the exact spot never reaches the page. The map's tiles come from "
              "OpenStreetMap, which sees the area shown. A RAW link is another matter: whoever has "
              "it downloads the file as it is, location included.")
+    template = fields.Selection(
+        TEMPLATES, string="Look", default="mosaic", required=True,
+        help="Mosaic: rows of photos, light or dark like the visitor's device. "
+             "Travel journal: a cover photo under the title, the days told one after the other. "
+             "Gallery: on black, larger photos and their captions, like an exhibition.")
+    cover_line_id = fields.Many2one(
+        "bf.photo.page.line", string="Cover photo", ondelete="set null", copy=False,
+        domain="[('page_id', '=', id)]",
+        help="The large photo under the title of a travel journal. Empty: the first landscape "
+             "photo of the page.")
     photo_count = fields.Integer(compute="_compute_photo_count")
+    missing_count = fields.Integer(compute="_compute_photo_count")
     url = fields.Char(string="Address", compute="_compute_url")
     active = fields.Boolean(default=True)
 
@@ -151,10 +176,48 @@ class BfPhotoPage(models.Model):
         ("slug_unique", "unique(slug)", "Another page already has this address."),
     ]
 
-    @api.depends("line_ids")
+    @api.depends("line_ids", "line_ids.nc_fileid", "line_ids.nc_missing")
     def _compute_photo_count(self):
         for page in self:
             page.photo_count = len(page.line_ids)
+            page.missing_count = len(page.line_ids - page._shown_lines())
+
+    def _shown_lines(self):
+        """The photos a visitor sees: all but those Nextcloud no longer finds and that the page
+        never could read (no id to ask a preview by). One that has an id stays: Nextcloud may
+        still give its preview by id once the file has moved."""
+        self.ensure_one()
+        return self.line_ids.filtered(lambda line: line.nc_fileid or not line.nc_missing)
+
+    def _drop_other_covers(self, chosen=False):
+        """The large copy is kept for the cover only: the others are let go. `chosen`: the cover
+        was just set or emptied by hand, so only that line keeps its copy (emptied, the first
+        landscape photo becomes the cover again)."""
+        for page in self:
+            if page.template != "journal":
+                keep = page.line_ids.browse()
+            else:
+                keep = page.cover_line_id if chosen else page._cover()
+            page.line_ids.filtered(lambda line, keep=keep: line.cover_key and line != keep).sudo().write(
+                {"cover": False, "cover_key": False, "cover_etag": False})
+
+    def _cover(self):
+        """The line shown as the cover: the one chosen, else the first landscape photo, else the
+        first photo; an empty line set when the page shows none."""
+        self.ensure_one()
+        shown = self._shown_lines()
+        if self.cover_line_id in shown:
+            return self.cover_line_id
+        # the copy already made stays the cover: a shape filled in later by a copy (HEIC) does not
+        # move it from one visit to the next
+        return (next((line for line in shown if line.cover_key), None)
+                or next((line for line in shown if line.ratio >= 1.2), shown[:1]))
+
+    @api.constrains("cover_line_id")
+    def _check_cover_line(self):
+        for page in self:
+            if page.cover_line_id and page.cover_line_id.sudo().page_id != page:
+                raise ValidationError(_("The cover photo is one of the page's own photos."))
 
     @api.depends("slug", "visibility", "access_token")
     def _compute_url(self):
@@ -200,6 +263,8 @@ class BfPhotoPage(models.Model):
         if "access_token" in vals:
             raise AccessError(_("The secret link is changed with its button only."))
         res = super().write(vals)
+        if {"cover_line_id", "template"} & set(vals):
+            self._drop_other_covers(chosen="cover_line_id" in vals)
         if "follow_platform" in vals:
             self.filtered("follow_platform").sudo()._sync_followed()
         return res
@@ -267,12 +332,25 @@ class BfPhotoPage(models.Model):
         return {"type": "ir.actions.act_url", "url": self.url, "target": "new"}
 
     def action_refresh_from_nextcloud(self):
-        """Read every photo again in Nextcloud: id, instant, shape, position. Bounded in time:
-        the photos read first come first; the notification says how many were left."""
+        """Read every photo again in Nextcloud: id, instant, shape, position, then make the
+        page's reduced copies that are missing or out of date. Bounded in time: the photos read
+        first come first; the notification says how many were left."""
         lines = self.line_ids
+        # its lines locked first, for the time it takes: a visitor who asks for a copy meanwhile
+        # gets it without its being kept (_try_lock), instead of the two writing the same lines
+        # and one of them being thrown away and played again
+        if lines:
+            self.env.cr.execute("SELECT id FROM bf_photo_page_line WHERE id IN %s ORDER BY id FOR UPDATE",
+                                [tuple(lines.ids)])
+        start = time.monotonic()  # the wait for the lock is not taken from the budget
         # nothing is cleared beforehand: a file Nextcloud no longer finds at its path (moved,
         # renamed) keeps the id its preview is still read by
-        left = len(lines - lines._ensure_meta(force=True, budget=REFRESH_BUDGET))
+        read = lines._ensure_meta(force=True, budget=REFRESH_BUDGET)
+        left_time = max(REFRESH_BUDGET - (time.monotonic() - start), 0)
+        lines._ensure_reduced("t", budget=left_time)
+        for page in self.filtered(lambda p: p.template == "journal"):
+            page._cover()._ensure_reduced("c", budget=max(REFRESH_BUDGET - (time.monotonic() - start), 0))
+        left = len((lines - read) | lines.filtered(lambda line: line.nc_fileid and line._reduced_stale("t")))
         if not left:
             return True
         return {"type": "ir.actions.client", "tag": "display_notification", "params": {
@@ -354,19 +432,25 @@ class BfPhotoPage(models.Model):
         if not path:
             return {}
         body = ('<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns" '
-                'xmlns:nc="http://nextcloud.org/ns"><d:prop><oc:fileid/><nc:metadata-photos-size/>'
+                'xmlns:nc="http://nextcloud.org/ns"><d:prop><oc:fileid/><d:getetag/><nc:metadata-photos-size/>'
                 "<nc:metadata-photos-original_date_time/><nc:metadata-photos-gps/></d:prop></d:propfind>")
         r = requests.request(
             "PROPFIND", f"{base}/remote.php/dav/files/{quote(user, safe='')}{quote(path)}",
             auth=(user, password), headers={"Depth": "0"}, data=body, timeout=TIMEOUT)
-        if r.status_code != 207:
+        if r.status_code == 404:
             return {}
+        if r.status_code != 207:
+            # Nextcloud in maintenance (503), a password changed (401), a lock (423)...: nothing is
+            # concluded about the file (a caller marking it missing would hide it for hours)
+            raise requests.HTTPError(f"Nextcloud answered {r.status_code}", response=r)
         root = ET.fromstring(r.content)
         node = root.find(".//{http://owncloud.org/ns}fileid")
         fid = node.text if node is not None and (node.text or "").isdigit() else False
         if not fid:
             return {}
-        meta = {"fileid": fid, "taken_at": False, "ratio": 0.0, "gps": position(root)}
+        etag = root.find(".//{DAV:}getetag")
+        meta = {"fileid": fid, "taken_at": False, "ratio": 0.0, "gps": position(root),
+                "etag": (etag.text or "").strip('"') if etag is not None and etag.text else False}
         when = root.find(".//{http://nextcloud.org/ns}metadata-photos-original_date_time")
         if when is not None and (when.text or "").isdigit():
             meta["taken_at"] = datetime.fromtimestamp(int(when.text), timezone.utc).replace(tzinfo=None)
@@ -432,6 +516,17 @@ class BfPhotoPage(models.Model):
             return False, False
         return f"{base}/remote.php/dav/files/{quote(user, safe='')}{quote(mapped)}", (user, password)
 
+    def _nc_fileid_gone(self, fileid):
+        """True only when Nextcloud says, by a 404, that it has no file of that id any more: a
+        failure to answer (down, maintenance, timeout) says nothing."""
+        base, user, password = self._nc()
+        try:
+            r = requests.get(f"{base}/index.php/core/preview", auth=(user, password), timeout=TIMEOUT,
+                             params={"fileId": fileid, "x": 64, "y": 64, "a": 1})
+        except requests.RequestException:
+            return False
+        return r.status_code == 404
+
     def _nc_preview(self, fileid, size):
         """(bytes, content type) of Nextcloud's preview of a file: re-encoded, without metadata."""
         base, user, password = self._nc()
@@ -450,6 +545,7 @@ class BfPhotoPageLine(models.Model):
     _name = "bf.photo.page.line"
     _description = "Photo of a page"
     _order = "sequence, id"
+    _rec_name = "nc_path"
 
     page_id = fields.Many2one("bf.photo.page", required=True, ondelete="cascade", index=True)
     user_id = fields.Many2one(related="page_id.user_id", store=True, index=True)
@@ -486,6 +582,20 @@ class BfPhotoPageLine(models.Model):
     # write round): the page's map can only ever show this. (0, 0) = no position.
     map_lat = fields.Float(string="Latitude (about 1 km)", digits=(5, MAP_DECIMALS), readonly=True, copy=False)
     map_lon = fields.Float(string="Longitude (about 1 km)", digits=(6, MAP_DECIMALS), readonly=True, copy=False)
+    # 18.0.13.1.0: the page's reduced copies (see REDUCED), made from Nextcloud's preview of
+    # the file whose version (etag) they keep; a key that changes with the bytes, for the
+    # visitor's browser to keep them as long as they do not change.
+    nc_etag = fields.Char(readonly=True, copy=False)
+    nc_missing = fields.Datetime(
+        string="Not found in Nextcloud", readonly=True, copy=False,
+        help="Nextcloud no longer had this file at its path when the page last looked. Without "
+             "an id to ask its preview by, the photo is left off the page until Refresh finds it.")
+    thumb = fields.Binary(attachment=True, readonly=True, copy=False)
+    thumb_key = fields.Char(readonly=True, copy=False)
+    thumb_etag = fields.Char(readonly=True, copy=False)
+    cover = fields.Binary(attachment=True, readonly=True, copy=False)
+    cover_key = fields.Char(readonly=True, copy=False)
+    cover_etag = fields.Char(readonly=True, copy=False)
 
     @api.constrains("nc_path")
     def _check_nc_path(self):
@@ -545,8 +655,9 @@ class BfPhotoPageLine(models.Model):
                 entry = line.contribution_id.sudo().location or False
                 if not line.place or line.place in (place_of(line.nc_path), entry):
                     super(BfPhotoPageLine, line).write({"place": place_of(vals["nc_path"]) or entry})
-        # another file: its id, date, shape and position are looked up again
-        reset = dict(vals, nc_fileid=False, taken_at=False, ratio=0.0)
+        # another file: its id, date, shape and position are looked up again, its copies made again
+        reset = dict(vals, nc_fileid=False, taken_at=False, ratio=0.0, nc_etag=False, nc_missing=False,
+                     **{f"{v}{suffix}": False for v in ("thumb", "cover") for suffix in ("", "_key", "_etag")})
         reset.setdefault("map_lat", 0.0)
         reset.setdefault("map_lon", 0.0)
         super(BfPhotoPageLine, changed).write(reset)
@@ -554,24 +665,42 @@ class BfPhotoPageLine(models.Model):
             super(BfPhotoPageLine, self - changed).write(vals)
         return True
 
-    def _ensure_meta(self, force=False, budget=None):
+    def _ensure_meta(self, force=False, budget=None, measure=True):
         """Look the photos up in Nextcloud once: id, capture instant, shape, position. Kept
-        afterwards. `budget`: seconds to spend at most; the lines left are read another time."""
+        afterwards. `budget`: seconds to spend at most; the lines left are read another time.
+        A file Nextcloud does not find is marked so, and not looked for again before
+        MISSING_RETRY unless `force` (Refresh). Without `measure`, a shape Nextcloud does not
+        give (HEIC) is not measured on a preview here: the page's reduced copy gives it."""
         start = time.monotonic()
         seen = self.browse()
+        now = fields.Datetime.now()
         for line in self:
-            if line.nc_fileid and line.ratio and not force:
+            if line.nc_fileid and not force and (line.ratio or not measure):
+                continue
+            if not force and line.nc_missing and now - line.nc_missing < MISSING_RETRY:
                 continue
             if budget is not None and time.monotonic() - start > budget:
                 break
-            seen |= line
+            if not force and not line._try_lock():
+                continue  # being written by Refresh or another visit: read another time
             try:
-                meta = line.page_id._nc_meta(line.nc_path)
+                meta = line.page_id._nc_meta(line.nc_path, measure=measure)
             except (requests.RequestException, ET.ParseError, UserError):
-                continue
+                continue  # Nextcloud not answering: nothing is concluded about the file, not read
+            seen |= line
             if not meta:
+                vals = {"nc_missing": now}
+                if force and line.nc_fileid and line.page_id._nc_fileid_gone(line.nc_fileid):
+                    # not at its path, and no longer anywhere by its id: deleted. Off the page,
+                    # its copies with it (moved, its preview by id still comes: it stays)
+                    vals.update(nc_fileid=False, nc_etag=False, **{f"{v}{suffix}": False for v in ("thumb", "cover") for suffix in ("", "_key", "_etag")})
+                line.sudo().write(vals)
                 continue
-            vals = {"nc_fileid": meta["fileid"], "taken_at": meta["taken_at"], "ratio": meta["ratio"]}
+            vals = {"nc_fileid": meta["fileid"], "taken_at": meta["taken_at"], "ratio": meta["ratio"],
+                    "nc_etag": meta.get("etag") or False, "nc_missing": False}
+            if line.nc_fileid and line.nc_fileid != meta["fileid"]:
+                # another file now at that path: its copies are made again
+                vals.update({f"{v}{suffix}": False for v in ("thumb", "cover") for suffix in ("", "_key", "_etag")})
             contrib = line.contribution_id.sudo()
             if contrib.taken_at:
                 # the entry's instant is the one the ingestion corrected: Nextcloud reads the
@@ -592,8 +721,122 @@ class BfPhotoPageLine(models.Model):
 
     def _fileid(self):
         self.ensure_one()
-        self._ensure_meta()
+        self._ensure_meta(measure=False)
         return self.nc_fileid
+
+    @api.depends("nc_path", "caption")
+    def _compute_display_name(self):
+        for line in self:
+            name = posixpath.basename(line.nc_path or "") or _("Photo")
+            line.display_name = f"{name} · {line.caption}" if line.caption else name
+
+    def _try_lock(self):
+        """Take this line's row for the rest of the transaction, without waiting: False when
+        another transaction holds it (Refresh), or changed it since this one began."""
+        self.ensure_one()
+        try:
+            with self.env.cr.savepoint(flush=False):
+                # an expected refusal: not an ERROR in the server's log (as ir.cron does)
+                self.env.cr.execute("SELECT id FROM bf_photo_page_line WHERE id = %s FOR UPDATE NOWAIT", [self.id],
+                                    log_exceptions=False)
+        except (psycopg2.errors.LockNotAvailable, psycopg2.errors.SerializationFailure):
+            return False
+        return True
+
+    def _reduced_stale(self, variant):
+        """True when the copy is missing, or was made from another version of the file than the
+        one Nextcloud last reported (a photo retouched in place, read again by Refresh)."""
+        self.ensure_one()
+        name = REDUCED_FIELD[variant]
+        if not self[f"{name}_key"]:
+            return True
+        made_from = self[f"{name}_etag"]
+        # a copy made before Nextcloud's version of the file was known (a visit does not read it)
+        # is made again once Refresh knows it
+        return bool(self.nc_etag and self.nc_etag != made_from)
+
+    def _make_reduced(self, variant):
+        """Bytes of a reduced copy (WebP) of the photo, or False: Nextcloud's preview, made
+        smaller and written again without metadata (no EXIF, no position, no colour profile: the
+        colours are turned into sRGB first, so a Display P3 photo keeps them)."""
+        self.ensure_one()
+        box, source, quality = REDUCED[variant]
+        preview = self.nc_fileid and self.page_id._nc_preview(self.nc_fileid, source)
+        if not preview:
+            return False
+        try:
+            with Image.open(io.BytesIO(preview[0])) as im:
+                im = ImageOps.exif_transpose(im)  # a preview turned by its own tag, if it had one
+                icc = im.info.get("icc_profile")
+                if im.mode == "P" and "transparency" in im.info:
+                    im = im.convert("RGBA")
+                elif im.mode not in ("RGB", "RGBA"):
+                    im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
+                if icc:
+                    try:
+                        im = ImageCms.profileToProfile(
+                            im, ImageCms.ImageCmsProfile(io.BytesIO(icc)), ImageCms.createProfile("sRGB"),
+                            outputMode=im.mode)
+                    except (ImageCms.PyCMSError, OSError, ValueError) as e:
+                        _logger.info("bf_photos: colour profile of file %s not applied: %s", self.nc_fileid, e)
+                im.thumbnail(box, Image.Resampling.LANCZOS)
+                # nothing of the source's metadata is passed on: Pillow writes none unless given,
+                # and none is left for it to find (EXIF kept by exif_transpose, the profile set by
+                # the conversion)
+                im.info.clear()
+                out = io.BytesIO()
+                im.save(out, "WEBP", quality=quality, method=4)
+        except Exception as e:  # noqa: BLE001 - an unreadable preview: the photo stays without a copy
+            _logger.info("bf_photos: copy of file %s not made: %s", self.nc_fileid, e)
+            return False
+        return out.getvalue()
+
+    def _store_reduced(self, variant, data):
+        """Keep a copy just made, with its key; the shape it gives when Nextcloud gave none."""
+        self.ensure_one()
+        name = REDUCED_FIELD[variant]
+        key = hashlib.sha256(data).hexdigest()[:16]
+        vals = {name: base64.b64encode(data), f"{name}_key": key, f"{name}_etag": self.nc_etag or False}
+        if not self.ratio:
+            # a shape Nextcloud did not give (HEIC): the copy has it, and the page stops asking
+            with Image.open(io.BytesIO(data)) as im:
+                vals["ratio"] = im.width / im.height
+        self.sudo().write(vals)
+        return key
+
+    def _ensure_reduced(self, variant, budget=None):
+        """Make the copies that are missing or out of date. `budget`: seconds at most. Run by
+        Refresh, which holds its lines."""
+        start = time.monotonic()
+        for line in self:
+            if budget is not None and time.monotonic() - start > budget:
+                break
+            if not line._reduced_stale(variant):
+                continue
+            if not line.nc_fileid:
+                line._ensure_meta(measure=False)
+            data = line.nc_fileid and line._make_reduced(variant)
+            if data:
+                line._store_reduced(variant, data)
+
+    def _reduced(self, variant):
+        """(bytes, key) of the copy, made now if it is missing; (False, False) otherwise. Asked by
+        a visit: a line another transaction holds (Refresh, another visitor making the same copy)
+        gets its copy all the same, without its being kept."""
+        self.ensure_one()
+        name = REDUCED_FIELD[variant]
+        if self[f"{name}_key"]:
+            data = self.sudo().with_context(bin_size=False)[name]
+            if data:
+                return base64.b64decode(data), self[f"{name}_key"]
+        if not self.nc_fileid:
+            self._ensure_meta(measure=False)
+        data = self.nc_fileid and self._make_reduced(variant)
+        if not data:
+            return False, False
+        if self._try_lock():
+            return data, self._store_reduced(variant, data)
+        return data, hashlib.sha256(data).hexdigest()[:16]
 
     def action_create_raw_link(self):
         """A permanent, read-only Nextcloud link to the RAW."""

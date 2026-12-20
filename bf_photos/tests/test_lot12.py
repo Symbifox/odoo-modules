@@ -5,6 +5,8 @@ import pathlib
 from datetime import datetime
 from unittest.mock import patch
 
+import requests
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
@@ -239,8 +241,20 @@ class TestPutOnPage(Lot12Base, TransactionCase):
         page = self.Page.with_user(self.alex).create({"name": "Trip", "slug": "trip"})
         line = self.env["bf.photo.page.line"].with_user(self.alex).create({"page_id": page.id, "nc_path": f"{EV}/m.jpg"})
         line.sudo().write({"nc_fileid": "55", "ratio": 1.5, "map_lat": -41.29, "map_lon": 174.78})
-        with patch.object(page_mod.requests, "request", return_value=FakeResponse(status=404)):
-            page.action_refresh_from_nextcloud()
+        # not at its path; its preview by id still comes (moved), or Nextcloud does not answer
+        def moved(url, **kw):
+            return FakeResponse(status=200, content=b"x", ctype="image/jpeg")
+
+        def down(url, **kw):
+            raise requests.ConnectionError("down")
+
+        def maintenance(url, **kw):
+            return FakeResponse(status=503, content=b"", ctype="text/html")
+
+        for get in (moved, down, maintenance):
+            with patch.object(page_mod.requests, "request", return_value=FakeResponse(status=404)), \
+                    patch.object(page_mod.requests, "get", get):
+                page.action_refresh_from_nextcloud()
         self.assertEqual((line.nc_fileid, line.ratio, line.map_lat), ("55", 1.5, -41.29),
                          "not found at its path: everything it had stays")
 

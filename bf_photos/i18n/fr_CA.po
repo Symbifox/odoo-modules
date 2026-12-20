@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 04:33+0000\n"
+"POT-Creation-Date: 2026-12-20 12:01+0000\n"
 "PO-Revision-Date: 2026-12-11 07:56+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -37,8 +37,8 @@ msgstr ""
 #: code:addons/bf_photos/static/src/photo_actions.js:0
 msgid "%(count)s photo(s) not found in Nextcloud, left out: %(names)s"
 msgstr ""
-"%(count)s photo(s) introuvable(s) dans Nextcloud, laissée(s) de côté : %"
-"(names)s"
+"%(count)s photo(s) introuvable(s) dans Nextcloud, laissée(s) de côté : "
+"%(names)s"
 
 #. module: bf_photos
 #. odoo-python
@@ -49,8 +49,8 @@ msgid ""
 "purged again (48 hours after the photo is set aside)."
 msgstr ""
 "%(count)s photo(s) sont parties chez une plateforme. Hors d'Envoyée et de "
-"Publiée, le registre ne le dit plus : un RAW pas encore rangé dans RAW/ peut "
-"de nouveau être purgé (48 heures après la mise à l'écart de la photo)."
+"Publiée, le registre ne le dit plus : un RAW pas encore rangé dans RAW/ peut"
+" de nouveau être purgé (48 heures après la mise à l'écart de la photo)."
 
 #. module: bf_photos
 #. odoo-python
@@ -62,7 +62,8 @@ msgstr "%(n)s déjà sur la page."
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_page.py:0
 msgid "%(n)s left out: outside the folders a page may show."
-msgstr "%(n)s laissée(s) de côté : hors des dossiers qu'une page peut montrer."
+msgstr ""
+"%(n)s laissée(s) de côté : hors des dossiers qu'une page peut montrer."
 
 #. module: bf_photos
 #. odoo-python
@@ -214,6 +215,11 @@ msgid "0, 90, 180 or 270 degrees, clockwise."
 msgstr "0, 90, 180 ou 270 degrés, dans le sens horaire."
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "1 photo"
+msgstr "1 photo"
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_import_form
 msgid "2026-12-03 - UPLOADED"
 msgstr ""
@@ -277,8 +283,8 @@ msgstr "Un dossier commence par /."
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_page__show_map
 msgid ""
 "A map of where the photos were taken, above them. Positions are rounded to "
-"about 1 km: the exact spot never reaches the page. The map's tiles come from "
-"OpenStreetMap, which sees the area shown. A RAW link is another matter: "
+"about 1 km: the exact spot never reaches the page. The map's tiles come from"
+" OpenStreetMap, which sees the area shown. A RAW link is another matter: "
 "whoever has it downloads the file as it is, location included."
 msgstr ""
 "Une carte des lieux de prise, au-dessus des photos. Les positions sont "
@@ -334,11 +340,11 @@ msgstr "Une page ne montre que les contributions de son auteur."
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_page.py:0
 msgid ""
-"A page shows photos from these folders only (JPEG, HEIC, PNG or WebP): %"
-"(roots)s. Refused: %(path)s"
+"A page shows photos from these folders only (JPEG, HEIC, PNG or WebP): "
+"%(roots)s. Refused: %(path)s"
 msgstr ""
-"Une page ne montre que des photos de ces dossiers (JPEG, HEIC, PNG ou "
-"WebP) : %(roots)s. Refusé : %(path)s"
+"Une page ne montre que des photos de ces dossiers (JPEG, HEIC, PNG ou WebP) "
+": %(roots)s. Refusé : %(path)s"
 
 #. module: bf_photos
 #. odoo-python
@@ -475,8 +481,8 @@ msgid ""
 "Adds the photos you sent to this platform, with their alt text and their "
 "page on the platform. Photos already on the page are left out."
 msgstr ""
-"Ajoute les photos envoyées à cette plateforme, avec leur texte alternatif et "
-"leur page sur la plateforme. Les photos déjà sur la page sont laissées de "
+"Ajoute les photos envoyées à cette plateforme, avec leur texte alternatif et"
+" leur page sur la plateforme. Les photos déjà sur la page sont laissées de "
 "côté."
 
 #. module: bf_photos
@@ -536,8 +542,8 @@ msgstr "Altitude"
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__user_id
 msgid "Always the person who records it; it cannot be handed to someone else."
 msgstr ""
-"Toujours la personne qui l'inscrit ; elle ne peut pas être cédée à quelqu'un "
-"d'autre."
+"Toujours la personne qui l'inscrit ; elle ne peut pas être cédée à quelqu'un"
+" d'autre."
 
 #. module: bf_photos
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__kind__webdav
@@ -571,12 +577,12 @@ msgstr "Archivée"
 #. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_page_line__active
 msgid ""
-"Archived by a page that follows published photos when its photo is no longer "
-"published: off the page, with its caption and RAW link kept, back if it is "
+"Archived by a page that follows published photos when its photo is no longer"
+" published: off the page, with its caption and RAW link kept, back if it is "
 "again."
 msgstr ""
-"Archivée par une page qui suit les photos publiées quand sa photo n'est plus "
-"publiée : retirée de la page, avec sa légende et son lien RAW gardés, de "
+"Archivée par une page qui suit les photos publiées quand sa photo n'est plus"
+" publiée : retirée de la page, avec sa légende et son lien RAW gardés, de "
 "retour si elle l'est de nouveau."
 
 #. module: bf_photos
@@ -883,6 +889,26 @@ msgid "Copy to Nextcloud asked on"
 msgstr "Copie vers Nextcloud demandée le"
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__cover
+msgid "Cover"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__cover_etag
+msgid "Cover Etag"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__cover_key
+msgid "Cover Key"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__cover_line_id
+msgid "Cover photo"
+msgstr "Photo de couverture"
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
 msgid "Create the RAW link"
 msgstr "Créer le lien du RAW"
@@ -1177,11 +1203,13 @@ msgstr "Dossier dans Nextcloud"
 #. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution_import__folder
 msgid ""
-"Folder of the batch in your Nextcloud files, e.g. /Documents/Pexels/"
-"2026-12-03 - UPLOADED. Each file is linked there, never copied."
+"Folder of the batch in your Nextcloud files, e.g. "
+"/Documents/Pexels/2026-12-03 - UPLOADED. Each file is linked there, never "
+"copied."
 msgstr ""
-"Dossier du lot dans vos fichiers Nextcloud, p. ex. /Documents/Pexels/"
-"2026-12-03 - UPLOADED. Chaque fichier y est lié, jamais copié."
+"Dossier du lot dans vos fichiers Nextcloud, p. ex. "
+"/Documents/Pexels/2026-12-03 - UPLOADED. Chaque fichier y est lié, jamais "
+"copié."
 
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__follow_platform
@@ -1194,8 +1222,8 @@ msgid ""
 "For Let Gen choose: the setting Gen chose last time, used again when only "
 "the image is redone."
 msgstr ""
-"Pour « Laisser Gen choisir » : le réglage que Gen a choisi la dernière fois, "
-"repris quand seule l'image est refaite."
+"Pour « Laisser Gen choisir » : le réglage que Gen a choisi la dernière fois,"
+" repris quand seule l'image est refaite."
 
 #. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__remote_key_input
@@ -1214,8 +1242,8 @@ msgid ""
 "Saved, never shown again."
 msgstr ""
 "Pour un autre Nextcloud, un mot de passe d'application créé pour cet usage "
-"(Paramètres › Sécurité). Pour un serveur SFTP avec une clé privée, la phrase "
-"de passe de la clé. Enregistré, jamais réaffiché."
+"(Paramètres › Sécurité). Pour un serveur SFTP avec une clé privée, la phrase"
+" de passe de la clé. Enregistré, jamais réaffiché."
 
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__force_once
@@ -1237,6 +1265,11 @@ msgstr "Libre"
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__lang__fr_ca
 msgid "French (Canada)"
 msgstr "Français (Canada)"
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__template__gallery
+msgid "Gallery"
+msgstr "Galerie"
 
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
@@ -1263,8 +1296,8 @@ msgstr "Gen réécrit les textes…"
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
 msgid ""
-"Gen looks at the photo as it is now (cropped, adjusted) and rewrites its alt "
-"text and keywords, within the minute."
+"Gen looks at the photo as it is now (cropped, adjusted) and rewrites its alt"
+" text and keywords, within the minute."
 msgstr ""
 "Gen regarde la photo telle qu'elle est maintenant (recadrée, ajustée) et "
 "réécrit son texte alternatif et ses mots-clés, dans la minute."
@@ -1282,10 +1315,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 msgid ""
-"Gen looks at the photo as it is now and rewrites its texts within the minute."
+"Gen looks at the photo as it is now and rewrites its texts within the "
+"minute."
 msgstr ""
-"Gen regarde la photo telle qu'elle est maintenant et réécrit ses textes dans "
-"la minute."
+"Gen regarde la photo telle qu'elle est maintenant et réécrit ses textes dans"
+" la minute."
 
 #. module: bf_photos
 #. odoo-python
@@ -1302,7 +1336,8 @@ msgstr "Donnez un titre à la nouvelle page."
 #. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_storage.py:0
-msgid "Give the password (an app password) of the account on the other server."
+msgid ""
+"Give the password (an app password) of the account on the other server."
 msgstr ""
 "Indiquez le mot de passe (un mot de passe d'application) du compte sur "
 "l'autre serveur."
@@ -1465,8 +1500,8 @@ msgstr "Il est lu d'ici quelques minutes. Revenez voir ce qu'il a trouvé."
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 msgid "It went to a platform: the file there would no longer be the one here."
 msgstr ""
-"Elle est partie vers une plateforme : le fichier là-bas ne serait plus celui "
-"d'ici."
+"Elle est partie vers une plateforme : le fichier là-bas ne serait plus celui"
+" d'ici."
 
 #. module: bf_photos
 #. odoo-javascript
@@ -1529,8 +1564,8 @@ msgstr "Gardée à la main"
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
 msgid ""
-"Kept from another server: it is being copied into the household's Nextcloud, "
-"within minutes."
+"Kept from another server: it is being copied into the household's Nextcloud,"
+" within minutes."
 msgstr ""
 "Retenue depuis un autre serveur : elle est en cours de copie dans le "
 "Nextcloud du foyer, d'ici quelques minutes."
@@ -1541,8 +1576,8 @@ msgid ""
 "Kept from another server: the copy into the household's Nextcloud is on its "
 "way."
 msgstr ""
-"Retenue depuis un autre serveur : sa copie dans le Nextcloud du foyer est en "
-"cours."
+"Retenue depuis un autre serveur : sa copie dans le Nextcloud du foyer est en"
+" cours."
 
 #. module: bf_photos
 #. odoo-python
@@ -1697,6 +1732,11 @@ msgid "Longitude (about 1 km)"
 msgstr "Longitude (à environ 1 km)"
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__template
+msgid "Look"
+msgstr "Modèle"
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/view_switcher.js:0
 #: model:ir.actions.client,name:bf_photos.action_photos_map
@@ -1737,6 +1777,11 @@ msgid "Minutes"
 msgstr "Minutes"
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__missing_count
+msgid "Missing Count"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__group_by__month
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_pick__group_by__month
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
@@ -1748,8 +1793,8 @@ msgstr "Mois"
 #: code:addons/bf_photos/models/bf_photo_storage.py:0
 #: code:addons/bf_photos/models/photo_remote.py:0
 msgid ""
-"More than %(folders)s folders or %(entries)s files under this folder: choose "
-"a narrower one."
+"More than %(folders)s folders or %(entries)s files under this folder: choose"
+" a narrower one."
 msgstr ""
 "Plus de %(folders)s dossiers ou de %(entries)s fichiers sous ce dossier : "
 "choisissez-en un plus restreint."
@@ -1774,8 +1819,21 @@ msgstr "Plus de %s lignes : importez le lot en plusieurs parties."
 #. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/view_switcher.js:0
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__template__mosaic
 msgid "Mosaic"
 msgstr "Mosaïque"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page__template
+msgid ""
+"Mosaic: rows of photos, light or dark like the visitor's device. Travel "
+"journal: a cover photo under the title, the days told one after the other. "
+"Gallery: on black, larger photos and their captions, like an exhibition."
+msgstr ""
+"Mosaïque : des rangées de photos, en clair ou en sombre selon l'appareil du "
+"visiteur. Carnet de voyage : une photo de couverture sous le titre, puis les"
+" jours racontés l'un après l'autre. Galerie : sur fond noir, des photos plus"
+" grandes et leurs légendes, comme une exposition."
 
 #. module: bf_photos
 #. odoo-javascript
@@ -1827,6 +1885,11 @@ msgstr ""
 "Nom du fichier tel qu'il a été envoyé, p. ex. "
 "PXL_20261202_190910476__Lakeside.jpg. Le tri des RAW y lit l'instant de la "
 "prise."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__nc_etag
+msgid "Nc Etag"
+msgstr ""
 
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__nc_fileid
@@ -1888,6 +1951,17 @@ msgstr "Nextcloud n'a pas répondu : %s"
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__source_fileid
 msgid "Nextcloud file id"
 msgstr "Identifiant du fichier Nextcloud"
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_line__nc_missing
+msgid ""
+"Nextcloud no longer had this file at its path when the page last looked. "
+"Without an id to ask its preview by, the photo is left off the page until "
+"Refresh finds it."
+msgstr ""
+"Nextcloud n'avait plus ce fichier à son emplacement quand la page l'a "
+"cherché. Sans identifiant pour en demander l'aperçu, la photo est retirée de"
+" la page jusqu'à ce qu'« Actualiser » la retrouve."
 
 #. module: bf_photos
 #. odoo-python
@@ -2012,17 +2086,18 @@ msgstr "Aucune photo n'attend la réponse de la plateforme."
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 msgid "No photo matches what you asked for. Clear the search to see them all."
 msgstr ""
-"Aucune photo ne correspond à votre demande. Effacez la recherche pour toutes "
-"les voir."
+"Aucune photo ne correspond à votre demande. Effacez la recherche pour toutes"
+" les voir."
 
 #. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 msgid ""
-"No photo yet. Add a storage (Configuration › Storages) to have them proposed."
+"No photo yet. Add a storage (Configuration › Storages) to have them "
+"proposed."
 msgstr ""
-"Aucune photo pour l'instant. Ajoutez un stockage (Configuration › Stockages) "
-"pour qu'elles soient proposées."
+"Aucune photo pour l'instant. Ajoutez un stockage (Configuration › Stockages)"
+" pour qu'elles soient proposées."
 
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
@@ -2060,6 +2135,11 @@ msgid "Not checked yet"
 msgstr "Pas encore vérifié"
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__nc_missing
+msgid "Not found in Nextcloud"
+msgstr "Introuvable dans Nextcloud"
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "Nothing here"
@@ -2095,25 +2175,26 @@ msgid ""
 "adds the alt text of these files. Without it, every line of the CSV is "
 "imported."
 msgstr ""
-"Un nom de fichier par ligne. Quand elle est donnée, cette liste est le lot : "
-"le CSV n'ajoute que le texte alternatif de ces fichiers. Sans elle, chaque "
+"Un nom de fichier par ligne. Quand elle est donnée, cette liste est le lot :"
+" le CSV n'ajoute que le texte alternatif de ces fichiers. Sans elle, chaque "
 "ligne du CSV est importée."
 
 #. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
-msgid "One page on the platform per photo: mark them one at a time to give it."
+msgid ""
+"One page on the platform per photo: mark them one at a time to give it."
 msgstr ""
 "Une page sur la plateforme par photo : marquez-les une à une pour la donner."
 
 #. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__exclude
 msgid ""
-"One per line: a photo whose folder or name contains one of these words (case "
-"ignored) is never proposed."
+"One per line: a photo whose folder or name contains one of these words (case"
+" ignored) is never proposed."
 msgstr ""
-"Un par ligne : une photo dont le dossier ou le nom contient l'un de ces mots "
-"(sans égard à la casse) n'est jamais proposée."
+"Un par ligne : une photo dont le dossier ou le nom contient l'un de ces mots"
+" (sans égard à la casse) n'est jamais proposée."
 
 #. module: bf_photos
 #. odoo-javascript
@@ -2303,11 +2384,11 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__nc_path
 msgid ""
-"Path of the version that was sent, in the person's Nextcloud files, e.g. /"
-"Documents/Pexels/2026-12-03 - UPLOADED/PXL_….jpg. A link, never a copy."
+"Path of the version that was sent, in the person's Nextcloud files, e.g. "
+"/Documents/Pexels/2026-12-03 - UPLOADED/PXL_….jpg. A link, never a copy."
 msgstr ""
-"Chemin de la version envoyée, dans les fichiers Nextcloud de la personne, p. "
-"ex. /Documents/Pexels/2026-12-03 - UPLOADED/PXL_….jpg. Un lien, jamais une "
+"Chemin de la version envoyée, dans les fichiers Nextcloud de la personne, p."
+" ex. /Documents/Pexels/2026-12-03 - UPLOADED/PXL_….jpg. Un lien, jamais une "
 "copie."
 
 #. module: bf_photos
@@ -2330,6 +2411,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
 msgid "Phone camera"
 msgstr "Appareil du téléphone"
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "Photo"
+msgstr "Photo"
 
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__photo_count
@@ -2520,7 +2607,8 @@ msgstr "Préparée"
 #. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
-msgid "Preparing a batch reads Nextcloud with the household's service account."
+msgid ""
+"Preparing a batch reads Nextcloud with the household's service account."
 msgstr "Préparer un lot lit Nextcloud avec le compte de service du foyer."
 
 #. module: bf_photos
@@ -2693,6 +2781,15 @@ msgid "Ratio"
 msgstr "Format"
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid ""
+"Reads every photo again in Nextcloud (date, shape, position) and makes again"
+" the page's copies of the photos that changed."
+msgstr ""
+"Relit chaque photo dans Nextcloud (date, format, position) et refait les "
+"copies de la page pour les photos qui ont changé."
+
+#. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
@@ -2743,6 +2840,11 @@ msgstr "Rouge"
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
 msgid "Red label"
 msgstr "Étiquette rouge"
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid "Refresh from Nextcloud"
+msgstr "Actualiser depuis Nextcloud"
 
 #. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__remote_verify_tls
@@ -2967,8 +3069,8 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__date_published
 msgid ""
-"Set when the photo is marked Published; cleared when it goes back to another "
-"status."
+"Set when the photo is marked Published; cleared when it goes back to another"
+" status."
 msgstr ""
 "Posée quand la photo est marquée publiée ; effacée quand elle revient à un "
 "autre statut."
@@ -2987,8 +3089,8 @@ msgstr "Réglage choisi par Gen"
 #. odoo-python
 #: code:addons/bf_photos/wizard/bf_photo_contribution_import.py:0
 msgid ""
-"Several of your photos are named %(names)s: give the batch's folder, so that "
-"the import knows which one was sent. Nothing was imported."
+"Several of your photos are named %(names)s: give the batch's folder, so that"
+" the import knows which one was sent. Nothing was imported."
 msgstr ""
 "Plusieurs de vos photos s'appellent %(names)s : donnez le dossier du lot, "
 "pour que l'import sache laquelle est partie. Rien n'a été importé."
@@ -3134,9 +3236,11 @@ msgstr "Envoyée ou publiée : le RAW de cette photo est conservé."
 #. module: bf_photos
 #: model_terms:ir.actions.act_window,help:bf_photos.action_photo_list
 msgid ""
-"Take the Chosen filter off to see the photos to consider and those set aside."
+"Take the Chosen filter off to see the photos to consider and those set "
+"aside."
 msgstr ""
-"Retirez le filtre Choisies pour voir les photos à considérer et les écartées."
+"Retirez le filtre Choisies pour voir les photos à considérer et les "
+"écartées."
 
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__taken_at
@@ -3219,18 +3323,18 @@ msgstr "Le nom ou l'adresse du serveur SFTP."
 #. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__content_sha1
 msgid ""
-"The SHA-1 of the original's content: the same photo is never proposed twice, "
-"whatever its name or folder."
+"The SHA-1 of the original's content: the same photo is never proposed twice,"
+" whatever its name or folder."
 msgstr ""
-"Le SHA-1 du contenu de l'original : la même photo n'est jamais proposée deux "
-"fois, quels que soient son nom ou son dossier."
+"Le SHA-1 du contenu de l'original : la même photo n'est jamais proposée deux"
+" fois, quels que soient son nom ou son dossier."
 
 #. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_storage.py:0
 msgid ""
-"The WebDAV address carries no user name, password or parameter: give them in "
-"their own fields."
+"The WebDAV address carries no user name, password or parameter: give them in"
+" their own fields."
 msgstr ""
 "L'adresse WebDAV ne contient ni nom d'utilisateur, ni mot de passe, ni "
 "paramètre : indiquez-les dans leurs propres champs."
@@ -3320,6 +3424,12 @@ msgstr "La copie dans le Nextcloud du foyer n'a pas encore eu lieu :"
 
 #. module: bf_photos
 #. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "The cover photo is one of the page's own photos."
+msgstr "La photo de couverture doit être une photo de la page."
+
+#. module: bf_photos
+#. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
 msgid "The crop must stay inside the photo: %s"
 msgstr "Le recadrage doit rester dans la photo : %s"
@@ -3334,6 +3444,11 @@ msgstr ""
 "L'empreinte de la clé du serveur SFTP (SHA256:…), telle que l'affiche ssh-"
 "keygen -l. Rien n'est envoyé à un serveur qui présente une autre clé : "
 "vérifiez-la auprès de la personne qui exploite le serveur."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid "The first landscape photo"
+msgstr "La première photo à l'horizontale"
 
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
@@ -3402,6 +3517,15 @@ msgid "The kind of a storage does not change: make another one."
 msgstr "Le type d'un stockage ne change pas : créez-en un autre."
 
 #. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page__cover_line_id
+msgid ""
+"The large photo under the title of a travel journal. Empty: the first "
+"landscape photo of the page."
+msgstr ""
+"La grande photo sous le titre d'un carnet de voyage. Vide : la première "
+"photo à l'horizontale de la page."
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
 msgid "The last retouch failed:"
 msgstr "La dernière retouche a échoué :"
@@ -3418,7 +3542,8 @@ msgstr ""
 #. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
-msgid "The original could not be read: Adjust needs it. Try again in a moment."
+msgid ""
+"The original could not be read: Adjust needs it. Try again in a moment."
 msgstr ""
 "L'original n'a pas pu être lu : « Ajuster » en a besoin. Réessayez dans un "
 "moment."
@@ -3440,10 +3565,10 @@ msgid ""
 "back to another status leaves it. Photos added by hand, without a "
 "contribution, stay."
 msgstr ""
-"La page montre d'elle-même chacune de vos photos marquées publiées sur cette "
-"plateforme, avec sa page là-bas : une photo marquée publiée s'y ajoute, une "
-"photo revenue à un autre statut en sort. Les photos ajoutées à la main, sans "
-"contribution, restent."
+"La page montre d'elle-même chacune de vos photos marquées publiées sur cette"
+" plateforme, avec sa page là-bas : une photo marquée publiée s'y ajoute, une"
+" photo revenue à un autre statut en sort. Les photos ajoutées à la main, "
+"sans contribution, restent."
 
 #. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_page__slug
@@ -3466,7 +3591,8 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_storage__user_id
 msgid ""
-"The person whose photos these are: the storage is read with their connection."
+"The person whose photos these are: the storage is read with their "
+"connection."
 msgstr ""
 "La personne à qui sont ces photos : le stockage est lu avec sa connexion."
 
@@ -3494,7 +3620,8 @@ msgstr "La photo n'est plus sur le serveur à %s : a-t-elle été déplacée?"
 #: code:addons/bf_photos/models/bf_photo_copy.py:0
 msgid "The photo is too large to be copied (%s MB): copy it by hand."
 msgstr ""
-"La photo est trop volumineuse pour être copiée (%s Mo) : copiez-la à la main."
+"La photo est trop volumineuse pour être copiée (%s Mo) : copiez-la à la "
+"main."
 
 #. module: bf_photos
 #. odoo-python
@@ -3562,8 +3689,8 @@ msgstr "La retouche n'a pas tourné depuis"
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_enhance_form
 msgid ""
-"The retouch is redone from the original, within the minute; the alt text and "
-"keywords are kept."
+"The retouch is redone from the original, within the minute; the alt text and"
+" keywords are kept."
 msgstr ""
 "La retouche est refaite depuis l'original, dans la minute ; le texte "
 "alternatif et les mots-clés sont gardés."
@@ -3657,18 +3784,19 @@ msgstr ""
 msgid ""
 "The server key is a SHA-256 fingerprint: SHA256: followed by 43 characters."
 msgstr ""
-"La clé du serveur est une empreinte SHA-256 : SHA256: suivi de 43 caractères."
+"La clé du serveur est une empreinte SHA-256 : SHA256: suivi de 43 "
+"caractères."
 
 #. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/photo_remote.py:0
 msgid ""
-"The server presented the key %(seen)s, not the one confirmed (%"
-"(confirmed)s): nothing was sent to it. If the server was reinstalled, check "
-"the new key before pasting it."
+"The server presented the key %(seen)s, not the one confirmed "
+"(%(confirmed)s): nothing was sent to it. If the server was reinstalled, "
+"check the new key before pasting it."
 msgstr ""
-"Le serveur a présenté la clé %(seen)s, et non celle confirmée (%"
-"(confirmed)s) : rien ne lui a été envoyé. Si le serveur a été réinstallé, "
+"Le serveur a présenté la clé %(seen)s, et non celle confirmée "
+"(%(confirmed)s) : rien ne lui a été envoyé. Si le serveur a été réinstallé, "
 "vérifiez la nouvelle clé avant de la coller."
 
 #. module: bf_photos
@@ -3742,8 +3870,8 @@ msgid ""
 "The server's key is not confirmed yet. It presented %s: check it with the "
 "person who runs the server, then paste it in Server key."
 msgstr ""
-"La clé du serveur n'est pas encore confirmée. Il a présenté %s : vérifiez-la "
-"auprès de la personne qui exploite le serveur, puis collez-la dans Clé du "
+"La clé du serveur n'est pas encore confirmée. Il a présenté %s : vérifiez-la"
+" auprès de la personne qui exploite le serveur, puis collez-la dans Clé du "
 "serveur."
 
 #. module: bf_photos
@@ -3758,7 +3886,8 @@ msgstr "Le compte de service ne voit pas le dossier %s."
 msgid ""
 "The service account does not see this RAW: its folder is not shared with it."
 msgstr ""
-"Le compte de service ne voit pas ce RAW : son dossier ne lui est pas partagé."
+"Le compte de service ne voit pas ce RAW : son dossier ne lui est pas "
+"partagé."
 
 #. module: bf_photos
 #. odoo-python
@@ -3805,8 +3934,8 @@ msgid ""
 "photos through the household's service account: share the folder with it, "
 "read only."
 msgstr ""
-"Les grands aperçus de la visionneuse, les téléchargements et les lots Pexels "
-"lisent les photos par le compte de service du foyer : partagez-lui le "
+"Les grands aperçus de la visionneuse, les téléchargements et les lots Pexels"
+" lisent les photos par le compte de service du foyer : partagez-lui le "
 "dossier, en lecture seule."
 
 #. module: bf_photos
@@ -3874,10 +4003,11 @@ msgstr "Cette photo est déjà dans vos contributions pour cette plateforme."
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_copy.py:0
 msgid ""
-"This photo is not under its storage's folder, or not its owner's: not copied."
+"This photo is not under its storage's folder, or not its owner's: not "
+"copied."
 msgstr ""
-"Cette photo n'est pas sous le dossier de son stockage, ou n'appartient pas à "
-"son propriétaire : elle n'est pas copiée."
+"Cette photo n'est pas sous le dossier de son stockage, ou n'appartient pas à"
+" son propriétaire : elle n'est pas copiée."
 
 #. module: bf_photos
 #. odoo-python
@@ -3888,6 +4018,21 @@ msgid ""
 msgstr ""
 "Ce stockage a déjà proposé des photos : son dossier ne change pas. Archivez-"
 "le et créez-en un autre."
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__thumb
+msgid "Thumb"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__thumb_etag
+msgid "Thumb Etag"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__thumb_key
+msgid "Thumb Key"
+msgstr ""
 
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__thumb_ratio
@@ -3920,6 +4065,11 @@ msgid ""
 msgstr ""
 "Ville ou quartier, pour regrouper par lieu. Repris de la fiche de la photo "
 "ou de son nom de fichier (…__Pine-Hill.jpg) ; modifiable."
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__template__journal
+msgid "Travel journal"
+msgstr "Carnet de voyage"
 
 #. module: bf_photos
 #. odoo-javascript
@@ -4083,12 +4233,12 @@ msgstr ""
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__remote_path
 msgid ""
 "Where the photo is on the other server its storage reads (WebDAV, SFTP). It "
-"is copied into the household's Nextcloud once kept; the one on the server is "
-"never changed."
+"is copied into the household's Nextcloud once kept; the one on the server is"
+" never changed."
 msgstr ""
 "L'emplacement de la photo sur l'autre serveur que lit son stockage (WebDAV, "
-"SFTP). Elle est copiée dans le Nextcloud du foyer une fois retenue; celle du "
-"serveur n'est jamais modifiée."
+"SFTP). Elle est copiée dans le Nextcloud du foyer une fois retenue; celle du"
+" serveur n'est jamais modifiée."
 
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
@@ -4101,8 +4251,8 @@ msgid ""
 "Why Gen could not rewrite the texts last time (Ask Gen again); the image is "
 "not concerned."
 msgstr ""
-"Pourquoi Gen n'a pas pu réécrire les textes la dernière fois (« Redemander à "
-"Gen ») ; l'image n'est pas en cause."
+"Pourquoi Gen n'a pas pu réécrire les textes la dernière fois (« Redemander à"
+" Gen ») ; l'image n'est pas en cause."
 
 #. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__copy_error
@@ -4230,15 +4380,31 @@ msgid "photo(s)"
 msgstr "photo(s)"
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid ""
+"photo(s) no longer found in Nextcloud at their place:\n"
+"                        they are left off the page. Find them in the Photos tab (in red), then fix their path or click Refresh."
+msgstr ""
+"photo(s) introuvable(s) dans Nextcloud à leur emplacement :\n"
+"                        elles sont retirées de la page. Retrouvez-les dans l'onglet Photos (en rouge), puis corrigez leur chemin ou cliquez sur Actualiser."
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_page_pick_form
 msgid ""
 "photo(s). Each goes on the page as its retouched version when there is one, "
-"otherwise as its original. The page shows Nextcloud's previews, without "
-"their location; nothing is copied."
+"otherwise as its original. The page shows a reduced copy of Nextcloud's "
+"preview, kept by Odoo without the photo's location or other metadata; the "
+"original is never served."
 msgstr ""
 "photo(s). Chacune va sur la page dans sa version retouchée s'il y en a une, "
-"sinon dans son original. La page montre les aperçus de Nextcloud, sans leur "
-"emplacement ; rien n'est copié."
+"sinon dans son original. La page montre une copie réduite de l'aperçu de "
+"Nextcloud, gardée par Odoo sans la position de la photo ni ses autres "
+"métadonnées ; l'original n'est jamais servi."
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "photos"
+msgstr "photos"
 
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
@@ -4344,3 +4510,12 @@ msgstr "🪄 Retouche en cours…"
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_list
 msgid "🪄 asked on"
 msgstr "🪄 demandée le"
+
+#~ msgid ""
+#~ "photo(s). Each goes on the page as its retouched version when there is one, "
+#~ "otherwise as its original. The page shows Nextcloud's previews, without "
+#~ "their location; nothing is copied."
+#~ msgstr ""
+#~ "photo(s). Chacune va sur la page dans sa version retouchée s'il y en a une, "
+#~ "sinon dans son original. La page montre les aperçus de Nextcloud, sans leur "
+#~ "emplacement ; rien n'est copié."

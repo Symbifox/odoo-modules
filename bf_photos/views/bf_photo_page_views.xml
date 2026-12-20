@@ -24,12 +24,19 @@
                             invisible="not published or not id"/>
                     <button name="action_add_contributions" type="object" string="Add my contributions"
                             invisible="not id"/>
+                    <button name="action_refresh_from_nextcloud" type="object" string="Refresh from Nextcloud"
+                            invisible="not id or not line_ids"
+                            help="Reads every photo again in Nextcloud (date, shape, position) and makes again the page's copies of the photos that changed."/>
                     <button name="action_new_link" type="object" string="New secret link"
                             invisible="visibility != 'private' or not id"
                             confirm="Whoever has the current link will lose the page. Continue?"/>
                 </header>
                 <sheet>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="alert alert-warning" role="alert" invisible="not missing_count">
+                        <field name="missing_count" class="fw-bold"/> photo(s) no longer found in Nextcloud at their place:
+                        they are left off the page. Find them in the Photos tab (in red), then fix their path or click Refresh.
+                    </div>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1><field name="name" placeholder="e.g. My photos on Pexels"/></h1>
@@ -41,6 +48,9 @@
                             <field name="published"/>
                         </group>
                         <group>
+                            <field name="template" widget="radio"/>
+                            <field name="cover_line_id" invisible="template != 'journal'"
+                                   options="{'no_create': True, 'no_open': True}" placeholder="The first landscape photo"/>
                             <field name="lang"/>
                             <field name="group_by"/>
                             <field name="sort_order"/>
@@ -54,9 +64,11 @@
                     <notebook>
                         <page string="Photos" name="photos">
                             <field name="line_ids">
-                                <list editable="bottom">
+                                <list editable="bottom" decoration-danger="nc_missing and not nc_fileid">
                                     <field name="sequence" widget="handle"/>
+                                    <field name="nc_fileid" column_invisible="1"/>
                                     <field name="nc_path"/>
+                                    <field name="nc_missing" optional="hide"/>
                                     <field name="caption"/>
                                     <field name="place" optional="show"/>
                                     <field name="picked" optional="hide" widget="boolean_toggle"/>
@@ -98,7 +110,7 @@
         <field name="model">bf.photo.page.pick</field>
         <field name="arch" type="xml">
             <form>
-                <p><field name="photo_count" class="fw-bold"/> photo(s). Each goes on the page as its retouched version when there is one, otherwise as its original. The page shows Nextcloud's previews, without their location; nothing is copied.</p>
+                <p><field name="photo_count" class="fw-bold"/> photo(s). Each goes on the page as its retouched version when there is one, otherwise as its original. The page shows a reduced copy of Nextcloud's preview, kept by Odoo without the photo's location or other metadata; the original is never served.</p>
                 <group>
                     <field name="contribution_ids" invisible="1"/>
                     <field name="target" widget="radio"/>

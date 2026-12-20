@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 04:33+0000\n"
-"PO-Revision-Date: 2026-12-19 04:33+0000\n"
+"POT-Creation-Date: 2026-12-20 12:01+0000\n"
+"PO-Revision-Date: 2026-12-20 12:01+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -196,6 +196,11 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__edit_rotate
 msgid "0, 90, 180 or 270 degrees, clockwise."
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "1 photo"
 msgstr ""
 
 #. module: bf_photos
@@ -829,6 +834,26 @@ msgid "Copy to Nextcloud asked on"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__cover
+msgid "Cover"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__cover_etag
+msgid "Cover Etag"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__cover_key
+msgid "Cover Key"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__cover_line_id
+msgid "Cover photo"
+msgstr ""
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
 msgid "Create the RAW link"
 msgstr ""
@@ -1166,6 +1191,11 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__lang__fr_ca
 msgid "French (Canada)"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__template__gallery
+msgid "Gallery"
 msgstr ""
 
 #. module: bf_photos
@@ -1605,6 +1635,11 @@ msgid "Longitude (about 1 km)"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__template
+msgid "Look"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/view_switcher.js:0
 #: model:ir.actions.client,name:bf_photos.action_photos_map
@@ -1645,6 +1680,11 @@ msgid "Minutes"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__missing_count
+msgid "Missing Count"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__group_by__month
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_pick__group_by__month
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
@@ -1677,7 +1717,16 @@ msgstr ""
 #. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/view_switcher.js:0
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__template__mosaic
 msgid "Mosaic"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page__template
+msgid ""
+"Mosaic: rows of photos, light or dark like the visitor's device. Travel "
+"journal: a cover photo under the title, the days told one after the other. "
+"Gallery: on black, larger photos and their captions, like an exhibition."
 msgstr ""
 
 #. module: bf_photos
@@ -1726,6 +1775,11 @@ msgstr ""
 msgid ""
 "Name of the file as it was sent, e.g. PXL_20261202_190910476__Lakeside.jpg. "
 "The RAW sort finds the capture instant in this name."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__nc_etag
+msgid "Nc Etag"
 msgstr ""
 
 #. module: bf_photos
@@ -1787,6 +1841,14 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__source_fileid
 msgid "Nextcloud file id"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_line__nc_missing
+msgid ""
+"Nextcloud no longer had this file at its path when the page last looked. "
+"Without an id to ask its preview by, the photo is left off the page until "
+"Refresh finds it."
 msgstr ""
 
 #. module: bf_photos
@@ -1948,6 +2010,11 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_storage__status__never
 msgid "Not checked yet"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__nc_missing
+msgid "Not found in Nextcloud"
 msgstr ""
 
 #. module: bf_photos
@@ -2204,6 +2271,12 @@ msgstr ""
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
 msgid "Phone camera"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "Photo"
 msgstr ""
 
 #. module: bf_photos
@@ -2549,6 +2622,13 @@ msgid "Ratio"
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid ""
+"Reads every photo again in Nextcloud (date, shape, position) and makes again"
+" the page's copies of the photos that changed."
+msgstr ""
+
+#. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
@@ -2594,6 +2674,11 @@ msgstr ""
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
 msgid "Red label"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid "Refresh from Nextcloud"
 msgstr ""
 
 #. module: bf_photos
@@ -3134,6 +3219,12 @@ msgstr ""
 
 #. module: bf_photos
 #. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "The cover photo is one of the page's own photos."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
 msgid "The crop must stay inside the photo: %s"
 msgstr ""
@@ -3144,6 +3235,11 @@ msgid ""
 "The fingerprint of the SFTP server's key (SHA256:…), as ssh-keygen -l shows "
 "it. Nothing is sent to a server whose key is another: check it with the "
 "person who runs the server."
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid "The first landscape photo"
 msgstr ""
 
 #. module: bf_photos
@@ -3202,6 +3298,13 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_storage.py:0
 msgid "The kind of a storage does not change: make another one."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page__cover_line_id
+msgid ""
+"The large photo under the title of a travel journal. Empty: the first "
+"landscape photo of the page."
 msgstr ""
 
 #. module: bf_photos
@@ -3642,6 +3745,21 @@ msgid ""
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__thumb
+msgid "Thumb"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__thumb_etag
+msgid "Thumb Etag"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__thumb_key
+msgid "Thumb Key"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__thumb_ratio
 msgid "Thumb Ratio"
 msgstr ""
@@ -3669,6 +3787,11 @@ msgstr ""
 msgid ""
 "Town or neighbourhood, for grouping by place. Filled from the photo's entry "
 "or its file name (…__Pine-Hill.jpg); yours to change."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__template__journal
+msgid "Travel journal"
 msgstr ""
 
 #. module: bf_photos
@@ -3965,11 +4088,24 @@ msgid "photo(s)"
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid ""
+"photo(s) no longer found in Nextcloud at their place:\n"
+"                        they are left off the page. Find them in the Photos tab (in red), then fix their path or click Refresh."
+msgstr ""
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_page_pick_form
 msgid ""
 "photo(s). Each goes on the page as its retouched version when there is one, "
-"otherwise as its original. The page shows Nextcloud's previews, without "
-"their location; nothing is copied."
+"otherwise as its original. The page shows a reduced copy of Nextcloud's "
+"preview, kept by Odoo without the photo's location or other metadata; the "
+"original is never served."
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "photos"
 msgstr ""
 
 #. module: bf_photos

@@ -264,13 +264,33 @@ says that the service account does not see its folder.
 a page of photos from the household's Nextcloud, shared by a secret link or,
 once the household's privacy assessment is done, published to everyone.
 
-- **Nothing is copied, no original is exposed.** The page and its images are
-  served by Odoo on their own host (`bf_photos.pages_host`). Each image is
-  Nextcloud's preview of the photo, re-encoded without its metadata (so without
-  its location), read with a service account (`bf_photos.nc_user`,
-  `bf_photos.nc_app_password`) and passed on. A Nextcloud share link would not
-  do: even with "hide download", its public WebDAV serves the original, GPS
-  included.
+- **No original is exposed.** The page and its images are served by Odoo on
+  their own host (`bf_photos.pages_host`). Each image comes from Nextcloud's
+  preview of the photo, re-encoded without its metadata (so without its
+  location), read with a service account (`bf_photos.nc_user`,
+  `bf_photos.nc_app_password`). A Nextcloud share link would not do: even with
+  "hide download", its public WebDAV serves the original, GPS included.
+- **Reduced copies, kept by Odoo.** The photos in the rows (and a travel
+  journal's cover) are the page's own reduced copies: WebP, at most 1600 × 640
+  (the cover 2400 × 1600), made once from the preview and written again without
+  any metadata (no EXIF, no position, no colour profile; colours turned into sRGB
+  first). A visit no longer
+  waits on Nextcloud for every photo: a copy is made the first time a visitor
+  asks for it, or by **Refresh from Nextcloud**, then served from Odoo at an
+  address that carries its key, which the visitor's browser keeps for a year (a
+  shared cache, a week for a public page). A visitor who asks for a copy while
+  Refresh holds the page gets it without its being kept.
+  Refresh reads every photo again and makes again the copies of the files that
+  changed (their Nextcloud etag). The large photo of the viewer is still
+  Nextcloud's preview passed on. About 70 KB a photo (30 to 178 KB measured on
+  real photos), against 133 KB for the smaller preview the rows used to relay.
+- **A photo Nextcloud no longer finds** at its place, and that the page never
+  could read, is left off the page and shown in red on the form, with a warning;
+  a visit does not look for it again for six hours (Refresh looks at once). Only
+  Nextcloud's 404 says a file is gone: maintenance or a refused password says
+  nothing about it. A file deleted from Nextcloud (gone from its path and by its
+  id) leaves the page at the next Refresh, its copies with it; a file only moved
+  keeps its place.
 - **Bounded.** A page shows images from the folders of `bf_photos.page_roots`
   only (one per line; `/Photos` and `/Documents/Pexels` by default), JPEG, HEIC, PNG or WebP; anything else is
   refused, so the relay cannot serve another file of the account.
@@ -282,9 +302,17 @@ once the household's privacy assessment is done, published to everyone.
   original (a retouch made later does not follow by itself). Photos already on
   the page, and photos outside the folders a page may show, are left out and
   counted. The page's form opens.
+- **Looks** (**Look** on the form): **Mosaic**, rows of photos, light or dark
+  like the visitor's device; **Travel journal**, a large cover photo under the
+  title (the one chosen as **Cover photo**, otherwise the first landscape
+  photo; the cover stays put once made), the days in large serif headings, captions on hover; **Gallery**, on
+  black, larger photos and wider gaps, captions on hover. Each shows the days
+  the photos were taken and how many there are under the title.
 - **Layout.** The same justified rows as the mosaic, a size slider, a scroller
-  and a viewer. A private page is not indexed and never sends its address in a
-  Referer.
+  and a viewer that fetches the next photo ahead. The rows are sized before the
+  page's script runs, so the browser loads only the photos near the screen. A
+  photo opens with Enter as well. A private page is not indexed and never sends
+  its address in a Referer.
 - **Grouping.** By day, month, year or place, oldest or newest first: the
   author sets how the page opens (**Group by**, **Order**), and a visitor can
   choose otherwise on their side, without anything being written. Dates are
@@ -302,7 +330,9 @@ once the household's privacy assessment is done, published to everyone.
   the photos, never their hour. They come from the photo's entry, or
   from Nextcloud for a photo added by hand. The tiles come from
   tile.openstreetmap.org, which sees the area shown and the site's name, never
-  the page's address. Leaflet is loaded only when the map opens; on the host of
+  the page's address. The pins show the rows' own copies, and are drawn again
+  on zoom only. Leaflet is fetched once the page has loaded (or when the button
+  is approached), not with the page; on the host of
   the pages, `/bf_photos/static/lib/leaflet/` must be let through and the
   Content-Security-Policy must allow images from `https://tile.openstreetmap.org`.
 - **Add my contributions** fills a page with the photos sent to a platform, with
@@ -347,7 +377,25 @@ English, and French (Canada) in `i18n/fr_CA.po`.
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-18).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-20).
+
+## 18.0.13.1.0: faster pages, and three looks
+
+- Every photo of a shared page is served from its own reduced copy, kept by
+  Odoo (WebP, no metadata, colours turned into sRGB), instead of asking
+  Nextcloud for a preview at each visit. The browser keeps it a year under an
+  address that carries its key; a shared cache, a week for a public page.
+- Photos below the screen load as the visitor scrolls: each figure has its
+  size before its image arrives. The map's library is fetched ahead, its pins
+  reuse the rows' copies, and the map is drawn again on zoom only.
+- Three looks to choose on the page's form: Mosaic, Travel journal (serif, a
+  cover photo, captions on hover) and Gallery (dark, larger rows). The header
+  says the dates the page covers and how many photos it has.
+- A photo Nextcloud no longer finds is left off the page and shown in red on
+  the form; only a 404 says so, never a Nextcloud in maintenance. A new
+  "Refresh from Nextcloud" button reads every photo again and remakes the
+  copies that changed.
+- The cover photo is one of the page's own photos, checked on the server.
 
 ## 18.0.13.0.0: photos from another server, WebDAV or SFTP
 

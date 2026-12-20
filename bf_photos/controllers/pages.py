@@ -1,24 +1,32 @@
-"""Photo pages: served on their own host, images relayed from Nextcloud's previews.
+"""Photo pages: served on their own host, images made from Nextcloud's previews.
 
-A visitor never reaches Nextcloud: the page and each image come from Odoo, which
-asks Nextcloud for the preview of the photo (re-encoded, without its metadata, so
-without its location) and passes it on. No share link exposes the original.
+A visitor never reaches Nextcloud: the page and each image come from Odoo. The photos in
+their rows, and a travel journal's cover, are the page's own reduced copies
+(18.0.13.1.0), made once from Nextcloud's preview and written again without any metadata, so
+without the location; the large photo of the viewer is Nextcloud's preview passed on. No
+share link exposes the original.
 """
+import xml.etree.ElementTree as ET
 from datetime import timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import requests
-from babel.dates import format_date
+from babel.dates import format_date, format_interval
 from werkzeug.exceptions import NotFound
 
-from odoo import http
+from odoo import fields, http
 from odoo.exceptions import UserError
 from odoo.http import request
 
 from ..models.bf_photo_contribution import RETOUCHED_STATES
 from ..models.bf_photo_page import (
-    HOST_PARAM, MAP_DECIMALS, RENDER_BUDGET, PHOTO_EXT, SIZES, clean_path, map_round,
+    HOST_PARAM, MAP_DECIMALS, RENDER_BUDGET, PHOTO_EXT, REDUCED, SIZES, clean_path, map_round,
 )
+
+# A reduced copy's address carries its key: once the bytes change, so does the address, and a
+# browser may keep what it has for a year.
+YEAR = 365 * 24 * 3600
+WEEK = 7 * 24 * 3600
 
 HEADERS = {
     # The secret link must not leave in a Referer when a visitor follows a link to Pexels.
@@ -65,9 +73,10 @@ class BfPhotoPages(http.Controller):
             tz = ZoneInfo("UTC")
         locale = page.lang
         figures = {}
-        dated = sorted((line for line in page.line_ids if line.taken_at), key=lambda line: line.taken_at)
+        shown = page._shown_lines()
+        dated = sorted((line for line in shown if line.taken_at), key=lambda line: line.taken_at)
         rank = {line.id: i for i, line in enumerate(dated)}
-        for seq, line in enumerate(page.line_ids):
+        for seq, line in enumerate(shown):
             fig = {"seq": seq, "t": "", "kday": "", "kmonth": "", "kyear": "", "lday": "", "lmonth": "",
                    "mday": "", "dnum": "", "kplace": (line.place or "").strip(), "lat": "", "lon": ""}
             if line.taken_at:
@@ -96,7 +105,7 @@ class BfPhotoPages(http.Controller):
         by = by or page.group_by or "day"
         desc = (order or page.sort_order) == "desc"
         groups = {}
-        for line in page.line_ids:
+        for line in page._shown_lines():
             fig = figures[line.id]
             groups.setdefault(fig["k" + by], []).append(line)
 
@@ -122,16 +131,35 @@ class BfPhotoPages(http.Controller):
                             "place": fig["kplace"]}[by]
         return named + [dict(sec, label=False) for sec in sections if not sec["key"]]
 
+    @staticmethod
+    def _span(page, figures):
+        """The days the page's photos were taken, as one phrase in the page's language: "7 – 19
+        December 2026", or a single day; False without a dated photo."""
+        days = sorted(fig["kday"] for fig in figures.values() if fig["kday"])
+        if not days:
+            return False
+        first, last = (fields.Date.to_date(days[0]), fields.Date.to_date(days[-1]))
+        if first == last:
+            return format_date(first, format="long", locale=page.lang)
+        return format_interval(first, last, "yMMMd", locale=page.lang)
+
     def _render(self, page, key, private):
-        page.line_ids._ensure_meta(budget=RENDER_BUDGET)
+        # the shape of a HEIC comes with its reduced copy: no preview waited for here
+        page.line_ids._ensure_meta(budget=RENDER_BUDGET, measure=False)
         kind = "s" if private else "p"
         figures = self._figures(page)
+        cover = page._cover() if page.template == "journal" else page.browse()
         html = request.env["ir.qweb"].with_context(lang=page.lang)._render("bf_photos.photo_page", {
             "page": page,
             "figures": figures,
             "sections": self._sections(page, figures),
+            "count": len(figures),
+            "span": self._span(page, figures),
             "has_map": page.show_map and any(fig["lat"] for fig in figures.values()),
             "img": lambda line, size: f"/photos/i/{line.id}/{size}/{kind}/{key}",
+            "thumb": lambda line: f"/photos/r/{line.id}/t/{line.thumb_key or '0'}/{kind}/{key}",
+            "cover": cover,
+            "cover_url": cover and f"/photos/r/{cover.id}/c/{cover.cover_key or '0'}/{kind}/{key}",
             "private": private,
         })
         headers = dict(HEADERS)
@@ -150,6 +178,39 @@ class BfPhotoPages(http.Controller):
     def private_page(self, token, **kw):
         return self._render(self._page(token, private=True), token, private=True)
 
+    @http.route("/photos/r/<int:line_id>/<string:variant>/<string:version>/<string:kind>/<string:key>",
+                type="http", auth="public", methods=["GET"], sitemap=False)
+    def reduced(self, line_id, variant, version, kind, key, **kw):
+        """A page's reduced copy of one of its photos: made on the first visit that asks for it,
+        then served from Odoo, without waiting on Nextcloud."""
+        if variant not in REDUCED or kind not in ("s", "p") or len(version) > 40:
+            raise NotFound()
+        private = kind == "s"
+        page = self._page(key, private=private)
+        line = page._shown_lines().filtered(lambda line: line.id == line_id)
+        if not line or (variant == "c" and (page.template != "journal" or line != page._cover())):
+            raise NotFound()
+        data, current = line.sudo()._reduced(variant)
+        if not data:
+            raise NotFound()
+        headers = dict(HEADERS)
+        headers["ETag"] = f'"{current}"'
+        # the address of the bytes they are: kept a year by the visitor's own browser; a week only
+        # by a shared cache, so that unpublishing a page still closes it within days; an older
+        # address answers what is current, briefly
+        if version != current:
+            headers["Cache-Control"] = f"{'private' if private else 'public'}, max-age=300"
+        elif private:
+            headers["Cache-Control"] = f"private, max-age={YEAR}, immutable"
+        else:
+            headers["Cache-Control"] = f"public, max-age={WEEK}"
+        if private:
+            headers["X-Robots-Tag"] = "noindex, nofollow"
+        if request.httprequest.headers.get("If-None-Match") == headers["ETag"]:
+            return request.make_response(b"", headers=list(headers.items()), status=304)
+        headers["Content-Type"] = "image/webp"
+        return request.make_response(data, headers=list(headers.items()))
+
     @http.route("/photos/i/<int:line_id>/<int:size>/<string:kind>/<string:key>", type="http",
                 auth="public", methods=["GET"], sitemap=False)
     def image(self, line_id, size, kind, key, **kw):
@@ -157,7 +218,7 @@ class BfPhotoPages(http.Controller):
             raise NotFound()
         private = kind == "s"
         page = self._page(key, private=private)
-        line = page.line_ids.filtered(lambda line: line.id == line_id)
+        line = page._shown_lines().filtered(lambda line: line.id == line_id)
         if not line:
             raise NotFound()
         fid = line._fileid()
@@ -196,7 +257,7 @@ class BfPhotoPages(http.Controller):
         try:
             meta = path and Page._nc_meta(path, measure=False)
             preview = meta and Page._nc_preview(meta["fileid"], 2048)
-        except (UserError, requests.RequestException):
+        except (UserError, requests.RequestException, ET.ParseError):
             meta = preview = False  # the service account not set, or not answering: the owner's own
 
         if not preview and not retouched and rec.source_fileid and rec.storage_id.kind == "nextcloud":

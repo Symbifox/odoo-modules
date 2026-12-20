@@ -4,7 +4,8 @@
          Rows of equal height, each photo as wide as its shape asks (like Nextcloud
          Memories), grouped by day, month, year or place (the author's default, the visitor's
          choice), with a scroller on the right and, when the author turns it on, a map whose
-         positions are rounded to about 1 km. -->
+         positions are rounded to about 1 km. 18.0.13.1.0: three looks (mosaic, travel
+         journal with its cover, gallery), the page's own reduced copies in the rows. -->
     <template id="photo_page" name="Photos: shared page">
         <html t-att-lang="page.lang.replace('_', '-')">
             <head>
@@ -14,49 +15,60 @@
                 <meta t-if="private" name="robots" content="noindex, nofollow"/>
                 <title t-esc="page.name"/>
                 <style>
-                    :root { color-scheme: light dark; --gap: 4px; }
+                    :root { color-scheme: light dark; --gap: 4px; --accent: #29abe2; --rowh: 240px;
+                            --bg: Canvas; --fg: CanvasText; --tile: color-mix(in srgb, CanvasText 8%, Canvas);
+                            --title-font: system-ui, -apple-system, "Segoe UI", sans-serif; }
                     * { box-sizing: border-box; }
                     body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-                           line-height: 1.5; background: Canvas; color: CanvasText; }
-                    main { padding: 1.5rem 4.5rem 4rem 1.25rem; }
-                    header { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem;
-                             justify-content: space-between; margin-bottom: 1rem; }
-                    h1 { font-weight: 600; margin: 0; }
-                    .intro { white-space: pre-line; max-width: 70ch; opacity: .85; margin: .5rem 0 0; }
+                           line-height: 1.5; background: var(--bg); color: var(--fg); }
+                    main { padding: 1.75rem 4.5rem 4rem 1.5rem; max-width: 1800px; }
+                    .top { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 2rem;
+                           justify-content: space-between; margin-bottom: 1.25rem; }
+                    h1 { font-family: var(--title-font); font-weight: 650; margin: 0; letter-spacing: -.01em;
+                         font-size: clamp(1.6rem, 3.2vw, 2.4rem); line-height: 1.15; }
+                    .meta { margin: .35rem 0 0; font-size: .9rem; opacity: .7; }
+                    .intro { white-space: pre-line; max-width: 68ch; opacity: .85; margin: .75rem 0 0; }
                     .size, .ctl { display: flex; align-items: center; gap: .5rem; font-size: .85rem; opacity: .85; }
-                    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
-                    .ctl select, #mapbtn { font: inherit; color: inherit; background: Canvas; padding: .2rem .5rem;
-                                           border: 1px solid color-mix(in srgb, CanvasText 30%, transparent); border-radius: .4rem; }
+                    .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+                    .ctl select, #mapbtn { font: inherit; color: inherit; background: var(--bg); padding: .25rem .6rem;
+                                           border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); border-radius: .5rem; }
                     #mapbtn { cursor: pointer; }
-                    #mapbtn[aria-pressed="true"] { background: #29abe2; color: #fff; border-color: #29abe2; }
-                    #map { height: 60vh; min-height: 280px; margin-bottom: 1rem; border-radius: .5rem; z-index: 1; }
+                    #mapbtn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+                    #map { height: 60vh; min-height: 280px; margin-bottom: 1rem; border-radius: .6rem; z-index: 1; }
                     #map[hidden] { display: none; }
                     .pin { width: 52px; height: 52px; position: relative; }
                     /* #map: Leaflet's own sheet sets marker images to width: auto (an oval otherwise) */
                     #map .pin img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
                                border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); display: block; }
                     .pin span { position: absolute; top: -4px; right: -4px; min-width: 1.4rem; padding: 0 .3rem;
-                                border-radius: .7rem; background: #29abe2; color: #fff; font-size: .75rem;
+                                border-radius: .7rem; background: var(--accent); color: #fff; font-size: .75rem;
                                 line-height: 1.4rem; text-align: center; }
                     .mapnote { font-size: .75rem; opacity: .7; margin: -.75rem 0 1rem; }
-                    section { margin-top: 1.5rem; }
-                    h2 { font-size: 1rem; font-weight: 600; margin: 0 0 .5rem; }
+                    section { margin-top: 1.75rem; }
+                    h2 { font-family: var(--title-font); font-size: 1.05rem; font-weight: 600; margin: 0 0 .6rem;
+                         display: flex; align-items: baseline; gap: .6rem; }
+                    h2 .n { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: .8rem;
+                            font-weight: 400; opacity: .6; }
                     .rows { display: flex; flex-wrap: wrap; gap: var(--gap); }
-                    figure { margin: 0; position: relative; overflow: hidden; cursor: zoom-in;
-                             background: color-mix(in srgb, CanvasText 8%, Canvas); }
+                    /* sized before the script lays the rows out: the browser loads only what is near
+                       the screen (loading="lazy"), not every photo of the page at once */
+                    figure { margin: 0; position: relative; overflow: hidden; cursor: zoom-in; flex: 0 0 auto;
+                             height: var(--rowh); aspect-ratio: var(--r, 1.5); background: var(--tile); }
                     figure img { width: 100%; height: 100%; object-fit: cover; display: block; }
+                    figure:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+                    figcaption { display: none; }
                     #rail { position: fixed; top: 0; right: 0; bottom: 0; width: 3.5rem; cursor: ns-resize;
                             user-select: none; touch-action: none; z-index: 5; }
                     #rail .tick { position: absolute; right: .6rem; width: .35rem; height: 1px;
-                                  background: color-mix(in srgb, CanvasText 35%, transparent); }
+                                  background: color-mix(in srgb, var(--fg) 35%, transparent); }
                     #rail .tick.m { width: auto; height: auto; background: none; font-size: .7rem;
                                     opacity: .75; transform: translateY(-50%); white-space: nowrap;
                                     max-width: 4.25rem; overflow: hidden; text-overflow: ellipsis; }
-                    #rail .now { position: absolute; right: 0; width: 100%; height: 2px; background: #29abe2; }
+                    #rail .now { position: absolute; right: 0; width: 100%; height: 2px; background: var(--accent); }
                     #bubble { position: fixed; right: 3.75rem; padding: .2rem .6rem; border-radius: 1rem;
-                              background: #29abe2; color: #fff; font-size: .8rem; pointer-events: none;
+                              background: var(--accent); color: #fff; font-size: .8rem; pointer-events: none;
                               transform: translateY(-50%); z-index: 6; white-space: nowrap; }
-                    #lb { position: fixed; inset: 0; background: rgba(0, 0, 0, .92); z-index: 10;
+                    #lb { position: fixed; inset: 0; background: rgba(0, 0, 0, .94); z-index: 10;
                           display: flex; flex-direction: column; align-items: center; justify-content: center; }
                     #lb[hidden] { display: none; }
                     #lb img { max-width: 100vw; max-height: calc(100vh - 5rem); object-fit: contain; }
@@ -67,14 +79,64 @@
                     #lb .x { top: 0; right: 0; }
                     #lb .prev { left: 0; top: 50%; transform: translateY(-50%); }
                     #lb .next { right: 0; top: 50%; transform: translateY(-50%); }
-                    @media (max-width: 600px) { main { padding: 1rem 3rem 3rem .75rem; } }
+
+                    /* Travel journal: a cover photo under the title, the days told one after the other */
+                    .tpl-journal { --title-font: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+                                   --bg: #faf7f1; --fg: #2b2722; --tile: #ece6dc; --gap: 6px; --rowh: 260px; }
+                    @media (prefers-color-scheme: dark) {
+                        .tpl-journal { --bg: #1b1916; --fg: #ece6dc; --tile: #2a2622; }
+                    }
+                    .cover { position: relative; height: min(78vh, 56vw); min-height: 320px; overflow: hidden;
+                             background: #222; color: #fff; }
+                    .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+                    .cover .cover-text { position: absolute; inset: auto 0 0 0; padding: 4rem 4.5rem 2.25rem 1.5rem;
+                                         background: linear-gradient(transparent, rgba(0, 0, 0, .65)); }
+                    .cover h1 { font-size: clamp(2rem, 5.5vw, 4rem); font-weight: 600; text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
+                    .cover .meta { opacity: .9; font-size: 1rem; }
+                    .tpl-journal .intro { font-family: var(--title-font); font-size: 1.2rem; line-height: 1.6; opacity: .9; }
+                    .tpl-journal section { margin-top: 3rem; }
+                    .tpl-journal h2 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); font-weight: 500; padding-bottom: .4rem;
+                                      border-bottom: 1px solid color-mix(in srgb, var(--fg) 15%, transparent); margin-bottom: .9rem; }
+                    .tpl-journal figure { border-radius: 3px; }
+
+                    /* Gallery: on black, larger photos and their captions */
+                    .tpl-gallery { color-scheme: dark; --bg: #0d0d0d; --fg: #ededed; --tile: #1a1a1a; --gap: 12px; --rowh: 320px; }
+                    .tpl-gallery main { margin: 0 auto; }
+                    .tpl-gallery .top { flex-direction: column; align-items: center; text-align: center; margin: 1.5rem 0 2rem; }
+                    .tpl-gallery h1 { font-weight: 300; letter-spacing: .04em; font-size: clamp(1.8rem, 4vw, 3rem); }
+                    .tpl-gallery .meta { text-transform: uppercase; letter-spacing: .14em; font-size: .75rem; }
+                    .tpl-gallery .intro { margin-left: auto; margin-right: auto; }
+                    .tpl-gallery h2 { font-weight: 400; text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; opacity: .85; }
+                    .tpl-gallery section { margin-top: 2.75rem; }
+                    .tpl-gallery figcaption, .tpl-journal figcaption {
+                        display: block; position: absolute; inset: auto 0 0 0; padding: 1.5rem .75rem .6rem;
+                        color: #fff; font-size: .85rem; background: linear-gradient(transparent, rgba(0, 0, 0, .7));
+                        opacity: 0; transition: opacity .2s; pointer-events: none; }
+                    figure:hover figcaption, figure:focus-visible figcaption { opacity: 1; }
+
+                    @media (max-width: 600px) {
+                        main { padding: 1rem 3rem 3rem .75rem; }
+                        :root, .tpl-journal { --rowh: 150px; }
+                        .tpl-gallery { --rowh: 190px; --gap: 6px; }
+                        .cover .cover-text { padding: 3rem 3rem 1.25rem .75rem; }
+                    }
                 </style>
             </head>
-            <body>
+            <body t-att-class="'tpl-' + page.template">
+                <header t-if="cover" class="cover">
+                    <img t-att-src="cover_url" alt="" fetchpriority="high" decoding="async"/>
+                    <div class="cover-text">
+                        <h1 t-esc="page.name"/>
+                        <p class="meta"><t t-if="span"><t t-esc="span"/> · </t><t t-if="count == 1">1 photo</t><t t-else=""><t t-esc="count"/> photos</t></p>
+                    </div>
+                </header>
                 <main>
-                    <header>
+                    <header class="top">
                         <div>
-                            <h1 t-esc="page.name"/>
+                            <t t-if="not cover">
+                                <h1 t-esc="page.name"/>
+                                <p class="meta"><t t-if="span"><t t-esc="span"/> · </t><t t-if="count == 1">1 photo</t><t t-else=""><t t-esc="count"/> photos</t></p>
+                            </t>
                             <p t-if="page.intro" class="intro" t-esc="page.intro"/>
                         </div>
                         <div class="tools">
@@ -103,11 +165,11 @@
                     <div id="sections">
                     <section t-foreach="sections" t-as="sec" t-att-data-key="sec['key']"
                              t-att-data-label="sec['label'] or ''">
-                        <h2 t-if="sec['label']" t-esc="sec['label']"/>
-                        <h2 t-elif="page.group_by == 'place'">No place</h2>
-                        <h2 t-else="">No date</h2>
+                        <h2><t t-if="sec['label']" t-esc="sec['label']"/><t t-elif="page.group_by == 'place'">No place</t><t t-else="">No date</t>
+                            <span class="n"><t t-if="len(sec['lines']) == 1">1 photo</t><t t-else=""><t t-esc="len(sec['lines'])"/> photos</t></span></h2>
                         <div class="rows">
-                            <figure t-foreach="sec['lines']" t-as="line" t-att-data-ratio="line.ratio or 1.5"
+                            <figure t-foreach="sec['lines']" t-as="line" tabindex="0"
+                                    t-att-style="'--r:%s' % (line.ratio or 1.5)" t-att-data-ratio="line.ratio or 1.5"
                                     t-att-data-full="img(line, 2048)" t-att-data-caption="line.caption or ''"
                                     t-att-data-pub="line.public_url or ''" t-att-data-raw="line.raw_url or ''"
                                     t-att-data-seq="figures[line.id]['seq']" t-att-data-t="figures[line.id]['t']"
@@ -116,9 +178,9 @@
                                     t-att-data-lday="figures[line.id]['lday']" t-att-data-lmonth="figures[line.id]['lmonth']"
                                     t-att-data-mday="figures[line.id]['mday']" t-att-data-dnum="figures[line.id]['dnum']"
                                     t-att-data-lat="figures[line.id]['lat']" t-att-data-lon="figures[line.id]['lon']">
-                                <img t-att-srcset="'%s 512w, %s 2048w' % (img(line, 512), img(line, 2048))"
-                                     t-att-src="img(line, 512)" sizes="300px"
-                                     t-att-alt="line.alt_text or line.caption or ''" loading="lazy" decoding="async"/>
+                                <img t-att-src="thumb(line)" t-att-alt="line.alt_text or line.caption or ''"
+                                     loading="lazy" decoding="async"/>
+                                <figcaption t-if="line.caption" t-esc="line.caption"/>
                             </figure>
                         </div>
                     </section>
@@ -138,6 +200,7 @@
                 <div id="label-nodate" hidden="">No date</div>
                 <div id="label-noplace" hidden="">No place</div>
                 <div id="label-photos" hidden="">%s photos</div>
+                <div id="label-photo" hidden="">1 photo</div>
                 <script src="/bf_photos/static/src/page/photo_page.js"/>
             </body>
         </html>
