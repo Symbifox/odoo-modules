@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Le temps par sujet au compte rendu : un onglet à côté du temps de
+         parole, visible dès que l'ordre du jour du compte rendu a une course terminée. -->
+    <record id="meeting_record_view_form_timer" model="ir.ui.view">
+        <field name="name">meeting.record.form.bf_meeting_timer</field>
+        <field name="model">meeting.record</field>
+        <field name="inherit_id" ref="bf_meeting.meeting_record_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='speaking_time']" position="after">
+                <page string="Time per topic" name="timer_topics" invisible="not timer_topics_html">
+                    <field name="timer_topics_html" nolabel="1" readonly="1"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -2,10 +2,10 @@
 # The module's source strings are written in English.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_meeting_timer 18.0.1.6.0\n"
+"Project-Id-Version: bf_meeting_timer 18.0.1.7.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 17:49+0000\n"
-"PO-Revision-Date: 2026-12-02 17:49+0000\n"
+"POT-Creation-Date: 2026-12-20 17:06+0000\n"
+"PO-Revision-Date: 2026-12-20 17:06+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -33,18 +33,26 @@ msgstr ""
 
 #. module: bf_meeting_timer
 #. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_record_timer.py:0
+msgid "%(e)s min"
+msgstr ""
+
+#. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_record_timer.py:0
+msgid "%(n)s visits"
+msgstr ""
+
+#. module: bf_meeting_timer
+#. odoo-python
 #: code:addons/bf_meeting_timer/models/meeting_agenda.py:0
 msgid "%(nom)s: %(reel)s min of %(prevu)s planned%(mention)s"
 msgstr ""
 
 #. module: bf_meeting_timer
-#: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
-msgid "(not covered)"
-msgstr ""
-
-#. module: bf_meeting_timer
-#: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
-msgid "(skipped)"
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_record_timer.py:0
+msgid "%(reel)s of %(prevu)s min (%(ecart)s)"
 msgstr ""
 
 #. module: bf_meeting_timer
@@ -61,8 +69,9 @@ msgstr ""
 
 #. module: bf_meeting_timer
 #. odoo-javascript
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_record_timer.py:0
 #: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
-#: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
 msgid "Actual time"
 msgstr ""
 
@@ -152,6 +161,16 @@ msgid "Collapse the timer"
 msgstr ""
 
 #. module: bf_meeting_timer
+#: model:ir.model,name:bf_meeting_timer.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: bf_meeting_timer
+#: model:ir.model,name:bf_meeting_timer.model_meeting_record
+msgid "Compte rendu de réunion"
+msgstr ""
+
+#. module: bf_meeting_timer
 #. odoo-javascript
 #: code:addons/bf_meeting_timer/static/src/js/meeting_timer_notes.js:0
 msgid "Context"
@@ -235,8 +254,9 @@ msgstr ""
 
 #. module: bf_meeting_timer
 #. odoo-javascript
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_record_timer.py:0
 #: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
-#: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
 msgid "Gap"
 msgstr ""
 
@@ -358,6 +378,17 @@ msgid "Open topic"
 msgstr ""
 
 #. module: bf_meeting_timer
+#: model:ir.model,name:bf_meeting_timer.model_meeting_agenda
+msgid "Ordre du jour"
+msgstr ""
+
+#. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_record_timer.py:0
+msgid "Over the plan"
+msgstr ""
+
+#. module: bf_meeting_timer
 #. odoo-javascript
 #: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
 msgid "Pause (Alt+Shift+P)"
@@ -376,8 +407,9 @@ msgstr ""
 
 #. module: bf_meeting_timer
 #. odoo-javascript
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_record_timer.py:0
 #: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
-#: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
 msgid "Planned time"
 msgstr ""
 
@@ -466,6 +498,11 @@ msgid "Start timer"
 msgstr ""
 
 #. module: bf_meeting_timer
+#: model:ir.model,name:bf_meeting_timer.model_meeting_agenda_topic
+msgid "Sujet d'ordre du jour"
+msgstr ""
+
+#. module: bf_meeting_timer
 #: model:ir.model.fields,help:bf_meeting_timer.field_meeting_agenda_topic__timer_seconds
 msgid "Sum of the visits to this topic, excluding pauses."
 msgstr ""
@@ -540,8 +577,16 @@ msgid ""
 msgstr ""
 
 #. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_record_timer.py:0
 #: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
 msgid "Time per agenda topic"
+msgstr ""
+
+#. module: bf_meeting_timer
+#: model:ir.model.fields,field_description:bf_meeting_timer.field_meeting_record__timer_topics_html
+#: model_terms:ir.ui.view,arch_db:bf_meeting_timer.meeting_record_view_form_timer
+msgid "Time per topic"
 msgstr ""
 
 #. module: bf_meeting_timer
@@ -594,8 +639,9 @@ msgstr ""
 
 #. module: bf_meeting_timer
 #. odoo-javascript
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_record_timer.py:0
 #: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
-#: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
 msgid "Topic"
 msgstr ""
 
@@ -614,6 +660,14 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
 msgid "Topics"
+msgstr ""
+
+#. module: bf_meeting_timer
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_record_timer.py:0
+msgid ""
+"Total: %(reel)s min run, %(prevu)s min planned. Measured by the meeting "
+"timer of the agenda, pauses excluded."
 msgstr ""
 
 #. module: bf_meeting_timer
@@ -696,8 +750,9 @@ msgid "end"
 msgstr ""
 
 #. module: bf_meeting_timer
-#: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
-msgid "min"
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_record_timer.py:0
+msgid "not covered"
 msgstr ""
 
 #. module: bf_meeting_timer
@@ -720,6 +775,8 @@ msgstr ""
 
 #. module: bf_meeting_timer
 #. odoo-javascript
+#. odoo-python
+#: code:addons/bf_meeting_timer/models/meeting_record_timer.py:0
 #: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_notes.xml:0
 #: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
 msgid "skipped"
@@ -735,9 +792,4 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_meeting_timer/static/src/xml/meeting_timer_panel.xml:0
 msgid "visits"
-msgstr ""
-
-#. module: bf_meeting_timer
-#: model_terms:ir.ui.view,arch_db:bf_meeting_timer.report_meeting_record_timer
-msgid "visits)"
 msgstr ""

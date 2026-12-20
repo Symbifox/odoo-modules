@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Chronomètre de rencontre",
-    "version": "18.0.1.6.0",
+    "version": "18.0.1.7.0",
     "category": "Services/Meetings",
     "summary": "Le temps réel passé sur chaque sujet, et l'heure de fin projetée "
                "pendant que la rencontre dure encore",
@@ -48,8 +48,10 @@ par un réglage de société.
 
 Ce qu'il laisse
 ---------------
-Le temps réel de chaque sujet reste sur l'ordre du jour, et le compte rendu
-l'imprime. C'est la matière première du seul calibrage honnête : combien de
+Le temps réel de chaque sujet reste sur l'ordre du jour. Le compte rendu le
+montre, sujet par sujet contre le plan, avec une barre « prévu » et une barre
+« réel » : dans son onglet « Temps par sujet », au PDF et au courriel. C'est la
+matière première du seul calibrage honnête : combien de
 temps un sujet prend vraiment.
 
 Ce qu'il n'est pas
@@ -61,6 +63,7 @@ somme des meilleurs, ni record à battre. La seule comparaison est le plan.
     "data": [
         "views/res_company_views.xml",
         "views/meeting_agenda_views.xml",
+        "views/meeting_record_views.xml",
         "report/meeting_report_templates.xml",
     ],
     "assets": {

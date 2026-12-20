@@ -15,34 +15,9 @@
                 <t t-set="lignes_chrono" t-value="doc.agenda_id._timer_recap_lines()"/>
                 <t t-if="lignes_chrono">
                     <div class="mr-section-title">Time per agenda topic</div>
-                    <table class="mr-table">
-                        <thead>
-                            <tr>
-                                <th style="width: 58%;">Topic</th>
-                                <th style="width: 14%;">Planned time</th>
-                                <th style="width: 14%;">Actual time</th>
-                                <th style="width: 14%;">Gap</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr t-foreach="lignes_chrono" t-as="ligne">
-                                <td>
-                                    <t t-out="ligne['name']"/>
-                                    <span t-if="not ligne['covered']"> (not covered)</span>
-                                    <span t-elif="ligne['state'] == 'skipped'"> (skipped)</span>
-                                    <span t-if="ligne['visits'] &gt; 1">
-                                        (<t t-out="ligne['visits']"/> visits)
-                                    </span>
-                                </td>
-                                <td><t t-out="ligne['planned_minutes']"/> min</td>
-                                <td><t t-out="doc.agenda_id._timer_fmt_min(ligne['minutes'])"/> min</td>
-                                <td>
-                                    <t t-set="ecart" t-value="round(ligne['minutes'] - ligne['planned_minutes'], 1)"/>
-                                    <t t-if="ecart &gt; 0">+</t><t t-out="doc.agenda_id._timer_fmt_min(ecart)"/> min
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <!-- Le même rendu qu'au formulaire et au courriel : prévu
+                         contre réel, en barres, dans la langue d'envoi. -->
+                    <t t-out="doc._bf_timer_topics_html(surface='pdf')"/>
                 </t>
             </t>
         </xpath>

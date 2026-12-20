@@ -71,8 +71,8 @@ générales son résumé.
 ## Ce qui reste
 
 Le temps réel de chaque sujet reste sur l'ordre du jour, le fil de discussion
-reçoit un récapitulatif, et le rapport de compte rendu imprime le tableau
-« Temps par sujet de l'ordre du jour », sujets jamais abordés compris.
+reçoit un récapitulatif, et le compte rendu montre le temps par sujet, sujets
+jamais abordés compris (voir plus bas).
 
 ## Réglages
 
@@ -117,6 +117,15 @@ sont propres au module : le client web fusionne les traductions JavaScript de to
 les modules installés, et un mot court comme « Planned » prenait le français d'un
 autre module. Un essai vérifie qu'aucun module installé ne traduit autrement un des
 textes du chronomètre.
+
+## Temps par sujet au compte rendu (18.0.1.7.0)
+
+Le compte rendu montre le temps de chaque sujet contre le plan, sujet par sujet,
+avec une barre « prévu » et une barre « réel » : dans un onglet **Temps par
+sujet** du formulaire, à côté du temps de parole, au PDF et au courriel. Le même
+rendu, en styles en ligne, sert les trois surfaces, dans la langue d'envoi. Un
+sujet jamais abordé est marqué « non abordé ». L'onglet n'apparaît que si
+l'ordre du jour du compte rendu a une course terminée.
 
 ## Dépendances
 
