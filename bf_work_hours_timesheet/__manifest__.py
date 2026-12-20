@@ -1,6 +1,6 @@
 {
     "name": "BF Working Hours - Timesheets",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     "category": "Hidden",
     "summary": "Entered timesheet hours beside the reconstructed hours: two numbers, never one replacing the other",
     "author": "Les services de consultation Blue Fox, Inc.",

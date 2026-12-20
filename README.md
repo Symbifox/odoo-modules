@@ -551,7 +551,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_work_hours_notes` | BF Working Hours - Notes | 18.0.1.0.0 | LGPL-3 | Notes a person writes count as traces of their working time |
 | `bf_work_hours_privacy` | BF Working Hours - Privacy | 18.0.1.1.0 | BUSL-1.1 | Declares the three working time purposes and mirrors each activation as a consent in the privacy register |
 | `bf_work_hours_timer` | BF Working Hours - Timer | 18.0.1.0.1 | LGPL-3 | Timer segments count as traces of working time, start and end kept |
-| `bf_work_hours_timesheet` | BF Working Hours - Timesheets | 18.0.1.0.0 | LGPL-3 | Entered timesheet hours beside the reconstructed hours: two numbers, never one replacing the other |
+| `bf_work_hours_timesheet` | BF Working Hours - Timesheets | 18.0.1.1.0 | LGPL-3 | Entered timesheet hours beside the reconstructed hours: two numbers, never one replacing the other |
 | `bf_zerotouch_install` | Symbifox — Blue Fox OS Zero-Touch Install | 18.0.4.2.0 | BUSL-1.1 | The kickstart a Blue Fox OS installer fetches from its boot menu, rendered from the company's policy, with an OIDC device flow approved on a second device |
 | `bluefox_branding` | Symbifox Branding | 18.0.3.35.1 | BUSL-1.1 | Per-company brand color + email layout overrides driven by the company brand fields of `bf_onboarding_base` (CSS variables injected via QWeb layout — no SCSS recompile) |
 | `bluefox_branding_contract` | Branding: Contract Emails | 18.0.1.0.0 | AGPL-3 | Rebrands the two contract emails (contract sent, contract changed) of the OCA contract module |
