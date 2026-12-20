@@ -30,6 +30,9 @@ your own project stages.
 - **Documents and links per step**: a stage can ask the client for documents to
   deposit on the page, and offer links (a booking page, a questionnaire, a
   video) shown as buttons. See *Links on a step* below.
+- **Mandate assignees**: who is assigned to each mandate, in which role and
+  for how many hours, and an equity table to spread mandates fairly.
+  See *Mandate assignees* below.
 - **An idempotent post-install hook** that prefills step numbers and labels on
   existing stages from a keyword table (safe to re-run).
 
@@ -458,6 +461,53 @@ least one stage with a progression step number and visible on the client
 portal. Internal projects, hour banks, templates and personal projects have no
 such stage and no longer appear in the cards or the counters. To bring a
 mandate onto the dashboard, number its stages (see *Configuration*).
+
+## Mandate assignees (v18.0.2.16.0)
+
+The **Assignees** tab of a project lists who is assigned to the mandate: a
+contact (not necessarily a user, since an expert is often assigned before
+having an account), a role (expert, advisor or other), the hours allotted and
+the date of the assignment. One line per role: the same person can be both
+expert and advisor on a mandate, but cannot hold the same role twice there,
+which would count their hours twice.
+
+**Progress > Assignments** lists every line, with a pivot view crossing
+assignees and roles.
+
+**Progress > Equity** (project administrators) is the table a committee looks at
+to spread mandates fairly: one line per assignee and role, with the number of
+**distinct** mandates, the sum of the hours and the **last** assignment date.
+It opens on experts, fewest mandates first. It is a database view rather than
+the assignment list grouped by assignee, for two measured reasons: in the Odoo
+18 web client a group header only totals numbers, so a date never shows there,
+and a group counts lines, so a person who is both expert and advisor on a
+mandate would count twice. Its lines follow the company rule; they ignore the
+private-project rule, which cannot apply to a total, hence the reservation to
+project administrators, who see every project anyway.
+
+Two limits, known and kept on purpose for now. The table starts from the
+assignments: an expert who has never been assigned does not appear, although
+that is the least fair case; the committee reads it next to its list of
+experts. And it counts every mandate, archived ones and templates kept off the
+dashboard included; after a contact merge left two lines of the same role on
+one mandate, that mandate counts once but its hours count twice.
+
+- Read like the project that carries them: the same record rules as the
+  documents deposited (private projects, other companies). Written by project
+  administrators only.
+- A contact that belongs to another company than the mandate is refused; a
+  shared contact (no company) is accepted, and so is any contact on a mandate
+  without a company.
+- Assigning someone opens no access: the person is not added as a follower and
+  gets no account and no page.
+- Duplicating a template starts with no assignees.
+- A contact assigned to a mandate cannot be deleted; archive it, or remove the
+  assignment first.
+- The duplicate check is done in Python, not by a database constraint. When a
+  unique constraint blocks it, the contact merge deletes the absorbed contact's
+  lines: two contacts of the same person assigned to the same mandate would
+  lose an assignment silently. Without the constraint, the merge keeps both
+  lines, and the duplicate is deleted by hand.
 
 ## Kept off the dashboard (v18.0.2.10.0)
 

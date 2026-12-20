@@ -403,6 +403,8 @@ msgstr "Sociétés"
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__company_id
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__company_id
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__company_id
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment__company_id
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment_equity__company_id
 msgid "Company"
 msgstr "Société"
 
@@ -490,6 +492,7 @@ msgstr "Impossible de charger les données. Veuillez réessayer."
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__create_uid
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__create_uid
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__create_uid
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment__create_uid
 msgid "Created by"
 msgstr "Créé par"
 
@@ -500,6 +503,7 @@ msgstr "Créé par"
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__create_date
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__create_date
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__create_date
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment__create_date
 msgid "Created on"
 msgstr "Créé le"
 
@@ -559,6 +563,8 @@ msgstr "Appareil reconnu pour une page de progression"
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__display_name
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__display_name
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__display_name
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment__display_name
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment_equity__display_name
 msgid "Display Name"
 msgstr "Nom d'affichage"
 
@@ -733,6 +739,8 @@ msgstr "Hors du tableau de progression"
 #. module: bf_stepbystep_clients
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment__hours
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment_equity__hours
 msgid "Hours"
 msgstr "Heures"
 
@@ -754,6 +762,8 @@ msgstr "Je n'ai rien à fournir ici"
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__id
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__id
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__id
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment__id
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment_equity__id
 msgid "ID"
 msgstr "ID"
 
@@ -845,6 +855,7 @@ msgstr "Garde ce projet hors du tableau de progression, de ses cartes et de ses 
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__write_uid
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__write_uid
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__write_uid
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment__write_uid
 msgid "Last Updated by"
 msgstr "Dernière mise à jour par"
 
@@ -855,6 +866,7 @@ msgstr "Dernière mise à jour par"
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__write_date
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__write_date
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_waiver__write_date
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment__write_date
 msgid "Last Updated on"
 msgstr "Dernière mise à jour le"
 
@@ -904,6 +916,8 @@ msgstr "Mo)."
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_device__project_id
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_notice__project_id
 #: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_otp__project_id
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment__project_id
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_progression_assignment_search
 msgid "Mandate"
 msgstr "Mandat"
 
@@ -1013,6 +1027,7 @@ msgstr "OBNL ("
 #. module: bf_stepbystep_clients
 #. odoo-javascript
 #: code:addons/bf_stepbystep_clients/static/src/xml/bf_stepbystep_dashboard.xml:0
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment__note
 msgid "Note"
 msgstr "Note"
 
@@ -2014,3 +2029,153 @@ msgstr "⏸️ Projets en pause ("
 #: code:addons/bf_stepbystep_clients/models/stepbystep_dashboard.py:0
 msgid "Mandate opened"
 msgstr "Ouverture du mandat"
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_assignment.py:0
+msgid "%(personne)s belongs to %(societe)s, not to the company of %(mandat)s."
+msgstr "%(personne)s appartient à %(societe)s, pas à la société de %(mandat)s."
+
+#. module: bf_stepbystep_clients
+#. odoo-python
+#: code:addons/bf_stepbystep_clients/models/progression_assignment.py:0
+msgid "%(personne)s is already assigned to %(mandat)s as %(role)s."
+msgstr "%(personne)s tient déjà le rôle « %(role)s » dans %(mandat)s."
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields.selection,name:bf_stepbystep_clients.selection__bf_progression_assignment__role__advisor
+#: model:ir.model.fields.selection,name:bf_stepbystep_clients.selection__bf_progression_assignment_equity__role__advisor
+msgid "Advisor"
+msgstr "Aviseur"
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_progression_assignment_equity_search
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_progression_assignment_search
+msgid "Advisors"
+msgstr "Aviseurs"
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.actions.act_window,help:bf_stepbystep_clients.bf_progression_assignment_action
+msgid "Assign an expert or an advisor from the Assignees tab of a mandate."
+msgstr "Attribuez un expert ou un aviseur depuis l'onglet Intervenants d'un mandat."
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment__date_assigned
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_progression_assignment_search
+msgid "Assigned on"
+msgstr "Attribué le"
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment__partner_id
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment_equity__partner_id
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_progression_assignment_search
+msgid "Assignee"
+msgstr "Intervenant"
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_project_project__progression_assignment_ids
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_assignees
+msgid "Assignees"
+msgstr "Intervenants"
+
+#. module: bf_stepbystep_clients
+#: model:ir.model,name:bf_stepbystep_clients.model_bf_progression_assignment_equity
+msgid "Assignment equity"
+msgstr "Équité des attributions"
+
+#. module: bf_stepbystep_clients
+#: model:ir.actions.act_window,name:bf_stepbystep_clients.bf_progression_assignment_action
+#: model:ir.ui.menu,name:bf_stepbystep_clients.bf_stepbystep_clients_menu_assignments
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_progression_assignment_pivot
+msgid "Assignments"
+msgstr "Attributions"
+
+#. module: bf_stepbystep_clients
+#: model:ir.actions.act_window,name:bf_stepbystep_clients.bf_progression_assignment_equity_action
+#: model:ir.ui.menu,name:bf_stepbystep_clients.bf_stepbystep_clients_menu_equity
+msgid "Equity"
+msgstr "Équité"
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields.selection,name:bf_stepbystep_clients.selection__bf_progression_assignment__role__expert
+#: model:ir.model.fields.selection,name:bf_stepbystep_clients.selection__bf_progression_assignment_equity__role__expert
+msgid "Expert"
+msgstr "Expert"
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_progression_assignment_equity_search
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_progression_assignment_search
+msgid "Experts"
+msgstr "Experts"
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_progression_assignment_search
+msgid "Group By"
+msgstr "Regrouper par"
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,help:bf_stepbystep_clients.field_bf_progression_assignment__hours
+msgid "Hours allotted to this assignee in this role on the mandate."
+msgstr "Heures accordées à cet intervenant dans ce rôle sur le mandat."
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.constraint,message:bf_stepbystep_clients.constraint_bf_progression_assignment_hours_positive
+msgid "Hours cannot be negative."
+msgstr "Les heures ne peuvent pas être négatives."
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment_equity__last_assigned
+msgid "Last assigned on"
+msgstr "Dernière attribution"
+
+#. module: bf_stepbystep_clients
+#: model:ir.model,name:bf_stepbystep_clients.model_bf_progression_assignment
+msgid "Mandate assignee"
+msgstr "Intervenant du mandat"
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment_equity__mandate_count
+msgid "Mandates"
+msgstr "Mandats"
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.actions.act_window,help:bf_stepbystep_clients.bf_progression_assignment_action
+#: model_terms:ir.actions.act_window,help:bf_stepbystep_clients.bf_progression_assignment_equity_action
+msgid "No assignment yet"
+msgstr "Aucune attribution pour l'instant"
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.actions.act_window,help:bf_stepbystep_clients.bf_progression_assignment_equity_action
+msgid ""
+"One line per assignee and role: how many mandates they hold, their hours and\n"
+"               their last assignment. The fewest mandates come first."
+msgstr "Une ligne par intervenant et par rôle : combien de mandats chacun tient, ses heures et sa dernière attribution. Les moins attribués viennent en premier."
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields.selection,name:bf_stepbystep_clients.selection__bf_progression_assignment__role__other
+#: model:ir.model.fields.selection,name:bf_stepbystep_clients.selection__bf_progression_assignment_equity__role__other
+msgid "Other"
+msgstr "Autre"
+
+#. module: bf_stepbystep_clients
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment__role
+#: model:ir.model.fields,field_description:bf_stepbystep_clients.field_bf_progression_assignment_equity__role
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_progression_assignment_search
+msgid "Role"
+msgstr "Rôle"
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_progression_assignment_equity_list
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_progression_assignment_list
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_assignees
+msgid "Total"
+msgstr "Total"
+
+#. module: bf_stepbystep_clients
+#: model_terms:ir.ui.view,arch_db:bf_stepbystep_clients.bf_stepbystep_project_form_assignees
+msgid ""
+"Who is assigned to this mandate, in which role and for how many hours.\n"
+"                        One line per role: the same person can be expert and advisor. Assigning\n"
+"                        someone opens no access: they are neither added as followers nor given an\n"
+"                        account or a page."
+msgstr "Qui est attribué à ce mandat, dans quel rôle et pour combien d'heures. Une ligne par rôle : une même personne peut tenir les rôles d'expert et d'aviseur. Attribuer quelqu'un n'ouvre aucun accès : la personne n'est ni abonnée au mandat, ni dotée d'un compte ou d'une page."

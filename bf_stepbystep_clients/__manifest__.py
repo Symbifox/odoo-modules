@@ -142,7 +142,19 @@
     #   digest quotidien. Et l'alarme de fin de fenêtre : une activité
     #   chez le gestionnaire N jours avant la date de fin, avec les
     #   interventions encore ouvertes, une fois par date de fin.
-    "version": "18.0.2.15.0",
+    # 18.0.2.16.0: les intervenants d'un mandat. Onglet « Intervenants »
+    #   sur la fiche du projet : un contact (pas forcément un usager), son rôle
+    #   (expert, aviseur, autre), ses heures et la date d'attribution ; une ligne
+    #   par rôle. Menu « Attributions » : toutes les lignes et un tableau croisé.
+    #   Menu « Équité » (administrateurs de projets) : une vue SQL, une ligne par
+    #   intervenant et rôle, le nombre de mandats DISTINCTS, les heures et la
+    #   dernière attribution. Pas la liste groupée : le client web n'agrège pas
+    #   une date dans l'en-tête d'un groupe, et un groupe compte des lignes.
+    #   Lus comme le projet (mêmes règles que les dépôts), écrits par les
+    #   administrateurs de projets. Un contact d'une autre société est refusé.
+    #   Rien n'ouvre d'accès : ni abonnement, ni compte, ni page. La copie d'un
+    #   gabarit repart sans intervenants.
+    "version": "18.0.2.16.0",
     "category": "Project",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -172,6 +184,7 @@
         "views/dashboard_menu.xml",
         "views/project_project_views.xml",
         "views/progression_portal_templates.xml",
+        "views/progression_assignment_views.xml",
     ],
     "assets": {
         "web.assets_backend": [

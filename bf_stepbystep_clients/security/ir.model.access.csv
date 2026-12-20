@@ -9,3 +9,6 @@ access_bf_progression_otp_manager,bf.progression.otp manager,model_bf_progressio
 access_bf_progression_device_manager,bf.progression.device manager,model_bf_progression_device,project.group_project_manager,1,0,0,1
 access_bf_progression_notice_manager,bf.progression.notice manager,model_bf_progression_notice,project.group_project_manager,1,0,0,0
 access_bf_progression_notice_system,bf.progression.notice system,model_bf_progression_notice,base.group_system,1,1,1,1
+access_bf_progression_assignment_user,bf.progression.assignment user,model_bf_progression_assignment,project.group_project_user,1,0,0,0
+access_bf_progression_assignment_manager,bf.progression.assignment manager,model_bf_progression_assignment,project.group_project_manager,1,1,1,1
+access_bf_progression_assignment_equity_manager,bf.progression.assignment.equity manager,model_bf_progression_assignment_equity,project.group_project_manager,1,0,0,0

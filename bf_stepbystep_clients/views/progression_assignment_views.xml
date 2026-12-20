@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Les intervenants d'un mandat (18.0.2.16.0). L'onglet est lisible
+         par tout usager de Projet ; seuls les administrateurs de projets
+         l'écrivent (droits du modèle). Une ligne par rôle : une même personne
+         peut être expert ET aviseur d'un mandat. -->
+    <record id="bf_stepbystep_project_form_assignees" model="ir.ui.view">
+        <field name="name">project.project.form.bf_stepbystep_assignees</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Assignees" name="bf_stepbystep_assignees"
+                      groups="project.group_project_user">
+                    <field name="progression_assignment_ids">
+                        <list editable="bottom">
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="role"/>
+                            <field name="hours" widget="float_time" sum="Total"/>
+                            <field name="date_assigned"/>
+                            <field name="note" optional="show"/>
+                        </list>
+                    </field>
+                    <p class="text-muted">
+                        Who is assigned to this mandate, in which role and for how many hours.
+                        One line per role: the same person can be expert and advisor. Assigning
+                        someone opens no access: they are neither added as followers nor given an
+                        account or a page.
+                    </p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Toutes les attributions, une ligne par (mandat, personne, rôle). Le
+         tableau d'équité est plus bas : une vue SQL, pas cette liste groupée. -->
+    <record id="bf_progression_assignment_list" model="ir.ui.view">
+        <field name="name">bf.progression.assignment.list</field>
+        <field name="model">bf.progression.assignment</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" multi_edit="1">
+                <field name="partner_id" options="{'no_create': True}"/>
+                <field name="project_id" options="{'no_create': True}"/>
+                <field name="role"/>
+                <field name="hours" widget="float_time" sum="Total"/>
+                <field name="date_assigned"/>
+                <field name="note" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="bf_progression_assignment_pivot" model="ir.ui.view">
+        <field name="name">bf.progression.assignment.pivot</field>
+        <field name="model">bf.progression.assignment</field>
+        <field name="arch" type="xml">
+            <pivot string="Assignments" sample="1">
+                <field name="partner_id" type="row"/>
+                <field name="role" type="col"/>
+                <field name="hours" type="measure" widget="float_time"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="bf_progression_assignment_search" model="ir.ui.view">
+        <field name="name">bf.progression.assignment.search</field>
+        <field name="model">bf.progression.assignment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="project_id"/>
+                <filter name="role_expert" string="Experts" domain="[('role', '=', 'expert')]"/>
+                <filter name="role_advisor" string="Advisors" domain="[('role', '=', 'advisor')]"/>
+                <separator/>
+                <filter name="date_assigned" string="Assigned on" date="date_assigned"/>
+                <group expand="1" string="Group By">
+                    <filter name="group_partner" string="Assignee" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_role" string="Role" context="{'group_by': 'role'}"/>
+                    <filter name="group_project" string="Mandate" context="{'group_by': 'project_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="bf_progression_assignment_action" model="ir.actions.act_window">
+        <field name="name">Assignments</field>
+        <field name="res_model">bf.progression.assignment</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="search_view_id" ref="bf_progression_assignment_search"/>
+        
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No assignment yet</p>
+            <p>Assign an expert or an advisor from the Assignees tab of a mandate.</p>
+        </field>
+    </record>
+
+    <!-- Le tableau d'équité (18.0.2.16.0) : une ligne par intervenant et rôle,
+         le nombre de mandats DISTINCTS, les heures et la dernière attribution.
+         Une vue SQL : l'en-tête d'un groupe de liste n'agrège pas une date dans
+         le client web d'Odoo 18. Il sert le comité qui attribue, il ne décide
+         pas. Réservé aux administrateurs de projets. -->
+    <record id="bf_progression_assignment_equity_list" model="ir.ui.view">
+        <field name="name">bf.progression.assignment.equity.list</field>
+        <field name="model">bf.progression.assignment.equity</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" default_order="mandate_count, last_assigned">
+                <field name="partner_id"/>
+                <field name="role"/>
+                <field name="mandate_count" sum="Total"/>
+                <field name="hours" widget="float_time" sum="Total"/>
+                <field name="last_assigned"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="bf_progression_assignment_equity_search" model="ir.ui.view">
+        <field name="name">bf.progression.assignment.equity.search</field>
+        <field name="model">bf.progression.assignment.equity</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <filter name="role_expert" string="Experts" domain="[('role', '=', 'expert')]"/>
+                <filter name="role_advisor" string="Advisors" domain="[('role', '=', 'advisor')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="bf_progression_assignment_equity_action" model="ir.actions.act_window">
+        <field name="name">Equity</field>
+        <field name="res_model">bf.progression.assignment.equity</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="bf_progression_assignment_equity_search"/>
+        <field name="context">{'search_default_role_expert': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No assignment yet</p>
+            <p>One line per assignee and role: how many mandates they hold, their hours and
+               their last assignment. The fewest mandates come first.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="bf_stepbystep_clients_menu_assignments"
+        name="Assignments"
+        parent="bf_stepbystep_clients_menu_root"
+        action="bf_progression_assignment_action"
+        groups="project.group_project_user"
+        sequence="10"/>
+
+    <menuitem
+        id="bf_stepbystep_clients_menu_equity"
+        name="Equity"
+        parent="bf_stepbystep_clients_menu_root"
+        action="bf_progression_assignment_equity_action"
+        groups="project.group_project_manager"
+        sequence="11"/>
+
+</odoo>

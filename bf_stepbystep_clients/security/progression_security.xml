@@ -81,4 +81,40 @@
         <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
     </record>
 
+    <!-- Les intervenants d'un mandat (18.0.2.16.0) se lisent comme le
+         projet qui les porte : mêmes trois règles, mêmes domaines que les
+         dépôts. Sans elles, un usager de Projet lisait qui est attribué aux
+         mandats d'un projet privé ou d'une autre société. -->
+
+    <record id="bf_progression_assignment_comp_rule" model="ir.rule">
+        <field name="name">Progression assignment: multi-company</field>
+        <field name="model_id" ref="model_bf_progression_assignment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+
+    <record id="bf_progression_assignment_user_rule" model="ir.rule">
+        <field name="name">Progression assignment: assignees of the projects the user can read</field>
+        <field name="model_id" ref="model_bf_progression_assignment"/>
+        <field name="domain_force">['|',
+                                        ('project_id.privacy_visibility', '!=', 'followers'),
+                                        ('project_id.message_partner_ids', 'in', [user.partner_id.id])
+                                    ]</field>
+        <field name="groups" eval="[(4, ref('project.group_project_user'))]"/>
+    </record>
+
+    <record id="bf_progression_assignment_manager_rule" model="ir.rule">
+        <field name="name">Progression assignment: project administrator sees all</field>
+        <field name="model_id" ref="model_bf_progression_assignment"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('project.group_project_manager'))]"/>
+    </record>
+
+    <!-- Le tableau d'équité (vue SQL) : réservé aux administrateurs de projets
+         par ses droits ; la société, colonne de la vue, borne ce qu'ils lisent. -->
+    <record id="bf_progression_assignment_equity_comp_rule" model="ir.rule">
+        <field name="name">Progression assignment equity: multi-company</field>
+        <field name="model_id" ref="model_bf_progression_assignment_equity"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+
 </odoo>

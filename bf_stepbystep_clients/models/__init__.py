@@ -7,3 +7,4 @@ from . import progression_otp
 from . import progression_avis
 from . import progression_waiver
 from . import res_partner
+from . import progression_assignment
