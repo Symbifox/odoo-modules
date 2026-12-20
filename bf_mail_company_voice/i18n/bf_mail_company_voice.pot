@@ -2,10 +2,10 @@
 # The module's source strings are written in English.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_mail_company_voice 18.0.1.1.0\n"
+"Project-Id-Version: bf_mail_company_voice 18.0.1.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 00:47+0000\n"
-"PO-Revision-Date: 2026-11-18 00:47+0000\n"
+"POT-Creation-Date: 2026-12-20 21:18+0000\n"
+"PO-Revision-Date: 2026-12-20 21:18+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -14,8 +14,82 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: bf_mail_company_voice
+#: model:ir.model.fields.selection,name:bf_mail_company_voice.selection__res_users__bf_sender_display__company
+msgid "As set by the company"
+msgstr ""
+
+#. module: bf_mail_company_voice
+#: model:ir.model,name:bf_mail_company_voice.model_res_company
+msgid "Companies"
+msgstr ""
+
+#. module: bf_mail_company_voice
+#: model:ir.model,name:bf_mail_company_voice.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: bf_mail_company_voice
+#: model:ir.model.fields,help:bf_mail_company_voice.field_res_company__bf_sender_display
+#: model:ir.model.fields,help:bf_mail_company_voice.field_res_config_settings__bf_sender_display
+msgid ""
+"How an e-mail the system relays for a person shows its sender. « Person's "
+"name (via the company) » adds the company that relays it, e.g. « Jane Doe "
+"(via Your Company) ». The address never changes."
+msgstr ""
+
+#. module: bf_mail_company_voice
+#: model:ir.model.fields,help:bf_mail_company_voice.field_res_users__bf_sender_display
+msgid ""
+"How the e-mails you receive from the system show the person behind them. « "
+"As set by the company » follows the company's setting."
+msgstr ""
+
+#. module: bf_mail_company_voice
+#: model:ir.model,name:bf_mail_company_voice.model_ir_mail_server
+msgid "Mail Server"
+msgstr ""
+
+#. module: bf_mail_company_voice
 #: model:ir.model,name:bf_mail_company_voice.model_mail_message
 msgid "Message"
+msgstr ""
+
+#. module: bf_mail_company_voice
+#: model:ir.model,name:bf_mail_company_voice.model_mail_mail
+msgid "Outgoing Mails"
+msgstr ""
+
+#. module: bf_mail_company_voice
+#: model:ir.model.fields.selection,name:bf_mail_company_voice.selection__res_company__bf_sender_display__name
+#: model:ir.model.fields.selection,name:bf_mail_company_voice.selection__res_users__bf_sender_display__name
+msgid "Person's name"
+msgstr ""
+
+#. module: bf_mail_company_voice
+#: model:ir.model.fields.selection,name:bf_mail_company_voice.selection__res_company__bf_sender_display__name_via
+#: model:ir.model.fields.selection,name:bf_mail_company_voice.selection__res_users__bf_sender_display__name_via
+msgid "Person's name (via the company)"
+msgstr ""
+
+#. module: bf_mail_company_voice
+#: model:ir.model.fields,field_description:bf_mail_company_voice.field_res_company__bf_sender_display
+#: model:ir.model.fields,field_description:bf_mail_company_voice.field_res_config_settings__bf_sender_display
+#: model:ir.model.fields,field_description:bf_mail_company_voice.field_res_users__bf_sender_display
+#: model_terms:ir.ui.view,arch_db:bf_mail_company_voice.res_config_settings_view_form_sender_display
+msgid "Sender of relayed e-mails"
+msgstr ""
+
+#. module: bf_mail_company_voice
+#: model:ir.model,name:bf_mail_company_voice.model_res_users
+msgid "User"
+msgstr ""
+
+#. module: bf_mail_company_voice
+#: model_terms:ir.ui.view,arch_db:bf_mail_company_voice.res_config_settings_view_form_sender_display
+msgid ""
+"When the system relays an e-mail for a person (a client's reply on a task, "
+"an activity assigned), show the company that relays it after the person's "
+"name. The address does not change, nor does deliverability."
 msgstr ""
 
 #. module: bf_mail_company_voice

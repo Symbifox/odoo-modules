@@ -9,7 +9,9 @@
     # 18.0.1.1.0: le module était déjà écrit en anglais, mais n'avait aucun
     #   catalogue français : un usager réglé en fr_CA le lisait en anglais.
     #   i18n/fr_CA.po et le .pot du module portent maintenant le français.
-    'version': '18.0.1.1.0',
+    # 18.0.1.2.0 : option « Nom (via la société) » pour les courriels que le
+    #   système relaie pour une personne ; réglage de société, préférence d'usager.
+    'version': '18.0.1.2.0',
     'summary': 'Automatic notices speak for the company, never as « Public user » or a bot.',
     'description': """
 Automatic notices speak for the company.
@@ -23,6 +25,10 @@ Automatic notices speak for the company.
   someone chose (a newsletter sender, a team signature) is kept.
 - The « X has just assigned you an activity » notice names the company when
   the activity was created by a public page.
+- Optional « Jane Doe (via Company) » on the e-mails the system relays for a
+  person (a client's reply on a task, an activity assigned). Settings >
+  Discuss sets it for the company, each user can override it in their
+  preferences. Only the display name changes, never the address.
 
 System parameter ``bf_mail_company_voice.company_voice``: ``record`` (default,
 the record's company speaks), ``session`` (the session's company), or a company
@@ -35,6 +41,7 @@ id (that one company always speaks).
     'depends': ['mail'],
     'data': [
         'views/mail_activity_assigned.xml',
+        'views/sender_display.xml',
     ],
     'installable': True,
     'application': False,

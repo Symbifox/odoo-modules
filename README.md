@@ -324,7 +324,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_list_open_new_tab` | Ouvrir une ligne de liste dans un nouvel onglet | 18.0.1.1.1 | LGPL-3 | Ctrl+click, Cmd+click or middle-click on a list row opens the record in a new tab, like a link; My Activities opens the related document |
 | `bf_live_base` | Séance en direct : le socle | 18.0.1.1.0 | BUSL-1.1 | The projected palette, the contrast calculation and the brand ramp, shared by every live-session screen |
 | `bf_llm` | Symbifox — LLM Provider | 18.0.1.2.0 | LGPL-3 | Provider-agnostic LLM access (chat + document/vision extraction) for Symbifox modules |
-| `bf_mail_company_voice` | Company Voice for Automatic Notices | 18.0.1.1.0 | LGPL-3 | Automatic notices speak for the company, never as « Public user » or a bot. |
+| `bf_mail_company_voice` | Company Voice for Automatic Notices | 18.0.1.2.0 | LGPL-3 | Automatic notices speak for the company, never as « Public user » or a bot. |
 | `bf_mail_import` | BF Import courriel (.eml) | 18.0.1.5.2 | LGPL-3 | Import .eml files into the Odoo chatter |
 | `bf_mail_subject_clean` | BF Nettoyage des sujets de courriel | 18.0.1.2.0 | LGPL-3 | Prevents "Re: Re: Re:" stacking on subjects sent through the chatter |
 | `bf_mail_vigie` | BF Vigie courriels (re-router) | 18.0.2.4.1 | BUSL-1.1 | "Re-route" button on `bf.email` to move a misrouted email to the correct chatter |
