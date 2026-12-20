@@ -7,3 +7,5 @@ access_claude_account_admin,claude.account.admin,model_claude_account,base.group
 access_claude_account_window_admin,claude.account.window.admin,model_claude_account_window,base.group_system,1,1,1,1
 access_claude_flag_admin,claude.chat.flag.admin,model_claude_chat_flag,base.group_system,1,1,0,1
 access_bf_gen_consent_user,bf.gen.consent.user,model_bf_gen_consent,base.group_user,1,1,1,1
+access_claude_door_user,claude.chat.door.user,model_claude_chat_door,base.group_user,1,0,0,0
+access_claude_door_admin,claude.chat.door.admin,model_claude_chat_door,base.group_system,1,1,1,1

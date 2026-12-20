@@ -354,6 +354,39 @@ class ClaudeChatSession(models.Model):
     # Nombre de messages au dernier titre : la passe périodique ne revoit que
     # les conversations qui ont assez grandi depuis.
     titled_message_count = fields.Integer(default=0, copy=False)
+    # La porte par laquelle la conversation a été ouverte. Ses
+    # consignes la suivent sur tous les écrans ; relue avec les droits de
+    # l'usager à chaque tour (`claude.chat.door._door_of`).
+    door_id = fields.Many2one(
+        "claude.chat.door", string="Door", index=True, copy=False,
+        ondelete="set null", readonly=True,
+    )
+
+    def _door_asked(self):
+        """Vrai dès que la personne a posé une question visible ici.
+
+        La consigne de départ d'une porte est un message interne : elle ne
+        compte pas.
+        """
+        self.ensure_one()
+        return bool(self.env["claude.chat.message"].sudo().search_count([
+            ("session_id", "=", self.id), ("role", "=", "user"),
+            ("internal", "=", False),
+        ], limit=1))
+
+    def _door_take_first_question(self):
+        """Avant la première vraie question d'une conversation ouverte par une porte.
+
+        Elle porte le nom de la porte depuis son ouverture ; la remettre à
+        « New Chat » laisse la question la titrer, comme une conversation
+        neuve. Rend vrai quand c'est le cas, pour que l'appelant demande aussi
+        le titre soigné.
+        """
+        self.ensure_one()
+        if not self.door_id or self.name_manual or self._door_asked():
+            return False
+        self.name = "New Chat"
+        return True
 
     @api.depends("message_ids")
     def _compute_message_count(self):

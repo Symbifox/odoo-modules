@@ -147,6 +147,17 @@
             <!-- Sidebar -->
             <div class="bf-chat-sidebar d-flex flex-column border-end">
                 <div class="p-3 border-bottom">
+                    <!-- La porte par laquelle on est entré. -->
+                    <div t-if="state.door" class="d-flex align-items-center gap-2 mb-2 bf-gen-door">
+                        <img t-if="state.door.image_url" t-att-src="state.door.image_url"
+                             class="bf-gen-door-image rounded" alt=""/>
+                        <i t-else="" class="fa fa-commenting text-primary"/>
+                        <span class="fw-semibold text-truncate flex-grow-1" t-esc="state.door.name"/>
+                        <button t-if="doorInstallable" class="btn btn-sm btn-link text-muted p-1"
+                                title="Install as an app" t-on-click="onInstallDoor">
+                            <i class="fa fa-download"/>
+                        </button>
+                    </div>
                     <button class="btn btn-primary w-100" t-on-click="onNewChat">
                         <i class="fa fa-plus me-1"/> New Chat
                     </button>
@@ -214,6 +225,10 @@
                             </div>
                             <div class="d-flex align-items-center bf-gen-session-meta">
                                 <small class="text-muted flex-shrink-0" t-esc="formatDate(session.write_date)"/>
+                                <!-- Hors de sa porte, une conversation dit par où elle est entrée. -->
+                                <span t-if="session.door_id and !doorId"
+                                      class="badge rounded-pill text-bg-light ms-1 text-truncate bf-gen-door-pill"
+                                      t-att-title="session.door_id[1]" t-esc="session.door_id[1]"/>
                                 <t t-call="bf_claude_chat.RecordPill"/>
                             </div>
                         </div>
@@ -395,8 +410,11 @@
                 <!-- Empty state -->
                 <t t-else="">
                     <div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted">
-                        <i class="fa fa-comments-o fa-3x mb-3 opacity-50"/>
-                        <h4>Gen</h4>
+                        <img t-if="state.door and state.door.image_url" t-att-src="state.door.image_url"
+                             class="bf-gen-door-image-large rounded mb-3" alt=""/>
+                        <i t-else="" class="fa fa-comments-o fa-3x mb-3 opacity-50"/>
+                        <h4 t-if="state.door" t-esc="state.door.name"/>
+                        <h4 t-else="">Gen</h4>
                         <p>Start a new chat or select an existing one</p>
                         <button class="btn btn-primary" t-on-click="onNewChat">
                             <i class="fa fa-plus me-1"/> New Chat

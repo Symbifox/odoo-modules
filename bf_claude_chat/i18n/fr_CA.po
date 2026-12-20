@@ -3305,3 +3305,238 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_session__gen_read_scopes
 msgid "Journals Gen Could Read"
 msgstr "Journaux que Gen a pu lire"
+
+#. module: bf_claude_chat
+#: model:ir.model,name:bf_claude_chat.model_claude_chat_door
+msgid "Gen Door"
+msgstr "Porte de Gen"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_door__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,help:bf_claude_chat.field_claude_chat_door__name
+msgid ""
+"The name of the door: its tile, its installable app and the title of its "
+"screen."
+msgstr ""
+"Le nom de la porte : sa tuile, son appli installable et le titre de son "
+"écran."
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_door__presentation
+#: model_terms:ir.ui.view,arch_db:bf_claude_chat.view_claude_door_form
+msgid "Presentation"
+msgstr "Présentation"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,help:bf_claude_chat.field_claude_chat_door__presentation
+msgid ""
+"Who Gen is through this door: the name it goes by, its register, how it "
+"presents itself. When filled, it replaces Gen's personality for the "
+"conversations of this door. Tone only: it never widens what Gen may do."
+msgstr ""
+"Qui est Gen par cette porte : le nom qu'il porte, son registre, sa façon de "
+"se présenter. Remplie, elle remplace la personnalité de Gen dans les "
+"conversations de cette porte. Le ton seulement : elle n'élargit jamais ce "
+"que Gen peut faire."
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_door__instructions
+#: model_terms:ir.ui.view,arch_db:bf_claude_chat.view_claude_door_form
+msgid "Door instructions"
+msgstr "Consignes de la porte"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,help:bf_claude_chat.field_claude_chat_door__instructions
+msgid ""
+"What Gen must keep to in every conversation of this door. They come before "
+"the users' own instructions and prevail over them."
+msgstr ""
+"Ce que Gen doit respecter dans chaque conversation de cette porte. Elles "
+"passent avant les consignes des usagers et priment sur elles."
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_door__startup_prompt
+#: model_terms:ir.ui.view,arch_db:bf_claude_chat.view_claude_door_form
+msgid "Startup routine"
+msgstr "Routine de départ"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,help:bf_claude_chat.field_claude_chat_door__startup_prompt
+msgid ""
+"Sent on the user's behalf, and not shown, when someone comes in through the "
+"door: Gen answers it first. Leave empty to open on an empty conversation."
+msgstr ""
+"Envoyée au nom de la personne, sans s'afficher, quand elle entre par la "
+"porte : Gen y répond d'abord. Laisser vide pour ouvrir sur une conversation "
+"vide."
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_door__group_ids
+msgid "Visible to"
+msgstr "Visible par"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,help:bf_claude_chat.field_claude_chat_door__group_ids
+msgid ""
+"Who sees the door and may open a conversation through it. Empty: "
+"administrators only. A door is closed by default, so that a group deleted "
+"later never opens it to everyone."
+msgstr ""
+"Qui voit la porte et peut ouvrir une conversation par elle. Vide : les "
+"administrateurs seulement. Une porte est fermée par défaut, pour qu'un "
+"groupe supprimé plus tard ne l'ouvre jamais à tous."
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_door__action_id
+msgid "Action"
+msgstr "Action"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_door__menu_id
+msgid "Tile"
+msgstr "Tuile"
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/claude_chat_door.py:0
+#: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_door__session_count
+#: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_door__session_ids
+#: model_terms:ir.ui.view,arch_db:bf_claude_chat.view_claude_door_form
+msgid "Conversations"
+msgstr "Conversations"
+
+#. module: bf_claude_chat
+#: model:ir.model.fields,field_description:bf_claude_chat.field_claude_chat_session__door_id
+msgid "Door"
+msgstr "Porte"
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/claude_chat_door.py:0
+msgid "The name"
+msgstr "Le nom"
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/claude_chat_door.py:0
+msgid "The presentation"
+msgstr "La présentation"
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/claude_chat_door.py:0
+msgid "The door instructions"
+msgstr "Les consignes de la porte"
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/claude_chat_door.py:0
+msgid "The startup routine"
+msgstr "La routine de départ"
+
+#. module: bf_claude_chat
+#. odoo-python
+#: code:addons/bf_claude_chat/models/claude_chat_door.py:0
+msgid "%(label)s is limited to %(max)s characters; this one has %(size)s."
+msgstr ""
+"%(label)s est limitée à %(max)s caractères ; celle-ci en compte %(size)s."
+
+#. module: bf_claude_chat
+#: model_terms:ir.ui.view,arch_db:bf_claude_chat.view_claude_door_form
+msgid "Open the door"
+msgstr "Ouvrir la porte"
+
+#. module: bf_claude_chat
+#: model_terms:ir.ui.view,arch_db:bf_claude_chat.view_claude_door_form
+msgid "Archived door"
+msgstr "Porte archivée"
+
+#. module: bf_claude_chat
+#: model_terms:ir.ui.view,arch_db:bf_claude_chat.view_claude_door_form
+msgid "e.g. Gen Sales"
+msgstr "p. ex. Gen Ventes"
+
+#. module: bf_claude_chat
+#: model_terms:ir.ui.view,arch_db:bf_claude_chat.view_claude_door_form
+msgid ""
+"Who Gen is through this door. When filled, it replaces Gen's\n"
+"                                personality for the conversations of this door. Tone only:\n"
+"                                it never widens what Gen may do."
+msgstr ""
+"Qui est Gen par cette porte. Remplie, elle remplace la personnalité\n"
+"                                de Gen dans les conversations de cette porte. Le ton seulement :\n"
+"                                elle n'élargit jamais ce que Gen peut faire."
+
+#. module: bf_claude_chat
+#: model_terms:ir.ui.view,arch_db:bf_claude_chat.view_claude_door_form
+msgid ""
+"e.g. Through this door you go by Gen Sales. You speak about sales only."
+msgstr ""
+"p. ex. Par cette porte, tu t'appelles Gen Ventes. Tu ne parles que des "
+"ventes."
+
+#. module: bf_claude_chat
+#: model_terms:ir.ui.view,arch_db:bf_claude_chat.view_claude_door_form
+msgid ""
+"One instruction per line. They come first in every conversation\n"
+"                                of this door and prevail over the users' own instructions."
+msgstr ""
+"Une consigne par ligne. Elles passent en premier dans chaque conversation\n"
+"                                de cette porte et priment sur les consignes des usagers."
+
+#. module: bf_claude_chat
+#: model_terms:ir.ui.view,arch_db:bf_claude_chat.view_claude_door_form
+msgid ""
+"Sent on the user's behalf, and not shown, when someone comes in\n"
+"                                through the door: Gen answers it first. Coming back within 12\n"
+"                                hours reopens the door's conversation instead of running the\n"
+"                                routine again. Leave empty to open on an empty conversation."
+msgstr ""
+"Envoyée au nom de la personne, sans s'afficher, quand elle entre\n"
+"                                par la porte : Gen y répond d'abord. Revenir dans les 12 heures\n"
+"                                rouvre la conversation de la porte au lieu de relancer la\n"
+"                                routine. Laisser vide pour ouvrir sur une conversation vide."
+
+#. module: bf_claude_chat
+#: model:ir.actions.act_window,name:bf_claude_chat.action_claude_door
+#: model:ir.ui.menu,name:bf_claude_chat.menu_claude_door
+msgid "Doors"
+msgstr "Portes"
+
+#. module: bf_claude_chat
+#: model_terms:ir.actions.act_window,help:bf_claude_chat.action_claude_door
+msgid "Create a door to Gen"
+msgstr "Créer une porte vers Gen"
+
+#. module: bf_claude_chat
+#: model_terms:ir.actions.act_window,help:bf_claude_chat.action_claude_door
+msgid ""
+"A door is a named way into Gen, with its own tile, its own installable app,\n"
+"               its own instructions and a startup routine. Its conversations keep them on\n"
+"               every screen."
+msgstr ""
+"Une porte est une entrée nommée vers Gen, avec sa tuile, son appli installable,\n"
+"               ses consignes et une routine de départ. Ses conversations les gardent sur\n"
+"               tous les écrans."
+
+#. module: bf_claude_chat
+#. odoo-javascript
+#: code:addons/bf_claude_chat/static/src/js/claude_chat.js:0
+msgid "This door is closed to you."
+msgstr "Cette porte t'est fermée."
+
+#. module: bf_claude_chat
+#. odoo-javascript
+#: code:addons/bf_claude_chat/static/src/js/claude_chat.js:0
+msgid "Gen is unavailable: the startup routine did not run."
+msgstr "Gen est indisponible : la routine de départ n'a pas tourné."
+
+#. module: bf_claude_chat
+#. odoo-javascript
+#: code:addons/bf_claude_chat/static/src/xml/claude_chat.xml:0
+msgid "Install as an app"
+msgstr "Installer comme appli"

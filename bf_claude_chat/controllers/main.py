@@ -424,24 +424,42 @@ def _resolve_persona_summary(env, model, res_id):
         return ""
 
 
-def _attach_steering(env, bridge_payload, ctx_model=None):
+def _attach_steering(env, bridge_payload, ctx_model=None, door=None):
     """Compose the user's steering instructions into the bridge payload.
 
     Global instructions apply to every conversation, so this runs even when the
     user is not on a record and ``bridge_payload`` has no context yet. Silent on
     failure: a broken instruction must never cost the user their message.
+
+    La porte de la conversation passe en tête, et les consignes
+    des usagers se rangent dans ce qui reste du plafond, coupées sur une
+    frontière de consigne comme avant.
     """
+    Instruction = env["claude.chat.instruction"]
+    door_lines = []
+    if door:
+        try:
+            door_lines = door._steering_lines()
+        except Exception:
+            _logger.debug("Door steering failed for door %s", door.id, exc_info=True)
+            door_lines = []
+        door_lines, _dropped = Instruction._fit_lines(door_lines, STEERING_MAX_CHARS)
+    budget = STEERING_MAX_CHARS
+    if door_lines:
+        budget -= Instruction._block_size(door_lines) + 1
     try:
-        block = env["claude.chat.instruction"]._build_prompt_block(ctx_model)
+        block = Instruction._build_prompt_block(ctx_model, max_chars=budget) \
+            if budget > 0 else ""
     except Exception:
         _logger.debug("Steering lookup failed for %s", ctx_model, exc_info=True)
-        return
+        block = ""
+    block = "\n".join(door_lines + ([block] if block else []))
     if not block:
         return
     bridge_payload.setdefault("context", {})["steering"] = block[:STEERING_MAX_CHARS]
 
 
-def _attach_identity(env, bridge_payload):
+def _attach_identity(env, bridge_payload, door=None):
     """Compose the personality of Gen on this instance into the bridge payload.
 
     An administrator writes it once in Settings > Gen; it travels as
@@ -449,10 +467,23 @@ def _attach_identity(env, bridge_payload):
     block. Tone only: nothing in it can widen what Gen may do, the tenant
     prompt on the bridge keeps that. Silent on failure, like the steering: a
     broken setting must never cost the user their message.
+
+    La présentation d'une porte REMPLACE la personnalité de
+    l'instance pour les conversations de cette porte. Les deux ensemble
+    donneraient deux noms à Gen.
     """
+    text = ""
+    if door:
+        try:
+            text = door._presentation_text()
+        except Exception:
+            _logger.debug("Door presentation failed for door %s", door.id,
+                          exc_info=True)
+            text = ""
     try:
-        text = env["ir.config_parameter"].sudo().get_param(
-            "bf_claude_chat.personality", "")
+        if not text:
+            text = env["ir.config_parameter"].sudo().get_param(
+                "bf_claude_chat.personality", "")
     except Exception:
         _logger.debug("Personality lookup failed", exc_info=True)
         return
@@ -641,9 +672,11 @@ def launch_background_turn(env, session, question, settings, *, internal=False,
         persona = _resolve_persona_summary(env, fiche_model, fiche_id)
         if persona:
             payload["context"]["persona_summary"] = persona[:2000]
-    _attach_identity(env, payload)
+    # La porte de la conversation, relue avec les droits de l'usager.
+    door = env["claude.chat.door"]._door_of(session)
+    _attach_identity(env, payload, door)
     _attach_person_guidance(env, payload)
-    _attach_steering(env, payload, fiche_model)
+    _attach_steering(env, payload, fiche_model, door)
 
     # La clé d'API n'est pas stockée : le fil la relit au départ.
     reglages = turns.turn_settings(env)
@@ -670,8 +703,12 @@ class ClaudeChatController(http.Controller):
 
     @http.route("/claude-chat/send", type="json", auth="user", methods=["POST"])
     def send_message(self, session_id=None, message="", context=None, internal=False,
-                     attachment_ids=None):
-        """Send a message to Claude via the bridge service."""
+                     attachment_ids=None, door_id=None):
+        """Send a message to Claude via the bridge service.
+
+        ``door_id`` ne vaut que pour une conversation neuve ; une
+        conversation existante garde la porte par laquelle elle a été ouverte.
+        """
         settings = _get_settings()
 
         if not settings["enabled"]:
@@ -709,12 +746,20 @@ class ClaudeChatController(http.Controller):
             # plutôt que de recevoir des tours invisibles.
             if not session.active:
                 session.active = True
+            if not internal:
+                session._door_take_first_question()
         else:
             vals = {"name": "New Chat", "user_id": user.id}
+            if door_id:
+                door = request.env["claude.chat.door"]._visible(door_id)
+                if not door:
+                    return {"error": "Door not found"}
+                vals["door_id"] = door.id
             if ctx_model and ctx_res_id:
                 vals["res_model"] = ctx_model
                 vals["res_id"] = ctx_res_id
             session = Session.create(vals)
+        door = request.env["claude.chat.door"]._door_of(session)
 
         # Save user message
         question = Message.create({
@@ -756,11 +801,11 @@ class ClaudeChatController(http.Controller):
                 if persona_summary:
                     bridge_payload["context"]["persona_summary"] = persona_summary[:2000]
 
-        _attach_identity(request.env, bridge_payload)
+        _attach_identity(request.env, bridge_payload, door)
         _attach_person_guidance(request.env, bridge_payload)
         _attach_steering(
             request.env, bridge_payload,
-            bridge_payload.get("context", {}).get("model"),
+            bridge_payload.get("context", {}).get("model"), door,
         )
         # Sans flux, pas de message en cours, donc pas de jeton ;
         # la conversation devient privée quand même.
@@ -876,6 +921,7 @@ class ClaudeChatController(http.Controller):
         context = data_in.get("context")
         client_token = turns.valid_client_token(data_in.get("client_token"))
         piece_ids = data_in.get("attachment_ids") or []
+        door_id = data_in.get("door_id")
         user = request.env.user
 
         def _err(msg, reason="cli_error"):
@@ -948,8 +994,18 @@ class ClaudeChatController(http.Controller):
             if running:
                 return self._follow_capped(running, busy=True)
 
+        # La première vraie question d'une conversation ouverte
+        # par une porte la titre, comme celle d'une conversation neuve.
+        premiere_question = bool(session_id) and not internal \
+            and session._door_take_first_question()
+
         if not session_id:
             vals = {"name": "New Chat", "user_id": user.id}
+            if door_id:
+                door = request.env["claude.chat.door"]._visible(door_id)
+                if not door:
+                    return _err("Porte introuvable.")
+                vals["door_id"] = door.id
             if ctx_model and ctx_res_id:
                 vals["res_model"] = ctx_model
                 vals["res_id"] = ctx_res_id
@@ -1004,11 +1060,12 @@ class ClaudeChatController(http.Controller):
                 if persona_summary:
                     bridge_payload["context"]["persona_summary"] = persona_summary[:2000]
 
-        _attach_identity(request.env, bridge_payload)
+        door = request.env["claude.chat.door"]._door_of(session)
+        _attach_identity(request.env, bridge_payload, door)
         _attach_person_guidance(request.env, bridge_payload)
         _attach_steering(
             request.env, bridge_payload,
-            bridge_payload.get("context", {}).get("model"),
+            bridge_payload.get("context", {}).get("model"), door,
         )
 
         # sudo: turn fields are written by the server only (TURN_FIELDS), and
@@ -1037,7 +1094,8 @@ class ClaudeChatController(http.Controller):
         turns.start_runner(
             request.env.cr.dbname, pending.id, settings["socket"], settings["timeout"],
             listener=listener, max_continue=reglages["auto_continue"],
-            wall_seconds=reglages["wall_seconds"], session_was_new=not session_id,
+            wall_seconds=reglages["wall_seconds"],
+            session_was_new=not session_id or premiere_question,
         )
         odoo_session_id = session.id
         turn_id = pending.id
@@ -1335,7 +1393,7 @@ class ClaudeChatController(http.Controller):
 
     @http.route("/claude-chat/sessions", type="json", auth="user", methods=["POST"])
     def list_sessions(self, res_model=None, res_id=None, query=None, to_follow=False,
-                      archived=False):
+                      archived=False, door_id=None):
         """List the current user's chat sessions, optionally filtered by record context.
 
         ``to_follow`` garde ce qui attend quelque chose (à fermer,
@@ -1350,8 +1408,17 @@ class ClaudeChatController(http.Controller):
         same session id, the same tools and the same rights, so a conversation
         started on a phone continues here and the other way round. The `origin`
         field survives as provenance, not as a filter.
+
+        Avec ``door_id``, l'écran d'une porte ne liste que les
+        conversations ouvertes par elle, et reçoit ce qu'il affiche de la
+        porte (``door``). Une porte à laquelle l'usager n'a pas droit rend
+        ``door: False`` et aucune conversation.
         """
         domain = [("user_id", "=", request.env.user.id)]
+        door = request.env["claude.chat.door"]
+        if door_id:
+            door = door._visible(door_id)
+            domain.append(("door_id", "=", door.id or -1))
         sur_fiche = bool(res_model and res_id)
         if sur_fiche:
             domain.append(("res_model", "=", str(res_model)[:64]))
@@ -1371,7 +1438,7 @@ class ClaudeChatController(http.Controller):
         sessions = Session._with_res_labels(Session.search_read(
             domain,
             ["name", "write_date", "list_date", "message_count", "res_model", "res_id",
-             "active", "archive_date"],
+             "active", "archive_date", "door_id"],
             order=order,
             limit=50,
         ))
@@ -1391,7 +1458,50 @@ class ClaudeChatController(http.Controller):
             "auto_brief_prompt": AUTO_BRIEF_PROMPT,
             "list_mode": Session._list_mode(),
             "closure_enabled": Session._closure_enabled(),
+            "door": door._client_info() if door else False,
         }
+
+    @http.route("/claude-chat/door-open", type="json", auth="user", methods=["POST"])
+    def door_open(self, door_id=None, new=False):
+        """Entrer par une porte.
+
+        Ouvre une conversation de la porte et y lance sa routine de départ,
+        en message interne et en arrière-plan, comme le topo d'une fiche :
+        l'écran n'a qu'à suivre le tour. Revenir par la porte rouvre la
+        conversation de la porte où l'on a parlé depuis moins de 12 h ;
+        « Nouvelle conversation » (``new``) ne reprend qu'une ouverture de
+        moins de 12 h restée sans question. Les deux rendent ``reused``, sans
+        relancer la routine.
+
+        Sans routine, rien ne se crée : ``session_id`` faux, et l'écran ouvre
+        une conversation vide de la porte, créée à la première question.
+        """
+        settings = _get_settings()
+        if not settings["enabled"]:
+            return {"error": "disabled"}
+        door = request.env["claude.chat.door"]._visible(door_id)
+        if not door:
+            return {"error": "not_found"}
+        user = request.env.user
+        reuse = door._reusable_opening(user, new=bool(new))
+        if reuse:
+            return {"session_id": reuse.id, "reused": True}
+        prompt = door._startup_text()
+        if not prompt:
+            return {"session_id": False}
+        # Le pont absent, le tour finirait en erreur après une minute
+        # d'attente : rien ne part, et l'écran ouvre une conversation vide.
+        if not request.env["bf.ai.bridge"].available():
+            return {"error": "unavailable"}
+        if not _check_rate_limit(user.id):
+            return {"error": "rate_limited"}
+        session = request.env["claude.chat.session"].create({
+            "name": door.name, "user_id": user.id, "door_id": door.id,
+        })
+        pending = launch_background_turn(
+            request.env, session, prompt, settings, internal=True,
+        )
+        return {"session_id": session.id, "turn_id": pending.id}
 
     @http.route("/claude-chat/send-to-gen", type="json", auth="user", methods=["POST"])
     def send_to_gen(self, model=None, res_ids=None):

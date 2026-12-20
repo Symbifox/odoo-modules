@@ -165,6 +165,10 @@ class ClaudeChatAction extends Component {
             shareQuery: "",
             shareTasks: [],
             shareLoading: false,
+            // La porte par laquelle on est entré, telle que le
+            // serveur la décrit (`/claude-chat/sessions`). `false` : porte
+            // inconnue ou fermée à cet usager.
+            door: null,
         });
 
         this._shareDebounce = null;
@@ -179,10 +183,15 @@ class ClaudeChatAction extends Component {
             ((this.props.action || {}).params || {}).gen_session
             || (router.current || {}).gen_session
             || new URLSearchParams(window.location.search).get("gen_session"), 10);
+        // L'action d'une porte porte son identifiant. Tout ce que
+        // la porte change se décide au serveur ; l'écran ne fait que filtrer
+        // sa liste et demander la porte pour une conversation neuve.
+        this.doorId = parseInt(((this.props.action || {}).params || {}).door_id, 10) || 0;
         onMounted(async () => {
             await this.loadSessions();
             this.loadPlan();
             if (demandee > 0) await this.onSelectSession(demandee);
+            else if (this.doorId) await this.enterDoor();
         });
         // Quitter l'écran lâche les tours suivis (le serveur les
         // finit). Sans cela, chaque retour dans l'action ajoutait un spectateur
@@ -198,6 +207,7 @@ class ClaudeChatAction extends Component {
         try {
             const result = await rpc("/claude-chat/sessions", this._listParams());
             this.state.sessions = result.sessions || [];
+            if (this.doorId) this.state.door = result.door || false;
             this.applyListMode(result);
             this.applyClosureEnabled(result);
             if (result.streaming !== undefined) this.state.streaming = result.streaming;
@@ -247,9 +257,69 @@ class ClaudeChatAction extends Component {
     // ── Actions ────────────────────────────────────────────────
 
     async onNewChat() {
+        // Une porte qui a une routine de départ entre par elle.
+        if (this.state.door && this.state.door.has_startup) {
+            await this.enterDoor({ fresh: true });
+            return;
+        }
         // Create session on first message instead of eagerly
         this._clearConversation(-1); // sentinel: new unsaved session
         this.focusInput();
+    }
+
+    /** Entrer par la porte. Le serveur rouvre la conversation de
+     *  la porte où l'on a parlé depuis moins de 12 h (revenir par le fil
+     *  d'Ariane ou la tuile ne relance rien) ; sinon, il ouvre une
+     *  conversation et lance la routine de départ, que l'écran suit.
+     *  `fresh` (« Nouvelle conversation ») ne reprend qu'une ouverture encore
+     *  sans question. Sans routine, ou si elle ne peut pas partir, on tombe
+     *  sur une conversation vide de la porte, créée à la première question. */
+    async enterDoor({ fresh = false } = {}) {
+        const door = this.state.door;
+        if (!door) {
+            if (door === false) {
+                this.notification.add(_t("This door is closed to you."), { type: "warning" });
+            }
+            return;
+        }
+        if (!this._entering) {
+            this._entering = true;
+            try {
+                const result = await rpc("/claude-chat/door-open", {
+                    door_id: door.id, new: fresh,
+                });
+                if (result && result.session_id) {
+                    await this.loadSessions();
+                    await this.onSelectSession(result.session_id);
+                    return;
+                }
+                if (result && result.error === "not_found") {
+                    this.notification.add(_t("This door is closed to you."), { type: "warning" });
+                } else if (result && result.error) {
+                    this.notification.add(
+                        _t("Gen is unavailable: the startup routine did not run."),
+                        { type: "warning" });
+                }
+            } catch {
+                // L'entrée sans routine reste possible.
+            } finally {
+                this._entering = false;
+            }
+        }
+        this._clearConversation(-1);
+        this.focusInput();
+    }
+
+    /** Installer la porte comme appli autonome. */
+    onInstallDoor() {
+        const url = this.state.door && this.state.door.install_url;
+        if (url) window.open(url, "_blank");
+    }
+
+    get doorInstallable() {
+        const pwa = this.env.services.pwa;
+        return Boolean(this.state.door && this.state.door.install_url
+            && !(pwa && pwa.isScopedApp));
     }
 
     async onSelectSession(sessionId) {
@@ -369,6 +439,8 @@ class ClaudeChatAction extends Component {
             start: {
                 session_id: sessionId, message, client_token: newClientToken(),
                 attachment_ids: attachmentIds,
+                // Ne vaut que pour une conversation neuve.
+                ...(this.doorId && !sessionId ? { door_id: this.doorId } : {}),
             },
             onBusy: () => {
                 // The question was not sent: give it back.
@@ -413,6 +485,7 @@ class ClaudeChatAction extends Component {
                 session_id: sessionId,
                 message: message,
                 attachment_ids: pieces.map((p) => p.id),
+                ...(this.doorId && !sessionId ? { door_id: this.doorId } : {}),
             });
             if (result.error) {
                 // Rien n'est parti ; les pièces reviennent à la saisie.

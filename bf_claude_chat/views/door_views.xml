@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Les portes de Gen. -->
+    <record id="view_claude_door_list" model="ir.ui.view">
+        <field name="name">claude.chat.door.list</field>
+        <field name="model">claude.chat.door</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="image_128" widget="image" options="{'size': [24, 24]}" string=""/>
+                <field name="name"/>
+                <field name="group_ids" widget="many2many_tags"/>
+                <field name="session_count"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_claude_door_form" model="ir.ui.view">
+        <field name="name">claude.chat.door.form</field>
+        <field name="model">claude.chat.door</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_door" type="object" string="Open the door"
+                            class="btn-primary" invisible="not id or not active"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_sessions" type="object" class="oe_stat_button"
+                                icon="fa-comments">
+                            <field name="session_count" widget="statinfo" string="Conversations"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived door" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <field name="image_1920" widget="image" class="oe_avatar"
+                           options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Gen Sales"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="group_ids" widget="many2many_tags"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="menu_id" readonly="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Presentation" name="presentation">
+                            <p class="text-muted">
+                                Who Gen is through this door. When filled, it replaces Gen's
+                                personality for the conversations of this door. Tone only:
+                                it never widens what Gen may do.
+                            </p>
+                            <field name="presentation" nolabel="1"
+                                   placeholder="e.g. Through this door you go by Gen Sales. You speak about sales only."/>
+                        </page>
+                        <page string="Door instructions" name="instructions">
+                            <p class="text-muted">
+                                One instruction per line. They come first in every conversation
+                                of this door and prevail over the users' own instructions.
+                            </p>
+                            <field name="instructions" nolabel="1"/>
+                        </page>
+                        <page string="Startup routine" name="startup">
+                            <p class="text-muted">
+                                Sent on the user's behalf, and not shown, when someone comes in
+                                through the door: Gen answers it first. Coming back within 12
+                                hours reopens the door's conversation instead of running the
+                                routine again. Leave empty to open on an empty conversation.
+                            </p>
+                            <field name="startup_prompt" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_claude_door" model="ir.actions.act_window">
+        <field name="name">Doors</field>
+        <field name="res_model">claude.chat.door</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a door to Gen</p>
+            <p>A door is a named way into Gen, with its own tile, its own installable app,
+               its own instructions and a startup routine. Its conversations keep them on
+               every screen.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_claude_door"
+        name="Doors"
+        parent="menu_claude_admin"
+        action="action_claude_door"
+        sequence="15"
+        groups="base.group_system"
+    />
+</odoo>

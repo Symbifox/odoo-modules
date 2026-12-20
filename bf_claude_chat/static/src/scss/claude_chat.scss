@@ -1286,3 +1286,20 @@ body.bf_dark_mode {
         min-width: 0;
     }
 }
+
+// L'image de la porte, dans la colonne et sur l'écran vide.
+.bf-gen-door-image {
+    width: 28px;
+    height: 28px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+.bf-gen-door-image-large {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+}
+.bf-gen-door-pill {
+    max-width: 10rem;
+    font-weight: normal;
+}

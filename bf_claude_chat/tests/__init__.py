@@ -21,3 +21,4 @@ from . import test_facade_reglages
 from . import test_mise_en_page_telephone
 from . import test_pieces_jointes
 from . import test_wizard_owner
+from . import test_portes_gen

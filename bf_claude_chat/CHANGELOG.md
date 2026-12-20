@@ -1,5 +1,33 @@
 # Changelog - Gen (bf_claude_chat)
 
+## 18.0.1.48.0 - 2026-12-20
+
+Les portes de Gen : une entrée nommée vers Gen, avec sa tuile, son appli installable, sa
+présentation, ses consignes et sa routine de départ.
+
+- **Une porte se règle dans Gen > Administration > Portes** : nom, image, présentation (qui est
+  Gen par elle), consignes propres, routine de départ, groupes qui la voient. Le module lui
+  fabrique une action et une tuile dans le menu des applications, renommées, archivées et
+  retirées avec elle, et retirées aussi à la désinstallation du module. Une porte sans groupe
+  est fermée (administrateurs seulement) : un groupe supprimé ne l'ouvre jamais à tous.
+- **La porte vit sur la conversation.** Une conversation ouverte par une porte la garde sur
+  tous les écrans (page, panneau, téléphone) : chaque tour relit la porte au serveur, avec les
+  droits de l'usager. Quelqu'un que la porte n'admet plus garde la conversation sans ses
+  consignes.
+- **Ce qui part au pont, sans toucher au pont.** La présentation remplace la personnalité de
+  l'instance ; les consignes de la porte passent en tête du bloc de consignes, et celles des
+  usagers se rangent dans ce qui reste des 4 000 caractères, coupées sur une consigne entière.
+- **La routine de départ.** Entrer par la porte rouvre la conversation de la porte où l'on a
+  parlé depuis moins de 12 h (recharger l'appli, revenir par le fil d'Ariane ou la tuile ne
+  relance rien) ; sinon, elle ouvre une conversation et y lance la routine en message interne,
+  et l'écran suit le tour. « Nouvelle conversation » ne reprend qu'une ouverture encore sans
+  question. La conversation porte le nom de la porte jusqu'à sa première vraie question, au
+  bureau comme au téléphone, qui la titre.
+- **L'appli installable.** « Installer comme appli » dans l'écran de la porte : l'appli porte
+  le nom et l'image de la porte, servie par une route publique (192 et 512 px seulement, 404
+  pour une porte archivée ; une image vectorielle cède la place à l'icône de Gen).
+- Hors de sa porte, une conversation affiche par où elle est entrée.
+
 ## 18.0.1.47.0 - 2026-12-02
 
 La structure des écrans d'un modèle sensible se lit de nouveau par l'API externe.

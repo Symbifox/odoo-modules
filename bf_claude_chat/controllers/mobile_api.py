@@ -319,6 +319,10 @@ class BfClaudeChatMobileApi(http.Controller):
             if running:
                 return _json({"error": "busy", "session_id": session.id,
                               "turn_id": running.id}, 409)
+            # La première vraie question d'une ouverture de porte
+            # la titre, comme au bureau.
+            if not brief and session._door_take_first_question():
+                session_was_new = True
         else:
             vals = {"name": "New Chat", "user_id": user.id, "origin": "mobile"}
             if ctx_model:

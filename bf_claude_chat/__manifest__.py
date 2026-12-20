@@ -1,6 +1,6 @@
 {
     "name": "Gen",
-    "version": "18.0.1.47.0",
+    "version": "18.0.1.48.0",
     "category": "Productivity",
     "summary": "Chat with Gen, the AI assistant, directly inside Odoo",
     "website": "https://symbifox.com",
@@ -18,6 +18,7 @@
         "views/menu.xml",
         "views/flag_views.xml",
         "views/instruction_views.xml",
+        "views/door_views.xml",
         "views/account_views.xml",
         "views/res_config_settings.xml",
     ],
@@ -37,6 +38,7 @@
             "bf_claude_chat/static/src/xml/claude_chat.xml",
         ],
     },
+    "uninstall_hook": "uninstall_hook",
     "installable": True,
     "application": True,
 }

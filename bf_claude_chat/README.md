@@ -441,6 +441,49 @@ call (`models/gen_sensitive.py`), on the channel its MCP server uses (XML-RPC, J
 an administrator who writes code through the API. Where Gen has a shell on the host, it
 can read the database without going through Odoo, and the lock does not hold there.
 
+### Doors (1.48.0)
+
+A door (`claude.chat.door`, Gen > Administration > Doors) is a named way into
+Gen: its own tile in the app menu, its own installable app, a presentation (who
+Gen is through it), its own instructions and a startup routine. Who sees it is
+set by groups; empty means administrators only, so that a group deleted later
+never opens a door to everyone. The tile carries the same groups plus
+administrators, so that a deleted group never leaves it without any (a menu
+without groups shows to everyone). The client action cannot carry groups (Odoo
+18 gives `ir.actions.client` none): opened by its URL, it only gives away the
+door's name, and the screen says the door is closed.
+
+- **The door lives on the conversation, not on the screen.** A conversation
+  opened through a door carries `door_id`, and every path of a turn (full page,
+  side panel, phone, background turn) reads it on the server, with the user's
+  rights. A conversation taken up from the phone keeps its door's instructions;
+  a user the door no longer admits gets the conversation without them.
+- **What reaches the bridge.** The presentation replaces the instance
+  personality as `identity` (two names for Gen would contradict each other).
+  The door's instructions come first in the `steering` block, under a line that
+  says they prevail; the users' instructions fill what is left of the
+  4,000-character ceiling, cut on an instruction boundary. The bridge is not
+  changed.
+- **The startup routine.** Coming in through the door reopens the door's
+  conversation the user spoke in during the last 12 hours, so reloading the
+  app, coming back by the breadcrumb or the tile never starts a new
+  conversation or turn. Otherwise it opens a conversation and sends the routine
+  as an internal message, in a background turn the screen follows. « New Chat » in a door only reuses an
+  opening still without a question. The conversation wears the door's name
+  until its first real question (desk or phone), which titles it like a new
+  one.
+- **The installable app.** The door screen offers « Install as an app »:
+  `/scoped_app` with `app_id=bf_claude_chat_door_<id>` and the path of the
+  door's action. The scoped-app manifest recognises that id and serves the
+  door's image from a public route, `/bf_claude_chat/door_icon/<id>/<size>.png`
+  (192 and 512 only; an archived door answers 404).
+- The tile and the action are created by the module without an XML id: an id
+  in the `bf_claude_chat` namespace that no data file declares would be deleted
+  by the next module update. The `uninstall_hook` removes them with the module.
+- The icon route only serves PNG or JPEG (resized); any other image falls back to
+  Gen's icon. It tells an anonymous caller that an active door exists and what
+  its image is, nothing else.
+
 ### Mobile API
 
 `/bf_claude_chat/mobile/v1/*` serves the companion mobile app. A turn is
@@ -539,6 +582,18 @@ per hour. A report is displayed as its reason and date ("Dangerous ·
 | user_id | Many2one(res.users) | Owner; empty means it applies to everyone |
 | sequence / active | Integer / Boolean | Composition order, soft disable |
 
+### claude.chat.door
+
+| Field | Type | Description |
+|-------|------|-------------|
+| name | Char | Name of the door, its tile and its app |
+| image_1920 | Image | Tile and app icon; Gen's icon when empty |
+| presentation | Text | Replaces Gen's personality in the door's conversations (2,000 characters) |
+| instructions | Text | One per line, first in the steering block (2,000 characters) |
+| startup_prompt | Text | Sent hidden when someone comes in (2,000 characters); empty = no routine |
+| group_ids | Many2many(res.groups) | Who sees the door; empty = administrators only |
+| action_id / menu_id | Many2one | The client action and the tile, managed by the module |
+
 ## JSON-RPC endpoints
 
 Every endpoint is `type="json"`, `auth="user"`, `methods=["POST"]`.
@@ -546,7 +601,8 @@ Every endpoint is `type="json"`, `auth="user"`, `methods=["POST"]`.
 | Route | Description |
 |-------|-------------|
 | `/claude-chat/send` | Sends a message, returns the assistant's reply |
-| `/claude-chat/sessions` | Lists sessions. On a record (res_model/res_id): its whole history, archived included, active first; elsewhere `archived=True` lists archived ones only. Also `query` and `to_follow`; each row carries `active`, `archive_date` and `busy` |
+| `/claude-chat/sessions` | Lists sessions. On a record (res_model/res_id): its whole history, archived included, active first; elsewhere `archived=True` lists archived ones only. Also `query` and `to_follow`; each row carries `active`, `archive_date` and `busy`. With `door_id`: only that door's conversations, and the door itself as `door`; each row also carries `door_id` |
+| `/claude-chat/door-open` | Comes in through a door: returns the door's conversation spoken in during the last 12 hours (`reused`), else opens one and starts the startup routine. `new=True` only reuses an opening still without a question. `session_id: false` when there is nothing to reopen and no routine |
 | `/claude-chat/list-mode` | Remembers whether the list shows titles or linked records |
 | `/claude-chat/messages` | One of the user's sessions, archived included: messages with their usage, `active`, `archive_date` and `totals` |
 | `/claude-chat/usage` | Internal users: the Claude plan (session and week windows) read through the bridge for the plan paying this user's turns, and `totals` of the user's own `session_id`; `fresh=True` asks for a new reading. Only the counters the user sees, plus `meters` and `meters_allowed` (1.37.0) |
@@ -847,4 +903,4 @@ After updating, force a browser asset reload: `Ctrl+Shift+R`.
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-02).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-20).

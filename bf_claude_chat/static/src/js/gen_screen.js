@@ -431,6 +431,8 @@ export const screenMixin = {
     /** Les paramètres de liste communs aux deux écrans. */
     _listParams() {
         const params = {};
+        // L'écran d'une porte ne liste que ses conversations.
+        if (this.doorId) params.door_id = this.doorId;
         if (this.state.toFollow) params.to_follow = true;
         if (this.state.archivedView) params.archived = true;
         if (this.state.query.trim()) params.query = this.state.query.trim();
