@@ -19,7 +19,8 @@ The threshold and what counts as a movement are set in `bf_stepbystep_clients`
 (see its README, *Days without movement, mandate by mandate*).
 
 The section shows only when there is something to list. **Include mandates
-without movement** on the digest template turns it off.
+without movement**, in the *Tasks* group of the digest template's *Widgets*
+tab, turns it off (v18.0.1.0.1: until then the box was on no form).
 
 ## Requirements
 

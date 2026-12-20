@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La case qui coupe la section « Mandats sans mouvement » : sans elle, le
+         modèle de digest ne la montrait pas et personne ne pouvait la décocher. -->
+    <record id="view_daily_digest_config_form_progression" model="ir.ui.view">
+        <field name="name">daily.digest.config.form.progression</field>
+        <field name="model">daily.digest.config</field>
+        <field name="inherit_id" ref="daily_todo_digest.view_daily_digest_config_form"/>
+        <field name="arch" type="xml">
+            <field name="include_week_preview" position="after">
+                <field name="include_progression_stale"/>
+            </field>
+        </field>
+    </record>
+</odoo>

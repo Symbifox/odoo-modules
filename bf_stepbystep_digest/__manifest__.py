@@ -4,7 +4,9 @@
     # 18.0.1.0.0 : la section « Mandats sans mouvement ». Chaque mandat
     #   règle son seuil (bf_stepbystep_clients 18.0.2.15.0) ; celui qui l'a
     #   dépassé paraît chaque jour jusqu'à ce qu'il bouge.
-    "version": "18.0.1.0.0",
+    # 18.0.1.0.1 : la case « Inclure les mandats sans mouvement » paraît sur
+    #   le modèle de digest (groupe Tâches). Elle n'était sur aucune vue.
+    "version": "18.0.1.0.1",
     "category": "Services/Project",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",
@@ -24,5 +26,8 @@ immobile en premier. La section ne paraît que s'il y en a.
     "depends": [
         "bf_stepbystep_clients",
         "daily_todo_digest",
+    ],
+    "data": [
+        "views/daily_digest_views.xml",
     ],
 }

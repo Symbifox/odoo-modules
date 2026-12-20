@@ -85,3 +85,13 @@ class TestSectionMandatsSansMouvement(TransactionCase):
         debut = html.index("Coupesag immobile")
         self.assertLess(debut, html.index("<!-- Divider -->"))
         self.assertTrue(self.config._any_section_on(self.lecteur))
+
+
+@tagged("post_install", "-at_install")
+class TestCaseSurLeModele(TransactionCase):
+    """La case est sur le formulaire du modèle de digest : on peut la décocher."""
+
+    def test_la_case_est_sur_le_formulaire(self):
+        arch = self.env["daily.digest.config"].get_views([(False, "form")])[
+            "views"]["form"]["arch"]
+        self.assertIn('name="include_progression_stale"', arch)
