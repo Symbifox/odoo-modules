@@ -1,18 +1,17 @@
-"""Publish the installable-app whitelist to the web client.
+"""Publish the installable-app choice to the web client.
 
-Which applications may be installed as their own PWA is a tenant decision, not
-a code one: `bluefox_branding.scoped_app_modules` holds a comma-separated list
-of module names. Empty or absent means every application, which is what a fresh
-tenant gets.
+Which applications may be installed as their own PWA is a tenant decision, not a
+code one: see ``models/pwa_app.py``. The menu entry is decided in the browser, so
+the result rides along in the session info rather than costing a round trip
+every time the user menu opens.
 
-The list has to reach the browser because the decision is made in the user
-menu, so it rides along in the session info rather than costing a round trip
-every time the menu opens.
+``scoped_app_restricted`` false means every application, which is what a fresh
+tenant gets. True with an empty ``scoped_app_menus`` (the allowed tiles' root
+menu ids) means none: the two keys cannot be folded into one list, an empty list
+would read as "all".
 """
 
 from odoo import models
-
-SCOPED_APP_MODULES_PARAM = "bluefox_branding.scoped_app_modules"
 
 
 class IrHttp(models.AbstractModel):
@@ -20,10 +19,7 @@ class IrHttp(models.AbstractModel):
 
     def session_info(self):
         info = super().session_info()
-        raw = self.env["ir.config_parameter"].sudo().get_param(
-            SCOPED_APP_MODULES_PARAM, ""
-        )
-        info["scoped_app_modules"] = [
-            name.strip() for name in (raw or "").split(",") if name.strip()
-        ]
+        allowed = self.env["bluefox_branding.pwa_app"]._allowed_menu_ids(self.env.user)
+        info["scoped_app_restricted"] = allowed is not None
+        info["scoped_app_menus"] = sorted(allowed or ())
         return info

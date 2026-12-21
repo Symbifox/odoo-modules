@@ -145,3 +145,112 @@ msgstr "écrivez-nous à"
 #: model_terms:ir.ui.view,arch_db:bluefox_branding.account_security_setting_update
 msgid "your account"
 msgstr "votre compte"
+
+#. module: bluefox_branding
+#: model:ir.model,name:bluefox_branding.model_bluefox_branding_pwa_app
+msgid "Installable app (PWA)"
+msgstr "Appli installable (PWA)"
+
+#. module: bluefox_branding
+#: model:ir.actions.act_window,name:bluefox_branding.action_pwa_app
+#: model:ir.actions.server,name:bluefox_branding.action_pwa_app_open
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.pwa_app_view_list
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.pwa_app_view_search
+msgid "Installable apps"
+msgstr "Applis installables"
+
+#. module: bluefox_branding
+#: model:ir.model.fields,field_description:bluefox_branding.field_bluefox_branding_pwa_app__menu_id
+msgid "App"
+msgstr "Appli"
+
+#. module: bluefox_branding
+#: model:ir.model.fields,field_description:bluefox_branding.field_bluefox_branding_pwa_app__name
+msgid "App name"
+msgstr "Nom de l'appli"
+
+#. module: bluefox_branding
+#: model:ir.model.fields,field_description:bluefox_branding.field_bluefox_branding_pwa_app__web_icon_data
+msgid "Icon"
+msgstr "Icône"
+
+#. module: bluefox_branding
+#: model:ir.model.fields,field_description:bluefox_branding.field_bluefox_branding_pwa_app__module
+msgid "Module"
+msgstr "Module"
+
+#. module: bluefox_branding
+#: model:ir.model.fields,help:bluefox_branding.field_bluefox_branding_pwa_app__module
+msgid "Module that owns the app's tile. It is what identifies the app once installed."
+msgstr "Module à qui appartient la tuile de l'appli. C'est lui qui identifie l'appli une fois installée."
+
+#. module: bluefox_branding
+#: model:ir.model.fields,field_description:bluefox_branding.field_bluefox_branding_pwa_app__installable
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.pwa_app_view_search
+msgid "Installable"
+msgstr "Installable"
+
+#. module: bluefox_branding
+#: model:ir.model.fields,help:bluefox_branding.field_bluefox_branding_pwa_app__installable
+msgid "Offer this app as its own installable app, in the user menu."
+msgstr "Offrir cette appli comme application installable à part, dans le menu de l'usager."
+
+#. module: bluefox_branding
+#: model:ir.model.fields,field_description:bluefox_branding.field_bluefox_branding_pwa_app__group_ids
+msgid "Only for"
+msgstr "Réservée à"
+
+#. module: bluefox_branding
+#: model:ir.model.fields,help:bluefox_branding.field_bluefox_branding_pwa_app__group_ids
+msgid "Leave empty to offer the app to everyone who sees it. Otherwise, only members of one of these groups can install and open it."
+msgstr "Laisser vide pour offrir l'appli à tous ceux qui la voient. Sinon, seuls les membres d'un de ces groupes peuvent l'installer et l'ouvrir."
+
+#. module: bluefox_branding
+#: model:ir.model.constraint,message:bluefox_branding.constraint_bluefox_branding_pwa_app_menu_unique
+msgid "An app can only be listed once."
+msgstr "Une appli ne peut figurer qu'une fois dans la liste."
+
+#. module: bluefox_branding
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.pwa_app_view_list
+msgid "Everyone who sees the app"
+msgstr "Tous ceux qui voient l'appli"
+
+#. module: bluefox_branding
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.pwa_app_view_search
+msgid "Not installable"
+msgstr "Non installable"
+
+#. module: bluefox_branding
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.pwa_app_view_search
+msgid "Limited to groups"
+msgstr "Réservée à des groupes"
+
+#. module: bluefox_branding
+#: model_terms:ir.actions.act_window,help:bluefox_branding.action_pwa_app
+msgid "No app to choose from"
+msgstr "Aucune appli à choisir"
+
+#. module: bluefox_branding
+#: model_terms:ir.actions.act_window,help:bluefox_branding.action_pwa_app
+msgid "Each app tile of the main menu appears here once Settings opens this list."
+msgstr "Chaque tuile du menu principal apparaît ici dès que les Réglages ouvrent cette liste."
+
+#. module: bluefox_branding
+#: model:ir.model.fields,field_description:bluefox_branding.field_res_config_settings__bluefox_scoped_app_restrict
+msgid "Choose the installable apps"
+msgstr "Choisir les applis installables"
+
+#. module: bluefox_branding
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.res_config_settings_view_form_branding
+msgid "Installable apps (PWA)"
+msgstr "Applis installables (PWA)"
+
+#. module: bluefox_branding
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.res_config_settings_view_form_branding
+msgid "Off: every app can be installed on its own from the user menu. On: only the apps ticked in the list, and only for the groups chosen there."
+msgstr "Désactivé : chaque appli peut s'installer à part depuis le menu de l'usager. Activé : seulement les applis cochées dans la liste, et seulement pour les groupes qui y sont choisis."
+
+#. module: bluefox_branding
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.res_config_settings_view_form_branding
+msgid "Choose the apps"
+msgstr "Choisir les applis"

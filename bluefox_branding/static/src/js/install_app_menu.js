@@ -10,9 +10,14 @@ import { session } from "@web/session";
  * any module as its own installable PWA, with its own scope, name and icon)
  * and then gates the user-menu entry on a hardcoded list of three actionPaths:
  * barcode, field-service, shop-floor. Its own comment says the feature works
- * for all apps and the list can grow. This replaces that list with a tenant
- * setting, `bluefox_branding.scoped_app_modules`, delivered in the session.
- * Empty means every application, which is what a fresh tenant gets.
+ * for all apps and the list can grow. This replaces that list with the tenant's
+ * choice (Settings, "Installable apps"; `models/pwa_app.py`), resolved for the
+ * current user's groups and delivered in the session:
+ * `scoped_app_restricted` false means every application, which is what a fresh
+ * tenant gets; true means only the tiles in `scoped_app_menus` (root menu ids),
+ * possibly none. The server enforces the same choice on the install page, the
+ * manifest and every load of the installed app, reading the tile from the path
+ * built below, so this only decides what the menu offers.
  *
  * Three details Odoo's version can afford to skip and this one cannot:
  *
@@ -57,8 +62,8 @@ function installBrandedPWAItem(env) {
     if (!appId || !target) {
         return item;
     }
-    const allowed = session.scoped_app_modules || [];
-    if (allowed.length && !allowed.includes(appId)) {
+    const allowed = session.scoped_app_menus || [];
+    if (session.scoped_app_restricted && !allowed.includes(currentApp.id)) {
         return item;
     }
     item.description = _t("Install %s", currentApp.name);

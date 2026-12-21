@@ -21,6 +21,9 @@ class TestBarreDeTitre(HttpCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.societe = cls.env.company
+        # Le manifeste d'une appli peut être refusé depuis 18.0.3.36.0 : ces essais
+        # portent sur la couleur, pas sur le choix des applis installables.
+        cls.env['ir.config_parameter'].sudo().set_param('bluefox_branding.scoped_app_restrict', False)
         cls.autre = cls.env['res.company'].create({'name': 'Essai barre de titre'})
         cls.usager = new_test_user(
             cls.env, login='essai.barre', password=MOT_DE_PASSE, groups='base.group_user',

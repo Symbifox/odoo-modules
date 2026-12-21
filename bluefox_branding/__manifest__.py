@@ -112,7 +112,16 @@
     #   (téléphone) elle débordait. Pas de coupure des mots longs sur la cellule du corps :
     #   héritée par tous les tableaux du contenu, elle coupait des mots au bureau.
     #   L'attribut width="600" reste (xpaths d'autres modules, détecteurs de coquille).
-    "version": "18.0.3.35.1",
+    # 18.0.3.36.0: le choix des applis installables en PWA passe du paramètre
+    #   texte `bluefox_branding.scoped_app_modules` (masquait l'entrée du menu, pour tout
+    #   le monde) à un écran des Réglages (« Applis installables (PWA) ») : une ligne par
+    #   tuile, cochée ou non, réservée ou non à des groupes. Le serveur lit la tuile dans
+    #   le chemin (jamais dans `app_id`) et applique le choix à la page d'installation et
+    #   au manifeste (404) et à chaque chargement d'une appli installée, d'avant compris
+    #   (renvoi vers `/odoo/…`). Un chemin qui n'ouvre aucune tuile (bornes d'Odoo) n'est
+    #   pas bridé. La migration reprend l'ancienne liste et laisse le paramètre en place.
+    #   Contrôleur neuf (`controllers/home.py`) : redémarrer le conteneur après le `-u`.
+    "version": "18.0.3.36.0",
     "category": "Tools",
     "summary": "White-label branding panel + branded email templates",
     "description": """
@@ -152,12 +161,14 @@
         "l10n_ca",  # for views/report_layout_overrides.xml inheriting l10n_ca_external_layout_folder
     ],
     "data": [
+        "security/ir.model.access.csv",
         "data/mail_layout_override.xml",
         "data/mail_layout_relais.xml",
         "data/mail_layout_light.xml",
         "data/avis_bouton_marque.xml",
         "data/auth_mail_overrides.xml",
         "data/bf_onboarding.xml",
+        "views/pwa_app_views.xml",
         "views/res_config_settings_views.xml",
         "views/webclient_brand_icon.xml",
         "views/brand_css_variables.xml",

@@ -82,6 +82,11 @@ class ResConfigSettings(models.TransientModel):
         readonly=False,
         sanitize=False,
     )
+    # Applis installables (PWA) : see models/pwa_app.py.
+    bluefox_scoped_app_restrict = fields.Boolean(
+        string="Choose the installable apps",
+        config_parameter="bluefox_branding.scoped_app_restrict",
+    )
     company_website = fields.Char(
         related="company_id.website",
         readonly=False,

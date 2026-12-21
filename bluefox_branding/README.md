@@ -25,6 +25,9 @@ marque**.
 - **Typographie** — company font (Lexend by default, via `bf_lexend`).
 - **Courriels brandés** — email tagline, custom footer HTML, default
   signature, and optional privacy / terms links.
+- **Installable apps (PWA)** — which apps can be installed on their own from
+  the user menu, and by which groups (off by default: every app). See
+  "Choosing which apps can be installed" below.
 
 All fields are stored on `res.company` and read at render time, so switching
 the active company re-skins the UI on the next page load and re-brands the
@@ -146,6 +149,48 @@ scope to and keeps Odoo's whole-backend install.
 
 > A controller change only enters the routing map on container restart; the
 > `-u` alone ships the JS half.
+
+### Choosing which apps can be installed, and by whom (v18.0.3.36.0)
+
+**Settings → General Settings → Identité de marque → Installable apps (PWA).**
+Off (the default, and what Odoo does): every app can be installed on its own
+from the user menu. On: only the apps ticked in **Choose the apps**, one line
+per tile of the main menu, each optionally limited to some groups (empty =
+everyone who sees the tile). The list adds the tiles of newly installed modules
+each time Settings opens it; they arrive unticked, and a tile with no line yet
+counts as unticked.
+
+The rule is per tile, and the server reads the tile from the scoped path, never
+from `app_id`: the menu entry installs `scoped_app/<root action path>` or
+`scoped_app/action-<root action id>`, so the path's first segment names the tile.
+
+| Where | Not offered to this user |
+|---|---|
+| User menu, "Install <app>" | Odoo's whole-backend "Install App" instead |
+| Install page `/scoped_app?app_id=…&path=…` | 404 (signed out: login first, then checked) |
+| Manifest `/web/manifest.scoped_app_manifest` | 404 |
+| Any page load of an installed app, `/scoped_app/…` | sent to the same page in the full web client (`/odoo/…`) |
+
+The last row covers apps installed before this version too: nothing in the
+installed app needs to change. Navigating inside the app does not reach the
+server; the next launch or reload does.
+
+A scoped path that opens no tile is not gated. That is how Odoo's own kiosks
+and desks install themselves (Events registration desk, Attendances kiosk, Point
+of Sale, self-order): they have no line on the screen.
+
+This decides what the home screen offers, not what anyone can see. An app no
+longer offered still opens in the full web client for whoever its menu groups
+and access rules allow.
+
+The former comma-separated parameter `bluefox_branding.scoped_app_modules` is
+carried over by the migration (switch on, every tile of those modules ticked; a
+module whose tile is archived is logged and dropped) and then no longer read. It
+stays in place: going back to 18.0.3.35.1 restores the list as it was at the
+upgrade, not later edits. Go back by restoring the database with the code: the
+Settings view of this version names a field the older code does not have.
+
+> Controllers changed (`home.py` is new): restart the container after the `-u`.
 
 > Already-installed PWAs recolor and re-icon lazily — Chrome re-reads the
 > manifest within about a day; reinstalling is immediate.
@@ -384,10 +429,21 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-07, this version converts automatically to
+- **Change Date**: on 2028-12-21, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Changelog
+
+### 18.0.3.36.0
+
+Choosing the installable apps moves from the free-text parameter
+`bluefox_branding.scoped_app_modules` (which only hid the menu entry, for everyone) to a
+Settings screen, **Installable apps (PWA)**: one line per tile, ticked or not, optionally
+limited to groups. The server now enforces the choice on the install page, the manifest
+(404) and every page load of an installed app, including apps installed before the upgrade
+(sent to `/odoo/…`). It reads the tile from the scoped path, never from `app_id`, and leaves
+paths that open no tile (Odoo's kiosks and desks) alone. The migration carries the old list
+over and leaves the parameter in place. New controller: restart the container after the `-u`.
 
 ### 18.0.3.35.1
 

@@ -78,6 +78,15 @@
                         </div>
                     </setting>
 
+                    <setting id="bluefox_branding_pwa_apps" string="Installable apps (PWA)"
+                             help="Off: every app can be installed on its own from the user menu. On: only the apps ticked in the list, and only for the groups chosen there.">
+                        <field name="bluefox_scoped_app_restrict"/>
+                        <div class="mt8" invisible="not bluefox_scoped_app_restrict">
+                            <button name="%(bluefox_branding.action_pwa_app_open)d" type="action"
+                                    string="Choose the apps" icon="oi-arrow-right" class="btn-link"/>
+                        </div>
+                    </setting>
+
                     <setting string="Courriels brandés"
                              help="Texte additionnel injecté dans le gabarit de courriel brandé (bf_mail_layout).">
                         <div class="row mt16">

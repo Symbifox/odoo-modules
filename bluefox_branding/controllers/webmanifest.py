@@ -18,9 +18,11 @@ tenants, and the route is public so ``env.company`` is the public user's.
 """
 
 import json
+from urllib.parse import unquote
 
 from odoo import http
 from odoo.http import request
+
 from odoo.addons.web.controllers.webmanifest import WebManifest
 
 from .app_icons import (
@@ -85,7 +87,38 @@ class BrandedWebManifest(WebManifest):
     def _get_webmanifest(self):
         return _apply_brand(super()._get_webmanifest())
 
+    def _scoped_app_offered(self, path):
+        """Whether the user behind this request may install the app at ``path``.
+
+        Decided on the tiles the path opens, never on ``app_id``, which only
+        names the app and its icon (``models/pwa_app.py``). The install page and
+        the manifest are both fetched with the session (Odoo's page links the
+        manifest with ``crossorigin="use-credentials"``), so the groups chosen in
+        Settings apply to them. A request without a session is the public user,
+        who only gets the tiles offered to everyone.
+        """
+        # Odoo unquotes ``path`` once more before using it; so must the check, or a
+        # double-encoded path would be read as something else than what is served.
+        return request.env["bluefox_branding.pwa_app"]._path_allowed(
+            unquote(path or ''), request.env.user
+        )
+
+    @http.route()
+    def scoped_app(self, app_id, path='', app_name=''):
+        if not self._scoped_app_offered(path):
+            # Signed out, the app may still be offered to the user once known.
+            if request.env.user._is_public():
+                return request.redirect_query(
+                    '/web/login', query={'redirect': request.httprequest.full_path},
+                    code=303,
+                )
+            raise request.not_found()
+        return super().scoped_app(app_id, path=path, app_name=app_name)
+
+    @http.route()
     def scoped_app_manifest(self, app_id, path, app_name=''):
+        if not self._scoped_app_offered(path):
+            raise request.not_found()
         # The values are inline in the parent route body, so patch its JSON
         # response rather than duplicating the manifest construction.
         response = super().scoped_app_manifest(app_id, path, app_name=app_name)
@@ -151,8 +184,8 @@ class BrandedWebManifest(WebManifest):
     def brand_app_icon(self, app_id, size, purpose=None, **kwargs):
         """Serve an application's own icon, squared and sized, for a manifest.
 
-        Public on purpose: the manifest itself is fetched without a session, and
-        a browser fetches the icons it names the same way.
+        Public on purpose: a browser fetches the icons a manifest names without
+        a session.
 
         ``size`` is checked against the list this module advertises so the route
         cannot become an image resizer for arbitrary dimensions, and every path

@@ -145,3 +145,112 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:bluefox_branding.account_security_setting_update
 msgid "your account"
 msgstr ""
+
+#. module: bluefox_branding
+#: model:ir.model,name:bluefox_branding.model_bluefox_branding_pwa_app
+msgid "Installable app (PWA)"
+msgstr ""
+
+#. module: bluefox_branding
+#: model:ir.actions.act_window,name:bluefox_branding.action_pwa_app
+#: model:ir.actions.server,name:bluefox_branding.action_pwa_app_open
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.pwa_app_view_list
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.pwa_app_view_search
+msgid "Installable apps"
+msgstr ""
+
+#. module: bluefox_branding
+#: model:ir.model.fields,field_description:bluefox_branding.field_bluefox_branding_pwa_app__menu_id
+msgid "App"
+msgstr ""
+
+#. module: bluefox_branding
+#: model:ir.model.fields,field_description:bluefox_branding.field_bluefox_branding_pwa_app__name
+msgid "App name"
+msgstr ""
+
+#. module: bluefox_branding
+#: model:ir.model.fields,field_description:bluefox_branding.field_bluefox_branding_pwa_app__web_icon_data
+msgid "Icon"
+msgstr ""
+
+#. module: bluefox_branding
+#: model:ir.model.fields,field_description:bluefox_branding.field_bluefox_branding_pwa_app__module
+msgid "Module"
+msgstr ""
+
+#. module: bluefox_branding
+#: model:ir.model.fields,help:bluefox_branding.field_bluefox_branding_pwa_app__module
+msgid "Module that owns the app's tile. It is what identifies the app once installed."
+msgstr ""
+
+#. module: bluefox_branding
+#: model:ir.model.fields,field_description:bluefox_branding.field_bluefox_branding_pwa_app__installable
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.pwa_app_view_search
+msgid "Installable"
+msgstr ""
+
+#. module: bluefox_branding
+#: model:ir.model.fields,help:bluefox_branding.field_bluefox_branding_pwa_app__installable
+msgid "Offer this app as its own installable app, in the user menu."
+msgstr ""
+
+#. module: bluefox_branding
+#: model:ir.model.fields,field_description:bluefox_branding.field_bluefox_branding_pwa_app__group_ids
+msgid "Only for"
+msgstr ""
+
+#. module: bluefox_branding
+#: model:ir.model.fields,help:bluefox_branding.field_bluefox_branding_pwa_app__group_ids
+msgid "Leave empty to offer the app to everyone who sees it. Otherwise, only members of one of these groups can install and open it."
+msgstr ""
+
+#. module: bluefox_branding
+#: model:ir.model.constraint,message:bluefox_branding.constraint_bluefox_branding_pwa_app_menu_unique
+msgid "An app can only be listed once."
+msgstr ""
+
+#. module: bluefox_branding
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.pwa_app_view_list
+msgid "Everyone who sees the app"
+msgstr ""
+
+#. module: bluefox_branding
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.pwa_app_view_search
+msgid "Not installable"
+msgstr ""
+
+#. module: bluefox_branding
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.pwa_app_view_search
+msgid "Limited to groups"
+msgstr ""
+
+#. module: bluefox_branding
+#: model_terms:ir.actions.act_window,help:bluefox_branding.action_pwa_app
+msgid "No app to choose from"
+msgstr ""
+
+#. module: bluefox_branding
+#: model_terms:ir.actions.act_window,help:bluefox_branding.action_pwa_app
+msgid "Each app tile of the main menu appears here once Settings opens this list."
+msgstr ""
+
+#. module: bluefox_branding
+#: model:ir.model.fields,field_description:bluefox_branding.field_res_config_settings__bluefox_scoped_app_restrict
+msgid "Choose the installable apps"
+msgstr ""
+
+#. module: bluefox_branding
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.res_config_settings_view_form_branding
+msgid "Installable apps (PWA)"
+msgstr ""
+
+#. module: bluefox_branding
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.res_config_settings_view_form_branding
+msgid "Off: every app can be installed on its own from the user menu. On: only the apps ticked in the list, and only for the groups chosen there."
+msgstr ""
+
+#. module: bluefox_branding
+#: model_terms:ir.ui.view,arch_db:bluefox_branding.res_config_settings_view_form_branding
+msgid "Choose the apps"
+msgstr ""
