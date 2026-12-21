@@ -20,6 +20,8 @@
     <t t-out="object.name"/>
 </h2>
 
+<t t-set="meeting_page" t-value="object._bf_meeting_page_url()"/>
+<t t-set="meeting_place" t-value="object._bf_meeting_place()"/>
 <p style="font-size:13px; color:#6B7280; margin:0 0 20px 0;">
     <t t-if="object.date">
         <t t-set="is_placeholder" t-value="object.date.hour == 0 and object.date.minute == 0 and object.date.second == 0"/>
@@ -34,10 +36,16 @@
     <t t-if="object.duration_planned">
         &#160;·&#160; <strong style="color:#374151;">Planned duration:</strong> <t t-out="object.duration_planned"/> min
     </t>
-    <t t-if="object.location">
-        &#160;·&#160; <strong style="color:#374151;">Location:</strong> <t t-out="object._bf_linkify(object.location)"/>
+    <t t-if="meeting_place">
+        &#160;·&#160; <strong style="color:#374151;">Location:</strong> <t t-out="object._bf_linkify(meeting_place)"/>
     </t>
-    <t t-if="object.videocall_location">
+    <t t-if="meeting_page">
+        &#160;·&#160; <a t-att-href="meeting_page" target="_blank" rel="noopener noreferrer" style="color:#374151; font-weight:600; white-space:nowrap;">Meeting page</a>
+    </t>
+    <t t-elif="object._bf_is_bare_url(object.videocall_location)">
+        &#160;·&#160; <strong style="color:#374151;">Video link:</strong> <a t-att-href="object.videocall_location.strip()" target="_blank" rel="noopener noreferrer" style="white-space:nowrap;">Join the call</a>
+    </t>
+    <t t-elif="object.videocall_location">
         &#160;·&#160; <strong style="color:#374151;">Video link:</strong> <t t-out="object._bf_linkify(object.videocall_location)"/>
     </t>
 </p>
@@ -48,6 +56,11 @@
 <p style="font-size:16px; line-height:26px; color:#374151; margin:0 0 20px 0;">
     Here is the agenda for the upcoming meeting.
 </p>
+<t t-if="meeting_page">
+<p style="font-size:14px; line-height:22px; color:#6B7280; margin:0 0 20px 0;">
+    The meeting page gathers the video-call link, the agenda and, once written, the minutes.
+</p>
+</t>
 
 <!-- Renvoi : ce qui a changé depuis la copie que
      les destinataires tiennent déjà. Rendu vide

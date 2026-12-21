@@ -245,11 +245,13 @@
                                     <t t-out="data['date_display']"/>
                                 </div>
                             </div>
-                            <t t-if="doc.location">
+                            <t t-set="meeting_page" t-value="doc._bf_meeting_page_url()"/>
+                            <t t-set="meeting_place" t-value="doc._bf_meeting_place()"/>
+                            <t t-if="meeting_place">
                                 <div class="ma-meta-item">
                                     <div class="ma-meta-label">Location</div>
                                     <div class="ma-meta-value">
-                                        <t t-out="doc._bf_linkify(doc.location)"/>
+                                        <t t-out="doc._bf_linkify(meeting_place)"/>
                                     </div>
                                 </div>
                             </t>
@@ -264,7 +266,18 @@
                         </div>
                         <!-- Le lien de visio sur sa propre ligne : en cellule du tableau
                              d'en-tête, une adresse longue s'écrasait en colonne. -->
-                        <t t-if="doc.videocall_location">
+                        <!-- La page du rendez-vous remplace le lien de visio : elle mène
+                             à la salle, et à l'OdJ et au compte rendu. Sur
+                             papier, l'adresse reste écrite en entier. -->
+                        <t t-if="meeting_page">
+                            <div class="ma-meta" style="padding-top: 0;">
+                                <div class="ma-meta-label">Meeting page</div>
+                                <div class="ma-meta-value" style="font-size: 11pt; word-break: break-all;">
+                                    <t t-out="doc._bf_linkify(meeting_page)"/>
+                                </div>
+                            </div>
+                        </t>
+                        <t t-elif="doc.videocall_location">
                             <div class="ma-meta" style="padding-top: 0;">
                                 <div class="ma-meta-label">Video link</div>
                                 <div class="ma-meta-value" style="font-size: 11pt; word-break: break-all;">

@@ -99,6 +99,38 @@ def unfold_location(value):
     return valeur, ''
 
 
+# Ce qu'un lieu dit d'une salle virtuelle sans nommer aucun endroit. À côté du
+# lien de visio ou de la page du rendez-vous, il ne fait que les répéter
+# (« Nextcloud Talk — <salle> » à côté du lien de la salle).
+LIEUX_VIRTUELS = frozenset({
+    'nextcloud talk', 'talk', 'visio', 'visioconférence', 'vidéoconférence',
+    'en ligne', 'online', 'video call', 'videoconference', 'zoom', 'teams',
+    'microsoft teams', 'google meet', 'jitsi', 'jitsi meet',
+})
+
+
+def place_without_links(location, links):
+    """Le lieu à montrer à côté de `links` (lien de visio, page), sans les répéter.
+
+    * une adresse seule, ou repliée (« texte — adresse ») qui est l'un des
+      liens, sort du lieu ; une AUTRE adresse reste, avec son texte ;
+    * ce qui reste du lieu sort aussi s'il ne nomme qu'une salle virtuelle
+      (« Nextcloud Talk ») et qu'un lien est montré à côté ;
+    * sans aucun lien à côté, le lieu reste tel qu'il est écrit.
+    """
+    valeur = (location or '').strip()
+    liens = {(lien or '').strip() for lien in links if lien}
+    liens.discard('')
+    if not valeur or not liens:
+        return valeur
+    lieu, lien = unfold_location(valeur)
+    if lien and lien not in liens:
+        return valeur
+    if lieu.strip().rstrip(' :').lower() in LIEUX_VIRTUELS:
+        return ''
+    return lieu
+
+
 def linkify_text(text):
     """Du texte brut en HTML sûr, ses adresses web devenues des liens.
 

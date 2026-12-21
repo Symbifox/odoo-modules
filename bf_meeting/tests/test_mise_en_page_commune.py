@@ -283,6 +283,13 @@ class TestMigrationCoquille(TransactionCase):
         self.env['ir.module.module']._load_module_terms(['bf_meeting'], ['fr_CA'])
         francais = self._valeurs(self.env.ref('bf_meeting.meeting_agenda_mail_template')).get('fr_CA')
         self.assertTrue(francais, "le français du courriel doit exister en fr_CA")
+        # 18.0.3.82.0 y remplace le lien de visio par la page du rendez-vous.
+        page = importlib.util.spec_from_file_location(
+            'bf_meeting_mig_3_82_0', DONNEES.parent.parent / 'migrations' / '18.0.3.82.0'
+            / 'post-migrate.py')
+        mig_3_82 = importlib.util.module_from_spec(page)
+        page.loader.exec_module(mig_3_82)
+        francais = mig_3_82.defaire(francais, 'bf_meeting.meeting_agenda_mail_template', 'fr_CA')
         # 18.0.3.72.0 y ajoute la section Documents, absente de la 3.62.2.
         documents = importlib.util.spec_from_file_location(
             'bf_meeting_mig_3_72_0', DONNEES.parent.parent / 'migrations' / '18.0.3.72.0'

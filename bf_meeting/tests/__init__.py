@@ -31,3 +31,4 @@ from . import test_courriel_telephone
 from . import test_passe_gen_visible
 from . import test_temps_de_parole
 from . import test_temps_de_parole_exact
+from . import test_page_du_rendez_vous

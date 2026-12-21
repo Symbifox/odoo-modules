@@ -55,6 +55,17 @@ def _load_migration():
     return module
 
 
+def _load_migration_82():
+    """La 18.0.3.82.0 a récrit le même bloc : les essais de la 77.0
+    ramènent d'abord le corps livré à sa forme d'avant la 82.0."""
+    path = (Path(__file__).resolve().parent.parent
+            / "migrations" / "18.0.3.82.0" / "post-migrate.py")
+    spec = importlib.util.spec_from_file_location("bf_meeting_mig_3_82_0", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def _quand(**delta):
     return fields.Datetime.to_string(fields.Datetime.now() + timedelta(**delta))
 
@@ -278,8 +289,11 @@ class TestLiensCliquables(TransactionCase):
         self.assertEqual(pdf.count(_lien(URL)), 2)
         self.assertIn('href="https://b.test"', pdf)
         cr.videocall_location = VISIO
-        self.assertIn('Lien de visio :', str(self._courriel(cr, 'fr_CA')))
-        self.assertIn(_lien(VISIO), str(self._courriel(cr, 'fr_CA')))
+        # Sans page du rendez-vous, le lien de visio part en lien court.
+        corps = str(self._courriel(cr, 'fr_CA'))
+        self.assertIn('Lien de visio :', corps)
+        self.assertIn('href="%s"' % VISIO, corps)
+        self.assertIn('>Rejoindre la visio</a>', corps)
 
     # -- lieu et lien de visio -------------------------------------------
 
@@ -390,12 +404,15 @@ class TestLiensCliquables(TransactionCase):
 
     def test_courriel_et_pdf_de_l_odj(self):
         odj = self._odj(location='Salle 3', videocall_location=VISIO)
+        # Sans page du rendez-vous : lien court vers la salle.
         fr = str(self._courriel(odj, 'fr_CA'))
         self.assertIn('Lien de visio :', fr)
-        self.assertIn(_lien(VISIO), fr)
+        self.assertIn('href="%s"' % VISIO, fr)
+        self.assertIn('>Rejoindre la visio</a>', fr)
         en = str(self._courriel(odj, 'en_US'))
         self.assertIn('Video link:', en)
-        self.assertIn(_lien(VISIO), en)
+        self.assertIn('href="%s"' % VISIO, en)
+        self.assertIn('>Join the call</a>', en)
         pdf = self._pdf(odj)
         self.assertIn(_lien(VISIO), pdf)
         self.assertIn('Lien de visio', pdf)
@@ -468,7 +485,7 @@ class TestLiensCliquables(TransactionCase):
             self.env.flush_all()
             self.env.cr.execute("SELECT body_html ->> 'fr_CA' FROM mail_template WHERE id = %s",
                                 [template.id])
-            livre = self.env.cr.fetchone()[0]
+            livre = _load_migration_82().defaire(self.env.cr.fetchone()[0], xmlid, 'fr_CA')
             self.assertIn('_bf_linkify', livre)
             avant = livre
             if visio:

@@ -1,6 +1,6 @@
-from odoo import api, models
+from odoo import api, fields, models
 
-from .linkify import is_bare_url, linkify_html, linkify_text
+from .linkify import is_bare_url, linkify_html, linkify_text, place_without_links
 
 # Les modes où une adresse est une salle virtuelle. En présentiel ou au
 # téléphone, une adresse seule au lieu est un plan d'accès ou une page de
@@ -40,7 +40,44 @@ class BfMeetingLinkMixin(models.AbstractModel):
     _name = 'bf.meeting.link.mixin'
     _description = 'Adresses web de rencontre (socle)'
 
+    # La page du rendez-vous : une page par rencontre, qui réunit le
+    # lien de visio, l'OdJ et le compte rendu. Elle vient de bf_meeting_landing,
+    # qui surcharge `_bf_meeting_page_url` ; sans lui, le champ reste vide et les
+    # courriels gardent le lien de visio. Jamais stockée : elle suit la rencontre
+    # liée et l'interrupteur de la page, et une série ne la recopie pas.
+    # Qui lit l'OdJ ou le compte rendu est réputé invité : la page s'affiche donc à quiconque lit la fiche.
+    meeting_page_url = fields.Char(
+        string='Page du rendez-vous',
+        compute='_compute_meeting_page_url',
+        help="La page de la rencontre : lien de visio, ordre du jour et compte rendu "
+             "une fois produit. Les courriels d'ordre du jour et de compte rendu y "
+             "renvoient.",
+    )
+
     # ------------------------------------------------------------------ rendu
+
+    def _bf_meeting_page_url(self):
+        """L'adresse de la page du rendez-vous, ou False (surchargée par
+        bf_meeting_landing)."""
+        self.ensure_one()
+        return False
+
+    @api.depends('calendar_event_id')
+    def _compute_meeting_page_url(self):
+        for rec in self:
+            rec.meeting_page_url = (rec.id and rec._bf_meeting_page_url()) or False
+
+    def _bf_meeting_place(self):
+        """Le lieu des courriels et du PDF, sans la salle ni la page qu'ils montrent
+        déjà à côté."""
+        self.ensure_one()
+        return place_without_links(
+            self.location, [self.videocall_location, self._bf_meeting_page_url()])
+
+    @staticmethod
+    def _bf_is_bare_url(text):
+        """Vrai si le texte n'est qu'une adresse web (gabarits)."""
+        return is_bare_url(text)
 
     def _bf_linkify(self, text):
         """Le texte, échappé, ses adresses web devenues des liens (gabarits)."""

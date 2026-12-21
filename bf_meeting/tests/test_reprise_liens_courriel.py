@@ -38,13 +38,16 @@ class TestRepriseLiensCourriel(TransactionCase):
         super().setUpClass()
         cls.m770 = _charger('18.0.3.77.0', 'bf_meeting_mig_3_77_0_essai')
         cls.m775 = _charger('18.0.3.77.5', 'bf_meeting_mig_3_77_5_essai')
+        cls.m820 = _charger('18.0.3.82.0', 'bf_meeting_mig_3_82_0_essai')
         cls.gabarit = cls.env.ref('bf_meeting.meeting_report_mail_template')
 
     def _corps_d_avant_77_0(self):
         """Le corps source, ramené à ce qu'une base passée par la 72.2 portait."""
         self.env.cr.execute("SELECT body_html ->> 'en_US' FROM mail_template WHERE id = %s",
                             [self.gabarit.id])
-        corps = self.env.cr.fetchone()[0]
+        # La 82.0 a récrit ce bloc depuis : revenir à sa forme d'avant.
+        corps = self.m820.defaire(self.env.cr.fetchone()[0],
+                                  'bf_meeting.meeting_report_mail_template', 'en_US')
         bloc = self.m770.BLOC_VISIO % self.m770.libelle_visio('en_US')
         self.assertEqual(corps.count(bloc), 1, "la source doit porter le lien de visio")
         corps = corps.replace(bloc, '')

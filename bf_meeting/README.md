@@ -346,6 +346,23 @@ The processor only sends the field to a database that knows it (`fields_get`),
 so the two can be upgraded in either order. A transcript uploaded as a text
 file, or a skipped or failed diarisation, has no segments.
 
+### Meeting page in agenda and report emails (v18.0.3.82.0)
+
+A computed field `meeting_page_url` on the agenda and the report holds the
+address of the meeting's page. It is filled by `bf_meeting_landing`, which
+overrides `_bf_meeting_page_url`; without that module it stays empty. It is
+never stored: it follows the linked meeting and the page's switch.
+
+- The agenda and report emails show a short « Page du rendez-vous » link where
+  they showed the raw video-call address, with one sentence saying what the
+  page gathers (the room, the agenda, the report).
+- The place no longer repeats the room (« Nextcloud Talk — <room> » next to
+  the room's link): `place_without_links`.
+- Without a page, the video-call link becomes a short « Rejoindre la visio »
+  link.
+- The agenda PDF prints the page's address where it printed the video link.
+- A migration rewrites the stored fr_CA translation of both email templates.
+
 ## Installation
 
 ```bash
@@ -387,7 +404,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-20, this version converts automatically to
+- **Change Date**: on 2028-12-21, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Acknowledgements
