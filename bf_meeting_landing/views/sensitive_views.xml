@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The « Sensitive » box and what it changes. -->
+    <record id="calendar_event_form_sensitive" model="ir.ui.view">
+        <field name="name">calendar.event.form.bf_meeting_landing.sensitive</field>
+        <field name="model">calendar.event</field>
+        <field name="inherit_id" ref="calendar.view_calendar_event_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='videocall_location_div']" position="after">
+                <field name="bf_landing_on" invisible="1"/>
+                <field name="bf_landing_page_url" widget="CopyClipboardChar" invisible="not bf_landing_page_url"/>
+                <field name="bf_sensitive" readonly="not user_can_edit"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="meeting_agenda_form_sensitive" model="ir.ui.view">
+        <field name="name">meeting.agenda.form.bf_meeting_landing.sensitive</field>
+        <field name="model">meeting.agenda</field>
+        <field name="inherit_id" ref="bf_meeting.meeting_agenda_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <field name="bf_landing_sensitive" invisible="1"/>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not bf_landing_sensitive">
+                    Sensitive meeting: guests receive this agenda as a link to the meeting page, behind a code, without its content or its PDF.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="meeting_record_form_sensitive" model="ir.ui.view">
+        <field name="name">meeting.record.form.bf_meeting_landing.sensitive</field>
+        <field name="model">meeting.record</field>
+        <field name="inherit_id" ref="bf_meeting.meeting_record_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <field name="bf_landing_sensitive" invisible="1"/>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not bf_landing_sensitive">
+                    Sensitive meeting: guests receive this report as a link to the meeting page, behind a code, without its content or its PDF.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The recording on the meeting page. -->
+    <record id="meeting_record_form_recording" model="ir.ui.view">
+        <field name="name">meeting.record.form.bf_meeting_landing.recording</field>
+        <field name="model">meeting.record</field>
+        <field name="inherit_id" ref="bf_meeting.meeting_record_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='documents']" position="inside">
+                <group string="Recording on the meeting page" name="bf_recording">
+                    <field name="bf_recording_path" placeholder="/Recordings/Recorded Meetings/2026/…"/>
+                    <field name="bf_recording_on"/>
+                    <field name="bf_recording_live" invisible="1"/>
+                    <div colspan="2" class="text-muted" invisible="not bf_recording_live">
+                        Guests who opened the meeting page with their code watch this recording there, without a download button, once this report is the one the page shows (sent to every outside guest). Unticking removes the Nextcloud link.
+                    </div>
+                    <button name="action_bf_recording_forget" type="object" string="Forget the link"
+                            groups="base.group_system" invisible="not bf_recording_live"
+                            confirm="Nextcloud is not called: remove the link there by hand first. Forget it here?"
+                            class="btn-link" colspan="2"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_users_prefs_sensitive" model="ir.ui.view">
+        <field name="name">res.users.preferences.bf_meeting_landing.sensitive</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='tz']" position="after">
+                <field name="bf_landing_sensitive_preview" readonly="0" placeholder="Company setting"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_users_form_sensitive" model="ir.ui.view">
+        <field name="name">res.users.form.bf_meeting_landing.sensitive</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='preferences']//field[@name='tz']" position="after">
+                <field name="bf_landing_sensitive_preview" placeholder="Company setting"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -49,9 +49,11 @@ class _Outbox:
         return patch.object(Server, "build_email", build_email)
 
     def _marks(self):
+        # `or 0`: on a database with no queued email the mark would be False,
+        # and `id > False` matches nothing.
         return (
-            self.env["mail.message"].sudo().search([], order="id desc", limit=1).id,
-            self.env["mail.mail"].sudo().search([], order="id desc", limit=1).id,
+            self.env["mail.message"].sudo().search([], order="id desc", limit=1).id or 0,
+            self.env["mail.mail"].sudo().search([], order="id desc", limit=1).id or 0,
         )
 
     def _flush(self, marks):
@@ -197,7 +199,10 @@ class TestOutgoingEmails(_Outbox, TransactionCase):
         # Its real body, without its PDF (no attachment storage in tests).
         template = self.env.ref("bf_meeting.meeting_agenda_mail_template")
         body = template._render_field("body_html", agenda.ids)[agenda.id]
-        self.assertIn(ROOM, str(body))
+        # Since 18.0.1.3.0 the agenda email itself carries the page:
+        # whoever reads the agenda is deemed invited (decision of 2026-12-20).
+        self.assertIn(event._bf_landing_url(), str(body))
+        self.assertNotIn(ROOM, str(body))
         marks = self._marks()
         with self._spy():
             self.env["mail.mail"].sudo().create({
@@ -208,8 +213,9 @@ class TestOutgoingEmails(_Outbox, TransactionCase):
         for email in self._to_guest():
             self.assertIn(event._bf_landing_url(), email["body"])
             self.assertNotIn(ROOM, email["body"])
-        body, _ics, _messages = self._kept(marks, "meeting.agenda", agenda.id)
-        self.assertNotIn(ROUTE, body)
+        # The kept copy is no longer checked for the room: the agenda carries the
+        # page in Odoo too (test_page_dans_l_odj).
+        self.assertTrue(marks)
 
     def test_failed_sql_does_not_poison_the_queue(self):
         event = _event(self.env)
@@ -264,6 +270,10 @@ class TestBookingEmails(_Montage, _Outbox, HttpCase):
         for email in sent:
             self.assertIn(landing, email["body"])
             self.assertNotIn(SHORT, email["body"])
+            # Labelled as the page, never shown as an address.
+            self.assertTrue(any(label in email["body"] for label in (
+                "Page du rendez-vous", "Meeting page")), "label left as « video »")
+            self.assertNotIn(f">{landing}<", email["body"])
             self.assertTrue(email["ics"], "the confirmation left without its .ics")
             for ics in email["ics"]:
                 self.assertIn(landing, ics)

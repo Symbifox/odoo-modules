@@ -26,15 +26,22 @@ as the attachment that left, not the same bytes.
 """
 
 import logging
+import random
+import time
 from datetime import timedelta
 
 import pytz
-from babel.dates import format_date, format_time
+from babel.dates import format_datetime
+from psycopg2 import IntegrityError, OperationalError
+from werkzeug.utils import redirect
 
-from odoo import fields, http
+from odoo import fields, http, tools
 from odoo.http import content_disposition, request
 
+from odoo.addons.bf_meeting.controllers.main import MeetingContributionController
 from odoo.addons.bf_meeting_portal.controllers.portal import PortalMeeting
+
+from ..models.landing_access import mask, normalize, plain_paragraphs
 
 _logger = logging.getLogger(__name__)
 
@@ -44,6 +51,19 @@ LIVE_BEFORE = timedelta(minutes=15)
 # The trace of a sending precedes its snapshot by the time the send takes
 # (rendering and SMTP for a direct send). Older than this: not its trace.
 TRACE_SLACK = timedelta(minutes=10)
+
+# The recognised guest's cookie, valid on every meeting page.
+COOKIE = "bf_rencontre_invite"
+COOKIE_PATH = "/rencontre/"
+MAX_TOPIC = 200
+MAX_TEXT = 4000
+# What one guest may post in ten minutes, read in the database (every worker).
+POSTS_PER_10_MIN = 10
+TOPICS_PER_10_MIN = 5
+CHAT_SHOWN = 50
+_RANDOM = random.SystemRandom()
+NOTICES = ("sent", "wrong", "bad_email", "topic", "message", "rate", "forgot",
+           "closed", "empty", "down")
 
 
 def _hex(value, default):
@@ -83,6 +103,10 @@ class MeetingLanding(http.Controller):
     @http.route("/rencontre/<string:token>", type="http", auth="public",
                 methods=["GET"], sitemap=False)
     def meeting_landing(self, token, **kw):
+        notice = kw.get("m") if kw.get("m") in NOTICES else None
+        return self._render(token, notice=notice)
+
+    def _render(self, token, notice=None, step=None, email=""):
         event = request.env["calendar.event"]._bf_landing_from_token(token)
         if not event:
             return request.not_found()
@@ -90,6 +114,11 @@ class MeetingLanding(http.Controller):
         request.update_context(lang=lang)
         event = event.with_context(lang=lang)
         values = self._page_ctx(event, lang, token)
+        values["access"].update({
+            "notice": notice,
+            "step": step or "ask",
+            "email": email,
+        })
         response = request.render("bf_meeting_landing.landing_page", values)
         self._guard_headers(response)
         response.headers["X-Frame-Options"] = "DENY"
@@ -102,6 +131,8 @@ class MeetingLanding(http.Controller):
         agenda = self._agenda(event) if event else None
         if not agenda or not self._agenda_pdf_allowed(event, agenda):
             return request.not_found()
+        if event.bf_sensitive and not self._viewer(event, agenda, self._report(event)):
+            return request.not_found()
         return self._pdf("bf_meeting.action_report_meeting_agenda", agenda)
 
     @http.route("/rencontre/<string:token>/compte-rendu.pdf", type="http",
@@ -111,7 +142,235 @@ class MeetingLanding(http.Controller):
         report = self._report(event) if event else None
         if not report or not self._outside_guests(event):
             return request.not_found()
+        if event.bf_sensitive and not self._viewer(event, self._agenda(event), report):
+            return request.not_found()
         return self._pdf("bf_meeting.action_report_meeting_record", report)
+
+    # ------------------------------------------------------------
+    # Who is reading
+    # ------------------------------------------------------------
+
+    @staticmethod
+    def _allowed(event, agenda, report):
+        """The partners a code may go to: the meeting's attendees and the
+        recipients of the agenda and the report the page shows. Exact address
+        only: a colleague of the same company is not invited."""
+        partners = event.sudo().partner_ids
+        if agenda:
+            partners |= agenda.sudo().recipient_ids
+        if report:
+            partners |= report.sudo().report_recipient_ids
+        return partners.filtered(lambda p: normalize(p.email))
+
+    @classmethod
+    def _viewer(cls, event, agenda, report):
+        """The proven guest reading this page, or None.
+
+        - an internal user logged into Odoo who is among `_allowed`: their
+          login proves who they are;
+        - else a browser whose cookie proved, by a code, an allowed address.
+        """
+        allowed = cls._allowed(event, agenda, report)
+        user = request.env.user
+        if user and not user._is_public() and not user.share:
+            email = normalize(user.email)
+            if user.partner_id in allowed or (
+                    email and email in {normalize(p.email) for p in allowed}):
+                return {"partner": user.partner_id, "email": email, "via": "session"}
+        device = cls._device()
+        if device:
+            # An outside partner signs before an employee who shares the address
+            # (a shared mailbox): the guest must not post under a colleague's
+            # name.
+            partner = allowed.filtered(
+                lambda p: normalize(p.email) == device.email).sorted(
+                lambda p: (bool(p.user_ids.filtered(lambda u: not u.share)), p.id))[:1]
+            if partner:
+                return {"partner": partner, "email": device.email, "via": "device"}
+        return None
+
+    @staticmethod
+    def _device():
+        token = request.httprequest.cookies.get(COOKIE)
+        return request.env["bf.meeting.landing.device"].sudo()._recognise(token)
+
+    @http.route("/rencontre/<string:token>/identifier", type="http",
+                auth="public", methods=["POST"], sitemap=False)
+    def meeting_landing_identify(self, token, **kw):
+        """Ask for a code. The answer is the same whether the address is invited
+        or not: the page never tells who is."""
+        event = request.env["calendar.event"]._bf_landing_from_token(token)
+        if not event:
+            return request.not_found()
+        email = normalize((kw.get("email") or "")[:254])
+        if not email:
+            return self._render(token, notice="bad_email")
+        Otp = request.env["bf.meeting.landing.otp"].sudo()
+        if not Otp._queue_runs():
+            # Said to everyone, invited or not: it reveals nothing about the
+            # address, and spares a guest waiting for a code that cannot leave.
+            return self._render(token, notice="down")
+        allowed = self._allowed(event, self._agenda(event), self._report(event))
+        # The same short random wait for every address, invited or not: the
+        # code's email costs tens of milliseconds that would otherwise tell
+        # an invited address from another.
+        time.sleep(_RANDOM.uniform(0.15, 0.4))
+        try:
+            if email in {normalize(p.email) for p in allowed}:
+                request.env["bf.meeting.landing.otp"].sudo()._send(
+                    email, event, self._lang(event),
+                    ip=request.httprequest.remote_addr, resend=bool(kw.get("resend")))
+        except (IntegrityError, OperationalError):
+            raise  # Odoo replays: the limits rest on it
+        except Exception:
+            _logger.exception("bf_meeting_landing: access code for event %s", event.id)
+        return self._render(token, notice="sent", step="code", email=email)
+
+    @http.route("/rencontre/<string:token>/code", type="http",
+                auth="public", methods=["POST"], sitemap=False)
+    def meeting_landing_code(self, token, **kw):
+        event = request.env["calendar.event"]._bf_landing_from_token(token)
+        if not event:
+            return request.not_found()
+        email = normalize((kw.get("email") or "")[:254])
+        allowed = self._allowed(event, self._agenda(event), self._report(event))
+        ok = False
+        if email and email in {normalize(p.email) for p in allowed}:
+            ok = request.env["bf.meeting.landing.otp"].sudo()._check(
+                email, kw.get("code"), ip=request.httprequest.remote_addr)
+        if not ok:
+            return self._render(token, notice="wrong", step="code", email=email)
+        device_token = request.env["bf.meeting.landing.device"].sudo()._remember(
+            email, ip=request.httprequest.remote_addr)
+        response = redirect(f"/rencontre/{token}", code=303)
+        days = request.env["bf.meeting.landing.device"].sudo()._days()
+        response.set_cookie(
+            COOKIE, device_token, max_age=days * 24 * 3600, httponly=True,
+            secure=request.httprequest.is_secure, samesite="Lax", path=COOKIE_PATH)
+        return response
+
+    @http.route("/rencontre/<string:token>/oublier", type="http",
+                auth="public", methods=["POST"], sitemap=False)
+    def meeting_landing_forget(self, token, **kw):
+        """Forget this browser: its device dies, its cookie goes."""
+        device = self._device()
+        if device:
+            device.sudo().unlink()
+        response = redirect(f"/rencontre/{token}?m=forgot", code=303)
+        response.delete_cookie(COOKIE, path=COOKIE_PATH)
+        return response
+
+    def _guarded(self, token):
+        """(event, agenda, report, viewer) for a guest-only action, or None."""
+        event = request.env["calendar.event"]._bf_landing_from_token(token)
+        if not event:
+            return None
+        agenda, report = self._agenda(event), self._report(event)
+        viewer = self._viewer(event, agenda, report)
+        if not viewer:
+            return None
+        return event, agenda, report, viewer
+
+    @http.route("/rencontre/<string:token>/sujet", type="http",
+                auth="public", methods=["POST"], sitemap=False)
+    def meeting_landing_topic(self, token, **kw):
+        """Propose a topic for the agenda: the proven guest
+        only, signed with their name, pending the organizer's review."""
+        found = self._guarded(token)
+        if not found:
+            return request.not_found()
+        _event, agenda, _report, viewer = found
+        if not agenda or not agenda.contributions_open:
+            return redirect(f"/rencontre/{token}?m=closed", code=303)
+        name = (kw.get("name") or "").strip()[:MAX_TOPIC]
+        if not name:
+            return redirect(f"/rencontre/{token}?m=empty#sujet", code=303)
+        since = fields.Datetime.subtract(fields.Datetime.now(), minutes=10)
+        Topic = request.env["meeting.agenda.topic"].sudo()
+        if Topic.search_count([("contributor_email", "=", viewer["email"]),
+                               ("create_date", ">=", since)]) >= TOPICS_PER_10_MIN:
+            return redirect(f"/rencontre/{token}?m=rate#sujet", code=303)
+        desc = (kw.get("description") or "").strip()[:MAX_TEXT]
+        who = viewer["partner"].name or viewer["email"]
+        Topic.create({
+            "agenda_id": agenda.id,
+            "sequence": max(agenda.topic_ids.mapped("sequence") or [0]) + 10,
+            "name": name,
+            "description": plain_paragraphs(desc) or False,
+            "source": "contributed",
+            "moderation_state": "pending",
+            "contributor_name": who,
+            "contributor_email": viewer["email"],
+        })
+        agenda.sudo()._notify_contribution("topic", who, name)
+        return redirect(f"/rencontre/{token}?m=topic#sujet", code=303)
+
+    @http.route("/rencontre/<string:token>/message", type="http",
+                auth="public", methods=["POST"], sitemap=False)
+    def meeting_landing_message(self, token, **kw):
+        """Write to the meeting's thread: a public message,
+        signed by the proven guest, on the report if the page shows one, else
+        on the agenda."""
+        found = self._guarded(token)
+        if not found:
+            return request.not_found()
+        _event, agenda, report, viewer = found
+        thread = report or agenda
+        if not thread:
+            return redirect(f"/rencontre/{token}?m=closed", code=303)
+        text = (kw.get("text") or "").strip()[:MAX_TEXT]
+        if not text:
+            return redirect(f"/rencontre/{token}?m=empty#clavardage", code=303)
+        partner = viewer["partner"]
+        since = fields.Datetime.subtract(fields.Datetime.now(), minutes=10)
+        recent = request.env["mail.message"].sudo().search_count([
+            ("author_id", "=", partner.id), ("date", ">=", since),
+            ("model", "in", ("meeting.agenda", "meeting.record")),
+        ])
+        if recent >= POSTS_PER_10_MIN:
+            return redirect(f"/rencontre/{token}?m=rate#clavardage", code=303)
+        thread.sudo().with_context(mail_create_nosubscribe=True).message_post(
+            body=plain_paragraphs(text), message_type="comment",
+            subtype_xmlid="mail.mt_comment", author_id=partner.id,
+            email_from=partner.email_formatted)
+        return redirect(f"/rencontre/{token}?m=message#clavardage", code=303)
+
+    @http.route("/rencontre/<string:token>/document/<int:attachment_id>",
+                type="http", auth="public", methods=["GET"], sitemap=False)
+    def meeting_landing_document(self, token, attachment_id, **kw):
+        event = request.env["calendar.event"]._bf_landing_from_token(token)
+        if not event:
+            return request.not_found()
+        agenda, report = self._agenda(event), self._report(event)
+        viewer = self._viewer(event, agenda, report)
+        if event.bf_sensitive and not viewer:
+            return request.not_found()
+        allowed = self._documents(agenda, report, viewer)
+        att = allowed.filtered(lambda a: a.id == attachment_id and a.type == "binary")
+        if not att:
+            return request.not_found()
+        response = request.env["ir.binary"]._get_stream_from(att.sudo()).get_response(
+            as_attachment=True)
+        self._guard_headers(response)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
+
+    @staticmethod
+    def _documents(agenda, report, viewer):
+        """The tab documents this reader may open.
+
+        Without a code: only those that really left in an email, and only while
+        the file is still the one that left. With one: every document of the
+        tab meant for the participants and visible now.
+        """
+        Attachment = request.env["ir.attachment"].sudo()
+        docs = Attachment
+        for record in (agenda, report):
+            if record:
+                docs |= record.sudo()._bf_shared_documents()
+        if viewer:
+            return docs
+        return request.env["bf.meeting.landing.sent.document"].sudo()._still_as_sent(docs)
 
     @staticmethod
     def _guard_headers(response):
@@ -151,10 +410,15 @@ class MeetingLanding(http.Controller):
         en = not lang.startswith("fr")
         agenda = self._agenda(event)
         report = self._report(event)
-        agenda_ctx = self._agenda_ctx(agenda)
+        viewer = self._viewer(event, agenda, report)
+        # A sensitive meeting shows nothing but its preview before the code
+        # ; the organizer's setting says how much.
+        locked = bool(event.bf_sensitive and not viewer)
+        preview = event._bf_landing_preview() if locked else "all"
+        agenda_ctx = None if locked else self._agenda_ctx(agenda)
         if agenda_ctx and self._agenda_pdf_allowed(event, agenda):
             agenda_ctx["pdf_url"] = f"/rencontre/{token}/ordre-du-jour.pdf"
-        report_ctx = self._report_ctx(report)
+        report_ctx = None if locked else self._report_ctx(report)
         if report_ctx and self._outside_guests(event):
             report_ctx["pdf_url"] = f"/rencontre/{token}/compte-rendu.pdf"
         # The company that wrote to the guests: the report's, else the
@@ -162,20 +426,27 @@ class MeetingLanding(http.Controller):
         # otherwise dress every page in the organizer's default company.
         company = (report.company_id or agenda.company_id
                    or event.user_id.company_id or request.env.company)
-        # The invitation's own time zone (bf_calendar_invite), so the page and
-        # the email it came from show the same hour. Under that company:
-        # `_bf_mail_tz` falls back on env.company, the public user's otherwise.
-        scoped = event.with_company(company)
-        tz_name = (scoped._bf_mail_tz() if hasattr(scoped, "_bf_mail_tz") else "") \
-            or event.user_id.tz or "America/Toronto"
         primary = _hex(company.report_brand_primary, "#29ABE2")
         dark = _hex(company.report_brand_dark, "#2E3132")
         status = self._status(event)
         room = (event.videocall_location or "").strip()
         joinable = status != "cancelled" and room.startswith(("http://", "https://"))
-        join_url = room if joinable else ""
+        join_url = room if joinable and not locked else ""
+        documents = [] if locked else [
+            {"name": att.name or "",
+             "url": (att.url or "").strip() if att.type == "url"
+             else f"/rencontre/{token}/document/{att.id}",
+             "external": att.type == "url"}
+            for att in self._documents(agenda, report, viewer)
+            # bf_meeting already keeps only http(s) links; said again where
+            # the href is written.
+            if att.type != "url" or (att.url or "").strip().lower().startswith(
+                ("https://", "http://"))]
+        show_title = preview in ("all", "title")
+        show_when = preview != "brand"
         return {
             "_en": en,
+            "token": token,
             "brand": {
                 "primary": primary,
                 "dark": dark,
@@ -186,16 +457,92 @@ class MeetingLanding(http.Controller):
                 "company": company.name or "",
             },
             "meeting": {
-                "name": event.name or "",
-                "when": self._when(event, lang, tz_name),
-                "organizer": event.user_id.partner_id.name or "",
-                "status": status,
+                "name": (event.name or "") if show_title else "",
+                "when": event._bf_landing_when(lang, company) if show_when
+                else {"day": "", "time": "", "tz": ""},
+                "organizer": (event.user_id.partner_id.name or "") if show_when else "",
+                "status": status if show_when else "",
                 "join_url": join_url,
+                "sensitive": bool(event.bf_sensitive),
             },
+            "locked": locked,
             "agenda": agenda_ctx,
             "report": report_ctx,
-            "booking": self._booking_ctx(event, status),
+            "documents": documents,
+            "booking": None if locked else self._booking_ctx(event, status),
+            "access": {
+                "viewer": mask(viewer["email"]) if viewer else "",
+                "via": viewer["via"] if viewer else "",
+                "csrf_token": request.csrf_token(),
+                "minutes": request.env["bf.meeting.landing.otp"].sudo()._minutes(),
+                "days": request.env["bf.meeting.landing.device"].sudo()._days(),
+            },
+            # The recording, for a recognised visitor only (code or
+            # internal session), sensitive meeting or not. Others are told it
+            # exists only when the page is not locked.
+            "recording": report._bf_recording_for_page() if viewer and report else None,
+            "recording_hint": bool(not viewer and not locked and report
+                                   and report._bf_recording_for_page()),
+            "topic": self._topic_ctx(agenda) if viewer else None,
+            "chat": self._chat_ctx(agenda, report, lang, event._bf_landing_when(
+                lang, company)["zone"]) if viewer else None,
         }
+
+    @staticmethod
+    def _topic_ctx(agenda):
+        """The topic form, while the agenda takes contributions."""
+        if not agenda or not agenda.sudo().contributions_open:
+            return None
+        return {"open": True}
+
+    @staticmethod
+    def _chat_ctx(agenda, report, lang, zone):
+        """The meeting's public messages, oldest first.
+
+        Public discussion only (`mail.mt_comment`, not internal): never a note,
+        never a tracking line. A message that carried the agenda or the report
+        itself (attachments, addressed to recipients) shows as one line.
+        """
+        records = [r for r in (agenda, report) if r]
+        if not records:
+            return None
+        domain = ["|"] * (len(records) - 1)
+        for rec in records:
+            domain += ["&", ("model", "=", rec._name), ("res_id", "=", rec.id)]
+        comment = request.env.ref("mail.mt_comment")
+        messages = request.env["mail.message"].sudo().search(domain + [
+            # Not `email`: an incoming reply, often a colleague answering an
+            # internal notification.
+            ("message_type", "=", "comment"),
+            ("subtype_id", "=", comment.id),
+            ("is_internal", "=", False),
+        ], order="date desc, id desc", limit=CHAT_SHOWN)
+        locale = lang.replace("-", "_")
+        try:
+            tz = pytz.timezone(zone)
+        except pytz.UnknownTimeZoneError:
+            tz = pytz.timezone("America/Toronto")
+        rows = []
+        for msg in reversed(messages):
+            sent = bool(msg.attachment_ids and msg.partner_ids)
+            if msg.partner_ids and not sent:
+                continue  # addressed to some people only: not everyone's
+            text = "" if sent else tools.html2plaintext(msg.body or "").strip()
+            if not sent and not text:
+                continue
+            rows.append({
+                "author": msg.author_id.name or tools.parse_contact_from_email(
+                    msg.email_from or "")[0] or "",
+                "date": format_datetime(
+                    pytz.utc.localize(msg.date), tzinfo=tz, locale=locale,
+                    format="d MMM y, HH 'h' mm" if lang.startswith("fr")
+                    else "MMM d, y, h:mm a")
+                if msg.date else "",
+                "text": text[:MAX_TEXT],
+                "sent": ("agenda" if msg.model == "meeting.agenda" else "report")
+                if sent else "",
+            })
+        return {"messages": rows, "on": "report" if report else "agenda"}
 
     @staticmethod
     def _status(event):
@@ -207,29 +554,6 @@ class MeetingLanding(http.Controller):
         if event.start and event.start - LIVE_BEFORE <= now:
             return "live"
         return "upcoming"
-
-    @staticmethod
-    def _when(event, lang, tz_name):
-        """Date line and time line, in the organizer's time zone, named."""
-        locale = lang.replace("-", "_")
-        if event.allday:
-            day = format_date(event.start_date or event.start, format="full",
-                              locale=locale)
-            return {"day": day, "time": "", "tz": ""}
-        try:
-            tz = pytz.timezone(tz_name)
-        except pytz.UnknownTimeZoneError:
-            tz = pytz.timezone("America/Toronto")
-        start = pytz.utc.localize(event.start).astimezone(tz)
-        stop = pytz.utc.localize(event.stop).astimezone(tz) if event.stop else None
-        day = format_date(start, format="full", locale=locale)
-        fmt = "HH 'h' mm" if lang.startswith("fr") else "h:mm a"
-        time = format_time(start, fmt, locale=locale)
-        if stop:
-            sep = " à " if lang.startswith("fr") else " to "
-            time += sep + format_time(stop, fmt, locale=locale)
-        city = tz.zone.split("/")[-1].replace("_", " ")
-        return {"day": day, "time": time, "tz": city}
 
     @classmethod
     def _agenda(cls, event):
@@ -430,3 +754,17 @@ class MeetingLanding(http.Controller):
             "reschedule_url": base + "/schedule",
             "cancel_url": base + "/cancel",
         }
+
+
+class ContributionGuard(MeetingContributionController):
+    """bf_meeting's contribution page (`/meeting/agenda/<access_token>`) shows
+    the title, the date, the objectives and the accepted topics, and takes
+    anonymous proposals, without a code. Its token is in every full agenda
+    email. A sensitive meeting's agenda answers 404 there: its guests propose
+    topics on the meeting page, after the code."""
+
+    def _resolve_agenda(self, token):
+        agenda = super()._resolve_agenda(token)
+        if agenda and agenda.sudo().bf_landing_sensitive:
+            return False
+        return agenda

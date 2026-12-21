@@ -42,7 +42,119 @@ meeting, and their `.ics`, point to it instead of the raw video-call room.
   - Otherwise: 404. Each download renders a PDF (wkhtmltopdf): no cache.
 
 The page opens with its token, without login: whoever receives the invitation,
-including by forwarding, can read the agenda and the report.
+including by forwarding, can read the agenda and the report, unless the meeting
+is sensitive (below).
+
+## The recognised guest
+
+Any page offers **Are you a guest?**: the visitor types their address and, if
+it is an attendee of the meeting or a recipient of the agenda or the report the
+page shows, a six-digit code leaves by email (exact address only; a colleague of
+the same company is not invited). The page answers the same thing whether the
+address is invited or not, and draws no code for an unknown one.
+
+- The code lives 30 minutes, allows 5 tries, and serves once. **Send the code
+  again** draws a new one once the first is two minutes old. Limits: five codes
+  per address per hour; twenty tries per address per day from one network
+  address, a hundred from all of them; ten codes per meeting per hour from one
+  network address, sixty in all. Every request for a code waits a short random
+  time, invited address or not. Only the code's fingerprint is kept (HMAC with
+  the database secret); its email is attached to no record and deleted once
+  sent. While the mail queue is switched off, the page says that codes cannot be
+  sent (to everyone: it tells nothing about the address).
+- A right code sets the cookie `bf_rencontre_invite` (path `/rencontre/`,
+  HttpOnly, 90 days). It recognises the **guest**, not the meeting: every page
+  where that address is invited opens without a new code. **Forget this
+  browser** kills it.
+- An internal user logged into Odoo who is an attendee needs no code.
+- The recognised guest also gets:
+  - every **document** of the agenda's and report's tab meant for the
+    participants and visible now. Without a code, the page lists only the
+    documents that really left with the agenda or report itself (its direct
+    send, or the composer's message carrying the PDF) to someone outside the
+    house, while the file is still the one that left (checksum, or the same
+    URL). Another email of the thread proves nothing. Documents of sendings
+    before 18.0.2.0.0 were not noted: they need the code;
+  - **Propose a topic**, while the agenda takes contributions: a pending topic
+    signed with their name and address, which the organizer reviews;
+  - **Messages**: the public messages of the agenda and the report that are
+    addressed to everyone (never an internal note, a message addressed to some
+    people only, or an incoming email reply), and a form that posts a public
+    message signed by the guest on the report, else the agenda. Ten messages
+    per ten minutes. When an employee shares the guest's address, the outside
+    contact signs.
+
+## Sensitive meetings
+
+The **Sensitive** box on the event (shown when the page is on):
+
+- The page shows, before the code, only what the organizer chose in their
+  preferences, else their company's setting (Calendar settings): date and
+  organizer (default), title as well, or the company alone. Join, agenda,
+  report, documents, PDFs, booking actions: behind the code (404 without).
+- The agenda and report emails, and every other email of those two records,
+  leave to anyone who is not an internal user as a link to the page: no
+  content, no PDF, a subject that says no more than the locked page. The copy
+  Odoo keeps stays whole; an internal recipient receives the whole email. It
+  FAILS CLOSED: if the link-only email cannot be built, or the sensitivity
+  cannot be read, a bare notice leaves instead, never the content. With the
+  page switched off, the notice says to ask the organizer.
+- Sensitivity is read on the meeting's current occurrence: after a series
+  edit, an agenda left on the archived occurrence follows its successor.
+- bf_meeting's contribution page (`/meeting/agenda/<token>`) answers 404 for a
+  sensitive meeting's agenda: its guests propose topics on the meeting page.
+- A sensitive meeting has a page even without a video-call room.
+- Known limits: the calendar **invitation** is unchanged (title in its subject,
+  the event's description in its body), and so is core's
+  page behind its Accept and Decline buttons (`/calendar/meeting/view`), which
+  shows the event's location and description. A code sent to the same mailbox
+  does not protect against a compromised mailbox. Someone who holds the page's
+  token and a guest's address, and works from five network addresses, can
+  still spend that guest's hundred daily tries; the guest receives every code
+  they draw.
+
+## The recording
+
+On a meeting report, tab Documents: **Recording (Nextcloud path)** and
+**Show the recording to the guests**.
+
+- The recording stays in Nextcloud. Ticking the box creates a public,
+  read-only Nextcloud link to the file, download hidden, with the Nextcloud
+  connection of the person who ticks (Nextcloud browser, `bf_nextcloud_browser`).
+  Without a connection, the box is refused and says so. The path is never
+  guessed from the report's source file (it lives in another account's
+  Nextcloud). A Nextcloud that gives public links an end date is refused:
+  the recording would vanish on its own. Never through an import.
+- The link lives until the box is unticked. Unticking removes it in
+  Nextcloud AFTER the save, with the connection of the person who made it:
+  a rollback cannot bring a removed link back, so nothing is removed before.
+  Before the save, Nextcloud must show that person the link Odoo made (same
+  token); otherwise the untick is refused and nothing changes. Changing the
+  file makes the new link first, then removes the old one after the save.
+  Deleting the report removes it the same way (only for someone who may
+  delete it). A tick rolled back removes the link it made. A removal that
+  fails after the save is logged as an error: the link is then still public
+  in Nextcloud. Each change is noted in the report's chatter.
+- **Forget the link** (administrators): when the person who made the link can
+  no longer remove it, remove it by hand in Nextcloud, then forget it here.
+  Nextcloud is not called.
+- The page shows a player, never a download button, to a recognised visitor
+  only (code or internal session), sensitive meeting or not, once the report
+  is the one the page shows (sent to every outside guest). Others read that a
+  recording is offered to the people invited, except on a locked page, which
+  says nothing of it.
+- Watching only is a brake, not a lock: the player reads
+  `/public.php/dav/files/<link>/`, which serves the file to whoever holds the
+  address (measured on a real Nextcloud: with download hidden,
+  `/s/<link>/download` answers 404, that address still answers). A guest who
+  copies it can save the file. The page asks not to share it.
+
+## On the event form
+
+**Meeting page**, with a copy button, under the video-call URL: filled only for a
+user who can read an agenda or a report of the meeting (their own access
+rules), or when the meeting is sensitive. Any employee reads an event; the page
+of a meeting that is not sensitive shows its agenda and report without a code.
 
 ## What changes in the messages
 
@@ -63,6 +175,16 @@ The page's address goes into the email that leaves, and nowhere else.
   written back.
 - A booking's link is its event's (bf_booking keeps them equal), so a Shlink
   short link is swapped the same way.
+- The label next to the link says what it opens (v18.0.1.4.0): « Visio : »,
+  « Video call: », « Where: » and their kin become « Page du rendez-vous : » or
+  « Meeting page: », in the label's own language, and a raw address shown as
+  link text becomes « visio et documents de la rencontre » / « video call and
+  meeting documents ». A « Lieu » / « Location » line that only repeated the
+  room is dropped; a real address stays. Only the email that leaves changes.
+- The agenda and the report carry the page too (v18.0.1.3.0, with bf_meeting
+  18.0.3.82.0): on their form, as a short link in their emails, and in the
+  agenda PDF where it printed the video link. Whoever reads them is deemed
+  invited, so the page shows to anyone who can read the record.
 
 What Odoo keeps gives the room: the chatter copy of a sent email, its stored
 `.ics`, the composer preview, a `.ics` downloaded from the backend, the booking
@@ -75,7 +197,10 @@ Known limits:
 
 - A guest who replies quoting the email brings the page's address back into
   the chatter.
-- The agenda PDF attached to its email gives the room.
+- The label is read in the template's markup (`<strong>Visio :</strong>` and
+  the like). Odoo's stock invitation writes « Lieu : » and « Rejoindre via » as
+  plain text: there the link's words change, but the place line keeps the
+  page's address as text.
 - Not changed: the invitation SMS (core's attendee page), the subject line.
 
 The room itself stays in `videocall_location`: the mobile app, CalDAV, the
@@ -117,6 +242,8 @@ needs it, written in SQL so that CalDAV clients do not see a change. Core's
   provide `_bf_shared_document_links`, `sent_snapshot_date` and
   `has_changes_since_sent`: present in the published 18.0.3.78.x line.
 - `wkhtmltopdf`, as for any Odoo report, for the two PDF downloads.
+- Optional: `bf_nextcloud_browser` (published here) for the recording. Without it
+  the box is refused and says why; everything else works.
 
 ## Languages
 

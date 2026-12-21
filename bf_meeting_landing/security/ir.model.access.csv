@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_meeting_landing_otp_system,landing otp system,model_bf_meeting_landing_otp,base.group_system,1,0,0,0
+access_bf_meeting_landing_device_system,landing device system,model_bf_meeting_landing_device,base.group_system,1,0,0,1
+access_bf_meeting_landing_sent_document_system,landing sent document system,model_bf_meeting_landing_sent_document,base.group_system,1,0,0,0

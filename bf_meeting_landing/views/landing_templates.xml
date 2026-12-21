@@ -17,7 +17,7 @@
                 <meta charset="utf-8"/>
                 <meta name="viewport" content="width=device-width, initial-scale=1"/>
                 <meta name="robots" content="noindex, nofollow"/>
-                <title><t t-esc="meeting['name']"/> · <t t-esc="brand['company']"/></title>
+                <title><t t-if="meeting['name']"><t t-esc="meeting['name']"/> · </t><t t-esc="brand['company']"/></title>
                 <style>
                     :root { --bf-primary: <t t-esc="brand['primary']"/>; --bf-dark: <t t-esc="brand['dark']"/>;
                             --bf-on-primary: <t t-esc="brand['on_primary']"/>; }
@@ -70,7 +70,26 @@
                     .bf-link { color:var(--bf-dark); text-decoration:underline; font-size:14px; }
                     .bf-empty { color:#6B7280; font-size:14px; margin:0; }
                     .bf-foot { color:#6B7280; font-size:12px; text-align:center; margin-top:8px; }
-                </style>
+                    .bf-lock { display:inline-block; font-size:13px; font-weight:600; padding:3px 10px;
+                               border-radius:999px; margin:0 0 12px 6px; background:#fff4e5; color:#8a4b00; }
+                    .bf-notice { background:#eef6fb; border-left:4px solid var(--bf-primary); padding:10px 14px;
+                                 margin:0 0 14px; font-size:15px; color:#2E3132; }
+                    .bf-form label { display:block; font-size:14px; font-weight:600; margin:10px 0 4px; }
+                    .bf-form input[type=email], .bf-form input[type=text], .bf-form textarea {
+                        width:100%; box-sizing:border-box; padding:10px 12px; font-size:16px;
+                        border:1px solid #cfd6dc; border-radius:8px; font-family:inherit; }
+                    .bf-form textarea { min-height:90px; }
+                    .bf-form button { margin-top:12px; padding:11px 18px; font-size:15px; font-weight:600;
+                                      border-radius:8px; border:0; cursor:pointer;
+                                      background:var(--bf-primary); color:var(--bf-on-primary); }
+                    .bf-form button.plain { background:#fff; color:var(--bf-dark); border:1px solid #cfd6dc; }
+                    .bf-code { letter-spacing:.3em; font-size:22px !important; max-width:220px; }
+                    .bf-msg { border-top:1px solid #eef0f2; padding:10px 0; }
+                    .bf-msg:first-child { border-top:0; }
+                    .bf-msg .who { font-weight:600; font-size:14px; }
+            .bf-media { display:block; width:100%; max-height:70vh; border-radius:8px; background:#000; margin:8px 0; }
+            audio.bf-media { background:transparent; }
+        </style>
             </head>
             <body>
                 <div class="bf-header">
@@ -83,14 +102,16 @@
                     <!-- The meeting and the way in -->
                     <section class="bf-card">
                         <t t-set="st" t-value="meeting['status']"/>
-                        <span t-attf-class="bf-status s-#{st}">
+                        <span t-if="st" t-attf-class="bf-status s-#{st}">
                             <t t-if="st == 'upcoming'"><t t-out="'Upcoming' if _en else 'À venir'"/></t>
                             <t t-elif="st == 'live'"><t t-out="'Starting now' if _en else 'En cours'"/></t>
                             <t t-elif="st == 'past'"><t t-out="'Ended' if _en else 'Terminée'"/></t>
                             <t t-else=""><t t-out="'Cancelled' if _en else 'Annulée'"/></t>
                         </span>
-                        <h1><t t-esc="meeting['name']"/></h1>
-                        <p class="bf-meta">
+                        <span t-if="meeting['sensitive']" class="bf-lock"><t t-out="'Protected' if _en else 'Protégée'"/></span>
+                        <h1 t-if="meeting['name']"><t t-esc="meeting['name']"/></h1>
+                        <h1 t-elif="locked"><t t-out="'Protected meeting' if _en else 'Rencontre protégée'"/></h1>
+                        <p class="bf-meta" t-if="meeting['when']['day']">
                             <t t-esc="meeting['when']['day']"/>
                             <t t-if="meeting['when']['time']"><br/><t t-esc="meeting['when']['time']"/>
                                 <span class="tz">(<t t-if="_en"><t t-esc="meeting['when']['tz']"/> time</t><t t-else="">heure de <t t-esc="meeting['when']['tz']"/></t>)</span></t>
@@ -218,11 +239,128 @@
                         </section>
                     </t>
 
-                    <t t-if="not agenda and not report and meeting['status'] != 'cancelled'">
+                    <t t-if="not locked and not agenda and not report and meeting['status'] != 'cancelled'">
                         <p class="bf-empty" style="text-align:center;">
                             <t t-out="'The agenda and the meeting report will appear here once they are sent.' if _en else 'L\'ordre du jour et le compte rendu s\'afficheront ici dès leur envoi.'"/>
                         </p>
                     </t>
+
+                    <!-- The recording: recognised visitors only, never a download button -->
+                    <section t-if="recording" class="bf-card" id="enregistrement">
+                        <h2><t t-out="'Recording' if _en else 'Enregistrement'"/></h2>
+                        <video t-if="recording['kind'] == 'video'" class="bf-media" controls="controls" preload="metadata"
+                               playsinline="playsinline" controlslist="nodownload noremoteplayback"
+                               disablepictureinpicture="disablepictureinpicture" oncontextmenu="return false;"
+                               t-att-src="recording['url']"/>
+                        <audio t-else="" class="bf-media" controls="controls" preload="metadata"
+                               controlslist="nodownload noremoteplayback" oncontextmenu="return false;"
+                               t-att-src="recording['url']"/>
+                        <p class="bf-sub"><t t-out="'For the people invited to this meeting only. Please do not share it.' if _en else 'Réservé aux personnes invitées à cette rencontre. Merci de ne pas le diffuser.'"/></p>
+                    </section>
+                    <section t-elif="recording_hint" class="bf-card" id="enregistrement">
+                        <h2><t t-out="'Recording' if _en else 'Enregistrement'"/></h2>
+                        <p class="bf-prose"><t t-out="'The recording of this meeting is available to the people invited to it.' if _en else 'L\'enregistrement de cette rencontre est offert aux personnes invitées.'"/>
+                            <a class="bf-link" href="#acces"><t t-out="'Get access' if _en else 'Y accéder'"/></a></p>
+                    </section>
+
+                    <!-- Documents of the tab -->
+                    <section t-if="documents" class="bf-card" id="documents">
+                        <h2><t t-out="'Documents' if _en else 'Documents'"/></h2>
+                        <ul class="bf-list">
+                            <li t-foreach="documents" t-as="doc">
+                                <a class="bf-link" t-att-href="doc['url']" rel="noopener noreferrer"><t t-esc="doc['name']"/></a>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <!-- Propose a topic (point 9): the proven guest only -->
+                    <section t-if="topic" class="bf-card" id="sujet">
+                        <h2><t t-out="'Propose a topic' if _en else 'Proposer un sujet'"/></h2>
+                        <p t-if="access['notice'] == 'topic'" class="bf-notice"><t t-out="'Your topic is proposed. The organizer will review it before confirming the agenda.' if _en else 'Votre sujet est proposé. L\'organisation le verra avant de confirmer l\'ordre du jour.'"/></p>
+                        <form class="bf-form" method="post" t-attf-action="/rencontre/#{token}/sujet">
+                            <input type="hidden" name="csrf_token" t-att-value="access['csrf_token']"/>
+                            <label for="bf-topic"><t t-out="'Topic' if _en else 'Sujet'"/></label>
+                            <input id="bf-topic" type="text" name="name" maxlength="200" required="required"/>
+                            <label for="bf-topic-desc"><t t-out="'Details (optional)' if _en else 'Précisions (facultatif)'"/></label>
+                            <textarea id="bf-topic-desc" name="description" maxlength="4000"/>
+                            <button type="submit"><t t-out="'Propose' if _en else 'Proposer'"/></button>
+                        </form>
+                    </section>
+
+                    <!-- Messages (point 9): public messages only, signed by the guest -->
+                    <section t-if="chat" class="bf-card" id="clavardage">
+                        <h2><t t-out="'Messages' if _en else 'Messages'"/></h2>
+                        <p t-if="access['notice'] == 'message'" class="bf-notice"><t t-out="'Your message is posted.' if _en else 'Votre message est publié.'"/></p>
+                        <div t-if="chat['messages']">
+                            <div class="bf-msg" t-foreach="chat['messages']" t-as="msg">
+                                <span class="who"><t t-esc="msg['author']"/></span>
+                                <span class="bf-sub"> · <t t-esc="msg['date']"/></span>
+                                <p t-if="msg['sent'] == 'agenda'" class="bf-sub" style="margin:4px 0 0;"><t t-out="'sent the agenda' if _en else 'a envoyé l\'ordre du jour'"/></p>
+                                <p t-elif="msg['sent'] == 'report'" class="bf-sub" style="margin:4px 0 0;"><t t-out="'sent the meeting report' if _en else 'a envoyé le compte rendu'"/></p>
+                                <p t-else="" class="bf-prose bf-pre" style="margin-top:4px;"><t t-esc="msg['text']"/></p>
+                            </div>
+                        </div>
+                        <p t-else="" class="bf-empty"><t t-out="'No message yet.' if _en else 'Aucun message pour l\'instant.'"/></p>
+                        <form class="bf-form" method="post" t-attf-action="/rencontre/#{token}/message">
+                            <input type="hidden" name="csrf_token" t-att-value="access['csrf_token']"/>
+                            <label for="bf-text"><t t-out="'Write a message' if _en else 'Écrire un message'"/></label>
+                            <textarea id="bf-text" name="text" maxlength="4000" required="required"/>
+                            <button type="submit"><t t-out="'Send' if _en else 'Envoyer'"/></button>
+                        </form>
+                    </section>
+
+                    <!-- Who is reading -->
+                    <section class="bf-card" id="acces">
+                        <t t-set="n" t-value="access['notice']"/>
+                        <p t-if="n in ('rate', 'closed', 'empty', 'forgot', 'bad_email', 'down')" class="bf-notice">
+                            <t t-if="n == 'down'"><t t-out="'Codes cannot be sent right now. Please contact the organizer.' if _en else 'Les codes ne peuvent pas être envoyés pour l\'instant. Écrivez à l\'organisation de la rencontre.'"/></t>
+                            <t t-elif="n == 'rate'"><t t-out="'Too many messages in a short time. Try again in a few minutes.' if _en else 'Trop d\'envois en peu de temps. Réessayez dans quelques minutes.'"/></t>
+                            <t t-elif="n == 'closed'"><t t-out="'This is closed for now.' if _en else 'Ce n\'est plus ouvert pour l\'instant.'"/></t>
+                            <t t-elif="n == 'empty'"><t t-out="'Nothing to send: the field was empty.' if _en else 'Rien à envoyer : le champ était vide.'"/></t>
+                            <t t-elif="n == 'forgot'"><t t-out="'This browser is forgotten.' if _en else 'Ce navigateur est oublié.'"/></t>
+                            <t t-else=""><t t-out="'This address is not valid.' if _en else 'Cette adresse n\'est pas valide.'"/></t>
+                        </p>
+                        <t t-if="access['viewer']">
+                            <p class="bf-prose">
+                                <t t-out="'This browser recognises you as' if _en else 'Ce navigateur vous reconnaît :'"/> <strong><t t-esc="access['viewer']"/></strong>.
+                            </p>
+                            <form t-if="access['via'] == 'device'" class="bf-form" method="post" t-attf-action="/rencontre/#{token}/oublier">
+                                <input type="hidden" name="csrf_token" t-att-value="access['csrf_token']"/>
+                                <button type="submit" class="plain"><t t-out="'Forget this browser' if _en else 'Oublier ce navigateur'"/></button>
+                            </form>
+                        </t>
+                        <t t-elif="access['step'] == 'code'">
+                            <h2><t t-out="'Enter your code' if _en else 'Entrez votre code'"/></h2>
+                            <p t-if="n == 'sent'" class="bf-notice"><t t-if="_en">If this address is among the meeting's guests, a code was just sent to it. It expires in <t t-esc="access['minutes']"/> minutes.</t><t t-else="">Si cette adresse figure parmi les personnes invitées, un code vient d'y être envoyé. Il expire dans <t t-esc="access['minutes']"/> minutes.</t></p>
+                            <p t-if="n == 'wrong'" class="bf-notice"><t t-out="'This code is not valid or has expired. Check it, or ask for a new one.' if _en else 'Ce code n\'est pas valide ou a expiré. Vérifiez-le, ou demandez-en un nouveau.'"/></p>
+                            <form class="bf-form" method="post" t-attf-action="/rencontre/#{token}/code">
+                                <input type="hidden" name="csrf_token" t-att-value="access['csrf_token']"/>
+                                <input type="hidden" name="email" t-att-value="access['email']"/>
+                                <label for="bf-code"><t t-out="'Code received by email' if _en else 'Code reçu par courriel'"/></label>
+                                <input id="bf-code" class="bf-code" type="text" name="code" inputmode="numeric"
+                                       autocomplete="one-time-code" maxlength="6" required="required"/>
+                                <button type="submit"><t t-out="'Open' if _en else 'Ouvrir'"/></button>
+                            </form>
+                            <form class="bf-form" method="post" t-attf-action="/rencontre/#{token}/identifier">
+                                <input type="hidden" name="csrf_token" t-att-value="access['csrf_token']"/>
+                                <input type="hidden" name="email" t-att-value="access['email']"/>
+                                <input type="hidden" name="resend" value="1"/>
+                                <button type="submit" class="plain"><t t-out="'Send the code again' if _en else 'Renvoyer le code'"/></button>
+                            </form>
+                        </t>
+                        <t t-else="">
+                            <h2 t-if="locked"><t t-out="'This meeting is protected' if _en else 'Cette rencontre est protégée'"/></h2>
+                            <h2 t-else=""><t t-out="'Are you a guest?' if _en else 'Cette rencontre vous a été envoyée ?'"/></h2>
+                            <p class="bf-prose" t-if="locked"><t t-if="_en">Enter the address this meeting was sent to. A code will be sent to it, asked once per browser every <t t-esc="access['days']"/> days.</t><t t-else="">Entrez l'adresse à laquelle cette rencontre vous a été envoyée. Un code vous y sera envoyé ; il est demandé une fois par navigateur, tous les <t t-esc="access['days']"/> jours.</t></p>
+                            <p class="bf-prose" t-else=""><t t-out="'Identify yourself to see every document, propose a topic and write a message.' if _en else 'Identifiez-vous pour voir tous les documents, proposer un sujet et écrire un message.'"/></p>
+                            <form class="bf-form" method="post" t-attf-action="/rencontre/#{token}/identifier">
+                                <input type="hidden" name="csrf_token" t-att-value="access['csrf_token']"/>
+                                <label for="bf-email"><t t-out="'Your email address' if _en else 'Votre adresse courriel'"/></label>
+                                <input id="bf-email" type="email" name="email" autocomplete="email" maxlength="254" required="required"/>
+                                <button type="submit"><t t-out="'Receive a code' if _en else 'Recevoir un code'"/></button>
+                            </form>
+                        </t>
+                    </section>
 
                     <p class="bf-foot"><t t-esc="brand['company']"/></p>
                 </main>

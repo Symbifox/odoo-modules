@@ -4,19 +4,237 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0\n"
+"Project-Id-Version: Odoo Server 18.0-20261124\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 08:57+0000\n"
+"PO-Revision-Date: 2026-12-21 08:57+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
+"Language: fr_CA\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
 
 #. module: bf_meeting_landing
-#: model:ir.model.fields,field_description:bf_meeting_landing.field_res_config_settings__bf_meeting_landing_enabled
-msgid "Meeting landing page"
-msgstr "Page d'atterrissage des rencontres"
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.mail_link_only
+msgid ", de la part de"
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.mail_link_only
+msgid ", from"
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.meeting_record_form_recording
+msgid "/Recordings/Recorded Meetings/2026/…"
+msgstr "/Recordings/Recorded Meetings/2026/…"
+
+#. module: bf_meeting_landing
+#: model:ir.model,name:bf_meeting_landing.model_bf_meeting_landing_otp
+msgid "Access code sent for a meeting page"
+msgstr "Code d'accès envoyé pour une page de rencontre"
+
+#. module: bf_meeting_landing
+#: model:ir.model,name:bf_meeting_landing.model_bf_meeting_link_mixin
+msgid "Adresses web de rencontre (socle)"
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__event_id
+msgid "Asked from"
+msgstr "Demandé depuis"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__attachment_id
+msgid "Attachment"
+msgstr "Pièce jointe"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__attempts
+msgid "Attempts"
+msgstr "Essais"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_calendar_event__bf_landing_on
+msgid "Bf Landing On"
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_meeting_record__bf_recording_owner_id
+msgid "Bf Recording Owner"
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_meeting_record__bf_recording_share_id
+msgid "Bf Recording Share"
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_meeting_record__bf_recording_shared_path
+msgid "Bf Recording Shared Path"
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_meeting_record__bf_recording_url
+msgid "Bf Recording Url"
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model:ir.model,name:bf_meeting_landing.model_bf_meeting_landing_device
+msgid "Browser recognised for meeting pages"
+msgstr "Navigateur reconnu pour les pages de rencontre"
+
+#. module: bf_meeting_landing
+#: model:ir.model,name:bf_meeting_landing.model_calendar_event
+msgid "Calendar Event"
+msgstr "Événement du calendrier"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__checksum
+msgid "Checksum"
+msgstr "Empreinte"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__code_hash
+msgid "Code fingerprint"
+msgstr "Empreinte du code"
+
+#. module: bf_meeting_landing
+#: model:ir.model,name:bf_meeting_landing.model_res_company
+msgid "Companies"
+msgstr "Sociétés"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields.selection,name:bf_meeting_landing.selection__res_company__bf_landing_sensitive_preview__brand
+#: model:ir.model.fields.selection,name:bf_meeting_landing.selection__res_users__bf_landing_sensitive_preview__brand
+msgid "Company only"
+msgstr "La société seulement"
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.res_users_form_sensitive
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.res_users_prefs_sensitive
+msgid "Company setting"
+msgstr "Réglage de la société"
+
+#. module: bf_meeting_landing
+#: model:ir.model,name:bf_meeting_landing.model_meeting_record
+msgid "Compte rendu de réunion"
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model:ir.model,name:bf_meeting_landing.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__create_uid
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__create_uid
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__create_date
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__create_date
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_meeting_record__bf_recording_on
+msgid ""
+"Creates a read-only Nextcloud link to the recording, download hidden, with "
+"your own Nextcloud connection. Guests watch it on the meeting page after "
+"their code, once this report is the one the page shows. Unticking removes "
+"the link in Nextcloud."
+msgstr ""
+"Crée un lien Nextcloud en lecture seule vers l'enregistrement, "
+"téléchargement masqué, avec votre propre connexion Nextcloud. Les personnes "
+"invitées le regardent sur la page du rendez-vous après leur code, une fois "
+"que ce compte rendu est celui que la page montre. Décocher retire le lien "
+"dans Nextcloud."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields.selection,name:bf_meeting_landing.selection__res_company__bf_landing_sensitive_preview__date
+#: model:ir.model.fields.selection,name:bf_meeting_landing.selection__res_users__bf_landing_sensitive_preview__date
+msgid "Date and organizer"
+msgstr "Date et organisation"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__token_hash
+msgid "Device fingerprint"
+msgstr "Empreinte du navigateur"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__display_name
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__display_name
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: bf_meeting_landing
+#: model:ir.model,name:bf_meeting_landing.model_bf_meeting_document_mixin
+msgid "Documents de rencontre (socle)"
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.mail_link_only
+msgid "Du nouveau sur l'ordre du jour"
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.mail_link_only
+msgid "Du nouveau sur le compte rendu"
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__expires_at
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__expires_at
+msgid "Expires at"
+msgstr "Expire le"
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.meeting_record_form_recording
+msgid "Forget the link"
+msgstr "Oublier le lien"
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid "Give the path of the recording in your Nextcloud first."
+msgstr "Indiquez d'abord le chemin de l'enregistrement dans votre Nextcloud."
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.meeting_record_form_recording
+msgid ""
+"Guests who opened the meeting page with their code watch this recording "
+"there, without a download button, once this report is the one the page shows"
+" (sent to every outside guest). Unticking removes the Nextcloud link."
+msgstr ""
+"Les personnes invitées qui ont ouvert la page du rendez-vous avec leur code "
+"y regardent cet enregistrement, sans bouton de téléchargement, une fois que "
+"ce compte rendu est celui que la page montre (envoyé à toutes les personnes "
+"invitées de l'extérieur). Décocher retire le lien Nextcloud."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__id
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__id
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__ip_address
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__ip_address
+msgid "IP address"
+msgstr "Adresse IP"
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.mail_access_code
+msgid "Il expire dans"
+msgstr ""
 
 #. module: bf_meeting_landing
 #: model:ir.model.fields,help:bf_meeting_landing.field_res_config_settings__bf_meeting_landing_enabled
@@ -24,9 +242,9 @@ msgid ""
 "Invitations and their .ics point to a branded page (Join, agenda, report) "
 "instead of the raw video-call room. Untick to send the room link again."
 msgstr ""
-"Les invitations et leur .ics mènent à une page à la marque (Rejoindre, ordre "
-"du jour, compte rendu) au lieu de la salle de visioconférence. Décocher pour "
-"envoyer de nouveau le lien de la salle."
+"Les invitations et leur .ics pointent vers une page à l'image de la société "
+"(Rejoindre, ordre du jour, compte rendu) plutôt que vers la salle de visio. "
+"Décocher pour envoyer de nouveau le lien de la salle."
 
 #. module: bf_meeting_landing
 #: model_terms:ir.ui.view,arch_db:bf_meeting_landing.res_config_settings_view_form_meeting_landing
@@ -35,10 +253,15 @@ msgid ""
 "meeting report once sent, and for an appointment, Reschedule and Cancel. "
 "Untick to send the raw video-call link again."
 msgstr ""
-"Les invitations et leur .ics mènent à une page à la marque : Rejoindre, "
-"l'ordre du jour une fois envoyé, le compte rendu une fois envoyé et, pour un "
-"rendez-vous, Déplacer et Annuler. Décocher pour envoyer de nouveau le lien "
-"brut de la salle."
+"Les invitations et leur .ics pointent vers une page à l'image de la société "
+": Rejoindre, l'ordre du jour une fois envoyé, le compte rendu une fois "
+"envoyé, et pour un rendez-vous, Déplacer et Annuler. Décocher pour envoyer "
+"de nouveau le lien brut de la visio."
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.mail_access_code
+msgid "It expires in"
+msgstr ""
 
 #. module: bf_meeting_landing
 #: model:ir.model.fields,field_description:bf_meeting_landing.field_calendar_event__bf_landing_token
@@ -46,6 +269,446 @@ msgid "Landing page token"
 msgstr "Jeton de la page d'atterrissage"
 
 #. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__write_uid
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__write_uid
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__write_date
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__write_date
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__last_seen
+msgid "Last seen"
+msgstr "Vu la dernière fois"
+
+#. module: bf_meeting_landing
+#: model:ir.model,name:bf_meeting_landing.model_bf_meeting_landing_sent_document
+msgid "Meeting document proven sent"
+msgstr "Document de rencontre dont l'envoi est prouvé"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_res_config_settings__bf_meeting_landing_enabled
+msgid "Meeting landing page"
+msgstr "Page d'atterrissage des rencontres"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_calendar_event__bf_landing_page_url
+msgid "Meeting page"
+msgstr "Page du rendez-vous"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__mail_id
+msgid "Message"
+msgstr "Courriel"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_res_users__bf_landing_sensitive_preview
+msgid "My sensitive meetings, before the code"
+msgstr "Mes rencontres sensibles, avant le code"
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid "Nextcloud answered a link Odoo does not recognise: none kept."
+msgstr ""
+"Nextcloud a répondu un lien qu'Odoo ne reconnaît pas : aucun n'est gardé."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid "Nextcloud cannot be reached: %s"
+msgstr "Nextcloud ne répond pas : %s"
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid ""
+"Nextcloud did not hide the download of the recording: no link was kept."
+msgstr ""
+"Nextcloud n'a pas masqué le téléchargement de l'enregistrement : aucun lien "
+"n'a été gardé."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid ""
+"Nextcloud does not show %(name)s the recording's link Odoo made (HTTP "
+"%(status)s): nothing was changed. If the link is gone, an administrator uses"
+" « Forget the link »."
+msgstr ""
+"Nextcloud ne montre pas à %(name)s le lien de l'enregistrement qu'Odoo a "
+"créé (HTTP %(status)s) : rien n'a changé. Si le lien n'existe plus, une "
+"personne administratrice utilise « Oublier le lien »."
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.meeting_record_form_recording
+msgid ""
+"Nextcloud is not called: remove the link there by hand first. Forget it "
+"here?"
+msgstr ""
+"Nextcloud n'est pas appelé : retirez-y d'abord le lien à la main. L'oublier "
+"ici ?"
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid "Nextcloud refused the link (HTTP %(status)s): %(message)s"
+msgstr "Nextcloud a refusé le lien (HTTP %(status)s) : %(message)s"
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid "No Nextcloud configuration is available."
+msgstr "Aucune configuration Nextcloud n'est disponible."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid "Only an administrator can forget a recording's link."
+msgstr ""
+"Seule une personne administratrice peut oublier le lien d'un enregistrement."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid "Only an internal user can publish a recording."
+msgstr "Seul un compte interne peut publier un enregistrement."
+
+#. module: bf_meeting_landing
+#: model:ir.model,name:bf_meeting_landing.model_mail_mail
+msgid "Outgoing Mails"
+msgstr "Courriels sortants"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_meeting_record__bf_recording_path
+msgid ""
+"Path of the recording in your Nextcloud, e.g. /Recordings/Recorded "
+"Meetings/2026/2026-12-15 18-56-51 - Meeting.webm."
+msgstr ""
+"Chemin de l'enregistrement dans votre Nextcloud, par exemple "
+"/Recordings/Recorded Meetings/2026/2026-12-15 18-56-51 - Rencontre.webm."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_device__email
+msgid "Proved address"
+msgstr "Adresse prouvée"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_meeting_record__bf_recording_path
+msgid "Recording (Nextcloud path)"
+msgstr "Enregistrement (chemin Nextcloud)"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_meeting_record__bf_recording_live
+msgid "Recording link live"
+msgstr "Lien de l'enregistrement actif"
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.meeting_record_form_recording
+msgid "Recording on the meeting page"
+msgstr "Enregistrement sur la page du rendez-vous"
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid ""
+"Recording shown on the meeting page: %s (Nextcloud link, download hidden, "
+"made with %s's connection)."
+msgstr ""
+"Enregistrement montré sur la page du rendez-vous : %s (lien Nextcloud, "
+"téléchargement masqué, créé avec la connexion de %s)."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid ""
+"Recording withdrawn from the meeting page: its Nextcloud link is removed."
+msgstr ""
+"Enregistrement retiré de la page du rendez-vous : son lien Nextcloud est "
+"supprimé."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid ""
+"Recording's link forgotten by %s, without asking Nextcloud: it must have "
+"been removed there by hand."
+msgstr ""
+"Lien de l'enregistrement oublié par %s, sans appeler Nextcloud : il doit y "
+"avoir été retiré à la main."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_calendar_event__bf_landing_previous_id
+msgid "Replaced occurrence"
+msgstr "Occurrence remplacée"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__res_id
+msgid "Res"
+msgstr "Fiche"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__res_model
+msgid "Res Model"
+msgstr "Modèle de la fiche"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_calendar_event__bf_sensitive
+msgid "Sensitive"
+msgstr "Sensible"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_link_mixin__bf_landing_sensitive
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_meeting_agenda__bf_landing_sensitive
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_meeting_record__bf_landing_sensitive
+msgid "Sensitive meeting"
+msgstr "Rencontre sensible"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_res_company__bf_landing_sensitive_preview
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_res_config_settings__bf_landing_sensitive_preview
+msgid "Sensitive meeting page, before the code"
+msgstr "Page d'une rencontre sensible, avant le code"
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.meeting_agenda_form_sensitive
+msgid ""
+"Sensitive meeting: guests receive this agenda as a link to the meeting page,"
+" behind a code, without its content or its PDF."
+msgstr ""
+"Rencontre sensible : les personnes invitées reçoivent cet ordre du jour "
+"comme un lien vers la page du rendez-vous, derrière un code, sans son "
+"contenu ni son PDF."
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.meeting_record_form_sensitive
+msgid ""
+"Sensitive meeting: guests receive this report as a link to the meeting page,"
+" behind a code, without its content or its PDF."
+msgstr ""
+"Rencontre sensible : les personnes invitées reçoivent ce compte rendu comme "
+"un lien vers la page du rendez-vous, derrière un code, sans son contenu ni "
+"son PDF."
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.res_config_settings_view_form_meeting_landing
+msgid "Sensitive meetings, before the code"
+msgstr "Rencontres sensibles, avant le code"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__sent_at
+msgid "Sent At"
+msgstr "Envoyé le"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__sent_at
+msgid "Sent at"
+msgstr "Envoyé le"
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_otp__email
+msgid "Sent to"
+msgstr "Envoyé à"
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid "Show the recording from the report's form, not through an import."
+msgstr ""
+"Montrez l'enregistrement depuis le formulaire du compte rendu, pas par une "
+"importation."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_meeting_record__bf_recording_on
+msgid "Show the recording to the guests"
+msgstr "Montrer l'enregistrement aux personnes invitées"
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid ""
+"Showing a recording needs the Nextcloud browser (bf_nextcloud_browser) and "
+"your Nextcloud connection."
+msgstr ""
+"Montrer un enregistrement demande le navigateur Nextcloud "
+"(bf_nextcloud_browser) et votre connexion Nextcloud."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_bf_meeting_link_mixin__bf_landing_sensitive
+#: model:ir.model.fields,help:bf_meeting_landing.field_meeting_agenda__bf_landing_sensitive
+#: model:ir.model.fields,help:bf_meeting_landing.field_meeting_record__bf_landing_sensitive
+msgid ""
+"The meeting is marked sensitive: this document leaves by email as a link to "
+"the meeting page, behind a code."
+msgstr ""
+"La rencontre est marquée sensible : ce document part par courriel comme un "
+"lien vers la page du rendez-vous, derrière un code."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_calendar_event__bf_sensitive
+msgid ""
+"The meeting page asks guests for a code sent by email, and the agenda and "
+"the report leave as a link to that page, without their content. With the "
+"meeting page switched off, they leave without content and without link."
+msgstr ""
+"La page du rendez-vous demande aux personnes invitées un code envoyé par "
+"courriel, et l'ordre du jour et le compte rendu partent comme un lien vers "
+"cette page, sans leur contenu. Page du rendez-vous désactivée, ils partent "
+"sans contenu et sans lien."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_calendar_event__bf_landing_page_url
+msgid ""
+"The page the guests receive: Join, agenda and report once sent. Shown to "
+"those who can read this meeting's agenda or report, and for a sensitive "
+"meeting, whose page asks for a code."
+msgstr ""
+"La page que reçoivent les personnes invitées : Rejoindre, l'ordre du jour et"
+" le compte rendu une fois envoyés. Montrée à qui peut lire l'ordre du jour "
+"ou le compte rendu de cette rencontre, et pour une rencontre sensible, dont "
+"la page demande un code."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid ""
+"The person who made the recording's link is gone: remove the link in "
+"Nextcloud, then an administrator uses « Forget the link »."
+msgstr ""
+"La personne qui a créé le lien de l'enregistrement n'est plus là : retirez "
+"le lien dans Nextcloud, puis une personne administratrice utilise « Oublier "
+"le lien »."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid "The recording must be a file a browser plays: %s."
+msgstr "L'enregistrement doit être un fichier qu'un navigateur lit : %s."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid ""
+"The recording's link was made with %(name)s's Nextcloud connection, which "
+"does not answer (%(error)s). %(name)s must reconnect, or remove the link in "
+"Nextcloud and ask an administrator to use « Forget the link »."
+msgstr ""
+"Le lien de l'enregistrement a été créé avec la connexion Nextcloud de "
+"%(name)s, qui ne répond pas (%(error)s). %(name)s doit se reconnecter, ou "
+"retirer le lien dans Nextcloud et demander à une personne administratrice "
+"d'utiliser « Oublier le lien »."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid "The recording's path holds characters Nextcloud refuses."
+msgstr ""
+"Le chemin de l'enregistrement contient des caractères que Nextcloud refuse."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid "The recording's path may not climb out of a folder."
+msgstr "Le chemin de l'enregistrement ne peut pas remonter hors d'un dossier."
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.mail_link_only
+msgid "There is news about the agenda"
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.mail_link_only
+msgid "There is news about the meeting report"
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields.selection,name:bf_meeting_landing.selection__res_company__bf_landing_sensitive_preview__title
+#: model:ir.model.fields.selection,name:bf_meeting_landing.selection__res_users__bf_landing_sensitive_preview__title
+msgid "Title, date and organizer"
+msgstr "Titre, date et organisation"
+
+#. module: bf_meeting_landing
 #: model:ir.model.constraint,message:bf_meeting_landing.constraint_calendar_event_bf_landing_token_uniq
 msgid "Two meetings cannot share a landing page token."
-msgstr "Deux rencontres ne peuvent pas partager un jeton de page d'atterrissage."
+msgstr ""
+"Deux rencontres ne peuvent pas partager un jeton de page d'atterrissage."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,field_description:bf_meeting_landing.field_bf_meeting_landing_sent_document__url
+msgid "Url"
+msgstr "Adresse"
+
+#. module: bf_meeting_landing
+#: model:ir.model,name:bf_meeting_landing.model_res_users
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.res_config_settings_view_form_meeting_landing
+msgid ""
+"What the page of a sensitive meeting shows before the guest enters the code "
+"sent by email. Each user can choose otherwise in their preferences."
+msgstr ""
+"Ce que montre la page d'une rencontre sensible avant que la personne invitée"
+" entre le code reçu par courriel. Chaque compte peut choisir autrement dans "
+"ses préférences."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_res_company__bf_landing_sensitive_preview
+#: model:ir.model.fields,help:bf_meeting_landing.field_res_config_settings__bf_landing_sensitive_preview
+msgid ""
+"What the page of a sensitive meeting shows to someone who has not entered "
+"the code yet. Each user can choose otherwise in their preferences."
+msgstr ""
+"Ce que montre la page d'une rencontre sensible à qui n'a pas encore entré le"
+" code. Chaque compte peut choisir autrement dans ses préférences."
+
+#. module: bf_meeting_landing
+#: model:ir.model.fields,help:bf_meeting_landing.field_res_users__bf_landing_sensitive_preview
+msgid ""
+"What the page of a sensitive meeting you organize shows before the code. "
+"Empty: your company's setting."
+msgstr ""
+"Ce que montre, avant le code, la page d'une rencontre sensible que vous "
+"organisez. Vide : le réglage de votre société."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid ""
+"Your Nextcloud does not find this recording: %s. Check the path, and that "
+"the file is yours or shared with you."
+msgstr ""
+"Votre Nextcloud ne trouve pas cet enregistrement : %s. Vérifiez le chemin, "
+"et que le fichier est à vous ou partagé avec vous."
+
+#. module: bf_meeting_landing
+#. odoo-python
+#: code:addons/bf_meeting_landing/models/recording.py:0
+msgid ""
+"Your Nextcloud gives public links an end date (%s): the recording would "
+"vanish from the page on its own. No link was kept."
+msgstr ""
+"Votre Nextcloud donne une date de fin aux liens publics (%s) : "
+"l'enregistrement disparaîtrait seul de la page. Aucun lien n'a été gardé."
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.mail_link_only
+msgid "de «"
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.mail_access_code
+msgid "minutes."
+msgstr ""
+
+#. module: bf_meeting_landing
+#: model_terms:ir.ui.view,arch_db:bf_meeting_landing.mail_link_only
+msgid "of «"
+msgstr ""

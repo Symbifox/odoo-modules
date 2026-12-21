@@ -18,7 +18,25 @@
     #   on its last real sending. No PDF without an outside guest. The
     #   « Documents » section is left out of the PDFs the page serves (its token
     #   links are read at rendering time).
-    "version": "18.0.1.2.0",
+    # 18.0.1.3.0: the page on the agenda and the report. `_bf_meeting_page_url`
+    #   fills bf_meeting's `meeting_page_url` (18.0.3.82.0): form, agenda and
+    #   report emails (a short « Page du rendez-vous » link), agenda PDF. For
+    #   these two records only, whoever reads the agenda is deemed invited.
+    # 18.0.1.4.0: the emails that leave (invitation, reminders, appointment
+    #   confirmation and notices, poll) say « Page du rendez-vous » where they
+    #   said Video, Visio or Where, and drop the place that repeated the room.
+    #   Only the outgoing email changes; the kept copy keeps the room.
+    # 18.0.2.0.0: « Sensitive » meetings and the recognised guest. A box on the
+    #   event: the page asks for a code sent by email before showing more than
+    #   the organizer allows (date and organizer by default, per company and per
+    #   user); agenda and report leave to outside guests as a link only, without
+    #   content or PDF. The code recognises the GUEST (their address) for 90 days,
+    #   on all their meetings. Documents that really left show without a code
+    #   (checksum), the others behind it; topics proposed and public messages
+    #   signed by the recognised guest. A logged-in internal participant passes.
+    # 18.0.2.1.0: the recording on the page (read-only Nextcloud share, download
+    #   hidden, until the box is unticked); fr_CA catalog of the labels.
+    "version": "18.0.2.1.0",
     "category": "Productivity/Calendar",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",
@@ -30,8 +48,11 @@
         "bf_appointment",
     ],
     "data": [
+        "security/ir.model.access.csv",
         "views/landing_templates.xml",
+        "views/mail_templates.xml",
         "views/res_config_settings_views.xml",
+        "views/sensitive_views.xml",
     ],
     "post_init_hook": "post_init_hook",
     "installable": True,

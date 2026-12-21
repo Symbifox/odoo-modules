@@ -127,12 +127,14 @@ class CalendarEvent(models.Model):
         False when the page is switched off for this instance, when the event
         is not saved yet, or when it has no video-call link: a meeting held in
         an office has nothing to join, and its invitation is right as it is.
+        Except a sensitive one: its agenda and report are
+        read on the page, room or not.
         """
         self.ensure_one()
         if not self.id or not self._bf_landing_enabled():
             return False
         link = (self.videocall_location or "").strip()
-        if not link.startswith(("http://", "https://")):
+        if not link.startswith(("http://", "https://")) and not self.sudo().bf_sensitive:
             return False
         base = (self.get_base_url() or "").rstrip("/")
         if not base:
@@ -242,6 +244,21 @@ class CalendarEvent(models.Model):
                 (token, old.id, succ.id))
         (archived | new).invalidate_recordset(
             ["bf_landing_token", "bf_landing_previous_id"])
+
+    def _bf_landing_current(self):
+        """The occurrence that replaced this one, and so on: the one whose page
+        the guests hold now (sudo). Itself when nothing replaced it."""
+        self.ensure_one()
+        current = self.sudo().with_context(active_test=False)
+        seen = current
+        for _i in range(50):
+            successor = current.search([("bf_landing_previous_id", "=", current.id)],
+                                       limit=1)
+            if not successor or successor in seen:
+                break
+            seen |= successor
+            current = successor
+        return current
 
     def _bf_landing_lineage(self):
         """This event and the occurrences it replaced, newest first (sudo)."""
