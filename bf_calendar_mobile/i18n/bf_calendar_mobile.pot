@@ -2,7 +2,7 @@
 # The module's source strings are written in English.
 msgid ""
 msgstr ""
-"Project-Id-Version: bf_calendar_mobile 18.0.3.9.0\n"
+"Project-Id-Version: bf_calendar_mobile 18.0.3.11.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-19 12:13+0000\n"
 "PO-Revision-Date: 2026-10-19 12:13+0000\n"
@@ -308,4 +308,94 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_calendar_mobile/controllers/mobile_api.py:0
 msgid "replied \"maybe\""
+msgstr ""
+
+#. module: bf_calendar_mobile
+#. odoo-python
+#: code:addons/bf_calendar_mobile/models/gestes_bureau.py:0
+msgid "Unreadable date or time."
+msgstr ""
+
+#. module: bf_calendar_mobile
+#. odoo-python
+#: code:addons/bf_calendar_mobile/models/gestes_bureau.py:0
+msgid "This action is not available on this server."
+msgstr ""
+
+#. module: bf_calendar_mobile
+#. odoo-python
+#: code:addons/bf_calendar_mobile/models/gestes_bureau.py:0
+msgid "You cannot create meetings."
+msgstr ""
+
+#. module: bf_calendar_mobile
+#. odoo-python
+#: code:addons/bf_calendar_mobile/models/gestes_bureau.py:0
+msgid "A cancelled meeting cannot be duplicated: create a new meeting instead."
+msgstr ""
+
+#. module: bf_calendar_mobile
+#. odoo-python
+#: code:addons/bf_calendar_mobile/models/gestes_bureau.py:0
+msgid "You cannot change this meeting."
+msgstr ""
+
+#. module: bf_calendar_mobile
+#. odoo-python
+#: code:addons/bf_calendar_mobile/models/gestes_bureau.py:0
+msgid "This meeting is already cancelled."
+msgstr ""
+
+#. module: bf_calendar_mobile
+#. odoo-python
+#: code:addons/bf_calendar_mobile/models/gestes_bureau.py:0
+msgid "A held slot is released, not cancelled."
+msgstr ""
+
+#. module: bf_calendar_mobile
+#. odoo-python
+#: code:addons/bf_calendar_mobile/models/gestes_bureau.py:0
+msgid "There is nothing to tell the guests about this meeting."
+msgstr ""
+
+#. module: bf_calendar_mobile
+#. odoo-python
+#: code:addons/bf_calendar_mobile/models/gestes_bureau.py:0
+msgid "Cancel the meeting before moving it to the trash."
+msgstr ""
+
+#. module: bf_calendar_mobile
+#. odoo-python
+#: code:addons/bf_calendar_mobile/models/gestes_bureau.py:0
+msgid "This meeting is in the trash."
+msgstr ""
+
+#. module: bf_calendar_mobile
+#. odoo-python
+#: code:addons/bf_calendar_mobile/models/gestes_bureau.py:0
+msgid "Unknown scope: %s."
+msgstr ""
+
+#. module: bf_calendar_mobile
+#. odoo-python
+#: code:addons/bf_calendar_mobile/models/gestes_bureau.py:0
+msgid "The trash is not available on this server."
+msgstr ""
+
+#. module: bf_calendar_mobile
+#. odoo-python
+#: code:addons/bf_calendar_mobile/models/gestes_bureau.py:0
+msgid "Nobody would be written to: this meeting has no guest with an email address besides you."
+msgstr ""
+
+#. module: bf_calendar_mobile
+#. odoo-python
+#: code:addons/bf_calendar_mobile/models/gestes_bureau.py:0
+msgid "%(who)s duplicated “%(name)s” from the mobile app."
+msgstr ""
+
+#. module: bf_calendar_mobile
+#. odoo-python
+#: code:addons/bf_calendar_mobile/controllers/mobile_api.py:0
+msgid "Unreadable meeting identifier."
 msgstr ""

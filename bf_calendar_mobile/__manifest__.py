@@ -18,7 +18,14 @@
     #   `bf_calendar_invite`) et la fiche la raison de l'annulation : le
     #   téléphone barre une rencontre annulée, comme le bureau.
     #   Un changement de statut seul envoie l'avis « agenda ».
-    "version": "18.0.3.10.0",
+    # 18.0.3.11.0 : les gestes du bureau sur une rencontre, au téléphone.
+    #   Annuler (portée d'une série, avis facultatif), prévenir
+    #   les invités d'un changement, POKE, dupliquer, corbeille après
+    #   l'annulation. Les assistants de `bf_calendar_invite` et la porte de
+    #   `bf_calendar_trash` sont APPELÉS, jamais recopiés, en lien mou :
+    #   `features` les annonce, la fiche porte `actions`. api reste 8 : aucun
+    #   comportement existant ne change.
+    "version": "18.0.3.11.0",
     "category": "Productivity",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

@@ -290,6 +290,10 @@ class CalendarEvent(models.Model):
         )
         data["agenda"] = self._mobile_agenda()
         data["minutes"] = self._mobile_minutes()
+        # Les boutons du bureau (annuler, prévenir, POKE,
+        # dupliquer, corbeille), calculés sous les mêmes conditions et les
+        # mêmes droits. Voir `models/gestes_bureau.py`.
+        data["actions"] = self._mobile_actions()
         return data
 
     def _mobile_peut_lire(self, modele):

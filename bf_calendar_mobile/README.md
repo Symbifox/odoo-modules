@@ -38,6 +38,14 @@ All of them are `auth="public"` and guarded by the app's bearer token; only
 | `/event/flags` | POST | set the two meeting-module exclusions |
 | `/partners?q=` | GET | who to invite: readable contacts, name or email, 2 characters minimum |
 | `/event/attendees` | POST | `{event_id\|key, add, remove, notify}` — `notify` off by default |
+| `/event/cancel/preview?event_id\|key&scope=` | GET | what the desktop cancellation wizard would cancel: count, first and last dates, guests, warning; nothing is saved |
+| `/event/cancel` | POST | `{event_id\|key, scope, notify, reason, trash?, client_uuid}` |
+| `/event/notice/preview` | GET | before/after lines, guests, the desktop `blocker` |
+| `/event/notice` | POST | `{event_id\|key, note?, client_uuid}` |
+| `/event/poke/preview` | GET | subject, plain-text body, language, guests, meeting-room link |
+| `/event/poke` | POST | `{event_id\|key, client_uuid}` → `sent` |
+| `/event/duplicate` | POST | `{event_id\|key, start, stop, allday?, notify?, client_uuid}` → `{invited, event}` |
+| `/event/trash` | POST | `{event_id\|key, client_uuid}`, on a cancelled meeting only |
 | `/tasks?from=&to=&undated=` | GET | three buckets: overdue, in-window, undated |
 | `/tasks/search?q=&limit=` | GET | my open tasks, any deadline: each word against title, project, customer or tag; a bare number finds one by id |
 | `/task?id=` | GET | one task by id, with its detailed sheet: `description`, `description_editable`, `activities` |
@@ -95,6 +103,55 @@ through and writes "Cancelled" on its detail screen. A status change alone
 phone reloads at once. Before this version the phone drew a cancelled meeting
 as an ordinary "free" one, with nothing to say it had been cancelled.
 
+## Desktop gestures on the phone (18.0.3.11.0)
+
+On the desktop, a meeting's popover and form offer cancel, notify the guests
+of a change, POKE, duplicate and, once cancelled, delete. The phone offers
+them under the same conditions: the detail payload carries `actions`
+(`cancel`, `notice`, `poke`, `duplicate`, `trash`, plus `duplicate_guests`),
+computed the way the desktop buttons are (`user_can_edit` and the actual
+write right, status, held slot), and `/config` announces them in `features`
+wherever the providing module is installed.
+
+- **Called, never copied.** Cancel and notify create the desktop wizard with
+  the person's own rights and press its button; POKE creates the composer the
+  desktop button opens (same template, same language, same trace in the
+  thread) and sends what it would have sent; the trash goes through
+  `_bf_trash`. Previews create the same objects inside a savepoint that is
+  rolled back at once: nothing remains.
+- **What the guests receive.** Cancel: nothing, unless `notify` (the desktop
+  cancellation notice with its `.ics`, queued, one for a whole series).
+  Notify: the desktop change notice, queued. POKE: the desktop message, in
+  the guests' language, queued. Duplicate: the copy is yours alone, unless
+  `notify` (keep the guests and invite them: the core invitation, already at
+  the new time; on the desktop it leaves automatically, at the original's
+  time). Without guests, neither the email reminder nor the confirmation
+  reminder copied from the original writes to them, and Nextcloud receives a
+  single push, with only you as ATTENDEE. `invited` counts the invitation
+  emails actually queued. Trash: nothing. `/event/notice` returns `sent`,
+  read back from the meeting after sending.
+- **Duplicate** copies one occurrence alone, outside its series, with the
+  duration of the new time, and the person who duplicates organises the
+  copy. A cancelled meeting cannot be duplicated. On an invitation
+  **received** from someone else, the copy is yours alone even with `notify`,
+  which is ignored, and `duplicate_guests` is false: its guests belong to
+  another organiser, and the markers that hold back their emails are not
+  copied.
+- **Desktop parity, on purpose.** Cancelling a past meeting with a notice,
+  the meeting's followers in the POKE preview, and POKE on a received
+  invitation follow what the desktop allows.
+- Instants: ISO 8601 with `Z` or an offset (`+02:00` or `+0200`, converted to
+  UTC), fractions of any length, read the same way under Python 3.10. An
+  unreadable identifier (an `event_id` not made of the digits 0 to 9, a
+  non-string `key`) returns a 400 `bad_request` on the new routes.
+- Every POST accepts `client_uuid` and is undone entirely if it fails
+  halfway.
+- Soft link: without `bf_calendar_invite` (or without `bf_calendar_trash` for
+  the trash), the gesture is false in `features` and `actions`, and its route
+  returns a readable 400.
+
+`api` stays at 8: no existing behaviour changes.
+
 ## Four things not to undo
 
 1. **The stable occurrence key.** A CalDAV synchroniser that re-imports an
@@ -109,8 +166,11 @@ as an ordinary "free" one, with nothing to say it had been cancelled.
    them. This module writes the state and logs an internal note instead.
 
 3. **No invitation of this module's own leaves without being asked for.**
-   `notify` on `/event/attendees` is the single door through which one can go
-   out, and it is closed by default. (Editing a task still goes through Odoo's
+   `notify` on `/event/attendees`, `/event/duplicate` and `/event/cancel` is
+   closed by default (and the string `"false"` does not count as true);
+   `/event/notice` and `/event/poke` *are* the sending, each after its
+   preview. Even with `notify`, `/event/duplicate` invites no one on a
+   received invitation. (Editing a task still goes through Odoo's
    own tracking, which may notify that task's followers — exactly as it does
    from the desktop.)
 

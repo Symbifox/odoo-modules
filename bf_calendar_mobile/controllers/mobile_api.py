@@ -16,8 +16,17 @@ bureau : ce n'est pas ce module qui le déclenche.) La confirmation de présence
 écrit l'état et pose une note interne, là où
 ``do_accept`` d'Odoo publie sous le sous-type « Invitation », qui n'est pas
 interne et poste donc aux abonnés. Sur un statutaire client, confirmer depuis
-un téléphone aurait écrit au client. La seule exception est ``/event/attendees``
-avec ``notify`` à vrai, un choix explicite de la personne, fermé par défaut.
+un téléphone aurait écrit au client. Les seules exceptions sont des envois
+DEMANDÉS par la personne :
+
+* ``/event/attendees``, ``/event/duplicate`` et ``/event/cancel`` avec
+  ``notify`` à vrai, fermé par défaut (lu par ``_vrai`` : la chaîne
+  ``"false"`` ne vaut pas vrai) ;
+* ``/event/notice`` et ``/event/poke``, qui SONT l'envoi, chacun après son
+  aperçu.
+
+Même avec ``notify``, ``/event/duplicate`` n'invite personne sur une
+invitation REÇUE : ses invités sont ceux d'un autre organisateur.
 """
 
 import json
@@ -228,6 +237,10 @@ class BfCalendarMobileApi(http.Controller):
                     "meetings": "bf_agenda_state" in env["calendar.event"]._fields,
                     "tasks": True,
                     "rsvp": True,
+                    # Les gestes du bureau que ce serveur porte
+                    # (`cancel`, `notice`, `poke`, `duplicate`, `trash`). Lien
+                    # mou : faux là où leur module manque.
+                    **env["calendar.event"]._mobile_gestes_offerts(),
                 },
             })
         return _guarded(run)
@@ -624,3 +637,144 @@ class BfCalendarMobileApi(http.Controller):
         return _guarded(lambda: _idempotent(
             "/activity/create", data.get("client_uuid"),
             lambda: _sauf_echec(lambda: _json(request.env["mail.activity"].mobile_create(data)))))
+
+
+def _vrai(valeur):
+    """Un booléen du corps JSON. `bool("false")` vaut vrai : un avis aux
+    invités ne part pas sur une chaîne mal comprise."""
+    if isinstance(valeur, bool):
+        return valeur
+    if isinstance(valeur, (int, float)):
+        return valeur == 1
+    if isinstance(valeur, str):
+        return valeur.strip().lower() in ("1", "true", "yes")
+    return False
+
+
+def _chiffres(texte):
+    """Des chiffres de 0 à 9, rien d'autre. `str.isdigit()` accepte « ² »,
+    que `int()` refuse ensuite : un 500 au lieu d'un 400."""
+    return texte.isascii() and texte.isdecimal()
+
+
+def _identifiant(valeur):
+    """Un identifiant de rencontre lisible, ``None`` s'il est absent, ou 400.
+
+    Un entier (pas un booléen, pas un nombre à virgule : `int(12.9)` vaut 12
+    et `int(True)` vaut 1, deux rencontres que personne n'a nommées) ou une
+    chaîne de chiffres. Le reste levait un 500 dans `_mobile_resolve`.
+    """
+    if valeur in (None, ""):
+        return None
+    if isinstance(valeur, bool):
+        raise UserError(_("Unreadable meeting identifier."))
+    if isinstance(valeur, int):
+        return valeur
+    if isinstance(valeur, str) and _chiffres(valeur.strip()):
+        return int(valeur.strip())
+    raise UserError(_("Unreadable meeting identifier."))
+
+
+def _rencontre(event_id, key):
+    """La rencontre nommée, dans « mon agenda », ou un ensemble vide.
+
+    Les identifiants sont contrôlés ICI, pour les routes neuves seulement :
+    `_mobile_resolve` sert aussi les routes d'avant, qui rendent un 500 sur
+    un identifiant illisible, et changer leur réponse est hors de ce lot.
+    """
+    event_id = _identifiant(event_id)
+    if key in (None, ""):
+        key = None
+    elif not isinstance(key, str) or (
+            key.startswith("odoo:") and not _chiffres(key[5:])):
+        raise UserError(_("Unreadable meeting identifier."))
+    return request.env["calendar.event"]._mobile_resolve(event_id, key)
+
+
+class BfCalendarMobileGestes(http.Controller):
+    """Les gestes du bureau sur une rencontre.
+
+    Les aperçus sont des GET qui ne laissent rien en base ; les gestes sont
+    des POST, chacun idempotent par `client_uuid` et défait en entier s'il
+    échoue à mi-chemin. Le travail est dans `models/gestes_bureau.py`.
+    """
+
+    def _apercu(self, kw, lire):
+        if not _authed():
+            return _json({"error": "unauthorized"}, 401)
+
+        def run():
+            event = _rencontre(kw.get("event_id") or kw.get("id"), kw.get("key"))
+            if not event:
+                return _json({"error": "not_found"}, 404)
+            return _json(lire(event))
+        return _guarded(run)
+
+    def _geste(self, route, faire):
+        if not _authed():
+            return _json({"error": "unauthorized"}, 401)
+        data = _corps()
+
+        def run():
+            event = _rencontre(data.get("event_id"), data.get("key"))
+            if not event:
+                return _json({"error": "not_found"}, 404)
+            return _json(faire(event, data))
+        return _guarded(lambda: _idempotent(
+            route, data.get("client_uuid"), lambda: _sauf_echec(run)))
+
+    @http.route(f"{BASE}/event/cancel/preview", type="http", auth="public",
+                methods=["GET"], csrf=False, save_session=False)
+    def event_cancel_preview(self, **kw):
+        """`?event_id|key&scope=` : ce que l'annulation atteindrait, et qui."""
+        return self._apercu(kw, lambda e: e.mobile_cancel_preview(kw.get("scope")))
+
+    @http.route(f"{BASE}/event/cancel", type="http", auth="public",
+                methods=["POST"], csrf=False, save_session=False)
+    def event_cancel(self, **kw):
+        """`{event_id|key, scope, notify, reason, trash?, client_uuid}`."""
+        return self._geste("/event/cancel", lambda e, d: e.mobile_cancel(
+            d.get("scope"), notify=_vrai(d.get("notify")),
+            reason=d.get("reason") if isinstance(d.get("reason"), str) else None,
+            trash=_vrai(d.get("trash"))))
+
+    @http.route(f"{BASE}/event/notice/preview", type="http", auth="public",
+                methods=["GET"], csrf=False, save_session=False)
+    def event_notice_preview(self, **kw):
+        return self._apercu(kw, lambda e: e.mobile_notice_preview())
+
+    @http.route(f"{BASE}/event/notice", type="http", auth="public",
+                methods=["POST"], csrf=False, save_session=False)
+    def event_notice(self, **kw):
+        """`{event_id|key, note?, client_uuid}`."""
+        return self._geste("/event/notice", lambda e, d: e.mobile_notice(
+            d.get("note") if isinstance(d.get("note"), str) else None))
+
+    @http.route(f"{BASE}/event/poke/preview", type="http", auth="public",
+                methods=["GET"], csrf=False, save_session=False)
+    def event_poke_preview(self, **kw):
+        return self._apercu(kw, lambda e: e.mobile_poke_preview())
+
+    @http.route(f"{BASE}/event/poke", type="http", auth="public",
+                methods=["POST"], csrf=False, save_session=False)
+    def event_poke(self, **kw):
+        return self._geste("/event/poke", lambda e, d: e.mobile_poke())
+
+    @http.route(f"{BASE}/event/duplicate", type="http", auth="public",
+                methods=["POST"], csrf=False, save_session=False)
+    def event_duplicate(self, **kw):
+        """`{event_id|key, start, stop, allday?, notify?, client_uuid}`.
+
+        `notify` faux par défaut : le double n'est qu'à la personne. Avec
+        `notify`, il garde les invités et les invite, sauf sur une invitation
+        reçue.
+        """
+        return self._geste("/event/duplicate", lambda e, d: e.mobile_duplicate(
+            d.get("start"), d.get("stop"),
+            allday=_vrai(d.get("allday")) if "allday" in d else None,
+            notify=_vrai(d.get("notify"))))
+
+    @http.route(f"{BASE}/event/trash", type="http", auth="public",
+                methods=["POST"], csrf=False, save_session=False)
+    def event_trash(self, **kw):
+        return self._geste("/event/trash", lambda e, d: e.mobile_trash())
