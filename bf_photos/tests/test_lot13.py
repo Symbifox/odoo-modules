@@ -16,6 +16,7 @@ from ..models import bf_photo_copy as copy_mod
 from ..models import photo_remote
 from ..models.photo_remote import RemoteRefused, check_host, clean_fingerprint
 from . import fake_servers
+from .test_pages import _neutral_paths
 
 try:
     import paramiko
@@ -47,7 +48,9 @@ class RemoteCase(TransactionCase):
         cls.household = fake_servers.FakeDav("household", "household-app-password", "/remote.php/dav/files/household")
         cls.addClassCleanup(cls.other.stop)
         cls.addClassCleanup(cls.household.stop)
+        _neutral_paths(cls.env)
         icp = cls.env["ir.config_parameter"].sudo()
+        icp.set_param("bf_photos.retouch_service", False)  # these photos go to Ready by hand
         icp.set_param("bf_photos.nextcloud_url", cls.household.base)
         icp.set_param("bf_photos.nc_user", "household")
         icp.set_param("bf_photos.nc_app_password", "household-app-password")

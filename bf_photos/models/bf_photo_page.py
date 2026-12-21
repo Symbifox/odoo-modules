@@ -22,6 +22,7 @@ from odoo import SUPERUSER_ID, _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .bf_photo_contribution import GONE_STATES, PLATFORMS, RETOUCHED_STATES, SYNCED, valid_public_url
+from .bf_photo_page_theme import check_moved_to_own
 from .bf_photo_storage import position
 
 # The service account the public pages read Nextcloud with (an app password of
@@ -172,12 +173,25 @@ class BfPhotoPage(models.Model):
         help="How the page groups its photos when it opens. A visitor can choose another grouping "
              "and order on their side.")
     sort_order = fields.Selection(ORDERS, string="Order", default="asc", required=True)
+    # 18.0.15.0.0: on by default on a new page, and open on arrival (a page made before
+    # keeps what it had, closed on arrival)
     show_map = fields.Boolean(
-        string="Map",
+        string="Map", default=True,
         help="A map of where the photos were taken, above them. Positions are rounded to about "
              "1 km: the exact spot never reaches the page. The map's tiles come from "
              "OpenStreetMap, which sees the area shown. A RAW link is another matter: whoever has "
              "it downloads the file as it is, location included.")
+    map_open = fields.Boolean(
+        string="Map open on arrival", default=True,
+        help="The page opens with its map shown; a visitor closes it with the Map button. "
+             "Otherwise the map waits for the button.")
+    theme_id = fields.Many2one(
+        "bf.photo.page.theme", string="Theme", ondelete="set null",
+        domain="['|', ('user_id', '=', uid), ('is_global', '=', True)]",
+        help="One of your themes or a global one. Empty: your default theme (Preferences), else "
+             "the look's own style.")
+    uses_cover = fields.Boolean(compute="_compute_uses_cover")
+    note_ids = fields.One2many("bf.photo.page.note", "page_id", string="Texts by group")
     template = fields.Selection(
         TEMPLATES, string="Look", default="mosaic", required=True,
         help="Mosaic: rows of photos, light or dark like the visitor's device. "
@@ -186,7 +200,8 @@ class BfPhotoPage(models.Model):
     cover_line_id = fields.Many2one(
         "bf.photo.page.line", string="Cover photo", ondelete="set null", copy=False,
         domain="[('page_id', '=', id)]",
-        help="The large photo under the title of a travel journal. Empty: the first landscape "
+        help="The large photo under the title of a travel journal, or behind the title or the "
+             "whole page when the theme asks for a background photo. Empty: the first landscape "
              "photo of the page.")
     photo_count = fields.Integer(compute="_compute_photo_count")
     missing_count = fields.Integer(compute="_compute_photo_count")
@@ -210,12 +225,36 @@ class BfPhotoPage(models.Model):
         self.ensure_one()
         return self.line_ids.filtered(lambda line: line.nc_fileid or not line.nc_missing)
 
+    @api.depends("template", "theme_id", "theme_id.background", "theme_id.active", "theme_id.user_id",
+                 "theme_id.is_global",
+                 "user_id.bf_photo_page_theme_id", "user_id.bf_photo_page_theme_id.background",
+                 "user_id.bf_photo_page_theme_id.active")
+    def _compute_uses_cover(self):
+        for page in self:
+            page.uses_cover = page._uses_cover()
+
+    def _theme(self):
+        """The theme the page wears: its own, else its author's default; an archived one, or
+        someone else's, is none (18.0.15.0.0)."""
+        self.ensure_one()
+        page = self.sudo()
+        for theme in (page.theme_id, page.user_id.bf_photo_page_theme_id):
+            if theme and theme.active and (theme.is_global or theme.user_id == page.user_id):
+                return theme
+        return page.env["bf.photo.page.theme"]
+
+    def _uses_cover(self):
+        """A large copy of one photo is shown: a travel journal's cover, or a theme's background
+        photo (18.0.15.0.0)."""
+        self.ensure_one()
+        return self.template == "journal" or self._theme().background in ("header", "page")
+
     def _drop_other_covers(self, chosen=False):
         """The large copy is kept for the cover only: the others are let go. `chosen`: the cover
         was just set or emptied by hand, so only that line keeps its copy (emptied, the first
         landscape photo becomes the cover again)."""
         for page in self:
-            if page.template != "journal":
+            if not page._uses_cover():
                 keep = page.line_ids.browse()
             else:
                 keep = page.cover_line_id if chosen else page._cover()
@@ -233,6 +272,13 @@ class BfPhotoPage(models.Model):
         # move it from one visit to the next
         return (next((line for line in shown if line.cover_key), None)
                 or next((line for line in shown if line.ratio >= 1.2), shown[:1]))
+
+    @api.constrains("theme_id")
+    def _check_theme(self):
+        for page in self:
+            theme = page.theme_id.sudo()
+            if theme and not theme.is_global and theme.user_id != page.user_id:
+                raise ValidationError(_("A page wears one of its author's own themes, or a global one."))
 
     @api.constrains("cover_line_id")
     def _check_cover_line(self):
@@ -284,7 +330,7 @@ class BfPhotoPage(models.Model):
         if "access_token" in vals:
             raise AccessError(_("The secret link is changed with its button only."))
         res = super().write(vals)
-        if {"cover_line_id", "template"} & set(vals):
+        if {"cover_line_id", "template", "theme_id"} & set(vals):
             self._drop_other_covers(chosen="cover_line_id" in vals)
         if "follow_platform" in vals:
             self.filtered("follow_platform").sudo()._sync_followed()
@@ -374,7 +420,7 @@ class BfPhotoPage(models.Model):
         stale = lines.filtered(lambda line: line.view_key and line._reduced_stale("v"))
         if stale:
             stale.sudo().write(dict.fromkeys(("view", "view_key", "view_etag"), False))
-        for page in self.filtered(lambda p: p.template == "journal"):
+        for page in self.filtered(lambda p: p._uses_cover()):
             page._cover()._ensure_reduced("c", budget=max(REFRESH_BUDGET - (time.monotonic() - start), 0))
         left = len((lines - read) | lines.filtered(
             lambda line: line.nc_fileid and line._reduced_stale("t") and not line._original_refused()))
@@ -657,6 +703,70 @@ class BfPhotoPage(models.Model):
         """(bytes, content type) of Nextcloud's preview of a file: re-encoded, without metadata."""
         return self._nc_preview_answer(fileid, size)[0]
 
+    # --- 18.0.15.0.0: a text under a group of photos -------------------------------------------
+
+    def action_list_groups(self):
+        """One row per group of the page as it groups its photos now (its days, months, years
+        or places), for a text to be written under it. Texts already written stay, whatever
+        grouping they were written for; empty rows no longer matching a group go."""
+        from ..controllers.pages import BfPhotoPages  # the page's own grouping, not a copy of it
+
+        for page in self:
+            # the dates and places the page will show: a photo not read yet would otherwise
+            # make a "No date" row whose text then leaves with it
+            page.line_ids._ensure_meta(budget=RENDER_BUDGET, measure=False)
+            figures = BfPhotoPages._figures(page)
+            sections = BfPhotoPages._sections(page, figures, by=page.group_by, order="asc")
+            notes = {(n.by, n.key): n for n in page.note_ids}
+            keep = self.env["bf.photo.page.note"]
+            create = []
+            for seq, sec in enumerate(sections):
+                label = sec["label"] or (_("No place") if page.group_by == "place" else _("No date"))
+                note = notes.get((page.group_by, sec["key"] or ""))
+                if note:
+                    note.write({"label": label, "sequence": seq})
+                    keep |= note
+                else:
+                    create.append({"page_id": page.id, "by": page.group_by, "key": sec["key"] or "",
+                                   "label": label, "sequence": seq})
+            (page.note_ids - keep).filtered(lambda n: not (n.text or "").strip()).unlink()
+            if create:
+                self.env["bf.photo.page.note"].create(create)
+        return True
+
+    def _notes(self, figures):
+        """{(grouping, group key): text} of the texts written for the groups the page has now
+        (`figures`: the controller's): a text whose group has gone never reaches the page,
+        not even hidden in it."""
+        self.ensure_one()
+        present = {by: {fig[f"k{by}"] for fig in figures.values()} for by in ("day", "month", "year", "place")}
+        return {(n.by, n.key or ""): n.text.strip() for n in self.sudo().note_ids
+                if (n.text or "").strip() and (n.key or "") in present.get(n.by, ())}
+
+
+class BfPhotoPageNote(models.Model):
+    """18.0.15.0.0: a text the author writes under one group of a page's photos (a day,
+    a month, a year or a place), shown when the page is grouped that way."""
+    _name = "bf.photo.page.note"
+    _description = "Photo page text by group"
+    _order = "page_id, by, sequence, id"
+
+    page_id = fields.Many2one("bf.photo.page", required=True, ondelete="cascade", index=True)
+    user_id = fields.Many2one(related="page_id.user_id", store=True, index=True)
+    by = fields.Selection(GROUPINGS, string="Grouped by", required=True)
+    key = fields.Char(readonly=True)
+    label = fields.Char(string="Group", readonly=True)
+    sequence = fields.Integer(default=10)
+    text = fields.Text()
+
+    _sql_constraints = [
+        ("group_unique", "unique(page_id, by, key)", "The page already has a text for this group."),
+    ]
+
+    def write(self, vals):
+        check_moved_to_own(self, "page_id", vals)
+        return super().write(vals)
+
 
 class BfPhotoPageLine(models.Model):
     _name = "bf.photo.page.line"
@@ -764,6 +874,7 @@ class BfPhotoPageLine(models.Model):
         return super().create(vals_list)
 
     def write(self, vals):
+        check_moved_to_own(self, "page_id", vals)
         vals = self._round_position(dict(vals))  # never the caller's dict
         if "raw_path" in vals:
             vals["raw_url"] = False  # the old link stays in Nextcloud until removed there

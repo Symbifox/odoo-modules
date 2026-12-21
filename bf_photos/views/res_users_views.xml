@@ -19,6 +19,12 @@
                     <field name="bf_photo_step_submitted" readonly="0"/>
                     <field name="bf_photo_step_declined" readonly="0"/>
                 </group>
+                <!-- 18.0.15.0.0: the theme of one's shared pages -->
+                <group name="bf_photo_page_theme" string="Photos: my page theme" groups="bf_photos.group_photo_pages">
+                    <field name="bf_photo_page_theme_id" readonly="0" string="Default theme"
+                           options="{'no_quick_create': True}"
+                           placeholder="The look's own style"/>
+                </group>
             </xpath>
         </field>
     </record>

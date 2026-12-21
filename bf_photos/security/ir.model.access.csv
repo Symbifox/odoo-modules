@@ -7,3 +7,8 @@ access_bf_photo_page_add_publisher,bf.photo.page.add publisher,model_bf_photo_pa
 access_bf_photo_enhance_user,bf.photo.enhance user,model_bf_photo_enhance,base.group_user,1,1,1,1
 access_bf_photo_storage_user,bf.photo.storage user,model_bf_photo_storage,base.group_user,1,1,1,1
 access_bf_photo_page_pick_publisher,bf.photo.page.pick publisher,model_bf_photo_page_pick,group_photo_pages,1,1,1,1
+access_bf_photo_page_theme_publisher,bf.photo.page.theme publisher,model_bf_photo_page_theme,group_photo_pages,1,1,1,1
+access_bf_photo_page_theme_admin,bf.photo.page.theme administrator,model_bf_photo_page_theme,base.group_system,1,1,1,1
+access_bf_photo_author_publisher,bf.photo.author publisher,model_bf_photo_author,group_photo_pages,1,1,1,1
+access_bf_photo_author_link_publisher,bf.photo.author.link publisher,model_bf_photo_author_link,group_photo_pages,1,1,1,1
+access_bf_photo_page_note_publisher,bf.photo.page.note publisher,model_bf_photo_page_note,group_photo_pages,1,1,1,1

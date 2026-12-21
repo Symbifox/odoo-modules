@@ -27,6 +27,11 @@
     var labels = { pub: text("label-pub"), raw: text("label-raw"), nodate: text("label-nodate"),
                    noplace: text("label-noplace"), photos: text("label-photos"), photo: text("label-photo") };
     function count(n) { return n === 1 && labels.photo ? labels.photo : labels.photos.replace("%s", n); }
+    // 18.0.15.0.0: the author's text under a group, for the grouping it was written for
+    var notes = {};
+    Array.prototype.forEach.call(document.querySelectorAll("#notes p"), function (p) {
+        notes[p.dataset.by + "|" + p.dataset.key] = p.textContent;
+    });
     var figs = Array.prototype.slice.call(document.querySelectorAll("figure"));
     figs.forEach(function (f) { f._seq = parseInt(f.dataset.seq, 10) || 0; });
 
@@ -83,6 +88,13 @@
             rows.className = "rows";
             g.figs.forEach(function (f) { rows.appendChild(f); });
             sec.appendChild(h2);
+            var note = notes[by + "|" + (g.key || "")];
+            if (note) {
+                var p = document.createElement("p");
+                p.className = "note";
+                p.textContent = note; // text, never markup
+                sec.appendChild(p);
+            }
             sec.appendChild(rows);
             box.appendChild(sec);
         });
@@ -329,4 +341,6 @@
     window.addEventListener("load", buildRail);
     // a browser may restore the visitor's last choice in the selects: shown as they say
     regroup(groupSel.value, orderSel.value);
+    // 18.0.15.0.0: the page opens with its map shown when its author asks for it
+    if (mapBtn && document.body.dataset.mapopen) { mapBtn.click(); }
 }());

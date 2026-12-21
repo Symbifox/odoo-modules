@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 18.0.15.1.0: four global themes, ready to wear. Changed by an administrator,
+     never rewritten by an upgrade. -->
+<odoo noupdate="1">
+    <record id="theme_light_notebook" model="bf.photo.page.theme">
+        <field name="name">Light notebook</field>
+        <field name="is_global" eval="True"/>
+        <field name="palette">paper</field>
+        <field name="font_title">newsreader</field>
+        <field name="font_text">inter</field>
+        <field name="background">header</field>
+        <field name="row_height">m</field>
+        <field name="spacing">airy</field>
+        <field name="corners">rounded</field>
+        <field name="show_stats" eval="True"/>
+    </record>
+    <record id="theme_dark_gallery" model="bf.photo.page.theme">
+        <field name="name">Dark gallery</field>
+        <field name="is_global" eval="True"/>
+        <field name="palette">night</field>
+        <field name="font_title">montserrat</field>
+        <field name="font_text">inter</field>
+        <field name="background">none</field>
+        <field name="row_height">l</field>
+        <field name="spacing">tight</field>
+        <field name="corners">square</field>
+    </record>
+    <record id="theme_magazine" model="bf.photo.page.theme">
+        <field name="name">Magazine</field>
+        <field name="is_global" eval="True"/>
+        <field name="palette">sand</field>
+        <field name="font_title">newsreader</field>
+        <field name="font_text">classic</field>
+        <field name="background">page</field>
+        <field name="row_height">l</field>
+        <field name="spacing">tight</field>
+        <field name="corners">square</field>
+        <field name="show_stats" eval="True"/>
+    </record>
+    <record id="theme_forest_walk" model="bf.photo.page.theme">
+        <field name="name">Forest walk</field>
+        <field name="is_global" eval="True"/>
+        <field name="palette">forest</field>
+        <field name="font_title">lexend</field>
+        <field name="font_text">lexend</field>
+        <field name="background">header</field>
+        <field name="row_height">m</field>
+        <field name="spacing">airy</field>
+        <field name="corners">rounded</field>
+        <field name="show_stats" eval="True"/>
+    </record>
+</odoo>

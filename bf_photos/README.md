@@ -124,8 +124,8 @@ thumbnail).
   longitude, altitude, read by the proposal script) show on an OpenStreetMap
   map, grouped when close; a pin opens the viewer. Tiles come from
   tile.openstreetmap.org, which sees the area shown, like any map, but no file
-  and no pin. A shared page shows a map only when its author turns it on, and
-  then with positions rounded to about 1 km (see Shared pages). The map library, Leaflet 1.9.4 (BSD-2-Clause), is
+  and no pin. A new shared page shows its map, open on arrival, with positions
+  rounded to about 1 km; its author turns either off (see Shared pages). The map library, Leaflet 1.9.4 (BSD-2-Clause), is
   bundled in `static/lib/leaflet` and loaded only when the map opens.
 
 ### Pipeline
@@ -363,7 +363,8 @@ once the household's privacy assessment is done, published to everyone.
   local time of a camera without a time zone as UTC). The place is the entry's,
   or the one in the file name (`…__Pine-Hill.jpg`), and can be changed on the line.
   Photos without a date, or a place, come last.
-- **Map** (off by default). When the author turns it on, a **Map** button shows
+- **Map** (on, and **Map open on arrival**, for a page made from 18.0.15.0.0; a
+  page made before keeps what it had, closed on arrival). A **Map** button shows
   where the photos were taken, grouped when close; a pin opens the viewer.
   Positions are **rounded to about 1 km** (two decimals of a degree) when they
   are stored on the page's line, whoever writes them: the exact spot never
@@ -377,6 +378,37 @@ once the household's privacy assessment is done, published to everyone.
   is approached), not with the page; on the host of
   the pages, `/bf_photos/static/lib/leaflet/` must be let through and the
   Content-Security-Policy must allow images from `https://tile.openstreetmap.org`.
+- **Theme** (18.0.15.0.0). **Configuration > Page themes** holds one's own
+  themes and the global ones: colours (**As the look**, a palette: Paper, Night, Forest, Sand, Ocean,
+  or **My colours**, written `#rrggbb`, with a warning when the text's contrast
+  is below 4.5, WCAG), fonts of the titles and of the text (System, Inter,
+  Lexend, Montserrat, Newsreader, Classic serif: the four named are served by
+  the module itself from `static/fonts`, under the SIL Open Font License, never
+  fetched from a font service), a **Background photo** behind the title or the
+  whole page (the page's cover photo, else its first landscape photo), the size
+  of the photos, the space between them and their corners, and **The page's
+  figures** under the title (photos, days, places). A theme is its author's only,
+  or **global** (18.0.15.1.0): made and changed by an administrator, offered to
+  every author, who wears it as it is or uses **Make my own copy** to change it.
+  Four global themes come with the module (Light notebook, Dark gallery,
+  Magazine, Forest walk); an upgrade never rewrites them, and they are archived
+  rather than deleted (a deleted one would come back at the next upgrade). **Photos: my page
+  theme** in the preferences sets the default; a page's **Theme** replaces it;
+  an archived theme is set aside. What is left **As the
+  look** keeps the look's own style. The page's style is built from checked
+  values only, and the texts are escaped. On the host of the pages, `/bf_photos/static/fonts/` must
+  be let through and the Content-Security-Policy must allow `font-src 'self'`,
+  or the pages fall back on the device's fonts.
+- **My page blocks** (18.0.15.1.0, under Configuration). The author's own
+  **About**, **Links** (`https://` only) and **Footer**, at the end of all their
+  shared pages, whatever the theme (until 18.0.15.0.0 they were part of a theme;
+  the upgrade moves to the author the blocks of their active default theme, else of
+  an active theme a page wears; of the other themes, the about and the footer are
+  written to the log and the links are dropped).
+- **Texts by group** (18.0.15.0.0). On the page's tab of that name, **List the
+  groups** lists the page's days, months, years or places as it groups them now;
+  a text written under one shows under that group, also when a visitor regroups
+  the page the same way. Texts already written stay when the grouping changes.
 - **Add my contributions** fills a page with the photos sent to a platform, with
   their alt text and their page there.
 - **Follows my published photos on** a platform keeps the page in step by
@@ -419,7 +451,34 @@ English, and French (Canada) in `i18n/fr_CA.po`.
 ## Licence
 
 Business Source License 1.1, see `LICENSE`. This version becomes available
-under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-20).
+under LGPL-3.0-or-later on the Change Date the `LICENSE` sets (2028-12-21).
+
+## 18.0.15.1.0: global themes, and the author's own blocks
+
+- An administrator makes **global** themes, offered to every author, who wears
+  one as it is or uses **Make my own copy** to change it. Four come ready
+  (Light notebook, Dark gallery, Magazine, Forest walk); an upgrade never
+  rewrites them, and they are archived rather than deleted.
+- **About**, **Links** and **Footer** leave the themes: they are the author's
+  own (**My page blocks**) and show at the end of all their shared pages,
+  whatever the theme. The upgrade moves to the author the blocks of their active
+  default theme, else of an active theme a page wears; of the other themes, the
+  about and the footer are written to the log and the links are dropped.
+- French (Canada) labels for the new screens and the four themes' names.
+
+## 18.0.15.0.0: page themes
+
+- A theme sets a shared page's colours (a palette, or one's own with a warning
+  when the text reads poorly), its fonts (Inter, Lexend, Montserrat and
+  Newsreader, served by the module itself under the SIL Open Font License: see
+  `THIRD-PARTY.md`), a background photo behind the title or the whole page, the
+  size, spacing and corners of the rows, and the page's figures under the title.
+  One's default theme is set in the preferences; a page can wear another.
+- A text under a day, a month, a year or a place of a page (**Texts by group**).
+- The map is on, and open on arrival, on a page made from this version; a page
+  made before keeps what it had.
+- On the host of the pages, `/bf_photos/static/fonts/` must be let through and
+  the Content-Security-Policy must allow `font-src 'self'`.
 
 ## 18.0.14.0.0: my steps
 

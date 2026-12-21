@@ -69,7 +69,19 @@ def fake_propfind(size=(3000, 4000), epoch=1796764869, fileid="777"):
     return fake
 
 
+# 18.0.15.0.0: the folders a test expects are the module's defaults, whatever the base it runs on
+# says (a base in use carries its own folders, which the tests must not depend on)
+PATH_PARAMS = ("bf_photos.nc_path_map", "bf_photos.page_roots", "bf_photos.raw_root", "bf_photos.copy_root")
+
+
+def _neutral_paths(env):
+    icp = env["ir.config_parameter"].sudo()
+    for key in PATH_PARAMS:
+        icp.set_param(key, False)
+
+
 def _setup(env):
+    _neutral_paths(env)
     icp = env["ir.config_parameter"].sudo()
     icp.set_param("bf_photos.nextcloud_url", "https://nc.example.test")
     icp.set_param("bf_photos.nc_user", "household")

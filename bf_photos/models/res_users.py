@@ -1,4 +1,5 @@
-from odoo import fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 from .bf_photo_contribution import STEP_FIELDS
 
@@ -28,11 +29,31 @@ class ResUsers(models.Model):
     bf_photo_step_declined = fields.Boolean(
         string="Declined and withdrawn", default=True,
         help="Photos the platform declined, and photos you withdrew.")
+    # 18.0.15.0.0: the theme one's shared pages wear unless given another
+    bf_photo_page_theme_id = fields.Many2one(
+        "bf.photo.page.theme", string="Photos: my page theme", ondelete="set null", copy=False,
+        domain="['|', ('user_id', '=', id), ('is_global', '=', True)]", groups="bf_photos.group_photo_pages",
+        help="The theme of your shared pages that are not given another: one of yours or a global "
+             "one. Empty: each page keeps its look's own style.")
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "bf_photo_page_theme_id" in vals:
+            # another default theme: a background photo no longer asked for loses its large copy
+            self.env["bf.photo.page"].sudo().search([("user_id", "in", self.ids)])._drop_other_covers()
+        return res
+
+    @api.constrains("bf_photo_page_theme_id")
+    def _check_photo_page_theme(self):
+        for user in self:
+            theme = user.bf_photo_page_theme_id.sudo()
+            if theme and not theme.is_global and theme.user_id != user:
+                raise ValidationError(_("Your default theme is one of your own themes, or a global one."))
 
     @property
     def SELF_READABLE_FIELDS(self):
-        return super().SELF_READABLE_FIELDS + list(STEP_FIELDS.values())
+        return super().SELF_READABLE_FIELDS + list(STEP_FIELDS.values()) + ["bf_photo_page_theme_id"]
 
     @property
     def SELF_WRITEABLE_FIELDS(self):
-        return super().SELF_WRITEABLE_FIELDS + list(STEP_FIELDS.values())
+        return super().SELF_WRITEABLE_FIELDS + list(STEP_FIELDS.values()) + ["bf_photo_page_theme_id"]

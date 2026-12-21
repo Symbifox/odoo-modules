@@ -52,6 +52,12 @@ msgstr ""
 
 #. module: bf_photos
 #. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page_theme.py:0
+msgid "%(field)s: a colour is written #rrggbb, for example #1f7fa8."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
 #: code:addons/bf_photos/models/bf_photo_page.py:0
 msgid "%(n)s already on it."
 msgstr ""
@@ -110,6 +116,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_photos/wizard/bf_photo_contribution_import.py:0
 msgid "%r is not a file name."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page_theme.py:0
+msgid "%s (my copy)"
 msgstr ""
 
 #. module: bf_photos
@@ -221,8 +233,19 @@ msgid "0, 90, 180 or 270 degrees, clockwise."
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page_meta
+msgid "1 day"
+msgstr ""
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page_meta
 msgid "1 photo"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page_meta
+msgid "1 place"
 msgstr ""
 
 #. module: bf_photos
@@ -254,6 +277,12 @@ msgid "A few words above the photos"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_author__about
+msgid ""
+"A few words at the end of your pages: who you are, the story of the photos."
+msgstr ""
+
+#. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_copy.py:0
 msgid "A file appeared at the destination during the copy: tried again later."
@@ -281,6 +310,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_storage.py:0
 msgid "A folder starts with /."
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_theme_form
+msgid ""
+"A global theme, offered to every author. Wear it as it is, or make your own "
+"copy to change it."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page_theme.py:0
+msgid "A link's address starts with https://, without spaces: %s"
 msgstr ""
 
 #. module: bf_photos
@@ -343,6 +385,12 @@ msgstr ""
 
 #. module: bf_photos
 #. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
+msgid "A page wears one of its author's own themes, or a global one."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
 #: code:addons/bf_photos/models/bf_photo_storage.py:0
 msgid "A password or a key is typed in its own field."
 msgstr ""
@@ -350,6 +398,14 @@ msgstr ""
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_enhance_form
 msgid "A photo not kept yet is kept first: retouching it is choosing it."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_theme__background
+msgid ""
+"A photo of the page behind its title, or behind the whole page (darkened or "
+"lightened so the text stays readable). The page's cover photo, else its "
+"first landscape photo."
 msgstr ""
 
 #. module: bf_photos
@@ -420,6 +476,35 @@ msgid ""
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid ""
+"A text under a group of photos, shown when the page is grouped that way. "
+"List the groups the page has now, then write under those you want."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page_theme.py:0
+msgid "A theme is either global or someone's own."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_theme__row_height
+msgid "A visitor can still change it with the page's Size slider."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author__about
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+msgid "About"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__color_accent
+msgid "Accent"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__access_token
 msgid "Access Token"
 msgstr ""
@@ -428,6 +513,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__active
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__active
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__active
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__active
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__active
 msgid "Active"
 msgstr ""
@@ -453,6 +539,7 @@ msgid "Add my contributions"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author_link__url
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__url
 msgid "Address"
 msgstr ""
@@ -491,6 +578,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 msgid "Aim for 10 to 20 % of a day's photos"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__spacing__airy
+msgid "Airy"
 msgstr ""
 
 #. module: bf_photos
@@ -546,6 +638,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_theme_form
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_theme_search
 msgid "Archived"
 msgstr ""
 
@@ -558,6 +652,23 @@ msgid ""
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__corners__look
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__font_text__look
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__font_title__look
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__palette__look
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__row_height__look
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__spacing__look
+msgid "As the look"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_theme__palette
+msgid ""
+"As the look: the look's own colours (Mosaic follows the visitor's light or "
+"dark mode). A palette, or your own colours."
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
@@ -565,8 +676,19 @@ msgid "Ask Gen again"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_author__footer
+msgid ""
+"At the bottom of your pages: a signature, a copyright notice or the licence "
+"of the photos."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author__user_id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author_link__author_id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__user_id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__user_id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_note__user_id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__user_id
 msgid "Author"
 msgstr ""
 
@@ -607,6 +729,21 @@ msgid "Back to Symbifox"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__color_bg
+msgid "Background"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_theme_form
+msgid "Background and layout"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__background
+msgid "Background photo"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__backlog
 msgid "Backlog"
 msgstr ""
@@ -643,6 +780,16 @@ msgid "Before / after (in the viewer)"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__background__header
+msgid "Behind the title"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_theme_form
+msgid "Blocks"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__color__blue
@@ -652,6 +799,11 @@ msgstr ""
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
 msgid "Blue label"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_theme__color_accent
+msgid "Buttons, the map's counts, the scroller's mark."
 msgstr ""
 
 #. module: bf_photos
@@ -676,6 +828,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "C"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__can_edit
+msgid "Can Edit"
 msgstr ""
 
 #. module: bf_photos
@@ -767,6 +924,12 @@ msgid "Chosen"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__font_text__classic
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__font_title__classic
+msgid "Classic serif"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "Clear the search"
@@ -793,6 +956,20 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/view_switcher.js:0
 msgid "Colour label: red, yellow, green, blue"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__palette
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_theme_form
+msgid "Colours"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.actions.act_window,help:bf_photos.action_page_themes
+msgid ""
+"Colours, fonts, a photo behind the title, the size of the photos, the page's"
+" figures. Wear a global theme as it is, or make your own copy. Choose your "
+"default theme in your preferences."
 msgstr ""
 
 #. module: bf_photos
@@ -841,7 +1018,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__edit_contrast
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__contrast
 msgid "Contrast"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__contrast_low
+msgid "Contrast Low"
 msgstr ""
 
 #. module: bf_photos
@@ -870,6 +1053,11 @@ msgid "Copy to Nextcloud asked on"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__corners
+msgid "Corners"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__cover
 msgid "Cover"
 msgstr ""
@@ -895,25 +1083,33 @@ msgid "Create the RAW link"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author__create_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author_link__create_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__create_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__create_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_enhance__create_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__create_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__create_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__create_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_note__create_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__create_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__create_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author__create_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author_link__create_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__create_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__create_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_enhance__create_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__create_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__create_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__create_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_note__create_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__create_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__create_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__create_date
 msgid "Created on"
 msgstr ""
@@ -966,6 +1162,11 @@ msgid "D"
 msgstr ""
 
 #. module: bf_photos
+#: model:bf.photo.page.theme,name:bf_photos.theme_dark_gallery
+msgid "Dark gallery"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__enhance_setting__dark
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_enhance__setting__dark
 msgid "Dark: lift the shadows"
@@ -973,6 +1174,7 @@ msgstr ""
 
 #. module: bf_photos
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__group_by__day
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_note__by__day
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_pick__group_by__day
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
 msgid "Day"
@@ -996,19 +1198,28 @@ msgid "Declined and withdrawn"
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_users_form_simple_modif_photo_steps
+msgid "Default theme"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "Details"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author__display_name
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author_link__display_name
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__display_name
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__display_name
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_enhance__display_name
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__display_name
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__display_name
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__display_name
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_note__display_name
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__display_name
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__display_name
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__display_name
 msgid "Display Name"
 msgstr ""
@@ -1057,8 +1268,18 @@ msgid ""
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_author_link__label
+msgid "E.g. My photos on Pexels"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_page_line__public_url
 msgid "E.g. the photo's page on Pexels."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.constraint,message:bf_photos.constraint_bf_photo_author_user_uniq
+msgid "Each author has one set of page blocks."
 msgstr ""
 
 #. module: bf_photos
@@ -1192,6 +1413,26 @@ msgid "Follows my published photos on"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__font_text
+msgid "Font of the text"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__font_title
+msgid "Font of the titles"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_theme_form
+msgid "Fonts"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author__footer
+msgid "Footer"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution__enhance_resolved
 msgid ""
 "For Let Gen choose: the setting Gen chose last time, used again when only "
@@ -1216,6 +1457,16 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__force_once
 msgid "Force Once"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__palette__forest
+msgid "Forest"
+msgstr ""
+
+#. module: bf_photos
+#: model:bf.photo.page.theme,name:bf_photos.theme_forest_walk
+msgid "Forest walk"
 msgstr ""
 
 #. module: bf_photos
@@ -1321,6 +1572,22 @@ msgid "Give the user name on the other server."
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.actions.act_window,help:bf_photos.action_page_themes
+msgid "Give your shared pages a style of your own"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__is_global
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_theme_form
+msgid "Global"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_theme_search
+msgid "Global themes"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__gone_to_platform
 msgid "Gone To Platform"
 msgstr ""
@@ -1343,11 +1610,21 @@ msgid "Green label"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_note__label
+msgid "Group"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__group_by
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__group_by
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_search
 msgid "Group by"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_note__by
+msgid "Grouped by"
 msgstr ""
 
 #. module: bf_photos
@@ -1370,6 +1647,12 @@ msgid ""
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_theme__contrast
+msgid ""
+"How the text stands out from the background: 4.5 at least reads well (WCAG)."
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__edit_hue
@@ -1377,13 +1660,17 @@ msgid "Hue"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author__id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author_link__id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_enhance__id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_note__id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__id
 msgid "ID"
 msgstr ""
@@ -1440,6 +1727,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 msgid "In the pipeline's order"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__font_text__inter
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__font_title__inter
+msgid "Inter"
 msgstr ""
 
 #. module: bf_photos
@@ -1555,6 +1848,11 @@ msgid "Kept, ready, sent, published, declined or withdrawn"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_note__key
+msgid "Key"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/view_switcher.xml:0
 msgid "Keyboard shortcuts (?)"
@@ -1577,6 +1875,11 @@ msgid "Kind"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author_link__label
+msgid "Label"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "Landscape"
@@ -1588,25 +1891,38 @@ msgid "Language of the page"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__row_height__l
+msgid "Large"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author__write_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author_link__write_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__write_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__write_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_enhance__write_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__write_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__write_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__write_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_note__write_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__write_uid
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__write_uid
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author__write_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author_link__write_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__write_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution_import__write_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_enhance__write_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__write_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__write_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__write_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_note__write_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__write_date
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__write_date
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__write_date
 msgid "Last Updated on"
 msgstr ""
@@ -1643,6 +1959,12 @@ msgid "Let Gen choose"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__font_text__lexend
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__font_title__lexend
+msgid "Lexend"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.ui.menu,name:bf_photos.menu_photos_library
 msgid "Library"
 msgstr ""
@@ -1653,9 +1975,19 @@ msgid "License"
 msgstr ""
 
 #. module: bf_photos
+#: model:bf.photo.page.theme,name:bf_photos.theme_light_notebook
+msgid "Light notebook"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/wizard/bf_photo_contribution_import.py:0
 msgid "Line %(line)s: %(name)r is not a file name."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author__link_ids
+msgid "Links"
 msgstr ""
 
 #. module: bf_photos
@@ -1664,6 +1996,11 @@ msgstr ""
 #: model:ir.actions.act_window,name:bf_photos.action_photo_list
 #: model:ir.ui.menu,name:bf_photos.menu_contributions
 msgid "List"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid "List the groups"
 msgstr ""
 
 #. module: bf_photos
@@ -1693,6 +2030,16 @@ msgid "Look"
 msgstr ""
 
 #. module: bf_photos
+#: model:bf.photo.page.theme,name:bf_photos.theme_magazine
+msgid "Magazine"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_theme_form
+msgid "Make my own copy"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/view_switcher.js:0
 #: model:ir.actions.client,name:bf_photos.action_photos_map
@@ -1700,6 +2047,11 @@ msgstr ""
 #: model:ir.ui.menu,name:bf_photos.menu_map
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
 msgid "Map"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__map_open
+msgid "Map open on arrival"
 msgstr ""
 
 #. module: bf_photos
@@ -1722,6 +2074,11 @@ msgid "Marked as published."
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__row_height__m
+msgid "Medium"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_contribution__enhance_setting__minimal
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_enhance__setting__minimal
 msgid "Minimal (safe)"
@@ -1739,9 +2096,16 @@ msgstr ""
 
 #. module: bf_photos
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__group_by__month
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_note__by__month
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_pick__group_by__month
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
 msgid "Month"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__font_text__montserrat
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__font_title__montserrat
+msgid "Montserrat"
 msgstr ""
 
 #. module: bf_photos
@@ -1813,13 +2177,38 @@ msgid "Move to…"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__palette__custom
+msgid "My colours"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid "My default theme"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page_theme.py:0
+#: model:ir.actions.server,name:bf_photos.action_page_author_mine
+#: model:ir.ui.menu,name:bf_photos.menu_page_author_mine
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_author_form
+msgid "My page blocks"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/photo_actions.xml:0
 msgid "My steps"
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_theme_search
+msgid "My themes"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__name
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__name
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__name
 msgid "Name"
 msgstr ""
@@ -1855,6 +2244,12 @@ msgstr ""
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__sort_order__desc
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
 msgid "Newest first"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__font_text__newsreader
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__font_title__newsreader
+msgid "Newsreader"
 msgstr ""
 
 #. module: bf_photos
@@ -1955,7 +2350,14 @@ msgid "Nextcloud's answer could not be read."
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__palette__night
+msgid "Night"
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
 msgid "No date"
@@ -2037,6 +2439,8 @@ msgid ""
 msgstr ""
 
 #. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page.py:0
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
 msgid "No place"
 msgstr ""
@@ -2064,6 +2468,12 @@ msgstr ""
 #: code:addons/bf_photos/models/bf_photo_contribution.py:0
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "No storage"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__background__none
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__spacing__none
+msgid "None"
 msgstr ""
 
 #. module: bf_photos
@@ -2099,6 +2509,18 @@ msgid "Nothing to import: add the CSV of the batch or a list of files."
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__palette__ocean
+msgid "Ocean"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_theme__is_global
+msgid ""
+"Offered to every author of pages, who wears it as it is or makes a copy of "
+"it to change. Only an administrator makes or changes one."
+msgstr ""
+
+#. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 msgid "Oldest asked: %s UTC"
@@ -2111,11 +2533,25 @@ msgid "Oldest first"
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_author_form
+msgid ""
+"On all your shared pages, whatever their theme: a few words about you or "
+"your photos, your links, and a footer. Empty: nothing is shown."
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_contribution_import__filenames
 msgid ""
 "One file name per line. When given, this list is the batch: the CSV only "
 "adds the alt text of these files. Without it, every line of the CSV is "
 "imported."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page__theme_id
+msgid ""
+"One of your themes or a global one. Empty: your default theme (Preferences),"
+" else the look's own style."
 msgstr ""
 
 #. module: bf_photos
@@ -2160,6 +2596,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_storage.py:0
 msgid "Only a storage on another server is tested this way."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page_theme.py:0
+msgid "Only an administrator makes a global theme."
 msgstr ""
 
 #. module: bf_photos
@@ -2228,6 +2670,16 @@ msgid "Original"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__original_refused_etag
+msgid "Original Refused Etag"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__original_refused_on
+msgid "Original Refused On"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__source_path
 msgid "Original in Nextcloud"
 msgstr ""
@@ -2257,6 +2709,7 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_add__page_id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__page_id
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_note__page_id
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__page_id
 msgid "Page"
 msgstr ""
@@ -2270,6 +2723,25 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.js:0
 msgid "Page on the platform saved."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.actions.act_window,name:bf_photos.action_page_themes
+#: model:ir.ui.menu,name:bf_photos.menu_page_themes
+msgid "Page themes"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_theme_form
+msgid ""
+"Pages follow your default theme (Preferences) unless they are given another."
+" What is left \"As the look\" keeps the style of the page's look. About, "
+"links and footer are yours, on all your pages: My page blocks."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__palette__paper
+msgid "Paper"
 msgstr ""
 
 #. module: bf_photos
@@ -2361,6 +2833,26 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model,name:bf_photos.model_bf_photo_page
 msgid "Photo page"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model,name:bf_photos.model_bf_photo_author
+msgid "Photo page blocks"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model,name:bf_photos.model_bf_photo_author_link
+msgid "Photo page link"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model,name:bf_photos.model_bf_photo_page_note
+msgid "Photo page text by group"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model,name:bf_photos.model_bf_photo_page_theme
+msgid "Photo page theme"
 msgstr ""
 
 #. module: bf_photos
@@ -2473,6 +2965,12 @@ msgid "Photos: copy kept photos to Nextcloud"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_res_users__bf_photo_page_theme_id
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_users_form_simple_modif_photo_steps
+msgid "Photos: my page theme"
+msgstr ""
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_users_form_simple_modif_photo_steps
 msgid "Photos: my steps"
 msgstr ""
@@ -2493,6 +2991,7 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__place
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__group_by__place
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_note__by__place
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_pick__group_by__place
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
 msgid "Place"
@@ -2806,6 +3305,11 @@ msgid "Retouch setting"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__corners__rounded
+msgid "Rounded"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__sftp_available
 msgid "SFTP available"
 msgstr ""
@@ -2832,6 +3336,11 @@ msgstr ""
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
 msgid "SHA256:…"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__palette__sand
+msgid "Sand"
 msgstr ""
 
 #. module: bf_photos
@@ -2927,7 +3436,9 @@ msgid "Sent · in review"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_author_link__sequence
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_line__sequence
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_note__sequence
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__sequence
 msgid "Sequence"
 msgstr ""
@@ -3066,14 +3577,34 @@ msgid "Size"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__row_height
+msgid "Size of the photos"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__slug
 msgid "Slug"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__row_height__s
+msgid "Small"
 msgstr ""
 
 #. module: bf_photos
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "Sort by"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__spacing
+msgid "Space between the photos"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__corners__square
+msgid "Square"
 msgstr ""
 
 #. module: bf_photos
@@ -3167,6 +3698,12 @@ msgid "Submitted or published: the RAW of this photo is kept."
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__font_text__system
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__font_title__system
+msgid "System"
+msgstr ""
+
+#. module: bf_photos
 #: model_terms:ir.actions.act_window,help:bf_photos.action_photo_list
 msgid ""
 "Take the Chosen filter off to see the photos to consider and those set "
@@ -3198,8 +3735,20 @@ msgid "Test the connection"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_note__text
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__color_fg
+msgid "Text"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_contribution__describe_requested
 msgid "Texts asked again on"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__note_ids
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
+msgid "Texts by group"
 msgstr ""
 
 #. module: bf_photos
@@ -3417,13 +3966,19 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_page__cover_line_id
 msgid ""
-"The large photo under the title of a travel journal. Empty: the first "
+"The large photo under the title of a travel journal, or behind the title or "
+"the whole page when the theme asks for a background photo. Empty: the first "
 "landscape photo of the page."
 msgstr ""
 
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_form
 msgid "The last retouch failed:"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_users_form_simple_modif_photo_steps
+msgid "The look's own style"
 msgstr ""
 
 #. module: bf_photos
@@ -3448,6 +4003,18 @@ msgid ""
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.constraint,message:bf_photos.constraint_bf_photo_page_note_group_unique
+msgid "The page already has a text for this group."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page__map_open
+msgid ""
+"The page opens with its map shown; a visitor closes it with the Map button. "
+"Otherwise the map waits for the button."
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,help:bf_photos.field_bf_photo_page__follow_platform
 msgid ""
 "The page shows, by itself, every photo of yours marked Published on this "
@@ -3461,6 +4028,11 @@ msgstr ""
 msgid ""
 "The page's address: photos.example.com/photos/<slug>. Letters, digits and "
 "dashes."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_theme__show_stats
+msgid "The page's figures"
 msgstr ""
 
 #. module: bf_photos
@@ -3778,6 +4350,20 @@ msgid "The storage this photo was found in."
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_theme_form
+msgid ""
+"The text is hard to read on this background: its contrast is below 4.5. "
+"Darken the text or lighten the background (or the other way round)."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_res_users__bf_photo_page_theme_id
+msgid ""
+"The theme of your shared pages that are not given another: one of yours or a"
+" global one. Empty: each page keeps its look's own style."
+msgstr ""
+
+#. module: bf_photos
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_copy.py:0
 msgid "The transfer was cut (%s): tried again later."
@@ -3789,6 +4375,16 @@ msgid ""
 "The viewer's large previews, the downloads and the Pexels batches read the "
 "photos through the household's service account: share the folder with it, "
 "read only."
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__background__page
+msgid "The whole page"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__theme_id
+msgid "Theme"
 msgstr ""
 
 #. module: bf_photos
@@ -3809,6 +4405,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_photos/models/bf_photo_storage.py:0
 msgid "This Nextcloud configuration no longer exists."
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page_theme.py:0
+msgid "This can only be moved to one of your own pages or themes."
 msgstr ""
 
 #. module: bf_photos
@@ -3890,6 +4492,11 @@ msgid "Thumbnail"
 msgstr ""
 
 #. module: bf_photos
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_theme__spacing__tight
+msgid "Tight"
+msgstr ""
+
+#. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page_pick__name
 msgid "Title of the new page"
 msgstr ""
@@ -3954,6 +4561,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/bf_photos/static/src/mosaic/mosaic.xml:0
 msgid "U"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_page_theme__show_stats
+msgid "Under the title: the number of photos, of days and of places."
 msgstr ""
 
 #. module: bf_photos
@@ -4030,6 +4642,11 @@ msgstr ""
 #. module: bf_photos
 #: model:ir.model.fields,field_description:bf_photos.field_bf_photo_storage__remote_user
 msgid "User name"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,field_description:bf_photos.field_bf_photo_page__uses_cover
+msgid "Uses Cover"
 msgstr ""
 
 #. module: bf_photos
@@ -4120,6 +4737,11 @@ msgid ""
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_author_form
+msgid "Who you are, the story of these photos"
+msgstr ""
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
 msgid "Whoever has the current link will lose the page. Continue?"
 msgstr ""
@@ -4191,6 +4813,7 @@ msgstr ""
 
 #. module: bf_photos
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page__group_by__year
+#: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_note__by__year
 #: model:ir.model.fields.selection,name:bf_photos.selection__bf_photo_page_pick__group_by__year
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
 msgid "Year"
@@ -4209,13 +4832,35 @@ msgid "Yellow label"
 msgstr ""
 
 #. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/res_users.py:0
+msgid "Your default theme is one of your own themes, or a global one."
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page_meta
+msgid "days"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_author_form
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_page_form
 msgid "e.g. My photos on Pexels"
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_theme_form
+msgid "e.g. My travel pages"
+msgstr ""
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_page_pick_form
 msgid "e.g. Road trip, December 2026"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_author_form
+msgid "e.g. © 2026, all rights reserved"
 msgstr ""
 
 #. module: bf_photos
@@ -4225,8 +4870,18 @@ msgid "failed"
 msgstr ""
 
 #. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.view_page_author_form
+msgid "https://"
+msgstr ""
+
+#. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_storage_form
 msgid "https://cloud.example.org/remote.php/dav/files/jane"
+msgstr ""
+
+#. module: bf_photos
+#: model:ir.model.fields,help:bf_photos.field_bf_photo_author_link__url
+msgid "https://… only"
 msgstr ""
 
 #. module: bf_photos
@@ -4275,7 +4930,13 @@ msgstr ""
 
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.photo_page
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page_meta
 msgid "photos"
+msgstr ""
+
+#. module: bf_photos
+#: model_terms:ir.ui.view,arch_db:bf_photos.photo_page_meta
+msgid "places"
 msgstr ""
 
 #. module: bf_photos
@@ -4387,4 +5048,10 @@ msgstr ""
 #. module: bf_photos
 #: model_terms:ir.ui.view,arch_db:bf_photos.view_contribution_list
 msgid "🪄 asked on"
+msgstr ""
+
+#. module: bf_photos
+#. odoo-python
+#: code:addons/bf_photos/models/bf_photo_page_theme.py:0
+msgid "A theme that comes with the module is archived, not deleted."
 msgstr ""

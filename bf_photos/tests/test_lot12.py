@@ -118,8 +118,9 @@ class TestPutOnPage(Lot12Base, TransactionCase):
         page = self.Page.with_user(self.alex).search([("name", "=", "Été à Lakeside !")])
         self.assertEqual(len(page), 1)
         self.assertEqual(page.slug, "ete-a-lakeside")
-        self.assertEqual((page.visibility, page.published, page.group_by, page.show_map),
-                         ("private", False, "place", False), "private, unpublished, no map until asked")
+        self.assertEqual((page.visibility, page.published, page.group_by, page.show_map, page.map_open),
+                         ("private", False, "place", True, True),
+                         "private, unpublished; its map on and open on arrival (18.0.15.0.0)")
         self.assertEqual(res["params"]["next"]["res_id"], page.id, "the new page opens")
         lines = page.line_ids
         self.assertEqual(lines.mapped("nc_path"), [f"{PEX}/PXL_2.jpg", f"{EV}/PXL_1__Pine-Hill.jpg"],
@@ -187,7 +188,7 @@ class TestPutOnPage(Lot12Base, TransactionCase):
             wiz.with_user(self.sam).read(["target"])
 
     def test_a_picked_photo_stays_on_a_following_page(self):
-        page = self.Page.with_user(self.alex).create({"name": "Pexels", "slug": "pexels", "follow_platform": "pexels"})
+        page = self.Page.with_user(self.alex).create({"name": "Pexels", "slug": "pexels-l12", "follow_platform": "pexels"})
         kept = self._photo("k.jpg", "kept")
         self._pick(kept, target="existing", page_id=page.id).action_put()
         line = page.line_ids
@@ -198,7 +199,7 @@ class TestPutOnPage(Lot12Base, TransactionCase):
 
     def test_an_archived_line_is_put_back(self):
         sent = self._photo("s.jpg", "published", nc_path=f"{PEX}/s.jpg")
-        page = self.Page.with_user(self.alex).create({"name": "Pexels", "slug": "pexels", "follow_platform": "pexels"})
+        page = self.Page.with_user(self.alex).create({"name": "Pexels", "slug": "pexels-l12", "follow_platform": "pexels"})
         line = page.line_ids
         sent.sudo().write({"state": "submitted"})
         page.sudo()._sync_followed()
@@ -279,7 +280,7 @@ class TestPutOnPage(Lot12Base, TransactionCase):
 
     def test_picking_a_followed_photo_keeps_it(self):
         sent = self._photo("s.jpg", "published", nc_path=f"{PEX}/s.jpg")
-        page = self.Page.with_user(self.alex).create({"name": "Pexels", "slug": "pexels", "follow_platform": "pexels"})
+        page = self.Page.with_user(self.alex).create({"name": "Pexels", "slug": "pexels-l12", "follow_platform": "pexels"})
         line = page.line_ids
         self.assertFalse(line.picked)
         res = self._pick(sent, target="existing", page_id=page.id).action_put()
@@ -291,7 +292,7 @@ class TestPutOnPage(Lot12Base, TransactionCase):
 
     def test_put_back_as_the_photo_is_today(self):
         sent = self._photo("s.jpg", "published", nc_path=f"{PEX}/s.jpg")
-        page = self.Page.with_user(self.alex).create({"name": "Pexels", "slug": "pexels", "follow_platform": "pexels"})
+        page = self.Page.with_user(self.alex).create({"name": "Pexels", "slug": "pexels-l12", "follow_platform": "pexels"})
         line = page.line_ids
         sent.sudo().write({"state": "submitted"})
         page.sudo()._sync_followed()
@@ -332,7 +333,7 @@ class TestPutOnPage(Lot12Base, TransactionCase):
     def test_following_page_lines_get_place_and_position(self):
         sent = self._photo("PXL_9__Lakeside.jpg", "published", nc_path=f"{PEX}/PXL_9__Lakeside.jpg",
                            latitude=-41.2856, longitude=174.7671)
-        page = self.Page.with_user(self.alex).create({"name": "Pexels", "slug": "pexels", "follow_platform": "pexels"})
+        page = self.Page.with_user(self.alex).create({"name": "Pexels", "slug": "pexels-l12", "follow_platform": "pexels"})
         line = page.line_ids
         self.assertEqual(line.contribution_id, sent)
         self.assertEqual((line.place, line.map_lat, line.map_lon), ("Lakeside", -41.29, 174.77))
@@ -414,6 +415,7 @@ class TestGrouping(Lot12Base, TransactionCase):
         self.assertEqual([sec["label"] for sec in BfPhotoPages._sections(self.page, figures)], ["2026", "2025", False])
 
     def test_no_position_without_the_map(self):
+        self.page.show_map = False  # on by default since 18.0.15.0.0
         self.page.line_ids[0].sudo().write({"map_lat": -41.2923, "map_lon": 174.7788})
         self.assertFalse(any(fig["lat"] for fig in BfPhotoPages._figures(self.page).values()))
         self.page.show_map = True
@@ -481,6 +483,7 @@ class TestPageHttpLot12(HttpCase):
                              tz="Pacific/Auckland")
         cls.page = cls.env["bf.photo.page"].with_user(alex).create({
             "name": "Trip", "slug": "trip12", "published": True, "group_by": "month", "sort_order": "desc",
+            "show_map": False,  # turned off by its author (on by default since 18.0.15.0.0)
             "line_ids": [(0, 0, {"nc_path": f"{EV}/a__Pine-Hill.jpg"}), (0, 0, {"nc_path": f"{EV}/b.jpg"})]})
         a, b = cls.page.line_ids
         a.sudo().write({"nc_fileid": "1", "ratio": 1.5, "taken_at": naive(2026, 12, 14, 1, 0, 0),

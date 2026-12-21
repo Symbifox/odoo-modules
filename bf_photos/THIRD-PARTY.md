@@ -1,15 +1,14 @@
 # Third-party works bundled with `bf_photos`
 
-This module redistributes a JavaScript library that is **not** owned by Les
-services de consultation Blue Fox, Inc. It is bundled under its own licence,
-reproduced in full alongside the files themselves. The Business Source License
-1.1 that governs `bf_photos` does **not** apply to it, and nothing in that
-licence grants or restricts any right in it.
+This module redistributes a JavaScript library and four fonts that are **not**
+owned by Les services de consultation Blue Fox, Inc. Each is bundled under its
+own licence, reproduced in full alongside the files themselves. The Business
+Source License 1.1 that governs `bf_photos` does **not** apply to them, and
+nothing in that licence grants or restricts any right in them.
 
 ## JavaScript library (`static/lib/leaflet/`)
 
-Leaflet draws the map of the mosaic and, when its author turns it on, the map
-of a shared page. It is self-hosted rather than loaded from a CDN, so no
+Leaflet draws the map of the mosaic and the map of a shared page. It is self-hosted rather than loaded from a CDN, so no
 visitor IP reaches a third party for the library itself and the version cannot
 change under the module's feet. (The map's background tiles come from
 tile.openstreetmap.org: see *Shared pages* in the README.)
@@ -40,3 +39,32 @@ Copyright notice, as stated by the upstream project:
   the disclaimer travel with it — which is what the licence file beside the
   library is for.
 - Upstream: <https://leafletjs.com>.
+
+## Fonts (`static/fonts/`)
+
+The themes of the shared pages (18.0.15.0.0) offer four fonts. They are served
+by the module itself rather than by a font service, so no visitor IP reaches a
+third party for them. Each file is the font's Latin subset, as a variable
+`woff2` (weights 100 to 900; Newsreader 200 to 800, with an optical-size axis).
+
+| Font | File | Licence |
+|---|---|---|
+| Inter | `Inter.woff2` | SIL Open Font License 1.1 — [`OFL.txt`](static/fonts/OFL.txt) |
+| Lexend | `Lexend.woff2` | SIL Open Font License 1.1 — [`OFL.txt`](static/fonts/OFL.txt) |
+| Montserrat | `Montserrat.woff2` | SIL Open Font License 1.1 — [`OFL.txt`](static/fonts/OFL.txt) |
+| Newsreader | `Newsreader.woff2` | SIL Open Font License 1.1 — [`OFL.txt`](static/fonts/OFL.txt) |
+
+Copyright notices, as embedded in the fonts themselves:
+
+- Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+- Copyright 2019 The Lexend Project Authors (https://github.com/googlefonts/lexend)
+- Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
+- Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
+
+### Notes for redistributors
+
+- The files are bundled as obtained, without change. The OFL permits bundling them with
+  software under another licence, provided the copyright notice and the licence
+  travel with them, and they are not sold by themselves.
+- On the host of the shared pages, `/bf_photos/static/fonts/` must be let
+  through and the Content-Security-Policy must allow `font-src 'self'`.

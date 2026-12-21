@@ -58,6 +58,51 @@
         <field name="domain_force">[('page_id.user_id', '=', user.id)]</field>
     </record>
 
+    <!-- 18.0.15.0.0: a page's theme and the texts under its groups: their author's.
+         18.0.15.1.0: the global themes, read by every author, made and changed by an
+         administrator; the blocks (about, links, footer), their author's. -->
+    <record id="rule_page_theme_owner" model="ir.rule">
+        <field name="name">Photo page themes: own</field>
+        <field name="model_id" ref="model_bf_photo_page_theme"/>
+        <field name="groups" eval="[(4, ref('group_photo_pages'))]"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_page_theme_global_read" model="ir.rule">
+        <field name="name">Photo page themes: global, read</field>
+        <field name="model_id" ref="model_bf_photo_page_theme"/>
+        <field name="groups" eval="[(4, ref('group_photo_pages'))]"/>
+        <field name="domain_force">[('is_global', '=', True)]</field>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_page_theme_global_admin" model="ir.rule">
+        <field name="name">Photo page themes: global, administrators</field>
+        <field name="model_id" ref="model_bf_photo_page_theme"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[('is_global', '=', True)]</field>
+    </record>
+
+    <record id="rule_page_author_owner" model="ir.rule">
+        <field name="name">Photo page blocks: own only</field>
+        <field name="model_id" ref="model_bf_photo_author"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_page_author_link_owner" model="ir.rule">
+        <field name="name">Photo page links: own only</field>
+        <field name="model_id" ref="model_bf_photo_author_link"/>
+        <field name="domain_force">[('author_id.user_id', '=', user.id)]</field>
+    </record>
+
+    <record id="rule_page_note_owner" model="ir.rule">
+        <field name="name">Photo page texts by group: own pages only</field>
+        <field name="model_id" ref="model_bf_photo_page_note"/>
+        <field name="domain_force">[('page_id.user_id', '=', user.id)]</field>
+    </record>
+
     <record id="rule_page_add_owner" model="ir.rule">
         <field name="name">Photo page wizard: own only</field>
         <field name="model_id" ref="model_bf_photo_page_add"/>

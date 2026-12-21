@@ -1,6 +1,6 @@
 {
     "name": "Photos",
-    "version": "18.0.14.0.0",
+    "version": "18.0.15.1.0",
     "category": "Productivity",
     "summary": "The household photo library in Nextcloud (Memories), and the register of photos shared with Pexels, Unsplash, Flickr and Wikimedia Commons",
     "description": """
@@ -44,8 +44,8 @@ in Odoo: a photo library would turn a 0.4 GB household database into hundreds of
   come as one .zip, streamed from Nextcloud with its exact length, by parts of at
   most 300 MiB.
 * Map: photos with a position on an OpenStreetMap map (Leaflet 1.9.4, BSD-2-Clause,
-  bundled and loaded on demand). A shared page shows a map only when its author
-  turns it on, with positions rounded to about 1 km.
+  bundled and loaded on demand). A new shared page shows its map, open on arrival, with
+  positions rounded to about 1 km; its author turns either off.
 * Shared pages: a page of photos (private link, or public once the household's
   privacy assessment is done) served on its own host. Its images are reduced
   copies kept by Odoo, made from Nextcloud's previews (or, for a photo Nextcloud
@@ -55,6 +55,15 @@ in Odoo: a photo library would turn a 0.4 GB household database into hundreds of
   photos on a platform by itself. Photos selected in the mosaic are put on a new
   or existing page in one step; a page groups them by day, month, year or place,
   as its author sets it and as a visitor chooses.
+* Page themes: colours (a palette or one's own, with a warning when the text reads
+  poorly), fonts served by the module itself (Inter, Lexend, Montserrat, Newsreader:
+  SIL Open Font License, static/fonts/OFL.txt), a photo behind the title or the whole
+  page, the size and spacing of the rows, and the page's figures. One's own themes,
+  or global ones made by an administrator (four come ready: Light notebook, Dark
+  gallery, Magazine, Forest walk), worn as they are or copied. One's default theme is
+  set in the preferences; a page can wear another. The author's own blocks, on all of
+  their pages: about and links, a footer; and a text under a day, a month, a year or
+  a place.
 * The address comes from the system parameter ``bf_photos.nextcloud_url``, set when
   the household Nextcloud is put in service. Without it, the tile says the library
   is not open yet.
@@ -74,6 +83,8 @@ Labels are written in English; French (Canada) comes from ``i18n/fr_CA.po``.
         "views/bf_photo_storage_views.xml",
         "views/bf_photo_contribution_views.xml",
         "views/bf_photo_page_views.xml",
+        "views/bf_photo_page_theme_views.xml",
+        "data/bf_photo_page_theme_data.xml",
         "views/bf_photo_page_templates.xml",
         "views/res_users_views.xml",
     ],

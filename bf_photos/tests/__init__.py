@@ -10,3 +10,4 @@ from . import test_lot13
 from . import test_lot13_1
 from . import test_lot13_2
 from . import test_lot14
+from . import test_lot15

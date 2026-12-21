@@ -11,7 +11,7 @@ from odoo.tools import mute_logger
 
 from ..models import bf_photo_page as page_mod
 from ..models.bf_photo_contribution import PIPELINE
-from .test_pages import EV, FakeResponse, _setup, fake_propfind
+from .test_pages import EV, FakeResponse, _neutral_paths, _setup, fake_propfind
 
 EDITED = "/Documents/Pexels/(Next for consideration)/Edited for Pexels"
 
@@ -232,6 +232,7 @@ class TestFollowedPage(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        _neutral_paths(cls.env)
         cls.alex = new_test_user(cls.env, login="alex_follow",
                                  groups="base.group_user,bf_photos.group_photo_pages")
         cls.sam = new_test_user(cls.env, login="sam_follow",

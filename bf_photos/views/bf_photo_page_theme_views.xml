@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 18.0.15.0.0: the themes of one's shared pages.
+         18.0.15.1.0: global themes (made by an administrator, worn by any author or copied),
+         and the author's own blocks (about, links, footer), on all of their pages. -->
+    <record id="view_page_theme_list" model="ir.ui.view">
+        <field name="name">bf.photo.page.theme.list</field>
+        <field name="model">bf.photo.page.theme</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="is_global" widget="boolean_toggle" readonly="1" optional="show"/>
+                <field name="palette"/>
+                <field name="font_title"/>
+                <field name="background"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_page_theme_search" model="ir.ui.view">
+        <field name="name">bf.photo.page.theme.search</field>
+        <field name="model">bf.photo.page.theme</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="mine" string="My themes" domain="[('user_id', '=', uid)]"/>
+                <filter name="global" string="Global themes" domain="[('is_global', '=', True)]"/>
+                <separator/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_page_theme_form" model="ir.ui.view">
+        <field name="name">bf.photo.page.theme.form</field>
+        <field name="model">bf.photo.page.theme</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_copy_mine" type="object" string="Make my own copy"
+                            invisible="not id" groups="bf_photos.group_photo_pages"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Global" bg_color="text-bg-info" invisible="not is_global or not active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. My travel pages" readonly="not can_edit"/></h1>
+                    </div>
+                    <p class="text-muted">Pages follow your default theme (Preferences) unless they are given another. What is left "As the look" keeps the style of the page's look. About, links and footer are yours, on all your pages: My page blocks.</p>
+                    <div class="alert alert-info" role="status" invisible="not is_global or can_edit">
+                        A global theme, offered to every author. Wear it as it is, or make your own copy to change it.
+                    </div>
+                    <field name="active" invisible="1"/>
+                    <field name="can_edit" invisible="1"/>
+                    <field name="contrast_low" invisible="1"/>
+                    <group>
+                        <field name="is_global" readonly="id" groups="base.group_system"/>
+                        <field name="user_id" invisible="is_global or not id" options="{'no_open': True}"/>
+                    </group>
+                    <group>
+                        <group string="Colours" name="colours">
+                            <field name="palette" readonly="not can_edit"/>
+                            <field name="color_bg" widget="color" invisible="palette != 'custom'" readonly="not can_edit"/>
+                            <field name="color_fg" widget="color" invisible="palette != 'custom'" readonly="not can_edit"/>
+                            <field name="color_accent" widget="color" invisible="palette != 'custom'" readonly="not can_edit"/>
+                            <field name="contrast" invisible="palette == 'look'"/>
+                        </group>
+                        <group string="Fonts" name="fonts">
+                            <field name="font_title" readonly="not can_edit"/>
+                            <field name="font_text" readonly="not can_edit"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-warning" role="alert" invisible="not contrast_low">
+                        The text is hard to read on this background: its contrast is below 4.5. Darken the text or lighten the background (or the other way round).
+                    </div>
+                    <group>
+                        <group string="Background and layout" name="layout">
+                            <field name="background" readonly="not can_edit"/>
+                            <field name="row_height" readonly="not can_edit"/>
+                            <field name="spacing" readonly="not can_edit"/>
+                            <field name="corners" readonly="not can_edit"/>
+                        </group>
+                        <group string="Blocks" name="blocks">
+                            <field name="show_stats" readonly="not can_edit"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_page_themes" model="ir.actions.act_window">
+        <field name="name">Page themes</field>
+        <field name="res_model">bf.photo.page.theme</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_page_theme_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Give your shared pages a style of your own</p>
+            <p>Colours, fonts, a photo behind the title, the size of the photos, the page's figures. Wear a global theme as it is, or make your own copy. Choose your default theme in your preferences.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_page_themes" name="Page themes" parent="menu_photos_config"
+              action="action_page_themes" sequence="30" groups="group_photo_pages,base.group_system"/>
+
+    <record id="view_page_author_form" model="ir.ui.view">
+        <field name="name">bf.photo.author.form</field>
+        <field name="model">bf.photo.author</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1>My page blocks</h1></div>
+                    <p class="text-muted">On all your shared pages, whatever their theme: a few words about you or your photos, your links, and a footer. Empty: nothing is shown.</p>
+                    <label for="about"/>
+                    <field name="about" placeholder="Who you are, the story of these photos"/>
+                    <label for="link_ids"/>
+                    <field name="link_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="label" placeholder="e.g. My photos on Pexels"/>
+                            <field name="url" widget="url" placeholder="https://"/>
+                        </list>
+                    </field>
+                    <label for="footer"/>
+                    <field name="footer" placeholder="e.g. © 2026, all rights reserved"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_page_author_mine" model="ir.actions.server">
+        <field name="name">My page blocks</field>
+        <field name="model_id" ref="model_bf_photo_author"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_mine()</field>
+        <field name="groups_id" eval="[(4, ref('group_photo_pages'))]"/>
+    </record>
+
+    <menuitem id="menu_page_author_mine" name="My page blocks" parent="menu_photos_config"
+              action="action_page_author_mine" sequence="31" groups="group_photo_pages"/>
+</odoo>

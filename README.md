@@ -42,7 +42,7 @@ We license individually and we are not difficult about it.
 
 ### Bundled typefaces
 
-Six modules self-host fonts rather than calling a font CDN, so no visitor IP ever reaches a third party. All are under the SIL Open Font License 1.1, which is **not** the licence covering the module around them — each carries a `THIRD-PARTY.md` and the full licence text beside the files:
+Seven modules self-host fonts rather than calling a font CDN, so no visitor IP ever reaches a third party. All are under the SIL Open Font License 1.1, which is **not** the licence covering the module around them — each carries a `THIRD-PARTY.md` and the full licence text beside the files:
 
 | Module | Typefaces |
 |---|---|
@@ -52,6 +52,7 @@ Six modules self-host fonts rather than calling a font CDN, so no visitor IP eve
 | `bf_gantt` | Lexend |
 | `bf_sms_archive` | Noto Emoji |
 | `bf_linkpage` | Lexend |
+| `bf_photos` | Inter, Lexend, Montserrat, Newsreader |
 
 `bf_process` bundles Lexend for a stricter reason than rendering: its glyph
 advances are frozen into a width table the module measures text with, so the
@@ -375,7 +376,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_persona` | Persona des contacts | 18.0.3.3.3 | BUSL-1.1 | What to know before writing to a contact: register and salutation, who belongs in copy and who must never be, and a relationship measured on the mail actually exchanged |
 | `bf_persona_cx` | Persona des contacts - expérience client | 18.0.1.1.1 | BUSL-1.1 | The contact's own feedback in the composer: last score with its comment, open complaints, and the relationship state that follows from them |
 | `bf_persona_privacy` | Persona des contacts — pont Vie privée (Loi 25) | 18.0.1.0.0 | BUSL-1.1 | Privacy bridge for contact personas: relationship-profile and payer-rating purpose in the register, retention from the end of the relationship, verified destruction recorded in the register, classifiable personas |
-| `bf_photos` | Photos | 18.0.14.0.0 | BUSL-1.1 | The household photo library in Nextcloud (Memories), and the register of photos shared with Pexels, Unsplash, Flickr and Wikimedia Commons |
+| `bf_photos` | Photos | 18.0.15.1.0 | BUSL-1.1 | The household photo library in Nextcloud (Memories), and the register of photos shared with Pexels, Unsplash, Flickr and Wikimedia Commons |
 | `bf_planogram` | Planograms | 18.0.1.0.2 | BUSL-1.1 | The shelf drawn from the records: fixtures, shelves, facings, capacity, and a version frozen for the round that counts it |
 | `bf_planogram_floorplan` | Planograms on the floor plan | 18.0.1.0.0 | BUSL-1.1 | Where the fixture stands, on the plan of the store, and what the plan says about what is on it |
 | `bf_policy` | Symbifox — Blue Fox OS Policy | 18.0.2.15.1 | BUSL-1.1 | Manage Blue Fox OS workstations from Odoo: install, sign-in, disk encryption, apps and browser policy served to each machine, with machine enrolment and disk-passphrase escrow |

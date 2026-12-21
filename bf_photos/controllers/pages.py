@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import requests
 from babel.dates import format_date, format_interval
+from markupsafe import Markup
 from werkzeug.exceptions import NotFound
 
 from odoo import fields, http
@@ -24,6 +25,7 @@ from ..models.bf_photo_contribution import RETOUCHED_STATES
 from ..models.bf_photo_page import (
     HOST_PARAM, MAP_DECIMALS, RENDER_BUDGET, PHOTO_EXT, SIZES, clean_path, map_round,
 )
+from ..models.bf_photo_page_theme import safe_url
 
 # A reduced copy's address carries its key: once the bytes change, so does the address, and a
 # browser may keep what it has for a year.
@@ -145,23 +147,49 @@ class BfPhotoPages(http.Controller):
             return format_date(first, format="long", locale=page.lang)
         return format_interval(first, last, "yMMMd", locale=page.lang)
 
+    @staticmethod
+    def _stats(figures):
+        """The page's figures (18.0.15.0.0): its days and its places, the photos being counted
+        already."""
+        return {"days": len({fig["kday"] for fig in figures.values() if fig["kday"]}),
+                "places": len({fig["kplace"] for fig in figures.values() if fig["kplace"]})}
+
     def _render(self, page, key, private):
         # the shape of a HEIC comes with its reduced copy: no preview waited for here
         page.line_ids._ensure_meta(budget=RENDER_BUDGET, measure=False)
         kind = "s" if private else "p"
         figures = self._figures(page)
-        cover = page._cover() if page.template == "journal" else page.browse()
+        # 18.0.15.0.0: the theme the page wears, its background photo, blocks and texts
+        theme = page._theme()
+        blocks = request.env["bf.photo.author"]._of(page.user_id)
+        cover = page._cover() if page._uses_cover() else page.browse()
+        cover_url = cover and f"/photos/r/{cover.id}/c/{cover.cover_key or '0'}/{kind}/{key}"
+        bg_page = bool(cover) and theme.background == "page"
+        has_map = page.show_map and any(fig["lat"] for fig in figures.values())
+        body_class = f"tpl-{page.template}" + (" themed" if theme else "") + (" bg-page" if bg_page else "")
         html = request.env["ir.qweb"].with_context(lang=page.lang)._render("bf_photos.photo_page", {
             "page": page,
             "figures": figures,
             "sections": self._sections(page, figures),
             "count": len(figures),
             "span": self._span(page, figures),
-            "has_map": page.show_map and any(fig["lat"] for fig in figures.values()),
+            "has_map": has_map,
+            "map_open": has_map and page.map_open,
             "img": lambda line, size: f"/photos/i/{line.id}/{size}/{kind}/{key}",
             "thumb": lambda line: f"/photos/r/{line.id}/t/{line.thumb_key or '0'}/{kind}/{key}",
             "cover": cover,
-            "cover_url": cover and f"/photos/r/{cover.id}/c/{cover.cover_key or '0'}/{kind}/{key}",
+            "cover_url": cover_url,
+            "cover_header": bool(cover) and (page.template == "journal" or theme.background == "header"),
+            "body_class": body_class,
+            # built from checked values only (bf_photo_page_theme._css): written as it is
+            "theme_css": Markup(theme._css(cover_url if bg_page else False)) if theme else "",
+            "theme": theme,
+            "stats": self._stats(figures) if theme.show_stats else False,
+            # the author's own blocks, whatever the theme (18.0.15.1.0)
+            "about": (blocks.about or "").strip(),
+            "links": [(link.label, safe_url(link.url)) for link in blocks.link_ids if safe_url(link.url)],
+            "footer": (blocks.footer or "").strip(),
+            "notes": page._notes(figures),
             "private": private,
         })
         headers = dict(HEADERS)
@@ -200,7 +228,7 @@ class BfPhotoPages(http.Controller):
         private = kind == "s"
         page = self._page(key, private=private)
         line = page._shown_lines().filtered(lambda line: line.id == line_id)
-        if not line or (variant == "c" and (page.template != "journal" or line != page._cover())):
+        if not line or (variant == "c" and (not page._uses_cover() or line != page._cover())):
             raise NotFound()
         data, current = line.sudo()._reduced(variant)
         if not data:
