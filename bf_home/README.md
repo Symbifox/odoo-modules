@@ -23,9 +23,9 @@ Four rules shaped every line of this module, and each of them was earned.
 | Band | Question it answers | Collectors |
 | --- | --- | --- |
 | Ce qui m'attend | What is on me today | Today's meetings, overdue activities, tasks due, unread Discussion mentions, unhandled email, unsent meeting reports, yesterday's missing timesheet |
-| En attente d'eux | Where the ball is in somebody else's court | Tasks parked on a client or a third party, signature requests sent and unsigned, secure deposits about to expire, outreach targets due |
+| En attente d'eux | Where the ball is in somebody else's court | The reader's tasks parked on a client or a third party, signature requests sent and unsigned, secure deposits about to expire, outreach targets due |
 | L'argent | What leaks when nobody looks | Hour banks below the threshold they declare |
-| Le risque | Compliance and operations | Consents about to lapse, services in difficulty, detractors with an open loop |
+| Le risque | Compliance and operations | Consents expired or about to lapse, services in difficulty, detractors with an open loop |
 
 Below the bands, three read-only panels (meetings, knowledge, hosting) carry background figures. Anything that demands an action belongs in a band above, where it can be clicked and resolved.
 
@@ -153,6 +153,19 @@ The links read « View all », not « Open »: the web client merges the JavaScr
 
 `get_home_data` runs in roughly 0.3 s on a tenant carrying 258 meeting records, 43 monitored services and a 300-task backlog. Availability is read from the stored verdict on each service, never by aggregating `hosting.health.check`: that table carries over a million rows and this screen loads on every login.
 
+## Every row asks for something (18.0.3.2)
+
+A row the reader cannot act on is noise, and the screen has room for little else than its first few lines. Since 18.0.3.2.0 each band only offers what the reader can do today:
+
+- **Waiting is not my late work.** A task waiting on the client or on a third party lives in « En attente d'eux » and nowhere else; it used to sit in both bands at once. Since 18.0.3.2.1 a task blocked by another task leaves « Ce qui m'attend » too: it waits on other work.
+- **« En attente d'eux » is the reader's own.** It lists the tasks assigned to the reader, not every waiting task of the database. A task that already has its next step planned (an activity due today or later, or one of the reader's own, which shows in « Ce qui m'attend ») is counted in the summary line, not offered for a follow-up again. A colleague's overdue activity plans nothing, so it hides nothing.
+- **The age is the wait.** It runs from the tracked change *into* the current state, not from the last edit: `write_date` moves on any write, a bulk script included. The state's label is matched in every installed language, since the tracking stores it in the writer's language.
+- **Only real meetings ask for an agenda.** All-day events, events marked free and events with nobody but the reader are reminders or work blocks: they no longer offer « Préparer ».
+- **Expired consents have their own row**, red, apart from those due within 30 days. Only consents somebody can still renew are counted: a refusal, a draft or a consent already renewed asks for nothing, which is also what `privacy_consent`'s `action_renew` and expiry reminder go by.
+- **The sentence at the top starts with the reader's work.** It names the most severe row of « Ce qui m'attend », unless that row is calm and an amber or red row elsewhere needs the reader; a wait leads only when nothing else is on. A record's own name (a meeting, a task) keeps its capital.
+
+The home screen also follows `bf_dark_mode` when it is installed, without depending on it: its own colours are redeclared only under the dark-mode class, on the same charcoal palette, with the accent text at 5:1 or better and severity tints turned into translucent backgrounds with light ink.
+
 ## Tests
 
 ```bash
@@ -162,6 +175,15 @@ odoo -d <db> -u bf_home --test-enable --test-tags /bf_home --stop-after-init
 The suite asserts the contract the client action relies on, not the figures, which depend on the tenant and on what happened yesterday: the call succeeds, the shape is stable, empty bands are absent rather than zeroed, every row can be opened, and one broken collector cannot take the screen down. `tests/test_access.py` plays the home screen and the figure tiles as an ordinary employee, an employee with Documents access and a manager: outside their rights, no section, no `failed`, nothing in the log; inside them, the section is there and a real failure is still reported.
 
 ## Changelog
+
+### 18.0.3.2.1
+
+- A task blocked by another task (state « Waiting on another task ») leaves « Ce qui m'attend »: it is not the reader's to move today.
+
+### 18.0.3.2.0
+
+- Every row asks for something the reader can do: waiting tasks leave « Ce qui m'attend »; « En attente d'eux » is scoped to the reader, stays quiet on tasks whose follow-up is already planned and dates the wait from the state change; only real meetings ask for an agenda; expired consents get their own red row, renewable ones only; the sentence at the top starts with the reader's own work. See « Every row asks for something ».
+- Dark mode: the home screen follows `bf_dark_mode`.
 
 ### 18.0.3.1.2
 

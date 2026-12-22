@@ -316,3 +316,42 @@
     }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 }
+
+// ── mode sombre ──────────────────────────────────────────────────────
+// bf_dark_mode pose `bf_dark_mode` sur <body> et repeint Bootstrap ; l'accueil,
+// lui, lit ses propres variables et restait blanc. On ne les redéclare que sous
+// cette classe : aucune dépendance au module, et rien ne change sans lui.
+// Les fonds reprennent la palette anthracite de bf_dark_mode (par ses variables
+// Bootstrap quand il les pose, sa valeur sinon), le texte d'accent reprend son
+// bleu éclairci (--bf-dark-accent-text, ≥ 5:1 sur ces fonds). Les teintes de
+// gravité passent en fonds translucides à encre claire : un jaune ou un rose
+// pâle plein cadre éblouit sur l'anthracite, et l'encre foncée n'y se lit plus.
+body.bf_dark_mode .bfh {
+    --bfh-navy: #101c33;
+    --bfh-blue: var(--bf-dark-accent-text, #7fcded);
+    --bfh-sky: #a3c8f5;
+    --bfh-ground: var(--bs-body-bg, #1a1d1e);
+    --bfh-paper: var(--bs-secondary-bg, #2e3132);
+    --bfh-ink: var(--bs-body-color, #d1d5d8);
+    --bfh-muted: #b6bcbf;
+    --bfh-line: var(--bs-border-color, #4a5153);
+    --bfh-soft: #363b3c;
+    --bfh-ok: rgba(50, 213, 131, 0.16);
+    --bfh-ok-ink: #6ce9a6;
+    --bfh-warn: rgba(234, 170, 8, 0.18);
+    --bfh-warn-ink: #fde272;
+    --bfh-warn-bar: #eaaa08;
+    --bfh-crit: rgba(240, 68, 56, 0.2);
+    --bfh-crit-ink: #fda29b;
+    --bfh-crit-bar: #f04438;
+
+    .bfh-band { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px -22px rgba(0, 0, 0, 0.8); }
+    .bfh-what b, .bfh-band h2, .bfh-panel h3, .bfh-stat b, .bfh-lbl b,
+    .bfh-ed-name b, .bfh-ev b { color: var(--bs-emphasis-color, #e8eaec); }
+    // Les icônes d'applications sont dessinées pour un fond clair : on leur garde
+    // une pastille claire plutôt que de les poser sur l'anthracite.
+    .bfh-ico, .bfh-panel img { background: #e8eaec; }
+    .bfh-editor { box-shadow: -12px 0 40px -24px rgba(0, 0, 0, 0.9); }
+    .bfh-chip a, .bfh-ed-item .btn-link { color: var(--bfh-ink); }
+    .bfh-hello h1, .bfh-clock b, .bfh-gf { color: #fff; }
+}

@@ -1344,3 +1344,45 @@ msgstr ""
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "≤ 3 d"
 msgstr ""
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "%s consent(s) expired"
+msgstr ""
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "Expired for %s days"
+msgstr ""
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "Renew"
+msgstr ""
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "%s with a follow-up planned"
+msgstr ""
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "Expired yesterday"
+msgstr ""
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "Expired today"
+msgstr ""
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "%s task(s) waiting"
+msgstr ""

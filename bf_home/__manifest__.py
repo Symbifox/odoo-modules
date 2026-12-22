@@ -51,7 +51,16 @@ les collecteurs comptables passent par la même garde que les autres.
     # 18.0.3.1.2 : essais seulement. Ceux qui lisent un modèle d'un autre module
     #   (tâches, agenda, Documents, comptabilité) se sautent quand il est absent,
     #   au lieu d'échouer sur une base où bf_home est installé seul.
-    "version": "18.0.3.1.2",
+    # 18.0.3.2.0 : un accueil qui ne propose que ce qu'on peut faire.
+    #   Les tâches en attente sortent de « Ce qui m'attend » ; « En attente
+    #   d'eux » se limite à l'usager, tait les tâches qui ont déjà une relance
+    #   planifiée et date l'attente de l'entrée dans l'état ; la phrase du haut
+    #   part du travail de l'usager ; les rencontres écartent la journée entière,
+    #   le « disponible » et l'événement sans autre participant ; les
+    #   consentements expirés ont leur ligne. Mode sombre (bf_dark_mode).
+    # 18.0.3.2.1 : une tâche bloquée par une autre (04) sort aussi de
+    #   « Ce qui m'attend ».
+    "version": "18.0.3.2.1",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

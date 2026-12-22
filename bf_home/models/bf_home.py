@@ -50,6 +50,10 @@ REQUIREMENTS = {}
 #: the exemption is a decision on the record and not a special case nobody sees.
 PYTHON_FILTERED = {"_c_hour_banks"}
 
+#: Task states that mean "the ball is in somebody else's court". A task
+#: in one of them belongs to « En attente d'eux », never to « Ce qui m'attend ».
+WAITING_STATES = ("05_waiting_client", "06_waiting_external")
+
 
 def may_read(env, model):
     """True when the reader holds the read right on ``model`` (ACL, not rules).
@@ -246,7 +250,7 @@ class BfHome(models.AbstractModel):
             else _("Planned for today"),
             str(n), _("Handle"), "mail.activity", dom)]
 
-    @needs("calendar.event", "start", "partner_ids")
+    @needs("calendar.event", "start", "partner_ids", "allday", "show_as")
     def _c_meetings(self):
         """Today's meetings, coloured by whether they are actually prepared.
 
@@ -261,11 +265,20 @@ class BfHome(models.AbstractModel):
         reads correct and stays wrong; the guard apparatus above catches a
         misspelled field and an unsearchable one, but not a declared field that
         no domain ever uses. ``test_declared_fields_are_used`` now does.
+
+        Only actual meetings. An all-day event has no hour to show, an
+        event marked free does not take the reader's time, and an event with
+        nobody but the reader is a reminder or a work block: none of them has an
+        agenda to prepare. All three used to read « aucun ordre du jour ·
+        Préparer », down to an anniversary.
         """
         start, end = self._day_bounds()
+        me = self.env.user.partner_id
         dom = [("start", ">=", start), ("start", "<=", end),
-               ("partner_ids", "in", self.env.user.partner_id.ids)]
-        events = self.env["calendar.event"].search(dom, order="start asc", limit=4)
+               ("partner_ids", "in", me.ids),
+               ("allday", "=", False), ("show_as", "!=", "free")]
+        events = self.env["calendar.event"].search(dom, order="start asc", limit=20)
+        events = events.filtered(lambda ev: ev.partner_ids - me)[:4]
         knows_agendas = self._has("calendar.event", "meeting_agenda_ids")
         rows = []
         for ev in events:
@@ -337,9 +350,14 @@ class BfHome(models.AbstractModel):
         one summary line that opens the full list when you want it.
         """
         Task = self.env["project.task"]
-        closed = [s for s in ("1_done", "1_canceled", "1_cancelled")
-                  if s in dict(Task._fields["state"].selection or [])]
-        mine = [("user_ids", "in", [self.env.uid]), ("state", "not in", closed)]
+        # Closed tasks are not work, and waiting ones are not *mine* to move:
+        # they live in « En attente d'eux » (a task waiting on the
+        # client used to sit in both bands at once). A task blocked by another
+        # task (04) is not actionable today either: it waits on other work.
+        states = dict(Task._fields["state"].selection or [])
+        excluded = [s for s in ("1_done", "1_canceled", "1_cancelled", "04_waiting_normal")
+                    + WAITING_STATES if s in states]
+        mine = [("user_ids", "in", [self.env.uid]), ("state", "not in", excluded)]
         start, end = self._day_bounds()
 
         rows = []
@@ -435,7 +453,7 @@ class BfHome(models.AbstractModel):
     #: Distinct clients shown in the waiting band before the overflow row.
     WAITING_CLIENTS = 3
 
-    @needs("project.task", "state")
+    @needs("project.task", "state", "user_ids", "activity_ids")
     def _c_waiting(self):
         """Tasks parked on somebody else. The band nobody else surfaces.
 
@@ -446,29 +464,53 @@ class BfHome(models.AbstractModel):
         task *per client* keeps the ranking honest and spends each slot on a
         different conversation; the overflow row carries the full domain, so the
         rest is one click away instead of invisible.
+
+        Three rules, each one against a row that asked for nothing:
+
+        * **Scoped to the reader.** The band read every waiting task on the
+          tenant; it is « en attente d'eux » for *me*.
+        * **A planned follow-up is an answer.** A task carrying an activity due
+          today or later, or one of mine, already has its next step on
+          somebody's calendar (mine surfaces in « Ce qui m'attend »). Offering
+          « Relancer » on it as well put the most pressing slot of the screen on
+          a follow-up booked for next month. Such tasks stay in the overflow
+          count. A colleague's overdue activity plans nothing, so it hides nothing.
+        * **The age is the wait, not the last edit.** ``write_date`` moves on any
+          write, a bulk script included: a whole batch of waiting tasks can share
+          one minute, and a months-old wait can read « 21 j ». The age
+          now runs from the tracked change into the current state.
         """
         Task = self.env["project.task"]
         # Labels in the reader's language: `.selection` holds the source labels.
         states = dict(Task._fields["state"]._description_selection(self.env))
-        waiting = [s for s in ("05_waiting_client", "06_waiting_external") if s in states]
+        waiting = [s for s in WAITING_STATES if s in states]
         if not waiting:
             return []
-        dom = [("state", "in", waiting)]
+        dom = [("state", "in", waiting), ("user_ids", "in", [self.env.uid])]
         total = Task.search_count(dom)
         if not total:
             return []
 
+        # A follow-up counts as planned when an activity on the task falls today
+        # or later, or is mine (then it surfaces in « activités à traiter »). A
+        # colleague's activity a month overdue plans nothing: hiding the task on
+        # it took it off both bands at once.
+        today = fields.Date.context_today(self)
+        planned_dom = dom + ["|", ("activity_ids.date_deadline", ">=", today),
+                             ("activity_ids.user_id", "=", self.env.uid)]
+        planned_ids = Task.search(planned_dom).ids
+        # Bounded: a reader's own waiting queue, not the tenant's backlog.
+        open_ = Task.search(dom + [("id", "not in", planned_ids)], limit=500)
+        since = self._waiting_since(open_)
         rows, seen = [], set()
-        # Bounded: enough to find WAITING_CLIENTS distinct clients in any
-        # realistic spread, without reading a backlog of unknown size.
-        for t in Task.search(dom, order="write_date asc", limit=80):
+        for t in open_.sorted(lambda t: (since[t.id], t.id)):
             # Tasks with no client key on their project, so two unrelated
             # internal projects do not collapse into a single "(sans client)".
             key = t.partner_id.id or ("project", t.project_id.id)
             if key in seen:
                 continue
             seen.add(key)
-            d = self._days_since(t.write_date)
+            d = self._days_since(since[t.id])
             rows.append(self._row(
                 CRIT if d >= 10 else WARN, "bf_helpdesk", t.name,
                 "%s · %s" % (t.partner_id.display_name or t.project_id.display_name or "",
@@ -484,11 +526,75 @@ class BfHome(models.AbstractModel):
             # Counted over the whole domain, not over the rows shown: a subtitle
             # that says "3 dossiers" because three rows fit is not a fact.
             clients = len(Task._read_group(dom, ["partner_id"]))
+            planned = len(planned_ids)
+            sub = [_("Across %s clients") % clients] if clients > 1 else []
+            if planned:
+                sub.append(_("%s with a follow-up planned") % planned)
+            # « autres » only when rows above it exist to be other than.
+            title = (_("%s other tasks waiting") if rows
+                     else _("%s task(s) waiting")) % rest
             rows.append(self._row(
-                CALM, "bf_helpdesk", _("%s other tasks waiting") % rest,
-                _("Across %s clients") % clients if clients > 1 else "",
-                str(rest), _("See all"), "project.task", dom))
+                CALM, "bf_helpdesk", title,
+                " · ".join(sub), str(rest), _("See all"), "project.task", dom))
         return rows
+
+    def _waiting_since(self, tasks):
+        """When each task entered the state it is in now: {id: datetime}.
+
+        Read from the state tracking. ``mail.tracking.value`` is readable by
+        system users only, so the read goes through sudo — limited to the ids
+        of ``tasks``, which the reader has already been allowed to see, and
+        returning nothing but a date. A task that never changed state (created
+        directly in waiting) falls back to its creation date.
+
+        Only a change *into* the current state dates the wait. The last change
+        of any kind is not it: a task waiting for months that went 05 → 04
+        (tracked) and back 04 → 05 (not tracked) read « 17 j » instead of its
+        real wait. The tracking stores the state's *label*, in
+        the writer's language, so the label is matched in every active
+        language, plus the source labels (an API write without ``lang``).
+        Without such an entry, the last tracked change still beats the creation
+        date.
+
+        Dated by the message's ``date``, not the tracking's ``create_date``: a
+        demo refresh that moves dates forward shifts ``mail_message.date`` and
+        never a ``create_date``, so the tracking's own date made every demo
+        wait grow at each shift. On a live database the two agree.
+        """
+        since = {t.id: t.create_date for t in tasks}
+        field = self.env["ir.model.fields"].sudo()._get("project.task", "state")
+        if not tasks or not field:
+            return since
+        Track = self.env["mail.tracking.value"].sudo()
+        base = [("field_id", "=", field.id),
+                ("mail_message_id.model", "=", "project.task"),
+                ("mail_message_id.res_id", "in", tasks.ids)]
+        last_change = {}
+        for msg, _n in Track._read_group(base, ["mail_message_id"], ["__count"]):
+            date = msg.date
+            if date and date > last_change.get(msg.res_id, datetime.min):
+                last_change[msg.res_id] = date
+        # label (source, then every active language) -> state key
+        keys = {}
+        for key, label in self.env["project.task"]._fields["state"].selection or []:
+            keys.setdefault(label, set()).add(key)
+        for code in self.env["res.lang"].get_installed():
+            env = self.env(context=dict(self.env.context, lang=code[0]))
+            sel = env["project.task"]._fields["state"]._description_selection(env)
+            for key, label in sel:
+                keys.setdefault(label, set()).add(key)
+        state_of = {t.id: t.state for t in tasks}
+        entered = {}
+        for msg, label, _n in Track._read_group(
+                base + [("new_value_char", "in", list(keys))],
+                ["mail_message_id", "new_value_char"], ["__count"]):
+            date = msg.date
+            if date and state_of.get(msg.res_id) in keys.get(label, ()):
+                if date > entered.get(msg.res_id, datetime.min):
+                    entered[msg.res_id] = date
+        for res_id, date in last_change.items():
+            since[res_id] = entered.get(res_id, date)
+        return since
 
     @needs("bf.sign.request", "state")
     def _c_signatures(self):
@@ -597,19 +703,50 @@ class BfHome(models.AbstractModel):
     # collector above is the honest version of the same question. Restoring this
     # row means first finding the field that separates billed from unbilled here.
 
-    @needs("privacy.consent", "expires_at", "active")
+    @needs("privacy.consent", "expires_at", "active", "status")
     def _c_privacy(self):
-        """Consents about to lapse. A lapsed consent is a compliance hole."""
+        """Consents about to lapse, and consents that already have.
+
+        Two rows, not one: a consent that expired last week used to be
+        counted as « échéance dans les 30 jours », which understates a
+        compliance hole as a reminder.
+
+        Only consents somebody can still renew. A refusal is an answer, and
+        « Renouveler » on it would ask the person again; a draft or pending
+        consent was never given; a consent already renewed is handled (and
+        ``action_renew`` refuses it). The expiry cron of privacy_consent
+        warns on ``granted`` only, for the same reason.
+        """
+        Consent = self.env["privacy.consent"]
+        now = fields.Datetime.now()
         _first, soon = self._day_bounds(fields.Date.context_today(self) + timedelta(days=30))
-        dom = [("active", "=", True), ("expires_at", "!=", False),
-               ("expires_at", "<=", soon)]
-        n = self.env["privacy.consent"].search_count(dom)
-        if not n:
-            return []
-        return [self._row(
-            WARN, "privacy_consent", _("%s consent(s) to renew") % n,
-            _("Due within 30 days"), str(n),
-            _("Review"), "privacy.consent", dom)]
+        base = [("active", "=", True), ("expires_at", "!=", False)]
+        if "renewed_to_id" in Consent._fields:
+            # Aligned on privacy_consent's ``action_renew``, which refuses any
+            # consent already renewed, whatever became of the successor: a
+            # « Renouveler » it would refuse asks for nothing.
+            base += [("renewed_to_id", "=", False)]
+        rows = []
+        # « expired » is what the status becomes once the date has passed.
+        lapsed = base + [("status", "in", ("granted", "expired")), ("expires_at", "<", now)]
+        n = Consent.search_count(lapsed)
+        if n:
+            oldest = Consent.search(lapsed, order="expires_at asc", limit=1)
+            d = self._days_since(oldest.expires_at)
+            rows.append(self._row(
+                CRIT, "privacy_consent", _("%s consent(s) expired") % n,
+                _("Expired for %s days") % d if d > 1
+                else (_("Expired yesterday") if d == 1 else _("Expired today")),
+                str(n), _("Renew"), "privacy.consent", lapsed))
+        dom = base + [("status", "=", "granted"),
+                      ("expires_at", ">=", now), ("expires_at", "<=", soon)]
+        n = Consent.search_count(dom)
+        if n:
+            rows.append(self._row(
+                WARN, "privacy_consent", _("%s consent(s) to renew") % n,
+                _("Due within 30 days"), str(n),
+                _("Review"), "privacy.consent", dom))
+        return rows
 
     @needs("hosting.service", "last_health_status", "state")
     def _c_hosting(self):
@@ -808,13 +945,48 @@ class BfHome(models.AbstractModel):
         Deliberately not a chat box: GenFox earns its place by writing the line
         a person would write, from the same data, rather than by occupying a
         corner of the screen waiting to be asked something.
+
+        The reader's own work comes first. Picking the first critical
+        band put « En attente d'eux » ahead of « Ce qui m'attend » whenever a
+        client had been slow for ten days, so the sentence named a task the
+        reader could not move. « Ce qui m'attend » leads now, whatever its
+        colour; a wait leads only when nothing else is on.
+
+        The row is the most severe of its band, then the first. Only a generated
+        title has its first letter lowered: ``.lower()`` on the whole title
+        turned « Orvane » into « orvane », and a record's own name (a meeting,
+        a task) is left exactly as written.
         """
         if not bands:
             return _("Nothing needs your attention this morning.")
-        worst = next((b for b in bands if b["sev"] == CRIT), bands[0])
-        first = worst["rows"][0]
+        rank = {CRIT: 0, WARN: 1, CALM: 2}
+
+        def best(band):
+            # Severity first, then the band's own order. Taking ``rows[0]`` when
+            # nothing was red named the first meeting of the day, agenda ready,
+            # ahead of the activities and tasks due.
+            return min(band["rows"], key=lambda r: rank.get(r["sev"], 3))
+
+        # « Ce qui m'attend » first; then the other bands the reader acts on;
+        # « En attente d'eux » only when it is all there is.
+        today = [b for b in bands if b["key"] == "today"]
+        acts = [b for b in bands if b["key"] not in ("today", "them")]
+        first = best(today[0]) if today else None
+        if first is None or first["sev"] == CALM:
+            # A calm « today » does not outrank an amber or red row the reader can
+            # act on (a service down, consents to renew).
+            other = [best(b) for b in acts if b["sev"] != CALM]
+            if other:
+                first = min(other, key=lambda r: rank.get(r["sev"], 3))
+        if first is None:
+            first = best(min(acts or bands, key=lambda b: rank.get(b["sev"], 3)))
+        title = first["title"]
+        if not first.get("res_id"):
+            # A generated title (« 4 activités à traiter ») reads mid-sentence in
+            # lower case. A record's own name (a meeting, a task) is left as
+            # written: lowering « Ottoline Varga's Farewell » names nobody.
+            title = title[:1].lower() + title[1:]
         rest = sum(b["count"] for b in bands) - 1
         if rest <= 0:
-            return _("Just one thing this morning: %s.") % first["title"].lower()
-        return _("Most pressing: %s. %s other items are waiting.") % (
-            first["title"].lower(), rest)
+            return _("Just one thing this morning: %s.") % title
+        return _("Most pressing: %s. %s other items are waiting.") % (title, rest)

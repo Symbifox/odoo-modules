@@ -59,7 +59,9 @@ class TestHomeLanguage(TransactionCase):
         self.env["calendar.event"].create({
             "name": "Language meeting", "start": debut.replace(tzinfo=None),
             "stop": (debut + timedelta(hours=1)).replace(tzinfo=None),
-            "partner_ids": [(6, 0, self.lectrice.partner_id.ids)],
+            # Somebody else attends: alone, it is not a meeting.
+            "partner_ids": [(6, 0, (self.lectrice.partner_id | self.env["res.partner"].create(
+                {"name": "Language guest"})).ids)],
         })
         fr = self._home("fr_CA")._c_meetings()
         en = self._home("en_US")._c_meetings()
@@ -80,7 +82,8 @@ class TestHomeLanguage(TransactionCase):
             self.skipTest("the waiting label reads the same in both languages here")
         projet = self.env["project.project"].create({"name": "Waiting language project"})
         Task.create({"name": "Waiting on the client", "project_id": projet.id,
-                     "state": "05_waiting_client"})
+                     "state": "05_waiting_client",
+                     "user_ids": [(6, 0, self.lectrice.ids)]})   # the reader's own
         # Detail rows end with the state label; the overflow row has no res_id.
         details = [l for l in self._home("fr_CA").sudo()._c_waiting() if l["res_id"]]
         self.assertTrue(details)

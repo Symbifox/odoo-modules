@@ -169,7 +169,9 @@ class TestBfHome(TransactionCase):
             partner = Partner.create({"name": "%s (test bf_home)" % label})
             for i in range(count):
                 Task.create({"name": "%s tâche %s" % (label, i), "project_id": project.id,
-                             "partner_id": partner.id, "state": "05_waiting_client"})
+                             "partner_id": partner.id, "state": "05_waiting_client",
+                             # The band is the reader's own.
+                             "user_ids": [(6, 0, self.env.user.ids)]})
 
         rows = self.env["bf.home"]._c_waiting()
         detail = [r for r in rows if r["res_id"]]
@@ -321,10 +323,13 @@ class TestBfHome(TransactionCase):
             self.skipTest("ce locataire ne porte pas les ordres du jour")
 
         today = fields.Date.context_today(Home)
+        guest = self.env["res.partner"].create({"name": "Invitée du test bf_home"})
         ev = self.env["calendar.event"].create({
             "name": "Rencontre du test bf_home",
             "start": datetime.combine(today, time(14, 0)),
             "stop": datetime.combine(today, time(15, 0)),
+            # A meeting has somebody else in it: alone, it is a block.
+            "partner_ids": [(6, 0, (self.env.user.partner_id | guest).ids)],
         })
 
         def sev_for(event):
