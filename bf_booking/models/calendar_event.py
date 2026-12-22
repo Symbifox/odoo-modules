@@ -5,7 +5,7 @@
 import pytz
 from babel.dates import format_datetime
 
-from odoo import _, api, fields, models
+from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import clean_context
 
@@ -81,10 +81,17 @@ class CalendarEvent(models.Model):
         # droit sur les réservations ne doit pas tomber sur une AccessError.
         # La synchronisation, elle, se fait au nom de l'usager, comme avant,
         # et sans les valeurs par défaut de l'agenda.
+        #
+        # Les participants qu'elle ajoute naissent avec l'événement : le
+        # contexte nomme donc les réservations, comme pour une création
+        # ordinaire (7.1), et l'usager d'une combinaison attribuée
+        # automatiquement n'est pas accepté d'office. Sans lui, le repli sur
+        # l'événement existant l'acceptait.
         liees = evenements.sudo().resource_booking_ids
         if liees:
             self.env["resource.booking"].with_context(
-                clean_context(self.env.context)
+                clean_context(self.env.context),
+                resource_booking_ids=[Command.set(liees.ids)],
             ).browse(liees.ids)._sync_meeting()
         return evenements
 

@@ -22,8 +22,8 @@ contrainte ainsi, puis choisit elle-même son message) reçoit le refus tel quel
 
 import pytz
 
-from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError, ValidationError
 
 from odoo.addons.resource.models.utils import Intervals
 
@@ -168,6 +168,40 @@ class ResourceResource(models.Model):
     def _check_bookings_scheduling(self):
         """Une ressource retouchée ne déloge pas les réservations qui la tiennent."""
         _controler_en_sudo(self, [("combination_id.resource_ids", "in", self.ids)])
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_planned_bookings(self):
+        """Refuser de supprimer une ressource qu'une réservation planifiée tient.
+
+        La base retire la ressource de ses combinaisons (table de liaison,
+        `ON DELETE CASCADE`) sans passer par l'ORM : aucune contrainte ne le
+        voit. La réservation restait planifiée sur une combinaison vidée de
+        cette ressource, et son créneau ne la retenait plus. Même
+        portée que la garde de la combinaison : toute réservation qui a un
+        événement, archivée comprise, cherchée en sudo. Le refus n'en nomme
+        aucune. Supprimer un employé supprime sa ressource : il est refusé de
+        même.
+        """
+        planifiees = (
+            self.env["resource.booking"]
+            .sudo()
+            .with_context(active_test=False)
+            .search_count(
+                [
+                    ("combination_id.resource_ids", "in", self.ids),
+                    ("meeting_id", "!=", False),
+                ],
+                limit=1,
+            )
+        )
+        if planifiees:
+            raise UserError(
+                _(
+                    "Cette ressource fait partie d'une combinaison qui tient encore "
+                    "des réservations planifiées. Déplanifiez-les ou donnez-leur une "
+                    "autre combinaison avant de la supprimer."
+                )
+            )
 
     def is_available(self, start_dt, end_dt, domain=None, tz=None):
         """Vrai si la ressource est libre sur tout le créneau, rendez-vous compris."""

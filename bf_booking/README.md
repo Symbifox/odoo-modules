@@ -48,11 +48,17 @@ its extensions), which adds public booking pages, reminders and the rest.
   event instead (18.0.2.2.2; before, *Schedule* failed with a database error).
 - A combination still used by a scheduled booking cannot be deleted; unschedule
   the booking, give it another combination, or archive the combination
-  (18.0.2.2.2).
+  (18.0.2.2.2). The same goes for a resource of such a combination, and so for
+  the employee who owns that resource: unschedule the booking or give it
+  another combination first. A booking that is already over still holds them:
+  a booking manager unschedules it, which deletes its calendar event
+  (18.0.2.2.3).
 - Moving or deleting the event of a booking whose modification deadline has
   passed is refused, except for booking managers.
 - When the combination was chosen by hand, the users of its resources are added
-  to the event as *accepted*.
+  to the event as *accepted*. When it was assigned automatically, they are left
+  to answer, also when the booking is scheduled from the calendar
+  (18.0.2.2.3).
 - Activities of the *Booking* category open (or create) the booking. Marking
   one done with a comment appends that comment to the booking's description.
 - An activity linked to a booking is due on the day the booking starts in the
@@ -156,7 +162,7 @@ This module is licensed under the **Business Source License 1.1**; see
   own internal business operations. Providing it to third parties as a product
   or service (hosted, managed or resold) requires a separate written agreement
   with the Licensor.
-- **Change Date:** 2028-12-20. On that date, the Licensed Work becomes available
+- **Change Date:** 2028-12-21. On that date, the Licensed Work becomes available
   under the **LGPL-3.0-or-later**.
 
 The manifest declares `"license": "Other proprietary"`, the closest value Odoo

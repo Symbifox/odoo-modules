@@ -9,6 +9,7 @@ from odoo import Command, fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, new_test_user, tagged
 
+from ..models.calendar_event import CalendarEvent
 from .common import Coeur, CoeurCase
 
 
@@ -607,6 +608,47 @@ class TestReservation(CoeurCase):
         # La synchronisation a suivi la création : le demandeur est invité.
         self.assertIn(self.demandeur, evenement.partner_ids)
 
+    def test_r23_planifier_accepte_d_office_la_seule_combinaison_choisie_a_la_main(
+        self,
+    ):
+        # La synchronisation d'après création passait par le repli sur
+        # l'événement existant, qui désigne l'usager de toute combinaison.
+        # « Planifier » suit la création ordinaire (7.1). On
+        # lit ce que le cœur désigne : la famille retouche ensuite l'état des
+        # participants d'un événement planifié, à sa façon.
+        type_u = self._type("Type usager planifier", self.horaire, [self.combi_u])
+        usager = self.usager.partner_id
+        designes = []
+        cible = CalendarEvent._participants_acceptes_d_office
+
+        def espion(evenement):
+            resultat = cible(evenement)
+            designes.append(resultat)
+            return resultat
+
+        def planifier(booking, debut):
+            designes.clear()
+            with patch.object(CalendarEvent, "_participants_acceptes_d_office", espion):
+                self._planifier_depuis_l_agenda(booking, debut)
+            self.assertTrue(designes)
+            return booking.meeting_id.attendee_ids.filtered(
+                lambda a: a.partner_id == usager
+            )
+
+        automatique = self._reservation(type_id=type_u.id)
+        participant = planifier(automatique, self.lundi)
+        self.assertTrue(automatique.combination_auto_assign)
+        self.assertEqual(automatique.combination_id, self.combi_u)
+        self.assertFalse(any(usager in lot for lot in designes))
+        self.assertEqual(participant.state, "needsAction")
+        manuelle = self._reservation(
+            type_id=type_u.id,
+            combination_auto_assign=False,
+            combination_id=self.combi_u.id,
+        )
+        planifier(manuelle, self.lundi + timedelta(hours=2))
+        self.assertTrue(any(usager in lot for lot in designes))
+
     def test_r23_planifier_sans_combinaison_libre_est_refuse_proprement(self):
         for combinaison in (self.combi_a, self.combi_b):
             self._reservation(
@@ -686,6 +728,53 @@ class TestReservation(CoeurCase):
         self.assertFalse(planifiee.meeting_id)
         self.combi_a.unlink()
         self.assertFalse(self.combi_a.exists())
+
+    def test_ressource_d_une_reservation_planifiee_ne_se_supprime_pas(self):
+        # La base retirait la ressource de la combinaison sans passer par
+        # l'ORM : la réservation restait planifiée sur une combinaison vide,
+        # et le créneau ne retenait plus la salle.
+        planifiee = self._reservation(
+            self.lundi, combination_auto_assign=False, combination_id=self.combi_a.id
+        )
+        self.assertTrue(planifiee.meeting_id)
+        with self.assertRaisesRegex(UserError, "Cette ressource"):
+            self.ressource_a.unlink()
+        self.assertEqual(self.combi_a.resource_ids, self.ressource_a)
+        # La salle reste tenue : une deuxième réservation au même créneau,
+        # sur la même combinaison, est refusée.
+        with self.assertRaises(ValidationError):
+            self._reservation(
+                self.lundi,
+                combination_auto_assign=False,
+                combination_id=self.combi_a.id,
+            )
+        # Archivée sans perdre son événement, elle la retient encore.
+        planifiee.active = False
+        self.assertTrue(planifiee.meeting_id)
+        with self.assertRaisesRegex(UserError, "Cette ressource"):
+            self.ressource_a.unlink()
+        planifiee.active = True
+        # Le gestionnaire d'une seule société, à qui la règle cache la
+        # réservation d'un type d'une autre : la garde cherche en sudo.
+        autre_societe = self.env["res.company"].create(
+            {"name": "Autre société essai suppression de ressource"}
+        )
+        self.type.company_id = autre_societe
+        gestionnaire = new_test_user(
+            self.env,
+            login="coeur-gestionnaire-suppression-ressource",
+            groups="base.group_user,bf_booking.group_manager",
+        )
+        self.assertEqual(gestionnaire.company_ids, self.env.company)
+        self.env.invalidate_all()
+        self.assertFalse(planifiee.with_user(gestionnaire).has_access("read"))
+        with self.assertRaisesRegex(UserError, "Cette ressource"):
+            self.ressource_a.with_user(gestionnaire).unlink()
+        self.type.company_id = self.env.company
+        # Déplanifiée, elle ne retient plus la ressource.
+        planifiee.action_unschedule()
+        self.ressource_a.unlink()
+        self.assertFalse(self.ressource_a.exists())
 
     def test_r23_confirmer(self):
         type_u = self._type("Type usager confirmer essai", self.horaire, [self.combi_u])

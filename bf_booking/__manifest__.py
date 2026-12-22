@@ -58,7 +58,13 @@
     #   réservation déjà planifiée (l'agenda de « Planifier » garde la réservation en
     #   valeur par défaut : un deuxième événement la déplaçait).
     #   Rien à migrer : la montée retire la contrainte de la base.
-    "version": "18.0.2.2.2",
+    # 18.0.2.2.3 : supprimer une ressource (ou l'employé qui la porte)
+    #   que tient une réservation planifiée est refusé. La base la retirait de sa
+    #   combinaison sans passer par l'ORM, et le créneau ne la retenait plus.
+    #   Et « Planifier » n'accepte plus d'office l'usager d'une combinaison attribuée
+    #   automatiquement (cœur seul) : la synchronisation d'après création nomme ses
+    #   réservations, comme une création ordinaire.
+    "version": "18.0.2.2.3",
     "category": "Productivity",
     "summary": "Réservation de ressources combinées, avec agenda et portail",
     "author": "Les services de consultation Blue Fox, Inc.",

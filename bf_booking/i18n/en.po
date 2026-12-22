@@ -598,6 +598,18 @@ msgstr ""
 
 #. module: bf_booking
 #. odoo-python
+#: code:addons/bf_booking/models/resource_calendar.py:0
+msgid ""
+"Cette ressource fait partie d'une combinaison qui tient encore des "
+"réservations planifiées. Déplanifiez-les ou donnez-leur une autre "
+"combinaison avant de la supprimer."
+msgstr ""
+"This resource belongs to a combination that still holds scheduled "
+"bookings. Unschedule them or give them another combination before "
+"deleting the resource."
+
+#. module: bf_booking
+#. odoo-python
 #: code:addons/bf_booking/models/calendar_event.py:0
 msgid ""
 "Cette réservation est déjà planifiée. Pour changer son heure, déplacez son "
