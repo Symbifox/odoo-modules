@@ -6,8 +6,8 @@ module brings in Zoho CRM; its companion `bf_zoho_import_books` adds Zoho Books.
 ## Why the backup, not the API
 
 The Zoho API, as exposed to integrations, truncates long values and caps the
-number of rows it returns. On a real migration it cut 57 company names short,
-kept one address out of 4,590 and missed half the records. The backup has every
+number of rows it returns. On a real migration it cut company names short,
+dropped nearly every address and missed many records. The backup has every
 field of every record, with the Zoho identifiers that tie the modules together.
 The importer reads the backup only; an API source can be added later behind the
 same interface (`bf.zoho.import._make_source`).
