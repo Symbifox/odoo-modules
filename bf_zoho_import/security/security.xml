@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Une importation appartient à sa société : un administrateur d'une
+         société ne voit ni ne relance celles d'une autre. -->
+    <record id="rule_bf_zoho_import_company" model="ir.rule">
+        <field name="name">Zoho import: own companies</field>
+        <field name="model_id" ref="model_bf_zoho_import"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_zoho_link_company" model="ir.rule">
+        <field name="name">Zoho link: own companies</field>
+        <field name="model_id" ref="model_bf_zoho_link"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_bf_zoho_import_line_company" model="ir.rule">
+        <field name="name">Zoho import detail: own companies</field>
+        <field name="model_id" ref="model_bf_zoho_import_line"/>
+        <field name="domain_force">[('import_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bf_zoho_import_system,bf.zoho.import system,model_bf_zoho_import,base.group_system,1,1,1,1
+access_bf_zoho_import_line_system,bf.zoho.import.line system,model_bf_zoho_import_line,base.group_system,1,0,0,1
+access_bf_zoho_link_system,bf.zoho.link system,model_bf_zoho_link,base.group_system,1,1,1,1

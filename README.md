@@ -13,7 +13,7 @@ modules — the UI fixes, the shared helpers, the Nextcloud integrations, the
 productivity pack. They are free because they are more useful to us being
 widely used than being held.
 
-**353 modules are BUSL-1.1.** The source is published and auditable, and **you
+**354 modules are BUSL-1.1.** The source is published and auditable, and **you
 may run them in production for your own internal business operations** — as a
 company, as a freelancer, as one person on a laptop. What needs an agreement is
 using them to provide a product or service to someone else: hosting them for a
@@ -539,6 +539,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_warm_start` | Warm Start | 18.0.1.0.0 | LGPL-3 | Load web client translations once, before the workers fork, so the first page after a restart is fast |
 | `bf_wheel` | Roue de fortune | 18.0.1.3.0 | BUSL-1.1 | A projected wheel that draws at random, among its segments or the people who scanned its QR code, and the register of what it drew |
 | `bf_wheel_membership_assembly` | Roue de fortune : la présence à une assemblée | 18.0.1.0.0 | BUSL-1.1 | A member who scans the wheel's QR code is also marked present at the assembly |
+| `bf_zoho_import` | Zoho import | 18.0.1.0.0 | BUSL-1.1 | Bring a Zoho CRM backup into Odoo: companies, contacts, leads, deals, products, meetings and their history, with a preview before anything is written |
 | `bf_wheel_survey` | Roue de fortune : les participants d'une séance | 18.0.1.1.1 | BUSL-1.1 | The wheel draws among the people who joined the live session, or among the answers to one question |
 | `bf_work_category` | BF Work Category | 18.0.1.0.3 | LGPL-3 | Work categories on project labels, resolved and stored on projects, tasks and every bridged record, so work can be filtered, grouped and exported by category |
 | `bf_work_category_claude_chat` | BF Work Category - Gen | 18.0.1.0.1 | BUSL-1.1 | Work category on Gen conversations, from the record they are attached to |

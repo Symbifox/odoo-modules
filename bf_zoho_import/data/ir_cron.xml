@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Joue les importations mises en file par les boutons Aperçu et
+         Importer. Déclenché par le bouton (`_trigger`) ; le passage quotidien
+         ne fait que rattraper une file oubliée. -->
+    <record id="ir_cron_bf_zoho_import" model="ir.cron">
+        <field name="name">Zoho import: process queued imports</field>
+        <field name="model_id" ref="model_bf_zoho_import"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_process()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

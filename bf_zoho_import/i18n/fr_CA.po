@@ -1,0 +1,931 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_zoho_import
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_zoho_import 18.0.1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 23:59+0000\n"
+"PO-Revision-Date: 2026-12-21 23:59+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "%(a)s keeps its company %(b)s."
+msgstr "%(a)s garde sa société %(b)s."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "%(a)s keeps its parent %(b)s."
+msgstr "%(a)s garde sa société mère %(b)s."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "%(a)s: parent %(b)s would make a loop; not set."
+msgstr "%(a)s : la société mère %(b)s ferait une boucle ; non posée."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "%s keeps an address of its own."
+msgstr "%s garde une adresse qui lui est propre."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/engine.py:0
+msgid "%s point(s) to review (see Details)."
+msgstr "%s point(s) à revoir (voir Détails)."
+
+#. module: bf_zoho_import
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_form
+msgid ""
+"<b>Zoho Books:</b> Settings, Developer Space, Data Backup\n"
+"                                    (requires the \"Zoho Books import\" module)."
+msgstr ""
+"<b>Zoho Books :</b> Paramètres, Espace développeur, Sauvegarde des données\n"
+"                                    (exige le module « Zoho Books import »)."
+
+#. module: bf_zoho_import
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_form
+msgid ""
+"<b>Zoho CRM:</b> Setup, Data Administration, Data Backup.\n"
+"                                    Download Data_001.zip (an administrator of the Zoho organisation can do it;\n"
+"                                    the link is valid for 7 days)."
+msgstr ""
+"<b>Zoho CRM :</b> Configuration, Administration des données, Sauvegarde des données.\n"
+"                                    Téléchargez Data_001.zip (un administrateur de l'organisation Zoho peut le faire ;\n"
+"                                    le lien vaut 7 jours)."
+
+#. module: bf_zoho_import
+#: model:ir.model.constraint,message:bf_zoho_import.constraint_bf_zoho_link_zoho_unique
+msgid "A Zoho record can only be linked once per company."
+msgstr "Un enregistrement Zoho ne se lie qu'une fois par société."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Account without ID or name skipped."
+msgstr "Compte sans identifiant ni nom : sauté."
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__message_needaction
+msgid "Action Needed"
+msgstr "Action requise"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/models/zoho_import.py:0
+msgid "Add the Zoho backup file first."
+msgstr "Ajoutez d'abord le fichier de sauvegarde Zoho."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/models/mail_guard.py:0
+msgid ""
+"An email was about to be sent during the Zoho import: the import was stopped"
+" and nothing was sent."
+msgstr ""
+"Un courriel allait partir pendant l'importation Zoho : l'importation a été "
+"arrêtée et rien n'est parti."
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_link__app
+msgid "App"
+msgstr "Application"
+
+#. module: bf_zoho_import
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_search
+msgid "Application"
+msgstr "Application"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_import__last_mode__apply
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_import__pending_mode__apply
+msgid "Apply"
+msgstr "Application"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: bf_zoho_import
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_form
+msgid "Back to draft"
+msgstr "Remettre en brouillon"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__file
+msgid "Backup file"
+msgstr "Fichier de sauvegarde"
+
+#. module: bf_zoho_import
+#: model_terms:ir.actions.act_window,help:bf_zoho_import.bf_zoho_import_action
+msgid "Bring a Zoho backup into Odoo"
+msgstr "Verser une sauvegarde Zoho dans Odoo"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Call whose contact is not imported."
+msgstr "Appel dont le contact n'est pas importé."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Call: %s"
+msgstr "Appel : %s"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Cc"
+msgstr "Cc"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__company_id
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_link__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Contact without ID or name skipped."
+msgstr "Contact sans identifiant ni nom : sauté."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/engine.py:0
+msgid "Created"
+msgstr "Créés"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__create_uid
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import_line__create_uid
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_link__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_link__run_id
+msgid "Created by import"
+msgstr "Créé par l'importation"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__create_date
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import_line__create_date
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_link__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__date_done
+msgid "Date Done"
+msgstr "Date de l'importation"
+
+#. module: bf_zoho_import
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_form
+msgid "Details"
+msgstr "Détails"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__display_name
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import_line__display_name
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_link__display_name
+msgid "Display Name"
+msgstr "Nom affiché"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_import__state__draft
+msgid "Draft"
+msgstr "Brouillon"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Due date"
+msgstr "Échéance"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Duration"
+msgstr "Durée"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/engine.py:0
+msgid "Email queue: %(a)s before, %(b)s after."
+msgstr "File de courriels : %(a)s avant, %(b)s après."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Email whose record is not imported."
+msgstr "Courriel dont la fiche n'est pas importée."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Email: %s"
+msgstr "Courriel : %s"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_import_line__level__error
+msgid "Error"
+msgstr "Erreur"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_import__state__failed
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_search
+msgid "Failed"
+msgstr "Échec"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__filename
+msgid "Filename"
+msgstr "Nom du fichier"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__fingerprint
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_link__fingerprint
+msgid "Fingerprint"
+msgstr "Empreinte"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,help:bf_zoho_import.field_bf_zoho_link__fingerprint
+msgid ""
+"Fingerprint of the Zoho values last written: a later pass rewrites the "
+"record only when they change."
+msgstr ""
+"Empreinte des dernières valeurs Zoho écrites : une passe suivante ne réécrit"
+" la fiche que si elles changent."
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (contacts)"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "From"
+msgstr "De"
+
+#. module: bf_zoho_import
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_line_view_search
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_search
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_link_view_search
+msgid "Group By"
+msgstr "Regrouper par"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: bf_zoho_import
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_form
+msgid "How to get the backup"
+msgstr "Obtenir la sauvegarde"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__id
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import_line__id
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_link__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,help:bf_zoho_import.field_bf_zoho_import__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si cochée, de nouveaux messages demandent votre attention."
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,help:bf_zoho_import.field_bf_zoho_import__message_has_error
+#: model:ir.model.fields,help:bf_zoho_import.field_bf_zoho_import__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si cochée, certains messages ont une erreur de livraison."
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import_line__import_id
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_form
+msgid "Import"
+msgstr "Importer"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/engine.py:0
+msgid "Import applied."
+msgstr "Importation appliquée."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/models/zoho_import.py:0
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_line_view_list
+msgid "Import details"
+msgstr "Détails de l'importation"
+
+#. module: bf_zoho_import
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_form
+msgid "Import this backup now? The preview below shows what will be written."
+msgstr ""
+"Importer cette sauvegarde maintenant ? L'aperçu ci-dessous montre ce qui "
+"sera écrit."
+
+#. module: bf_zoho_import
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_import__state__done
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_search
+msgid "Imported"
+msgstr "Importée"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/models/zoho_import.py:0
+msgid "Importing from %(app)s requires these access rights: %(g)s."
+msgstr "Importer depuis %(app)s exige ces droits d'accès : %(g)s."
+
+#. module: bf_zoho_import
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_import_line__level__info
+msgid "Info"
+msgstr "Info"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__message_is_follower
+msgid "Is Follower"
+msgstr "Est abonné"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__last_mode
+msgid "Last Mode"
+msgstr "Dernier mode"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__write_uid
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import_line__write_uid
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_link__write_uid
+msgid "Last Updated by"
+msgstr "Dernière modification par"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__write_date
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import_line__write_date
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_link__write_date
+msgid "Last Updated on"
+msgstr "Dernière modification le"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import_line__level
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_line_view_search
+msgid "Level"
+msgstr "Niveau"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__line_ids
+msgid "Line"
+msgstr "Ligne"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__line_count
+msgid "Line Count"
+msgstr "Nombre de lignes"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__mail_queue_after
+msgid "Mail Queue After"
+msgstr "File de courriels après"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__mail_queue_before
+msgid "Mail Queue Before"
+msgstr "File de courriels avant"
+
+#. module: bf_zoho_import
+#: model:ir.model,name:bf_zoho_import.model_ir_mail_server
+msgid "Mail Server"
+msgstr "Serveur de courriel"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Meeting without a start date skipped."
+msgstr "Rencontre sans date de début : sautée."
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import_line__message
+msgid "Message"
+msgstr "Message"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur de livraison du message"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/models/zoho_import.py:0
+msgid "No importer is installed for %s."
+msgstr "Aucun importateur n'est installé pour %s."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Note whose record is not imported."
+msgstr "Note dont la fiche n'est pas importée."
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,help:bf_zoho_import.field_bf_zoho_import__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages demandant une action"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,help:bf_zoho_import.field_bf_zoho_import__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages en erreur de livraison"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import_line__res_model
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_link__res_model
+msgid "Odoo model"
+msgstr "Modèle Odoo"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import_line__res_id
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_link__res_id
+msgid "Odoo record"
+msgstr "Fiche Odoo"
+
+#. module: bf_zoho_import
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_line_view_list
+msgid "Open the Odoo record"
+msgstr "Ouvrir la fiche Odoo"
+
+#. module: bf_zoho_import
+#: model:ir.model,name:bf_zoho_import.model_mail_mail
+msgid "Outgoing Mails"
+msgstr "Courriels sortants"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Parent account not found."
+msgstr "Société mère introuvable."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/engine.py:0
+msgid "Partial report up to the failure."
+msgstr "Relevé partiel jusqu'à l'échec."
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__pending_mode
+msgid "Pending Mode"
+msgstr "Mode en attente"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/engine.py:0
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import_line__phase
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_line_view_search
+msgid "Phase"
+msgstr "Phase"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/engine.py:0
+msgid ""
+"Phase %(phase)s queued %(n)s email(s): the phase was cancelled so that "
+"nothing is sent."
+msgstr ""
+"La phase %(phase)s a mis %(n)s courriel(s) en file : la phase est annulée "
+"pour que rien ne parte."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/engine.py:0
+msgid "Present in the backup, not imported:"
+msgstr "Dans la sauvegarde, non importé :"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_import__last_mode__preview
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_import__pending_mode__preview
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_form
+msgid "Preview"
+msgstr "Aperçu"
+
+#. module: bf_zoho_import
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_form
+msgid "Preview again"
+msgstr "Refaire l'aperçu"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/engine.py:0
+msgid "Preview: nothing has been written."
+msgstr "Aperçu : rien n'a été écrit."
+
+#. module: bf_zoho_import
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_import__state__previewed
+msgid "Previewed"
+msgstr "Aperçu fait"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__previewed_fingerprint
+msgid "Previewed Fingerprint"
+msgstr "Empreinte de l'aperçu"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Priority"
+msgstr "Priorité"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Purpose"
+msgstr "Objet"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_import__state__queued
+msgid "Queued"
+msgstr "En file"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__report_html
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_form
+msgid "Report"
+msgstr "Relevé"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__user_id
+msgid "Requested by"
+msgstr "Demandée par"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Result"
+msgstr "Résultat"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/models/zoho_import.py:0
+msgid "Run a preview of this exact file before importing it."
+msgstr "Faites l'aperçu de ce fichier précis avant de l'importer."
+
+#. module: bf_zoho_import
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_import__state__running
+msgid "Running"
+msgstr "En cours"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur de livraison SMS"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/engine.py:0
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_import_line__level__parked
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_line_view_search
+msgid "Set aside"
+msgstr "Mis de côté"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/engine.py:0
+msgid "Skipped"
+msgstr "Sautés"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__state
+msgid "State"
+msgstr "État"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Status"
+msgstr "Statut"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Task whose record is not imported."
+msgstr "Tâche dont la fiche n'est pas importée."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Task: %s"
+msgstr "Tâche : %s"
+
+#. module: bf_zoho_import
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_form
+msgid ""
+"The import runs in the background. Reload this page in a moment to see the "
+"report."
+msgstr ""
+"L'importation tourne en tâche de fond. Rechargez cette page dans un moment "
+"pour voir le relevé."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/models/zoho_import.py:0
+msgid "The import stopped."
+msgstr "L'importation s'est arrêtée."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/models/zoho_import.py:0
+msgid "This import is already queued."
+msgstr "Cette importation est déjà en file."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/models/zoho_import.py:0
+msgid "This import is already running."
+msgstr "Cette importation tourne déjà."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/models/zoho_import.py:0
+msgid ""
+"This import is done. For a newer backup, create a new import: this one keeps"
+" the record of what was imported."
+msgstr ""
+"Cette importation est faite. Pour une sauvegarde plus récente, créez une "
+"nouvelle importation : celle-ci garde la trace de ce qui a été importé."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/models/zoho_import.py:0
+msgid "This import is done; create a new one."
+msgstr "Cette importation est faite ; créez-en une nouvelle."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/models/zoho_import.py:0
+msgid "This import is running; wait for it to finish."
+msgstr "Cette importation tourne ; attendez qu'elle finisse."
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,help:bf_zoho_import.field_bf_zoho_import__timezone
+msgid ""
+"Time zone of the Zoho organisation. Zoho exports dates without a time zone. "
+"Leave empty to use the one written in the backup, if any."
+msgstr ""
+"Fuseau horaire de l'organisation Zoho. Zoho exporte les dates sans fuseau. "
+"Laissez vide pour prendre celui qu'inscrit la sauvegarde, s'il y en a un."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "To"
+msgstr "À"
+
+#. module: bf_zoho_import
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_line_view_search
+msgid "To review"
+msgstr "À revoir"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Type"
+msgstr "Type"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/engine.py:0
+msgid "Unchanged"
+msgstr "Inchangés"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/engine.py:0
+msgid "Unknown time zone: %s"
+msgstr "Fuseau horaire inconnu : %s"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/engine.py:0
+msgid "Updated"
+msgstr "Mis à jour"
+
+#. module: bf_zoho_import
+#: model_terms:ir.actions.act_window,help:bf_zoho_import.bf_zoho_import_action
+msgid "Upload the backup file Zoho produces, run a preview, then import."
+msgstr ""
+"Déposez le fichier de sauvegarde que produit Zoho, faites l'aperçu, puis "
+"importez."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Vendor without ID or name skipped."
+msgstr "Fournisseur sans identifiant ni nom : sauté."
+
+#. module: bf_zoho_import
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_import_line__level__warning
+msgid "Warning"
+msgstr "Avertissement"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site Web"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,help:bf_zoho_import.field_bf_zoho_import__website_message_ids
+msgid "Website communication history"
+msgstr "Historique des échanges sur le site Web"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_import__app__crm
+#: model:ir.model.fields.selection,name:bf_zoho_import.selection__bf_zoho_link__app__crm
+msgid "Zoho CRM"
+msgstr "Zoho CRM"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import_line__zoho_id
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_link__zoho_id
+msgid "Zoho ID"
+msgstr "ID Zoho"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import_line__zoho_module
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_link__zoho_module
+msgid "Zoho Module"
+msgstr "Module Zoho"
+
+#. module: bf_zoho_import
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_form
+msgid ""
+"Zoho One has no global export: each application is exported on its own."
+msgstr ""
+"Zoho One n'a pas d'export global : chaque application s'exporte à part."
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__app
+msgid "Zoho application"
+msgstr "Application Zoho"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Zoho call"
+msgstr "Appel Zoho"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Zoho email"
+msgstr "Courriel Zoho"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/models/zoho_import.py:0
+#: model:ir.model,name:bf_zoho_import.model_bf_zoho_import
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_form
+#: model:ir.module.module,shortdesc:base.module_bf_zoho_import
+msgid "Zoho import"
+msgstr "Importation Zoho"
+
+#. module: bf_zoho_import
+#: model:ir.model,name:bf_zoho_import.model_bf_zoho_import_line
+msgid "Zoho import detail"
+msgstr "Détail d'importation Zoho"
+
+#. module: bf_zoho_import
+#: model:ir.actions.server,name:bf_zoho_import.ir_cron_bf_zoho_import_ir_actions_server
+msgid "Zoho import: process queued imports"
+msgstr "Importation Zoho : traiter les importations en file"
+
+#. module: bf_zoho_import
+#: model:ir.actions.act_window,name:bf_zoho_import.bf_zoho_import_action
+#: model:ir.ui.menu,name:bf_zoho_import.bf_zoho_import_menu
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_import_view_list
+msgid "Zoho imports"
+msgstr "Importations Zoho"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid ""
+"Zoho keeps only the envelope of this email; its body is not in the backup."
+msgstr ""
+"Zoho ne garde que l'enveloppe de ce courriel ; son corps n'est pas dans la "
+"sauvegarde."
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Zoho lead source: %s"
+msgstr "Source de la piste Zoho : %s"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Zoho lead status: %s"
+msgstr "Statut de la piste Zoho : %s"
+
+#. module: bf_zoho_import
+#: model:ir.actions.act_window,name:bf_zoho_import.bf_zoho_link_action
+#: model:ir.ui.menu,name:bf_zoho_import.bf_zoho_link_menu
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_link_view_list
+msgid "Zoho links"
+msgstr "Liens Zoho"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Zoho meeting"
+msgstr "Rencontre Zoho"
+
+#. module: bf_zoho_import
+#: model_terms:ir.ui.view,arch_db:bf_zoho_import.bf_zoho_link_view_search
+msgid "Zoho module"
+msgstr "Module Zoho"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Zoho note"
+msgstr "Note Zoho"
+
+#. module: bf_zoho_import
+#: model:ir.model,name:bf_zoho_import.model_bf_zoho_link
+msgid "Zoho record link"
+msgstr "Lien d'enregistrement Zoho"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Zoho stage: %s"
+msgstr "Étape Zoho : %s"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "Zoho task"
+msgstr "Tâche Zoho"
+
+#. module: bf_zoho_import
+#: model:ir.model.fields,field_description:bf_zoho_import.field_bf_zoho_import__timezone
+msgid "Zoho time zone"
+msgstr "Fuseau horaire Zoho"
+
+#. module: bf_zoho_import
+#. odoo-python
+#: code:addons/bf_zoho_import/services/crm.py:0
+msgid "no subject"
+msgstr "sans objet"
+
+#. module: bf_zoho_import
+#: model:ir.module.module,summary:base.module_bf_zoho_import
+msgid ""
+"Bring a Zoho CRM backup into Odoo: companies, contacts, leads, deals, "
+"products, meetings and their history, with a preview before anything is "
+"written"
+msgstr ""
+"Verser une sauvegarde Zoho CRM dans Odoo : sociétés, contacts, pistes, "
+"opportunités, produits, rencontres et leur historique, avec un aperçu avant "
+"toute écriture"
