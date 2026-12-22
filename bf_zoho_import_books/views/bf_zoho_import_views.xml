@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="bf_zoho_import_view_form_books" model="ir.ui.view">
+        <field name="name">bf.zoho.import.form.books</field>
+        <field name="model">bf.zoho.import</field>
+        <field name="inherit_id" ref="bf_zoho_import.bf_zoho_import_view_form"/>
+        <field name="arch" type="xml">
+            <field name="timezone" position="after">
+                <field name="books_post" invisible="app != 'books'"
+                       readonly="state in ('queued', 'running', 'done')"/>
+            </field>
+        </field>
+    </record>
+
+    <menuitem id="bf_zoho_import_menu_accounting" name="Zoho imports"
+              parent="account.menu_finance_configuration"
+              action="bf_zoho_import.bf_zoho_import_action" groups="base.group_system" sequence="90"/>
+</odoo>

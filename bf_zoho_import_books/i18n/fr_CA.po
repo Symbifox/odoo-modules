@@ -1,0 +1,373 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* bf_zoho_import_books
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_zoho_import_books 18.0.1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 23:59+0000\n"
+"PO-Revision-Date: 2026-12-21 23:59+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "%(d)s left as draft: %(e)s"
+msgstr "%(d)s laissée en brouillon : %(e)s"
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "%(d)s: %(m)s"
+msgstr "%(d)s : %(m)s"
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid ""
+"%(d)s: Odoo will number this document %(n)s when it is posted; the Zoho "
+"number is kept as its payment reference."
+msgstr ""
+"%(d)s : Odoo numérotera cette pièce %(n)s à la comptabilisation ; le numéro "
+"Zoho reste sa référence de paiement."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "%(d)s: Zoho Books status %(s)s; left as draft."
+msgstr "%(d)s : statut Zoho Books %(s)s ; laissée en brouillon."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid ""
+"%(d)s: changed in Zoho Books since it was imported (total %(b).2f, %(o).2f "
+"in Odoo); not rewritten."
+msgstr ""
+"%(d)s : modifiée dans Zoho Books depuis l'importation (total %(b).2f, "
+"%(o).2f dans Odoo) ; non réécrite."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "%(d)s: entry unbalanced by %(e).2f; fix it before posting."
+msgstr ""
+"%(d)s : écriture déséquilibrée de %(e).2f ; corrigez-la avant de la "
+"comptabiliser."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "%(d)s: total %(o).2f in Odoo, %(b).2f in Zoho Books."
+msgstr "%(d)s : total %(o).2f dans Odoo, %(b).2f dans Zoho Books."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "%(k)s documents are numbered %(d)s; match it by hand."
+msgstr "%(k)s pièces portent le numéro %(d)s ; lettrez à la main."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "%(n)s: %(k)s contacts have a similar name; choose in Odoo."
+msgstr "%(n)s : %(k)s contacts ont un nom semblable ; choisissez dans Odoo."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "%(n)s: %(k)s contacts have this exact name."
+msgstr "%(n)s : %(k)s contacts portent exactement ce nom."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "%(n)s: tax number %(v)s refused by Odoo: %(e)s"
+msgstr "%(n)s : numéro de taxes %(v)s refusé par Odoo : %(e)s"
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "%s is not a bank or cash account."
+msgstr "%s n'est pas un compte de banque ni de caisse."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid ""
+"%s: a discount on the whole document is not imported; enter it by hand."
+msgstr ""
+"%s : une remise sur toute la pièce n'est pas importée ; saisissez-la à la "
+"main."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "%s: contact set aside (ambiguous name)."
+msgstr "%s : contact mis de côté (nom ambigu)."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "%s: void in Zoho Books but posted in Odoo; reverse it by hand."
+msgstr ""
+"%s : annulée dans Zoho Books mais comptabilisée dans Odoo ; extournez-la à "
+"la main."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Account %(a)s: Zoho type %(t)s is not mapped."
+msgstr "Compte %(a)s : le type Zoho %(t)s n'a pas d'équivalent."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Account %(a)s: code %(c)s is already used by %(b)s."
+msgstr "Compte %(a)s : le code %(c)s est déjà pris par %(b)s."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Adjustment"
+msgstr "Ajustement"
+
+#. module: bf_zoho_import_books
+#: model:ir.model.fields,field_description:bf_zoho_import_books.field_bf_zoho_link__app
+msgid "App"
+msgstr "Application"
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Contact created: %s"
+msgstr "Contact créé : %s"
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Contact without ID or name skipped."
+msgstr "Contact sans identifiant ni nom : sauté."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Currency %s is not active in Odoo: activate it, then import again."
+msgstr ""
+"La devise %s n'est pas active dans Odoo : activez-la, puis importez de "
+"nouveau."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Currency %s is unknown."
+msgstr "Devise %s inconnue."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Document without a customer or vendor."
+msgstr "Pièce sans client ni fournisseur."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Expense %(d)s: account %(a)s or %(b)s not found."
+msgstr "Dépense %(d)s : compte %(a)s ou %(b)s introuvable."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Expense without reference skipped."
+msgstr "Dépense sans référence : sautée."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Journal %(d)s: account(s) not found: %(a)s"
+msgstr "Écriture %(d)s : compte(s) introuvable(s) : %(a)s"
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Journal %(j)s created for account %(a)s."
+msgstr "Journal %(j)s créé pour le compte %(a)s."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Matched to the existing contact %s."
+msgstr "Rattaché au contact existant %s."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "No %s journal in this company."
+msgstr "Aucun journal %s dans cette société."
+
+#. module: bf_zoho_import_books
+#: model:ir.model.fields,help:bf_zoho_import_books.field_bf_zoho_import__books_post
+msgid ""
+"Off (recommended): invoices, bills, payments and entries are created as "
+"drafts, and whoever keeps the books confirms them. On: the documents Zoho "
+"Books has issued are posted and payments are matched to their invoices; "
+"drafts and documents awaiting approval in Zoho Books stay drafts."
+msgstr ""
+"Décochée (recommandé) : factures, factures fournisseurs, paiements et "
+"écritures arrivent en brouillon, et la personne qui tient les livres les "
+"confirme. Cochée : les pièces que Zoho Books a émises sont comptabilisées et"
+" les paiements lettrés à leurs factures ; les brouillons et les pièces en "
+"attente d'approbation dans Zoho Books restent en brouillon."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Payment %(p)s left as draft: %(e)s"
+msgstr "Paiement %(p)s laissé en brouillon : %(e)s"
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Payment %(p)s not matched: %(e)s"
+msgstr "Paiement %(p)s non lettré : %(e)s"
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Payment %(p)s: %(d)s is still %(s)s after matching."
+msgstr "Paiement %(p)s : %(d)s est encore %(s)s après le lettrage."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Payment %(p)s: %(m)s"
+msgstr "Paiement %(p)s : %(m)s"
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Payment %(p)s: bank charges of %(c)s are not imported."
+msgstr "Paiement %(p)s : les frais bancaires de %(c)s ne sont pas importés."
+
+#. module: bf_zoho_import_books
+#: model:ir.model.fields,field_description:bf_zoho_import_books.field_bf_zoho_import__books_post
+msgid "Post entries"
+msgstr "Comptabiliser les pièces"
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Rounding"
+msgstr "Arrondi"
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Shipping"
+msgstr "Livraison"
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid ""
+"Tax %(n)s (%(p)s %%) has no match in this company: line left without tax."
+msgstr ""
+"Taxe %(n)s (%(p)s %%) sans équivalent dans cette société : ligne laissée "
+"sans taxe."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Tax %(n)s: %(k)s taxes match, %(c)s used."
+msgstr "Taxe %(n)s : %(k)s taxes correspondent, %(c)s retenue."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Two Zoho Books accounts without a code cannot be told apart."
+msgstr "Deux comptes Zoho Books sans code ne se distinguent pas."
+
+#. module: bf_zoho_import_books
+#: model:ir.model.fields.selection,name:bf_zoho_import_books.selection__bf_zoho_import__app__books
+#: model:ir.model.fields.selection,name:bf_zoho_import_books.selection__bf_zoho_link__app__books
+msgid "Zoho Books"
+msgstr "Zoho Books"
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "Zoho Books expense %s"
+msgstr "Dépense Zoho Books %s"
+
+#. module: bf_zoho_import_books
+#: model:ir.model.fields,field_description:bf_zoho_import_books.field_bf_zoho_import__app
+msgid "Zoho application"
+msgstr "Application Zoho"
+
+#. module: bf_zoho_import_books
+#: model:ir.model,name:bf_zoho_import_books.model_bf_zoho_import
+msgid "Zoho import"
+msgstr "Importation Zoho"
+
+#. module: bf_zoho_import_books
+#: model:ir.ui.menu,name:bf_zoho_import_books.bf_zoho_import_menu_accounting
+msgid "Zoho imports"
+msgstr "Importations Zoho"
+
+#. module: bf_zoho_import_books
+#: model:ir.model,name:bf_zoho_import_books.model_bf_zoho_link
+msgid "Zoho record link"
+msgstr "Lien d'enregistrement Zoho"
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "account %s is not in the imported chart of accounts."
+msgstr "le compte %s n'est pas dans le plan comptable importé."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "account %s not found, the default account is used."
+msgstr "compte %s introuvable, le compte par défaut est pris."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "document %s is not imported."
+msgstr "la pièce %s n'est pas importée."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "document %s not found."
+msgstr "pièce %s introuvable."
+
+#. module: bf_zoho_import_books
+#. odoo-python
+#: code:addons/bf_zoho_import_books/services/books.py:0
+msgid "tax-inclusive prices converted to tax-exclusive."
+msgstr "prix taxes incluses ramenés hors taxes."
+
+#. module: bf_zoho_import_books
+#: model:ir.module.module,shortdesc:base.module_bf_zoho_import_books
+msgid "Zoho Books import"
+msgstr "Importation Zoho Books"
+
+#. module: bf_zoho_import_books
+#: model:ir.module.module,summary:base.module_bf_zoho_import_books
+msgid ""
+"Bring a Zoho Books backup into Odoo: chart of accounts, contacts, items, "
+"invoices, credit notes, bills, payments, expenses and journal entries, as "
+"drafts"
+msgstr ""
+"Verser une sauvegarde Zoho Books dans Odoo : plan comptable, contacts, "
+"articles, factures, avoirs, factures fournisseurs, paiements, dépenses et "
+"écritures de journal, en brouillon"
