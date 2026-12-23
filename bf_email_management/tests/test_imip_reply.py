@@ -485,3 +485,171 @@ class ImipReplyCase(TransactionCase):
         self.assertEqual([r["email"] for r in report], [GUEST])
         self.assertFalse(self.BfEmail._imip_replay_replies(since="2029-12-31"),
                          "rejouer deux fois ne change rien la seconde fois")
+
+    # -- l'avis de réponse se range seul ------------------------------------
+    def _deliver_flag(self, sender, ics_body):
+        msg = email.message_from_string(self._raw(sender, ics_body),
+                                        policy=email.policy.default)
+        return self.BfEmail._maybe_ingest_calendar_invite(msg, self.account, "INBOX")
+
+    def test_applied_answer_is_reported_to_the_caller(self):
+        """La relève classe l'avis traité sur ce seul signal : il doit être vrai
+        quand la ligne d'invité a changé, et faux sinon."""
+        event, uid = self._meeting()
+        self.assertTrue(self._deliver_flag(GUEST, self._ics(uid, [(GUEST, "ACCEPTED")])))
+        self.assertEqual(self._state(event, self.guest), "accepted")
+
+    def test_ignored_answer_is_not_reported(self):
+        """Une réponse écartée (l'expéditeur n'est pas l'invité qui répond) ne
+        doit pas ranger l'avis : il reste à lire."""
+        event, uid = self._meeting()
+        self.assertFalse(self._deliver_flag(OTHER, self._ics(uid, [(GUEST, "ACCEPTED")])))
+        self.assertEqual(self._state(event, self.guest), "needsAction")
+
+    def test_answer_with_a_typed_comment_stays_to_read(self):
+        """Appliquée à l'agenda, mais l'avis porte un mot de l'invité : il reste
+        en boîte pour être lu."""
+        event, uid = self._meeting()
+        ics = self._ics(uid, [(GUEST, "ACCEPTED")]).replace(
+            "END:VEVENT", "COMMENT:Je serai 10 minutes en retard\r\nEND:VEVENT")
+        self.assertFalse(self._deliver_flag(GUEST, ics))
+        self.assertEqual(self._state(event, self.guest), "accepted",
+                         "la réponse est quand même portée à l'agenda")
+
+    # -- suite : réponse déjà portée, mot dans le corps d'Outlook -----------
+    def _raw_multipart(self, sender, ics_body, corps, prodid,
+                       ctype="text/plain"):
+        """Un avis comme Outlook l'envoie : un corps, puis la partie d'agenda."""
+        ics_body = ics_body.replace(
+            "VERSION:2.0", "VERSION:2.0\r\nPRODID:%s" % prodid, 1)
+        self._n += 1
+        return (
+            "From: %s\r\nTo: %s\r\nSubject: Accepté: Rencontre\r\n"
+            "Message-ID: <reponse-mp-%s@example.test>\r\nMIME-Version: 1.0\r\n"
+            "Content-Type: multipart/alternative; boundary=\"frontiere\"\r\n\r\n"
+            "--frontiere\r\nContent-Type: %s; charset=utf-8\r\n\r\n%s\r\n"
+            "--frontiere\r\n"
+            "Content-Type: text/calendar; charset=utf-8; method=REPLY\r\n\r\n%s\r\n"
+            "--frontiere--\r\n"
+            % (sender, OWNER, self._n, ctype, corps, ics_body)
+        )
+
+    def _deliver_raw_flag(self, raw):
+        msg = email.message_from_string(raw, policy=email.policy.default)
+        return self.BfEmail._maybe_ingest_calendar_invite(msg, self.account, "INBOX")
+
+    def test_answer_already_on_the_line_is_reported(self):
+        """(a) Nextcloud a déjà porté « Accepté » : rien ne change, mais l'avis
+        n'a plus rien à demander."""
+        event, uid = self._meeting()
+        self._line(event, self.guest).state = "accepted"
+        self.assertTrue(self._deliver_flag(GUEST, self._ics(uid, [(GUEST, "ACCEPTED")])))
+
+    def test_line_saying_something_else_keeps_the_notice(self):
+        """(a) La ligne porte une AUTRE réponse, plus récente : l'avis dit autre
+        chose que l'agenda et reste à lire."""
+        event, uid = self._meeting()
+        self._line(event, self.guest).write({
+            "state": "declined", "bf_imip_reply_stamp": datetime(2030, 1, 2)})
+        self.assertFalse(self._deliver_flag(
+            GUEST, self._ics(uid, [(GUEST, "ACCEPTED")], dtstamp="20300101T000000Z")))
+        self.assertEqual(self._state(event, self.guest), "declined")
+
+    def test_one_answer_not_in_place_keeps_the_notice(self):
+        """(a) Deux réponses dans un courriel, une seule portée : l'avis reste."""
+        event, uid = self._meeting()
+        deux = self._ics(uid, [(GUEST, "ACCEPTED")]).replace(
+            "END:VCALENDAR",
+            self._ics("inconnu-%s@odoo.example.test" % uid, [(GUEST, "ACCEPTED")])
+            .split("METHOD:REPLY\r\n", 1)[1])
+        self.assertFalse(self._deliver_flag(GUEST, deux))
+        self.assertEqual(self._state(event, self.guest), "accepted")
+
+    def test_one_occurrence_saying_something_else_keeps_the_notice(self):
+        """(a) Une réponse sur toute la série, mais une occurrence porte déjà
+        une AUTRE réponse, plus récente : toutes les lignes ne la portent pas,
+        l'avis reste."""
+        base, uid = self._series()
+        occurrences = self._occurrences(base)
+        self.assertGreater(len(occurrences), 1)
+        self._line(occurrences[-1], self.guest).write({
+            "state": "declined", "bf_imip_reply_stamp": datetime(2030, 1, 2)})
+        self.assertFalse(self._deliver_flag(
+            GUEST, self._ics(uid, [(GUEST, "ACCEPTED")], dtstamp="20300101T000000Z")))
+        self.assertEqual(self._state(occurrences[0], self.guest), "accepted",
+                         "les autres occurrences prennent quand même la réponse")
+        self.assertEqual(self._state(occurrences[-1], self.guest), "declined")
+
+    def test_outlook_typed_body_stays_to_read(self):
+        """(b) Outlook met le mot de l'invité dans le corps : l'avis reste."""
+        event, uid = self._meeting()
+        raw = self._raw_multipart(
+            GUEST, self._ics(uid, [(GUEST, "ACCEPTED")]),
+            "Je serai 10 minutes en retard.",
+            "Microsoft Exchange Server 2010")
+        self.assertFalse(self._deliver_raw_flag(raw))
+        self.assertEqual(self._state(event, self.guest), "accepted",
+                         "la réponse est quand même portée à l'agenda")
+
+    def test_outlook_typed_html_body_stays_to_read(self):
+        """(b) Même mot, en HTML seulement."""
+        event, uid = self._meeting()
+        raw = self._raw_multipart(
+            GUEST, self._ics(uid, [(GUEST, "ACCEPTED")]),
+            "<html><head><style>p{margin:0}</style></head><body>"
+            "<!--[if gte mso 9]><xml>o</xml><![endif]--><p>J'y serai.</p></body></html>",
+            "Microsoft CDO for Microsoft Exchange", ctype="text/html")
+        self.assertFalse(self._deliver_raw_flag(raw))
+
+    def test_outlook_empty_body_is_filed(self):
+        """(b) « Envoyer la réponse maintenant » : corps vide, l'avis se range."""
+        event, uid = self._meeting()
+        raw = self._raw_multipart(
+            GUEST, self._ics(uid, [(GUEST, "ACCEPTED")]),
+            "<html><head><style>p{margin:0}</style></head><body>"
+            "<p>&nbsp;</p>&#160;<br>\r\n</body></html>",
+            "Microsoft Exchange Server 2010", ctype="text/html")
+        self.assertTrue(self._deliver_raw_flag(raw))
+
+    def test_google_boilerplate_body_is_filed(self):
+        """(b) Google remplit le corps d'un texte automatique et passe le mot
+        par COMMENT : son corps ne garde pas l'avis."""
+        event, uid = self._meeting()
+        raw = self._raw_multipart(
+            GUEST, self._ics(uid, [(GUEST, "ACCEPTED")]),
+            "Alex Invité has accepted this invitation.",
+            "-//Google Inc//Google Calendar 70.9054//EN")
+        self.assertTrue(self._deliver_raw_flag(raw))
+
+    def test_catch_up_files_notices_already_in_place(self):
+        """(a) À la montée : les avis déjà en boîte dont l'agenda porte la
+        réponse se rangent; un avis avec un mot reste."""
+        event, uid = self._meeting()
+        self._line(event, self.guest).state = "accepted"
+        range_ = self._store(self._ics(uid, [(GUEST, "ACCEPTED")]), datetime(2030, 1, 1))
+        avec_mot = self._store(
+            self._ics(uid, [(GUEST, "ACCEPTED")]).replace(
+                "END:VEVENT", "COMMENT:Avec plaisir\r\nEND:VEVENT"),
+            datetime(2030, 1, 1, 1))
+        autre, uid2 = self._meeting()
+        pas_porte = self._store(self._ics(uid2, [(GUEST, "ACCEPTED")]),
+                                datetime(2030, 1, 1, 2))
+        (range_ | avec_mot | pas_porte).write({"imap_in_inbox": True})
+        self.assertEqual(self.BfEmail._bf_ranger_avis_de_reponse_en_place(), 1)
+        self.assertTrue(range_.is_handled)
+        self.assertFalse(avec_mot.is_handled)
+        self.assertFalse(pas_porte.is_handled)
+        self.assertEqual(self._state(autre, self.guest), "needsAction",
+                         "le rattrapage lit, il n'écrit pas l'agenda")
+
+    def test_unreadable_outlook_body_keeps_the_notice_and_ingests(self):
+        """(b) Un corps qui fait lever la lecture : la relève ne tombe pas, et
+        l'avis reste en boîte."""
+        from odoo.addons.bf_email_management.models import imip
+        event, uid = self._meeting()
+        raw = self._raw_multipart(
+            GUEST, self._ics(uid, [(GUEST, "ACCEPTED")]), "",
+            "Microsoft Exchange Server 2010")
+        with patch.object(imip, "_texte_du_corps", side_effect=ValueError("piège")):
+            self.assertFalse(self._deliver_raw_flag(raw))
+        self.assertEqual(self._state(event, self.guest), "accepted")

@@ -100,9 +100,13 @@ class BfEmailAwaiting(models.Model):
         """
         jours, plafond = self._awaiting_window()
         maintenant = fields.Datetime.now()
+        # Le même filtre que le cron, sinon « Remettre en boîte »
+        # reposait une relance sur une notification ou un envoi interne.
+        exclus = self._bf_relance_exclues_ids(set(self.ids))
         for rec in self:
             attendu = bool(
-                rec.direction == "out" and rec.thread_root_id and rec.active
+                rec.id not in exclus
+                and rec.direction == "out" and rec.thread_root_id and rec.active
                 and not rec.awaiting_dismissed and rec.date
                 and maintenant - timedelta(days=plafond) < rec.date
                 < maintenant - timedelta(days=jours))
@@ -182,6 +186,10 @@ class BfEmailAwaiting(models.Model):
             [jours, plafond],
         )
         attendus = {row[0] for row in self.env.cr.fetchall()}
+        # Sur une boîte réelle, près des deux tiers des relances étaient des
+        # notifications du chatter ou des envois vers nos propres adresses. Ne
+        # reste que ce qu'une personne externe nous doit.
+        attendus -= self._bf_relance_exclues_ids(attendus)
 
         self.env.cr.execute(
             "SELECT id FROM bf_email WHERE is_awaiting_reply IS TRUE")

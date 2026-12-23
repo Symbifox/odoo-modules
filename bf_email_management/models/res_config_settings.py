@@ -122,6 +122,18 @@ class ResConfigSettings(models.TransientModel):
     # décochée : on la décoche, on enregistre, elle revient cochée. Écrire
     # « 0 » explicitement est la seule façon de rendre le « non » persistant.
     # ------------------------------------------------------------------
+    bf_email_extension_web_session = fields.Boolean(
+        string="Ouvrir Symbifox depuis Thunderbird sans se reconnecter",
+        default=False,
+        help="Le bouton Symbifox de la barre de Thunderbird ouvre la boîte "
+             "avec le jeton de l'appareil apparié, sans mot de passe ni "
+             "second facteur. Tout jeton d'appareil (Thunderbird, téléphone) "
+             "devient alors une clé de tout Symbifox : qui copie le profil "
+             "de la personne ouvre son compte. Éteint par défaut. Révoquer "
+             "l'appareil dans « Mes appareils » ferme aussi les sessions "
+             "qu'il a ouvertes.",
+    )
+
     @api.model
     def get_values(self):
         res = super().get_values()
@@ -144,6 +156,9 @@ class ResConfigSettings(models.TransientModel):
         res["bf_email_gen_enabled"] = self.env["bf.email"]._gen_enabled()
         res["bf_email_block_remote_images"] = (
             self.env["bf.email"]._block_remote_images_enabled()
+        )
+        res["bf_email_extension_web_session"] = (
+            self.env["bf.email.mobile.device"]._web_session_enabled()
         )
         return res
 
@@ -180,6 +195,10 @@ class ResConfigSettings(models.TransientModel):
         ICP.set_param(
             "bf_email.dnd_enabled",
             "1" if self.bf_email_dnd_enabled else "0",
+        )
+        ICP.set_param(
+            "bf_email.extension_web_session",
+            "1" if self.bf_email_extension_web_session else "0",
         )
 
     # ------------------------------------------------------------------

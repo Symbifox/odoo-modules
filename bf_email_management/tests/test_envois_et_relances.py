@@ -228,9 +228,13 @@ class TestRelectureEnvois(MobileApiCase):
     """Les constats de la relecture adverse de la 18.0.11.52.0, chacun gardé par un essai."""
 
     def _creer(self, root, uid, direction, jours, **extra):
+        # Un envoi à son propre titulaire n'est plus une relance ;
+        # les envois de ces essais visent donc un client.
         vals = {
             "subject": "Fil %s" % root, "email_from": "x@acme.test",
-            "email_to": "owner@test.invalid", "direction": direction,
+            "email_to": ("client@acme.test" if direction == "out"
+                         else "owner@test.invalid"),
+            "direction": direction,
             "status": "read", "source": "imap", "user_id": self.owner.id,
             "message_id_header": "<rl-%s@test.invalid>" % uid,
             "thread_root_id": root, "date": _il_y_a(jours),

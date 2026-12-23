@@ -73,6 +73,7 @@ from . import test_case_telephone
 from . import test_transitoires_proprietaire
 from . import test_autoconfig_servie
 from . import test_extension
+from . import test_extension_reglages
 from . import test_fiche_telephone
 from . import test_imip_tentative
 from . import test_libelles_et_traduction
@@ -84,3 +85,10 @@ from . import test_extension_navigateur
 from . import test_cadre_navigateur
 from . import test_imip_counter
 from . import test_courriel_redige
+from . import test_bruit
+from . import test_mobile_archive_fil
+from . import test_avis_lus_ailleurs
+from . import test_invitation_recue_dav
+from . import test_attente
+from . import test_carte_invitation
+from . import test_fil_de_reponse

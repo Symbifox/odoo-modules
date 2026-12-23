@@ -34,7 +34,7 @@ import logging
 from email.utils import formataddr, parseaddr
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tools import email_normalize
 
 _logger = logging.getLogger(__name__)
@@ -89,6 +89,23 @@ class BfEmailIdentity(models.Model):
         string="Vérifiée",
         help="Une identité non vérifiée ne peut pas servir à expédier. "
              "Réservé aux administrateurs courriel.",
+    )
+    # Ce que le client de courriel du poste (Thunderbird) recopie
+    # sur son identité, avec le nom et la signature. Ni l'un ni l'autre ne
+    # touche un envoi fait depuis Odoo : la réponse à un courriel parti d'une
+    # fiche doit revenir à la fiche, et c'est Odoo qui pose son « Répondre à ».
+    organization = fields.Char(
+        string="Organisation",
+        help="Recopiée dans le client de courriel du poste (Thunderbird), "
+             "qui la met dans l'en-tête Organization. Sans effet sur les "
+             "envois faits depuis Symbifox.",
+    )
+    reply_to = fields.Char(
+        string="Répondre à",
+        help="Adresse où les réponses doivent arriver, pour le client de "
+             "courriel du poste (Thunderbird). Sans effet sur les envois "
+             "faits depuis Symbifox : la réponse à un courriel parti d'une "
+             "fiche revient à cette fiche.",
     )
     account_id = fields.Many2one(
         "bf.email.account",
@@ -231,9 +248,10 @@ class BfEmailIdentity(models.Model):
     def write(self, vals):
         """Changer l'adresse d'une identité VÉRIFIÉE la dévérifie.
 
-        La vérification porte sur une adresse, pas sur une fiche : elle ne
-        suit pas un changement d'adresse. Un administrateur courriel garde la
-        main."""
+        La vérification porte sur une adresse, pas sur une fiche : sans ceci,
+        B réécrivait l'adresse de sa propre identité vérifiée vers celle de A
+        et expédiait sous son nom. Un administrateur courriel garde la main."""
+        self._bf_garde_reponse(vals)
         if "email" in vals and not self._bf_admin_courriel():
             nouvelle = email_normalize(vals.get("email") or "")
             if any(i.email_normalized != nouvelle for i in self):
@@ -252,6 +270,45 @@ class BfEmailIdentity(models.Model):
                 raise ValidationError(_(
                     "Ce serveur sortant n'est pas prévu pour l'adresse « %s ».",
                     identity.email or ""))
+
+    # L'administrateur courriel écrit toutes les
+    # identités, mais il ne lit pas les boîtes des autres. Lui laisser poser
+    # l'adresse de réponse de quelqu'un, que Thunderbird recopie en silence,
+    # lui ferait recevoir les réponses de ses correspondants.
+    _BF_CHAMPS_DU_PROPRIETAIRE = ("reply_to", "organization")
+
+    def _bf_garde_reponse(self, vals, proprietaires=None):
+        if self.env.su or not any(c in vals for c in self._BF_CHAMPS_DU_PROPRIETAIRE):
+            return
+        if self.env.user.has_group("base.group_system"):
+            return
+        autres = (proprietaires if proprietaires is not None
+                  else self.mapped("user_id")) - self.env.user
+        if autres:
+            raise AccessError(_(
+                "Seule la personne elle-même règle l'organisation et l'adresse "
+                "de réponse de ses identités."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            proprietaire = self.env["res.users"].browse(
+                vals.get("user_id") or self.env.user.id)
+            self._bf_garde_reponse(vals, proprietaire)
+        return super().create(vals_list)
+
+    @api.constrains("reply_to")
+    def _check_reply_to(self):
+        """Une seule adresse, bien formée : le poste la recopie telle quelle,
+        et une adresse fautive y ferait partir chaque réponse dans le vide."""
+        for identity in self.filtered("reply_to"):
+            brute = identity.reply_to.strip()
+            # `email_normalize` (strict) refuse déjà deux adresses : une
+            # virgule ou un point-virgule rendent False.
+            if not email_normalize(brute):
+                raise ValidationError(_(
+                    "« %s » n'est pas une adresse de réponse valide : une seule "
+                    "adresse, par exemple facturation@exemple.com.", brute))
 
     @api.constrains("is_default", "user_id", "active")
     def _check_single_default(self):

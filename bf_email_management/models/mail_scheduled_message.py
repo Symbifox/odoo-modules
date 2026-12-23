@@ -67,6 +67,25 @@ class MailScheduledMessage(models.Model):
              "n'a pas lieu d'être.",
     )
 
+    # ------------------------------------------------------------------
+    # Le courriel auquel ce brouillon répond
+    # ------------------------------------------------------------------
+    # Le brouillon ne gardait aucun lien vers le courriel cité : le fil cité
+    # n'est que du texte dans le corps. Il partait donc sans In-Reply-To, et
+    # le destinataire le recevait en nouvelle conversation. Posé par
+    # l'intégration qui rédige et par l'outil de citation, qui savent à quel
+    # courriel le brouillon répond ; lu à l'envoi par `_bf_poser_le_fil`.
+    # Les brouillons du composeur portent déjà le fil dans leur JSON.
+    bf_reponse_a_id = fields.Many2one(
+        "bf.email",
+        string="Répond au courriel",
+        ondelete="set null",
+        index="btree_not_null",
+        copy=False,
+        help="La réponse part dans le fil de ce courriel (In-Reply-To, "
+             "References), et non en nouvelle conversation.",
+    )
+
     @api.model_create_multi
     def create(self, vals_list):
         """Le composeur marque ses brouillons par le contexte.
@@ -129,6 +148,10 @@ class MailScheduledMessage(models.Model):
         # dont le retrait a disparu, et les abonnés décochés recevraient
         # quand même, le seul signe étant un courriel de plus, chez eux.
         "bf_abonnes_retires",
+        # Le fil du courriel répondu : un champ de `mail.message`,
+        # que le composeur écrit ici en programmant, et `_bf_poser_le_fil` à
+        # l'envoi d'un brouillon qui connaît son courriel.
+        "bf_references_reponse",
     })
 
     @api.model
@@ -336,26 +359,69 @@ class MailScheduledMessage(models.Model):
                 nb=len(orphelins),
                 ids=",".join(str(i) for i in orphelins.ids)))
 
+    def _bf_poser_le_fil(self):
+        """Écrire le fil du courriel répondu dans les paramètres, juste avant de poster.
+
+        À l'ENVOI et non à la création : le courriel a pu recevoir ses en-têtes
+        depuis, et un JSON écrit tôt serait perdu par qui le réécrirait. Le fil
+        se lit sous l'AUTEUR du brouillon (``create_uid``, celui sous qui le
+        noyau poste) : un identifiant forcé vers le courriel d'un autre ne
+        recopie rien.
+
+        Un courriel sans Message-ID, supprimé ou illisible ne pose rien, et le
+        brouillon part comme avant : mieux vaut une conversation neuve qu'un
+        envoi retenu.
+        """
+        for message in self.filtered(lambda m: m.bf_reponse_a_id and not m.is_note):
+            # 🔴 Une garde PAR message : l'appel est hors du `try` par message
+            # du noyau, et une exception ici retiendrait tout le lot du cron.
+            # Le message part alors sans fil, comme avant.
+            try:
+                message._bf_poser_le_fil_un()
+            except Exception:  # noqa: BLE001
+                _logger.warning("Brouillon %s : fil de réponse non posé, il part "
+                                "en nouvelle conversation", message.id, exc_info=True)
+
+    def _bf_poser_le_fil_un(self):
+        self.ensure_one()
+        auteur = self.create_uid or self.env.user
+        cite = self.bf_reponse_a_id
+        chaine = cite._bf_chaine_lisible_par(auteur)
+        # Qui ENVOIE doit pouvoir le lire aussi, sauf le cron (superusager) :
+        # un collègue qui pointerait le brouillon d'un autre vers un courriel
+        # privé n'en recopierait pas les Message-ID sur une fiche qu'il lit.
+        if chaine and self.env.user != auteur and not (
+                self.env.su or self.env.user._is_superuser()):
+            chaine = chaine if cite._bf_chaine_lisible_par(self.env.user) else ""
+        if not chaine:
+            return
+        try:
+            params = json.loads(self.notification_parameters or "{}")
+        except (ValueError, TypeError):
+            return
+        if not isinstance(params, dict):
+            return
+        params["bf_references_reponse"] = chaine
+        self.sudo().notification_parameters = json.dumps(params)
+
     def _post_message(self, raise_exception=True):
         """Poster après la garde du fil cité, chaque message sous son contexte.
 
         Le contexte vient de ``_bf_contexte_d_envoi`` : vide dans le cœur, le
         Cc et le Cci quand le pont les apporte. Un message sans contexte passe
-        par le chemin du noyau, inchangé.
+        par le chemin du noyau, inchangé, un message à la fois.
         """
         envoyables = self._bf_garde_du_fil_cite(raise_exception=raise_exception)
         if not envoyables:
             return None
-        simples = self.browse()
+        # 🔴 Un message à la fois, son fil posé JUSTE avant lui : le
+        # noyau fait un `rollback` quand un envoi du lot échoue, et le retour
+        # arrière viderait le fil écrit d'avance pour les messages suivants.
         for message in envoyables:
+            message._bf_poser_le_fil()
             contexte = message._bf_contexte_d_envoi()
-            if not contexte:
-                simples |= message
-                continue
-            super(MailScheduledMessage, message.with_context(
-                **contexte))._post_message(raise_exception=raise_exception)
-        if simples:
-            return super(MailScheduledMessage, simples)._post_message(
+            cible = message.with_context(**contexte) if contexte else message
+            super(MailScheduledMessage, cible)._post_message(
                 raise_exception=raise_exception)
         return None
 

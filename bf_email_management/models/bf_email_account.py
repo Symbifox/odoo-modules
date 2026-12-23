@@ -89,7 +89,13 @@ class BfEmailAccount(models.Model):
         colonne de gauche.
         """
         self.ensure_one()
-        company = self.company_id.sudo()
+        return self._brand_colour_of(self.company_id)
+
+    @api.model
+    def _brand_colour_of(self, company):
+        """La même cascade pour une société donnée (le filtre de
+        société du tableau de bord et de la boîte prend ces couleurs-là)."""
+        company = company.sudo()
         for name in ("report_brand_primary", "primary_color"):
             if name not in company._fields:
                 continue

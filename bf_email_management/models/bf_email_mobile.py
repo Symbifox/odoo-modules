@@ -58,6 +58,10 @@ MAX_THREAD_MESSAGES = 60
 MAX_FIL_MARQUE = 200
 # Et au plus tant de notifications effacées après coup pour les messages du fil.
 MAX_AVIS_EFFACES = 10
+# Les avis déjà effacés par un geste du téléphone dans la
+# transaction, et les lignes lues ou rangées ailleurs, en attente de leur effacement.
+AVIS_DEJA_EFFACES = "bf_email.avis_deja_effaces"
+AVIS_LUS_AILLEURS = "bf_email.avis_lus_ailleurs"
 PREVIEW_CHARS = 160
 
 # Recipients allowed on one send (To + Cc). Well above any real business
@@ -98,6 +102,11 @@ REPORT_API = 1
 # ancienne, ou d'un locataire sans la porte : l'app n'offre alors pas la case, au lieu
 # de l'offrir et de jeter le geste en silence.
 DRAFT_CITATION_API = 1
+
+# « Supprimer » servi au téléphone. 1 : `/trash` (corbeille IMAP, comme le
+# bouton « Corbeille » du bureau) et `can_trash` sur chaque ligne de `/threads`.
+# Absent (0) d'une instance plus ancienne : l'app n'offre pas le geste du tout.
+TRASH_API = 1
 
 # Bornes d'un envoi programmé. La minute d'avance absorbe l'horloge du
 # téléphone et le temps de la requête : une heure « tout de suite » devient un
@@ -573,6 +582,10 @@ class BfEmailMobile(models.Model):
         records = self.browse(list(by_last_id)).exists()
         serialized = {rec.id: rec for rec in records}
 
+        # « Supprimer » est refusé pour le fil ENTIER dès qu'un seul de
+        # ses messages est classé sur une fiche. Le dernier message ne le dit pas : on demande au fil.
+        classees = records._mobile_racines_classees() if grouped else set()
+
         threads = []
         for row in rows:
             rec = serialized.get(row["last_id"])
@@ -585,6 +598,9 @@ class BfEmailMobile(models.Model):
                 "message_count": row["msg_count"],
                 "unread_count": row["unread_count"],
                 "last_date_ms": self._ms(row["last_date"]),
+                "can_trash": not rec.is_handled
+                and not (rec.res_model and rec.res_id)
+                and not (grouped and rec.thread_root_id in classees),
             })
             threads.append(data)
         return {"threads": threads, "has_more": has_more}
@@ -743,6 +759,8 @@ class BfEmailMobile(models.Model):
             "report_api": REPORT_API,
             # Voir DRAFT_CITATION_API. Absent : pas de case au téléphone.
             "draft_citation_api": DRAFT_CITATION_API,
+            # Voir TRASH_API.
+            "trash_api": TRASH_API,
         }
 
     # ------------------------------------------------------------------
@@ -1125,6 +1143,7 @@ class BfEmailMobile(models.Model):
 
     def _mobile_effacer_avis_apres_commit(self):
         base, uid, ids = self.env.cr.dbname, self.env.uid, list(self.ids)
+        self.env.cr.postcommit.data.setdefault(AVIS_DEJA_EFFACES, set()).update(ids)
 
         def _effacer():
             from odoo.modules.registry import Registry
@@ -1158,6 +1177,235 @@ class BfEmailMobile(models.Model):
 
         self.env.cr.postcommit.add(lambda: threading.Thread(target=_effacer, daemon=True).start())
 
+    # ------------------------------------------------------------------
+    # Lu ou rangé AILLEURS, effacé du téléphone aussi
+    # ------------------------------------------------------------------
+    # Avant, seul un geste fait AU téléphone effaçait son avis. Un courriel lu
+    # ou rangé au bureau, par une règle, par la synchronisation IMAP (lu dans
+    # un autre client) ou depuis un second téléphone gardait le sien dans la
+    # cloche du téléphone. Sans effet là où la poussée de courriel est
+    # éteinte (`bf_email.push_enabled = 0`) : rien n'y part tant qu'elle l'est.
+    def write(self, vals):
+        quittent = self.browse()
+        devient_lu = "status" in vals and vals["status"] != "new"
+        devient_range = bool(vals.get("is_handled"))
+        if devient_lu or devient_range:
+            quittent = self.filtered(
+                lambda r: r.direction == "in" and r.user_id and (
+                    (devient_lu and r.status == "new")
+                    or (devient_range and not r.is_handled)))
+        res = super().write(vals)
+        if quittent:
+            quittent._bf_avis_lus_ailleurs()
+        return res
+
+    def _bf_avis_lus_ailleurs(self):
+        """Note les lignes à effacer ; UN envoi par transaction, après la validation.
+
+        Par propriétaire : l'avis de chaque ligne récente (48 h, au plus
+        `MAX_AVIS_EFFACES`), sauf celles qu'un geste du téléphone a déjà
+        effacées. Et si le propriétaire n'a plus AUCUN non-lu en boîte,
+        `mail_clear_all` à la place : il efface aussi le résumé « N nouveaux
+        courriels » d'une synchronisation, qui ne porte pas d'identifiant.
+        """
+        # Personne à prévenir (poussée éteinte, aucun appareil) : ni fil, ni curseur.
+        push = self.env["bf.email.unifiedpush"]
+        joignables = {}
+        for proprietaire in self.mapped("user_id"):
+            joignables[proprietaire.id] = bool(push._devices(proprietaire))
+        lignes = self.filtered(lambda r: joignables.get(r.user_id.id))
+        if not lignes:
+            return
+        donnees = self.env.cr.postcommit.data
+        en_attente = donnees.get(AVIS_LUS_AILLEURS)
+        if en_attente is None:
+            en_attente = donnees[AVIS_LUS_AILLEURS] = {}
+            deja = donnees.setdefault(AVIS_DEJA_EFFACES, set())
+            base = self.env.cr.dbname
+            fil = type(self)._bf_effacer_avis_lus_ailleurs
+
+            def _lancer():
+                travail = {uid: set(ids) - deja for uid, ids in en_attente.items()}
+                threading.Thread(target=fil, args=(base, travail), daemon=True).start()
+
+            self.env.cr.postcommit.add(_lancer)
+        limite = fields.Datetime.now() - timedelta(hours=48)
+        for rec in lignes:
+            ids = en_attente.setdefault(rec.user_id.id, set())
+            if rec.create_date and rec.create_date >= limite:
+                ids.add(rec.id)
+
+    @api.model
+    def _bf_plan_effacement(self, travail):
+        """Ce qui part, par propriétaire : [(appareils, charges)]. Lu en base, rien d'envoyé."""
+        cibles = []
+        for uid, ids in travail.items():
+            appareils = self.env["bf.email.unifiedpush"]._devices(self.env["res.users"].browse(uid))
+            if not appareils:
+                continue
+            reste = self.search_count([
+                ("user_id", "=", uid), ("direction", "=", "in"),
+                ("status", "=", "new"), ("is_handled", "=", False),
+            ])
+            if reste:
+                charges = [{"type": "mail_clear", "email_id": int(i)}
+                           for i in sorted(ids, reverse=True)[:MAX_AVIS_EFFACES]]
+            else:
+                charges = [{"type": "mail_clear_all"}]
+            if charges:
+                cibles.append(([(a.id, a.push_endpoint, a.push_p256dh, a.push_auth)
+                                for a in appareils], charges))
+        return cibles
+
+    @staticmethod
+    def _bf_effacer_avis_lus_ailleurs(base, travail):
+        """Le fil d'effacement, hors de toute requête (un POST peut durer 8 s).
+
+        Le premier curseur, qui lit la base, est refermé avant le réseau ; le
+        second ne sert qu'à retirer les points morts, comme dans
+        `_mobile_effacer_avis_apres_commit`. ⚠️ Résidu connu : `mail_clear_all`
+        part quand la boîte n'a plus de non-lu VALIDÉ ; l'avis d'un courriel
+        ingéré dans une transaction pas encore validée peut être effacé avec.
+        """
+        from odoo.modules.registry import Registry
+        try:
+            with Registry(base).cursor() as cr:
+                cibles = api.Environment(cr, SUPERUSER_ID, {})["bf.email"]._bf_plan_effacement(travail)
+            if not cibles:
+                return
+            morts = set()
+            with Registry(base).cursor() as cr:
+                push = api.Environment(cr, SUPERUSER_ID, {})["bf.email.unifiedpush"]
+                for appareils, charges in cibles:
+                    for charge in charges:
+                        for app_id, point, p256dh, auth in appareils:
+                            if app_id in morts or not safe_push_endpoint(point):
+                                continue
+                            try:
+                                reponse = push._post(point, charge, p256dh, auth)
+                                if reponse.status_code in (403, 404, 410):
+                                    morts.add(app_id)
+                            except Exception:  # noqa: BLE001
+                                continue
+                if morts:
+                    push.env["bf.email.mobile.device"].browse(list(morts)).write(
+                        {"push_endpoint": False})
+        except Exception:
+            _logger.warning("Lu ailleurs : effacement des avis du téléphone échoué.", exc_info=True)
+
+    # ------------------------------------------------------------------
+    # Le fil d'une ligne regroupée
+    # ------------------------------------------------------------------
+    def _mobile_fil_a_ranger(self):
+        """Ce qui, dans le fil de ces lignes, tient la ligne dans la boîte.
+
+        🔴 En vue par conversation, l'appli n'envoie que le DERNIER message de la
+        ligne. Archiver lui seul laissait les autres non traités : l'appli
+        masquait le fil 60 s, puis il revenait avec le message précédent (un
+        même fil archivé cinq fois de suite). Même défaut que « marquer lu »,
+        corrigé avant ; même clé de fil que la liste.
+
+        Les messages non traités du même propriétaire, hors sourdine (la
+        sourdine les tient déjà hors de la boîte) et hors compte désactivé, au
+        plus aussi récents que la ligne envoyée, bornés FIL PAR FIL (un lot de
+        la sélection multiple mêle des fils d'âges différents).
+
+        Plus récent = id plus haut, comme « marquer lu » : un message
+        ingéré après la ligne n'a pas pu être vu. Une seule exception, par la
+        date : une copie ancienne importée tard (id plus haut, date plus
+        vieille) s'affichait SOUS la ligne et ramenait le fil. Elle part, sauf
+        si c'est un entrant non lu : celui-là (un courriel retenu par le
+        greylisting, Date d'avant la ligne, arrivé après l'affichage) n'a
+        jamais été vu, il reste, garde sa notification et ramène le fil, et
+        c'est voulu.
+        """
+        bornes = {}
+        for r in self:
+            if not r.thread_root_id:
+                continue
+            quand = r.date or r.create_date
+            id_max, date_max = bornes.get(r.thread_root_id, (0, quand))
+            bornes[r.thread_root_id] = (max(id_max, r.id), max(date_max, quand))
+        if not bornes:
+            return self.browse()
+        # La définition de la boîte, la seule (`_inbox_domain`) : non traité, hors
+        # sourdine, compte vivant, et DANS l'INBOX (ou sans contrepartie IMAP, ou
+        # notre copie « Sent »). Un frère classé ailleurs au serveur par une règle
+        # (`set_folder`, non traité) ne tient pas la ligne en boîte ; le ranger le
+        # laissait dans son dossier, et « Annuler » le copiait ensuite dans une
+        # INBOX où il n'avait jamais été.
+        freres = self.search([
+            ("thread_root_id", "in", list(bornes)),
+            ("user_id", "=", self.env.uid),
+            *self._inbox_domain(),
+        ], limit=MAX_FIL_MARQUE, order="id desc")
+
+        def _dans_la_ligne(r):
+            id_max, date_max = bornes[r.thread_root_id]
+            if r.id <= id_max:
+                return True
+            if r.direction == "in" and r.status == "new":
+                return False
+            return (r.date or r.create_date) <= date_max
+
+        return freres.filtered(_dans_la_ligne)
+
+    def _mobile_fil_a_restaurer(self):
+        """Ce qu'« Annuler » doit ramener avec ces lignes.
+
+        L'appli (même d'avant le correctif) annule en renvoyant le SEUL
+        identifiant qu'elle avait envoyé. Le serveur retrouve donc ce que le
+        geste a rangé avec lui : le même fil, la même seconde de rangement
+        (`handled_at`, écrite d'un seul `write` pour tout le lot), le même
+        report, et le même état : une ligne archivée ne ramène pas un message
+        du fil jeté depuis au bureau (`action_trash` garde son `handled_at`),
+        une ligne jetée ramène ce qui a été jeté avec elle. Ce qui avait été
+        rangé avant, à un autre moment, ne revient pas ; un report posé
+        ailleurs garde son horloge.
+        """
+        domaines = []
+        for rec in self:
+            if not (rec.thread_root_id and rec.is_handled and rec.handled_at):
+                continue
+            domaines.append([
+                ("thread_root_id", "=", rec.thread_root_id),
+                ("handled_at", "=", rec.handled_at),
+                ("snoozed_until", "=", rec.snoozed_until or False),
+                ("active", "=", rec.active),
+            ])
+        if not domaines:
+            return self.browse()
+        from odoo.osv import expression
+        return self.with_context(active_test=False).search(
+            expression.AND([
+                expression.OR(domaines),
+                [("user_id", "=", self.env.uid), ("is_handled", "=", True)],
+            ]), limit=MAX_FIL_MARQUE).with_context(active_test=True)
+
+    def _mobile_racines_classees(self):
+        """Racines de fil dont au moins un message du propriétaire est classé."""
+        racines = {r.thread_root_id for r in self if r.thread_root_id}
+        if not racines:
+            return set()
+        classees = self.search([
+            ("thread_root_id", "in", list(racines)),
+            ("user_id", "=", self.env.uid),
+            ("res_model", "!=", False),
+            ("res_id", "!=", False),
+        ])
+        return set(classees.mapped("thread_root_id"))
+
+    def _mobile_effacer_avis(self, etendus):
+        """Avis du téléphone : ceux des lignes envoyées, et des récentes du fil."""
+        push = self.env["bf.email.unifiedpush"]
+        for rec in self:
+            push._notify_clear(self.env.user, rec.id)
+        limite = fields.Datetime.now() - timedelta(hours=48)
+        a_effacer = etendus.filtered(
+            lambda r: r.create_date and r.create_date >= limite)[:MAX_AVIS_EFFACES]
+        if a_effacer:
+            a_effacer._mobile_effacer_avis_apres_commit()
+
     @api.model
     def mobile_set_handled(self, email_ids, handled=True, grouped=True):
         """Archive (or restore) from the phone, IMAP write-back included.
@@ -1165,20 +1413,79 @@ class BfEmailMobile(models.Model):
         ``action_archive`` is reused verbatim rather than writing the fields
         directly: it is what moves the message to ``Archives/{YYYY}`` on the
         real mailbox and closes the row's reminder activities.
+
+        ``grouped`` : la ligne est un fil, et le geste vaut pour le
+        fil — ranger, comme ramener par « Annuler ».
         """
         records = self._mobile_browse(email_ids)
         if handled:
-            records.with_context(with_undo_redirect=False).action_archive()
-            for rec in records:
-                self.env["bf.email.unifiedpush"]._notify_clear(self.env.user, rec.id)
+            etendus = (records._mobile_fil_a_ranger() - records
+                       if grouped else self.browse())
+            # Un seul `action_archive` pour tout le lot : une seule seconde de
+            # rangement, que « Annuler » relit (`_mobile_fil_a_restaurer`).
+            (records | etendus).with_context(
+                with_undo_redirect=False).action_archive()
+            records._mobile_effacer_avis(etendus)
         else:
-            records.action_unhandle()
+            etendus = (records._mobile_fil_a_restaurer() - records
+                       if grouped else self.browse())
+            (records | etendus).action_unhandle()
         return self._mobile_counts(grouped=grouped)
+
+    @api.model
+    def mobile_trash(self, email_ids, grouped=True):
+        """« Supprimer » au téléphone : la corbeille IMAP du bureau.
+
+        Même geste que « Corbeille » dans la boîte web (`action_trash`) : le
+        message va dans Trash au serveur, la ligne sort de toute liste, et
+        « Annuler » (`/handle` à faux, mêmes identifiants) le ramène dans
+        l'INBOX. Rien n'est effacé pour de bon.
+
+        ⛔ Refusé dès qu'un message visé est classé sur une fiche ; en vue par
+        conversation, dès qu'UN SEUL message du fil l'est : le message appartient au dossier, et un fil à moitié
+        jeté reviendrait dans la boîte avec son message classé.
+        """
+        records = self._mobile_browse(email_ids)
+        if records.filtered(lambda r: r.res_model and r.res_id):
+            raise UserError(_(
+                "Un courriel classé sur une fiche ne se supprime pas d'ici : "
+                "il appartient à son dossier."))
+        if grouped and records._mobile_racines_classees():
+            raise UserError(_(
+                "Un courriel de ce fil est classé sur une fiche : le fil ne se "
+                "supprime pas d'ici."))
+        # Ce qui est EN BOÎTE seulement. Un message déjà traité (archivé,
+        # reporté) garde son état : le jeter ne jetterait pas ses frères rangés
+        # avec lui, la ligne reviendrait dans « Traités » ou « Reportés » avec le
+        # précédent, et « Annuler » le remettrait en boîte alors qu'il n'y était
+        # pas. Mais un dernier message traité (un envoi né
+        # traité, vu depuis l'écran du fil) emporte quand même ce qui reste du
+        # fil en boîte.
+        cibles = records.filtered(lambda r: not r.is_handled)
+        if grouped:
+            cibles |= records._mobile_fil_a_ranger()
+        if not cibles:
+            raise UserError(_(
+                "Rien n'est en boîte ici : un courriel archivé ou reporté se "
+                "remet d'abord en boîte pour être supprimé."))
+        etendus = cibles - records
+        cibles.action_trash()
+        # `action_trash` n'écrit pas l'heure : c'est elle qui permet à
+        # « Annuler » de retrouver tout le fil jeté par ce geste.
+        cibles.with_context(active_test=False).write(
+            {"handled_at": fields.Datetime.now(), "snoozed_until": False})
+        records._mobile_effacer_avis(etendus)
+        counts = self._mobile_counts(grouped=grouped)
+        return {"counts": counts, "trashed_ids": cibles.ids}
 
     @api.model
     def mobile_snooze(self, email_ids, until_ms, grouped=True):
         """Defer out of the inbox until ``until_ms`` (epoch ms, UTC)."""
         records = self._mobile_browse(email_ids)
+        # Reporter une ligne regroupée reporte son fil (même défaut que
+        # l'archivage : le message précédent ramenait la ligne).
+        etendus = (records._mobile_fil_a_ranger() - records
+                   if grouped else self.browse())
         try:
             until = datetime.fromtimestamp(
                 int(until_ms) / 1000.0, tz=pytz.UTC).replace(tzinfo=None)
@@ -1186,14 +1493,12 @@ class BfEmailMobile(models.Model):
             raise UserError(_("Date de report invalide."))
         if until <= fields.Datetime.now():
             raise UserError(_("La date de report doit être dans le futur."))
-        records.write({
+        (records | etendus).write({
             "is_handled": True,
             "handled_at": fields.Datetime.now(),
             "snoozed_until": until,
         })
-        push = self.env["bf.email.unifiedpush"]
-        for rec in records:
-            push._notify_clear(self.env.user, rec.id)
+        records._mobile_effacer_avis(etendus)
         return self._mobile_counts(grouped=grouped)
 
     # ------------------------------------------------------------------
@@ -1488,7 +1793,7 @@ class BfEmailMobile(models.Model):
     def _mobile_post(self, target_model, target_res_id, subject, body_html,
                      partner_ids, cc_partner_ids, attachment_ids=None,
                      bcc_partner_ids=None, identity=None,
-                     scheduled_date=None):
+                     scheduled_date=None, reponse_a=None):
         """Create and fire the mail composer headlessly.
 
         Same wizard the desktop uses, so Cc/Bcc plumbing (from the
@@ -1541,6 +1846,9 @@ class BfEmailMobile(models.Model):
             copies["default_" + champs[cle]] = [(6, 0, ids)]
         if identity:
             values["bf_identity_id"] = identity.id
+        # ``reponse_a`` (un ``bf.email``) met la réponse dans son fil.
+        if reponse_a:
+            values["bf_reponse_a_id"] = reponse_a.id
         composer = Composer.with_context(
             mail_create_nosubscribe=True,
             force_email=True,
@@ -1687,7 +1995,8 @@ class BfEmailMobile(models.Model):
         posted = self._mobile_post(
             target_model, target_res_id, subject, full_body, to_ids, cc_ids,
             attachments, bcc_partner_ids=bcc_ids, identity=identity,
-            scheduled_date=scheduled_date)
+            scheduled_date=scheduled_date,
+            reponse_a=self if mode != "forward" else None)
 
         # Same status transition the desktop composer applies, and for the
         # same reason: only a genuine answer to an inbound message counts.

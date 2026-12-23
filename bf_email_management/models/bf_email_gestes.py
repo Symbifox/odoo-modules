@@ -83,17 +83,22 @@ class BfEmailGestes(models.Model):
                 "%s courriel(s) sont classés sur une fiche et ne se jettent "
                 "pas d'ici : le message appartient à son dossier. Utilise "
                 "« Re-router… » pour l'en sortir d'abord.", len(classees)))
-        for rec in self:
-            if rec.imap_uid and rec.imap_folder and rec.account_id:
-                try:
-                    rec._imap_writeback_move("Trash")
-                except Exception:
-                    # Le serveur peut refuser, ou la corbeille ne pas exister.
-                    # La ligne sort quand même de la boîte : ce que l'usager a
-                    # demandé, c'est de ne plus la voir.
-                    _logger.info(
-                        "bf.email #%s : corbeille IMAP refusée, la ligne est "
-                        "quand même archivée", rec.id, exc_info=True)
+        # Un seul appel pour tout le lot. `_imap_writeback_move` ouvre
+        # UNE connexion par compte ; appelé message par message, il en ouvrait
+        # une par message (1 à 2 s chacune), et un fil de vingt messages jeté
+        # depuis le téléphone dépassait les 30 s de l'appli.
+        deplacables = self.filtered(
+            lambda r: r.imap_uid and r.imap_folder and r.account_id)
+        if deplacables:
+            try:
+                deplacables._imap_writeback_move("Trash")
+            except Exception:
+                # Le serveur peut refuser, ou la corbeille ne pas exister.
+                # La ligne sort quand même de la boîte : ce que l'usager a
+                # demandé, c'est de ne plus la voir.
+                _logger.info(
+                    "bf.email %s : corbeille IMAP refusée, les lignes sont "
+                    "quand même archivées", deplacables.ids, exc_info=True)
         self.write({"is_handled": True, "active": False})
         # Jeter vaut aussi « Pas de relance » ; sinon le message
         # devenu dernier du fil (notre envoi précédent, ou notre question dont

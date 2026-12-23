@@ -22,7 +22,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.http import request
 from odoo.osv import expression
 
-from . import bf_email_image_sender, bf_email_images, bf_email_imap, imip
+from . import bf_email_image_sender, bf_email_images, bf_email_imap, fil_de_reponse, imip
 from .subject_utils import dedup_subject_prefix
 
 
@@ -202,6 +202,7 @@ IMIP_MARQUE_NOYAU = "automatiquement depuis une invitation re\u00e7ue par courri
 
 _REFERENCES_RE = re.compile(r"^References:[ \t]*(.*(?:\n[ \t]+.*)*)$", re.MULTILINE | re.IGNORECASE)
 _MESSAGE_ID_RE = re.compile(r"<[^>]+>")
+_IN_REPLY_TO_RE = re.compile(r"^In-Reply-To:[ \t]*(.*(?:\n[ \t]+.*)*)$", re.MULTILINE | re.IGNORECASE)
 
 _DIRECTION_LABELS = {
     "in": "\u2190",
@@ -442,6 +443,9 @@ class BfEmail(models.Model):
             ("internal", "Interne"),
             ("vendor", "Fournisseur"),
             ("notification", "Notification"),
+            # Alertes et rapports de supervision (sondes, pages
+            # d'état, sauvegardes, hébergement). Posée par règle seulement.
+            ("monitoring", "Surveillance"),
             ("marketing", "Marketing"),
         ],
         string="Cat\u00e9gorie",
@@ -3019,6 +3023,11 @@ class BfEmail(models.Model):
         if identity:
             ctx["default_bf_identity_id"] = identity.id
 
+        # La réponse part dans le fil de ce courriel. Pas un transfert,
+        # qui ouvre une conversation neuve chez son destinataire.
+        if not is_forward:
+            ctx["default_bf_reponse_a_id"] = self.id
+
         # Forwards on orphans: ship the original attachments.
         if is_forward and not self.mail_message_id and self.raw_rfc822:
             attachment_ids = self._extract_orphan_attachments()
@@ -3303,6 +3312,57 @@ class BfEmail(models.Model):
             ordered.append(self.thread_root_id.strip())
         seen = set()
         return [m for m in ordered if m and not (m in seen or seen.add(m))]
+
+    def _bf_chaine_de_reponse(self):
+        """Le fil d'une réponse à CE courriel, ``""`` s'il n'a pas de Message-ID.
+
+        Ses ancêtres du plus ancien au plus proche, puis son propre Message-ID,
+        qui sera l'``In-Reply-To`` de la réponse. C'est le ``References`` qu'un
+        client de courriel pose en répondant (RFC 5322, §3.6.4).
+
+        🔴 Les ancêtres se lisent dans les EN-TÊTES REÇUS, pas dans les champs
+        ``in_reply_to`` et ``thread_root_id`` : pour une rangée née d'un
+        ``mail.message`` (passerelle, chatter), ces champs suivent le fil APLATI
+        du chatter (``_message_compute_parent_id``) et valent le premier message
+        de la fiche, parfois une note interne. Les champs ne servent que pour une
+        rangée IMAP sans en-têtes gardés : là, ils viennent du courriel lui-même.
+        """
+        self.ensure_one()
+        propre = fil_de_reponse.ids_surs(self.message_id_header)
+        if not propre:
+            return ""
+        entetes = self.raw_headers or ""
+        ancetres = []
+        for valeur in _REFERENCES_RE.findall(entetes):
+            ancetres += fil_de_reponse.ids_surs(valeur)
+        for valeur in _IN_REPLY_TO_RE.findall(entetes):
+            ancetres += fil_de_reponse.ids_surs(valeur)
+        if not ancetres and self.source == "imap":
+            ancetres = fil_de_reponse.ids_surs(
+                f"{self.thread_root_id or ''} {self.in_reply_to or ''}")
+        chaine = [m for m in fil_de_reponse.ids_surs(" ".join(ancetres))
+                  if m != propre[0]] + propre[:1]
+        return " ".join(fil_de_reponse.borner(chaine))
+
+    def _bf_chaine_lisible_par(self, user):
+        """``_bf_chaine_de_reponse`` si ``user`` peut lire ce courriel, ``""`` sinon.
+
+        ⚠️ ``with_user`` et non ``sudo`` : ``check_access`` en sudo laisse tout
+        passer. Un courriel supprimé depuis ne donne rien non plus.
+        """
+        self.ensure_one()
+        # 🔴 Sous l'uid 1, Odoo force le superusager (`Environment.__new__`) :
+        # ``check_access`` laisserait tout passer. Un auteur automate ne lie rien.
+        if not user or user._is_superuser():
+            return ""
+        courriel = self.with_user(user).exists()
+        if not courriel:
+            return ""
+        try:
+            courriel.check_access("read")
+        except AccessError:
+            return ""
+        return courriel.sudo()._bf_chaine_de_reponse()
 
     def _check_filing_target(self, model, res_id):
         """Valider une piste : modèle classable, fiche vivante, accessible
@@ -3714,7 +3774,13 @@ class BfEmail(models.Model):
         if message.message_id:
             msg["Message-ID"] = message.message_id
 
-        if message.parent_id and message.parent_id.message_id:
+        # Le fil de la réponse quand l'envoi l'a retenu, comme dans le
+        # courriel parti ; le parent du chatter sinon.
+        chaine = fil_de_reponse.ids_surs(message.sudo().bf_references_reponse)
+        if chaine:
+            msg["In-Reply-To"] = chaine[-1]
+            msg["References"] = " ".join(chaine)
+        elif message.parent_id and message.parent_id.message_id:
             msg["In-Reply-To"] = message.parent_id.message_id
             msg["References"] = message.parent_id.message_id
 
@@ -4571,6 +4637,28 @@ class BfEmail(models.Model):
             seen.add(cursor.id)
             thread_root = cursor.message_id
             cursor = cursor.parent_id
+        # Une réponse dont l'envoi a retenu le fil répond au COURRIEL
+        # cité, pas au premier message de la fiche où elle est postée. Sa racine
+        # est celle du fil de courriel, comme pour un message reçu
+        # (`bf_email_imap`, premier Message-ID du References).
+        chaine = fil_de_reponse.ids_surs(msg.sudo().bf_references_reponse)
+        if chaine:
+            # ⚠️ La racine est celle de la RANGÉE citée, pas le premier
+            # Message-ID de la chaîne : « À répondre », l'héritage du « traité »
+            # et le repli des conversations apparient sur `thread_root_id`, et
+            # une rangée née de la passerelle porte la racine du chatter.
+            # La rangée de l'usager du miroir d'abord (la synchro et
+            # `_bf_resolve_mirror` travaillent sous lui) : une rangée d'un autre
+            # usager peut porter une autre racine (IMAP chez l'un, passerelle
+            # chez l'autre). N'importe laquelle sinon, la plus récente.
+            Cites = self.sudo().with_context(active_test=False)
+            cite = Cites.search([("message_id_header", "=", chaine[-1]),
+                                 ("user_id", "=", self.env.uid)],
+                                order="date desc, id desc", limit=1) \
+                or Cites.search([("message_id_header", "=", chaine[-1])],
+                                order="date desc, id desc", limit=1)
+            in_reply_to = chaine[-1]
+            thread_root = cite.thread_root_id or chaine[0]
 
         # La passerelle ne garde pas les en-têtes, mais les serveurs
         # réglés « Garder l'original » joignent le message reçu. Et Odoo garde
@@ -5507,6 +5595,10 @@ class BfEmail(models.Model):
                 if row.is_handled and not row.snoozed_until:
                     vals["is_handled"] = False
                     vals["handled_at"] = False
+                    # Ramené dans l'INBOX au webmail, il n'est plus du
+                    # bruit, comme par « Remettre en boîte ».
+                    if row.noise_marked_at and not row.noise_reviewed_at:
+                        vals["noise_marked_at"] = False
                     # 11.55.0 : sauvé de Junk ou de la corbeille au webmail,
                     # le message est de retour ; la ligne doit l'être aussi.
                     if not row.active or row.report_kind:
@@ -5850,25 +5942,27 @@ class BfEmail(models.Model):
                     chatter_vals["raw_rfc822"] = bf_email_imap.attachment_to_b64(
                         raw_bytes
                     )
-                self.with_context(
+                ligne = self.with_context(
                     mail_create_nosubscribe=True,
                     tracking_disable=True,
                 ).create(chatter_vals)
-                if not self.env.context.get("bf_email_rules_local_only"):
-                    self._maybe_ingest_calendar_invite(msg, account, folder)
+                if (not self.env.context.get("bf_email_rules_local_only")
+                        and self._maybe_ingest_calendar_invite(msg, account, folder)):
+                    ligne._bf_reponse_agenda_traitee()
                 return True
 
         vals = self._prepare_imap_email_vals(msg, raw_bytes, uid, folder, account)
         if not vals:
             return False
-        self.with_context(
+        ligne = self.with_context(
             mail_create_nosubscribe=True,
             tracking_disable=True,
         ).create(vals)
         # Un vieux REQUEST ou CANCEL ajouté d'un lot retenu ne doit
         # pas réécrire ni annuler un événement d'aujourd'hui.
-        if not self.env.context.get("bf_email_rules_local_only"):
-            self._maybe_ingest_calendar_invite(msg, account, folder)
+        if (not self.env.context.get("bf_email_rules_local_only")
+                and self._maybe_ingest_calendar_invite(msg, account, folder)):
+            ligne._bf_reponse_agenda_traitee()
         return True
 
     @api.model
@@ -5996,6 +6090,14 @@ class BfEmail(models.Model):
         (that view filters by attendee). ``show_as='free'`` keeps it
         non-blocking until the owner confirms.
         """
+        # Vrai quand CHAQUE réponse d'invité (REPLY) du courriel est
+        # portée à l'agenda, que ce soit par nous à l'instant ou déjà avant
+        # (Nextcloud, une seconde boîte : c'était le cas des avis restés en
+        # boîte sur une base réelle). L'appelant classe alors l'avis « Accepté :
+        # … » traité : il n'a plus rien à demander. Un mot de l'invité le
+        # garde en boîte (`COMMENT`, ou le corps d'une réponse Outlook).
+        reponses = en_place = 0
+        commentaire = False
         try:
             ICP = self.env["ir.config_parameter"].sudo()
             add_invites = ICP.get_param(
@@ -6034,12 +6136,21 @@ class BfEmail(models.Model):
             dmarc_failed = imip.dmarc_failed(msg)
             for ev in events:
                 if ev["method"] == "REPLY":
+                    # Un mot tapé par l'invité (`COMMENT`) se lit ;
+                    # l'avis ne se range alors pas tout seul, même si un AUTRE
+                    # événement du même courriel n'en porte pas.
+                    commentaire = commentaire or bool((ev.get("comment") or "").strip())
+                    reponses += 1
                     if apply_replies:
                         self._imip_apply_reply_safely(
                             ev, owner, sender, self_addrs,
                             dmarc_failed=dmarc_failed,
                             received_at=imip.received_at(msg),
                         )
+                        if self._imip_reponse_en_place(
+                                ev, owner, sender, self_addrs,
+                                dmarc_failed=dmarc_failed):
+                            en_place += 1
                     continue
                 if ev["method"] in imip.COUNTER_METHODS:
                     # Même interrupteur que les réponses : une contre-
@@ -6148,6 +6259,8 @@ class BfEmail(models.Model):
             _logger.exception(
                 "bf_email: calendar invite ingestion failed (non-fatal)"
             )
+        return bool(reponses and en_place == reponses and not commentaire
+                    and not imip.mot_tape_dans_le_corps(msg))
 
     # ------------------------------------------------------------------
     # Guests' answers (iMIP METHOD:REPLY) -> calendar.attendee.state
@@ -6267,6 +6380,85 @@ class BfEmail(models.Model):
         changed.with_context(**quiet).write({"state": state})
         self._imip_reply_note(changed, state, owner)
         return changed
+
+    def _imip_reponse_en_place(self, ev, owner, sender, self_addrs,
+                               dmarc_failed=False):
+        """Vrai quand la ligne de l'invité porte DÉJÀ la réponse de ce REPLY.
+
+        Sert à ranger l'avis « Accepté : … », pas à écrire : lecture
+        seule. Les gardes sont celles de `_imip_apply_reply` (la boîte
+        organise, l'expéditeur est l'invité, pas d'échec DMARC, une ligne
+        existe), recopiées ici parce qu'elles décident de ce qu'on RANGE :
+        un REPLY que nous n'aurions pas appliqué ne se range pas non plus.
+        Toutes les lignes de l'invité visées (série, occurrences) doivent
+        porter la réponse : une seule en retard garde l'avis.
+
+        ⚠️ Une ligne qui porte une réponse PLUS RÉCENTE et différente n'est
+        pas « en place » : l'avis reste, il dit autre chose que l'agenda.
+        """
+        try:
+            organizer = ev.get("organizer") or ""
+            if (not organizer or organizer not in self_addrs or not sender
+                    or sender in self_addrs or dmarc_failed):
+                return False
+            answer = (ev.get("partstats") or {}).get(sender) or ""
+            state = imip.REPLY_PARTSTATS.get(answer)
+            if not state or state == "needsAction":
+                return False
+            lines = self._imip_reply_events(ev, owner).attendee_ids.filtered(
+                lambda a: (tools.email_normalize(a.email or "") or "") == sender
+            )
+            return bool(lines) and all(line.state == state for line in lines)
+        except Exception:
+            _logger.warning(
+                "bf_email iMIP: réponse %s de %s non vérifiée (avis gardé)",
+                ev.get("uid"), sender, exc_info=True,
+            )
+            return False
+
+    def _bf_ranger_avis_de_reponse_en_place(self):
+        """Range les avis de réponse déjà en boîte dont l'agenda porte la réponse.
+
+        À la montée 18.0.11.87.0. La relève range désormais l'avis
+        à son arrivée, mais ceux d'avant restent.
+        Même lecture que la relève : la copie brute gardée sur la ligne.
+        Rend le nombre d'avis rangés.
+        """
+        # Encore en boîte (définition unique), tous titulaires : la montée
+        # tourne en superusager.
+        lignes = self.sudo().search(self._inbox_domain() + [
+            ("direction", "=", "in"),
+            ("raw_rfc822", "!=", False),
+            "|", ("has_calendar_part", "=", True), ("is_invitation", "=", True),
+        ], order="date asc, id asc")
+        ranges = self.sudo().browse()
+        for row in lignes:
+            owner = row.account_id.user_id
+            if not owner:
+                continue
+            try:
+                raw = base64.b64decode(row.raw_rfc822)
+                msg = email_mod.message_from_bytes(raw, policy=email.policy.default)
+            except Exception:  # noqa: BLE001
+                continue
+            sender = parseaddr(str(msg.get("From", "")))[1].strip().lower()
+            self_addrs = self._get_self_addresses(owner)
+            dmarc_failed = imip.dmarc_failed(msg)
+            reponses = [ev for ev in imip.parse_imip_events(msg)
+                        if ev["method"] == "REPLY"]
+            if not reponses:
+                continue
+            if any((ev.get("comment") or "").strip() for ev in reponses):
+                continue
+            if imip.mot_tape_dans_le_corps(msg):
+                continue
+            if all(self._imip_reponse_en_place(ev, owner, sender, self_addrs,
+                                               dmarc_failed=dmarc_failed)
+                   for ev in reponses):
+                ranges |= row
+        if ranges:
+            ranges._bf_reponse_agenda_traitee()
+        return len(ranges)
 
     # ------------------------------------------------------------------
     # « Nouvelle heure proposée » (iMIP COUNTER / DECLINECOUNTER)

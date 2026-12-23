@@ -34,6 +34,7 @@ from . import bf_email_cadre_navigateur
 from . import calendar_alarm_manager
 from . import calendar_attendee
 from . import calendar_event
+from . import calendar_recurrence
 from . import bf_calendar_reminder_ack
 # Mode « ne pas déranger ». Après l'accusé de rappel :
 # la file de retenue emprunte sa clé stable. Consulté par
@@ -73,3 +74,11 @@ from . import bf_email_avis
 from . import bf_email_entetes
 # Le dépôt IMAP des avis qu'on ne reçoit plus par courriel.
 from . import bf_email_depot
+# Le bruit et sa revue hebdomadaire. En dernier : il surcharge
+# `_inbox_folder_defs`, `_inbox_row`, `inbox_run_action` et `action_unhandle`.
+from . import bf_email_noise
+# « À répondre » qui veut dire quelque chose, « Clients en attente ».
+# Après bf_email_noise : surcharge aussi `_inbox_folder_defs`.
+from . import bf_email_attente
+# Carte d'invitation dans l'aperçu (surcharge `inbox_get_body`).
+from . import bf_email_invitation_carte

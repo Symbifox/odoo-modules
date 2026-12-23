@@ -66,6 +66,20 @@
                             <field name="email_formatted" readonly="1"/>
                         </group>
                     </group>
+                    <group string="Pour Thunderbird" name="poste">
+                        <group>
+                            <field name="organization"
+                                   placeholder="Votre entreprise inc."/>
+                            <field name="reply_to"
+                                   placeholder="facturation@exemple.com"/>
+                        </group>
+                        <div class="text-muted">
+                            L'extension Symbifox les recopie, avec le nom et la
+                            signature, sur l'identité du même nom dans
+                            Thunderbird. Les envois faits depuis Symbifox n'en
+                            tiennent pas compte.
+                        </div>
+                    </group>
 
                     <notebook>
                         <page string="Signature" name="signature">

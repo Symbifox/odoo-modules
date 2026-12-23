@@ -38,6 +38,9 @@ CODE_TTL_MINUTES = 3  # single-use exchange code lifetime
 # A device that made no call for this long loses its token: a lost or replaced
 # phone does not keep a door open forever. Audit 2026-09-08 (S-M2).
 TOKEN_IDLE_DAYS = 90
+# Durée de vie du ticket qui ouvre une session web depuis le jeton.
+# Le poste le demande et le suit aussitôt : une minute couvre un serveur lent.
+WEB_TICKET_SECONDS = 60
 
 # Sends allowed per device per hour. A person answering mail on a phone does
 # not approach this; a stolen token trying to use the tenant's SMTP as a relay
@@ -122,6 +125,25 @@ class BfEmailMobileDevice(models.Model):
         groups="bf_email_management.group_email_admin",
     )
 
+    # Le ticket qui ouvre une session web depuis le jeton du poste
+    # (la boîte Symbifox dans l'onglet de Thunderbird, sans se reconnecter).
+    # Haché comme le jeton, à usage unique, mort en WEB_TICKET_SECONDS.
+    web_ticket_hash = fields.Char(
+        string="Empreinte du ticket web", copy=False, index=True,
+        groups="bf_email_management.group_email_admin",
+    )
+    web_ticket_expiry = fields.Datetime(
+        copy=False, groups="bf_email_management.group_email_admin",
+    )
+    web_session_count = fields.Integer(
+        string="Sessions web ouvertes", default=0, copy=False, readonly=True,
+        help="Combien de fois ce poste a ouvert Symbifox sans mot de passe, "
+             "avec son jeton.",
+    )
+    web_session_last = fields.Datetime(
+        string="Dernière session web", copy=False, readonly=True,
+    )
+
     _sql_constraints = [
         ("device_token_uniq", "unique(device_token)",
          "Ce jeton d'appareil existe déjà."),
@@ -133,7 +155,9 @@ class BfEmailMobileDevice(models.Model):
     # encrypt their notifications for you alone to read.
     _PROTECTED_FIELDS = ("device_token", "token_hash", "pending_code",
                          "pending_code_expiry", "pkce_challenge", "user_id",
-                         "push_p256dh", "push_auth")
+                         "push_p256dh", "push_auth",
+                         "web_ticket_hash", "web_ticket_expiry",
+                         "web_session_count", "web_session_last")
     _PUSH_KEY_FIELDS = ("push_p256dh", "push_auth")
 
     def write(self, vals):
@@ -287,6 +311,105 @@ class BfEmailMobileDevice(models.Model):
             device.write({"active": False})
             return self.browse()
         return device
+
+    # ------------------------------------------------------------------
+    # Session web depuis le jeton
+    # ------------------------------------------------------------------
+    @api.model
+    def _web_session_enabled(self):
+        """Réglage d'INSTANCE, éteint par défaut : ouvrir une session Odoo
+        complète avec le jeton d'un poste fait de ce jeton une clé de tout
+        Odoo, sans second facteur. L'organisation le décide, pas le poste."""
+        valeur = self.env["ir.config_parameter"].sudo().get_param(
+            "bf_email.extension_web_session", "0")
+        return str(valeur).strip().lower() in ("1", "true", "yes")
+
+    def _issue_web_ticket(self):
+        """Un ticket neuf pour ce poste ; il remplace le précédent.
+
+        Rend le ticket en clair, qui ne passe qu'une fois dans une réponse :
+        seule son empreinte reste en base, comme pour le jeton."""
+        self.ensure_one()
+        brut = secrets.token_urlsafe(32)
+        self.sudo().write({
+            "web_ticket_hash": self._hash_token(brut),
+            "web_ticket_expiry": fields.Datetime.now()
+                + timedelta(seconds=WEB_TICKET_SECONDS),
+        })
+        return brut
+
+    @api.model
+    def _redeem_web_ticket(self, ticket):
+        """Le poste dont c'est le ticket, s'il est encore valable ; le ticket
+        est brûlé dans tous les cas où il a été reconnu.
+
+        Brûlé AVANT les contrôles qui suivent : un ticket refusé parce que
+        l'usager a été archivé ne doit pas resservir s'il est réactivé dans
+        la minute. Et les mêmes contrôles que ``_resolve`` : un poste révoqué,
+        un usager inactif ou devenu portail n'ouvrent rien."""
+        if not ticket or len(ticket) > 128:
+            return self.browse()
+        # 🔴 Brûlé en UNE instruction SQL, avant tout geste sur la session.
+        # Par l'ORM, l'effacement restait en
+        # cache jusqu'au vidage de fin de requête, APRÈS l'écriture de la
+        # session sur disque : deux POST simultanés du même ticket ouvraient
+        # chacun une session, le rejeu du second (40001) arrivant trop tard.
+        # Ici le second attend le verrou de ligne du premier, puis échoue en
+        # sérialisation AVANT d'avoir touché sa session, et son rejeu ne
+        # trouve plus rien.
+        # ⚠️ `RETURNING` rend la ligne APRÈS la mise à jour, donc une échéance
+        # déjà effacée : l'ancienne valeur se lit dans la sous-requête, qui
+        # prend le verrou de ligne (sans elle, tout ticket était refusé comme
+        # périmé).
+        self.env.cr.execute(
+            """UPDATE bf_email_mobile_device d
+                  SET web_ticket_hash = NULL, web_ticket_expiry = NULL
+                 FROM (SELECT id, web_ticket_expiry
+                         FROM bf_email_mobile_device
+                        WHERE web_ticket_hash = %s
+                          FOR UPDATE) avant
+                WHERE d.id = avant.id
+            RETURNING d.id, avant.web_ticket_expiry""",
+            [self._hash_token(ticket)])
+        ligne = self.env.cr.fetchone()
+        if not ligne:
+            return self.browse()
+        device = self.sudo().browse(ligne[0])
+        device.invalidate_recordset(["web_ticket_hash", "web_ticket_expiry"])
+        vivant = bool(ligne[1]) and ligne[1] >= fields.Datetime.now()
+        if not vivant or not device.active:
+            return self.browse()
+        if not device.user_id.active or device.user_id.share:
+            return self.browse()
+        vu = device.last_seen or device.create_date
+        if vu and vu < fields.Datetime.now() - timedelta(days=TOKEN_IDLE_DAYS):
+            return self.browse()
+        return device
+
+    @api.model
+    def _web_session_device_alive(self, device_id):
+        """Le poste qui a ouvert une session web l'est-il encore ? Lu en SQL :
+        appelé à CHAQUE requête d'une telle session, il doit coûter une ligne.
+
+        Les mêmes conditions que ``_resolve`` : poste actif, usager interne
+        actif, et un appel dans les TOKEN_IDLE_DAYS derniers jours."""
+        self.env.cr.execute(
+            """SELECT d.active AND u.active AND NOT COALESCE(u.share, FALSE)
+                      AND COALESCE(d.last_seen, d.create_date)
+                          >= (now() at time zone 'UTC') - make_interval(days => %s)
+                 FROM bf_email_mobile_device d
+                 JOIN res_users u ON u.id = d.user_id
+                WHERE d.id = %s""",
+            [TOKEN_IDLE_DAYS, int(device_id)])
+        ligne = self.env.cr.fetchone()
+        return bool(ligne and ligne[0])
+
+    def _note_web_session(self):
+        self.ensure_one()
+        self.sudo().write({
+            "web_session_count": self.web_session_count + 1,
+            "web_session_last": fields.Datetime.now(),
+        })
 
     def _touch_last_seen(self):
         """Note que l'appareil vient de parler — hors de la transaction de la requête.

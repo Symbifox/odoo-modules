@@ -4,6 +4,263 @@ All notable changes to `bf_email_management` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This module follows Odoo's `MAJOR.MINOR.PATCH` convention prefixed with the Odoo series (`18.0.X.Y.Z`).
 
+## [18.0.11.89.0] - 2026-12-21
+
+### Changed
+
+- **A reply stays in the thread of the email it answers.** Odoo 18 never sets
+  `In-Reply-To`, and builds `References` from the last messages of the record
+  it posts on. A reply posted on a contact's record therefore cited other
+  exchanges of that record, and Gmail filed it as a new conversation.
+  - « Répondre » and « Répondre à tous » (inbox and phone) remember the email
+    they answer (`mail.compose.message.bf_reponse_a_id`); the chatter's own
+    reply buttons remember the message (`bf_reponse_a_message_id`, set by
+    `bf_email_management_cc_bcc` 18.0.1.1.0; an internal message is never
+    cited). A draft created through the API remembers its email too
+    (`mail.scheduled.message.bf_reponse_a_id`), read as its author AND as the
+    person who sends it.
+  - Ancestors are read from the RECEIVED headers (`References`,
+    `In-Reply-To`), not from the fields of a row born in the chatter, which
+    follow the record's flattened thread. The header stays under 998
+    characters (Odoo does not fold it): 20 Message-IDs and 850 characters at
+    most, the root and the answered email always kept.
+  - At send time the chain is stored on the message
+    (`mail.message.bf_references_reponse`, not the context: `mail_post_defer`
+    replays without it) and becomes the `In-Reply-To` and `References` of the
+    email, immediate, scheduled or draft, and of its Sent copy.
+  - The outgoing `bf.email` answers the cited email under its root: the
+    original turns « répondu », the response time is computed, the
+    conversation stays grouped.
+  - Scheduled sends and drafts of one cron pass go out one at a time, each with
+    its own chain: a failure no longer makes the next ones lose theirs.
+  - A note answers nothing. A RECEIVED email filed as a note stays citable; an
+    internally written message never is. A cited email without Message-ID,
+    deleted, or unreadable by the author does not hold the send back: it goes
+    out as before. A forward is not a reply and opens a new conversation.
+
+## [18.0.11.88.1] - 2026-12-21
+
+### Changed
+
+- **« À répondre »: only MY reply closes my wait.** A newer message in the
+  thread closes it if it is mine, if it comes from the same sender (their
+  follow-up takes the place of the older message, the thread counts once), or
+  if it comes from outside. A colleague's reply on a thread where I am in copy
+  no longer closes it. A send by a colleague through an alias I share is still
+  « mine »: nobody can tell who wrote it.
+
+## [18.0.11.88.0] - 2026-12-21
+
+### Added
+
+- **Invitation card in the preview.** An invitation, a cancellation, a guest's
+  reply or a counter-proposal opens on a read-only card: title, date and time
+  **in the reader's timezone**, place, conference link (known providers only,
+  `http`/`https`), organizer, the answer the calendar already holds, and up to
+  three of my meetings that overlap (declined ones left out). « Voir à
+  l'agenda » opens the meeting the fetch already created. No Accept / Decline
+  buttons: nothing sends an iMIP reply to an outside organizer yet, so such a
+  button would notify nobody. A card that cannot be computed leaves the
+  preview as it was.
+- **« Surveillance » category** (`monitoring`) for monitoring alerts and
+  reports (uptime probes, status pages, backups, hosting, CI). Never counted
+  in « À répondre », counted as noise on the dashboard; search operator
+  `cat:surveillance`. The « Alertes de supervision » rule recipe now files into
+  it; rules already created from it do not change. A send filed as monitoring
+  is not a follow-up.
+
+### Security
+
+- **Bounds on calendar parts read from received mail.** vobject expands
+  VTIMEZONE rules as it parses: a forged timezone with a daily rule since 1601
+  held a worker for seconds, out of reach of any `try`. The fetch, the upgrade
+  catch-ups and the card now share the same bounds: 1 MB and 500 VEVENT per
+  calendar part, 2 MB per message, and a VTIMEZONE is kept only when its rules
+  are yearly with one month and one day, which is what Outlook, Google and
+  Apple produce.
+- The card applies the fetch's guards: an invitation or cancellation whose
+  sender is not the organizer, a reply that does not come from a guest, or a
+  message failing DMARC shows « Non vérifié », without a link to the calendar
+  meeting, a cancellation style or « my answer ». No `sudo` on chatter
+  attachments.
+
+## [18.0.11.87.0] - 2026-12-21
+
+Version 18.0.11.86.0 was reserved for an early build of this release and never
+shipped.
+
+### Changed
+
+- **A dashboard that says what to do.**
+  - « À répondre » finally counts what awaits a reply: a mail from someone I
+    have already written to, addressed to me (not in copy), that is the last
+    message of its thread and still in the inbox. Notifications, marketing,
+    bulk sends, invitations and anything carrying `Auto-Submitted: auto-…`
+    are out. A client's reply that arrives through the alias of a record I
+    follow, to a message I sent there, counts too. On a real mailbox the old
+    tile counted no client at all, and most of its lines had already left the
+    inbox.
+  - « Non lus » counts only received mail still in the inbox.
+  - « VIP en attente » gives way to **Clients en attente**: mail awaiting a
+    reply from a client with an active project or an open opportunity (on the
+    company or one of its contacts).
+  - The top cards (Boîte, À répondre with the age of the oldest, Clients en
+    attente, Relances, Invitations, Sans dossier) ignore the period. A click
+    opens the inbox on the matching folder, and each card counts exactly what
+    that folder lists.
+  - For the period: **median** response time (a few threads picked up days
+    later dragged the mean to about ten times the median), 90th percentile
+    and the median towards clients; change from the previous period (hidden
+    under 10 mails); noise share and how much of it was filed by hand;
+    noisiest senders; clients silent for 30 days; share of mail filed.
+  - Company filter, separate from Odoo's company switcher, « Toutes » by
+    default.
+  - Follow-ups: a send addressed only to our own addresses (accounts,
+    aliases, identities, colleagues, companies), a record notification or an
+    invitation is no longer a follow-up to make. Exact addresses, not
+    domains: a fetched Gmail account must not make every send to Gmail
+    internal. The upgrade recomputes follow-ups at once.
+  - A click on a noisy sender or a contact lists MY mailbox only (the email
+    administrator saw colleagues' mail) and matches the exact address the
+    card counts.
+
+### Added
+
+- **Copy link** (preview button, `L` key): the address opens the inbox on that
+  email (`?email_id=`). The browser's address follows the open email without
+  adding history entries.
+- **Drafts badge** on the rail and in the folder list: it counts true drafts;
+  the tooltip splits drafts and scheduled sends.
+- **Company chips** above the list (one click: that company only; again: all)
+  and the `societe:` search operator (`societe:#1,#5` or a name).
+- A guest's answer notice (« Accepté : … ») is born handled when the calendar
+  already carries the answer, whether it came from this email or elsewhere (a
+  CalDAV client, a second mailbox). It stays in the inbox when the guest wrote
+  a word: the calendar's `COMMENT`, or text typed in the body of an Outlook
+  reply. The upgrade files the notices already in the inbox that meet these
+  conditions.
+
+### Performance
+
+- The « À répondre » count is kept one minute per database and user: the home
+  screen and the folder list no longer rerun the query on every render. What
+  leaves the inbox leaves it at once.
+
+## [18.0.11.85.0] - 2026-12-20
+
+### Added
+
+- **For the Thunderbird extension 0.7.**
+  - Identities: « Organisation » and « Répondre à », under « Pour
+    Thunderbird ». The extension copies them with the name and the signature.
+    Sends made from Odoo ignore them: a reply to an email sent from a record
+    comes back to the record.
+  - Per-person extension settings (`GET`/`POST /extension/settings`): a second
+    workstation picks up the first one's. Flat object of 8 KB at most; a key
+    that looks like a secret (token, password) is refused.
+  - Open Symbifox from Thunderbird without signing in again:
+    `POST /extension/web_session` returns a one-minute, single-use ticket,
+    hashed in the database, that the workstation posts to
+    `/bf_email_management/web_session`. Instance setting, **off by default**
+    (Settings → Email), which applies to every device token, phones included.
+
+### Security
+
+- Only an extension page (`Origin: moz-extension://…` or `chrome-extension://…`) may post the ticket: a
+  third-party site signs nobody in (Chrome does not send the session cookie on
+  a cross-site POST, which made the next guard blind).
+- The ticket is burnt by a single SQL statement before anything touches the
+  session: two simultaneous POSTs do not open two sessions.
+- A session already open for someone else is never replaced: the browser
+  opens the requested page under the session already there. Every other
+  refusal leads to the ordinary login page.
+- The session carries its device: revoking it (« Mes appareils », unpairing,
+  90 days without a call) closes it on the next request. Counter and date of
+  the last opening are stored on the device record.
+- An identity's organisation and reply-to address are set only by its owner
+  (or a system administrator): the email administrator, who does not read
+  other people's mailboxes, cannot redirect their replies.
+
+## [18.0.11.84.1] - 2026-12-20
+
+### Changed
+
+- Internal alignment on the owner rule of `bf.email.imip.counter`, already
+  published in 18.0.11.81.3. Two tests skip when `mail_post_defer` is absent.
+
+## [18.0.11.84.0] - 2026-12-18
+
+### Changed
+
+- **Read or filed ELSEWHERE, cleared from the phone too.** An email read or
+  filed at the desk, by a rule, by the IMAP sync (read in another client) or
+  from a second phone now clears its phone notification as well
+  (`mail_clear`), after the commit and in one send per transaction; a mailbox
+  left without unread mail gets `mail_clear_all`, which also drops the « N new
+  emails » summary. Before, only a gesture made on the phone cleared it. No
+  effect while email push is off (`bf_email.push_enabled = 0`).
+
+## [18.0.11.83.0] - 2026-12-18
+
+### Fixed
+
+- **The « nothing goes to the guests of a received invitation » guard
+  (`calendar.attendee._send_mail_to_attendees`) also reads
+  `x_imip_organizer`.** An invitation accepted in a calendar client through
+  `bf_dav_server` carries only that field, not `x_imip_uid`: its guests
+  received the email reminder and the « Envoyer aux participants » email.
+- `x_imip_organizer` is copied onto every occurrence of a series
+  (`calendar.recurrence._apply_recurrence`): the field is `copy=False`, and an
+  accepted series carried it on its first occurrence only. A hand-made
+  duplicate stays unmarked.
+
+## [18.0.11.82.0] - 2026-12-06
+
+### Added
+
+- **The « Bruit » button and its Monday review.** On a real mailbox nearly half
+  of a week's received mail is handled without ever being opened, and
+  « Traité » keeps no trace of it.
+  - « Bruit » (`B` key, preview ribbon, `POST /noise` on the phone) marks a
+    received email (`noise_marked_at`) and takes it out of the inbox like
+    « Traité ». « Remettre en boîte » undoes the mark; « Pas du bruit »
+    removes it without putting the email back.
+  - A « Bruit » folder under « Sourdine », and a review by sender in the
+    inbox: marked count, received in 30 days, three openable examples, and
+    Garder, Règle…, À retravailler (a task linking the examples, in the project
+    named by `bf_email.noise_rework_project_id`, offered to Project users only)
+    and « Revue faite », which empties the list without deleting anything
+    (`noise_reviewed_at`).
+  - A « Revoir le bruit » activity on Mondays from 6 a.m. in each user's local
+    time, only when their list is not empty (hourly cron, model
+    `bf.email.noise.review`, no assignment email). The review is personal,
+    like mute.
+
+### Fixed
+
+- **On the phone, an archived thread no longer comes back.** In conversation
+  view the app sends only the last message of the row; archiving it alone left
+  the others unhandled and the thread came back a minute later with the
+  previous message. `/handle` and `/snooze` with `grouped` (the default) now
+  take the thread's unhandled messages of the same owner that are IN THE INBOX,
+  no newer than the row sent, bounded thread by thread. « Annuler » brings back
+  what the gesture filed with the row: same thread, same filing second, same
+  snooze, same state.
+- « Corbeille » (`action_trash`, desk included) moves a batch with one IMAP
+  connection per account instead of one per message.
+
+### Added (mobile API)
+
+- `POST /trash`: the desk trash on the phone, widened to the thread the same
+  way. Refused (400) as soon as one message of the thread is filed on a record.
+  `/threads` carries `can_trash` per row, `/config` carries `trash_api: 1`.
+  Nothing is deleted for good: « Annuler » brings the message back to the
+  INBOX.
+- ⚠️ An app older than 3.34.0 sends `grouped` true from a message opened alone
+  in message view, and its offline queue replays without the fallback:
+  archiving or snoozing there also takes older messages of the same thread
+  (« Annuler » brings them back).
+
 ## [18.0.11.81.3] - 2026-12-05
 
 ### Changed

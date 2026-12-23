@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- La fiche qui porte l'activité du lundi, et l'historique des revues. -->
+    <record id="bf_email_noise_review_view_form" model="ir.ui.view">
+        <field name="name">bf.email.noise.review.form</field>
+        <field name="model">bf.email.noise.review</field>
+        <field name="arch" type="xml">
+            <form string="Revue du bruit" create="false" delete="false">
+                <header>
+                    <button name="action_open_review" type="object"
+                            string="Ouvrir la revue" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="date" readonly="1"/>
+                        <field name="marked_count"/>
+                        <field name="done_at"/>
+                        <field name="user_id" readonly="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="bf_email_noise_review_view_list" model="ir.ui.view">
+        <field name="name">bf.email.noise.review.list</field>
+        <field name="model">bf.email.noise.review</field>
+        <field name="arch" type="xml">
+            <list string="Revues du bruit" create="false" delete="false">
+                <field name="date"/>
+                <field name="marked_count"/>
+                <field name="done_at"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+                <button name="action_open_review" type="object"
+                        string="Ouvrir la revue" icon="fa-volume-off"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="bf_email_noise_review_action" model="ir.actions.act_window">
+        <field name="name">Revues du bruit</field>
+        <field name="res_model">bf.email.noise.review</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -18,6 +18,9 @@ série, et depuis un poste lointain chacun peut coûter plus de 200 ms :
 l'écran s'ouvrirait en deux tiers de seconde de latence pure. Une route rend les
 trois blocs.
 """
+import json
+import math
+import re
 from datetime import timezone
 
 from odoo import api, fields, models
@@ -25,6 +28,14 @@ from odoo.exceptions import AccessError
 from odoo.tools import email_normalize
 
 from .bf_email_mobile import SPAWN_KINDS
+
+# Bornes des réglages déposés par l'extension (voir
+# ``extension_settings_save``).
+SETTINGS_MAX_BYTES = 8192
+SETTINGS_MAX_KEYS = 64
+SETTINGS_MAX_TEXT = 500
+CLE_REGLAGE = re.compile(r"[a-z][a-z0-9_]{0,63}")
+CLE_SECRETE = re.compile(r"token|jeton|secret|password|mot_de_passe|cle_api|api_key")
 
 # Ce que le panneau MONTRE d'une liste d'abord : de quoi décider, pas de quoi
 # tout lire.
@@ -539,7 +550,71 @@ class BfEmail(models.Model):
             "name": identity.name or "",
             "signature_html": identity._signature_for(),
             "is_default": bool(identity.is_default),
+            # Absents (serveur plus vieux) ou vides : le poste ne
+            # touche pas aux siens. Vide ne veut jamais dire « effacer ».
+            "organization": (identity.organization or "").strip(),
+            "reply_to": (identity.reply_to or "").strip(),
         } for identity in identities if identity.email]}
+
+    # ------------------------------------------------------------------
+    # Les réglages de l'extension, d'un poste à l'autre
+    # ------------------------------------------------------------------
+    @api.model
+    def extension_settings(self):
+        """Les réglages que le dernier poste a déposés, et leur date.
+
+        La date est celle du SERVEUR : le poste compare deux dates d'un même
+        serveur (celle qu'il a vue la dernière fois et celle-ci), jamais son
+        horloge à celle d'ici."""
+        user = self.env.user.sudo()
+        brut = user.bf_email_extension_settings or ""
+        try:
+            reglages = json.loads(brut) if brut else None
+        except ValueError:
+            reglages = None
+        if not isinstance(reglages, dict):
+            reglages = None
+        date = user.bf_email_extension_settings_date
+        return {
+            "settings": reglages,
+            "updated_at": fields.Datetime.to_string(date) if date else None,
+        }
+
+    @api.model
+    def extension_settings_save(self, reglages):
+        """Déposer les réglages du poste. Rend ce que ``extension_settings``
+        rendrait, ou lève ``ValueError`` avec un code court.
+
+        ⛔ Un objet PLAT de valeurs simples, 8 Ko au plus, sans clé qui
+        ressemble à un secret. Le serveur ne sait pas ce que ces réglages
+        veulent dire ; il garantit seulement qu'on n'en fera pas un coffre :
+        un jeton déposé ici se lirait de n'importe quel autre poste."""
+        if not isinstance(reglages, dict):
+            raise ValueError("not_an_object")
+        if len(reglages) > SETTINGS_MAX_KEYS:
+            raise ValueError("too_many_keys")
+        for cle, valeur in reglages.items():
+            if not isinstance(cle, str) or not CLE_REGLAGE.fullmatch(cle):
+                raise ValueError("bad_key")
+            if CLE_SECRETE.search(cle):
+                raise ValueError("secret_key")
+            if isinstance(valeur, str):
+                if len(valeur) > SETTINGS_MAX_TEXT:
+                    raise ValueError("value_too_long")
+            elif valeur is not None and not isinstance(valeur, (bool, int, float)):
+                raise ValueError("bad_value")
+            # NaN et l'infini passent `json.loads` mais pas un JSON valide au
+            # retour : le poste lirait `null` et se tairait.
+            elif isinstance(valeur, float) and not math.isfinite(valeur):
+                raise ValueError("bad_value")
+        brut = json.dumps(reglages, ensure_ascii=False, sort_keys=True)
+        if len(brut.encode("utf-8")) > SETTINGS_MAX_BYTES:
+            raise ValueError("too_large")
+        self.env.user.sudo().write({
+            "bf_email_extension_settings": brut,
+            "bf_email_extension_settings_date": fields.Datetime.now(),
+        })
+        return self.extension_settings()
 
     # ------------------------------------------------------------------
     # Les réglages du moment

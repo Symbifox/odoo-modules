@@ -217,8 +217,10 @@ RULE_RECIPES = [
                       "critical, warning, watchdog, backup failed"},
         ],
         "match_type": "any",
+        # La catégorie « Surveillance » existe maintenant. Les
+        # règles déjà nées de cette recette gardent « Notification ».
         "actions": {
-            "set_category": "notification",
+            "set_category": "monitoring",
             "set_priority": "2",
             "set_folder": "Alertes",
         },
@@ -342,6 +344,7 @@ class BfEmailRule(models.Model):
             ("internal", "Interne"),
             ("vendor", "Fournisseur"),
             ("notification", "Notification"),
+            ("monitoring", "Surveillance"),
             ("marketing", "Marketing"),
         ],
         string="Définir la catégorie",

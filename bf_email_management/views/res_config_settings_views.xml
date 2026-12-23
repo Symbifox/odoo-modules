@@ -62,6 +62,11 @@
                                  help="Ajoute «&#160;R&#233;sumer le fil&#160;» et «&#160;Proposer une r&#233;ponse&#160;». Le texte est rendu &#224; l'&#233;cran et n'est jamais &#233;crit sur la ligne. D&#233;coch&#233; par d&#233;faut&#160;: envoyer du courrier de client &#224; un mod&#232;le est une communication &#224; un tiers.">
                             <field name="bf_email_gen_enabled"/>
                         </setting>
+                        <setting id="bf_email_extension_web_session_setting"
+                                 string="Ouvrir Symbifox depuis Thunderbird sans se reconnecter"
+                                 help="Le bouton Symbifox de la barre de Thunderbird ouvre la bo&#238;te avec le jeton de l'appareil, sans mot de passe ni second facteur. Tout jeton d'appareil (Thunderbird, t&#233;l&#233;phone) devient une cl&#233; de tout Symbifox : qui copie le profil d'une personne ouvre son compte. D&#233;coch&#233; par d&#233;faut. R&#233;voquer l'appareil ferme aussi les sessions qu'il a ouvertes.">
+                            <field name="bf_email_extension_web_session"/>
+                        </setting>
                         <setting id="bf_email_block_remote_images_setting"
                                  string="Bloquer les images distantes &#224; la lecture"
                                  help="Une image charg&#233;e depuis le serveur de l'exp&#233;diteur lui annonce la lecture, l'heure et l'adresse IP. Coch&#233; par d&#233;faut, y compris apr&#232;s la mise &#224; jour : le d&#233;faut d'une protection est la protection. Un bouton « Afficher les images » reste disponible sur chaque message.">

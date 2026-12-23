@@ -65,6 +65,99 @@
             </div>
         </div>
 
+        <div t-if="state.noiseReview"
+             class="position-absolute top-0 start-0 w-100 h-100 p-4 o_bf_noise_review"
+             style="background: rgba(0,0,0,.45); z-index: 1050; overflow: auto;"
+             t-on-click="() => { state.noiseReview = null; }">
+            <div class="bg-view rounded shadow p-4 mx-auto"
+                 style="max-width: 860px;"
+                 t-on-click.stop="() => {}">
+                <div class="d-flex align-items-center mb-2">
+                    <h5 class="flex-grow-1 mb-0">Revoir le bruit</h5>
+                    <button class="btn btn-sm btn-primary me-2 o_bf_noise_review_done"
+                            t-att-disabled="state.acting"
+                            t-on-click="() => this.noiseReviewDone()"
+                            title="Vide la liste ; les courriels restent dans « Tous les courriels »">
+                        Revue faite
+                    </button>
+                    <button class="btn btn-sm btn-light"
+                            t-on-click="() => { state.noiseReview = null; }">
+                        <i class="fa fa-times"/>
+                    </button>
+                </div>
+                <p class="text-muted small mb-3" t-if="state.noiseReview.senders.length">
+                    <t t-esc="state.noiseReview.total"/> courriels marqués comme bruit,
+                    <t t-esc="state.noiseReview.senders.length"/> expéditeurs.
+                    Pour chacun : le garder, le sortir par une règle, ou noter
+                    que le courriel lui-même est à retravailler.
+                </p>
+                <table class="table table-sm align-middle">
+                    <thead>
+                        <tr>
+                            <th>Expéditeur et exemples</th>
+                            <th class="text-end text-nowrap" title="Marqués comme bruit depuis la dernière revue">Marqués</th>
+                            <th class="text-end text-nowrap" title="Reçus de cet expéditeur ces 30 derniers jours">Reçus 30 j</th>
+                            <th/>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="state.noiseReview.senders"
+                            t-as="sender" t-key="sender.address">
+                            <td>
+                                <div class="fw-bold" t-esc="sender.name || sender.address"/>
+                                <div class="text-muted small" t-if="sender.name and sender.name !== sender.address"
+                                     t-esc="sender.address"/>
+                                <ul class="list-unstyled small mb-0 mt-1">
+                                    <li t-foreach="sender.examples" t-as="ex" t-key="ex.id">
+                                        <a href="#" t-on-click.prevent="() => this.noiseOpenExample(ex.id)"
+                                           t-esc="ex.subject"/>
+                                        <span class="text-muted ms-1" t-esc="ex.date"/>
+                                        <span t-if="!ex.opened" class="badge text-bg-light ms-1">jamais ouvert</span>
+                                    </li>
+                                </ul>
+                                <div t-if="sender.task" class="small mt-1">
+                                    <i class="fa fa-check text-success me-1"/>
+                                    <a t-att-href="sender.task.url" target="_blank" t-esc="sender.task.task_name"/>
+                                </div>
+                            </td>
+                            <td class="text-end"><t t-esc="sender.marked"/></td>
+                            <td class="text-end"><t t-esc="sender.received_30d"/></td>
+                            <td class="text-end text-nowrap" t-if="!sender.address">
+                                <span class="text-muted small">Adresse illisible : « Revue faite » l'en sort.</span>
+                            </td>
+                            <td class="text-end text-nowrap" t-else="">
+                                <button class="btn btn-sm btn-light me-1"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.noiseKeep(sender.address)"
+                                        title="Ce n'est pas du bruit : l'expéditeur quitte la liste">
+                                    Garder
+                                </button>
+                                <button class="btn btn-sm btn-light me-1"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.noiseRule(sender.address)"
+                                        title="Une règle de tri déjà écrite sur cet expéditeur">
+                                    <i class="fa fa-filter me-1"/>Règle…
+                                </button>
+                                <button t-if="state.noiseReview.rework_available"
+                                        class="btn btn-sm btn-light"
+                                        t-att-disabled="state.acting || sender.task"
+                                        t-on-click="() => this.noiseRework(sender)"
+                                        title="Une tâche pour revoir le format, la fréquence et l'utilité de ces courriels, avec des liens vers les exemples">
+                                    <i class="fa fa-wrench me-1"/>À retravailler
+                                </button>
+                            </td>
+                        </tr>
+                        <tr t-if="!state.noiseReview.senders.length">
+                            <td colspan="4" class="text-muted text-center py-3">
+                                Rien dans la liste. Le bouton « Bruit » (touche B)
+                                y range un courriel qu'on ne lit pas vraiment.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <div t-if="state.showShortcuts"
              class="position-absolute top-0 start-0 w-100 h-100 p-4"
              style="background: rgba(0,0,0,.45); z-index: 1050; overflow: auto;"
@@ -92,9 +185,11 @@
                         <div><kbd>E</kbd> traité</div>
                         <div><kbd>H</kbd> reporter</div>
                         <div><kbd>M</kbd> sourdine du fil</div>
+                        <div><kbd>B</kbd> bruit (revu le lundi)</div>
                         <div><kbd>Y</kbd> router</div>
                         <div><kbd>T</kbd> activité</div>
                         <div><kbd>O</kbd> ouvrir la fiche</div>
+                        <div><kbd>L</kbd> copier le lien du courriel</div>
                         <div><kbd>!</kbd> pourriel</div>
                         <div><kbd>Z</kbd> annuler</div>
                         <div><kbd>Maj</kbd>+<kbd>U</kbd> tout marquer lu</div>
@@ -147,6 +242,11 @@
                        t-att-style="f.colour and f.key !== state.currentFolder ? 'color: ' + f.colour + ';' : ''"/>
                     <span t-if="f.unread_count" class="o_bf_email_rail_badge badge rounded-pill text-bg-secondary"
                           t-esc="f.unread_count > 99 ? '99+' : f.unread_count"/>
+                    <!-- Brouillons en pastille CONTOUR, pour ne pas la lire
+                         comme des non-lus. -->
+                    <span t-elif="f.draft_count" class="o_bf_email_rail_badge badge rounded-pill border border-secondary text-body bg-body"
+                          t-att-title="f.title"
+                          t-esc="f.draft_count > 99 ? '99+' : f.draft_count"/>
                 </div>
             </div>
             <div t-else="" class="o_bf_email_folders border-end bg-light" style="width: 260px; min-width: 260px; overflow-y: auto;">
@@ -201,6 +301,11 @@
                               t-att-class="f.key === state.currentFolder ? 'bg-light text-dark' : 'bg-secondary'">
                             <t t-esc="f.unread_count"/>
                         </span>
+                        <span t-elif="f.draft_count" class="badge ms-2 rounded-pill border"
+                              t-att-class="f.key === state.currentFolder ? 'border-light text-light' : 'border-secondary text-body'"
+                              t-att-title="f.title">
+                            <t t-esc="f.draft_count"/>
+                        </span>
                         <span t-elif="f.count" class="small ms-2"
                               t-att-class="f.key === state.currentFolder ? 'text-light' : 'text-muted'">
                             <t t-esc="f.count"/>
@@ -247,6 +352,20 @@
                                 <i class="fa fa-times"/>
                             </button>
                         </span>
+                        <!-- Filtre de société à part. Un clic sur une pastille ne
+                             montre que cette société, un second clic les rend toutes. Les
+                             compteurs des dossiers restent ceux de toutes les sociétés. -->
+                        <div t-if="state.companies.length &gt; 1" class="d-flex gap-1 flex-shrink-0 o_bf_email_company_filter">
+                            <button t-foreach="state.companies" t-as="c" t-key="c.id"
+                                    class="btn btn-sm rounded-pill border px-2 py-0"
+                                    t-att-class="isCompanyActive(c.id) ? '' : 'opacity-50'"
+                                    t-att-title="isCompanyAlone(c.id) ? 'Montrer toutes les sociétés' : 'Ne montrer que ' + c.name"
+                                    t-on-click="() => this.toggleCompany(c.id)">
+                                <span class="d-inline-block rounded-circle me-1"
+                                      t-att-style="'width: 8px; height: 8px; vertical-align: middle; background-color: ' + (c.color || '#6c757d') + ';'"/>
+                                <span class="small" t-esc="c.name"/>
+                            </button>
+                        </div>
                         <div class="flex-grow-1" style="max-width: 360px;">
                             <input t-ref="searchInput"
                                    type="search"
@@ -318,6 +437,12 @@
                                 t-on-click="() => this.loadSubscriptions()"
                                 title="Mes abonnements">
                             <i class="fa fa-newspaper-o"/>
+                        </button>
+                        <button class="btn btn-sm btn-light o_bf_noise_review_open"
+                                t-att-disabled="state.acting"
+                                t-on-click="() => this.loadNoiseReview()"
+                                title="Revoir le bruit, par expéditeur">
+                            <i class="fa fa-volume-off"/>
                         </button>
                         <button class="btn btn-sm btn-light"
                                 t-on-click="() => this.markFolderRead()"
@@ -925,6 +1050,19 @@
                                         title="Envoyer vers Gen : une conversation sur ce courriel, le topo s'écrit en arrière-plan. Le courriel reste en boîte.">
                                     <span class="o_bf_gen_wand" aria-hidden="true">🪄</span><span class="o_bf_ribbon_label"> Envoyer vers Gen</span>
                                 </button>
+                                <button t-if="!state.preview.is_noise and state.preview.direction === 'in'"
+                                        class="btn btn-sm btn-light o_bf_mark_noise"
+                                        t-on-click="() => this.markNoise()"
+                                        title="Bruit : je ne le lis pas vraiment. Sort de la boîte et attend la revue du lundi (touche B)">
+                                    <i class="fa fa-volume-off me-1"/><span class="o_bf_ribbon_label"> Bruit</span>
+                                </button>
+                                <button t-elif="state.preview.is_noise"
+                                        class="btn btn-sm btn-light o_bf_unmark_noise"
+                                        t-att-disabled="state.acting"
+                                        t-on-click="() => this.unmarkNoise()"
+                                        title="Ce n'est pas du bruit : retirer de la liste de la revue">
+                                    <i class="fa fa-volume-up me-1"/><span class="o_bf_ribbon_label"> Pas du bruit</span>
+                                </button>
                                 <button class="btn btn-sm btn-light"
                                         t-att-disabled="state.acting"
                                         t-on-click="() => this.runAction('trash')"
@@ -1021,7 +1159,15 @@
                                         title="Voir le fil complet">
                                     <i class="fa fa-comments-o me-1"/><span class="o_bf_ribbon_label"> Fil (<t t-esc="state.preview.thread_count"/>)</span>
                                 </button>
-                                <button class="btn btn-sm btn-light ms-auto"
+                                <!-- Le lien direct de ce courriel, pour le coller dans
+                                     une tâche ou un message. Il ne s'ouvre que pour son
+                                     titulaire : un collègue a « Dossier » pour la fiche. -->
+                                <button class="btn btn-sm btn-light ms-auto o_bf_email_copy_link"
+                                        t-on-click="copyLink"
+                                        title="Copier le lien direct de ce courriel (raccourci L). Il ne s'ouvre que pour toi.">
+                                    <i class="fa fa-link"/>
+                                </button>
+                                <button class="btn btn-sm btn-light"
                                         t-att-disabled="state.acting"
                                         t-on-click="() => this.runAction('download_eml')"
                                         title="Télécharger en .eml">
@@ -1062,6 +1208,60 @@
                             </div>
                             <div t-else="" style="white-space: pre-wrap;"
                                  t-esc="state.genText"/>
+                        </div>
+                        <!-- Carte d'invitation. Lecture seule : ce module
+                             n'envoie pas de réponse iMIP à l'organisateur, donc pas
+                             de bouton Accepter ici. -->
+                        <t t-set="inv" t-value="state.preview.invitation"/>
+                        <div t-if="inv"
+                             class="o_bf_email_invitation_card px-3 py-2 border-bottom small"
+                             t-att-style="inv.cancelled ? 'background: #fdf1f1;' : 'background: #f3f8fc;'">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <i t-att-class="inv.cancelled ? 'fa fa-calendar-times-o text-danger' : 'fa fa-calendar-check-o text-primary'"/>
+                                <strong class="flex-grow-1">
+                                    <t t-esc="inv.label"/> : <t t-esc="inv.summary"/>
+                                </strong>
+                                <span t-if="inv.my_state" class="badge bg-light text-dark border"
+                                      title="Ma réponse, telle que l'agenda la porte">
+                                    <t t-esc="inv.my_state"/>
+                                </span>
+                                <button t-if="inv.event_id" class="btn btn-sm btn-light"
+                                        t-on-click="openInvitationEvent"
+                                        title="Ouvrir la rencontre dans l'agenda">
+                                    <i class="fa fa-calendar me-1"/>Voir à l'agenda
+                                </button>
+                            </div>
+                            <div t-if="inv.when" t-att-class="inv.cancelled ? 'text-decoration-line-through' : ''">
+                                <i class="fa fa-clock-o text-muted me-1"/>
+                                <t t-esc="inv.when"/>
+                                <span class="text-muted" t-att-title="'Heure de ' + inv.tz"> (ton heure)</span>
+                            </div>
+                            <div t-if="inv.answer"><i class="fa fa-reply text-muted me-1"/><t t-esc="inv.answer"/></div>
+                            <div t-if="!inv.verified" class="text-warning-emphasis">
+                                <i class="fa fa-exclamation-circle me-1"/>Non vérifié : <t t-esc="inv.unverified_reason"/>. Rien n'a été porté à ton agenda.
+                            </div>
+                            <div t-if="inv.organizer and !inv.answer">
+                                <i class="fa fa-user text-muted me-1"/>Organisé par <t t-esc="inv.organizer"/>
+                            </div>
+                            <div t-if="inv.location"><i class="fa fa-map-marker text-muted me-1"/><t t-esc="inv.location"/></div>
+                            <div t-if="inv.conference">
+                                <i class="fa fa-video-camera text-muted me-1"/>
+                                <a t-att-href="inv.conference" target="_blank" rel="noopener noreferrer"
+                                   t-esc="inv.conference"/>
+                            </div>
+                            <div t-if="inv.comment" class="fst-italic">
+                                <i class="fa fa-comment-o text-muted me-1"/>« <t t-esc="inv.comment"/> »
+                            </div>
+                            <div t-if="inv.conflicts.length" class="text-warning-emphasis mt-1">
+                                <i class="fa fa-exclamation-triangle me-1"/>
+                                Chevauche :
+                                <t t-foreach="inv.conflicts" t-as="c" t-key="c.id">
+                                    <span class="me-2"><t t-esc="c.name"/> (<t t-esc="c.when"/>)</span>
+                                </t>
+                            </div>
+                            <div t-if="inv.other_events" class="text-muted">
+                                Et <t t-esc="inv.other_events"/> autre(s) occurrence(s) dans ce courriel.
+                            </div>
                         </div>
                         <div t-if="state.preview.can_unsubscribe"
                              class="px-3 py-2 border-bottom d-flex align-items-center gap-2 small"

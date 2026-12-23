@@ -52,6 +52,11 @@ unverified one would place, on the desktop, a signature for an address the
 server refuses to send from. `signature_html` comes from `_signature_for`, so it
 falls back to `res.users.signature` when the identity has none.
 
+Since 11.85 each identity also carries `organization` and `reply_to` (empty
+string when unset). Absent (older server) or empty: the workstation leaves its
+own value alone; empty never means "erase". Only the identity's owner (or a
+system administrator) can set them.
+
 Separate from `/extension/open` on purpose: that one is called for every
 displayed message, this one once at client startup. Merging them would ship an
 8 KB signature on every panel opening, for data that does not change all day.
@@ -63,6 +68,26 @@ Everything else the extension does goes through the routes below (`/handle`,
 `/snooze`, `/spawn`, `/route`, `/report`, `/records`, `/logout`), and "send to
 Gen" through `bf_claude_chat`'s own `/mobile/v1/ask`, which already accepts this
 module's device token.
+
+### `GET` / `POST /extension/settings` (auth), 11.85+
+The extension's own settings, per person, so a second workstation starts from
+the first one's. `GET` → `{"settings": {…} | null, "updated_at": "…" | null}`.
+`POST {"settings": {…}}` replaces them and returns the same shape: a flat object
+of scalars (64 keys, `[a-z][a-z0-9_]{0,63}`, strings up to 500 characters), 8 KB at
+most once serialised. A key that looks like a secret (token, password, API key)
+is refused: 400 with a short code (`secret_key`, `too_large`, `bad_key`, …).
+
+### `POST /extension/web_session` (auth), 11.85+
+`{"ticket": "…", "path": "/bf_email_management/web_session", "expires_in": 60}`.
+The workstation posts `ticket` (and an optional `next`, an `/odoo/…` path) as a
+form to `path` from an extension page; the server burns the ticket in one SQL
+statement and opens a web session for the device's user. 403 `{"error":
+"disabled"}` when the instance setting is off (the default): open the ordinary
+login page instead. Refused, always ending on the login page: an `Origin` that
+is not an extension page (`moz-extension://` or `chrome-extension://`), an
+expired or already used ticket, a revoked device. A browser where someone else
+is already signed in keeps that session and simply opens `next`; the ticket is
+burnt. The session ends with its device.
 
 ### `POST /extension/resolve` (auth), 11.74+
 Body: `{"headers": ["<id1@host>", "id2@host", …]}`, up to 200 Message-IDs,
@@ -251,7 +276,9 @@ Deactivates the device and clears its push endpoint. → `{"ok": true}`
   "identities": [...],      // 11.37+; verified sending addresses
   "recipient_groups": [...], // 11.37+
   "copies": true,           // 11.78+; absent on older servers
-  "report_api": 1           // 11.66+; absent on older servers
+  "report_api": 1,          // 11.66+; absent on older servers
+  "trash_api": 1,           // 11.82+; absent on older servers
+  "noise_api": 1            // 11.82+; absent on older servers
 }
 ```
 `counts.by_account` repeats the totals per mailbox (key: account id as text), for
@@ -277,6 +304,10 @@ block the sender, file a complaint, and the spam/phishing choice). Absent on an
 older instance: the app does not offer the gesture. What is offered for GIVEN
 emails is asked from `POST /report/options`, since the Junk folder and the
 authorities depend on the email's account and company, not on the instance.
+`trash_api` (11.82) says the instance serves `POST /trash` and `can_trash` on
+every `/threads` row. Absent: the app does not offer « Supprimer ».
+`noise_api` (11.82) says the instance serves `POST /noise`. Absent: the app does
+not offer « Bruit ».
 
 ---
 
@@ -362,9 +393,40 @@ badges from the response instead of refetching `/config`.
 | `POST /mark_read` | `{"email_ids": [12, 13], "grouped": true}`; with `grouped`, the thread's older unread incoming messages are marked read too (18.0.11.60.0) |
 | `POST /handle` | `{"email_ids": [12], "handled": true, "grouped": true}` |
 | `POST /snooze` | `{"email_ids": [12], "until_ms": 1786831200000, "grouped": true}` |
+| `POST /trash` | `{"email_ids": [12], "grouped": true}` (11.82+) |
+| `POST /noise` | `{"email_ids": [12], "grouped": true, "noise": true}` (11.82+) |
 
 `grouped` is optional and defaults to `true`, so a client written before this
 route existed keeps the behaviour it was built against.
+
+**A grouped row stands for its thread (11.82+).** The app sends only the last
+message of the row. With `grouped: true`, `/handle` (archive), `/snooze`,
+`/trash` and `/noise` also take the thread's unhandled messages of the same
+owner that are **in the inbox** (`_inbox_domain`) and **no newer** than the row
+sent, bounded thread by thread: ingested before it (id), or older by date
+except an unread incoming one. A message that arrived later, never seen, stays
+and brings the thread back. `/handle` with `handled: false` (« Annuler »)
+brings back what the gesture filed with the row: same thread, same filing
+second (`handled_at`), same snooze, same state. What was filed earlier, at
+another moment, stays filed. `grouped: false` touches only the messages sent.
+
+`/trash` (« Supprimer ») is the desk « Corbeille »: the message goes to `Trash`
+on the IMAP server and leaves every list; « Annuler » (`/handle` false, same
+ids) brings it back to the INBOX. Nothing is deleted for good. **400** as soon
+as a targeted message is filed on a record and, with `grouped: true`, as soon
+as **one** message of the thread is (filed away or not): the message belongs
+to the record. Each `/threads` row carries `can_trash`, the same judgement,
+false on a handled row. Only what is in the inbox moves; nothing in the inbox
+→ 400. Response: `{"ok": true, "counts": {…}, "trashed_ids": [12, 11]}`.
+
+`/noise` is the web inbox's « Bruit » button: the mail joins the noise list,
+reviewed on Monday at the desk, and leaves the inbox as through `/handle`. The
+thread is widened like `/handle`; its received messages are marked and
+everything leaves in one filing, so `/handle` with `handled: false` on the same
+row undoes both the filing AND the mark. `noise: false` takes mail off the list
+without putting it back. A batch with no received message → 400.
+`counts.noise` counts the list (flat), and the `noise` filter of `/threads`
+lists it.
 
 `handled: true` runs the real archive path: the message moves to
 `Archives/{YYYY}` **on the IMAP server** (per `bf.email.account.writeback_archive`)
@@ -649,7 +711,7 @@ Payloads:
 ```jsonc
 {"type": "mail", "title": "Acme inc.", "body": "Objet du courriel",
  "preview": "…", "email_id": 12, "thread_key": "<root@x>", "account_id": 1}
-{"type": "mail_clear", "email_id": 12}   // read/handled elsewhere → drop the notif
+{"type": "mail_clear", "email_id": 12}   // read/handled elsewhere → drop the notif (11.84+: desk, rule, IMAP sync, other phone)
 {"type": "mail_clear_all"}
 ```
 Past 5 new messages in one sync, a single summary push is sent with

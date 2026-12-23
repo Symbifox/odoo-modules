@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!--
+          L'activité « Revoir le bruit » du lundi.
+
+          À l'heure, et non une fois par semaine : le lundi matin n'a pas la
+          même heure UTC pour chaque usager. La méthode ne fait rien d'autre
+          qu'un GROUP BY sur un index tant que personne n'a rien marqué.
+
+          `noupdate="1"`, comme les crons voisins : un locataire qui le coupe
+          le retrouve coupé au prochain `-u`.
+        -->
+        <record id="ir_cron_bf_email_noise_weekly" model="ir.cron">
+            <field name="name">Courriels : activit&#233; hebdomadaire de revue du bruit</field>
+            <field name="model_id" ref="model_bf_email_noise_review"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_noise_weekly()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="active">True</field>
+            <field name="user_id" ref="base.user_root"/>
+        </record>
+
+    </data>
+</odoo>

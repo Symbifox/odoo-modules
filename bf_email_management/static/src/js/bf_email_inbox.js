@@ -25,10 +25,12 @@ import {
     onPatched,
     onWillUnmount,
     useRef,
+    useEffect,
     toRaw,
 } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
+import { router } from "@web/core/browser/router";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { user } from "@web/core/user";
@@ -49,6 +51,9 @@ import {
     releaseKeys,
     ownsKeys,
 } from "./bf_email_ui_common";
+
+// L'`email_id` de l'adresse est un lien d'ARRIVÉE, lu une fois par page.
+let adresseLue = false;
 
 // Dossiers acceptant un dépôt de ligne, et l'action que ça déclenche.
 const DROP_ACTIONS = {
@@ -105,7 +110,15 @@ const UNDO_INVERSE = {
     // Posé par `_afterReport`, à la fermeture de la fenêtre
     // « Signaler », et non par `_dispatch` : l'ouvrir ne signale rien encore.
     spam: "unhandle",
+    // « Remettre en boîte » défait aussi le marquage.
+    // Le serveur choisit ligne par ligne : remettre en boîte ce que le geste a
+    // rangé, ne défaire que le marquage du reste.
+    noise: "noise_undo",
+    unnoise: "noise",
 };
+
+// Dossiers d'où « Bruit » fait disparaître la ligne (il traite).
+const NOISE_REMOVES_FROM = ["inbox", "unread", "to_reply", "unrouted", "awaiting"];
 
 export class BfEmailInbox extends Component {
     static template = "bf_email_management.Inbox";
@@ -154,6 +167,8 @@ export class BfEmailInbox extends Component {
             genChatAvailable: false,
             genSending: false,
             subscriptions: null,
+            // La revue du bruit, par expéditeur.
+            noiseReview: null,
             loadingFolders: true,
             loadingMessages: false,
             loadingMoreMessages: false,
@@ -182,8 +197,15 @@ export class BfEmailInbox extends Component {
             // n'a rien choisi ; et les choix mémorisés, par écran.
             autoCollapsed: false,
             rail: loadRail(),
+            // Filtre de société à part, « Toutes » par défaut.
+            companies: [],
+            companyIds: [],
         });
 
+        useEffect(
+            (id, dossier) => this._syncAdresse(id, dossier),
+            () => [this.state.selectedId, this.state.currentFolder],
+        );
         onWillStart(async () => {
             // Les deux appels partent ensemble ; quatre appels en file
             // coûtaient 1,3 à 1,7 s avant le premier affichage. Si l'onglet a
@@ -192,9 +214,20 @@ export class BfEmailInbox extends Component {
             const cache = dejaVu();
             // Ouverte sur un contact, la boîte part de « Tous les
             // courriels » (reçus, envoyés, traités) et ne lit jamais le cache.
-            const dossier = this.state.contact ? CONTACT_FOLDER : "inbox";
-            const dejaAffichable = !this.state.contact
-                && !!(cache.folders && cache.pages.has(this._pageKey("inbox")));
+            // Une tuile du tableau de bord ouvre la boîte sur SON
+            // dossier, et un lien direct sur SON courriel.
+            const demande = this._initialTarget();
+            if (demande.companyIds.length) {
+                this.state.companyIds = demande.companyIds;
+            }
+            const dossier = this.state.contact ? CONTACT_FOLDER : (demande.folder || "inbox");
+            // Un lien direct attend la vraie page : la réponse d'un chargement
+            // parti AVANT la sélection fermerait l'aperçu d'un courriel qui
+            // n'est pas dans la première page (rangé, ancien). Un filtre de
+            // société ne lit pas le cache, dont la clé ne porte que le dossier.
+            const dejaAffichable = !this.state.contact && !demande.emailId
+                && !this.state.companyIds.length
+                && !!(cache.folders && cache.pages.has(this._pageKey(dossier)));
             const chargement = Promise.all([
                 this.loadFolders(),
                 this.loadMessages(dossier, 0),
@@ -202,9 +235,21 @@ export class BfEmailInbox extends Component {
             if (!dejaAffichable) {
                 await chargement;
             }
+            if (demande.emailId) {
+                this.selectMessage(demande.emailId);
+                // Le courriel du lien reste ouvert même absent du dossier :
+                // les rafraîchissements ne le ferment pas (voir loadMessages).
+                this._epingle = demande.emailId;
+            }
+            // Les sociétés du filtre, hors du chemin critique.
+            this._loadCompanies();
             // On demande UNE fois si Gen est là, hors du chemin
             // critique : ses boutons paraissent à la réponse.
             this._loadGenAvailability();
+            // L'activité « Revoir le bruit » ouvre la boîte sur sa revue.
+            if (this.props.action?.params?.noise_review) {
+                this.loadNoiseReview();
+            }
         });
 
         this.busService = useService("bus_service");
@@ -281,7 +326,11 @@ export class BfEmailInbox extends Component {
         // affiché plutôt que de poser deux touches, parce qu'un fil qu'on
         // vient de faire taire est exactement celui qu'on voudra réveiller.
         useHotkey("m", () => this.toggleMute());
+        // `b` comme « bruit ».
+        useHotkey("b", () => this.markNoise());
         useHotkey("z", () => this.undoLast());
+        // `l` comme « lien ».
+        useHotkey("l", () => this.copyLink());
         useHotkey("shift+u", () => this.markFolderRead());
         useHotkey("o", () => this.openSourceRecord());
         useHotkey("c", () => this.compose());
@@ -414,6 +463,91 @@ export class BfEmailInbox extends Component {
      * systray le donne en propriété, la pleine page dans les paramètres de
      * l'action.
      */
+    /**
+     * Dossier et courriel demandés à l'ouverture : par l'action
+     * (tuile du tableau de bord, `params.folder`) ou par l'adresse (lien
+     * copié, `?email_id=`). Le panneau du systray ne lit pas l'adresse : elle
+     * appartient à l'appli ouverte derrière lui.
+     */
+    _initialTarget() {
+        const params = (this.props.action && this.props.action.params) || {};
+        // L'adresse ne se lit qu'au PREMIER montage de la page (lien collé, F5) :
+        // `router.current` garde l'`email_id` de la boîte quittée tant que la
+        // nouvelle action n'a pas poussé son état (au montage). Relu à chaque
+        // montage, un clic sur le menu rouvrait et épinglait l'ancien courriel.
+        let depuisAdresse = {};
+        if (!this.props.inPanel && !adresseLue) {
+            adresseLue = true;
+            depuisAdresse = router.current || {};
+        }
+        const emailId = parseInt(params.email_id || depuisAdresse.email_id, 10) || false;
+        // Le tableau de bord passe sa société : la tuile et la boîte comptent
+        // alors la même chose.
+        const companyIds = (params.company_ids || []).map((c) => parseInt(c, 10)).filter(Boolean);
+        return { folder: params.folder || false, emailId, companyIds };
+    }
+
+    /** Le lien direct d'un courriel : la boîte, ouverte sur lui. */
+    emailLink(id) {
+        return `${window.location.origin}/odoo/action-bf_email_management.action_bf_email_inbox_owl?email_id=${id}`;
+    }
+
+    /**
+     * Ouvre la rencontre que la relève a créée pour
+     * l'invitation affichée (bouton « Voir à l'agenda » de la carte).
+     */
+    openInvitationEvent() {
+        const inv = this.state.preview && this.state.preview.invitation;
+        if (!inv || !inv.event_id) {
+            return;
+        }
+        this.action.doAction({
+            type: "ir.actions.act_window",
+            res_model: "calendar.event",
+            res_id: inv.event_id,
+            views: [[false, "form"]],
+            target: "current",
+        });
+    }
+
+    async copyLink() {
+        const id = this.state.selectedId;
+        if (!id || this.isDraftFolder) {
+            return;
+        }
+        const lien = this.emailLink(id);
+        try {
+            await navigator.clipboard.writeText(lien);
+            this.notification.add(_t("Lien du courriel copié."), { type: "success" });
+        } catch {
+            // Sans presse-papiers (page non sécurisée, permission refusée) :
+            // le lien s'affiche, à copier à la main.
+            this.notification.add(lien, { title: _t("Lien du courriel"), type: "info", sticky: true });
+        }
+    }
+
+    async _loadCompanies() {
+        try {
+            this.state.companies = await this.orm.call("bf.email", "inbox_get_companies", []);
+        } catch {
+            this.state.companies = [];
+        }
+    }
+
+    /** Un clic : seulement cette société. Le même clic encore : toutes. */
+    toggleCompany(companyId) {
+        this.state.companyIds = this.isCompanyAlone(companyId) ? [] : [companyId];
+        this.loadMessages(this.state.currentFolder, 0);
+    }
+
+    isCompanyAlone(companyId) {
+        return this.state.companyIds.length === 1 && this.state.companyIds[0] === companyId;
+    }
+
+    isCompanyActive(companyId) {
+        return !this.state.companyIds.length || this.state.companyIds.includes(companyId);
+    }
+
     _initialContact() {
         const contact = this.props.contact || this.props.action?.params?.contact;
         return contact && contact.id ? { id: contact.id, name: contact.name || "" } : null;
@@ -429,6 +563,11 @@ export class BfEmailInbox extends Component {
         const parts = [];
         if (this.state.contact && folder !== DRAFTS_FOLDER) {
             parts.push(`contact:#${this.state.contact.id}`);
+        }
+        // Le filtre de société passe par la grammaire de recherche
+        // (`societe:#1,#5`), comme le filtre de contact ci-dessus.
+        if (this.state.companyIds.length && folder !== DRAFTS_FOLDER) {
+            parts.push("societe:" + this.state.companyIds.map((id) => "#" + id).join(","));
         }
         if (this.state.searchQuery) {
             parts.push(this.state.searchQuery);
@@ -592,6 +731,7 @@ export class BfEmailInbox extends Component {
         this.state.loadingMessages = true;
         this.state.currentFolder = folder;
         this.state.offset = offset;
+        this._epingle = null;
         this.state.selectedId = null;
         this.state.preview = null;
         this.state.selectedIds = {};
@@ -602,7 +742,9 @@ export class BfEmailInbox extends Component {
         // et la page d'un contact passerait pour celle de toute la boîte.
         const cache = dejaVu();
         const cle = this._pageKey(folder);
-        const cachable = offset === 0 && !this.state.searchQuery && !this.state.contact;
+        // Ni sous un filtre de société, pour la même raison.
+        const cachable = offset === 0 && !this.state.searchQuery && !this.state.contact
+            && !this.state.companyIds.length;
         if (cachable && cache.pages.has(cle)) {
             const vu = cache.pages.get(cle);
             this.state.messages = [...vu.messages];
@@ -620,7 +762,7 @@ export class BfEmailInbox extends Component {
             this.state.total = result.total || 0;
             // Une ligne cliquée dans la page du cache et absente de la
             // réponse ne garde ni sélection ni aperçu.
-            if (this.state.selectedId
+            if (this.state.selectedId && this.state.selectedId !== this._epingle
                     && !this.state.messages.some((m) => m.id === this.state.selectedId)) {
                 this.state.selectedId = null;
                 this.state.preview = null;
@@ -721,7 +863,11 @@ export class BfEmailInbox extends Component {
             this.state.messages = result.messages || [];
             this.state.total = result.total || 0;
             this._rememberPage();
-            if (keptId && !this.state.messages.some((m) => m.id === keptId)) {
+            // Sauf le courriel d'un lien direct, absent du dossier
+            // par nature (rangé, ancien) : le fermer au premier avis du bus
+            // rendrait le lien inutilisable.
+            if (keptId && keptId !== this._epingle
+                    && !this.state.messages.some((m) => m.id === keptId)) {
                 // La ligne a quitté le dossier : garder l'aperçu ouvert
                 // pointerait sur quelque chose qui n'est plus là.
                 this.state.selectedId = null;
@@ -785,8 +931,35 @@ export class BfEmailInbox extends Component {
 
     selectMessage(id) {
         if (!id || this.state.selectedId === id) return;
+        if (id !== this._epingle) {
+            this._epingle = null;
+        }
         this.state.selectedId = id;
         this._fetchPreview(id);
+    }
+
+    /**
+     * L'adresse suit la sélection, elle est donc elle-même le lien
+     * du courriel. UN seul endroit, parce que la sélection se vide en vingt
+     * endroits (dossier changé, ligne rangée, rechargement) : une adresse
+     * posée à la sélection et jamais retirée rouvrait, au F5, un courriel
+     * qu'on avait quitté (et le marquait lu). Pas dans le panneau du systray
+     * (l'adresse est à l'appli derrière), ni pour un brouillon (autre modèle).
+     *
+     * `replaceState` FUSIONNE sans ajouter d'entrée d'historique, et une
+     * valeur `undefined` retire la clé (`sanitize` du routeur d'Odoo 18).
+     * ⚠️ `pushState(…, { replace: true })` remplace les CLÉS : l'adresse
+     * perdait l'action (`/odoo?email_id=…`).
+     */
+    _syncAdresse(id, dossier) {
+        if (this.props.inPanel) {
+            return;
+        }
+        // Toujours poser, même si l'adresse porte déjà la valeur : à l'arrivée
+        // par un lien, l'action réécrit l'adresse APRÈS le montage et
+        // l'`email_id` tombait. Les deux poussées différées du
+        // routeur fusionnent.
+        router.replaceState({ email_id: id && dossier !== DRAFTS_FOLDER ? id : undefined });
     }
 
     /**
@@ -872,6 +1045,125 @@ export class BfEmailInbox extends Component {
                                   { type: "danger" });
         } finally {
             this.state.acting = false;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Le bruit
+    // ------------------------------------------------------------------
+    /** « Bruit » : dans la liste de la revue, et hors de la boîte. */
+    async markNoise() {
+        if (this.isDraftFolder || this.isHeldFolder) return;
+        const maintenant = Date.now();
+        if (maintenant - (this._dernierBruit || 0) < 350) return;
+        this._dernierBruit = maintenant;
+        const ids = this.actionTargets;
+        if (!ids.length) return;
+        const dossier = this.state.currentFolder || "";
+        const removes = (NOISE_REMOVES_FROM.includes(dossier)
+                         || dossier.startsWith("inboxacct:")) ? ids : [];
+        await this._dispatch("noise", ids, {
+            optimistic: removes.length > 0,
+            removeIds: removes,
+            notify: ids.length > 1
+                ? _t("%s courriels rangés dans le bruit (Z pour annuler).", ids.length)
+                : _t("Rangé dans le bruit (Z pour annuler)."),
+            errorPrefix: _t("Échec « Bruit » : "),
+        });
+        if (!removes.length) await this.refreshCurrent();
+    }
+
+    /** « Pas du bruit », depuis le dossier Bruit : quitte la liste, reste traité. */
+    async unmarkNoise() {
+        const ids = this.actionTargets;
+        if (!ids.length) return;
+        const removes = this.state.currentFolder === "noise" ? ids : [];
+        await this._dispatch("unnoise", ids, {
+            removeIds: removes,
+            notify: _t("Retiré de la liste du bruit."),
+        });
+        if (!removes.length) await this.refreshCurrent();
+    }
+
+    async loadNoiseReview() {
+        if (this.state.acting) return;
+        this.state.acting = true;
+        try {
+            this.state.noiseReview = await this.orm.call(
+                "bf.email", "inbox_noise_review", []);
+        } catch (err) {
+            const texte = (err.data && err.data.message) || err.message || err;
+            this.notification.add(_t("Échec : ") + texte, { type: "danger" });
+        } finally {
+            this.state.acting = false;
+        }
+    }
+
+    async _noiseCall(method, address) {
+        if (this.state.acting) return undefined;
+        this.state.acting = true;
+        try {
+            return await this.orm.call("bf.email", method, [], { address });
+        } catch (err) {
+            const texte = (err.data && err.data.message) || err.message || err;
+            this.notification.add(_t("Échec : ") + texte, { type: "danger" });
+            return undefined;
+        } finally {
+            this.state.acting = false;
+        }
+    }
+
+    async noiseKeep(address) {
+        const n = await this._noiseCall("inbox_noise_keep", address);
+        if (n === undefined) return;
+        this.notification.add(_t("%s gardé : il quitte la liste.", address),
+                              { type: "success" });
+        await this.loadNoiseReview();
+        this._refreshSoon();
+    }
+
+    async noiseRule(address) {
+        const action = await this._noiseCall("inbox_noise_rule", address);
+        if (!action) return;
+        await this.action.doAction(action, {
+            onClose: () => this.loadNoiseReview(),
+        });
+    }
+
+    async noiseRework(sender) {
+        const res = await this._noiseCall("inbox_noise_rework", sender.address);
+        if (!res) return;
+        sender.task = res;
+        this.notification.add(_t("Tâche « %s » prête.", res.task_name),
+                              { type: "success" });
+    }
+
+    /** Ouvre un exemple dans le dossier Bruit, revue refermée. */
+    async noiseOpenExample(id) {
+        this.state.noiseReview = null;
+        await this.loadMessages("noise", 0);
+        this.selectMessage(id);
+    }
+
+    async noiseReviewDone() {
+        if (this.state.acting) return;
+        this.state.acting = true;
+        let n = 0;
+        try {
+            n = await this.orm.call("bf.email", "inbox_noise_review_done", []);
+        } catch (err) {
+            const texte = (err.data && err.data.message) || err.message || err;
+            this.notification.add(_t("Échec : ") + texte, { type: "danger" });
+            return;
+        } finally {
+            this.state.acting = false;
+        }
+        this.state.noiseReview = null;
+        this.notification.add(_t("Revue faite : %s courriels sortis de la liste.", n),
+                              { type: "success" });
+        await this.loadFolders();
+        if (this.state.currentFolder === "noise") {
+            await this.refreshCurrent();
         }
     }
 
@@ -1352,6 +1644,9 @@ export class BfEmailInbox extends Component {
         if (this.state.acting && !optimiste) return null;
         let retirees = null;
         let appel = null;
+        // L'annulation posée pour un geste que le serveur
+        // refuse ne doit pas survivre au refus.
+        let posee = null;
         if (optimiste) {
             retirees = this._detachRows(opts.removeIds || []);
             this._inflight = (this._inflight || 0) + 1;
@@ -1361,6 +1656,7 @@ export class BfEmailInbox extends Component {
             const inverse = UNDO_INVERSE[action];
             if (inverse) {
                 this._undoable = { action: inverse, ids: [...ids] };
+                posee = this._undoable;
             }
         } else {
             this.state.acting = true;
@@ -1406,6 +1702,9 @@ export class BfEmailInbox extends Component {
         } catch (err) {
             if (retirees) {
                 this._reattachRows(retirees);
+            }
+            if (posee && this._undoable === posee) {
+                this._undoable = null;
             }
             const texte = (err.data && err.data.message) || err.message || err;
             this.notification.add(
@@ -1459,7 +1758,7 @@ export class BfEmailInbox extends Component {
     /** La page affichée devient la dernière vue de ce dossier. */
     _rememberPage() {
         if (this.state.offset !== 0 || this.state.searchQuery || this.state.contact
-                || this.isHeldFolder) {
+                || this.state.companyIds.length || this.isHeldFolder) {
             return;
         }
         dejaVu().pages.set(this._pageKey(this.state.currentFolder), {
@@ -1689,7 +1988,16 @@ export class BfEmailInbox extends Component {
             delete this.state.selectedIds[id];
         }
         const i = this.state.messages.findIndex((m) => m.id === id);
-        if (i < 0) return;
+        if (i < 0) {
+            // Le courriel d'un lien direct n'est souvent PAS dans la
+            // liste ; rangé ou supprimé, il ne reste pas ouvert pour autant.
+            if (this.state.selectedId === id) {
+                this._epingle = null;
+                this.state.selectedId = null;
+                this.state.preview = null;
+            }
+            return;
+        }
         this.state.messages.splice(i, 1);
         this.state.total = Math.max(0, this.state.total - 1);
         if (this.state.selectedId !== id) return;

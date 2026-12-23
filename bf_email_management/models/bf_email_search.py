@@ -18,6 +18,8 @@ connaît parce que Gmail l'a rendue banale.
     objet: sujet:        l'objet
     corps: texte:        le corps seulement
     fiche: dossier:      la fiche Odoo où le courriel est classé
+    societe: société:    la société du courriel : ``societe:#1``,
+                         ``societe:#1,#5`` pour plusieurs, ou un nom
     contact:             les courriels d'une fiche contact : elle
                          en est le contact, ou son adresse exacte figure en
                          De, À ou Cc ; ``contact:#42`` vise une fiche précise
@@ -90,6 +92,7 @@ CATEGORIES = {
     "client": "client", "interne": "internal", "internal": "internal",
     "fournisseur": "vendor", "vendor": "vendor",
     "notification": "notification", "notif": "notification",
+    "surveillance": "monitoring", "monitoring": "monitoring",
     "marketing": "marketing", "infolettre": "marketing",
 }
 
@@ -173,12 +176,30 @@ class BfEmailSearch(models.Model):
             return [("date", ">=", str(date))] if date else None
         if cle in ("est", "is", "etat", "état"):
             return ETATS.get(valeur.lower())
+        if cle in ("societe", "société", "company"):
+            return self._societe_domain(valeur)
         if cle == "contact":
             # Aucune fiche trouvée = aucun courriel : c'est la vraie réponse,
             # pas une raison de retomber en recherche ordinaire.
             return self._contact_domain(
                 self._contact_partners_from_query(valeur))
         return None
+
+    @api.model
+    def _societe_domain(self, valeur):
+        """``#1,#5`` : ces sociétés ; sinon un nom de société.
+
+        Bornée aux sociétés de l'usager : un identifiant d'une autre société
+        ne rend rien plutôt que de passer.
+        """
+        miennes = self.env.user.company_ids
+        morceaux = [m.strip() for m in valeur.split(",") if m.strip()]
+        if morceaux and all(m.startswith("#") and m[1:].isdigit() for m in morceaux):
+            ids = {int(m[1:]) for m in morceaux} & set(miennes.ids)
+        else:
+            ids = set(miennes.filtered(
+                lambda c: valeur.lower() in (c.name or "").lower()).ids)
+        return [("company_id", "in", sorted(ids))]
 
     @api.model
     def _clause_libre(self, valeur):

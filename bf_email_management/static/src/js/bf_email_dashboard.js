@@ -43,6 +43,11 @@ export class BfEmailDashboard extends Component {
             preset: defaultPreset.key,
             dateFrom: defaultPreset.from(),
             dateTo: defaultPreset.to(),
+            // Filtre de société À PART, « Toutes » par défaut. Il ne
+            // suit pas le sélecteur de sociétés d'Odoo : cocher une seule
+            // société en haut à droite ne doit pas faire disparaître le
+            // courrier des autres d'ici sans qu'on l'ait choisi.
+            companyIds: [],
         });
 
         onWillStart(async () => {
@@ -57,6 +62,7 @@ export class BfEmailDashboard extends Component {
             const kwargs = {};
             if (this.state.dateFrom) kwargs.date_from = this.state.dateFrom;
             if (this.state.dateTo) kwargs.date_to = this.state.dateTo;
+            if (this.state.companyIds.length) kwargs.company_ids = this.state.companyIds;
             this.state.data = await this.orm.call(
                 "bf.email.dashboard",
                 "get_dashboard_data",
@@ -96,6 +102,49 @@ export class BfEmailDashboard extends Component {
         await this.loadDashboardData();
     }
 
+    // ---- Société ----
+
+    async selectCompany(companyId) {
+        if (!companyId) {
+            this.state.companyIds = [];
+        } else {
+            const ids = new Set(this.state.companyIds);
+            if (ids.has(companyId)) {
+                ids.delete(companyId);
+            } else {
+                ids.add(companyId);
+            }
+            this.state.companyIds = [...ids];
+        }
+        await this.loadDashboardData();
+    }
+
+    isCompanySelected(companyId) {
+        return this.state.companyIds.includes(companyId);
+    }
+
+    get companyArgs() {
+        return this.state.companyIds.length ? this.state.companyIds : false;
+    }
+
+    // ---- Écarts avec la période précédente ----
+
+    /**
+     * Écart en pour cent avec la période précédente, ou null quand il n'y a
+     * rien à comparer (« Tout », ou une période précédente vide).
+     */
+    delta(current, previous) {
+        // Sous 10, l'écart en pour cent ne veut rien dire (« +7737 % » sur une
+        // base dont l'historique est coupé) : on se tait.
+        if (previous === undefined || previous === null || previous < 10) return null;
+        return Math.round(((current - previous) / previous) * 100);
+    }
+
+    deltaLabel(value) {
+        if (value === null) return "";
+        return (value > 0 ? "+" : "") + value + " %";
+    }
+
     get periodLabel() {
         if (this.state.preset === "all") return _t("toutes les dates");
         if (this.state.dateFrom && this.state.dateTo) {
@@ -123,13 +172,36 @@ export class BfEmailDashboard extends Component {
     }
 
     openUnread() { this._doAction("action_view_unread"); }
-    openReceived() { this._doAction("action_view_received", [this.state.dateFrom, this.state.dateTo]); }
-    openSent() { this._doAction("action_view_sent", [this.state.dateFrom, this.state.dateTo]); }
-    openCategory(category) { this._doAction("action_view_by_category", [category, this.state.dateFrom, this.state.dateTo]); }
-    openInboxActive() { this._doAction("action_view_inbox_active"); }
-    openAwaitingReply() { this._doAction("action_view_awaiting_reply"); }
-    openUnroutedOrphans() { this._doAction("action_view_unrouted_orphans"); }
-    openVipPending() { this._doAction("action_view_vip_pending"); }
+    openReceived() { this._doAction("action_view_received", [this.state.dateFrom, this.state.dateTo, this.companyArgs]); }
+    openSent() { this._doAction("action_view_sent", [this.state.dateFrom, this.state.dateTo, this.companyArgs]); }
+    openCategory(category, direction = false) { this._doAction("action_view_by_category", [category, this.state.dateFrom, this.state.dateTo, this.companyArgs, direction]); }
+    // Les tuiles du haut ouvrent la BOÎTE sur le dossier qu'elles
+    // comptent ; le chiffre de la tuile est celui que le clic affiche.
+    openInboxActive() { this._doAction("action_view_inbox_active", [this.companyArgs]); }
+    openAwaitingReply() { this._doAction("action_view_awaiting_reply", [this.companyArgs]); }
+    openClientsWaiting() { this._doAction("action_view_clients_waiting", [this.companyArgs]); }
+    openFollowups() { this._doAction("action_view_followups", [this.companyArgs]); }
+    openUnroutedOrphans() { this._doAction("action_view_unrouted_orphans", [this.companyArgs]); }
+    openInvitations() { this._doAction("action_view_invitations"); }
+
+    openSenderEmails(sender) {
+        this._doAction("action_view_sender", [sender, this.state.dateFrom, this.state.dateTo, this.companyArgs]);
+    }
+
+    openPartner(partnerId) {
+        this.action.doAction({
+            type: "ir.actions.act_window",
+            res_model: "res.partner",
+            res_id: partnerId,
+            views: [[false, "form"]],
+        });
+    }
+
+    formatAge(hours) {
+        if (!hours) return "";
+        if (hours < 24) return Math.round(hours) + " h";
+        return Math.round(hours / 24) + " j";
+    }
 
     openAllEmails() {
         this.action.doAction({
@@ -141,16 +213,7 @@ export class BfEmailDashboard extends Component {
     }
 
     openPartnerEmails(partnerId) {
-        const domain = [["partner_id", "=", partnerId]];
-        if (this.state.dateFrom) domain.push(["date", ">=", this.state.dateFrom]);
-        if (this.state.dateTo) domain.push(["date", "<=", this.state.dateTo + " 23:59:59"]);
-        this.action.doAction({
-            type: "ir.actions.act_window",
-            name: _t("Courriels"),
-            res_model: "bf.email",
-            views: [[false, "list"], [false, "form"]],
-            domain,
-        });
+        this._doAction("action_view_partner", [partnerId, this.state.dateFrom, this.state.dateTo, this.companyArgs]);
     }
 
     // ---- Formatters ----
@@ -168,6 +231,7 @@ export class BfEmailDashboard extends Component {
             internal: _t("Interne"),
             vendor: _t("Fournisseur"),
             notification: _t("Notification"),
+            monitoring: _t("Surveillance"),
             marketing: _t("Marketing"),
             uncategorized: _t("Non cat\u00e9goris\u00e9"),
         };
@@ -180,6 +244,7 @@ export class BfEmailDashboard extends Component {
             internal: "fa-building",
             vendor: "fa-truck",
             notification: "fa-bell",
+            monitoring: "fa-heartbeat",
             marketing: "fa-bullhorn",
             uncategorized: "fa-question-circle",
         };
@@ -192,6 +257,7 @@ export class BfEmailDashboard extends Component {
             internal: "text-bg-success",
             vendor: "text-bg-warning",
             notification: "text-bg-secondary",
+            monitoring: "text-bg-dark",
             marketing: "text-bg-primary",
         };
         return cls[cat] || "text-bg-light";

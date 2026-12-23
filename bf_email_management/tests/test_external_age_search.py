@@ -90,14 +90,9 @@ class TestExternalAgeSearch(MobileApiCase):
         self.assertIn(self.sortant.id, self._cherche("<=", 0))
         self.assertIn(self.sortant.id, self._cherche("=", 0))
 
-    def test_la_tuile_attente_de_reponse_compte_enfin(self):
-        """Le défaut d'origine : la tuile rendait 0 sans rien signaler."""
-        chiffres = self.env["bf.email.dashboard"].with_user(
-            self.owner)._get_actionable()
-        self.assertGreaterEqual(
-            chiffres["awaiting_reply"], 1,
-            "la tuile doit compter le courriel de 36 h resté sans réponse",
-        )
+    # La tuile « À répondre » ne lit plus `external_age_hours` (elle
+    # comptait des notifications et du courrier déjà rangé). Sa garde « la
+    # tuile compte ce que son clic liste » est dans `test_attente`.
 
     def test_operateur_non_gere_est_refuse_franchement(self):
         """Mieux vaut une exception qu'un domaine qui ne ramène rien."""

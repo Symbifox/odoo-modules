@@ -662,13 +662,28 @@ class BfEmail(models.Model):
         # « Brouillons » se glisse juste après « Envoyés » : c'est du courrier
         # qui n'est pas encore parti, sa place est du côté sortant et non à la
         # fin, après les catégories.
+        # La pastille des brouillons, comme celle des non-lus, mais
+        # seulement pour les VRAIS brouillons (`bf_is_draft`) : un envoi
+        # programmé n'attend rien de moi, il partira seul. Les deux comptes
+        # vont dans l'infobulle.
+        Planifie = self.env["mail.scheduled.message"]
+        total_brouillons = Planifie.search_count(self._inbox_drafts_domain())
+        vrais_brouillons = (
+            Planifie.search_count(
+                self._inbox_drafts_domain() + [("bf_is_draft", "=", True)])
+            if "bf_is_draft" in Planifie._fields else total_brouillons
+        )
         drafts = {
             "key": DRAFTS_FOLDER, "label": _("Brouillons"),
             "icon": "fa-pencil-square-o", "parent": False, "selectable": True,
-            "count": self.env["mail.scheduled.message"].search_count(
-                self._inbox_drafts_domain()
-            ),
+            "count": total_brouillons,
             "unread_count": 0,
+            "draft_count": vrais_brouillons,
+            "title": _(
+                "%(brouillons)s brouillon(s), %(programmes)s envoi(s) programmé(s)",
+                brouillons=vrais_brouillons,
+                programmes=total_brouillons - vrais_brouillons,
+            ),
         }
         insert_at = next(
             (i + 1 for i, f in enumerate(out) if f["key"] == "sent"), len(out)

@@ -2,6 +2,9 @@ import base64
 import logging
 
 from odoo import _, fields, models
+from odoo.exceptions import AccessError
+
+from . import fil_de_reponse
 
 
 _logger = logging.getLogger(__name__)
@@ -9,6 +12,19 @@ _logger = logging.getLogger(__name__)
 
 class MailMessage(models.Model):
     _inherit = "mail.message"
+
+    # Le fil du courriel auquel ce message répond. Posé à l'envoi par
+    # le composeur et par les brouillons ; lu au moment de bâtir le courriel
+    # (`mail.thread._notify_by_email_get_base_mail_values`). Sur le MESSAGE et
+    # non dans le contexte : `mail_post_defer` rejoue la notification plus tard,
+    # sans le contexte de l'envoi. Voir `fil_de_reponse`.
+    bf_references_reponse = fields.Char(
+        string="Fil de la réponse",
+        readonly=True,
+        copy=False,
+        help="Message-ID du fil auquel ce message répond, du plus ancien au plus "
+             "récent ; le dernier est le courriel répondu (In-Reply-To).",
+    )
 
     # ------------------------------------------------------------------
     # Indicateur « traité / non traité » sur chaque message du chatter
@@ -127,6 +143,36 @@ class MailMessage(models.Model):
     # Chatter actions: manage the current user's bf.email mirror in place
     # (see static/src/js/bf_email_chatter_action.js)
     # ------------------------------------------------------------------
+    def _bf_chaine_de_reponse(self):
+        """Le fil d'une réponse à CE message du chatter, ``""`` sinon.
+
+        Celui du miroir ``bf.email`` de l'usager quand il existe : il porte les
+        en-têtes reçus. Sinon le seul Message-ID du message, qui suffit à
+        l'``In-Reply-To``. Rien pour un message interne : le correspondant ne
+        l'a jamais reçu, et le citer donnerait son Message-ID au dehors.
+        """
+        self.ensure_one()
+        try:
+            self.check_access("read")
+        except AccessError:
+            return ""
+        message = self.sudo()
+        if message.message_type not in ("email", "comment", "email_outgoing"):
+            return ""
+        # Un courriel REÇU de l'extérieur reste citable même rangé en note
+        # (`_route_target_users` journalise ainsi les réponses de clients sur
+        # une facture) : son expéditeur l'a écrit, il connaît son Message-ID.
+        # Seul ce qui est rédigé à l'interne ne se cite pas au dehors.
+        if message.message_type != "email" and (
+                message.is_internal or message.subtype_id.internal):
+            return ""
+        miroir = self._bf_resolve_mirror(create_if_missing=False)
+        if miroir:
+            chaine = miroir._bf_chaine_lisible_par(self.env.user)
+            if chaine:
+                return chaine
+        return " ".join(fil_de_reponse.ids_surs(message.message_id)[:1])
+
     def _bf_resolve_mirror(self, create_if_missing=True):
         """Return the CURRENT user's bf.email row for this chatter message.
 

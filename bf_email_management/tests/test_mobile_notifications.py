@@ -296,6 +296,9 @@ class TestMobileNotifications(MobileApiCase):
         Sans la portée passée en ``kwargs``, le cron notifie les abonnés trente
         secondes après un envoi qui les avait exclus.
         """
+        if not self.env["ir.module.module"].sudo().search_count([
+                ("name", "=", "mail_post_defer"), ("state", "=", "installed")]):
+            self.skipTest("mail_post_defer (OCA) n'est pas installé : rien n'est différé")
         fournisseur = self._fournisseur("fournisseur.report@acme.test")
         avant = self._dernier_id()
         # ⚠️ Le report se demande ici, par le mécanisme du noyau que

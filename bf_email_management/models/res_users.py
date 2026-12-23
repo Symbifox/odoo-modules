@@ -35,6 +35,21 @@ class ResUsers(models.Model):
              "des semaines à des gens qui vous savent revenu.",
     )
 
+    # Les réglages de l'extension Thunderbird, pour qu'un deuxième
+    # poste reprenne ceux du premier. Un objet JSON que seule l'extension
+    # interprète ; jamais de jeton dedans (le poste n'en envoie pas, et la
+    # route refuse une clé qui en a l'air). Lu et écrit par les routes du
+    # jeton, en sudo sur l'appelant : réservé ici aux administrateurs, il ne
+    # s'affiche à personne d'autre.
+    bf_email_extension_settings = fields.Text(
+        string="Réglages de l'extension de courriel",
+        copy=False, groups="base.group_system",
+    )
+    bf_email_extension_settings_date = fields.Datetime(
+        string="Réglages de l'extension modifiés le",
+        copy=False, groups="base.group_system",
+    )
+
     # ------------------------------------------------------------------
     # Ne pas déranger
     # ------------------------------------------------------------------

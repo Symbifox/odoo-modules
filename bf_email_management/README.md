@@ -339,9 +339,12 @@ Filing an email into a record (« Lier à un dossier », the phone) posts it as 
 
 ### Interactive Dashboard (OWL)
 - Date range filters: 7d / 30d / 90d / year / all / custom — **all charts including daily volume now respect the selection** (preset "Tout" derives the range from the actual data).
-- Inbox-Zero actionable cards: Boîte de réception active, En attente > 24h, IMAP orphelins à router, VIP en attente.
+- **"À faire maintenant" (11.87+)** — six cards that ignore the period: Boîte, À répondre (with the age of the oldest), Clients en attente, Relances, Invitations, Sans dossier. Each opens the OWL inbox on the matching folder (`params.folder`), and each counts exactly what that folder lists: one domain, `_inbox_folder_domain(folder)`, feeds both.
+- **"À répondre" means awaiting my reply (11.87+)** — a mail from someone I have already written to (address found in the To/Cc of my own outgoing mail), addressed to me rather than copied, that is the last message of its thread and still in the inbox, and is neither bulk, notification, marketing, monitoring, invitation nor `Auto-Submitted: auto-…`. Only my own reply, the same sender writing again, or someone from outside closes the wait (11.88.1); a colleague's reply on the thread does not. One SQL query, candidates first (`_bf_attend_ma_reponse_ids`), kept one minute per user. The "known correspondent" test is what separates people from automated senders that carry no category. *Clients en attente* narrows it to partners with an active project or open opportunity (`_bf_partenaires_actifs`, commercial partner level).
+- **Follow-ups need an outside recipient (11.87+)** — the awaiting-reply cron drops sends addressed only to our own **addresses** (accounts, aliases, identities, internal users, companies), chatter notifications and invitations (`_bf_relance_exclues_ids`). Exact addresses, not domains: a fetched Gmail account must not make every send to Gmail "internal".
+- **Company filter (11.87+)** — dashboard and inbox, separate from Odoo's company switcher, "Toutes" by default, bounded to the user's companies. In the inbox it shows as company chips and rides on the search operator `societe:#1,#5` (or a name).
 - "Tout traité ?" handled-rate badge — handled / total ratio for the selected period.
-- KPI cards: received, sent, unread, average response time.
+- KPI cards for the period: received and sent with the change from the previous period (hidden under 10 mails), **median** response time with p90 and the median towards clients (a few threads picked up days later drag a mean far above the typical case), noise share and how much of it was filed by hand. Insights: noisiest senders, silent clients (active, mail in the last 120 days, none in 30), share of mail routed and uncategorized. Raw-SQL readers flush the ORM first.
 - Category breakdown, top contacts, daily volume chart.
 
 ### OWL Inbox (9.0+, client action)
@@ -364,7 +367,12 @@ The **Boîte de réception** menu is an OWL client action (`bf_email_inbox`) lai
 - **Preview pane right or bottom (9.3+)** — `paneLayout`, with a draggable splitter and a size remembered *per layout*: the height you would give an email body is not the width you would give it. Two toolbar buttons plus a preferences entry, and it applies to the IMAP browser too.
 - **Compact density means one line (9.3+)** — it used to only add `table-sm`, which tightens padding without stopping a cell from wrapping, and wrapping is exactly what happens once the preview moves to the right and the list narrows. Compact now forces `table-layout: fixed` (without it the browser widens the column to fit and the ellipsis never triggers), `nowrap` and ellipsis on every cell, badges included. Column widths tighten with a right-hand pane as well, or the Subject column — the one you actually read — gets crushed.
 - **Shared preferences** with the IMAP browser (`bf_email_ui_common.js`): storage key, date format, sender rendering, preview scaffold and pane layout all live in one place, so the two screens cannot drift apart.
-- **Keyboard** — `J`/`K`/`↑`/`↓` navigate · `R` reply · `Shift+R` reply-all · `F` forward · `E` Traité · `Y` router · `H` reporter · `T` activité · `O` dossier · `C` composer · `S` or `/` search · `Escape` cancel.
+- **Direct link (11.87+)** — `?email_id=<id>` (or `params.email_id`) opens the inbox on that mail; the address bar follows the open mail through `router.replaceState` (merge, no history entry: `pushState(…, {replace: true})` replaces the state keys and dropped the action). A *Copier le lien* button and the `L` key copy it; without a clipboard (plain http) the link is shown in a notification.
+- **Invitation card (11.88+)** — an invitation, cancellation, guest reply or counter-proposal opens on a read-only card: title, date and time in the reader's timezone, place, conference link (known providers, http/https only), organizer, my answer as the calendar holds it, up to three overlapping meetings of mine (declined ones left out), and *Voir à l'agenda*. No RSVP buttons: nothing sends an iMIP REPLY to an outside organizer yet. The card applies the fetch's sender and DMARC guards (« Non vérifié »), and one that fails to compute leaves the preview as it was.
+- **Monitoring category (11.88+)** — `monitoring` (« Surveillance »), set by rules only; never counted in « À répondre », counted as noise on the dashboard; search `cat:surveillance`.
+- **Drafts badge (11.87+)** — an outlined badge counts true drafts (`bf_is_draft`); the tooltip splits drafts and scheduled sends.
+- **Noise (11.82+)** — « Bruit » (`B`) marks a received mail as noise and takes it out of the inbox like « Traité »; « Remettre en boîte » undoes it. A « Bruit » folder and a per-sender review (Garder, Règle…, À retravailler, Revue faite), with a « Revoir le bruit » activity on Monday morning in each user's timezone, only when the list is not empty.
+- **Keyboard** — `J`/`K`/`↑`/`↓` navigate · `R` reply · `Shift+R` reply-all · `F` forward · `E` Traité · `B` bruit · `Y` router · `H` reporter · `T` activité · `O` dossier · `C` composer · `S` or `/` search · `L` copy link (11.87+) · `Escape` cancel.
 
 The list view is still there under **Boîte de réception (liste)**: filters, group-by, pivot, export and server actions are things a client action does not provide, and there was no reason to lose them.
 
@@ -780,6 +788,30 @@ and signature, without the company wrapper (`mail_layout_redige`). Internal
 recipients and automatic notices keep it. System parameter
 `bf_email.courriel_redige_sans_habillage` set to `0` restores the wrapper.
 
+### A reply stays in its thread (11.89+)
+
+Odoo 18 never sets `In-Reply-To`, and builds `References` from the last
+messages of the *record* it posts on: a reply posted on a contact's record
+cited other exchanges, and Gmail opened it as a new conversation. The composer
+(Reply, Reply all, phone, and the chatter's buttons through
+`bf_email_management_cc_bcc` 1.1+) and API-created drafts
+(`mail.scheduled.message.bf_reponse_a_id`) remember what they answer. At send
+time the chain (root, ancestors read from the *received* headers, the answered
+Message-ID; at most 20 ids and 850 characters, since Odoo never folds these
+headers) is stored on the message (`mail.message.bf_references_reponse`, not
+the context: `mail_post_defer` replays without it) and becomes `In-Reply-To`
+and `References` of the email, its Sent copy and the outgoing `bf.email`. The
+chain is read as the author (and as the sender of a draft); a note, a forward
+or an internal message answers nothing.
+
+### Calendar parts are bounded (11.88+)
+
+Received calendar data is parsed within fixed limits (1 MB and 500 VEVENT per
+part, 2 MB per message), and a VTIMEZONE is kept only when its rules are yearly
+with one month and one day: vobject expands timezone rules as it parses, and a
+forged rule could hold a worker for seconds. Between 512 KB and 1 MB a part still creates the
+event, but its `.ics` is not attached; past 1 MB the part is ignored.
+
 ### Browser extension (11.79+)
 
 Badge and system notifications for Brave/Chrome and Firefox, with the same
@@ -810,6 +842,17 @@ API as the phone, with the same device pairing and bearer token:
   and the client copies it, since an extension origin cannot be registered.
   PKCE and the CSRF token remain required, and both pages warn never to copy
   the code at someone's request (11.77.2).
+- Identities carry `organization` and `reply_to` (11.85), set by their owner
+  only, which the extension copies into Thunderbird; Odoo's own sends ignore
+  them.
+- `GET`/`POST extension/settings` (11.85): the extension's settings follow the
+  person from one workstation to the next (flat object, 8 KB, no secret-looking
+  key).
+- `POST extension/web_session` (11.85): a one-minute, single-use ticket that
+  opens a web session from the device token, so Symbifox opens from
+  Thunderbird without a second sign-in. **Off by default** (Settings → Email);
+  posted only from an extension page, never replaces someone else's session,
+  and dies with its device.
 
 ### Recipients sent to the mobile API (11.77.4)
 
@@ -1155,7 +1198,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-09, this version converts automatically to
+- **Change Date**: on 2028-12-22, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Changelog

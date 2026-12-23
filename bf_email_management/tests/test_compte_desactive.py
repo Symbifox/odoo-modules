@@ -47,6 +47,16 @@ class TestCompteDesactive(MobileApiCase):
                        body="Votre relevé est prêt.", uid="701"),
             account_id=self.wild.id,
         ))
+        # « À répondre » ne compte que les correspondants à qui l'on
+        # a déjà écrit. Cet envoi fait de la banque un correspondant connu, sans
+        # quoi le point de départ ne prouverait rien sur ce dossier.
+        self.env["bf.email"].sudo().create({
+            "subject": "Question à la banque", "email_from": "owner@test.invalid",
+            "email_to": "banque@perso.test", "direction": "out", "status": "read",
+            "source": "chatter", "user_id": self.owner.id,
+            "message_id_header": "<envoi-banque-compte@test.invalid>",
+            "date": "2026-08-01 12:00:00",
+        })
         # Courrier né dans Odoo : aucun compte, il ne doit jamais être emporté.
         self.chatter = BfEmail.create({
             "subject": "Note de chatter",
@@ -123,9 +133,10 @@ class TestCompteDesactive(MobileApiCase):
         self.assertEqual(apres["inbox_active"], avant["inbox_active"] - 1)
         self.assertEqual(apres["unrouted_orphans"],
                          avant["unrouted_orphans"] - 1)
+        # « VIP » a laissé la place à « Clients en attente ».
         for name in ("action_view_awaiting_reply",
                      "action_view_unrouted_orphans",
-                     "action_view_vip_pending"):
+                     "action_view_clients_waiting"):
             domain = getattr(Dash, name)()["domain"]
             self.assertIn(("account_id", "not any", [("active", "=", False)]),
                           domain, name)

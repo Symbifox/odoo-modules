@@ -333,6 +333,14 @@ class MailComposeMessage(models.TransientModel):
             if garde:
                 for values in values_all.values():
                     values["bf_abonnes_retires"] = garde["bf_abonnes_retires"]
+        # Une réponse garde le fil du courriel qu'elle cite. Le champ
+        # descend jusqu'au `mail.message` à l'envoi immédiat, et dort dans le
+        # JSON d'un envoi programmé ou d'un brouillon, dont la liste blanche le
+        # relit au moment de poster.
+        chaine = self._bf_chaine_de_reponse()
+        if chaine:
+            for values in values_all.values():
+                values["bf_references_reponse"] = chaine
         identity = self.bf_identity_id
         if not identity:
             return values_all
@@ -341,6 +349,61 @@ class MailComposeMessage(models.TransientModel):
             if identity.mail_server_id:
                 values["mail_server_id"] = identity.mail_server_id.id
         return values_all
+
+    # ------------------------------------------------------------------
+    # Le courriel auquel on répond
+    # ------------------------------------------------------------------
+    bf_reponse_a_id = fields.Many2one(
+        "bf.email",
+        string="Répond au courriel",
+        readonly=True,
+        ondelete="set null",
+        help="Posé par « Répondre » et « Répondre à tous » : la réponse part "
+             "dans le fil de ce courriel (In-Reply-To, References).",
+    )
+
+    bf_reponse_a_message_id = fields.Many2one(
+        "mail.message",
+        string="Répond au message",
+        readonly=True,
+        ondelete="set null",
+        help="Posé par « Répondre » du chatter (pont bf_email_management_cc_bcc) : "
+             "la réponse part dans le fil de ce message.",
+    )
+
+    @api.model
+    def default_get(self, fields_list):
+        """Un courriel ou un message supprimé entre l'ouverture et l'envoi ne
+        doit pas faire refuser l'envoi par une clé étrangère morte :
+        la réponse part alors hors du fil, comme avant."""
+        valeurs = super().default_get(fields_list)
+        for champ, modele in (("bf_reponse_a_id", "bf.email"),
+                              ("bf_reponse_a_message_id", "mail.message")):
+            ident = valeurs.get(champ)
+            if ident and not self.env[modele].sudo().browse(ident).exists():
+                valeurs[champ] = False
+        return valeurs
+
+    def _bf_chaine_de_reponse(self):
+        """Le fil du courriel ou du message répondu, ``""`` sinon.
+
+        Rien pour une NOTE (elle ne répond à aucun courriel, et si elle notifie
+        un collègue par courriel, ce n'est pas dans le fil du client), ni hors
+        du mode commentaire.
+
+        🔴 Lu SOUS l'usager qui compose : la garde de propriété de ``bf.email``
+        décide. Un identifiant forcé vers le courriel d'un autre ne doit pas
+        recopier ses Message-ID dans nos en-têtes.
+        """
+        self.ensure_one()
+        if self.composition_mode != "comment" or self.subtype_is_log:
+            return ""
+        if self.bf_reponse_a_id:
+            return self.bf_reponse_a_id._bf_chaine_lisible_par(self.env.user)
+        if self.bf_reponse_a_message_id:
+            return self.bf_reponse_a_message_id.with_user(
+                self.env.user)._bf_chaine_de_reponse()
+        return ""
 
     bf_attachment_hint = fields.Char(
         string="Rappel",

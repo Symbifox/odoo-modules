@@ -28,6 +28,7 @@ are deliberately independent — separate tokens, separate registrations — and
 import functools
 import json
 import logging
+import re
 import urllib.parse
 
 import pytz
@@ -40,6 +41,7 @@ from odoo.http import request
 from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 
 from ..models.bf_email_mobile import TOO_LARGE, UPLOAD_SINGLE_MAX
+from ..models.bf_email_mobile_device import WEB_TICKET_SECONDS
 from ..models.push_transport import (
     parse_push_keys,
     safe_push_endpoint,
@@ -93,6 +95,16 @@ def _peremption_locale(env):
 
 
 BASE = "/bf_email_management/mobile/v1"
+# La page qui échange un ticket du poste contre une session web.
+WEB_SESSION_PATH = "/bf_email_management/web_session"
+# Où cette page a le droit de renvoyer : Symbifox lui-même, jamais ailleurs.
+# Un chemin qui commence par /odoo, sans « // » ni barre oblique inverse
+# (un navigateur lit « /odoo\x » et « //x » comme un autre site).
+WEB_SESSION_NEXT = re.compile(r"/odoo(?:[/?#][A-Za-z0-9_\-./?=&%#,:]*)?")
+WEB_SESSION_NEXT_DEFAULT = "/odoo/bf-email"
+# Les pages d'extension qui ont le droit de poster le ticket : Thunderbird
+# (et Firefox) d'abord, Chromium pour une extension de navigateur à venir.
+ORIGINES_EXTENSION = ("moz-extension://", "chrome-extension://")
 API_VERSION = 1
 REDIRECT_SCHEMES_PARAM = "bf_email_management.mobile_redirect_schemes"
 DEFAULT_REDIRECT_SCHEMES = "odooinbox://"
@@ -715,6 +727,33 @@ class BfEmailMobileApi(http.Controller):
             grouped=_grouped(data))
         return _json({"ok": True, "counts": counts})
 
+    @http.route(f"{BASE}/noise", type="http", auth="public", methods=["POST"],
+                csrf=False, save_session=False)
+    @_authed
+    def noise(self, device, **kw):
+        """« Bruit ». ``noise=false`` défait : ce n'est pas du bruit."""
+        data = _body(**kw)
+        Email = request.env["bf.email"]
+        if _flag(data.get("noise", True)):
+            counts = Email.mobile_mark_noise(
+                data.get("email_ids"), grouped=_grouped(data))
+        else:
+            counts = Email.mobile_unmark_noise(
+                data.get("email_ids"), grouped=_grouped(data))
+        return _json({"ok": True, "counts": counts})
+
+    @http.route(f"{BASE}/trash", type="http", auth="public", methods=["POST"],
+                csrf=False, save_session=False)
+    @_authed
+    def trash(self, device, **kw):
+        """« Supprimer » : la corbeille IMAP, refusée sur un courriel
+        classé. « Annuler » repasse par `/handle` à faux : le seul identifiant
+        envoyé suffit (le serveur retrouve le fil jeté), `trashed_ids` aussi."""
+        data = _body(**kw)
+        result = request.env["bf.email"].mobile_trash(
+            data.get("email_ids"), grouped=_grouped(data))
+        return _json({"ok": True, **result})
+
     @http.route(f"{BASE}/snooze", type="http", auth="public", methods=["POST"],
                 csrf=False, save_session=False)
     @_authed
@@ -1082,6 +1121,43 @@ class BfEmailMobileApi(http.Controller):
         return _json(request.env["bf.email"].extension_snooze(
             data.get("email_id")))
 
+    # ── Réglages du poste, d'un poste à l'autre ──────────────
+    @http.route(f"{BASE}/extension/settings", type="http", auth="public",
+                methods=["GET"], csrf=False, save_session=False)
+    @_authed
+    def extension_settings(self, device, **kw):
+        return _json(request.env["bf.email"].extension_settings())
+
+    @http.route(f"{BASE}/extension/settings", type="http", auth="public",
+                methods=["POST"], csrf=False, save_session=False)
+    @_authed
+    def extension_settings_save(self, device, **kw):
+        data = _body(**kw)
+        try:
+            return _json(request.env["bf.email"].extension_settings_save(
+                data.get("settings")))
+        except ValueError as exc:
+            return _json({"error": str(exc)}, 400)
+
+    # ── Session web depuis le jeton ──────────────────────────
+    @http.route(f"{BASE}/extension/web_session", type="http", auth="public",
+                methods=["POST"], csrf=False, save_session=False)
+    @_authed
+    def extension_web_session(self, device, **kw):
+        """Un ticket d'une minute, à usage unique, que le poste poste aussitôt
+        à ``WEB_SESSION_PATH`` pour ouvrir Symbifox sans se reconnecter.
+
+        403 ``disabled`` quand l'instance ne le permet pas : le poste ouvre
+        alors la page de connexion ordinaire, il ne reste pas sur une erreur.
+        """
+        if not request.env["bf.email.mobile.device"]._web_session_enabled():
+            return _json({"error": "disabled"}, 403)
+        return _json({
+            "ticket": device._issue_web_ticket(),
+            "path": WEB_SESSION_PATH,
+            "expires_in": WEB_TICKET_SECONDS,
+        })
+
     # ── Pourriel ─────────────────────────────────────────────
     @http.route(f"{BASE}/report/options", type="http", auth="public",
                 methods=["POST"], csrf=False, save_session=False)
@@ -1166,3 +1242,90 @@ class BfEmailMobileApi(http.Controller):
             "webpush_types": (request.env["bf.email.unifiedpush"]._webpush_types()
                               if webpush else []),
         })
+
+
+def _web_session_next(valeur):
+    """Le chemin de retour s'il est sûr, sinon la boîte."""
+    valeur = str(valeur or "").strip()
+    brut = valeur.lower()
+    # « .. » et ses formes encodées : le préfixe /odoo doit confiner, et
+    # « /odoo/../web/… » en sortirait.
+    if (WEB_SESSION_NEXT.fullmatch(valeur) and "//" not in valeur
+            and "\\" not in valeur and ".." not in valeur
+            and not any(e in brut for e in ("%2e", "%2f", "%5c"))):
+        return valeur
+    return WEB_SESSION_NEXT_DEFAULT
+
+
+class BfEmailWebSession(http.Controller):
+
+    @http.route(WEB_SESSION_PATH, type="http", auth="public",
+                methods=["POST"], csrf=False, sitemap=False)
+    def web_session(self, ticket=None, next=None, **kw):
+        """Échanger le ticket du poste contre une session web.
+
+        POST et non GET : le ticket ne passe ni dans le journal du proxy, ni
+        dans l'historique, ni dans un en-tête Referer. ``csrf=False`` parce que
+        le formulaire vient de la page de l'extension, qui n'a pas de jeton
+        CSRF d'Odoo ; c'est le ticket qui fait foi.
+
+        🔴 Une session DÉJÀ ouverte pour une autre personne n'est jamais
+        remplacée : sans cette règle, un collègue qui ferait poster son propre
+        ticket par le navigateur d'un autre le déconnecterait et le ferait
+        travailler dans son compte à lui. On renvoie simplement à la page
+        demandée, sous la session qui était là.
+
+        Tout refus (réglage éteint, ticket inconnu, périmé, déjà servi, poste
+        révoqué) mène à la page de connexion ordinaire : la personne se
+        connecte comme avant, rien ne reste sur un écran d'erreur.
+        """
+        cible = _web_session_next(next)
+        Device = request.env["bf.email.mobile.device"]
+        # 🔴 Seule une page d'EXTENSION poste ici. Chrome et Edge n'envoient pas le témoin de session
+        # (SameSite Lax par défaut) sur un POST venu d'un autre site : la garde
+        # « session d'autrui » ci-dessous ne voyait alors personne, et un site
+        # qui postait le ticket d'un collègue connectait la victime dans le
+        # compte de ce collègue. Exiger l'origine d'une extension ferme ce
+        # chemin, et toute connexion forcée depuis un site tiers. Sans en-tête
+        # Origin ou avec « null » : refusé aussi, au pire la page de connexion.
+        origine = request.httprequest.headers.get("Origin", "")
+        if not origine.startswith(ORIGINES_EXTENSION):
+            _logger.warning("bf.email : échange de ticket refusé, origine %r.", origine[:80])
+            return request.redirect(
+                "/web/login?redirect=%s" % urllib.parse.quote(cible), local=True)
+        if not Device._web_session_enabled():
+            return request.redirect(
+                "/web/login?redirect=%s" % urllib.parse.quote(cible), local=True)
+        device = Device._redeem_web_ticket(str(ticket or ""))
+        if not device:
+            _logger.info("bf.email : ticket de session web refusé (%s).",
+                         request.httprequest.remote_addr)
+            return request.redirect(
+                "/web/login?redirect=%s" % urllib.parse.quote(cible), local=True)
+        session = request.session
+        uid = device.user_id.id
+        if session.uid and session.uid != uid:
+            _logger.warning(
+                "bf.email : ticket du poste %s (usager %s) présenté dans une "
+                "session déjà ouverte pour l'usager %s ; session gardée.",
+                device.id, uid, session.uid)
+            return request.redirect(cible, local=True)
+        if session.uid != uid:
+            # Ce que fait ``Session.authenticate`` une fois le mot de passe et
+            # le second facteur passés : ``finalize`` pose usager, base,
+            # contexte et jeton de session, et fait tourner l'identifiant de
+            # session à l'enregistrement (aucune fixation possible).
+            session.pre_login = device.user_id.login
+            session.pre_uid = uid
+            session.finalize(request.env)
+            # La session meurt avec le poste : voir ir.http
+            # (`_authenticate_explicit`, bf_email_cadre_navigateur.py).
+            session["bf_email_device_id"] = device.id
+            request.update_env(user=uid)
+            request.env["res.users"].browse(uid)._update_last_login()
+            device._note_web_session()
+            _logger.info(
+                "bf.email : session web ouverte par le jeton du poste %s "
+                "(usager %s, %s).", device.id, uid,
+                request.httprequest.remote_addr)
+        return request.redirect(cible, local=True)

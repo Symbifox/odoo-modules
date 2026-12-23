@@ -292,6 +292,7 @@ class BfEmailRuleCondition(models.Model):
             ("internal", "Interne"),
             ("vendor", "Fournisseur"),
             ("notification", "Notification"),
+            ("monitoring", "Surveillance"),
             ("marketing", "Marketing"),
         ],
         string="Catégorie attendue",

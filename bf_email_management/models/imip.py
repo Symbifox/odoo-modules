@@ -22,6 +22,7 @@ must never interrupt email ingestion.
 
 import base64
 import binascii
+import html as html_mod
 import logging
 import re
 from datetime import date, datetime, timedelta, timezone
@@ -150,19 +151,126 @@ _GOOGLE_REWRITTEN_UID = re.compile(
 )
 
 
+# 🔴 Bornes de ce qu'on donne à lire à vobject. vobject convertit chaque VTIMEZONE DÈS LA
+# LECTURE et déroule ses règles depuis leur DTSTART : un fuseau inventé avec
+# `DTSTART:16010101T000000` et `RRULE:FREQ=DAILY` tient le processus plusieurs
+# secondes, voire des dizaines, `FREQ=WEEKLY` quelques secondes. C'est
+# une boucle de calcul, pas une exception : aucun `try` ne la coupe, et le
+# worker reste pris jusqu'à `limit_time_cpu`. La relève, les rattrapages de
+# montée et la carte d'invitation de l'aperçu passent tous par ici.
+# Sur une boîte réelle, les parties calendrier reçues font moins de 10 Ko, et
+# les règles de tous leurs fuseaux sont `FREQ=YEARLY` avec un seul BYMONTH et un seul BYDAY (INTERVAL au plus),
+# deux sous-composantes par fuseau au plus. C'est ce que produisent Outlook,
+# Google et Apple.
+# ⚠️ Le plafond par partie reste AU-DESSUS de `IMIP_ICS_MAX_OCTETS` (512 Ko) :
+# au-delà, la relève crée quand même l'événement mais ne garde pas le fichier.
+# Le coût d'une grosse partie se borne par le NOMBRE de VEVENT, compté
+# sans rien lire : 1 000 VEVENT se lisent en 0,26 s, 5 000 (823 Ko) en ~1,3 s.
+_CALENDRIER_PARTIE_MAX = 1024 * 1024
+_CALENDRIER_MESSAGE_MAX = 2 * 1024 * 1024
+_CALENDRIER_VEVENT_MAX = 500
+_FUSEAU_BLOC_MAX = 16 * 1024
+_FUSEAU_SOUS_COMPOSANTES_MAX = 20
+_FUSEAU_CLES_ADMISES = frozenset((
+    "FREQ", "BYMONTH", "BYDAY", "BYMONTHDAY", "BYSETPOS", "INTERVAL",
+    "UNTIL", "COUNT", "WKST",
+))
+
+
+def _regle_de_fuseau_sure(valeur):
+    """Une RRULE de VTIMEZONE qui se déroule vite : annuelle, un seul mois,
+    au plus un jour. Tout le reste est écarté."""
+    morceaux = {}
+    for morceau in (valeur or "").strip().split(";"):
+        if "=" not in morceau:
+            return False
+        cle, val = morceau.split("=", 1)
+        morceaux[cle.strip().upper()] = val.strip()
+    if morceaux.get("FREQ", "").upper() != "YEARLY":
+        return False
+    if set(morceaux) - _FUSEAU_CLES_ADMISES or "BYMONTH" not in morceaux:
+        return False
+    return all("," not in morceaux.get(cle, "")
+               for cle in ("BYMONTH", "BYDAY", "BYMONTHDAY", "BYSETPOS"))
+
+
+def _fuseau_sur(bloc):
+    deplie = re.sub(r"\r?\n[ \t]", "", bloc)
+    if len(bloc) > _FUSEAU_BLOC_MAX:
+        return False
+    if len(re.findall(r"(?im)^BEGIN:(?:STANDARD|DAYLIGHT)\b", deplie)) > \
+            _FUSEAU_SOUS_COMPOSANTES_MAX:
+        return False
+    return all(_regle_de_fuseau_sure(regle) for regle in
+               re.findall(r"(?im)^RRULE(?:;[^:\r\n]*)?:(.*)$", deplie))
+
+
+def _sans_fuseau_dangereux(texte):
+    """Le texte, privé des VTIMEZONE dont les règles ne sont pas sûres.
+
+    Un VEVENT qui citait un fuseau retiré se lit comme une heure sans
+    fuseau connu : c'est le sort qu'il avait déjà quand le TZID est inconnu,
+    et rien de mieux n'est dû à un fichier qui a inventé son fuseau.
+
+    ⚠️ Balayage par `find`, pas par expression régulière : `BEGIN:VTIMEZONE.*?
+    END:VTIMEZONE` repart de chaque début sans fin et devient quadratique sur
+    une partie remplie de débuts orphelins. Un VTIMEZONE jamais fermé coupe le
+    texte à son début : vobject n'en aurait rien lu de toute façon."""
+    haut = texte.upper()
+    morceaux, pos = [], 0
+    while True:
+        debut = haut.find("BEGIN:VTIMEZONE", pos)
+        if debut == -1:
+            morceaux.append(texte[pos:])
+            break
+        fin = haut.find("END:VTIMEZONE", debut)
+        morceaux.append(texte[pos:debut])
+        if fin == -1:
+            _logger.warning("bf_email iMIP: VTIMEZONE jamais fermé, fin écartée")
+            break
+        fin += len("END:VTIMEZONE")
+        bloc = texte[debut:fin]
+        if _fuseau_sur(bloc):
+            morceaux.append(bloc)
+        else:
+            _logger.warning("bf_email iMIP: VTIMEZONE écarté, règles hors norme")
+        pos = fin
+    return "".join(morceaux)
+
+
 def _iter_calendar_payloads(msg):
-    """Yield the decoded text of every ``text/calendar`` part in ``msg``."""
+    """Yield the decoded text of every ``text/calendar`` part in ``msg``.
+
+    Bornée (voir ``_CALENDRIER_PARTIE_MAX``) : une partie trop grosse est
+    sautée, la lecture s'arrête passé le total par message, et les VTIMEZONE
+    aux règles hors norme sont retirés avant que vobject ne les déroule."""
+    total = 0
     for part in msg.walk():
         if part.get_content_type() != "text/calendar":
             continue
         payload = part.get_payload(decode=True)
         if not payload:
             continue
+        if len(payload) > _CALENDRIER_PARTIE_MAX:
+            _logger.warning("bf_email iMIP: partie calendrier de %s octets "
+                            "ignorée (plafond %s)", len(payload),
+                            _CALENDRIER_PARTIE_MAX)
+            continue
+        total += len(payload)
+        if total > _CALENDRIER_MESSAGE_MAX:
+            _logger.warning("bf_email iMIP: parties calendrier au-delà de %s "
+                            "octets ignorées", _CALENDRIER_MESSAGE_MAX)
+            return
         charset = part.get_content_charset() or "utf-8"
         try:
-            yield payload.decode(charset, errors="replace")
+            texte = payload.decode(charset, errors="replace")
         except (LookupError, UnicodeDecodeError):
-            yield payload.decode("utf-8", errors="replace")
+            texte = payload.decode("utf-8", errors="replace")
+        if texte.upper().count("BEGIN:VEVENT") > _CALENDRIER_VEVENT_MAX:
+            _logger.warning("bf_email iMIP: partie calendrier ignorée, plus de "
+                            "%s VEVENT", _CALENDRIER_VEVENT_MAX)
+            continue
+        yield _sans_fuseau_dangereux(texte)
 
 
 def calendar_payload_for_uid(msg, uid):
@@ -406,6 +514,78 @@ def _parse_vevent(vevent, method):
         # (COUNTER) ou l'organisateur avec un refus (DECLINECOUNTER).
         "comment": _val("comment"),
     }
+
+
+# Producteurs dont la réponse d'agenda met le mot de l'invité dans le CORPS
+# du courriel, pas dans `COMMENT`. Outlook et Exchange envoient un
+# corps VIDE quand on répond sans rien écrire (« Envoyer la réponse
+# maintenant ») et y mettent le texte tapé sinon (« Modifier la réponse avant
+# l'envoi »). Google, Apple, Nextcloud, Zimbra et Thunderbird remplissent le
+# corps d'un texte automatique et passent le mot par `COMMENT` : leur corps
+# ne dit rien.
+_PRODID_MOT_DANS_LE_CORPS = re.compile(r"microsoft", re.IGNORECASE)
+
+# Espaces que l'éditeur d'Outlook laisse dans un corps « vide ».
+_BLANCS = re.compile(r"[\s\u00a0\u200b\ufeff]+")
+
+
+def _prodid(msg):
+    """Le PRODID de la première partie d'agenda, ou ""."""
+    for text in _iter_calendar_payloads(msg):
+        m = re.search(r"^PRODID:(.*)$", text, re.IGNORECASE | re.MULTILINE)
+        if m:
+            return m.group(1).strip()
+    return ""
+
+
+def _texte_du_corps(msg):
+    """Le texte lisible du courriel, hors partie d'agenda et pièces jointes.
+
+    La partie texte si elle existe, sinon la partie HTML sans ses balises,
+    ses commentaires conditionnels (Outlook) ni ses styles.
+    """
+    texte, html_ = [], []
+    for part in msg.walk():
+        if part.is_multipart() or part.get_content_disposition() == "attachment":
+            continue
+        ctype = part.get_content_type()
+        if ctype not in ("text/plain", "text/html"):
+            continue
+        payload = part.get_payload(decode=True) or b""
+        charset = part.get_content_charset() or "utf-8"
+        try:
+            contenu = payload.decode(charset, errors="replace")
+        except LookupError:
+            contenu = payload.decode("utf-8", errors="replace")
+        (texte if ctype == "text/plain" else html_).append(contenu)
+    if texte:
+        return "\n".join(texte)
+    brut = "\n".join(html_)
+    brut = re.sub(r"(?is)<(style|script|head)\b.*?</\1>", " ", brut)
+    brut = re.sub(r"(?s)<!--.*?-->", " ", brut)
+    brut = re.sub(r"(?s)<[^>]*>", " ", brut)
+    return html_mod.unescape(brut)
+
+
+def mot_tape_dans_le_corps(msg):
+    """Vrai quand une réponse d'agenda Outlook porte du texte tapé.
+
+    L'avis « Accepté : … » se range tout seul quand l'agenda porte
+    la réponse, sauf s'il dit quelque chose de plus. `COMMENT` couvre les
+    autres clients; Outlook, lui, écrit dans le corps. Un corps non vide
+    d'un producteur Microsoft garde donc l'avis en boîte, signature
+    comprise : mieux vaut un avis de trop à ranger qu'un mot perdu.
+    """
+    # ⚠️ Appelé APRÈS le `try` de l'ingestion : une levée ici ferait échouer
+    # la relève du courriel. Dans le doute (courriel illisible), l'avis reste.
+    try:
+        if not _PRODID_MOT_DANS_LE_CORPS.search(_prodid(msg)):
+            return False
+        return bool(_BLANCS.sub("", _texte_du_corps(msg)))
+    except Exception:  # noqa: BLE001 - ne jamais casser la relève
+        _logger.warning("bf_email iMIP: corps de réponse illisible, avis gardé",
+                        exc_info=True)
+        return True
 
 
 def dmarc_failed(msg):

@@ -468,6 +468,9 @@ class BfEmailUnifiedPush(models.AbstractModel):
         """Read/handled elsewhere — drop the notification on the phone."""
         if not owner:
             return
+        # Effacé ici : l'envoi d'après la validation ne le refait pas.
+        self.env.cr.postcommit.data.setdefault(
+            "bf_email.avis_deja_effaces", set()).add(int(email_id))
         self._send(owner, {"type": "mail_clear", "email_id": int(email_id)})
 
     @api.model

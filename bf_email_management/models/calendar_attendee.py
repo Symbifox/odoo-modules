@@ -466,7 +466,15 @@ class CalendarAttendee(models.Model):
         if "x_imip_uid" not in self.env["calendar.event"]._fields:
             return super()._send_mail_to_attendees(
                 mail_template, force_send=force_send)
-        recues = self.filtered(lambda a: a.event_id.x_imip_uid)
+        # `x_imip_organizer` seul compte aussi. Une invitation
+        # acceptée dans un client d'agenda arrive par `bf_dav_server`, qui
+        # consigne l'organisateur externe dans ce champ SANS `x_imip_uid` ; la
+        # lecture de `calendar_nextcloud_sync` fait de même pour un ORGANIZER
+        # externe. Même test que `bf_calendar_invite._bf_est_une_invitation_recue`
+        # (les deux modules ne dépendent pas l'un de l'autre) : les deux
+        # copies doivent répondre la même chose.
+        recues = self.filtered(
+            lambda a: a.event_id.x_imip_uid or a.event_id.x_imip_organizer)
         if not recues:
             return super()._send_mail_to_attendees(
                 mail_template, force_send=force_send)

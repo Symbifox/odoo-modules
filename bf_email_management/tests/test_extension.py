@@ -555,8 +555,10 @@ class TestExtensionThunderbird(HttpCase):
         """Le modèle porte `mail_server_id`, et un serveur sortant traîne des
         identifiants. La charge ne rend que ce qui s'affiche dans un courriel."""
         self._poser_identite(self.owner, "avec-serveur@test.invalid")
+        # L'organisation et l'adresse de réponse s'affichent dans les
+        # en-têtes d'un courriel, comme le nom ; elles ne sont pas des secrets.
         permises = {"id", "email", "email_normalized", "name",
-                    "signature_html", "is_default"}
+                    "signature_html", "is_default", "organization", "reply_to"}
         for identite in self._identites().json()["identities"]:
             self.assertEqual(set(identite) - permises, set(),
                              "une clé de trop dans la charge des identités")

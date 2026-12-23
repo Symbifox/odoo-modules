@@ -12,11 +12,14 @@ reprendre, mais on peut lire où la rangée visée est classée et y rediriger l
 message. Une réécriture de route, pas un second envoi.
 """
 
+import ast
 import logging
 
 from markupsafe import Markup
 
 from odoo import api, models
+
+from . import fil_de_reponse
 
 _logger = logging.getLogger(__name__)
 
@@ -38,6 +41,49 @@ class MailThread(models.AbstractModel):
         """
         return super()._get_notify_valid_parameters() | {
             "bf_notify_explicit_only", "bf_abonnes_retires"}
+
+    # ------------------------------------------------------------------
+    # Une réponse reste dans le fil du courriel qu'elle cite
+    # ------------------------------------------------------------------
+    def _get_message_create_valid_field_names(self):
+        """``message_notify`` n'accepte que les champs de cette liste."""
+        return super()._get_message_create_valid_field_names() | {
+            "bf_references_reponse"}
+
+    def _notify_by_email_get_base_mail_values(self, message, additional_values=None):
+        """``In-Reply-To`` et ``References`` du courriel cité, quand l'envoi l'a retenu.
+
+        🔴 Le noyau ne pose jamais d'``In-Reply-To``, et son ``References`` est
+        fait des trois derniers messages publics de la FICHE. Une réponse postée
+        sur la fiche d'un contact citait d'autres échanges du dossier, et Gmail
+        l'ouvrait en nouvelle conversation.
+
+        Le propre Message-ID du message reste en queue du ``References``, comme
+        le fait le noyau : c'est le repli de la passerelle quand un serveur
+        réécrit l'``In-Reply-To`` de la réponse qui nous reviendra.
+        """
+        valeurs = super()._notify_by_email_get_base_mail_values(
+            message, additional_values=additional_values)
+        chaine = fil_de_reponse.ids_surs(message.sudo().bf_references_reponse)
+        if not chaine:
+            return valeurs
+        propre = fil_de_reponse.ids_surs(message.sudo().message_id)
+        valeurs["references"] = " ".join(
+            chaine + [m for m in propre[:1] if m not in chaine])
+        entetes = {}
+        if valeurs.get("headers"):
+            try:
+                entetes = ast.literal_eval(valeurs["headers"])
+            except (ValueError, SyntaxError):
+                entetes = None
+            if not isinstance(entetes, dict):
+                # Ne jamais jeter le Return-Path du noyau pour poser le nôtre.
+                _logger.warning("En-têtes illisibles sur le message %s : "
+                                "In-Reply-To non posé", message.id)
+                return valeurs
+        entetes["In-Reply-To"] = chaine[-1]
+        valeurs["headers"] = repr(entetes)
+        return valeurs
 
     def _notify_thread(self, message, msg_vals=False, **kwargs):
         """Faire suivre la portée de la garde jusqu'au RENVOI différé.

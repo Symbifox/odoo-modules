@@ -47,7 +47,7 @@ Interrupteur : le paramètre système ``bf_email_management.extension_frame`` à
 import logging
 import re
 
-from odoo import api, fields, models
+from odoo import api, fields, http, models
 from odoo.exceptions import AccessError, ValidationError
 from odoo.http import request
 
@@ -156,6 +156,37 @@ class BfEmailMobileDeviceCadre(models.Model):
 
 class IrHttpCadreNavigateur(models.AbstractModel):
     _inherit = "ir.http"
+
+    @classmethod
+    def _authenticate_explicit(cls, auth):
+        """Une session web ouverte par le jeton d'un poste meurt avec
+        lui. Révoquer l'appareil (« Mes appareils », Dissocier, ou 90 jours
+        sans appel) déconnecte aussi le navigateur qu'il avait connecté ; sans
+        ceci, la session vivait sa vie de session Odoo ordinaire, prolongée à
+        chaque clic, et la révocation ne fermait rien.
+
+        Les sessions ouvertes par mot de passe ne portent pas la clé : une
+        requête de plus seulement pour les autres."""
+        session = getattr(request, "session", None)
+        poste = session.get("bf_email_device_id") if session is not None else None
+        if poste and session.uid is not None:
+            vivant = False
+            try:
+                with request.env.cr.savepoint(flush=False):
+                    vivant = request.env["bf.email.mobile.device"]._web_session_device_alive(poste)
+            except Exception:  # colonne absente pendant une montée, etc.
+                _logger.warning("bf_email_management : poste %s non vérifié", poste, exc_info=True)
+                vivant = True
+            if not vivant:
+                _logger.info("bf.email : session web du poste révoqué %s fermée.", poste)
+                # Effacée sur disque TOUT DE SUITE : la requête lève ensuite
+                # (route authentifiée) et Odoo n'enregistre pas la session
+                # d'une requête en erreur. Sans ceci le fichier gardait
+                # l'usager, et un appareil réactivé la ressuscitait.
+                http.root.session_store.delete(session)
+                session.logout(keep_db=True)
+                request.env = api.Environment(request.env.cr, None, session.context)
+        return super()._authenticate_explicit(auth)
 
     @classmethod
     def _post_dispatch(cls, response):
