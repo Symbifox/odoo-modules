@@ -17,6 +17,16 @@ Public self-service booking pages, extending the Symbifox booking core
   automatic assignment still leaves them to answer. After *Schedule* on a slot
   that does not fall on the minute (20 minutes), the event keeps the end drawn in
   the calendar while the client's `.ics` carries the booking's end, 12 s earlier.
+- **A manager's override holds after the fact, not on creation.** A booking
+  manager may place a booking outside the offered hours or on a taken slot by
+  changing its time on the form or dragging it in the calendar. A single API call
+  that creates several booking events is now checked once the whole batch is in
+  place: two events at the same time for the same person no longer go through. A
+  batch import of dated bookings, in automatic assignment and at the same time, is
+  refused as a whole; two separate calls still go through. Writing the time of
+  several bookings at once keeps the override (it is a move). A booking the manager
+  placed on a taken slot can be saved again (add a participant, rename it); it was
+  refused since 18.0.3.3.3, even to the manager. Confirming it is still refused.
 - **Cancelling keeps the calendar entry.** A cancelled booking used to have its
   `calendar.event` deleted, and the reason was real: an event left behind kept
   blocking the slot, so the same resource combination answered "no availability"

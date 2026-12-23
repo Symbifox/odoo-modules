@@ -100,7 +100,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_agreement_process` | Service agreements and process maps | 18.0.1.0.1 | BUSL-1.1 | Link a service agreement to the client's process maps it covers, and a mandate risk to the process it threatens |
 | `bf_agreement_sign` | Service agreements signed with bf_sign | 18.0.1.0.1 | BUSL-1.1 | Send a service agreement for electronic signature, and mark it signed when the client signs |
 | `bf_ai_bridge` | AI Bridge (socket transport) | 18.0.1.2.0 | LGPL-3 | The single transport to the AI bridge service |
-| `bf_appointment` | Symbifox Appointment | 18.0.3.3.3 | BUSL-1.1 | Self-service public booking pages (extends the booking core, `bf_booking`) |
+| `bf_appointment` | Symbifox Appointment | 18.0.3.3.4 | BUSL-1.1 | Self-service public booking pages (extends the booking core, `bf_booking`) |
 | `bf_appointment_google_meet` | Symbifox Appointment — Google Meet | 18.0.1.1.1 | LGPL-3 | Adds Google Meet as a videoconference provider on appointment types. The Meet is attached to the host's own Google Calendar event; Nextcloud Talk is the fallback. |
 | `bf_appointment_meeting` | Symbifox Appointment Agenda | 18.0.1.2.0 | BUSL-1.1 | Creates the meeting agenda when an appointment is booked, and hands the booker its link |
 | `bf_appointment_poll` | Symbifox Appointment Polls | 18.0.1.20.1 | BUSL-1.1 | Availability polling: propose slots, collect answers, book the meeting |

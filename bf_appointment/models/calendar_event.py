@@ -35,6 +35,33 @@ class CalendarEvent(models.Model):
         for evenement in self:
             evenement.bf_booking_count = compte.get(evenement.id, 0)
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Rejouer les disponibilités sur ce qui vient de naître.
+
+        bf_booking contrôle chaque réservation à la naissance de SON événement,
+        et ne lui ajoute la personne de la combinaison qu'ensuite, à la
+        synchronisation. Quand un seul appel fait naître plusieurs événements
+        (API), le contrôle du deuxième ne voit donc pas la personne déjà prise
+        par le premier. Les écritures de la synchronisation, elles, passent
+        par la porte « agenda » ci-dessous, qui dispense un gestionnaire : la
+        même conseillère était réservée deux fois à la même heure (mesuré en
+        attribution automatique ; à la main, 18.0.3.3.3 refusait par effet de
+        bord).
+
+        Le contrôle est donc rejoué une fois tout le lot synchronisé, dans le
+        contexte de l'APPELANT. Une création n'y porte pas le drapeau d'un
+        déplacement, et la règle de `_bf_moved_by_staff` s'applique : un
+        compte gestionnaire qui crée ne passe pas outre. Sauf la porte « fiche »
+        : un gestionnaire qui écrit l'heure d'une réservation sans événement le
+        fait naître ici, avec le drapeau, et garde son passe-droit.
+        """
+        evenements = super().create(vals_list)
+        reservations = evenements.sudo().resource_booking_ids
+        if reservations:
+            reservations._check_scheduling()
+        return evenements
+
     def write(self, vals):
         """Porte « agenda » d'un déplacement par l'équipe.
 
@@ -42,9 +69,22 @@ class CalendarEvent(models.Model):
         changer son heure dans la fiche : même passe-droit pour un
         gestionnaire, même refus motivé pour les autres. Le drapeau est lu par
         `resource.booking._bf_moved_by_staff`.
+
+        🔴 Les écritures de la SYNCHRONISATION d'une réservation, faites par un
+        gestionnaire, le portent aussi, heure écrite ou non.
+        Elles réécrivent `resource_booking_ids`, ce qui rejoue le contrôle.
+        Jusqu'en 18.0.3.3.2, elles écrivaient toujours l'heure et passaient par
+        ici. Depuis 18.0.3.3.3, l'heure ne part plus quand elle ne bouge pas :
+        une réservation qu'un gestionnaire avait placée sur un créneau pris
+        refusait ensuite tout enregistrement (un participant, un titre), même
+        au gestionnaire. Une création ne s'en sert pas pour passer outre :
+        `create` ci-dessus rejoue le contrôle après la synchronisation.
         """
         if (
-            {"start", "stop", "duration", "start_date", "stop_date"} & set(vals)
+            (
+                {"start", "stop", "duration", "start_date", "stop_date"} & set(vals)
+                or self.env.context.get("syncing_booking_ids")
+            )
             and self.sudo().resource_booking_ids
             and self.env["resource.booking"]._bf_is_staff_user()
         ):

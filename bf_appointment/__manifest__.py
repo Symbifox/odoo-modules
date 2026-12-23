@@ -615,7 +615,15 @@
     #   l'agenda). `calendar.event.write` remettait l'organisatrice (la personne assignée)
     #   « à répondre » à chaque synchronisation. Un vrai déplacement la remet à répondre ;
     #   en attribution automatique, une personne qui change à la même heure aussi.
-    "version": "18.0.3.3.3",
+    # 18.0.3.3.4 : le passe-droit d'un gestionnaire, par lot et après coup.
+    #   (1) `calendar.event.create` rejoue le contrôle des disponibilités une fois le lot
+    #   synchronisé, dans le contexte de l'appelant : un seul appel d'API qui faisait naître
+    #   deux événements à la même heure réservait deux fois la même personne (attribution
+    #   automatique). La porte « fiche » garde son passe-droit. (2) Régression de 3.3.3 : la
+    #   porte « agenda » pose aussi le drapeau sur les écritures de SYNCHRONISATION d'un
+    #   gestionnaire. Une réservation placée par lui sur un créneau pris refusait ensuite
+    #   tout enregistrement, même le sien.
+    "version": "18.0.3.3.4",
     "category": "Appointments",
     "summary": "Public self-service booking pages extending the Symbifox booking core",
     'author': 'Les services de consultation Blue Fox, Inc.',
