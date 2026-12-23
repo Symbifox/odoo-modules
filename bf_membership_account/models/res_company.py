@@ -13,15 +13,16 @@ class ResCompany(models.Model):
     _inherit = "res.company"
 
     membership_charity_number = fields.Char(
-        string="Numéro d'enregistrement (organisme de bienfaisance)",
-        help="Le numéro attribué par l'ARC, de la forme 123456789 RR 0001. Imprimé "
-             "sur chaque reçu fiscal de cotisation.",
+        string="Registration Number (Charity)",
+        help="The number assigned by the CRA, in the form 123456789 RR "
+             "0001. Printed on every membership fee tax receipt.",
     )
     membership_receipt_signer = fields.Char(
-        string="Personne autorisée à signer les reçus",
-        help="Une personne responsable désignée par l'organisme (art. 3501 du Règlement).",
+        string="Person Authorized to Sign Receipts",
+        help="A responsible person designated by the organization (s. "
+             "3501 of the Regulations).",
     )
-    membership_receipt_signer_title = fields.Char(string="Titre de la personne autorisée")
+    membership_receipt_signer_title = fields.Char(string="Signatory Title")
     # 🔴 Réservée au responsable des membres et à l'administration, qui la
     # pose dans les réglages : sans `groups`, la route `/web/image` la sert à
     # quiconque peut lire la société, inconnu compris, et une signature
@@ -30,9 +31,11 @@ class ResCompany(models.Model):
     membership_receipt_signature = fields.Image(
         string="Signature", max_width=600, max_height=200,
         groups="base.group_system,bf_membership.group_membership_manager",
-        help="Image de la signature. Sans image, le reçu laisse une ligne à signer à la main.",
+        help="Signature image. Without an image, the receipt leaves a "
+             "line to be signed by hand.",
     )
     membership_receipt_place = fields.Char(
-        string="Lieu de délivrance des reçus",
-        help="La localité où les reçus sont délivrés. À défaut, la ville de la société.",
+        string="Receipt Place of Issue",
+        help="The locality where receipts are issued. Defaults to the "
+             "company's city.",
     )

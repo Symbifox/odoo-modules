@@ -7,7 +7,7 @@
           membre.
         -->
         <record id="rule_membership_receipt_company" model="ir.rule">
-            <field name="name">Reçu fiscal de cotisation : société</field>
+            <field name="name">Membership tax receipt: company</field>
             <field name="model_id" ref="model_bf_membership_receipt"/>
             <field name="domain_force">[('company_id', 'in', company_ids)]</field>
             <field name="global" eval="True"/>

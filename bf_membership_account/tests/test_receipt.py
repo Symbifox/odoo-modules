@@ -57,14 +57,14 @@ class TestReceipt(MembershipAccountCase):
         self.assertEqual(receipt.eligible_amount, 70.0)
         self.assertEqual(receipt.date_received, self._day(days=-2))
         html = self._render_receipt(receipt)
-        for text in ("Reçu officiel aux fins de l'impôt sur le revenu",
+        for text in ("Official receipt for income tax purposes",
                      self.company.name, "12, rue des Essais",
                      "123456789 RR 0001", receipt.name, "Ville-Essai",
                      "Alice Essai", "1, rue Alice",
                      "Abonnement à la revue", "Claire Trésorière",
-                     "Agence du revenu du Canada", "canada.ca/organismes-bienfaisance-dons"):
+                     "Canada Revenue Agency", "canada.ca/charities-giving"):
             self.assertIn(text, html, "Mention absente du reçu : %s" % text)
-        self.assertNotIn("DUPLICATA", html)
+        self.assertNotIn("DUPLICATE", html)
         self._assert_nothing_sent(self.alice)
 
     def test_second_delivery_is_a_duplicate_with_the_same_number(self):
@@ -73,7 +73,7 @@ class TestReceipt(MembershipAccountCase):
         again = self._issue(receipt.membership_id)
         self.assertEqual(again, receipt, "Un seul reçu par cotisation.")
         html = self._render_receipt(receipt)
-        self.assertIn("DUPLICATA", html)
+        self.assertIn("DUPLICATE", html)
         self.assertIn(receipt.name, html)
         self.assertEqual(receipt.delivery_count, 2)
 
@@ -152,11 +152,11 @@ class TestReceipt(MembershipAccountCase):
         self.assertEqual(len(replacement), 1)
         self.assertNotEqual(replacement.name, original.name)
         html = self._render_receipt(replacement)
-        self.assertIn("annule et remplace le reçu n°", html)
+        self.assertIn("cancels and replaces receipt No.", html)
         self.assertIn(original.name, html)
-        self.assertNotIn("DUPLICATA", html)
+        self.assertNotIn("DUPLICATE", html)
         cancelled_copy = self._render_receipt(original)
-        self.assertIn("ANNULÉ", cancelled_copy)
+        self.assertIn("CANCELLED", cancelled_copy)
 
     def test_reversed_payment_blocks_duplicates(self):
         membership = self._paid(self.alice)
@@ -268,7 +268,7 @@ class TestReceipt(MembershipAccountCase):
         self.assertEqual(membership.payment_state, "paid")
         with self.assertRaises(UserError) as caught:
             membership.with_user(self.agent).action_issue_receipt()
-        self.assertIn("facture de cotisation seule", str(caught.exception))
+        self.assertIn("fee-only invoice", str(caught.exception))
         self.assertFalse(self.env["bf.membership.receipt"].search([]))
 
     def test_receipt_refused_when_the_fee_line_was_changed(self):
@@ -294,7 +294,7 @@ class TestReceipt(MembershipAccountCase):
                 self.assertEqual(membership.payment_state, "paid")
                 with self.assertRaises(UserError) as caught:
                     membership.with_user(self.agent).action_issue_receipt()
-                self.assertIn("facture de cotisation seule", str(caught.exception))
+                self.assertIn("fee-only invoice", str(caught.exception))
         self.assertFalse(self.env["bf.membership.receipt"].search([]))
 
     # ------------------------------------------------------------------
@@ -305,7 +305,7 @@ class TestReceipt(MembershipAccountCase):
         self.assertEqual(membership.payment_state, "paid", "Odoo tient la facture pour payée.")
         with self.assertRaises(UserError) as caught:
             membership.with_user(self.agent).action_issue_receipt()
-        self.assertIn("argent reçu", str(caught.exception))
+        self.assertIn("money received", str(caught.exception))
         self.assertFalse(membership.receipt_ids)
 
     def test_receipt_refused_after_a_written_off_difference(self):
@@ -446,7 +446,7 @@ class TestReceipt(MembershipAccountCase):
     @staticmethod
     def _missing(caught):
         """La liste de ce qui manque, à la fin du message de refus."""
-        return str(caught.exception).rsplit(" : ", 1)[-1]
+        return str(caught.exception).rsplit(": ", 1)[-1]
 
     def test_agent_cannot_cancel_a_manual_payment_receipt(self):
         """Annuler un reçu, c'est le même cercle que le délivrer : hors facture,
@@ -497,10 +497,10 @@ class TestReceipt(MembershipAccountCase):
         original = {"street": self.company.street, "city": self.company.city, "zip": self.company.zip,
                     "country_id": self.company.country_id.id}
         cases = [
-            ({"zip": False}, "le code postal"),
-            ({"street": False}, "la rue"),
-            ({"country_id": self.env.ref("base.us").id}, "le pays (Canada)"),
-            ({"city": False}, "le lieu de délivrance"),
+            ({"zip": False}, "the postal code"),
+            ({"street": False}, "the street"),
+            ({"country_id": self.env.ref("base.us").id}, "the country (Canada)"),
+            ({"city": False}, "the place of issue"),
         ]
         for vals, missing in cases:
             with self.subTest(missing=missing):
@@ -512,7 +512,7 @@ class TestReceipt(MembershipAccountCase):
         self.company.write({"city": False, "membership_receipt_place": "Ville-Essai"})
         with self.assertRaises(UserError) as caught:
             membership.with_user(self.manager).action_issue_receipt()
-        self.assertEqual(self._missing(caught), "la ville.")
+        self.assertEqual(self._missing(caught), "the city.")
         self.assertFalse(self.env["bf.membership.receipt"].search([]))
 
     def test_html_preview_is_not_a_delivery(self):
@@ -522,11 +522,11 @@ class TestReceipt(MembershipAccountCase):
         preview, _type = report._render_qweb_html("bf_membership_account.report_membership_receipt", receipt.ids)
         self._commit_like()
         self.assertEqual(receipt.delivery_count, 0)
-        self.assertIn("APERÇU", preview.decode() if isinstance(preview, bytes) else preview)
+        self.assertIn("PREVIEW", preview.decode() if isinstance(preview, bytes) else preview)
         html = self._render_receipt(receipt)
         self.assertEqual(receipt.delivery_count, 1)
-        self.assertNotIn("DUPLICATA", html)
-        self.assertNotIn("APERÇU", html)
+        self.assertNotIn("DUPLICATE", html)
+        self.assertNotIn("PREVIEW", html)
 
 
 @tagged("post_install", "-at_install", "bf_membership_account")

@@ -338,7 +338,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_meeting_privacy` | Rencontres — Pont vie privée (Loi 25) | 18.0.1.2.0 | BUSL-1.1 | Déclarer au registre des traitements ce que les comptes rendus collectent, rendre les rencontres classifiables, et poser une règle de conservation sur les transcriptions et les enregistrements |
 | `bf_meeting_timer` | Chronomètre de rencontre | 18.0.1.7.0 | BUSL-1.1 | The real time each agenda topic actually took, and the projected end of the meeting while it is still running. |
 | `bf_membership` | Membres | 18.0.1.0.8 | BUSL-1.1 | The member register of an association, a non-profit or a federation: categories, memberships, renewals and delegates, without depending on an invoice |
-| `bf_membership_account` | Membres : facturation et reçus fiscaux | 18.0.1.0.3 | BUSL-1.1 | Invoices the membership fee in Odoo, follows its payment on the membership, and issues a registered charity's partial tax receipt for money actually received |
+| `bf_membership_account` | Membres : facturation et reçus fiscaux | 18.0.1.1.0 | BUSL-1.1 | Invoices the membership fee in Odoo, follows its payment on the membership, and issues a registered charity's partial tax receipt for money actually received |
 | `bf_membership_assembly` | Membres : AGA et votes | 18.0.1.0.4 | BUSL-1.1 | General meetings of members: notice within the legal delays, voters fixed at a record date, attendance, quorum, proxies, show-of-hands or secret-ballot votes |
 | `bf_membership_assembly_governance` | Membres : AGA et registre corporatif | 18.0.1.0.2 | BUSL-1.1 | A proposal adopted at a members' meeting is entered in the corporate governance resolution register, frozen as voted |
 | `bf_membership_portal` | Membres : portail, adhésion en ligne et répertoire | 18.0.1.2.5 | BUSL-1.1 | The member's portal: membership, renewal and online payment, membership card; a public application form and an opt-in member directory |
@@ -365,7 +365,7 @@ Install one of these meta-modules to pull in a coherent set in a single click:
 | `bf_onboarding_base` | Symbifox Onboarding Foundation | 18.0.2.3.1 | LGPL-3 | Shared helpers for Symbifox per-module onboarding panels. |
 | `bf_org_chart` | Organigrammes : le moteur de dessin | 18.0.1.2.0 | BUSL-1.1 | Une géométrie, deux rendus : l'organigramme à l'écran et le même en PDF |
 | `bf_org_chart_ownership` | Organigramme de détention | 18.0.1.1.0 | BUSL-1.1 | Qui détient quoi, pour quelle part, et le dessin qui va avec |
-| `bf_org_chart_people` | Organigramme des personnes | 18.0.1.1.1 | BUSL-1.1 | Qui relève de qui, sur les contacts, avec le dessin et son PDF |
+| `bf_org_chart_people` | Organigramme des personnes | 18.0.1.2.0 | BUSL-1.1 | Qui relève de qui, sur les contacts, avec le dessin et son PDF |
 | `bf_otp` | Symbifox OTP | 18.0.12.3.3 | LGPL-3 | One-time-code vault whose server can read no seed: encryption and code generation happen in the browser |
 | `bf_outreach` | Campagnes de démarchage | 18.0.1.5.3 | BUSL-1.1 | Track call, email and letter outreach campaigns, with a follow-up cadence per channel |
 | `bf_outreach_appointment` | Démarchage — rendez-vous | 18.0.1.1.2 | BUSL-1.1 | A confirmed booking logs a meeting and advances the outreach target on its own |

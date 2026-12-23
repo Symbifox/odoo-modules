@@ -31,10 +31,12 @@ class ResPartner(models.Model):
                 # Sans le rôle Membres : un refus neutre, qui ne dit pas pourquoi.
                 self._refuse_membership_change()
             raise UserError(_(
-                "%s : une facture de cotisation validée porte son adhésion. Le rattacher à une "
-                "entreprise ou à une société mère, ou changer son partenaire commercial, rendrait la "
-                "facture lisible et payable au portail de cette entreprise, et le reçu fiscal "
-                "impossible. Renversez d'abord la facture par un avoir, ou annulez-la.",
+                "%s: a validated membership fee invoice carries its "
+                "membership. Linking it to a company or a parent company, "
+                "or changing its commercial partner, would make the "
+                "invoice readable and payable on that company's portal, "
+                "and the tax receipt impossible. First reverse the "
+                "invoice with a credit note, or cancel it.",
                 moved[:1].name))
         return res
 

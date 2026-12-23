@@ -90,16 +90,19 @@ class AccountMove(models.Model):
         self.ensure_one()
         receivable = self.line_ids.filtered(lambda l: l.account_id.account_type == "asset_receivable")
         if receivable.matched_debit_ids:
-            return 0.0, _("un mouvement inverse est lettré à la facture")
+            return 0.0, _("a reverse entry is reconciled with the invoice")
         cash = 0.0
         for partial in receivable.matched_credit_ids:
             if not partial.credit_move_id.move_id._bf_membership_cash_lines_only():
-                return 0.0, _("le lettrage porte une radiation, un escompte, une différence de change ou un avoir")
+                return 0.0, _("the reconciliation includes a write-off, "
+                              "an early payment discount, an exchange "
+                              "difference or a credit note")
             cash += partial.amount
         for payment in self.matched_payment_ids.filtered(
                 lambda p: not p.move_id and p.state in ("in_process", "paid")):
             if payment.payment_type != "inbound" or payment.invoice_ids != self:
-                return 0.0, _("un paiement sans pièce comptable couvre aussi d'autres factures")
+                return 0.0, _("a payment without a journal entry also "
+                              "covers other invoices")
             cash += abs(payment.amount_company_currency_signed)
         return self.company_id.currency_id.round(cash), None
 

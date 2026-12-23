@@ -6,17 +6,17 @@
         <field name="arch" type="xml">
             <form>
                 <p class="text-muted">
-                    Le reçu reste au registre, marqué « annulé ». Le reçu de remplacement porte son
-                    propre numéro et nomme celui qu'il remplace.
+                    The receipt stays in the register, marked “cancelled”. The replacement receipt carries its
+                    own number and names the one it replaces.
                 </p>
                 <group>
                     <field name="receipt_id"/>
-                    <field name="reason" placeholder="Reçu perdu, adresse erronée, cotisation remboursée"/>
+                    <field name="reason" placeholder="Lost receipt, wrong address, fee refunded"/>
                     <field name="replace"/>
                 </group>
                 <footer>
-                    <button name="action_confirm" type="object" string="Confirmer" class="btn-primary"/>
-                    <button special="cancel" string="Fermer"/>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button special="cancel" string="Close"/>
                 </footer>
             </form>
         </field>

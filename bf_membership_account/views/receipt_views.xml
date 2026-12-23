@@ -26,8 +26,8 @@
         <field name="arch" type="xml">
             <form create="0" delete="0" edit="0">
                 <header>
-                    <button name="action_print" type="object" string="Imprimer" class="btn-primary"/>
-                    <button name="action_cancel_wizard" type="object" string="Annuler ou remplacer"
+                    <button name="action_print" type="object" string="Print" class="btn-primary"/>
+                    <button name="action_cancel_wizard" type="object" string="Cancel or Replace"
                             invisible="state != 'issued'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
@@ -36,13 +36,14 @@
                         <h1><field name="name"/></h1>
                     </div>
                     <group>
-                        <group string="Membre">
+                        <group string="Member">
                             <field name="membership_id"/>
                             <field name="partner_id"/>
                             <field name="donor_name"/>
                             <field name="donor_address"/>
+                            <field name="lang_name"/>
                         </group>
-                        <group string="Montants">
+                        <group string="Amounts">
                             <field name="gift_amount"/>
                             <field name="advantage_amount"/>
                             <field name="advantage_description"/>
@@ -50,7 +51,7 @@
                             <field name="eligible_amount"/>
                             <field name="currency_id" invisible="1"/>
                         </group>
-                        <group string="Délivrance">
+                        <group string="Issuance">
                             <field name="date_received"/>
                             <field name="date_issued"/>
                             <field name="place"/>
@@ -58,7 +59,7 @@
                             <field name="replaces_id" invisible="not replaces_id"/>
                             <field name="replaced_by_ids" widget="many2many_tags" invisible="not replaced_by_ids"/>
                         </group>
-                        <group string="Organisme">
+                        <group string="Organization">
                             <field name="org_name"/>
                             <field name="org_address"/>
                             <field name="registration_number"/>
@@ -66,7 +67,7 @@
                             <field name="signer_title"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
-                        <group string="Annulation" invisible="state != 'cancelled'">
+                        <group string="Cancellation" invisible="state != 'cancelled'">
                             <field name="cancel_date"/>
                             <field name="cancel_reason"/>
                         </group>
@@ -84,24 +85,24 @@
             <search>
                 <field name="name"/>
                 <field name="partner_id"/>
-                <filter name="issued" string="Délivrés" domain="[('state', '=', 'issued')]"/>
-                <filter name="cancelled" string="Annulés" domain="[('state', '=', 'cancelled')]"/>
+                <filter name="issued" string="Issued Receipts" domain="[('state', '=', 'issued')]"/>
+                <filter name="cancelled" string="Cancelled Receipts" domain="[('state', '=', 'cancelled')]"/>
                 <separator/>
-                <filter name="date_issued" string="Date de délivrance" date="date_issued"/>
-                <group expand="0" string="Regrouper par">
-                    <filter name="group_year" string="Année" context="{'group_by': 'date_issued:year'}"/>
+                <filter name="date_issued" string="Date of Issue" date="date_issued"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_year" string="Year" context="{'group_by': 'date_issued:year'}"/>
                 </group>
             </search>
         </field>
     </record>
 
     <record id="action_membership_receipt" model="ir.actions.act_window">
-        <field name="name">Reçus fiscaux</field>
+        <field name="name">Tax Receipts</field>
         <field name="res_model">bf.membership.receipt</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Aucun reçu fiscal</p>
-            <p>Un reçu se délivre depuis une adhésion payée d'une catégorie qui donne un reçu fiscal.</p>
+            <p class="o_view_nocontent_smiling_face">No tax receipt</p>
+            <p>A receipt is issued from a paid membership in a category that gives a tax receipt.</p>
         </field>
     </record>
 </odoo>

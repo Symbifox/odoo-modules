@@ -13,14 +13,14 @@ class MembershipReceiptCancel(models.TransientModel):
     """
 
     _name = "bf.membership.receipt.cancel"
-    _description = "Annuler ou remplacer un reçu fiscal"
+    _description = "Cancel or Replace a Tax Receipt"
 
-    receipt_id = fields.Many2one("bf.membership.receipt", string="Reçu", required=True, readonly=True)
-    reason = fields.Char(string="Motif", required=True)
+    receipt_id = fields.Many2one("bf.membership.receipt", string="Receipt", required=True, readonly=True)
+    reason = fields.Char(string="Reason", required=True)
     replace = fields.Boolean(
-        string="Délivrer un reçu de remplacement", default=True,
-        help="Un reçu neuf, à son propre numéro, qui nomme le reçu annulé. Décochez "
-             "si la cotisation a été remboursée.",
+        string="Issue a Replacement Receipt", default=True,
+        help="A new receipt, with its own number, that names the "
+             "cancelled receipt. Uncheck if the fee was refunded.",
     )
 
     def action_confirm(self):

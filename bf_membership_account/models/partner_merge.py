@@ -31,7 +31,9 @@ class MergePartnerAutomatic(models.TransientModel):
         for src in (partners - dst).sudo():
             if src._invoiced_members() and dst.sudo()._ancestry() != src._ancestry():
                 raise UserError(_(
-                    "« %(src)s » porte une facture de cotisation validée : la fusionner dans « %(dst)s », "
-                    "rattaché ailleurs, ferait passer la facture sous un autre partenaire commercial ou "
-                    "d'autres parents, lisible à leur portail. Renversez d'abord la facture par un "
-                    "avoir, ou gardez le contact facturé.", src=src.display_name, dst=dst.display_name))
+                    "“%(src)s” carries a validated membership fee "
+                    "invoice: merging it into “%(dst)s”, linked "
+                    "elsewhere, would move the invoice under another "
+                    "commercial partner or other parents, readable on "
+                    "their portal. First reverse the invoice with a "
+                    "credit note, or keep the invoiced contact.", src=src.display_name, dst=dst.display_name))

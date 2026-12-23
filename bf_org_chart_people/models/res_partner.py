@@ -18,25 +18,25 @@ class ResPartner(models.Model):
 
     manager_id = fields.Many2one(
         "res.partner",
-        string="Supérieur immédiat",
+        string="Reports to",
         index=True,
         ondelete="set null",
         domain="[('is_company', '=', False)]",
-        help="La personne dont ce contact relève. Distinct de « Société », "
-             "qui dit où il travaille.",
+        help="The person this contact reports to. Distinct from "
+             "“Company”, which says where they work.",
     )
     subordinate_ids = fields.One2many(
-        "res.partner", "manager_id", string="Relèvent de ce contact",
+        "res.partner", "manager_id", string="Direct Reports",
     )
     subordinate_count = fields.Integer(
-        string="Personnes sous sa responsabilité",
+        string="Number of Direct Reports",
         compute="_compute_subordinate_count",
     )
     org_chart_people_count = fields.Integer(
-        string="Personnes dans l'organigramme",
+        string="People in Org Chart",
         compute="_compute_org_chart_people_count",
-        help="Nombre de personnes que l'organigramme de cette société "
-             "dessinerait. Zéro tant que personne n'a de supérieur inscrit.",
+        help="Number of people this company's org chart would draw. Zero "
+             "as long as nobody has a manager set.",
     )
 
     @api.depends("child_ids.manager_id", "manager_id", "subordinate_ids")
@@ -83,13 +83,13 @@ class ResPartner(models.Model):
         for fiche in self:
             if fiche.manager_id and fiche.manager_id.is_company:
                 raise ValidationError(_(
-                    "« %(nom)s » est une société : une personne relève de "
-                    "quelqu'un, pas d'une entreprise. Le rattachement à une "
-                    "entreprise, c'est le champ « Société ».",
+                    "“%(nom)s” is a company: a person reports to someone, "
+                    "not to a business. Linking to a business is what the "
+                    "“Company” field is for.",
                     nom=fiche.manager_id.display_name))
             if fiche.is_company and fiche.manager_id:
                 raise ValidationError(_(
-                    "Une société n'a pas de supérieur immédiat."))
+                    "A company has no manager."))
 
     @api.constrains("manager_id")
     def _check_manager_recursion(self):
@@ -102,8 +102,8 @@ class ResPartner(models.Model):
         # 18.0 : `_check_recursion` est déprécié et lève un avertissement.
         if self._has_cycle("manager_id"):
             raise ValidationError(_(
-                "Un contact ne peut pas relever de lui-même, directement ou en "
-                "remontant la chaîne."))
+                "A contact cannot report to themselves, directly or "
+                "further up the chain."))
 
     @api.onchange("manager_id")
     def _onchange_manager_id(self):
@@ -118,11 +118,11 @@ class ResPartner(models.Model):
             if sup and fiche.parent_id and sup.commercial_partner_id \
                     and sup.commercial_partner_id != fiche.commercial_partner_id:
                 return {"warning": {
-                    "title": _("Supérieur d'une autre entreprise"),
+                    "title": _("Manager at another company"),
                     "message": _(
-                        "%(sup)s est rattaché à %(societe)s. C'est permis (les "
-                        "groupes fonctionnent comme ça), mais vérifiez que ce "
-                        "n'est pas une erreur de saisie.",
+                        "%(sup)s belongs to %(societe)s. This is allowed "
+                        "(that is how groups work), but check that it is "
+                        "not a data entry error.",
                         sup=sup.display_name,
                         societe=sup.commercial_partner_id.display_name),
                 }}
@@ -132,7 +132,7 @@ class ResPartner(models.Model):
         genres = super()._org_chart_genres()
         return genres + [{
             "code": "personnes",
-            "libelle": _("Organigramme des personnes"),
+            "libelle": _("People Org Chart"),
             "sequence": 10,
         }]
 
@@ -175,16 +175,16 @@ class ResPartner(models.Model):
         racine = self._org_chart_racine()
         gens, externes = self._org_chart_personnes()
         carte = modele.Carte(
-            titre=racine.display_name or _("Organigramme"),
-            sous_titre=_("Organigramme des personnes, relevé du %s",
+            titre=racine.display_name or _("Org Chart"),
+            sous_titre=_("People org chart, as of %s",
                          fields.Date.to_string(fields.Date.context_today(self))),
             avertissements=(
-                [_("Seules les %s premières personnes sont dessinées.",
+                [_("Only the first %s people are drawn.",
                    self.PLAFOND_BOITES)]
                 if len(gens) > self.PLAFOND_BOITES else []),
             # ⛔ Pas de marque de la maison ici : le module est distribué, et
             # ce pied-là s'imprimerait au bas de l'organigramme d'un tiers.
-            pied=_("Relevé dans Odoo le %s",
+            pied=_("Taken from Odoo on %s",
                    fields.Date.to_string(fields.Date.context_today(self))),
         )
         for fiche in gens + externes:
@@ -195,7 +195,7 @@ class ResPartner(models.Model):
                 teinte = "bleu"
             carte.boites.append(modele.Boite(
                 cle="p%s" % fiche.id,
-                titre=fiche.name or _("Sans nom"),
+                titre=fiche.name or _("No name"),
                 sous_titre=fiche.function or "",
                 note=(fiche.commercial_partner_id.name or "")
                 if fiche in externes else "",
@@ -208,8 +208,8 @@ class ResPartner(models.Model):
                 carte.aretes.append(modele.Arete(
                     de="p%s" % fiche.manager_id.id, vers="p%s" % fiche.id))
         carte.legende = [
-            ("bleu", _("Sans supérieur inscrit")),
-            ("ambre", _("Supérieur d'une autre entreprise")),
+            ("bleu", _("No Manager Set")),
+            ("ambre", _("Manager at another company")),
         ]
         return carte
 

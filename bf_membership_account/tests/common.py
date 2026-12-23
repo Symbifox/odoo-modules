@@ -69,6 +69,11 @@ class MembershipAccountCase(MembershipCase):
             "name": "Service de la comptabilité", "type": "invoice", "parent_id": cls.member_org.id,
             "email": "compta@organisation.example",
         })
+        # Les attentes sont en anglais, la source : on ne dépend pas de la langue
+        # par défaut de la base où tournent les essais.
+        cls.env["res.lang"]._activate_lang("en_US")
+        (cls.company.partner_id | cls.alice | cls.bruno | cls.dora | cls.member_org
+         | cls.org_employee | cls.org_billing).write({"lang": "en_US"})
         cls.accountant = quiet_new_test_user(
             cls.env, login="compta_membres", name="Comptable des essais",
             groups="account.group_account_manager,base.group_user")

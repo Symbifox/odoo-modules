@@ -1,40 +1,49 @@
-# Translation of Odoo Server.
-# This file contains the translation of the following modules:
-# 	* bf_org_chart_people
-#
+# Translation of Organigramme des personnes - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0-20260817\n"
+"Project-Id-Version: bf_org_chart_people 18.0.1.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-13 14:54+0000\n"
-"PO-Revision-Date: 2026-09-13 14:54+0000\n"
+"POT-Creation-Date: 2026-12-23 08:50+0000\n"
+"PO-Revision-Date: 2026-12-23 08:50+0000\n"
 "Last-Translator: \n"
-"Language-Team: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: \n"
-"Plural-Forms: \n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #. module: bf_org_chart_people
 #. odoo-python
 #: code:addons/bf_org_chart_people/models/res_partner.py:0
 msgid ""
-"%(sup)s est rattaché à %(societe)s. C'est permis (les groupes fonctionnent "
-"comme ça), mais vérifiez que ce n'est pas une erreur de saisie."
+"%(sup)s belongs to %(societe)s. This is allowed (that is how groups work), "
+"but check that it is not a data entry error."
 msgstr ""
 "%(sup)s est rattaché à %(societe)s. C'est permis (les groupes fonctionnent "
 "comme ça), mais vérifiez que ce n'est pas une erreur de saisie."
 
 #. module: bf_org_chart_people
 #: model_terms:ir.ui.view,arch_db:bf_org_chart_people.res_partner_view_form_org_chart
-msgid "<span class=\"o_stat_text\">Organigramme</span>"
+msgid "<span class=\"o_stat_text\">Org Chart</span>"
 msgstr "<span class=\"o_stat_text\">Organigramme</span>"
 
 #. module: bf_org_chart_people
 #. odoo-python
 #: code:addons/bf_org_chart_people/models/res_partner.py:0
-msgid "Blue Fox"
-msgstr "Blue Fox"
+msgid "A company has no manager."
+msgstr "Une société n'a pas de supérieur immédiat."
+
+#. module: bf_org_chart_people
+#. odoo-python
+#: code:addons/bf_org_chart_people/models/res_partner.py:0
+msgid ""
+"A contact cannot report to themselves, directly or further up the chain."
+msgstr ""
+"Un contact ne peut pas relever de lui-même, directement ou en remontant la "
+"chaîne."
 
 #. module: bf_org_chart_people
 #: model:ir.model,name:bf_org_chart_people.model_res_partner
@@ -42,31 +51,61 @@ msgid "Contact"
 msgstr "Contact"
 
 #. module: bf_org_chart_people
+#: model:ir.model.fields,field_description:bf_org_chart_people.field_res_partner__subordinate_ids
+#: model:ir.model.fields,field_description:bf_org_chart_people.field_res_users__subordinate_ids
+msgid "Direct Reports"
+msgstr "Relèvent de ce contact"
+
+#. module: bf_org_chart_people
+#: model_terms:ir.actions.act_window,help:bf_org_chart_people.action_org_chart_personnes
+msgid ""
+"Fill in “Reports to” on a few contact forms,\n"
+"               and the chain draws itself here."
+msgstr ""
+"Renseignez le « Supérieur immédiat » sur quelques fiches de contact,\n"
+"               et la chaîne se dessine ici."
+
+#. module: bf_org_chart_people
 #: model_terms:ir.ui.view,arch_db:bf_org_chart_people.res_partner_view_search_org_chart
-msgid "Dans une chaîne hiérarchique"
+msgid "In a Reporting Chain"
 msgstr "Dans une chaîne hiérarchique"
 
 #. module: bf_org_chart_people
-#: model_terms:ir.ui.view,arch_db:bf_org_chart_people.res_partner_view_form_org_chart
-msgid "De qui cette personne relève-t-elle ?"
-msgstr "De qui cette personne relève-t-elle ?"
+#. odoo-python
+#: code:addons/bf_org_chart_people/models/res_partner.py:0
+msgid "Manager at another company"
+msgstr "Supérieur d'une autre entreprise"
 
 #. module: bf_org_chart_people
-#: model:ir.model.fields,help:bf_org_chart_people.field_res_partner__manager_id
-#: model:ir.model.fields,help:bf_org_chart_people.field_res_users__manager_id
-msgid ""
-"La personne dont ce contact relève. Distinct de « Société », qui dit où il "
-"travaille."
-msgstr ""
-"La personne dont ce contact relève. Distinct de « Société », qui dit où il "
-"travaille."
+#. odoo-python
+#: code:addons/bf_org_chart_people/models/res_partner.py:0
+#: model_terms:ir.ui.view,arch_db:bf_org_chart_people.res_partner_view_search_org_chart
+msgid "No Manager Set"
+msgstr "Sans supérieur inscrit"
+
+#. module: bf_org_chart_people
+#. odoo-python
+#: code:addons/bf_org_chart_people/models/res_partner.py:0
+msgid "No name"
+msgstr "Sans nom"
+
+#. module: bf_org_chart_people
+#: model_terms:ir.actions.act_window,help:bf_org_chart_people.action_org_chart_personnes
+msgid "Nobody reports to anyone yet"
+msgstr "Personne ne relève encore de personne"
+
+#. module: bf_org_chart_people
+#: model:ir.model.fields,field_description:bf_org_chart_people.field_res_partner__subordinate_count
+#: model:ir.model.fields,field_description:bf_org_chart_people.field_res_users__subordinate_count
+msgid "Number of Direct Reports"
+msgstr "Personnes sous sa responsabilité"
 
 #. module: bf_org_chart_people
 #: model:ir.model.fields,help:bf_org_chart_people.field_res_partner__org_chart_people_count
 #: model:ir.model.fields,help:bf_org_chart_people.field_res_users__org_chart_people_count
 msgid ""
-"Nombre de personnes que l'organigramme de cette société dessinerait. Zéro "
-"tant que personne n'a de supérieur inscrit."
+"Number of people this company's org chart would draw. Zero as long as nobody"
+" has a manager set."
 msgstr ""
 "Nombre de personnes que l'organigramme de cette société dessinerait. Zéro "
 "tant que personne n'a de supérieur inscrit."
@@ -74,87 +113,69 @@ msgstr ""
 #. module: bf_org_chart_people
 #. odoo-python
 #: code:addons/bf_org_chart_people/models/res_partner.py:0
+msgid "Only the first %s people are drawn."
+msgstr "Seules les %s premières personnes sont dessinées."
+
+#. module: bf_org_chart_people
+#. odoo-python
+#: code:addons/bf_org_chart_people/models/res_partner.py:0
 #: model:ir.ui.menu,name:bf_org_chart_people.menu_org_chart_personnes
-msgid "Organigramme"
+msgid "Org Chart"
 msgstr "Organigramme"
 
 #. module: bf_org_chart_people
 #. odoo-python
 #: code:addons/bf_org_chart_people/models/res_partner.py:0
 #: model:ir.actions.act_window,name:bf_org_chart_people.action_org_chart_personnes
-msgid "Organigramme des personnes"
+msgid "People Org Chart"
 msgstr "Organigramme des personnes"
-
-#. module: bf_org_chart_people
-#. odoo-python
-#: code:addons/bf_org_chart_people/models/res_partner.py:0
-msgid "Organigramme des personnes, relevé du %s"
-msgstr "Organigramme des personnes, relevé du %s"
-
-#. module: bf_org_chart_people
-#: model_terms:ir.actions.act_window,help:bf_org_chart_people.action_org_chart_personnes
-msgid "Personne ne relève encore de personne"
-msgstr "Personne ne relève encore de personne"
 
 #. module: bf_org_chart_people
 #: model:ir.model.fields,field_description:bf_org_chart_people.field_res_partner__org_chart_people_count
 #: model:ir.model.fields,field_description:bf_org_chart_people.field_res_users__org_chart_people_count
-msgid "Personnes dans l'organigramme"
+msgid "People in Org Chart"
 msgstr "Personnes dans l'organigramme"
 
 #. module: bf_org_chart_people
-#: model:ir.model.fields,field_description:bf_org_chart_people.field_res_partner__subordinate_count
-#: model:ir.model.fields,field_description:bf_org_chart_people.field_res_users__subordinate_count
-msgid "Personnes sous sa responsabilité"
-msgstr "Personnes sous sa responsabilité"
-
-#. module: bf_org_chart_people
-#: model:ir.model.fields,field_description:bf_org_chart_people.field_res_partner__subordinate_ids
-#: model:ir.model.fields,field_description:bf_org_chart_people.field_res_users__subordinate_ids
-msgid "Relèvent de ce contact"
-msgstr "Relèvent de ce contact"
-
-#. module: bf_org_chart_people
-#: model_terms:ir.actions.act_window,help:bf_org_chart_people.action_org_chart_personnes
-msgid ""
-"Renseignez le « Supérieur immédiat » sur quelques fiches de contact,\n"
-"               et la chaîne se dessine ici."
-msgstr ""
-"Renseignez le « Supérieur immédiat » sur quelques fiches de contact,\n"
-"               et la chaîne se dessine ici."
-
-#. module: bf_org_chart_people
 #. odoo-python
 #: code:addons/bf_org_chart_people/models/res_partner.py:0
-msgid "Sans nom"
-msgstr "Sans nom"
-
-#. module: bf_org_chart_people
-#. odoo-python
-#: code:addons/bf_org_chart_people/models/res_partner.py:0
-#: model_terms:ir.ui.view,arch_db:bf_org_chart_people.res_partner_view_search_org_chart
-msgid "Sans supérieur inscrit"
-msgstr "Sans supérieur inscrit"
-
-#. module: bf_org_chart_people
-#. odoo-python
-#: code:addons/bf_org_chart_people/models/res_partner.py:0
-msgid "Supérieur d'une autre entreprise"
-msgstr "Supérieur d'une autre entreprise"
+msgid "People org chart, as of %s"
+msgstr "Organigramme des personnes, relevé du %s"
 
 #. module: bf_org_chart_people
 #: model:ir.model.fields,field_description:bf_org_chart_people.field_res_partner__manager_id
 #: model:ir.model.fields,field_description:bf_org_chart_people.field_res_users__manager_id
 #: model_terms:ir.ui.view,arch_db:bf_org_chart_people.res_partner_view_form_org_chart
-msgid "Supérieur immédiat"
+msgid "Reports to"
 msgstr "Supérieur immédiat"
 
 #. module: bf_org_chart_people
 #. odoo-python
 #: code:addons/bf_org_chart_people/models/res_partner.py:0
+msgid "Taken from Odoo on %s"
+msgstr "Relevé dans Odoo le %s"
+
+#. module: bf_org_chart_people
+#: model:ir.model.fields,help:bf_org_chart_people.field_res_partner__manager_id
+#: model:ir.model.fields,help:bf_org_chart_people.field_res_users__manager_id
 msgid ""
-"Un contact ne peut pas relever de lui-même, directement ou en remontant la "
-"chaîne."
+"The person this contact reports to. Distinct from “Company”, which says "
+"where they work."
 msgstr ""
-"Un contact ne peut pas relever de lui-même, directement ou en remontant la "
-"chaîne."
+"La personne dont ce contact relève. Distinct de « Société », qui dit où il "
+"travaille."
+
+#. module: bf_org_chart_people
+#: model_terms:ir.ui.view,arch_db:bf_org_chart_people.res_partner_view_form_org_chart
+msgid "Who does this person report to?"
+msgstr "De qui cette personne relève-t-elle ?"
+
+#. module: bf_org_chart_people
+#. odoo-python
+#: code:addons/bf_org_chart_people/models/res_partner.py:0
+msgid ""
+"“%(nom)s” is a company: a person reports to someone, not to a business. "
+"Linking to a business is what the “Company” field is for."
+msgstr ""
+"« %(nom)s » est une société : une personne relève de quelqu'un, pas d'une "
+"entreprise. Le rattachement à une entreprise, c'est le champ « Société »."

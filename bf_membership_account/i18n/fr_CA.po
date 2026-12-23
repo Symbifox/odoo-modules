@@ -1,0 +1,1383 @@
+# Translation of Membres : facturation et reçus fiscaux - French (Canada).
+# The module's source strings are written in English: this catalogue carries
+# the French that users of fr_CA read.
+msgid ""
+msgstr ""
+"Project-Id-Version: bf_membership_account 18.0.1.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 08:50+0000\n"
+"PO-Revision-Date: 2026-12-23 08:50+0000\n"
+"Last-Translator: \n"
+"Language-Team: French (Canada)\n"
+"Language: fr_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "%(name)s is already invoiced (%(invoice)s)."
+msgstr "%(name)s est déjà facturée (%(invoice)s)."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"%(name)s is invoiced (%(invoice)s): cancel the invoice, or reverse it with a"
+" credit note, before deleting the membership."
+msgstr ""
+"%(name)s est facturée (%(invoice)s) : annulez la facture, ou renversez-la "
+"par un avoir, avant de supprimer l'adhésion."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"%(name)s is invoiced (%(invoice)s): cancel the invoice, or reverse it with a"
+" credit note, before refusing the membership."
+msgstr ""
+"%(name)s est facturée (%(invoice)s) : annulez la facture, ou renversez-la "
+"par un avoir, avant de refuser l'adhésion."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"%(name)s is linked to %(company)s: an Odoo invoice would go to that company,"
+" and its people on the portal would read the fee there. Record the payment "
+"another way (cheque, bank transfer, online payment outside an invoice), or "
+"first detach the contact from the company."
+msgstr ""
+"%(name)s est rattachée à %(company)s : une facture Odoo irait à cette "
+"entreprise, et ses personnes au portail y liraient la cotisation. Notez le "
+"paiement autrement (chèque, virement, paiement en ligne hors facture), ou "
+"détachez d'abord le contact de l'entreprise."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"%(name)s: invoice %(invoice)s carries taxes; the membership fee receipt is "
+"only issued on a fee invoiced without tax."
+msgstr ""
+"%(name)s : la facture %(invoice)s porte des taxes ; le reçu de cotisation ne"
+" se délivre que sur une cotisation facturée sans taxe."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"%(name)s: invoice %(invoice)s is not a fee-only invoice. The membership fee "
+"receipt requires a single line, with the category's product, quantity 1, for"
+" the membership amount (%(amount)s)."
+msgstr ""
+"%(name)s : la facture %(invoice)s n'est pas une facture de cotisation seule."
+" Le reçu de cotisation exige une seule ligne, de l'article de la catégorie, "
+"en quantité 1, au montant de l'adhésion (%(amount)s)."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"%(name)s: invoice %(invoice)s is not this member's invoice for this "
+"category. No tax receipt."
+msgstr ""
+"%(name)s : la facture %(invoice)s n'est pas celle de ce membre pour cette "
+"catégorie. Aucun reçu fiscal."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"%(name)s: the fee (%(amount)s) differs from the category fee (%(fee)s). A "
+"custom fee must be invoiced by a membership manager or by accounting."
+msgstr ""
+"%(name)s : la cotisation (%(amount)s) diffère de celle de la catégorie "
+"(%(fee)s). Une cotisation particulière se facture par une personne "
+"responsable des membres ou par la comptabilité."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"%(name)s: the fee is invoiced or settled; its amount and payment date can no"
+" longer change, as the tax receipt carries them. An error is corrected with "
+"a credit note on the invoice; a payment recorded by hand must first be set "
+"back to “to pay”."
+msgstr ""
+"%(name)s : la cotisation est facturée ou réglée ; son montant et la date de "
+"son paiement ne changent plus, le reçu fiscal les porte. Une erreur se "
+"corrige par un avoir sur la facture ; un paiement noté à la main se remet "
+"d'abord « à payer »."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"%(name)s: the fee is invoiced, settled or has received a tax receipt; its "
+"payment source can no longer change. An invoice is reversed with a credit "
+"note; a payment recorded by hand must first be set back to “to pay”."
+msgstr ""
+"%(name)s : la cotisation est facturée, réglée ou a reçu un reçu fiscal ; la "
+"source de son paiement ne change plus. Une facture se renverse par un avoir "
+"; un paiement noté à la main se remet d'abord « à payer »."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"%(name)s: the payment does not cover the fee in money received (%(reason)s)."
+" No tax receipt."
+msgstr ""
+"%(name)s : le paiement ne couvre pas la cotisation en argent reçu "
+"(%(reason)s). Aucun reçu fiscal."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "%s: a tax receipt is only issued on a paid fee."
+msgstr "%s : un reçu fiscal ne se délivre que sur une cotisation payée."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/res_partner.py:0
+msgid ""
+"%s: a validated membership fee invoice carries its membership. Linking it to"
+" a company or a parent company, or changing its commercial partner, would "
+"make the invoice readable and payable on that company's portal, and the tax "
+"receipt impossible. First reverse the invoice with a credit note, or cancel "
+"it."
+msgstr ""
+"%s : une facture de cotisation validée porte son adhésion. Le rattacher à "
+"une entreprise ou à une société mère, ou changer son partenaire commercial, "
+"rendrait la facture lisible et payable au portail de cette entreprise, et le"
+" reçu fiscal impossible. Renversez d'abord la facture par un avoir, ou "
+"annulez-la."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "%s: a withdrawn or refused membership cannot be invoiced."
+msgstr "%s : une adhésion retirée ou refusée ne se facture pas."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "%s: a zero fee cannot be invoiced."
+msgstr "%s : une cotisation nulle ne se facture pas."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"%s: the advantage received exceeds 80%% of the fee, or the fee is zero. No "
+"tax receipt (CRA policy CSP-M05)."
+msgstr ""
+"%s : l'avantage reçu dépasse 80 %% de la cotisation, ou la cotisation est "
+"nulle. Aucun reçu fiscal (politique CSP-M05 de l'ARC)."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "%s: the fee is already settled or exempt."
+msgstr "%s : la cotisation est déjà réglée ou exemptée."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"%s: the fee is recorded as paid by invoice, but no paid invoice carries it. "
+"No tax receipt."
+msgstr ""
+"%s : la cotisation est notée payée par facture, mais aucune facture payée ne"
+" la porte. Aucun reçu fiscal."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"%s: the fee was not paid by invoice. The tax receipt must then be issued by "
+"a membership manager or by accounting."
+msgstr ""
+"%s : la cotisation n'a pas été payée par une facture. Le reçu fiscal se "
+"délivre alors par une personne responsable des membres ou par la "
+"comptabilité."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "%s: the payment date is missing; the receipt carries it."
+msgstr "%s : la date du paiement manque ; le reçu la porte."
+
+#. module: bf_membership_account
+#: model:ir.actions.report,print_report_name:bf_membership_account.action_report_membership_receipt
+msgid ""
+"('Reçu fiscal %s' if (object.lang or '').startswith('fr') else 'Tax Receipt "
+"%s') % object.name"
+msgstr ""
+"('Reçu fiscal %s' if (object.lang or '').startswith('fr') else 'Tax Receipt "
+"%s') % object.name"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid ""
+".\n"
+"                            This receipt is no longer valid; the organization keeps a copy of it."
+msgstr ""
+".\n"
+"                            Ce reçu n'est plus valable ; l'organisme en garde la copie."
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid ". This is not a second receipt."
+msgstr ". Ce n'est pas un second reçu."
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.res_config_settings_view_form_membership_account
+msgid "123456789 RR 0001"
+msgstr "123456789 RR 0001"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_form_account
+msgid "<span class=\"o_stat_text\">Invoice</span>"
+msgstr "<span class=\"o_stat_text\">Facture</span>"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "<strong>CANCELLED</strong> on"
+msgstr "<strong>ANNULÉ</strong> le"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "<strong>DUPLICATE</strong>: copy of receipt No."
+msgstr "<strong>DUPLICATA</strong> : copie du reçu n°"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid ""
+"<strong>PREVIEW</strong>: this document is not an issued receipt. Only the PDF\n"
+"                            produced by the organization is authoritative."
+msgstr ""
+"<strong>APERÇU</strong> : ce document n'est pas un reçu délivré. Seul le PDF\n"
+"                            produit par l'organisme fait foi."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"A membership's invoice can only be linked through the “Create Invoice” "
+"button or online payment."
+msgstr ""
+"La facture d'une adhésion ne se lie que par le bouton « Facturer » ou par le"
+" paiement en ligne."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership_receipt_cancel__replace
+msgid ""
+"A new receipt, with its own number, that names the cancelled receipt. "
+"Uncheck if the fee was refunded."
+msgstr ""
+"Un reçu neuf, à son propre numéro, qui nomme le reçu annulé. Décochez si la "
+"cotisation a été remboursée."
+
+#. module: bf_membership_account
+#: model_terms:ir.actions.act_window,help:bf_membership_account.action_membership_receipt
+msgid ""
+"A receipt is issued from a paid membership in a category that gives a tax "
+"receipt."
+msgstr ""
+"Un reçu se délivre depuis une adhésion payée d'une catégorie qui donne un "
+"reçu fiscal."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_res_company__membership_receipt_signer
+#: model:ir.model.fields,help:bf_membership_account.field_res_config_settings__membership_receipt_signer
+msgid ""
+"A responsible person designated by the organization (s. 3501 of the "
+"Regulations)."
+msgstr ""
+"Une personne responsable désignée par l'organisme (art. 3501 du Règlement)."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/receipt.py:0
+msgid ""
+"A tax receipt cannot be deleted: the organization keeps a copy of every "
+"receipt, cancelled or not. Cancel it."
+msgstr ""
+"Un reçu fiscal ne se supprime pas : l'organisme garde la copie de chaque "
+"reçu, annulé ou non. Annulez-le."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/receipt.py:0
+msgid "A tax receipt cannot be modified: cancel it and replace it."
+msgstr "Un reçu fiscal ne se modifie pas : annulez-le et remplacez-le."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership__invoice_drives
+msgid ""
+"A validated invoice carries the fee: the payment is recorded on the invoice."
+msgstr ""
+"Une facture validée porte la cotisation : le paiement s'enregistre sur la "
+"facture."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__message_needaction
+msgid "Action Needed"
+msgstr "Nécessite une action"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership__donor_address
+msgid "Address on Receipt"
+msgstr "Adresse au reçu"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__advantage_disregarded
+msgid "Advantage Disregarded"
+msgstr "Avantage négligé"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "Advantage of negligible value, not deducted under CRA policy."
+msgstr ""
+"Avantage de valeur négligeable, non déduit selon la politique de l'ARC."
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_form
+msgid "Amounts"
+msgstr "Montants"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__message_attachment_count
+msgid "Attachment Count"
+msgstr "Nombre de pièces jointes"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__signer_name
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.res_config_settings_view_form_membership_account
+msgid "Authorized signatory"
+msgstr "Personne autorisée"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_type_form_account
+msgid "Billing"
+msgstr "Facturation"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "Canada Revenue Agency: canada.ca/charities-giving"
+msgstr "Agence du revenu du Canada : canada.ca/organismes-bienfaisance-dons"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_form
+msgid "Cancel or Replace"
+msgstr "Annuler ou remplacer"
+
+#. module: bf_membership_account
+#: model:ir.model,name:bf_membership_account.model_bf_membership_receipt_cancel
+msgid "Cancel or Replace a Tax Receipt"
+msgstr "Annuler ou remplacer un reçu fiscal"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_form
+msgid "Cancellation"
+msgstr "Annulation"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__cancel_date
+msgid "Cancellation Date"
+msgstr "Date d'annulation"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__cancel_reason
+msgid "Cancellation Reason"
+msgstr "Motif de l'annulation"
+
+#. module: bf_membership_account
+#: model:ir.model.fields.selection,name:bf_membership_account.selection__bf_membership_receipt__state__cancelled
+msgid "Cancelled"
+msgstr "Annulé"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_search
+msgid "Cancelled Receipts"
+msgstr "Annulés"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "Category “%s” does not give a tax receipt."
+msgstr "La catégorie « %s » ne donne pas de reçu fiscal."
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "Charity registration number"
+msgstr "Numéro d'enregistrement de l'organisme de bienfaisance"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_cancel_form
+msgid "Close"
+msgstr "Fermer"
+
+#. module: bf_membership_account
+#: model:ir.model,name:bf_membership_account.model_res_company
+msgid "Companies"
+msgstr "Sociétés"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: bf_membership_account
+#: model:ir.model,name:bf_membership_account.model_res_config_settings
+msgid "Config Settings"
+msgstr "Paramètres de configuration"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_cancel_form
+msgid "Confirm"
+msgstr "Confirmer"
+
+#. module: bf_membership_account
+#: model:ir.model,name:bf_membership_account.model_res_partner
+msgid "Contact"
+msgstr "Contact"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_form_account
+msgid "Create Invoice"
+msgstr "Facturer"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__create_uid
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt_cancel__create_uid
+msgid "Created by"
+msgstr "Créé par"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__create_date
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt_cancel__create_date
+msgid "Created on"
+msgstr "Créé le"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_type_form_account
+msgid "Created on first invoice"
+msgstr "Créé à la première facture"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__date_received
+msgid "Date Fee Received"
+msgstr "Date de réception de la cotisation"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "Date fee received"
+msgstr "Date de réception de la cotisation"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__date_issued
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_search
+msgid "Date of Issue"
+msgstr "Date de délivrance"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "Date receipt issued"
+msgstr "Date de délivrance du reçu"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership_type.py:0
+msgid "Describe the advantage of category “%s”: the receipt must name it."
+msgstr "Décrivez l'avantage de la catégorie « %s » : le reçu doit le nommer."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__advantage_description
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_type__advantage_description
+msgid "Description of Advantage"
+msgstr "Nature de l'avantage"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__display_name
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt_cancel__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: bf_membership_account
+#: model:ir.model,name:bf_membership_account.model_mail_followers
+msgid "Document Followers"
+msgstr "Abonnés au document"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/receipt.py:0
+msgid "Duplicate issued."
+msgstr "Duplicata délivré."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership__receipt_eligible_amount
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_type__receipt_eligible_amount
+msgid "Eligible Amount on Receipt"
+msgstr "Montant admissible au reçu"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__eligible_amount
+msgid "Eligible amount"
+msgstr "Montant admissible"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "Eligible amount of gift for tax purposes"
+msgstr "Montant admissible du don aux fins de l'impôt"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership_type__advantage_amount
+msgid ""
+"Fair market value of what the member receives in exchange for their fee "
+"(magazine, discounts, admissions). Zero if the membership only gives the "
+"right to vote and notices of meetings."
+msgstr ""
+"Juste valeur marchande de ce que le membre reçoit en échange de sa "
+"cotisation (revue, rabais, entrées). Zéro si l'adhésion ne donne que le "
+"droit de vote et les avis d'assemblée."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__gift_amount
+msgid "Fee Amount"
+msgstr "Montant de la cotisation"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_type__product_id
+msgid "Fee Product"
+msgstr "Article de cotisation"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "Fee amount"
+msgstr "Montant de la cotisation"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "Fee invoiced: %s."
+msgstr "Cotisation facturée : %s."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership_type.py:0
+msgid "Fee: %s"
+msgstr "Cotisation : %s"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__message_follower_ids
+msgid "Followers"
+msgstr "Abonnés"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "Abonnés (Partenaires)"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership__receipt_eligible
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership_type__receipt_eligible
+msgid ""
+"For a registered charity: the fee gives an official receipt for its eligible"
+" portion. A non-profit that is not registered with the CRA issues no "
+"receipts."
+msgstr ""
+"Pour un organisme de bienfaisance enregistré : la cotisation donne un reçu "
+"officiel pour sa part admissible. Un OBNL qui n'est pas enregistré auprès de"
+" l'ARC ne délivre aucun reçu."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership_type__receipt_eligible_amount
+msgid "For the category fee, under CRA policy CSP-M05."
+msgstr ""
+"Pour la cotisation de la catégorie, selon la politique CSP-M05 de l'ARC."
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_search
+msgid "Group By"
+msgstr "Regrouper par"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__has_message
+msgid "Has Message"
+msgstr "A un message"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership_receipt__delivery_count
+msgid ""
+"How many times the PDF has been produced. The first time is the original; "
+"the following ones are duplicates, with the same number."
+msgstr ""
+"Combien de fois le PDF a été produit. La première fois est l'original ; les "
+"suivantes sont des duplicatas, au même numéro."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__id
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt_cancel__id
+msgid "ID"
+msgstr "ID"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership_receipt__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr "Si coché, de nouveaux messages demandent votre attention."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership_receipt__message_has_error
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership_receipt__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr "Si coché, certains messages ont une erreur de livraison."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership__invoice_id
+msgid "Invoice"
+msgstr "Facture"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"Invoice %(invoice)s is no longer paid, and tax receipt %(receipt)s was "
+"issued for this fee: cancel it, and keep a copy of it."
+msgstr ""
+"La facture %(invoice)s n'est plus payée, et le reçu fiscal %(receipt)s a été"
+" délivré pour cette cotisation : annulez-le, et gardez-en la copie."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership__invoice_payment_state
+msgid "Invoice Payment"
+msgstr "Paiement de la facture"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership__invoice_state
+msgid "Invoice Status"
+msgstr "État de la facture"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__message_is_follower
+msgid "Is Follower"
+msgstr "Est un abonné"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_form
+msgid "Issuance"
+msgstr "Délivrance"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt_cancel__replace
+msgid "Issue a Replacement Receipt"
+msgstr "Délivrer un reçu de remplacement"
+
+#. module: bf_membership_account
+#: model:ir.model.fields.selection,name:bf_membership_account.selection__bf_membership_receipt__state__issued
+msgid "Issued"
+msgstr "Délivré"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_search
+msgid "Issued Receipts"
+msgstr "Délivrés"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "It replaces invoice %s, cancelled or reversed."
+msgstr "Elle remplace la facture %s, annulée ou renversée."
+
+#. module: bf_membership_account
+#: model:ir.model,name:bf_membership_account.model_account_move
+msgid "Journal Entry"
+msgstr "Pièce comptable"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__lang_name
+msgid "Language"
+msgstr "Langue"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__write_uid
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt_cancel__write_uid
+msgid "Last Updated by"
+msgstr "Dernière mise à jour par"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__write_date
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt_cancel__write_date
+msgid "Last Updated on"
+msgstr "Dernière mise à jour le"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "Logo"
+msgstr "Logo"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_cancel_form
+msgid "Lost receipt, wrong address, fee refunded"
+msgstr "Reçu perdu, adresse erronée, cotisation remboursée"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_type_form_account
+msgid "Magazine subscription, discounts on activities"
+msgstr "Abonnement à la revue, rabais aux activités"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__partner_id
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_form
+msgid "Member"
+msgstr "Membre"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__donor_address
+msgid "Member Address"
+msgstr "Adresse du membre"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__donor_name
+msgid "Member Name"
+msgstr "Nom du membre"
+
+#. module: bf_membership_account
+#: model:ir.actions.server,name:bf_membership_account.ir_cron_membership_invoice_pdf_ir_actions_server
+msgid "Members: official PDF of fee invoices"
+msgstr "Membres : PDF officiel des factures de cotisation"
+
+#. module: bf_membership_account
+#: model:ir.model,name:bf_membership_account.model_bf_membership
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__membership_id
+msgid "Membership"
+msgstr "Adhésion"
+
+#. module: bf_membership_account
+#: model:ir.model,name:bf_membership_account.model_bf_membership_receipt
+msgid "Membership Fee Tax Receipt"
+msgstr "Reçu fiscal de cotisation"
+
+#. module: bf_membership_account
+#: model:ir.model,name:bf_membership_account.model_report_bf_membership_account_report_membership_receipt
+msgid "Membership Fee Tax Receipt (Rendering)"
+msgstr "Reçu fiscal de cotisation (rendu)"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.res_config_settings_view_form_membership_account
+msgid "Membership Fee Tax Receipts"
+msgstr "Reçus fiscaux de cotisation"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/receipt.py:0
+msgid "Membership Fee Tax Receipts (%s)"
+msgstr "Reçus fiscaux de cotisation (%s)"
+
+#. module: bf_membership_account
+#: model:ir.model,name:bf_membership_account.model_bf_membership_type
+msgid "Membership category"
+msgstr "Catégorie d'adhésion"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "Membership dues"
+msgstr "Cotisation"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "Membership fee"
+msgstr "Cotisation de membre"
+
+#. module: bf_membership_account
+#: model:ir.model,name:bf_membership_account.model_base_partner_merge_automatic_wizard
+msgid "Merge Partner Wizard"
+msgstr "Assistant de fusion des partenaires"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__message_has_error
+msgid "Message Delivery error"
+msgstr "Erreur d'envoi du message"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__message_ids
+msgid "Messages"
+msgstr "Messages"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.res_config_settings_view_form_membership_account
+msgid "Name"
+msgstr "Nom"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership__donor_name
+msgid "Name on Receipt"
+msgstr "Nom au reçu"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "Name the person authorized to sign receipts in the Members settings."
+msgstr ""
+"Nommez la personne autorisée à signer les reçus dans les réglages des "
+"Membres."
+
+#. module: bf_membership_account
+#: model_terms:ir.actions.act_window,help:bf_membership_account.action_membership_receipt
+msgid "No tax receipt"
+msgstr "Aucun reçu fiscal"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__message_needaction_counter
+msgid "Number of Actions"
+msgstr "Nombre d'actions"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__message_has_error_counter
+msgid "Number of errors"
+msgstr "Nombre d'erreurs"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership_receipt__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr "Nombre de messages nécessitant une action"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership_receipt__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr "Nombre de messages avec des erreurs d'envoi"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "Official receipt for income tax purposes"
+msgstr "Reçu officiel aux fins de l'impôt sur le revenu"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__org_name
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_form
+msgid "Organization"
+msgstr "Organisme"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__org_address
+msgid "Organization Address"
+msgstr "Adresse de l'organisme"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.res_config_settings_view_form_membership_account
+msgid "Otherwise, the company's city."
+msgstr "À défaut, la ville de la société."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership__invoice_drives
+msgid "Paid via Invoice"
+msgstr "Payée par la facture"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_res_company__membership_receipt_signer
+#: model:ir.model.fields,field_description:bf_membership_account.field_res_config_settings__membership_receipt_signer
+msgid "Person Authorized to Sign Receipts"
+msgstr "Personne autorisée à signer les reçus"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__place
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.res_config_settings_view_form_membership_account
+msgid "Place of issue"
+msgstr "Lieu de délivrance"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_form
+msgid "Print"
+msgstr "Imprimer"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership_type__advantage_description
+msgid ""
+"Printed on the receipt, as required by section 3501 of the Regulations."
+msgstr "Imprimée sur le reçu, comme l'exige l'article 3501 du Règlement."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__rating_ids
+msgid "Ratings"
+msgstr "Évaluations"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt_cancel__reason
+msgid "Reason"
+msgstr "Motif"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt_cancel__receipt_id
+msgid "Receipt"
+msgstr "Reçu"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/receipt.py:0
+msgid ""
+"Receipt %(receipt)s is no longer accurate: %(reason)s Cancel it, and replace"
+" it if needed."
+msgstr ""
+"Le reçu %(receipt)s ne dit plus vrai : %(reason)s Annulez-le, et remplacez-"
+"le s'il y a lieu."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/receipt.py:0
+msgid "Receipt %s is already cancelled."
+msgstr "Le reçu %s est déjà annulé."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/receipt.py:0
+msgid ""
+"Receipt %s is no longer accurate: the fee payment has changed since it was "
+"issued (amount or date). Cancel it, and replace it if needed."
+msgstr ""
+"Le reçu %s ne dit plus vrai : le paiement de la cotisation a changé depuis "
+"sa délivrance (montant ou date). Annulez-le, et remplacez-le s'il y a lieu."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership__receipt_count
+msgid "Receipt Count"
+msgstr "Nombre de reçus"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__lang
+msgid "Receipt Language"
+msgstr "Langue du reçu"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_res_company__membership_receipt_place
+#: model:ir.model.fields,field_description:bf_membership_account.field_res_config_settings__membership_receipt_place
+msgid "Receipt Place of Issue"
+msgstr "Lieu de délivrance des reçus"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/receipt.py:0
+msgid "Receipt issued (original)."
+msgstr "Reçu délivré (original)."
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "Receipt serial number"
+msgstr "Numéro de série du reçu"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.res_config_settings_view_form_membership_account
+msgid "Registered Charity"
+msgstr "Organisme de bienfaisance enregistré"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__registration_number
+msgid "Registration Number"
+msgstr "Numéro d'enregistrement"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_res_company__membership_charity_number
+#: model:ir.model.fields,field_description:bf_membership_account.field_res_config_settings__membership_charity_number
+msgid "Registration Number (Charity)"
+msgstr "Numéro d'enregistrement (organisme de bienfaisance)"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__replaced_by_ids
+msgid "Replaced By"
+msgstr "Remplacé par"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__replaces_id
+msgid "Replaces receipt"
+msgstr "Remplace le reçu"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi SMS"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__name
+msgid "Serial Number"
+msgstr "Numéro de série"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_res_company__membership_receipt_signer_title
+#: model:ir.model.fields,field_description:bf_membership_account.field_res_config_settings__membership_receipt_signer_title
+msgid "Signatory Title"
+msgstr "Titre de la personne autorisée"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__signature
+#: model:ir.model.fields,field_description:bf_membership_account.field_res_company__membership_receipt_signature
+#: model:ir.model.fields,field_description:bf_membership_account.field_res_config_settings__membership_receipt_signature
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "Signature"
+msgstr "Signature"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_res_company__membership_receipt_signature
+#: model:ir.model.fields,help:bf_membership_account.field_res_config_settings__membership_receipt_signature
+msgid ""
+"Signature image. Without an image, the receipt leaves a line to be signed by"
+" hand."
+msgstr ""
+"Image de la signature. Sans image, le reçu laisse une ligne à signer à la "
+"main."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__state
+msgid "Status"
+msgstr "État"
+
+#. module: bf_membership_account
+#: model:ir.actions.report,name:bf_membership_account.action_report_membership_receipt
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership__receipt_eligible
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_type__receipt_eligible
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_form_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_type_form_account
+msgid "Tax Receipt"
+msgstr "Reçu fiscal"
+
+#. module: bf_membership_account
+#: model:ir.actions.act_window,name:bf_membership_account.action_membership_receipt
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership__receipt_ids
+#: model:ir.ui.menu,name:bf_membership_account.menu_membership_receipts
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_form_account
+msgid "Tax Receipts"
+msgstr "Reçus fiscaux"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "Tax receipt %s prepared."
+msgstr "Reçu fiscal %s préparé."
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.res_config_settings_view_form_membership_account
+msgid ""
+"The CRA number, printed on every receipt. Only a registered charity issues "
+"receipts."
+msgstr ""
+"Le numéro de l'ARC, imprimé sur chaque reçu. Seul un organisme enregistré "
+"délivre des reçus."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership_receipt__advantage_disregarded
+msgid ""
+"The advantage does not exceed the lesser of $75 and 10% of the fee: CRA "
+"policy CSP-M05 allows it not to be deducted."
+msgstr ""
+"L'avantage ne dépasse pas le moindre de 75 $ et de 10 % de la cotisation : "
+"la politique CSP-M05 de l'ARC permet de ne pas le déduire."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"The fee for %(name)s is invoiced (%(invoice)s): the payment is recorded on "
+"the invoice, and the membership follows. To exempt this member or record a "
+"payment received elsewhere, first reverse the invoice with a credit note."
+msgstr ""
+"La cotisation de %(name)s est facturée (%(invoice)s) : le paiement "
+"s'enregistre sur la facture, et l'adhésion suit. Pour exempter ce membre ou "
+"noter un paiement reçu ailleurs, renversez d'abord la facture par un avoir."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/receipt.py:0
+msgid ""
+"The fee for receipt %s is no longer paid: cancel the receipt rather than "
+"issuing a duplicate."
+msgstr ""
+"La cotisation du reçu %s n'est plus payée : annulez le reçu plutôt que d'en "
+"délivrer un duplicata."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership_receipt__lang
+msgid ""
+"The language the receipt was issued in. Every copy, duplicates included, is "
+"printed in it."
+msgstr ""
+"La langue dans laquelle le reçu a été délivré. Chaque copie, duplicata "
+"compris, s'imprime dans cette langue."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_res_company__membership_receipt_place
+#: model:ir.model.fields,help:bf_membership_account.field_res_config_settings__membership_receipt_place
+msgid ""
+"The locality where receipts are issued. Defaults to the company's city."
+msgstr ""
+"La localité où les reçus sont délivrés. À défaut, la ville de la société."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership__donor_address
+msgid ""
+"The member's address when the fee was paid, if it was complete. The tax "
+"receipt carries it."
+msgstr ""
+"L'adresse du membre quand la cotisation a été payée, si elle était complète."
+" Le reçu fiscal la porte."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership__donor_name
+msgid "The member's name when the fee was paid. The tax receipt carries it."
+msgstr ""
+"Le nom du membre quand la cotisation a été payée. Le reçu fiscal le porte."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"The name and address on the receipt are locked automatically, on payment."
+msgstr "Le nom et l'adresse au reçu se figent seuls, au paiement."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "The name and address on the receipt are locked on a paid fee."
+msgstr "Le nom et l'adresse au reçu se figent sur une cotisation payée."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"The name and address on the receipt can only be updated by a membership "
+"manager."
+msgstr ""
+"Le nom et l'adresse au reçu se mettent à jour par une personne responsable "
+"des membres."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_res_company__membership_charity_number
+#: model:ir.model.fields,help:bf_membership_account.field_res_config_settings__membership_charity_number
+msgid ""
+"The number assigned by the CRA, in the form 123456789 RR 0001. Printed on "
+"every membership fee tax receipt."
+msgstr ""
+"Le numéro attribué par l'ARC, de la forme 123456789 RR 0001. Imprimé sur "
+"chaque reçu fiscal de cotisation."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership_type__product_id
+msgid ""
+"The product on the invoice: it determines the income account and the taxes. "
+"Created on the first invoice if missing, without tax."
+msgstr ""
+"L'article porté par la facture : il décide du compte de revenus et des "
+"taxes. Créé à la première facture s'il manque, sans taxe."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"The receipt carries the member's name and address locked at payment, and the"
+" address of %s was missing then. Complete it, then a membership manager "
+"updates the name and address on the receipt."
+msgstr ""
+"Le reçu porte le nom et l'adresse du membre figés au paiement, et l'adresse "
+"de %s manquait alors. Complétez-la, puis une personne responsable des "
+"membres met à jour le nom et l'adresse au reçu."
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_cancel_form
+msgid ""
+"The receipt stays in the register, marked “cancelled”. The replacement receipt carries its\n"
+"                    own number and names the one it replaces."
+msgstr ""
+"Le reçu reste au registre, marqué « annulé ». Le reçu de remplacement porte son\n"
+"                    propre numéro et nomme celui qu'il remplace."
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_form_account
+msgid ""
+"The receipt will carry the contact's name and address as they are today. "
+"Continue?"
+msgstr ""
+"Le reçu portera le nom et l'adresse du contact tels qu'ils sont aujourd'hui."
+" Continuer ?"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid ""
+"The tax receipt requires the organization's address in Canada, its "
+"registration number and the place of issue (section 3501 of the Income Tax "
+"Regulations). Complete them on the company form or in the Members settings: "
+"%s."
+msgstr ""
+"Le reçu fiscal exige l'adresse au Canada de l'organisme, son numéro "
+"d'enregistrement et le lieu de délivrance (article 3501 du Règlement de "
+"l'impôt sur le revenu). À compléter dans la fiche de la société ou les "
+"réglages des Membres : %s."
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership_type.py:0
+msgid "The value of the advantage cannot be negative."
+msgstr "La valeur de l'avantage ne peut pas être négative."
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.res_config_settings_view_form_membership_account
+msgid "Their name and signature appear on the receipt."
+msgstr "Son nom et sa signature paraissent sur le reçu."
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "This receipt cancels and replaces receipt No."
+msgstr "Ce reçu annule et remplace le reçu n°"
+
+#. module: bf_membership_account
+#: model:ir.model.constraint,message:bf_membership_account.constraint_bf_membership_receipt_name_company_uniq
+msgid "This receipt number already exists in this company."
+msgstr "Ce numéro de reçu existe déjà dans cette société."
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__delivery_count
+msgid "Times Issued"
+msgstr "Délivrances"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__signer_title
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.res_config_settings_view_form_membership_account
+msgid "Title"
+msgstr "Titre"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_list
+msgid "Total"
+msgstr "Total"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_form_account
+msgid "Update Name and Address on Receipt"
+msgstr "Mettre à jour le nom et l'adresse au reçu"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__advantage_amount
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_type__advantage_amount
+msgid "Value of Advantage"
+msgstr "Valeur de l'avantage"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "Value of advantage received"
+msgstr "Valeur de l'avantage reçu"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,field_description:bf_membership_account.field_bf_membership_receipt__website_message_ids
+msgid "Website Messages"
+msgstr "Messages du site web"
+
+#. module: bf_membership_account
+#: model:ir.model.fields,help:bf_membership_account.field_bf_membership_receipt__website_message_ids
+msgid "Website communication history"
+msgstr "Historique de communication du site web"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.view_membership_receipt_search
+msgid "Year"
+msgstr "Année"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "a customer credit note to the same member follows the invoice"
+msgstr "un avoir client au même membre suit la facture"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/account_move.py:0
+msgid "a payment without a journal entry also covers other invoices"
+msgstr "un paiement sans pièce comptable couvre aussi d'autres factures"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/account_move.py:0
+msgid "a reverse entry is reconciled with the invoice"
+msgstr "un mouvement inverse est lettré à la facture"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "collected %(cash)s for a fee of %(amount)s"
+msgstr "encaissé %(cash)s pour une cotisation de %(amount)s"
+
+#. module: bf_membership_account
+#: model_terms:ir.ui.view,arch_db:bf_membership_account.report_membership_receipt_document
+msgid "issued on"
+msgstr "délivré le"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "the charity's registration number"
+msgstr "le numéro d'enregistrement de l'organisme de bienfaisance"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "the city"
+msgstr "la ville"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "the country (Canada)"
+msgstr "le pays (Canada)"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "the place of issue (Members setting, otherwise the company's city)"
+msgstr ""
+"le lieu de délivrance (réglage des Membres, à défaut la ville de la société)"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "the postal code"
+msgstr "le code postal"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/account_move.py:0
+msgid ""
+"the reconciliation includes a write-off, an early payment discount, an "
+"exchange difference or a credit note"
+msgstr ""
+"le lettrage porte une radiation, un escompte, une différence de change ou un"
+" avoir"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/membership.py:0
+msgid "the street"
+msgstr "la rue"
+
+#. module: bf_membership_account
+#. odoo-python
+#: code:addons/bf_membership_account/models/partner_merge.py:0
+msgid ""
+"“%(src)s” carries a validated membership fee invoice: merging it into "
+"“%(dst)s”, linked elsewhere, would move the invoice under another commercial"
+" partner or other parents, readable on their portal. First reverse the "
+"invoice with a credit note, or keep the invoiced contact."
+msgstr ""
+"« %(src)s » porte une facture de cotisation validée : la fusionner dans « "
+"%(dst)s », rattaché ailleurs, ferait passer la facture sous un autre "
+"partenaire commercial ou d'autres parents, lisible à leur portail. Renversez"
+" d'abord la facture par un avoir, ou gardez le contact facturé."

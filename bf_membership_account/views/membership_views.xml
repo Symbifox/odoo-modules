@@ -6,14 +6,14 @@
         <field name="inherit_id" ref="bf_membership.view_membership_form"/>
         <field name="arch" type="xml">
             <xpath expr="//header/button[@name='action_accept']" position="before">
-                <button name="action_create_invoice" type="object" string="Facturer" class="btn-primary"
+                <button name="action_create_invoice" type="object" string="Create Invoice" class="btn-primary"
                         invisible="payment_state != 'to_pay' or state in ('withdrawn', 'refused') or invoice_drives or not amount"/>
-                <button name="action_issue_receipt" type="object" string="Reçu fiscal"
+                <button name="action_issue_receipt" type="object" string="Tax Receipt"
                         invisible="payment_state != 'paid' or not receipt_eligible"/>
-                <button name="action_refresh_donor" type="object" string="Mettre à jour le nom et l'adresse au reçu"
+                <button name="action_refresh_donor" type="object" string="Update Name and Address on Receipt"
                         groups="bf_membership.group_membership_manager"
                         invisible="payment_state != 'paid' or not receipt_eligible"
-                        confirm="Le reçu portera le nom et l'adresse du contact tels qu'ils sont aujourd'hui. Continuer ?"/>
+                        confirm="The receipt will carry the contact's name and address as they are today. Continue?"/>
             </xpath>
             <!-- Tant que la facture porte la cotisation, le paiement s'enregistre sur elle. -->
             <xpath expr="//header/button[@name='action_mark_paid']" position="attributes">
@@ -27,12 +27,12 @@
                     <button name="action_view_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o"
                             groups="account.group_account_invoice" invisible="not invoice_id">
                         <div class="o_stat_info">
-                            <span class="o_stat_text">Facture</span>
+                            <span class="o_stat_text">Invoice</span>
                         </div>
                     </button>
                     <button name="action_view_receipts" type="object" class="oe_stat_button" icon="fa-certificate"
                             groups="bf_membership.group_membership_user" invisible="not receipt_count">
-                        <field name="receipt_count" widget="statinfo" string="Reçus fiscaux"/>
+                        <field name="receipt_count" widget="statinfo" string="Tax Receipts"/>
                     </button>
                 </div>
             </xpath>

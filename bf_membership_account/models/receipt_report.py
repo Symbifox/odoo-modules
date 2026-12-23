@@ -19,7 +19,7 @@ class ReceiptReport(models.AbstractModel):
     """
 
     _name = "report.bf_membership_account.report_membership_receipt"
-    _description = "Reçu fiscal de cotisation (rendu)"
+    _description = "Membership Fee Tax Receipt (Rendering)"
 
     @api.model
     def _get_report_values(self, docids, data=None):

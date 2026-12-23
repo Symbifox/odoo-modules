@@ -3,6 +3,8 @@ from odoo.exceptions import ValidationError
 
 from odoo.addons.bf_membership.models.membership import keep_trace
 
+from .langues import premiere_langue_active
+
 #: Politique CSP-M05 de l'ARC (cotisations de membre) : un avantage qui ne
 #: dépasse pas le MOINDRE de 75 $ et de 10 % de la cotisation est négligé.
 DE_MINIMIS_AMOUNT = 75.0
@@ -49,30 +51,33 @@ class MembershipType(models.Model):
     _inherit = "bf.membership.type"
 
     product_id = fields.Many2one(
-        "product.product", string="Article de cotisation", tracking=True,
+        "product.product", string="Fee Product", tracking=True,
         domain="[('type', '=', 'service'), ('company_id', 'in', (company_id, False))]",
-        help="L'article porté par la facture : il décide du compte de revenus et "
-             "des taxes. Créé à la première facture s'il manque, sans taxe.",
+        help="The product on the invoice: it determines the income "
+             "account and the taxes. Created on the first invoice if "
+             "missing, without tax.",
     )
     receipt_eligible = fields.Boolean(
-        string="Reçu fiscal", tracking=True,
-        help="Pour un organisme de bienfaisance enregistré : la cotisation donne "
-             "un reçu officiel pour sa part admissible. Un OBNL qui n'est pas "
-             "enregistré auprès de l'ARC ne délivre aucun reçu.",
+        string="Tax Receipt", tracking=True,
+        help="For a registered charity: the fee gives an official receipt "
+             "for its eligible portion. A non-profit that is not "
+             "registered with the CRA issues no receipts.",
     )
     advantage_amount = fields.Monetary(
-        string="Valeur de l'avantage", tracking=True,
-        help="Juste valeur marchande de ce que le membre reçoit en échange de sa "
-             "cotisation (revue, rabais, entrées). Zéro si l'adhésion ne donne "
-             "que le droit de vote et les avis d'assemblée.",
+        string="Value of Advantage", tracking=True,
+        help="Fair market value of what the member receives in exchange "
+             "for their fee (magazine, discounts, admissions). Zero if "
+             "the membership only gives the right to vote and notices of "
+             "meetings.",
     )
     advantage_description = fields.Char(
-        string="Nature de l'avantage",
-        help="Imprimée sur le reçu, comme l'exige l'article 3501 du Règlement.",
+        string="Description of Advantage",
+        help="Printed on the receipt, as required by section 3501 of the "
+             "Regulations.",
     )
     receipt_eligible_amount = fields.Monetary(
-        string="Montant admissible au reçu", compute="_compute_receipt_eligible_amount",
-        help="Pour la cotisation de la catégorie, selon la politique CSP-M05 de l'ARC.",
+        string="Eligible Amount on Receipt", compute="_compute_receipt_eligible_amount",
+        help="For the category fee, under CRA policy CSP-M05.",
     )
 
     @api.model_create_multi
@@ -93,10 +98,12 @@ class MembershipType(models.Model):
     def _check_advantage(self):
         for rec in self:
             if rec.advantage_amount < 0:
-                raise ValidationError(_("La valeur de l'avantage ne peut pas être négative."))
+                raise ValidationError(_("The value of the advantage "
+                                        "cannot be negative."))
             if rec.receipt_eligible and rec.advantage_amount and not rec.advantage_description:
                 raise ValidationError(_(
-                    "Décrivez l'avantage de la catégorie « %s » : le reçu doit le nommer.", rec.name))
+                    "Describe the advantage of category “%s”: the receipt "
+                    "must name it.", rec.name))
 
     def _eligible_amount(self, amount):
         """(montant admissible, avantage négligé) pour une cotisation de `amount`."""
@@ -120,8 +127,12 @@ class MembershipType(models.Model):
         self.ensure_one()
         if self.product_id:
             return self.product_id
-        product = self.env["product.product"].sudo().with_company(self.company_id).create({
-            "name": _("Cotisation : %s", self.name),
+        # Le nom de l'article se lit par l'équipe : créé dans la langue de
+        # l'association, puis traduit dans chaque autre langue active.
+        lang = premiere_langue_active(self.env, self.company_id.partner_id.lang, self.env.lang) or self.env.lang
+        here = self.with_context(lang=lang)
+        product = self.env["product.product"].sudo().with_company(self.company_id).with_context(lang=lang).create({
+            "name": here.env._("Fee: %s", here.name),
             "type": "service",
             "sale_ok": True,
             "purchase_ok": False,
@@ -131,5 +142,9 @@ class MembershipType(models.Model):
             "taxes_id": [fields.Command.clear()],
             "supplier_taxes_id": [fields.Command.clear()],
         })
+        for code, _name in self.env["res.lang"].get_installed():
+            if code != lang:
+                other = self.with_context(lang=code)
+                product.with_context(lang=code).name = other.env._("Fee: %s", other.name)
         self.sudo().product_id = product
         return product

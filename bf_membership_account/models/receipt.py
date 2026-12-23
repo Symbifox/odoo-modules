@@ -3,6 +3,8 @@ from odoo.exceptions import UserError
 
 from odoo.addons.bf_membership.models.membership import keep_trace
 
+from .langues import premiere_langue_active
+
 RECEIPT_SEQUENCE_CODE = "bf.membership.receipt"
 
 
@@ -26,65 +28,88 @@ class MembershipReceipt(models.Model):
     """
 
     _name = "bf.membership.receipt"
-    _description = "Reçu fiscal de cotisation"
+    _description = "Membership Fee Tax Receipt"
     _inherit = ["mail.thread"]
     _order = "date_issued desc, id desc"
     _check_company_auto = True
 
-    name = fields.Char(string="Numéro de série", required=True, readonly=True, copy=False, index=True)
+    name = fields.Char(string="Serial Number", required=True, readonly=True, copy=False, index=True)
     membership_id = fields.Many2one(
-        "bf.membership", string="Adhésion", required=True, readonly=True, index=True,
+        "bf.membership", string="Membership", required=True, readonly=True, index=True,
         ondelete="restrict", check_company=True,
     )
     partner_id = fields.Many2one(
-        "res.partner", string="Membre", required=True, readonly=True, index=True, ondelete="restrict")
-    company_id = fields.Many2one("res.company", string="Société", required=True, readonly=True, index=True)
+        "res.partner", string="Member", required=True, readonly=True, index=True, ondelete="restrict")
+    company_id = fields.Many2one("res.company", string="Company", required=True, readonly=True, index=True)
     currency_id = fields.Many2one(related="company_id.currency_id")
     state = fields.Selection(
-        [("issued", "Délivré"), ("cancelled", "Annulé")],
-        string="État", required=True, default="issued", readonly=True, tracking=True,
+        [("issued", "Issued"), ("cancelled", "Cancelled")],
+        string="Status", required=True, default="issued", readonly=True, tracking=True,
     )
 
-    date_received = fields.Date(string="Date de réception de la cotisation", required=True, readonly=True)
-    date_issued = fields.Date(string="Date de délivrance", required=True, readonly=True)
-    gift_amount = fields.Monetary(string="Montant de la cotisation", readonly=True)
-    advantage_amount = fields.Monetary(string="Valeur de l'avantage", readonly=True)
+    date_received = fields.Date(string="Date Fee Received", required=True, readonly=True)
+    date_issued = fields.Date(string="Date of Issue", required=True, readonly=True)
+    gift_amount = fields.Monetary(string="Fee Amount", readonly=True)
+    advantage_amount = fields.Monetary(string="Value of Advantage", readonly=True)
     advantage_disregarded = fields.Boolean(
-        string="Avantage négligé", readonly=True,
-        help="L'avantage ne dépasse pas le moindre de 75 $ et de 10 % de la cotisation : "
-             "la politique CSP-M05 de l'ARC permet de ne pas le déduire.",
+        string="Advantage Disregarded", readonly=True,
+        help="The advantage does not exceed the lesser of $75 and 10% of "
+             "the fee: CRA policy CSP-M05 allows it not to be deducted.",
     )
-    advantage_description = fields.Char(string="Nature de l'avantage", readonly=True)
-    eligible_amount = fields.Monetary(string="Montant admissible", readonly=True)
+    advantage_description = fields.Char(string="Description of Advantage", readonly=True)
+    # Figée à la délivrance, comme le nom et l'adresse : le PDF se rend à chaque
+    # impression, et un duplicata doit dire ce que disait l'original, quelle que
+    # soit la langue de qui le réimprime.
+    lang = fields.Char(string="Receipt Language", readonly=True,
+                       help="The language the receipt was issued in. Every copy, "
+                            "duplicates included, is printed in it.")
+    lang_name = fields.Char(string="Language", compute="_compute_lang_name")
+    eligible_amount = fields.Monetary(string="Eligible amount", readonly=True)
 
-    donor_name = fields.Char(string="Nom du membre", readonly=True)
-    donor_address = fields.Text(string="Adresse du membre", readonly=True)
-    org_name = fields.Char(string="Organisme", readonly=True)
-    org_address = fields.Text(string="Adresse de l'organisme", readonly=True)
-    registration_number = fields.Char(string="Numéro d'enregistrement", readonly=True)
-    place = fields.Char(string="Lieu de délivrance", readonly=True)
-    signer_name = fields.Char(string="Personne autorisée", readonly=True)
-    signer_title = fields.Char(string="Titre", readonly=True)
+    donor_name = fields.Char(string="Member Name", readonly=True)
+    donor_address = fields.Text(string="Member Address", readonly=True)
+    org_name = fields.Char(string="Organization", readonly=True)
+    org_address = fields.Text(string="Organization Address", readonly=True)
+    registration_number = fields.Char(string="Registration Number", readonly=True)
+    place = fields.Char(string="Place of issue", readonly=True)
+    signer_name = fields.Char(string="Authorized signatory", readonly=True)
+    signer_title = fields.Char(string="Title", readonly=True)
     signature = fields.Image(string="Signature", readonly=True, max_width=600, max_height=200)
 
     delivery_count = fields.Integer(
-        string="Délivrances", readonly=True, copy=False,
-        help="Combien de fois le PDF a été produit. La première fois est l'original ; "
-             "les suivantes sont des duplicatas, au même numéro.",
+        string="Times Issued", readonly=True, copy=False,
+        help="How many times the PDF has been produced. The first time is "
+             "the original; the following ones are duplicates, with the "
+             "same number.",
     )
     replaces_id = fields.Many2one(
-        "bf.membership.receipt", string="Remplace le reçu", readonly=True, copy=False,
+        "bf.membership.receipt", string="Replaces receipt", readonly=True, copy=False,
         ondelete="restrict")
-    replaced_by_ids = fields.One2many("bf.membership.receipt", "replaces_id", string="Remplacé par")
-    cancel_date = fields.Date(string="Date d'annulation", readonly=True, copy=False)
-    cancel_reason = fields.Char(string="Motif de l'annulation", readonly=True, copy=False)
+    replaced_by_ids = fields.One2many("bf.membership.receipt", "replaces_id", string="Replaced "
+                                                                                     "By")
+    cancel_date = fields.Date(string="Cancellation Date", readonly=True, copy=False)
+    cancel_reason = fields.Char(string="Cancellation Reason", readonly=True, copy=False)
 
     _sql_constraints = [
         ("name_company_uniq", "unique(company_id, name)",
-         "Ce numéro de reçu existe déjà dans cette société."),
+         "This receipt number already exists in this company."),
     ]
 
     # ------------------------------------------------------------------
+
+    @api.depends("lang")
+    def _compute_lang_name(self):
+        langs = self.env["res.lang"].with_context(active_test=False)
+        for rec in self:
+            rec.lang_name = rec.lang and (langs.search([("code", "=", rec.lang)], limit=1).name or rec.lang)
+
+    def _print_lang(self):
+        """La langue d'impression : celle du reçu, figée à sa délivrance. Si elle
+        a été désactivée depuis, une langue active de la même famille (en_CA ->
+        en_US), sinon celle de qui imprime : un reçu fiscal doit toujours pouvoir
+        se réimprimer."""
+        self.ensure_one()
+        return premiere_langue_active(self.env, self.lang) or self.env.lang
 
     @api.model
     def _receipt_sequence(self, company):
@@ -97,11 +122,14 @@ class MembershipReceipt(models.Model):
         et laisserait des trous. Le préfixe est l'année : la série repart à 1
         chaque année et reste unique.
         """
+        # Le nom se lit par l'équipe : dans la langue de l'association.
+        lang = premiere_langue_active(self.env, company.partner_id.lang, self.env.lang)
+        env = self.with_context(lang=lang or self.env.lang).env
         Sequence = self.env["ir.sequence"].sudo()
         sequence = Sequence.search([("code", "=", RECEIPT_SEQUENCE_CODE), ("company_id", "=", company.id)], limit=1)
         if not sequence:
             sequence = Sequence.create({
-                "name": _("Reçus fiscaux de cotisation (%s)", company.name),
+                "name": env._("Membership Fee Tax Receipts (%s)", company.name),
                 "code": RECEIPT_SEQUENCE_CODE,
                 "company_id": company.id,
                 "implementation": "no_gap",
@@ -125,13 +153,14 @@ class MembershipReceipt(models.Model):
         annuler) passent par le code, en superutilisateur, sans jamais effacer
         leur trace (`keep_trace`). Le fil de discussion, lui, reste libre."""
         if not self.env.su:
-            raise UserError(_("Un reçu fiscal ne se modifie pas : annulez-le et remplacez-le."))
+            raise UserError(_("A tax receipt cannot be modified: cancel "
+                              "it and replace it."))
         return super(MembershipReceipt, keep_trace(self)).write(vals)
 
     def unlink(self):
         raise UserError(_(
-            "Un reçu fiscal ne se supprime pas : l'organisme garde la copie de chaque reçu, "
-            "annulé ou non. Annulez-le."))
+            "A tax receipt cannot be deleted: the organization keeps a "
+            "copy of every receipt, cancelled or not. Cancel it."))
 
     # ------------------------------------------------------------------
 
@@ -152,18 +181,19 @@ class MembershipReceipt(models.Model):
             membership = receipt.membership_id.sudo()
             if membership.payment_state != "paid":
                 raise UserError(_(
-                    "La cotisation du reçu %s n'est plus payée : annulez le reçu plutôt que d'en "
-                    "délivrer un duplicata.", receipt.name))
+                    "The fee for receipt %s is no longer paid: cancel the "
+                    "receipt rather than issuing a duplicate.", receipt.name))
             try:
                 amount, date_received = membership._receipt_payment()
             except UserError as error:
                 raise UserError(_(
-                    "Le reçu %(receipt)s ne dit plus vrai : %(reason)s Annulez-le, et remplacez-le "
-                    "s'il y a lieu.", receipt=receipt.name, reason=error.args[0])) from error
+                    "Receipt %(receipt)s is no longer accurate: "
+                    "%(reason)s Cancel it, and replace it if needed.", receipt=receipt.name, reason=error.args[0])) from error
             if membership.currency_id.compare_amounts(amount, receipt.gift_amount) or date_received != receipt.date_received:
                 raise UserError(_(
-                    "Le reçu %s ne dit plus vrai : le paiement de la cotisation a changé depuis sa "
-                    "délivrance (montant ou date). Annulez-le, et remplacez-le s'il y a lieu.",
+                    "Receipt %s is no longer accurate: the fee payment "
+                    "has changed since it was issued (amount or date). "
+                    "Cancel it, and replace it if needed.",
                     receipt.name))
 
     def _register_delivery(self):
@@ -171,14 +201,16 @@ class MembershipReceipt(models.Model):
         self.ensure_one()
         duplicate = self.delivery_count >= 1
         self.sudo().delivery_count = self.delivery_count + 1
+        env = self.membership_id._association_env()
         self.sudo().message_post(subtype_xmlid="mail.mt_note", body=(
-            _("Duplicata délivré.") if duplicate else _("Reçu délivré (original).")))
+            env._("Duplicate issued.") if duplicate else env._("Receipt issued "
+                                                               "(original).")))
         return duplicate
 
     def _cancel(self, reason):
         for receipt in self:
             if receipt.state != "issued":
-                raise UserError(_("Le reçu %s est déjà annulé.", receipt.name))
+                raise UserError(_("Receipt %s is already cancelled.", receipt.name))
         self.sudo().write({
             "state": "cancelled",
             "cancel_date": fields.Date.context_today(self),

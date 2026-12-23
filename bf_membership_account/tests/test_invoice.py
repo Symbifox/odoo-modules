@@ -17,7 +17,7 @@ class TestInvoice(MembershipAccountCase):
         self.assertEqual(move.amount_untaxed, 70.0)
         self.assertEqual(move.invoice_user_id, self.agent)
         line = move.invoice_line_ids
-        self.assertEqual(line.name, "Cotisation %s %s" % (self.type_person.name, membership.period_label))
+        self.assertEqual(line.name, "Membership dues %s %s" % (self.type_person.name, membership.period_label))
         self.assertEqual(line.price_unit, 70.0)
         self.assertEqual(line.product_id, self.type_person.product_id)
         self.assertEqual(membership.payment_source, "invoice")
@@ -56,7 +56,7 @@ class TestInvoice(MembershipAccountCase):
         membership = self._membership(self.org_employee)
         with self.assertRaises(UserError) as caught:
             membership.with_user(self.agent).action_create_invoice()
-        self.assertIn("détachez", str(caught.exception))
+        self.assertIn("detach the contact from the company", str(caught.exception))
         self._commit_like()
         self.assertFalse(membership.invoice_id)
         self.assertFalse(self.env["account.move"].search([("commercial_partner_id", "=", self.member_org.id)]))
@@ -296,7 +296,7 @@ class TestInvoiceGuards(MembershipAccountCase):
                                              groups="bf_membership.group_membership_user,base.group_partner_manager")
         with self.assertRaises(UserError) as caught:
             self.member_org.with_user(agent_contacts).write({"parent_id": parent.id})
-        self.assertIn("société mère", str(caught.exception))
+        self.assertIn("parent company", str(caught.exception))
         self._commit_like()
         self.assertFalse(self.member_org.parent_id)
         self.assertEqual(move.partner_id, self.member_org)
@@ -318,7 +318,7 @@ class TestInvoiceGuards(MembershipAccountCase):
             "partner_ids": [Command.set((self.member_org | duplicate).ids)], "dst_partner_id": duplicate.id})
         with self.assertRaises(UserError) as caught:
             wizard._merge((self.member_org | duplicate).ids, duplicate)
-        self.assertIn("facture de cotisation", str(caught.exception))
+        self.assertIn("membership fee invoice", str(caught.exception))
         self._commit_like()
         self.assertTrue(self.member_org.exists())
         self.assertEqual(move.partner_id, self.member_org)

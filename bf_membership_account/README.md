@@ -9,8 +9,9 @@ This add-on makes the invoice the source of the payment, and adds what a
 registered charity owes its members: the official receipt for the eligible
 part of their membership fee.
 
-The interface and the receipt are in French; the labels below are quoted as
-they appear on screen.
+The interface reads in English or French, the user's language. A receipt is
+issued in the member's language and keeps it (see « Languages »). French labels
+quoted below are what a French-speaking user sees.
 
 ## What it adds
 
@@ -54,7 +55,8 @@ name, the category (in the label) and, in the origin, the member number when
 there is one. Whoever can read customer invoices therefore learns who pays a
 membership fee.
 
-The invoice goes to the member, labelled « Cotisation <category> <period> »,
+The invoice goes to the member, labelled « Membership dues <category> <period> »
+(« Cotisation … » in French, in the language of the invoiced contact),
 with the period as its origin, and the member number too when the member
 already has one (it comes with the first settled membership, so often after
 the first invoice); a note on the membership links to it. The link between a membership and its invoice is set only by the
@@ -161,8 +163,8 @@ original said. The one exception is the company logo, which is read when the
 PDF is rendered, not copied. The delivery count is kept when the PDF is rendered, not on the
 button: a receipt also prints from the Print menu, and every path to the PDF
 goes through the rendering. Only the PDF counts: the HTML preview of a receipt
-is not a delivery, does not use up the original, and is marked « APERÇU »
-(preview) so that nobody prints it as a receipt.
+is not a delivery, does not use up the original, and is marked « PREVIEW » (« APERÇU » on a French receipt) so that nobody prints
+it as a receipt.
 
 ### 8. The name and address on the receipt are frozen at payment
 
@@ -288,7 +290,8 @@ who print receipts can read that copy.
 before the first receipt is issued.** Its wording follows the Regulations and
 the CRA policy as they read in 2026; the exact form an organisation gives its
 receipts (place of issue, signature, duplicate marking) remains its own
-responsibility. The template is in French.
+responsibility. The template exists in French and in English: validate the
+language(s) your organisation will issue.
 
 ## The official invoice PDF
 
@@ -403,6 +406,28 @@ cancelling a receipt: they keep their trace.
 * The invoice fields, the payment reference and the name and address frozen
   for the receipt are restricted to the Members roles.
 
+## Languages (18.0.1.1.0)
+
+The source is English; French ships in `i18n/fr_CA.po` (and `fr.po`).
+
+* **A receipt is issued in the member's language**, or the organisation's when
+  the member's is not active, and that language is **frozen**: every print,
+  duplicates included, comes out in it, whoever prints it. The receipt form
+  shows it. A replacement receipt keeps the language of the receipt it
+  replaces.
+* If a receipt's language is deactivated later, it prints in an active
+  language of the same family (en_CA to en_US), so a receipt can always be
+  reprinted.
+* Receipts issued before 18.0.1.1.0 are set to French by the upgrade (the first
+  active French language). A database with no active French language leaves
+  them unset; they then print in the language of whoever prints them.
+* The invoice line and its origin follow the invoiced contact's language.
+  Notes in the chatter, the fee product name and the receipt sequence name
+  follow the organisation's language (the product is also translated into
+  every other active language).
+* Records created before the upgrade (fee products, receipt sequences) keep
+  their French name.
+
 ## Requirements
 
 Odoo 18 Community. `depends`: `bf_membership`, `account`. No external Python
@@ -451,6 +476,9 @@ odoo -d <database> -u bf_membership_account --test-enable \
 
 ## Changelog
 
+- **18.0.1.1.0**: English source, French from the catalogue; the receipt's
+  language is frozen at issue (see « Languages »); the invoice line reads
+  « Membership dues » in English.
 - **18.0.1.0.3**: Each wizard is readable by its author only (see « Wizards are owner-scoped »).
 - **18.0.1.0.2**: first public release.
 
@@ -479,6 +507,6 @@ manifest schema has no BUSL value; the `LICENSE` file governs.
   operations. Providing it to third parties as a product or service (hosted,
   managed or resold) requires a separate written agreement with the Licensor.
 * Each version converts to LGPL-3.0-or-later at its Change Date; for this
-  version, `LICENSE` sets 2028-12-18.
+  version, `LICENSE` sets 2028-12-23.
 
 See `LICENSE` for the full terms.

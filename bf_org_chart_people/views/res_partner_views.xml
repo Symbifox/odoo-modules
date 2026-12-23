@@ -41,22 +41,22 @@
                         <span class="o_stat_value">
                             <field name="org_chart_people_count"/>
                         </span>
-                        <span class="o_stat_text">Organigramme</span>
+                        <span class="o_stat_text">Org Chart</span>
                     </div>
                 </button>
             </xpath>
             <field name="function" position="after">
                 <field name="manager_id"
-                       string="Supérieur immédiat"
+                       string="Reports to"
                        invisible="is_company"
                        options="{'no_create_edit': True}"
-                       placeholder="De qui cette personne relève-t-elle ?"/>
+                       placeholder="Who does this person report to?"/>
             </field>
         </field>
     </record>
 
     <record id="action_org_chart_personnes" model="ir.actions.act_window">
-        <field name="name">Organigramme des personnes</field>
+        <field name="name">People Org Chart</field>
         <field name="res_model">res.partner</field>
         <field name="view_mode">hierarchy,list,form</field>
         <field name="domain">[('is_company', '=', False)]</field>
@@ -72,9 +72,9 @@
         <field name="search_view_id" ref="base.view_res_partner_filter"/>
         <field name="context">{'search_default_filter_avec_lien': 1}</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Personne ne relève encore de personne</p>
-            <p>Renseignez le « Supérieur immédiat » sur quelques fiches de contact,
-               et la chaîne se dessine ici.</p>
+            <p class="o_view_nocontent_smiling_face">Nobody reports to anyone yet</p>
+            <p>Fill in “Reports to” on a few contact forms,
+               and the chain draws itself here.</p>
         </field>
     </record>
 
@@ -84,16 +84,16 @@
         <field name="inherit_id" ref="base.view_res_partner_filter"/>
         <field name="arch" type="xml">
             <xpath expr="//search" position="inside">
-                <filter name="filter_avec_lien" string="Dans une chaîne hiérarchique"
+                <filter name="filter_avec_lien" string="In a Reporting Chain"
                         domain="['|', ('manager_id', '!=', False), ('subordinate_ids', '!=', False)]"/>
-                <filter name="filter_sans_superieur" string="Sans supérieur inscrit"
+                <filter name="filter_sans_superieur" string="No Manager Set"
                         domain="[('manager_id', '=', False), ('is_company', '=', False)]"/>
             </xpath>
         </field>
     </record>
 
     <menuitem id="menu_org_chart_personnes"
-              name="Organigramme"
+              name="Org Chart"
               parent="contacts.menu_contacts"
               action="action_org_chart_personnes"
               sequence="25"/>

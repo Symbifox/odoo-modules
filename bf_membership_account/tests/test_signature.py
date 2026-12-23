@@ -67,6 +67,8 @@ class TestEmployerPortal(MembershipAccountCase, HttpCase):
         self.authenticate("portail_collegue", "portail_collegue")
         page = self.url_open("/my/invoices").text
         self.assertNotIn("INV/", page)
+        # Aucune ligne de cotisation, dans aucune des deux langues.
+        self.assertNotIn("Membership dues", page)
         self.assertNotIn("Cotisation", page)
         self.env.invalidate_all()
         self.assertFalse(self.env["account.move"].with_user(colleague).search([("move_type", "=", "out_invoice")]))
@@ -94,7 +96,7 @@ class TestEmployerPortal(MembershipAccountCase, HttpCase):
                                              groups="bf_membership.group_membership_user,base.group_partner_manager")
         with self.assertRaises(UserError) as caught:
             person.with_user(agent_contacts).write({"parent_id": employer.id})
-        self.assertIn("facture de cotisation", str(caught.exception))
+        self.assertIn("membership fee invoice", str(caught.exception))
         self.env.flush_all()
         self.env.invalidate_all()
         self.assertFalse(person.parent_id)

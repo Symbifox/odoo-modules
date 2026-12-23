@@ -8,26 +8,34 @@
       premier reçu (README).
     -->
     <record id="action_report_membership_receipt" model="ir.actions.report">
-        <field name="name">Reçu fiscal</field>
+        <field name="name">Tax Receipt</field>
         <field name="model">bf.membership.receipt</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">bf_membership_account.report_membership_receipt</field>
         <field name="report_file">bf_membership_account.report_membership_receipt</field>
-        <field name="print_report_name">'Reçu fiscal %s' % object.name</field>
+        <!-- Le nom du fichier suit la langue du reçu : deux bras, l'expression n'est pas traduisible. -->
+        <field name="print_report_name">('Reçu fiscal %s' if (object.lang or '').startswith('fr') else 'Tax Receipt %s') % object.name</field>
         <field name="binding_model_id" ref="model_bf_membership_receipt"/>
         <field name="binding_type">report</field>
         <field name="groups_id" eval="[(4, ref('bf_membership.group_membership_user'))]"/>
     </record>
 
+    <!-- Chaque reçu dans la langue où il a été délivré (champ `lang`, figé). -->
     <template id="report_membership_receipt">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
+                <t t-call="bf_membership_account.report_membership_receipt_document" t-lang="o._print_lang()"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_membership_receipt_document">
                 <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
                     <div class="page" style="font-size: 11pt;">
                         <div class="row mb-3">
                             <div class="col-8">
-                                <h3 class="mb-1">Reçu officiel aux fins de l'impôt sur le revenu</h3>
-                                <div>Cotisation de membre</div>
+                                <h3 class="mb-1">Official receipt for income tax purposes</h3>
+                                <div>Membership fee</div>
                             </div>
                             <div class="col-4 text-end">
                                 <img t-if="o.company_id.logo" t-att-src="image_data_uri(o.company_id.logo)"
@@ -36,77 +44,77 @@
                         </div>
 
                         <div t-if="preview" class="border border-warning p-2 mb-3">
-                            <strong>APERÇU</strong> : ce document n'est pas un reçu délivré. Seul le PDF
-                            produit par l'organisme fait foi.
+                            <strong>PREVIEW</strong>: this document is not an issued receipt. Only the PDF
+                            produced by the organization is authoritative.
                         </div>
                         <div t-if="o.state == 'cancelled'" class="border border-danger text-danger p-2 mb-3">
-                            <strong>ANNULÉ</strong> le <span t-field="o.cancel_date"/> :
+                            <strong>CANCELLED</strong> on <span t-field="o.cancel_date"/> :
                             <span t-field="o.cancel_reason"/>.
-                            Ce reçu n'est plus valable ; l'organisme en garde la copie.
+                            This receipt is no longer valid; the organization keeps a copy of it.
                         </div>
                         <div t-elif="duplicates.get(o.id)" class="border border-dark p-2 mb-3">
-                            <strong>DUPLICATA</strong> : copie du reçu n° <span t-field="o.name"/>
-                            délivré le <span t-field="o.date_issued"/>. Ce n'est pas un second reçu.
+                            <strong>DUPLICATE</strong>: copy of receipt No. <span t-field="o.name"/>
+                            issued on <span t-field="o.date_issued"/>. This is not a second receipt.
                         </div>
                         <div t-if="o.replaces_id" class="border p-2 mb-3">
-                            Ce reçu annule et remplace le reçu n° <span t-field="o.replaces_id.name"/>
-                            délivré le <span t-field="o.replaces_id.date_issued"/>.
+                            This receipt cancels and replaces receipt No. <span t-field="o.replaces_id.name"/>
+                            issued on <span t-field="o.replaces_id.date_issued"/>.
                         </div>
 
                         <table class="table table-sm table-borderless">
                             <tbody>
                                 <tr>
-                                    <th style="width: 45%;">Organisme</th>
+                                    <th style="width: 45%;">Organization</th>
                                     <td>
                                         <div t-field="o.org_name"/>
                                         <div t-field="o.org_address"/>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th>Numéro d'enregistrement de l'organisme de bienfaisance</th>
+                                    <th>Charity registration number</th>
                                     <td><span t-field="o.registration_number"/></td>
                                 </tr>
                                 <tr>
-                                    <th>Numéro de série du reçu</th>
+                                    <th>Receipt serial number</th>
                                     <td><span t-field="o.name"/></td>
                                 </tr>
                                 <tr>
-                                    <th>Lieu de délivrance</th>
+                                    <th>Place of issue</th>
                                     <td><span t-field="o.place"/></td>
                                 </tr>
                                 <tr>
-                                    <th>Date de réception de la cotisation</th>
+                                    <th>Date fee received</th>
                                     <td><span t-field="o.date_received"/></td>
                                 </tr>
                                 <tr>
-                                    <th>Date de délivrance du reçu</th>
+                                    <th>Date receipt issued</th>
                                     <td><span t-field="o.date_issued"/></td>
                                 </tr>
                                 <tr>
-                                    <th>Membre</th>
+                                    <th>Member</th>
                                     <td>
                                         <div t-field="o.donor_name"/>
                                         <div t-field="o.donor_address"/>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th>Montant de la cotisation</th>
+                                    <th>Fee amount</th>
                                     <td><span t-field="o.gift_amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
                                 </tr>
                                 <tr>
-                                    <th>Valeur de l'avantage reçu</th>
+                                    <th>Value of advantage received</th>
                                     <td>
                                         <span t-field="o.advantage_amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
                                         <t t-if="o.advantage_description">
                                             (<span t-field="o.advantage_description"/>)
                                         </t>
                                         <div t-if="o.advantage_disregarded" class="small">
-                                            Avantage de valeur négligeable, non déduit selon la politique de l'ARC.
+                                            Advantage of negligible value, not deducted under CRA policy.
                                         </div>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <th>Montant admissible du don aux fins de l'impôt</th>
+                                    <th>Eligible amount of gift for tax purposes</th>
                                     <td>
                                         <strong t-field="o.eligible_amount" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
                                     </td>
@@ -124,16 +132,14 @@
                                     <span t-field="o.signer_name"/>
                                     <t t-if="o.signer_title">, <span t-field="o.signer_title"/></t>
                                 </div>
-                                <div class="small">Personne autorisée</div>
+                                <div class="small">Authorized signatory</div>
                             </div>
                         </div>
 
                         <p class="mt-4 small">
-                            Agence du revenu du Canada : canada.ca/organismes-bienfaisance-dons
+                            Canada Revenue Agency: canada.ca/charities-giving
                         </p>
                     </div>
                 </div>
-            </t>
-        </t>
     </template>
 </odoo>

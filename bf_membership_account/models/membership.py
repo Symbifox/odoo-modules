@@ -8,6 +8,8 @@ from odoo.tools import float_compare
 
 from odoo.addons.bf_membership.models.membership import keep_trace
 
+from .langues import premiere_langue_active
+
 _logger = logging.getLogger(__name__)
 
 #: La clé de contexte des écritures que le module fait lui-même : la
@@ -48,37 +50,39 @@ class Membership(models.Model):
     # facture d'une demande rattachée est celui qu'un inconnu a tapé. Le
     # portail lit la facture en superutilisateur, après son propre contrôle.
     invoice_id = fields.Many2one(
-        "account.move", string="Facture", readonly=True, copy=False, index=True,
+        "account.move", string="Invoice", readonly=True, copy=False, index=True,
         ondelete="set null", tracking=True, groups="bf_membership.group_membership_user",
     )
     invoice_state = fields.Selection(
-        related="invoice_id.state", string="État de la facture", groups="bf_membership.group_membership_user")
+        related="invoice_id.state", string="Invoice Status", groups="bf_membership.group_membership_user")
     invoice_payment_state = fields.Selection(
-        related="invoice_id.payment_state", string="Paiement de la facture",
+        related="invoice_id.payment_state", string="Invoice Payment",
         groups="bf_membership.group_membership_user")
     # 🔴 Figés au paiement, en superutilisateur : le reçu fiscal les porte.
     # Relus sur le contact au moment de délivrer, ils laissaient un agent
     # renommer le contact, délivrer le reçu au nom d'un tiers, puis remettre le
     # nom, sans trace.
     donor_name = fields.Char(
-        string="Nom au reçu", readonly=True, copy=False, tracking=True,
+        string="Name on Receipt", readonly=True, copy=False, tracking=True,
         groups="bf_membership.group_membership_user",
-        help="Le nom du membre quand la cotisation a été payée. Le reçu fiscal le porte.")
+        help="The member's name when the fee was paid. The tax receipt "
+             "carries it.")
     donor_address = fields.Text(
-        string="Adresse au reçu", readonly=True, copy=False, tracking=True,
+        string="Address on Receipt", readonly=True, copy=False, tracking=True,
         groups="bf_membership.group_membership_user",
-        help="L'adresse du membre quand la cotisation a été payée, si elle était complète. "
-             "Le reçu fiscal la porte.")
+        help="The member's address when the fee was paid, if it was "
+             "complete. The tax receipt carries it.")
     invoice_drives = fields.Boolean(
-        string="Payée par la facture", compute="_compute_invoice_drives",
-        help="Une facture validée porte la cotisation : le paiement s'enregistre sur la facture.",
+        string="Paid via Invoice", compute="_compute_invoice_drives",
+        help="A validated invoice carries the fee: the payment is "
+             "recorded on the invoice.",
     )
     receipt_eligible = fields.Boolean(related="type_id.receipt_eligible")
     receipt_eligible_amount = fields.Monetary(
-        string="Montant admissible au reçu", compute="_compute_receipt_eligible_amount",
+        string="Eligible Amount on Receipt", compute="_compute_receipt_eligible_amount",
     )
     receipt_ids = fields.One2many(
-        "bf.membership.receipt", "membership_id", string="Reçus fiscaux",
+        "bf.membership.receipt", "membership_id", string="Tax Receipts",
         groups="bf_membership.group_membership_user",
     )
     receipt_count = fields.Integer(
@@ -155,8 +159,8 @@ class Membership(models.Model):
             target = vals["invoice_id"] or False
             if not self or any(rec.invoice_id.id != target for rec in self):
                 raise AccessError(_(
-                    "La facture d'une adhésion ne se lie que par le bouton « Facturer » "
-                    "ou par le paiement en ligne."))
+                    "A membership's invoice can only be linked through "
+                    "the “Create Invoice” button or online payment."))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -170,12 +174,13 @@ class Membership(models.Model):
                                       if not (k.startswith("default_") and k[len("default_"):] in CODE_ONLY_FIELDS)})
             self.browse()._check_invoice_link([v for v in vals_list if v.get("invoice_id")])
             if any(v.get(f) for v in vals_list for f in DONOR_FIELDS):
-                raise AccessError(_("Le nom et l'adresse au reçu se figent seuls, au paiement."))
+                raise AccessError(_("The name and address on the receipt "
+                                    "are locked automatically, on payment."))
         records = super().create(vals_list)
         if not self.env.su and any(rec[f] for rec in records.sudo() for f in CODE_ONLY_FIELDS):
             raise AccessError(_(
-                "La facture d'une adhésion ne se lie que par le bouton « Facturer » "
-                "ou par le paiement en ligne."))
+                "A membership's invoice can only be linked through the "
+                "“Create Invoice” button or online payment."))
         records.filtered(lambda r: r.payment_state == "paid")._snapshot_donor()
         return records
 
@@ -192,15 +197,18 @@ class Membership(models.Model):
         self = keep_trace(self)
         self._check_invoice_link([vals])
         if not self.env.su and set(DONOR_FIELDS) & vals.keys():
-            raise AccessError(_("Le nom et l'adresse au reçu se figent seuls, au paiement."))
+            raise AccessError(_("The name and address on the receipt are "
+                                "locked automatically, on payment."))
         sync = self._is_invoice_sync()
         if "payment_source" in vals and not sync:
             for rec in self:
                 if rec._source_frozen() and rec.payment_source != (vals["payment_source"] or False):
                     raise UserError(_(
-                        "%(name)s : la cotisation est facturée, réglée ou a reçu un reçu fiscal ; la "
-                        "source de son paiement ne change plus. Une facture se renverse par un avoir ; "
-                        "un paiement noté à la main se remet d'abord « à payer ».",
+                        "%(name)s: the fee is invoiced, settled or has "
+                        "received a tax receipt; its payment source can "
+                        "no longer change. An invoice is reversed with a "
+                        "credit note; a payment recorded by hand must "
+                        "first be set back to “to pay”.",
                         name=rec.display_name))
         if "payment_state" in vals and not sync:
             for rec in self:
@@ -209,10 +217,11 @@ class Membership(models.Model):
                 expected = "paid" if rec.invoice_id.sudo()._bf_membership_settled() else "to_pay"
                 if vals["payment_state"] != expected:
                     raise UserError(_(
-                        "La cotisation de %(name)s est facturée (%(invoice)s) : le paiement "
-                        "s'enregistre sur la facture, et l'adhésion suit. Pour exempter ce "
-                        "membre ou noter un paiement reçu ailleurs, renversez d'abord la "
-                        "facture par un avoir.",
+                        "The fee for %(name)s is invoiced (%(invoice)s): "
+                        "the payment is recorded on the invoice, and the "
+                        "membership follows. To exempt this member or "
+                        "record a payment received elsewhere, first "
+                        "reverse the invoice with a credit note.",
                         name=rec.partner_id.name, invoice=rec.invoice_id.sudo().name))
         # 🔴 Comparé APRÈS l'écriture : changer la catégorie recalcule la
         # cotisation sans que `amount` paraisse dans `vals`. Réécrire la même
@@ -225,9 +234,11 @@ class Membership(models.Model):
             amount, payment_date = before[rec.id]
             if rec.currency_id.compare_amounts(rec.amount, amount) or rec.payment_date != payment_date:
                 raise UserError(_(
-                    "%(name)s : la cotisation est facturée ou réglée ; son montant et la date de son "
-                    "paiement ne changent plus, le reçu fiscal les porte. Une erreur se corrige par un "
-                    "avoir sur la facture ; un paiement noté à la main se remet d'abord « à payer ».",
+                    "%(name)s: the fee is invoiced or settled; its amount "
+                    "and payment date can no longer change, as the tax "
+                    "receipt carries them. An error is corrected with a "
+                    "credit note on the invoice; a payment recorded by "
+                    "hand must first be set back to “to pay”.",
                     name=rec.display_name))
         if was_paid is not None:
             self.filtered(lambda r: r.payment_state == "paid" and not was_paid[r.id])._snapshot_donor()
@@ -272,10 +283,12 @@ class Membership(models.Model):
         personne responsable des membres ; le suivi en garde la trace."""
         if not self.env.su and not self.env.user.has_group("bf_membership.group_membership_manager"):
             raise AccessError(_(
-                "Le nom et l'adresse au reçu se mettent à jour par une personne responsable des membres."))
+                "The name and address on the receipt can only be updated "
+                "by a membership manager."))
         self.check_access("write")
         if any(rec.payment_state != "paid" for rec in self):
-            raise UserError(_("Le nom et l'adresse au reçu se figent sur une cotisation payée."))
+            raise UserError(_("The name and address on the receipt are "
+                              "locked on a paid fee."))
         self._snapshot_donor()
 
     def _refusable(self):
@@ -288,8 +301,9 @@ class Membership(models.Model):
         for rec in self:
             if rec._invoice_carries():
                 raise UserError(_(
-                    "%(name)s est facturée (%(invoice)s) : annulez la facture, ou renversez-la par un "
-                    "avoir, avant de refuser l'adhésion.",
+                    "%(name)s is invoiced (%(invoice)s): cancel the "
+                    "invoice, or reverse it with a credit note, before "
+                    "refusing the membership.",
                     name=rec.display_name, invoice=rec.invoice_id.sudo().name))
         return super().action_refuse()
 
@@ -297,8 +311,9 @@ class Membership(models.Model):
         for rec in self:
             if rec._invoice_carries():
                 raise UserError(_(
-                    "%(name)s est facturée (%(invoice)s) : annulez la facture, ou renversez-la par un "
-                    "avoir, avant de supprimer l'adhésion.",
+                    "%(name)s is invoiced (%(invoice)s): cancel the "
+                    "invoice, or reverse it with a credit note, before "
+                    "deleting the membership.",
                     name=rec.display_name, invoice=rec.invoice_id.sudo().name))
         return super().unlink()
 
@@ -378,10 +393,11 @@ class Membership(models.Model):
         partner = self.partner_id
         if not partner.is_company and partner.commercial_partner_id != partner:
             return _(
-                "%(name)s est rattachée à %(company)s : une facture Odoo irait à cette entreprise, et "
-                "ses personnes au portail y liraient la cotisation. Notez le paiement autrement "
-                "(chèque, virement, paiement en ligne hors facture), ou détachez d'abord le contact "
-                "de l'entreprise.", name=partner.name, company=partner.commercial_partner_id.name)
+                "%(name)s is linked to %(company)s: an Odoo invoice would "
+                "go to that company, and its people on the portal would "
+                "read the fee there. Record the payment another way "
+                "(cheque, bank transfer, online payment outside an "
+                "invoice), or first detach the contact from the company.", name=partner.name, company=partner.commercial_partner_id.name)
         return False
 
     def _check_invoiceable(self):
@@ -396,21 +412,22 @@ class Membership(models.Model):
             # 🔴 Sans cette garde, l'agent sans droits comptables validerait des
             # factures clients au montant de son choix.
             raise AccessError(_(
-                "%(name)s : la cotisation (%(amount)s) diffère de celle de la catégorie (%(fee)s). "
-                "Une cotisation particulière se facture par une personne responsable des membres "
-                "ou par la comptabilité.",
+                "%(name)s: the fee (%(amount)s) differs from the category "
+                "fee (%(fee)s). A custom fee must be invoiced by a "
+                "membership manager or by accounting.",
                 name=self.display_name, amount=self.currency_id.format(self.amount),
                 fee=self.currency_id.format(self.type_id.fee)))
         if self.state in ("withdrawn", "refused"):
-            raise UserError(_("%s : une adhésion retirée ou refusée ne se facture pas.", self.display_name))
+            raise UserError(_("%s: a withdrawn or refused membership "
+                              "cannot be invoiced.", self.display_name))
         if self.payment_state != "to_pay":
-            raise UserError(_("%s : la cotisation est déjà réglée ou exemptée.", self.display_name))
+            raise UserError(_("%s: the fee is already settled or exempt.", self.display_name))
         move = self.invoice_id.sudo()
         if move and move.state != "cancel" and not move._bf_membership_credited():
-            raise UserError(_("%(name)s est déjà facturée (%(invoice)s).",
+            raise UserError(_("%(name)s is already invoiced (%(invoice)s).",
                               name=self.display_name, invoice=move.name))
         if self.currency_id.compare_amounts(self.amount, 0.0) <= 0:
-            raise UserError(_("%s : une cotisation nulle ne se facture pas.", self.display_name))
+            raise UserError(_("%s: a zero fee cannot be invoiced.", self.display_name))
 
     def _invoice_partner(self):
         """Qui reçoit la facture : TOUJOURS le membre lui-même.
@@ -424,9 +441,28 @@ class Membership(models.Model):
         self.ensure_one()
         return self.partner_id
 
-    def _invoice_label(self):
+    def _association_env(self):
+        """L'environnement dans la langue de l'association : une note au registre
+        se lit par l'équipe, jamais par le visiteur du portail ni par le
+        traitement qui l'a déclenchée."""
         self.ensure_one()
-        return " ".join(p for p in (_("Cotisation"), self.type_id.name, self.period_label) if p)
+        lang = premiere_langue_active(self.env, self.company_id.partner_id.lang, self.env.lang)
+        return self.with_context(lang=lang or self.env.lang).env
+
+    def _invoice_label(self):
+        """Le libellé de la ligne : dans la langue du contact facturé, qui lit la
+        facture, et non dans celle de qui la crée (agent, portail)."""
+        self.ensure_one()
+        rec = self._invoice_reader()
+        return " ".join(p for p in (rec.env._("Membership dues"), rec.type_id.name, rec.period_label) if p)
+
+    def _invoice_reader(self):
+        """L'adhésion vue dans la langue du contact facturé (une langue
+        désactivée retombe sur une voisine, puis sur celle de l'association)."""
+        self.ensure_one()
+        lang = premiere_langue_active(self.env, self._invoice_partner().lang,
+                                      self.company_id.partner_id.lang, self.env.lang)
+        return self.with_context(lang=lang or self.env.lang)
 
     def _create_invoice(self, salesperson=None):
         """Créer et valider la facture de la cotisation, et la lier.
@@ -446,7 +482,7 @@ class Membership(models.Model):
             "move_type": "out_invoice",
             "partner_id": self._invoice_partner().id,
             "invoice_user_id": salesperson.id or False,
-            "invoice_origin": " ".join(p for p in (self.member_number, self.period_label) if p),
+            "invoice_origin": " ".join(p for p in (self.member_number, self._invoice_reader().period_label) if p),
             "invoice_line_ids": [fields.Command.create({
                 "product_id": product.id,
                 "name": self._invoice_label(),
@@ -457,9 +493,11 @@ class Membership(models.Model):
         previous = self.invoice_id.sudo()
         self.sudo().write({"invoice_id": move.id, "payment_source": "invoice"})
         move.action_post()
-        body = Markup(_("Cotisation facturée : %s.")) % move._get_html_link(title=move.name)
+        env = self._association_env()
+        body = Markup(env._("Fee invoiced: %s.")) % move._get_html_link(title=move.name)
         if previous:
-            body += Markup(" ") + Markup(_("Elle remplace la facture %s, annulée ou renversée.")) % (
+            body += Markup(" ") + Markup(env._("It replaces invoice %s, "
+                                           "cancelled or reversed.")) % (
                 previous._get_html_link(title=previous.name))
         self.sudo().message_post(body=body, subtype_xmlid="mail.mt_note")
         cron = self.env.ref("bf_membership_account.ir_cron_membership_invoice_pdf", raise_if_not_found=False)
@@ -490,9 +528,10 @@ class Membership(models.Model):
                 rec.write({"payment_state": "to_pay", "payment_date": False, "payment_reference": False})
                 issued = rec.sudo().receipt_ids.filtered(lambda r: r.state == "issued")
                 if issued:
-                    rec.message_post(subtype_xmlid="mail.mt_note", body=_(
-                        "La facture %(invoice)s n'est plus payée, et le reçu fiscal %(receipt)s a "
-                        "été délivré pour cette cotisation : annulez-le, et gardez-en la copie.",
+                    rec.message_post(subtype_xmlid="mail.mt_note", body=rec._association_env()._(
+                        "Invoice %(invoice)s is no longer paid, and tax "
+                        "receipt %(receipt)s was issued for this fee: "
+                        "cancel it, and keep a copy of it.",
                         invoice=move.name, receipt=", ".join(issued.mapped("name"))))
 
     @api.model
@@ -560,8 +599,8 @@ class Membership(models.Model):
         move = self.invoice_id.sudo()
         if not move or not move._bf_membership_settled():
             raise UserError(_(
-                "%s : la cotisation est notée payée par facture, mais aucune facture payée ne la "
-                "porte. Aucun reçu fiscal.", self.display_name))
+                "%s: the fee is recorded as paid by invoice, but no paid "
+                "invoice carries it. No tax receipt.", self.display_name))
         # 🔴 La facture est TOUJOURS au nom du membre lui-même, pour la catégorie :
         # une adhésion dont le membre ou la catégorie aurait changé après coup,
         # ou une facture passée à un autre client, ne donne rien.
@@ -570,31 +609,34 @@ class Membership(models.Model):
                 or move.commercial_partner_id != self.partner_id.commercial_partner_id
                 or not product or product not in move.invoice_line_ids.product_id):
             raise UserError(_(
-                "%(name)s : la facture %(invoice)s n'est pas celle de ce membre pour cette "
-                "catégorie. Aucun reçu fiscal.", name=self.display_name, invoice=move.name))
+                "%(name)s: invoice %(invoice)s is not this member's "
+                "invoice for this category. No tax receipt.", name=self.display_name, invoice=move.name))
         # Une seule ligne, de l'article, en quantité 1, au montant de l'adhésion.
         if not self._fee_only_invoice(move):
             raise UserError(_(
-                "%(name)s : la facture %(invoice)s n'est pas une facture de cotisation seule. Le "
-                "reçu de cotisation exige une seule ligne, de l'article de la catégorie, en "
-                "quantité 1, au montant de l'adhésion (%(amount)s).",
+                "%(name)s: invoice %(invoice)s is not a fee-only invoice. "
+                "The membership fee receipt requires a single line, with "
+                "the category's product, quantity 1, for the membership "
+                "amount (%(amount)s).",
                 name=self.display_name, invoice=move.name, amount=self.currency_id.format(self.amount)))
         # Sans taxe : le reçu certifie un don en argent, et le module ne départage
         # pas une taxe d'une cotisation.
         if self.currency_id.compare_amounts(move.amount_total, self.amount):
             raise UserError(_(
-                "%(name)s : la facture %(invoice)s porte des taxes ; le reçu de cotisation ne se "
-                "délivre que sur une cotisation facturée sans taxe.", name=self.display_name, invoice=move.name))
+                "%(name)s: invoice %(invoice)s carries taxes; the "
+                "membership fee receipt is only issued on a fee invoiced "
+                "without tax.", name=self.display_name, invoice=move.name))
         cash, reason = move._bf_membership_cash_received()
         if not reason and self._fee_credited(move):
-            reason = _("un avoir client au même membre suit la facture")
+            reason = _("a customer credit note to the same member follows "
+                       "the invoice")
         if not reason and self.currency_id.compare_amounts(cash, self.amount):
-            reason = _("encaissé %(cash)s pour une cotisation de %(amount)s",
+            reason = _("collected %(cash)s for a fee of %(amount)s",
                        cash=self.currency_id.format(cash), amount=self.currency_id.format(self.amount))
         if reason:
             raise UserError(_(
-                "%(name)s : le paiement ne couvre pas la cotisation en argent reçu (%(reason)s). "
-                "Aucun reçu fiscal.", name=self.display_name, reason=reason))
+                "%(name)s: the payment does not cover the fee in money "
+                "received (%(reason)s). No tax receipt.", name=self.display_name, reason=reason))
         return self.amount, move._bf_membership_payment_date()
 
     def _fee_credited(self, move):
@@ -652,8 +694,8 @@ class Membership(models.Model):
                 "account.group_account_invoice"):
             return
         raise AccessError(_(
-            "%s : la cotisation n'a pas été payée par une facture. Le reçu fiscal se délivre alors "
-            "par une personne responsable des membres ou par la comptabilité.", self.display_name))
+            "%s: the fee was not paid by invoice. The tax receipt must "
+            "then be issued by a membership manager or by accounting.", self.display_name))
 
     def _check_receipt_issuer_company(self):
         """Ce que l'article 3501(1) du Règlement exige de lire sur l'organisme :
@@ -663,22 +705,24 @@ class Membership(models.Model):
         company = self.company_id
         missing = []
         if not company.street:
-            missing.append(_("la rue"))
+            missing.append(_("the street"))
         if not company.city:
-            missing.append(_("la ville"))
+            missing.append(_("the city"))
         if not company.zip:
-            missing.append(_("le code postal"))
+            missing.append(_("the postal code"))
         if company.country_id.code != "CA":
-            missing.append(_("le pays (Canada)"))
+            missing.append(_("the country (Canada)"))
         if not company.membership_charity_number:
-            missing.append(_("le numéro d'enregistrement de l'organisme de bienfaisance"))
+            missing.append(_("the charity's registration number"))
         if not (company.membership_receipt_place or company.city):
-            missing.append(_("le lieu de délivrance (réglage des Membres, à défaut la ville de la société)"))
+            missing.append(_("the place of issue (Members setting, "
+                             "otherwise the company's city)"))
         if missing:
             raise UserError(_(
-                "Le reçu fiscal exige l'adresse au Canada de l'organisme, son numéro d'enregistrement "
-                "et le lieu de délivrance (article 3501 du Règlement de l'impôt sur le revenu). "
-                "À compléter dans la fiche de la société ou les réglages des Membres : %s.",
+                "The tax receipt requires the organization's address in "
+                "Canada, its registration number and the place of issue "
+                "(section 3501 of the Income Tax Regulations). Complete "
+                "them on the company form or in the Members settings: %s.",
                 ", ".join(missing)))
 
     def _check_receipt_allowed(self):
@@ -688,28 +732,48 @@ class Membership(models.Model):
         lire."""
         self.ensure_one()
         if self.payment_state != "paid":
-            raise UserError(_("%s : un reçu fiscal ne se délivre que sur une cotisation payée.",
+            raise UserError(_("%s: a tax receipt is only issued on a paid fee.",
                               self.display_name))
         if not self.type_id.receipt_eligible:
-            raise UserError(_("La catégorie « %s » ne donne pas de reçu fiscal.", self.type_id.name))
+            raise UserError(_("Category “%s” does not give a tax receipt.", self.type_id.name))
         self._check_receipt_issuer()
         amount, date_received = self._receipt_payment()
         if self.currency_id.compare_amounts(self.type_id._eligible_amount(amount)[0], 0.0) <= 0:
             raise UserError(_(
-                "%s : l'avantage reçu dépasse 80 %% de la cotisation, ou la cotisation est nulle. "
-                "Aucun reçu fiscal (politique CSP-M05 de l'ARC).", self.display_name))
+                "%s: the advantage received exceeds 80%% of the fee, or "
+                "the fee is zero. No tax receipt (CRA policy CSP-M05).", self.display_name))
         self._check_receipt_issuer_company()
         if not self.company_id.membership_receipt_signer:
             raise UserError(_(
-                "Nommez la personne autorisée à signer les reçus dans les réglages des Membres."))
+                "Name the person authorized to sign receipts in the "
+                "Members settings."))
         if not date_received:
-            raise UserError(_("%s : la date du paiement manque ; le reçu la porte.", self.display_name))
+            raise UserError(_("%s: the payment date is missing; the "
+                              "receipt carries it.", self.display_name))
         donor = self.sudo()
         if not (donor.donor_name and donor.donor_address):
             raise UserError(_(
-                "Le reçu porte le nom et l'adresse du membre figés au paiement, et l'adresse de %s "
-                "manquait alors. Complétez-la, puis une personne responsable des membres met à jour "
-                "le nom et l'adresse au reçu.", self.partner_id.name))
+                "The receipt carries the member's name and address locked "
+                "at payment, and the address of %s was missing then. "
+                "Complete it, then a membership manager updates the name "
+                "and address on the receipt.", self.partner_id.name))
+
+    def _receipt_lang(self, replaces=None):
+        """La langue du reçu : celle du membre qui le reçoit, sinon celle de
+        l'association ; une langue inactive retombe sur la suivante.
+
+        Un reçu de remplacement garde la langue du reçu qu'il remplace : il en
+        corrige le contenu, pas la langue."""
+        self.ensure_one()
+        if replaces and replaces.lang:
+            lang = premiere_langue_active(self.env, replaces.lang)
+            if lang:
+                return lang
+        actives = {code for code, _name in self.env["res.lang"].get_installed()}
+        for lang in (self.partner_id.lang, self.company_id.partner_id.lang, self.env.lang):
+            if lang and lang in actives:
+                return lang
+        return False
 
     def _receipt_vals(self, replaces=None):
         self.ensure_one()
@@ -726,6 +790,7 @@ class Membership(models.Model):
             "advantage_amount": self.type_id.advantage_amount,
             "advantage_disregarded": disregarded,
             "advantage_description": self.type_id.advantage_description or False,
+            "lang": self._receipt_lang(replaces=replaces),
             "eligible_amount": eligible,
             # Figés au paiement : jamais relus sur le contact d'aujourd'hui.
             "donor_name": self.sudo().donor_name,
@@ -757,8 +822,8 @@ class Membership(models.Model):
         Receipt = self.env["bf.membership.receipt"].sudo().with_company(self.company_id)
         vals["name"] = Receipt._next_number(self.company_id, vals["date_issued"])
         receipt = Receipt.create(vals)
-        self.sudo().message_post(subtype_xmlid="mail.mt_note", body=Markup(_(
-            "Reçu fiscal %s préparé.")) % receipt._get_html_link(title=receipt.name))
+        self.sudo().message_post(subtype_xmlid="mail.mt_note", body=Markup(self._association_env()._(
+            "Tax receipt %s prepared.")) % receipt._get_html_link(title=receipt.name))
         return receipt
 
     def action_issue_receipt(self):

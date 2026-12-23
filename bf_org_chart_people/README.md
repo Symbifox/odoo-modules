@@ -33,3 +33,8 @@ managers it needs to keep the chain standing. Those are tinted, and their box
 carries their employer's name.
 
 From a person, it is the same chart: their company's.
+
+## Languages (18.0.1.2.0)
+
+The source is English; French ships in `i18n/fr_CA.po` (and `fr.po`): the
+field reads « Reports to » in English and « Supérieur immédiat » in French.
