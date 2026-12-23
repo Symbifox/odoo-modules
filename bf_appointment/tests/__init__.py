@@ -36,3 +36,4 @@ from . import test_formulaire_par_type
 from . import test_lien_du_demandeur
 from . import test_finitions_et_consentements
 from . import test_ics_invites
+from . import test_organisatrice_acceptee

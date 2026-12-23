@@ -610,7 +610,12 @@
     #   des participants. Le lien de l'assistant « Lien de réservation » prend le
     #   demandeur, plus le premier participant par ordre alphabétique. Exige bf_booking
     #   18.0.2.1.0 : poser les deux ensemble.
-    "version": "18.0.3.3.2",
+    # 18.0.3.3.3 : `_prepare_meeting_vals` n'envoie plus `start`, `stop` ni `duration` à un
+    #   événement qui a déjà le créneau (même début, même durée à 2 décimales, l'arrondi de
+    #   l'agenda). `calendar.event.write` remettait l'organisatrice (la personne assignée)
+    #   « à répondre » à chaque synchronisation. Un vrai déplacement la remet à répondre ;
+    #   en attribution automatique, une personne qui change à la même heure aussi.
+    "version": "18.0.3.3.3",
     "category": "Appointments",
     "summary": "Public self-service booking pages extending the Symbifox booking core",
     'author': 'Les services de consultation Blue Fox, Inc.',

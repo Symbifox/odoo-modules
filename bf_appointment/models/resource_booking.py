@@ -16,6 +16,7 @@ from markupsafe import Markup
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.osv import expression
+from odoo.tools import float_compare
 from odoo.tools.misc import hmac as hmac_base
 
 from odoo.addons.bf_booking.models.resource_booking import (
@@ -1061,6 +1062,46 @@ class ResourceBooking(models.Model):
         assigned_user = self._bf_assigned_user()
         if assigned_user:
             vals["user_id"] = assigned_user.id
+        # 🔴 18.0.3.3.3 : l'heure ne part qu'à un événement qui ne l'a
+        # pas déjà. `calendar.event.write` remet l'ORGANISATEUR « à répondre »
+        # dès qu'un autre usager lui écrit `start` ou `stop`, même inchangés
+        # (« quelqu'un d'autre a déplacé l'événement »). Ci-dessus, on fait de
+        # la personne assignée l'organisatrice ; la synchronisation, qui tourne
+        # à chaque enregistrement de la réservation, effaçait donc son « accepté »
+        # de naissance (7.1, combinaison choisie à la main) et même la réponse
+        # qu'elle avait donnée elle-même. Un VRAI déplacement écrit toujours
+        # l'heure, et la remet à répondre comme Odoo le veut.
+        #
+        # « Même créneau » = même début et même durée à 2 décimales, l'arrondi
+        # de l'agenda (`calendar.event._get_duration`), et PAS la même fin :
+        # la réservation calcule sa fin sans arrondi (20 min = 0,33 h → fin à
+        # 19 min 48 s), l'agenda la dérive de sa propre durée. Comparer les fins
+        # réécrivait l'heure une fois sur deux sur un créneau de 20 min.
+        # `duration` part avec l'heure : écrite seule, elle fait
+        # recalculer la fin de l'événement (`_compute_stop`), qui bougeait, et la
+        # garde de délai de bf_booking prenait ce recalcul pour un déplacement.
+        #
+        # Sauf en attribution AUTOMATIQUE quand l'organisatrice change : pour un
+        # événement qui existe, le repli de 7.1 (bf_booking) fait naître
+        # « acceptée » la personne de la combinaison, attribution automatique
+        # comprise. L'heure réécrite la remet à répondre, comme en 18.0.3.3.2.
+        # D'où cette garde APRÈS l'organisatrice.
+        evenement = self.meeting_id
+        if (
+            evenement
+            and vals.get("start")
+            and evenement.start == vals["start"]
+            and float_compare(
+                evenement.duration, vals.get("duration") or 0.0, precision_digits=2
+            )
+            == 0
+            and (
+                not self.combination_auto_assign
+                or evenement.user_id.id == vals.get("user_id")
+            )
+        ):
+            for champ in ("start", "stop", "duration"):
+                vals.pop(champ, None)
         if not self.attendee_resource_ids:
             return vals
         # Replace resource_partners with K-of-N subset

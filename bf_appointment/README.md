@@ -8,6 +8,15 @@ Public self-service booking pages, extending the Symbifox booking core
 - **Public booking pages** per booking type, with slots computed from resource
   availability.
 - **Client portal**: self-service confirmation, rescheduling and cancellation.
+- **The assigned person keeps their answer.** The assigned person is the organizer
+  of the calendar event, and Odoo resets the organizer to *needs action* whenever
+  someone else writes the event's time, even unchanged. Saving a booking no longer
+  sends the time to an event that already has the same slot (same start, same
+  duration to the hundredth of an hour). A person chosen by hand is added as
+  *accepted* and keeps their own answer; a real move still asks them again, and
+  automatic assignment still leaves them to answer. After *Schedule* on a slot
+  that does not fall on the minute (20 minutes), the event keeps the end drawn in
+  the calendar while the client's `.ics` carries the booking's end, 12 s earlier.
 - **Cancelling keeps the calendar entry.** A cancelled booking used to have its
   `calendar.event` deleted, and the reason was real: an event left behind kept
   blocking the slot, so the same resource combination answered "no availability"
@@ -736,7 +745,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-16, this version converts automatically to
+- **Change Date**: on 2028-12-23, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## A guest's calendar file (18.0.3.3.1)
