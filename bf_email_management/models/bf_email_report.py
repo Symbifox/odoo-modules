@@ -124,51 +124,51 @@ class BfEmailAccountJunk(models.Model):
 
 class BfEmailReportAuthority(models.Model):
     _name = "bf.email.report.authority"
-    _description = "Autorité qui reçoit les signalements de pourriel"
+    _description = "Authority receiving spam reports"
     _order = "sequence, id"
 
-    name = fields.Char(string="Autorité", required=True)
+    name = fields.Char(string="Authority", required=True)
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
     company_id = fields.Many2one(
-        "res.company", string="Société",
-        help="Vide : offerte à toutes les sociétés.")
+        "res.company", string="Company",
+        help="Empty: offered to all companies.")
     country_id = fields.Many2one(
-        "res.country", string="Pays",
-        help="Le pays dont l'autorité applique la loi. Sert de rappel dans la "
-             "fenêtre, rien n'est filtré dessus.")
+        "res.country", string="Country",
+        help="The country whose authority enforces the law. Serves as a "
+             "reminder in the window; nothing is filtered on it.")
     channel = fields.Selection(
-        [("email", "Courriel"), ("form", "Formulaire web")],
-        string="Canal", required=True, default="email",
-        help="Courriel : la plainte est préparée en brouillon sur une tâche, "
-             "avec le courriel d'origine joint. Formulaire : la fenêtre donne "
-             "le lien et le texte à copier, rien n'est préparé.")
-    email = fields.Char(string="Adresse")
-    url = fields.Char(string="Lien du formulaire")
-    for_spam = fields.Boolean(string="Pourriel", default=True)
-    for_phish = fields.Boolean(string="Hameçonnage")
+        [("email", "Email"), ("form", "Web form")],
+        string="Channel", required=True, default="email",
+        help="Email: the complaint is prepared as a draft on a task, with "
+             "the original email attached. Form: the window gives the "
+             "link and the text to copy, nothing is prepared.")
+    email = fields.Char(string="Address")
+    url = fields.Char(string="Form link")
+    for_spam = fields.Boolean(string="Spam", default=True)
+    for_phish = fields.Boolean(string="Phishing")
     template = fields.Selection(
-        [("casl", "Plainte LCAP (Canada)"), ("generic", "Signalement simple")],
-        string="Texte", required=True, default="generic",
-        help="Plainte LCAP : les motifs de la Loi canadienne anti-pourriel, "
-             "établis à partir du courriel (le motif du désabonnement n'est "
-             "retenu que si aucun lien de désabonnement n'existe). "
-             "Signalement simple : l'expéditeur, la date, l'objet et les "
-             "en-têtes, en anglais.")
+        [("casl", "CASL complaint (Canada)"), ("generic", "Simple report")],
+        string="Text", required=True, default="generic",
+        help="CASL complaint: the grounds of Canada's Anti-Spam "
+             "Legislation, established from the email (the unsubscribe "
+             "ground is only retained if no unsubscribe link exists). "
+             "Simple report: the sender, the date, the subject and the "
+             "headers, in English.")
     note = fields.Text(string="Notes")
 
     @api.constrains("channel", "email", "url")
     def _check_canal(self):
         for rec in self:
             if rec.channel == "email" and not (rec.email and "@" in rec.email):
-                raise UserError(_("Une autorité par courriel demande une adresse."))
+                raise UserError(_("An email authority requires an address."))
             if rec.channel == "form" and not rec.url:
-                raise UserError(_("Une autorité par formulaire demande un lien."))
+                raise UserError(_("A form authority requires a link."))
             # Le lien est servi dans la fenêtre de signalement : jamais un
             # schéma qui s'exécute (javascript:, data:).
             if rec.url and not re.match(r"^https?://", rec.url.strip(), re.IGNORECASE):
-                raise UserError(_("Le lien d'une autorité commence par https:// "
-                                  "ou http://."))
+                raise UserError(_("An authority's link starts with "
+                                  "https:// or http://."))
 
     def _destinataire(self):
         """Le contact qui reçoit la plainte, retrouvé par l'adresse ou créé."""
@@ -183,9 +183,9 @@ class BfEmailReport(models.Model):
     _inherit = "bf.email"
 
     report_kind = fields.Selection(
-        [("spam", "Pourriel"), ("phish", "Hameçonnage")],
-        string="Signalé comme", index=True, copy=False, readonly=True)
-    reported_at = fields.Datetime(string="Signalé le", copy=False, readonly=True)
+        [("spam", "Spam"), ("phish", "Phishing")],
+        string="Reported as", index=True, copy=False, readonly=True)
+    reported_at = fields.Datetime(string="Reported on", copy=False, readonly=True)
 
     # ------------------------------------------------------------------
     # Le geste
@@ -209,8 +209,8 @@ class BfEmailReport(models.Model):
         deja = self.filtered("report_kind")
         if deja:
             return _(
-                "%s courriel(s) sont déjà signalés : « Annuler » les remet en "
-                "boîte avant de recommencer.", len(deja))
+                "%s email(s) are already reported: \"Cancel\" puts them "
+                "back in the inbox before starting over.", len(deja))
         # 🔴 Plus dans la boîte : une ligne JETÉE
         # (`action_trash` écrit `active=False`) se signalait encore. Les
         # options la comptaient — un `complaints_enabled` et une liste
@@ -230,15 +230,16 @@ class BfEmailReport(models.Model):
         hors_boite = self.filtered(lambda r: not r.active)
         if hors_boite:
             return _(
-                "%s courriel(s) ne sont plus dans la boîte : la ligne a été "
-                "jetée. Remets-les en boîte avant de les signaler.",
+                "%s email(s) are no longer in the inbox: the row was "
+                "discarded. Put them back in the inbox before reporting "
+                "them.",
                 len(hors_boite))
         classees = self.filtered(lambda r: r.res_model and r.res_id)
         if classees:
             return _(
-                "%s courriel(s) sont classés sur une fiche et ne se signalent "
-                "pas d'ici : le message appartient à son dossier. Utilise "
-                "« Re-router… » pour l'en sortir d'abord.", len(classees))
+                "%s email(s) are filed on a record and cannot be reported "
+                "from here: the message belongs to its record. Use "
+                "\"Re-route…\" to take it out first.", len(classees))
         # Tout ce qui n'est pas reçu : les envois, et les avis automatiques,
         # dont l'expéditeur est notre propre adresse d'envoi.
         envois = self.filtered(lambda r: r.direction != "in")
@@ -246,8 +247,8 @@ class BfEmailReport(models.Model):
             # Bloquer ou dénoncer viserait le destinataire, c'est-à-dire un
             # correspondant à soi.
             return _(
-                "%s courriel(s) sont des envois : on ne signale que ce qu'on "
-                "reçoit.", len(envois))
+                "%s email(s) are sent messages: only received mail can be "
+                "reported.", len(envois))
         return ""
 
     def action_report_spam(self):
@@ -257,7 +258,7 @@ class BfEmailReport(models.Model):
             raise UserError(refus)
         return {
             "type": "ir.actions.act_window",
-            "name": _("Signaler"),
+            "name": _("Report"),
             "res_model": "bf.email.report.wizard",
             "view_mode": "form",
             "views": [[False, "form"]],
@@ -355,7 +356,7 @@ class BfEmailReport(models.Model):
                     deja.active = True
                 continue
             Rule.create({
-                "name": _("Indésirables : %s", adresse),
+                "name": _("Junk: %s", adresse),
                 "scope": "user",
                 "user_id": self.env.uid,
                 "recipe_key": BLOCK_RECIPE,
@@ -371,8 +372,8 @@ class BfEmailReport(models.Model):
                 "set_no_popup": True,
                 "stop_processing": True,
                 "description": _(
-                    "Créée en signalant un pourriel depuis la boîte. "
-                    "{JUNK} = le dossier Indésirables du compte qui reçoit."),
+                    "Created by reporting spam from the inbox. {JUNK} = "
+                    "the Junk folder of the receiving account."),
             })
             crees += 1
         return crees, sans_dossier, sans_adresse
@@ -403,7 +404,7 @@ class BfEmailReport(models.Model):
                 "category": "phishing",
                 "email_from": rec.email_from,
                 "subject": rec.subject,
-                "details": _("Signalé depuis la boîte de courriels."),
+                "details": _("Reported from the mailbox."),
             })
             eml = rec._build_eml_bytes()
             if eml:
@@ -436,19 +437,38 @@ class BfEmailReport(models.Model):
         projet = company.bf_email_complaint_project_id
         if not projet:
             raise UserError(_(
-                "Aucun projet de plaintes n'est choisi dans les réglages "
-                "Courriels de %s.", company.name))
+                "No complaints project is selected in the Email settings "
+                "of %s.", company.name))
         nom, _adr = self._name_and_address()
         adresse = self._report_sender_address()
-        etiquette = _("hameçonnage") if kind == "phish" else "spam"
-        # Par l'adresse, pas seulement le nom affiché : dix « Support »
-        # différents ne s'empilent pas sur la même tâche.
-        nom_tache = "%s (%s)" % (
+        # Le nom de la tâche sert à la RETROUVER (search sur le nom) : il se rend dans la
+        # langue de la société, pas de qui signale, sinon un anglophone et un francophone
+        # ouvriraient deux tâches pour le même expéditeur.
+        # Une langue de partenaire peut avoir été désactivée depuis (Odoo ne l'empêche
+        # que pour les usagers) : env.lang lèverait. On retombe alors sur l'usager.
+        langue = company.partner_id.lang
+        actives = [code for code, _nom in self.env["res.lang"].get_installed()]
+        env_soc = self.with_context(
+            lang=langue if langue in actives else self.env.lang).env
+
+        def nommer(env_l):
+            etiquette = env_l._("phishing") if kind == "phish" else "spam"
+            # Par l'adresse, pas seulement le nom affiché : dix « Support »
+            # différents ne s'empilent pas sur la même tâche.
+            return "%s (%s)" % (
+                ("%s <%s>" % (nom, adresse)) if nom and adresse
+                else (adresse or nom or env_l._("Unknown sender")), etiquette)
+        nom_tache = nommer(env_soc)
+        # Une tâche ouverte AVANT la bascule porte le nom de la source française d'alors,
+        # littéral : une société en anglais SEUL (sans langue fr active) la retrouve aussi.
+        avant = "%s (%s)" % (
             ("%s <%s>" % (nom, adresse)) if nom and adresse
-            else (adresse or nom or _("Expéditeur inconnu")), etiquette)
+            else (adresse or nom or "Expéditeur inconnu"),
+            "hameçonnage" if kind == "phish" else "spam")
+        noms = {nom_tache, avant}
         Task = self.env["project.task"]
         tache = Task.search([
-            ("project_id", "=", projet.id), ("name", "=", nom_tache),
+            ("project_id", "=", projet.id), ("name", "in", sorted(noms)),
         ], limit=1)
         if not tache:
             tache = Task.create({"project_id": projet.id, "name": nom_tache})
@@ -859,7 +879,7 @@ class BfEmailReport(models.Model):
         if refus:
             raise UserError(refus)
         if kind not in ("spam", "phish"):
-            raise UserError(_("Nature de signalement inconnue : %s", kind))
+            raise UserError(_("Unknown report type: %s", kind))
         # 🔴 L'hameçonnage sans `bf_security_awareness` ne signalait RIEN :
         # `_report_to_awareness` rend 0 en silence, le courriel était rangé
         # comme un pourriel et l'appli répondait `ok:true`. Les options
@@ -867,8 +887,8 @@ class BfEmailReport(models.Model):
         # ne l'a pas lu.
         if kind == "phish" and not self._report_phish_available():
             raise UserError(_(
-                "Le signalement d'hameçonnage n'est pas disponible sur cette "
-                "instance : signale-le comme pourriel."))
+                "Phishing reporting is not available on this instance: "
+                "report it as spam."))
         # 🔴 Un scalaire est UNE autorité, comme dans `_mobile_browse` : la
         # chaîne « 12 » d'un POST form-encodé s'itérait caractère par caractère
         # et portait plainte aux autorités 1 ET 2, que personne n'avait cochées.
@@ -880,23 +900,23 @@ class BfEmailReport(models.Model):
         # type. Refusé aux deux niveaux : le drapeau nu et le drapeau dans la
         # liste. (`_mobile_browse` porte la même garde pour `email_ids`.)
         if isinstance(authority_ids, bool):
-            raise UserError(_("Liste d'autorités invalide."))
+            raise UserError(_("Invalid authority list."))
         if isinstance(authority_ids, (int, str)):
             authority_ids = [authority_ids]
         if authority_ids and not isinstance(authority_ids, (list, tuple)):
-            raise UserError(_("Liste d'autorités invalide."))
+            raise UserError(_("Invalid authority list."))
         if any(isinstance(a, bool) for a in (authority_ids or [])):
-            raise UserError(_("Liste d'autorités invalide."))
+            raise UserError(_("Invalid authority list."))
         try:
             ids = [int(a) for a in (authority_ids or [])]
         except (TypeError, ValueError):
-            raise UserError(_("Liste d'autorités invalide."))
+            raise UserError(_("Invalid authority list."))
         # Bornée comme `email_ids` : chaque autorité
         # retenue prépare un brouillon de plainte sur une tâche, et rien ne
         # plafonnait la liste.
         if len(ids) > MAX_BULK_IDS:
             raise UserError(
-                _("Trop d'autorités d'un coup (%(count)d, maximum %(max)d).")
+                _("Too many authorities at once (%(count)d, maximum %(max)d).")
                 % {"count": len(ids), "max": MAX_BULK_IDS})
         # 🔴 Seules les autorités qui EXISTENT : `[(6, 0, [999999])]` lève une
         # IntegrityError au `create`, qui sortait en 500 — et un 500 dit à
@@ -942,12 +962,12 @@ class ResCompanyReport(models.Model):
     _inherit = "res.company"
 
     bf_email_complaints_enabled = fields.Boolean(
-        string="Plaintes de pourriel",
-        help="Offre, dans la fenêtre « Signaler », de porter plainte auprès "
-             "des autorités de la liste. Une plainte par courriel est préparée "
-             "en brouillon sur une tâche du projet choisi ; rien ne part sans "
-             "« Envoyer maintenant ».")
+        string="Spam complaints",
+        help="Offers, in the \"Report\" window, to file a complaint with "
+             "the authorities in the list. An email complaint is prepared "
+             "as a draft on a task of the chosen project; nothing leaves "
+             "without \"Send now\".")
     bf_email_complaint_project_id = fields.Many2one(
-        "project.project", string="Projet des plaintes",
-        help="Chaque expéditeur visé y reçoit sa tâche « <Expéditeur> (spam) », "
-             "qui porte la plainte et le courriel d'origine.")
+        "project.project", string="Complaints project",
+        help="Each targeted sender gets its own task \"<Sender> (spam)\" "
+             "there, which carries the complaint and the original email.")

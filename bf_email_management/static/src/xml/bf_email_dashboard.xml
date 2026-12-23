@@ -6,7 +6,7 @@
             <!-- Loading -->
             <div t-if="state.loading" class="d-flex justify-content-center align-items-center" style="min-height: 400px;">
                 <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Chargement...</span>
+                    <span class="visually-hidden">Loading...</span>
                 </div>
             </div>
 
@@ -15,11 +15,11 @@
                 <div class="alert alert-warning d-flex align-items-center">
                     <i class="fa fa-exclamation-triangle fa-2x me-3"/>
                     <div class="flex-grow-1">
-                        <strong>Erreur de chargement</strong>
-                        <p class="mb-0">Impossible de charger les donn&#233;es.</p>
+                        <strong>Loading error</strong>
+                        <p class="mb-0">Could not load the data.</p>
                     </div>
                     <button class="btn btn-outline-warning" t-on-click="refresh">
-                        <i class="fa fa-refresh me-1"/>R&#233;essayer
+                        <i class="fa fa-refresh me-1"/>Retry
                     </button>
                 </div>
             </div>
@@ -32,10 +32,10 @@
                     <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <div>
                             <h1 class="mb-0">
-                                <i class="fa fa-envelope me-2"/>Tableau de bord courriels
+                                <i class="fa fa-envelope me-2"/>Email dashboard
                             </h1>
                             <p class="text-muted mb-0">
-                                <t t-esc="state.data.volume.total"/> courriels
+                                <t t-esc="state.data.volume.total"/> emails
                                 <t t-if="state.preset !== 'all'">
                                     (<t t-esc="periodLabel"/>)
                                 </t>
@@ -43,7 +43,7 @@
                             <!-- Filtre de société à part, « Toutes » par défaut. -->
                             <div t-if="state.data.companies.length &gt; 1" class="d-flex flex-wrap gap-1 mt-2 o_bf_email_dash_companies">
                                 <button t-attf-class="btn btn-sm rounded-pill {{state.companyIds.length ? 'btn-outline-secondary' : 'btn-secondary'}}"
-                                        t-on-click="() => this.selectCompany(false)">Toutes</button>
+                                        t-on-click="() => this.selectCompany(false)">Every company</button>
                                 <t t-foreach="state.data.companies" t-as="c" t-key="c.id">
                                     <button class="btn btn-sm rounded-pill border"
                                             t-att-class="isCompanySelected(c.id) ? 'text-white' : 'bg-white'"
@@ -57,10 +57,10 @@
                         </div>
                         <div class="d-flex gap-2">
                             <button class="btn btn-outline-secondary" t-on-click="refresh">
-                                <i class="fa fa-refresh me-1"/>Actualiser
+                                <i class="fa fa-refresh me-1"/>Refresh
                             </button>
                             <button class="btn btn-primary" t-on-click="openAllEmails">
-                                <i class="fa fa-list me-1"/>Voir tous
+                                <i class="fa fa-list me-1"/>View all
                             </button>
                         </div>
                     </div>
@@ -70,77 +70,77 @@
                      client d'octobre qui attend encore est le premier à montrer.
                      Chaque tuile compte un dossier de la boîte et l'ouvre. -->
                 <div class="row mb-1">
-                    <div class="col-12"><h5 class="text-muted mb-2">À faire maintenant</h5></div>
+                    <div class="col-12"><h5 class="text-muted mb-2">To do now</h5></div>
                 </div>
                 <div class="row mb-4 g-3 o_bf_email_dash_actions">
                     <t t-set="act" t-value="state.data.actionable"/>
                     <div class="col-lg-2 col-md-4 col-6">
                         <div class="card h-100 border-info" role="button" t-on-click="openInboxActive"
-                             title="Ce qui est dans ta boîte de réception et n'est pas encore traité.">
+                             title="What is in your inbox and not yet handled.">
                             <div class="card-body text-center">
-                                <div class="text-muted small mb-1"><i class="fa fa-inbox me-1"/>Boîte</div>
+                                <div class="text-muted small mb-1"><i class="fa fa-inbox me-1"/>Inbox</div>
                                 <div t-attf-class="fs-1 fw-bold {{act.inbox_active ? 'text-info' : 'text-success'}}" t-esc="act.inbox_active"/>
-                                <div class="text-muted small">à traiter</div>
+                                <div class="text-muted small">to handle</div>
                             </div>
                         </div>
                     </div>
                     <div class="col-lg-2 col-md-4 col-6">
                         <div class="card h-100 border-warning" role="button" t-on-click="openAwaitingReply"
-                             title="Une personne à qui tu as déjà écrit attend ta réponse : tu es en « À », son message est le dernier du fil, et ce n'est ni une notification, ni du courrier de masse.">
+                             title="Someone you have already written to is waiting for your reply: you are in &quot;To&quot;, their message is the last in the thread, and it is neither a notification nor bulk mail.">
                             <div class="card-body text-center">
-                                <div class="text-muted small mb-1"><i class="fa fa-reply me-1"/>À répondre</div>
+                                <div class="text-muted small mb-1"><i class="fa fa-reply me-1"/>To reply</div>
                                 <div t-attf-class="fs-1 fw-bold {{act.awaiting_reply ? 'text-warning' : 'text-success'}}" t-esc="act.awaiting_reply"/>
                                 <div class="text-muted small">
-                                    <t t-if="act.awaiting_oldest_hours">plus vieux : <t t-esc="formatAge(act.awaiting_oldest_hours)"/></t>
-                                    <t t-else="">personne n'attend</t>
+                                    <t t-if="act.awaiting_oldest_hours">oldest: <t t-esc="formatAge(act.awaiting_oldest_hours)"/></t>
+                                    <t t-else="">nobody waiting</t>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-lg-2 col-md-4 col-6">
                         <div class="card h-100 border-danger" role="button" t-on-click="openClientsWaiting"
-                             title="À répondre, venant d'un client qui a un projet ou une opportunité ouverte.">
+                             title="To reply, from a client with an open project or opportunity.">
                             <div class="card-body text-center">
-                                <div class="text-muted small mb-1"><i class="fa fa-handshake-o me-1"/>Clients en attente</div>
+                                <div class="text-muted small mb-1"><i class="fa fa-handshake-o me-1"/>Clients waiting</div>
                                 <div t-attf-class="fs-1 fw-bold {{act.clients_waiting ? 'text-danger' : 'text-success'}}" t-esc="act.clients_waiting"/>
-                                <div class="text-muted small">projet ou opportunité ouverte</div>
+                                <div class="text-muted small">open project or opportunity</div>
                             </div>
                         </div>
                     </div>
                     <div class="col-lg-2 col-md-4 col-6">
                         <div class="card h-100" role="button" t-on-click="openFollowups"
-                             title="Tes envois à une personne externe restés sans réponse depuis quelques jours.">
+                             title="Your sends to an outside person still unanswered after a few days.">
                             <div class="card-body text-center">
-                                <div class="text-muted small mb-1"><i class="fa fa-hourglass-half me-1"/>Relances</div>
+                                <div class="text-muted small mb-1"><i class="fa fa-hourglass-half me-1"/>Follow-ups</div>
                                 <div class="fs-1 fw-bold text-primary" t-esc="act.followups"/>
-                                <div class="text-muted small">on attend leur réponse</div>
+                                <div class="text-muted small">awaiting their reply</div>
                             </div>
                         </div>
                     </div>
                     <div class="col-lg-2 col-md-4 col-6">
                         <div class="card h-100" role="button" t-on-click="openInvitations"
-                             title="Invitations reçues, à venir, que tu n'as pas encore confirmées.">
+                             title="Received upcoming invitations you have not confirmed yet.">
                             <div class="card-body text-center">
                                 <div class="text-muted small mb-1"><i class="fa fa-calendar-o me-1"/>Invitations</div>
                                 <div t-attf-class="fs-1 fw-bold {{act.invitations ? 'text-primary' : 'text-success'}}" t-esc="act.invitations"/>
-                                <div class="text-muted small">sans réponse</div>
+                                <div class="text-muted small">unanswered</div>
                             </div>
                         </div>
                     </div>
                     <div class="col-lg-2 col-md-4 col-6">
                         <div class="card h-100 border-secondary" role="button" t-on-click="openUnroutedOrphans"
-                             title="Courriels non traités qui ne sont rangés dans aucune fiche (tâche, opportunité, contact).">
+                             title="Unhandled emails not filed under any record (task, opportunity, contact).">
                             <div class="card-body text-center">
-                                <div class="text-muted small mb-1"><i class="fa fa-unlink me-1"/>Sans dossier</div>
+                                <div class="text-muted small mb-1"><i class="fa fa-unlink me-1"/>Unfiled</div>
                                 <div t-attf-class="fs-1 fw-bold {{act.unrouted_orphans ? 'text-secondary' : 'text-success'}}" t-esc="act.unrouted_orphans"/>
-                                <div class="text-muted small">à ranger</div>
+                                <div class="text-muted small">to file</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="row mb-1">
-                    <div class="col-12"><h5 class="text-muted mb-2">Sur la période</h5></div>
+                    <div class="col-12"><h5 class="text-muted mb-2">Over the period</h5></div>
                 </div>
                 <!-- Date range bar -->
                 <div class="row mb-4">
@@ -178,10 +178,10 @@
                         <div class="alert alert-light border d-flex align-items-center gap-3 mb-0 py-2">
                             <i class="fa fa-check-circle fa-2x text-success"/>
                             <div class="flex-grow-1">
-                                <strong>Tout traité ? </strong>
+                                <strong>All handled? </strong>
                                 <t t-esc="state.data.handled_rate.handled"/> /
                                 <t t-esc="state.data.handled_rate.total"/>
-                                courriel(s) traité(s) sur la période —
+                                email(s) handled over the period —
                                 <strong><t t-esc="state.data.handled_rate.rate"/>%</strong>
                             </div>
                             <div class="progress flex-grow-1" style="height: 8px; max-width: 300px;">
@@ -201,12 +201,12 @@
                     <div class="col-md-3 col-sm-6">
                         <div class="card h-100" role="button" t-on-click="openReceived">
                             <div class="card-body text-center">
-                                <div class="text-muted small mb-1">Re&#231;us</div>
+                                <div class="text-muted small mb-1">Received</div>
                                 <div class="fs-1 fw-bold text-info" t-esc="state.data.volume.received"/>
                                 <t t-set="dr" t-value="prev ? delta(state.data.volume.received, prev.volume.received) : null"/>
                                 <div class="text-muted small" t-if="dr !== null"
-                                     t-att-title="'Période précédente : ' + prev.volume.received">
-                                    <t t-esc="deltaLabel(dr)"/> vs période précédente
+                                     t-att-title="previousPeriodTitle(prev.volume.received)">
+                                    <t t-esc="deltaLabel(dr)"/> vs previous period
                                 </div>
                             </div>
                         </div>
@@ -214,41 +214,41 @@
                     <div class="col-md-3 col-sm-6">
                         <div class="card h-100" role="button" t-on-click="openSent">
                             <div class="card-body text-center">
-                                <div class="text-muted small mb-1">Envoy&#233;s</div>
+                                <div class="text-muted small mb-1">Sent emails</div>
                                 <div class="fs-1 fw-bold text-success" t-esc="state.data.volume.sent"/>
                                 <t t-set="ds" t-value="prev ? delta(state.data.volume.sent, prev.volume.sent) : null"/>
                                 <div class="text-muted small" t-if="ds !== null"
-                                     t-att-title="'Période précédente : ' + prev.volume.sent">
-                                    <t t-esc="deltaLabel(ds)"/> vs période précédente
+                                     t-att-title="previousPeriodTitle(prev.volume.sent)">
+                                    <t t-esc="deltaLabel(ds)"/> vs previous period
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-3 col-sm-6">
                         <div class="card h-100"
-                             t-att-title="'Moyenne : ' + formatHours(rt.avg_hours) + ' (tirée par quelques réponses tardives). 90 % des réponses partent en moins de ' + formatHours(rt.p90_hours) + '.'">
+                             t-att-title="responseTimeTitle(rt)">
                             <div class="card-body text-center">
-                                <div class="text-muted small mb-1">Temps de r&#233;ponse (m&#233;diane)</div>
+                                <div class="text-muted small mb-1">Response time (median)</div>
                                 <div class="fs-1 fw-bold text-primary" t-esc="formatHours(rt.median_hours)"/>
                                 <div class="text-muted small">
-                                    <t t-if="rt.client_sample_count">clients : <t t-esc="formatHours(rt.client_median_hours)"/> · </t>
-                                    90 % sous <t t-esc="formatHours(rt.p90_hours)"/>
-                                    · <t t-esc="rt.sample_count"/> r&#233;ponses
+                                    <t t-if="rt.client_sample_count">clients: <t t-esc="formatHours(rt.client_median_hours)"/> · </t>
+                                    90% under <t t-esc="formatHours(rt.p90_hours)"/>
+                                    · <t t-esc="rt.sample_count"/> replies
                                 </div>
                                 <div class="text-muted small" t-if="prev and prev.response_time.sample_count">
-                                    période précédente : <t t-esc="formatHours(prev.response_time.median_hours)"/>
+                                    previous period: <t t-esc="formatHours(prev.response_time.median_hours)"/>
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-md-3 col-sm-6">
                         <div class="card h-100"
-                             title="Part du courrier reçu qui est en masse, une notification, de la surveillance ou du marketing.">
+                             title="Share of received mail that is bulk, a notification, monitoring or marketing.">
                             <div class="card-body text-center">
-                                <div class="text-muted small mb-1">Bruit</div>
+                                <div class="text-muted small mb-1">Noise</div>
                                 <div class="fs-1 fw-bold text-body"><t t-esc="ins.noise_rate"/> %</div>
                                 <div class="text-muted small" t-if="ins.noise_handled_by_hand">
-                                    <t t-esc="ins.noise_handled_by_hand"/> rangés à la main
+                                    <t t-esc="ins.noise_handled_by_hand"/> filed by hand
                                 </div>
                             </div>
                         </div>
@@ -260,7 +260,7 @@
                     <div class="col-md-4">
                         <div class="card h-100">
                             <div class="card-header">
-                                <h5 class="card-title mb-0"><i class="fa fa-volume-up me-1"/>Expéditeurs les plus bruyants</h5>
+                                <h5 class="card-title mb-0"><i class="fa fa-volume-up me-1"/>Noisiest senders</h5>
                             </div>
                             <div class="card-body p-0">
                                 <table class="table table-sm table-hover mb-0">
@@ -269,11 +269,11 @@
                                             t-on-click="() => this.openSenderEmails(n.sender)">
                                             <td class="text-truncate" style="max-width: 220px;" t-esc="n.sender"/>
                                             <td class="text-end"><span class="badge text-bg-light border" t-esc="n.n"/></td>
-                                            <td class="text-end small text-muted" t-att-title="n.jamais_lus + ' jamais lus'">
-                                                <t t-esc="n.jamais_lus"/> non lus
+                                            <td class="text-end small text-muted" t-att-title="neverReadTitle(n.jamais_lus)">
+                                                <t t-esc="n.jamais_lus"/> unread
                                             </td>
                                         </tr>
-                                        <tr t-if="!ins.noisy_senders.length"><td class="text-center text-muted">Aucun</td></tr>
+                                        <tr t-if="!ins.noisy_senders.length"><td class="text-center text-muted">None</td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -282,18 +282,18 @@
                     <div class="col-md-4">
                         <div class="card h-100">
                             <div class="card-header">
-                                <h5 class="card-title mb-0"><i class="fa fa-bell-slash-o me-1"/>Clients silencieux</h5>
+                                <h5 class="card-title mb-0"><i class="fa fa-bell-slash-o me-1"/>Silent clients</h5>
                             </div>
                             <div class="card-body p-0">
                                 <table class="table table-sm table-hover mb-0">
                                     <tbody>
                                         <tr t-foreach="ins.silent_clients" t-as="c" t-key="c.partner_id" role="button"
                                             t-on-click="() => this.openPartner(c.partner_id)"
-                                            title="Client actif (projet ou opportunité ouverte) sans échange depuis 30 jours.">
+                                            title="Active client (open project or opportunity) with no exchange in 30 days.">
                                             <td t-esc="c.name"/>
-                                            <td class="text-end small text-muted">dernier : <t t-esc="formatDateLabel(c.last.slice(0, 10))"/></td>
+                                            <td class="text-end small text-muted">last: <t t-esc="formatDateLabel(c.last.slice(0, 10))"/></td>
                                         </tr>
-                                        <tr t-if="!ins.silent_clients.length"><td class="text-center text-muted">Aucun client actif silencieux depuis 30 jours</td></tr>
+                                        <tr t-if="!ins.silent_clients.length"><td class="text-center text-muted">No active client silent for 30 days</td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -302,11 +302,11 @@
                     <div class="col-md-4">
                         <div class="card h-100">
                             <div class="card-header">
-                                <h5 class="card-title mb-0"><i class="fa fa-sitemap me-1"/>Classement</h5>
+                                <h5 class="card-title mb-0"><i class="fa fa-sitemap me-1"/>Filing</h5>
                             </div>
                             <div class="card-body">
                                 <div class="d-flex justify-content-between mb-1">
-                                    <span title="Reçus rangés dans une fiche (tâche, opportunité, contact…)">Rangés dans une fiche</span>
+                                    <span title="Received and filed on a record (task, opportunity, contact…)">Filed on a record</span>
                                     <strong><t t-esc="ins.routed_rate"/> %</strong>
                                 </div>
                                 <div class="progress mb-3" style="height: 6px;">
@@ -314,7 +314,7 @@
                                 </div>
                                 <div class="d-flex justify-content-between mb-1" role="button"
                                      t-on-click="() => this.openCategory('uncategorized', 'in')">
-                                    <span>Sans catégorie</span>
+                                    <span>Uncategorized</span>
                                     <strong><t t-esc="ins.uncategorized"/> (<t t-esc="ins.uncategorized_rate"/> %)</strong>
                                 </div>
                                 <div class="progress" style="height: 6px;">
@@ -332,7 +332,7 @@
                         <div class="card h-100">
                             <div class="card-header">
                                 <h5 class="card-title mb-0">
-                                    <i class="fa fa-tags me-1"/>Cat&#233;gories
+                                    <i class="fa fa-tags me-1"/>Categories
                                 </h5>
                             </div>
                             <div class="card-body p-0">
@@ -370,8 +370,8 @@
                                     <thead>
                                         <tr>
                                             <th>Contact</th>
-                                            <th class="text-center">Re&#231;us</th>
-                                            <th class="text-center">Envoy&#233;s</th>
+                                            <th class="text-center">Received</th>
+                                            <th class="text-center">Sent emails</th>
                                             <th class="text-center">Total</th>
                                         </tr>
                                     </thead>
@@ -385,7 +385,7 @@
                                             </tr>
                                         </t>
                                         <t t-if="!state.data.top_partners.length">
-                                            <tr><td colspan="4" class="text-center text-muted">Aucune donn&#233;e</td></tr>
+                                            <tr><td colspan="4" class="text-center text-muted">No data</td></tr>
                                         </t>
                                     </tbody>
                                 </table>
@@ -400,7 +400,7 @@
                         <div class="card">
                             <div class="card-header">
                                 <h5 class="card-title mb-0">
-                                    <i class="fa fa-bar-chart me-1"/>Volume quotidien
+                                    <i class="fa fa-bar-chart me-1"/>Daily volume
                                 </h5>
                             </div>
                             <div class="card-body">
@@ -411,12 +411,12 @@
                                                 <!-- Sent bar (top) -->
                                                 <div class="bg-success rounded-top"
                                                      t-att-style="'height: ' + getBarHeight(d.sent, getMaxDailyVolume()) + 'px;'"
-                                                     t-att-title="'Envoy\u00e9s: ' + d.sent">
+                                                     t-att-title="sentBarTitle(d.sent)">
                                                 </div>
                                                 <!-- Received bar (bottom) -->
                                                 <div class="bg-info rounded-bottom"
                                                      t-att-style="'height: ' + getBarHeight(d.received, getMaxDailyVolume()) + 'px;'"
-                                                     t-att-title="'Re\u00e7us: ' + d.received">
+                                                     t-att-title="receivedBarTitle(d.received)">
                                                 </div>
                                             </div>
                                             <small t-if="state.data.daily_volume.length &lt;= 45" class="text-muted mt-1" style="font-size: 0.6rem;">
@@ -426,8 +426,8 @@
                                     </t>
                                 </div>
                                 <div class="d-flex justify-content-center gap-4 mt-2">
-                                    <span><span class="badge bg-info">&#160;&#160;</span> Re&#231;us</span>
-                                    <span><span class="badge bg-success">&#160;&#160;</span> Envoy&#233;s</span>
+                                    <span><span class="badge bg-info">&#160;&#160;</span> Received</span>
+                                    <span><span class="badge bg-success">&#160;&#160;</span> Sent emails</span>
                                 </div>
                             </div>
                         </div>

@@ -29,15 +29,15 @@ class IrMailServer(models.Model):
     _inherit = "ir.mail_server"
 
     smtp_authentication = fields.Selection(
-        selection_add=[("bf_compte", "Jeton du compte courriel Symbifox")],
+        selection_add=[("bf_compte", "Symbifox email account token")],
         ondelete={"bf_compte": "set default"},
     )
     bf_account_id = fields.Many2one(
         comodel_name="bf.email.account",
-        string="Compte courriel",
+        string="Email account",
         ondelete="cascade",
-        help="Le serveur emprunte le jeton OAuth de ce compte au moment de "
-             "l'envoi. Aucun secret n'est stocké ici.",
+        help="The server borrows this account's OAuth token at send time. "
+             "No secret is stored here.",
     )
 
     @api.constrains("smtp_authentication", "bf_account_id", "from_filter")
@@ -45,20 +45,19 @@ class IrMailServer(models.Model):
         for serveur in self.filtered(lambda s: s.smtp_authentication == "bf_compte"):
             if not serveur.bf_account_id:
                 raise ValidationError(_(
-                    "Le serveur « %s » s'authentifie par un compte courriel "
-                    "mais n'en désigne aucun.", serveur.name or ""))
+                    "Server \"%s\" authenticates through an email account "
+                    "but does not designate one.", serveur.name or ""))
             if not (serveur.from_filter or "").strip():
                 raise ValidationError(_(
-                    "Le serveur « %s » n'a pas de filtre d'expéditeur. Sans "
-                    "lui, Odoo pourrait l'employer pour n'importe quelle "
-                    "adresse du locataire.", serveur.name or ""))
+                    "Server \"%s\" has no sender filter. Without it, Odoo "
+                    "could use it for any address of the tenant.", serveur.name or ""))
 
     def _compute_smtp_authentication_info(self):
         miens = self.filtered(lambda s: s.smtp_authentication == "bf_compte")
         for serveur in miens:
             serveur.smtp_authentication_info = _(
-                "Ce serveur emprunte le jeton OAuth du compte courriel "
-                "« %s ». Il ne sert que l'adresse de ce compte.",
+                "This server borrows the OAuth token of the email account "
+                "\"%s\". It only serves that account's address.",
                 serveur.bf_account_id.name or "")
         super(IrMailServer, self - miens)._compute_smtp_authentication_info()
 

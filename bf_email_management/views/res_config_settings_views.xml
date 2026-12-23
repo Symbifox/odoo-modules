@@ -4,7 +4,7 @@
     <!-- Action: open the user's IMAP account list (replaces the legacy
          global settings page now that the module is per-user). -->
     <record id="action_bf_email_settings" model="ir.actions.act_window">
-        <field name="name">Mes comptes IMAP</field>
+        <field name="name">My IMAP accounts</field>
         <field name="res_model">bf.email.account</field>
         <field name="view_mode">list,form</field>
         <field name="target">current</field>
@@ -20,15 +20,15 @@
         <field name="inherit_id" ref="base.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
-                <app data-string="Gestion des courriels"
-                     string="Gestion des courriels"
+                <app data-string="Email management"
+                     string="Email management"
                      name="bf_email_management"
                      groups="base.group_system">
-                    <block title="Bo&#238;te de r&#233;ception"
+                    <block title="Inbox"
                            name="bf_email_inbox_setting_container">
                         <setting id="bf_email_show_imap_folders_setting"
-                                 string="Dossiers IMAP dans la bo&#238;te de r&#233;ception"
-                                 help="Les vrais dossiers du serveur apparaissent sous la bo&#238;te de r&#233;ception. Le contenu affich&#233; reste les courriels de cette base, avec leurs actions et leur lien vers la fiche o&#249; ils sont class&#233;s.">
+                                 string="IMAP folders in the inbox"
+                                 help="The server's real folders appear under the inbox. The content shown is still this database's emails, with their actions and their link to the record they are filed on.">
                             <field name="bf_email_show_imap_folders"/>
                             <div class="content-group"
                                  invisible="not bf_email_show_imap_folders">
@@ -41,83 +41,83 @@
                                 <div class="mt8">
                                     <button type="object"
                                             name="action_bf_email_refresh_imap_folders"
-                                            string="Relever mes dossiers maintenant"
+                                            string="Fetch my folders now"
                                             icon="fa-refresh"
                                             class="btn-link"/>
                                 </div>
                             </div>
                         </setting>
                         <setting id="bf_email_signature_placement_setting"
-                                 string="O&#249; vit la signature"
-                                 help="Dans le brouillon : &#233;crite dans le corps d&#232;s l'ouverture du composeur, donc visible en &#233;crivant et dans la copie gard&#233;e au chatter. &#192; l'envoi seulement : le corps reste nu et la signature est pos&#233;e au rendu, juste avant la citation. Dans les deux cas le destinataire en re&#231;oit une seule.">
+                                 string="Where the signature lives"
+                                 help="In the draft: written into the body as soon as the composer opens, so visible while writing and in the copy kept in the chatter. On send only: the body stays bare and the signature is added at rendering, just before the quote. Either way the recipient receives only one.">
                             <field name="bf_email_signature_placement" widget="radio"/>
                         </setting>
                         <setting id="bf_email_popup_enabled_setting"
-                                 string="Avis &#224; l'arriv&#233;e d'un courriel"
-                                 help="Autorise l'avis qui s'affiche dans Odoo &#224; l'arriv&#233;e d'un courriel. Chacun r&#232;gle ensuite le sien sur ses comptes IMAP : &#233;ph&#233;m&#232;re, persistant, ou aucun. D&#233;coch&#233; par d&#233;faut, y compris apr&#232;s la mise &#224; jour.">
+                                 string="Email arrival notice"
+                                 help="Allows the notice Odoo shows when an email arrives. Each person then sets their own on their IMAP accounts: transient, sticky, or none. Unticked by default, including after the update.">
                             <field name="bf_email_popup_enabled"/>
                         </setting>
                         <setting id="bf_email_gen_enabled_setting"
-                                 string="Assistance de Gen dans la bo&#238;te"
-                                 help="Ajoute «&#160;R&#233;sumer le fil&#160;» et «&#160;Proposer une r&#233;ponse&#160;». Le texte est rendu &#224; l'&#233;cran et n'est jamais &#233;crit sur la ligne. D&#233;coch&#233; par d&#233;faut&#160;: envoyer du courrier de client &#224; un mod&#232;le est une communication &#224; un tiers.">
+                                 string="Gen assistance in the inbox"
+                                 help="Adds &quot;Summarize thread&quot; and &quot;Suggest a reply&quot;. The text is rendered on screen and is never written to the row. Unticked by default: sending client mail to a model is a communication to a third party.">
                             <field name="bf_email_gen_enabled"/>
                         </setting>
                         <setting id="bf_email_extension_web_session_setting"
-                                 string="Ouvrir Symbifox depuis Thunderbird sans se reconnecter"
-                                 help="Le bouton Symbifox de la barre de Thunderbird ouvre la bo&#238;te avec le jeton de l'appareil, sans mot de passe ni second facteur. Tout jeton d'appareil (Thunderbird, t&#233;l&#233;phone) devient une cl&#233; de tout Symbifox : qui copie le profil d'une personne ouvre son compte. D&#233;coch&#233; par d&#233;faut. R&#233;voquer l'appareil ferme aussi les sessions qu'il a ouvertes.">
+                                 string="Open Symbifox from Thunderbird without signing in again"
+                                 help="The Symbifox button in the Thunderbird toolbar opens the mailbox with the device's token, without a password or second factor. Any device token (Thunderbird, phone) becomes a key to all of Symbifox: whoever copies a person's profile opens their account. Unticked by default. Revoking the device also closes the sessions it opened.">
                             <field name="bf_email_extension_web_session"/>
                         </setting>
                         <setting id="bf_email_block_remote_images_setting"
-                                 string="Bloquer les images distantes &#224; la lecture"
-                                 help="Une image charg&#233;e depuis le serveur de l'exp&#233;diteur lui annonce la lecture, l'heure et l'adresse IP. Coch&#233; par d&#233;faut, y compris apr&#232;s la mise &#224; jour : le d&#233;faut d'une protection est la protection. Un bouton « Afficher les images » reste disponible sur chaque message.">
+                                 string="Block remote images when reading"
+                                 help="An image loaded from the sender's server tells them you read the message, when, and from which IP address. Checked by default, including after the update: the default of a protection is the protection. A &quot;Show images&quot; button remains available on each message.">
                             <field name="bf_email_block_remote_images"/>
                         </setting>
                         <setting id="bf_email_dnd_enabled_setting"
-                                 string="Mode &#171;&#160;ne pas d&#233;ranger&#160;&#187;"
-                                 help="Retient les avis pendant les rencontres, sur interrupteur manuel, ou aux heures calmes. Rien n'est jet&#233; : un seul r&#233;sum&#233; sort &#224; la fin. Chacun r&#232;gle ce qui l'arme dans ses pr&#233;f&#233;rences. D&#233;coch&#233; par d&#233;faut, y compris apr&#232;s la mise &#224; jour.">
+                                 string="Do not disturb mode"
+                                 help="Holds notices during meetings, on a manual switch, or during quiet hours. Nothing is thrown away: a single summary comes out at the end. Each person sets what turns it on in their preferences. Unchecked by default, including after the update.">
                             <field name="bf_email_dnd_enabled"/>
                         </setting>
                         <setting id="bf_email_complaints_setting"
-                                 string="Plaintes de pourriel"
-                                 help="Dans la fen&#234;tre &#171;&#160;Signaler&#160;&#187;, porter plainte aupr&#232;s d'une autorit&#233; (CRTC, FTC, APWG&#8230;). Une plainte par courriel attend en brouillon sur une t&#226;che du projet choisi ; rien ne part sans &#171;&#160;Envoyer maintenant&#160;&#187;.">
+                                 string="Spam complaints"
+                                 help="In the &quot;Report&quot; window, file a complaint with an authority (CRTC, FTC, APWG…). A complaint by email waits as a draft on a task of the chosen project; nothing leaves without &quot;Send now&quot;.">
                             <field name="bf_email_complaints_enabled"/>
                             <div class="mt-2" invisible="not bf_email_complaints_enabled">
                                 <field name="bf_email_complaint_project_id"
                                        required="bf_email_complaints_enabled"
-                                       placeholder="Projet des plaintes"/>
+                                       placeholder="Complaints project"/>
                             </div>
                             <div class="mt-2">
                                 <button name="%(bf_email_management.action_bf_email_report_authority)d"
                                         type="action" icon="oi-arrow-right"
-                                        string="Autorit&#233;s" class="btn-link"/>
+                                        string="Authorities" class="btn-link"/>
                             </div>
                         </setting>
                     </block>
-                    <block title="Comptes OAuth (Microsoft, Google)"
+                    <block title="OAuth accounts (Microsoft, Google)"
                            name="bf_email_oauth_block">
                         <div class="text-muted mb-3">
-                            Microsoft refuse tout mot de passe sur IMAP depuis
-                            la fin de l'authentification de base : son serveur
-                            r&#233;pond &#171;&#160;Basic authentication is disabled&#160;&#187;.
-                            Sans inscription d'application ici, aucune bo&#238;te
-                            Microsoft ne peut &#234;tre branch&#233;e. Chez Google, le mot
-                            de passe d'application suffit et reste le chemin
-                            recommand&#233;.
+                            Microsoft refuses any password over IMAP since
+                            the end of basic authentication: its server
+                            answers "Basic authentication is disabled".
+                            Without an application registration here, no
+                            Microsoft mailbox can be connected. At Google, an
+                            app password is enough and remains the
+                            recommended path.
                         </div>
                         <setting id="bf_email_oauth_redirect_setting"
-                                 string="URL de retour &#224; d&#233;clarer"
-                                 help="&#192; coller telle quelle dans l'inscription d'application, chez Microsoft comme chez Google.">
+                                 string="Redirect URL to register"
+                                 help="Paste as is into the app registration, at Microsoft as at Google.">
                             <field name="bf_email_oauth_redirect_uri" readonly="1"/>
                         </setting>
                         <setting id="bf_email_oauth_microsoft_setting"
                                  string="Microsoft (Entra)"
-                                 help="Autorisations d&#233;l&#233;gu&#233;es&#160;: IMAP.AccessAsUser.All, SMTP.Send, offline_access.">
+                                 help="Delegated permissions: IMAP.AccessAsUser.All, SMTP.Send, offline_access.">
                             <field name="bf_email_oauth_microsoft_client_id"/>
                             <field name="bf_email_oauth_microsoft_client_secret" password="True"/>
                         </setting>
                         <setting id="bf_email_oauth_google_setting"
                                  string="Google"
-                                 help="Facultatif. La port&#233;e mail.google.com est restreinte&#160;: au-del&#224; de cent usagers, Google exige une &#233;valuation de s&#233;curit&#233; CASA, factur&#233;e chaque ann&#233;e.">
+                                 help="Optional. The mail.google.com scope is restricted: beyond a hundred users, Google requires a CASA security assessment, billed every year.">
                             <field name="bf_email_oauth_google_client_id"/>
                             <field name="bf_email_oauth_google_client_secret" password="True"/>
                         </setting>

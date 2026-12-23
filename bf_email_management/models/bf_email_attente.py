@@ -338,14 +338,15 @@ class BfEmailAttente(models.Model):
             elif d["key"] == "to_reply":
                 d["domain"] = attente
                 d["title"] = _(
-                    "Une personne à qui tu as déjà écrit attend ta réponse : "
-                    "tu es en « À », son message est le dernier du fil, et ce "
-                    "n'est ni une notification, ni du courrier de masse.")
+                    "Someone you have already written to is waiting for "
+                    "your reply: you are in \"To\", their message is the "
+                    "last in the thread, and it is neither a notification "
+                    "nor bulk mail.")
         clients = {
-            "key": "clients", "label": _("Clients en attente"),
+            "key": "clients", "label": _("Clients waiting"),
             "icon": "fa-handshake-o", "parent": False,
-            "title": _("À répondre, venant d'un client qui a un projet ou une "
-                       "opportunité ouverte."),
+            "title": _("To reply, from a client with an open project or "
+                       "opportunity."),
             "domain": attente + [
                 ("partner_id.commercial_partner_id", "in", list(actifs))],
         }

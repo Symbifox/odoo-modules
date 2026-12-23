@@ -22,7 +22,7 @@
           coupe ce battement doit le retrouver coupé au prochain `-u`.
         -->
         <record id="ir_cron_bf_dnd_tick" model="ir.cron">
-            <field name="name">Ne pas d&#233;ranger : reconna&#238;tre les bascules</field>
+            <field name="name">Do not disturb: detect switches</field>
             <field name="model_id" ref="model_bf_dnd"/>
             <field name="state">code</field>
             <field name="code">model._cron_bf_dnd_tick()</field>

@@ -3,19 +3,19 @@
 
     <t t-name="bf_email_management.NewRecordDropdown">
         <Dropdown menuClass="'o_bf_email_new_menu'">
-            <button class="btn btn-secondary o-dropdown-caret" title="Créer un nouvel enregistrement à partir de ce courriel">
-                <i class="fa fa-plus me-1"/>Nouveau
+            <button class="btn btn-secondary o-dropdown-caret" title="Create a new record from this email">
+                <i class="fa fa-plus me-1"/>New
             </button>
             <t t-set-slot="content">
-                <DropdownItem onSelected="() => this.createRecord('action_create_task')">Tâche</DropdownItem>
+                <DropdownItem onSelected="() => this.createRecord('action_create_task')">Task</DropdownItem>
                 <DropdownItem t-if="props.record.data.has_crm"
-                              onSelected="() => this.createRecord('action_create_crm_lead')">Piste</DropdownItem>
+                              onSelected="() => this.createRecord('action_create_crm_lead')">Lead</DropdownItem>
                 <DropdownItem t-if="props.record.data.has_helpdesk"
                               onSelected="() => this.createRecord('action_create_helpdesk_ticket')">Ticket</DropdownItem>
                 <DropdownItem t-if="props.record.data.has_expense"
-                              onSelected="() => this.createRecord('action_create_expense')">Dépense</DropdownItem>
-                <DropdownItem onSelected="() => this.createRecord('action_create_vendor_bill')">Facture fournisseur</DropdownItem>
-                <DropdownItem onSelected="() => this.createRecord('action_create_customer_invoice')">Facture client</DropdownItem>
+                              onSelected="() => this.createRecord('action_create_expense')">Expense claim</DropdownItem>
+                <DropdownItem onSelected="() => this.createRecord('action_create_vendor_bill')">Vendor bill</DropdownItem>
+                <DropdownItem onSelected="() => this.createRecord('action_create_customer_invoice')">Customer invoice</DropdownItem>
             </t>
         </Dropdown>
     </t>

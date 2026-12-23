@@ -373,7 +373,11 @@ def _authed(fn):
         device = request.env["bf.email.mobile.device"]._resolve(token)
         if not device:
             return _json({"error": "unauthorized"}, 401)
-        request.update_env(user=device.user_id.id)
+        # 🔴 la route est `auth="public"` et l'app n'envoie pas de langue ;
+        # sans la sienne, chaque `_()` rendu au téléphone sortait dans la source
+        # anglaise pour un usager francophone.
+        request.update_env(user=device.user_id.id, context=dict(
+            request.env.context, lang=device.user_id.lang or request.env.lang))
         response = _dispatch(self, fn, device, *args, **kw)
         # 🔴 Le battement APRÈS la route, jamais avant. Il valide sur
         # son propre curseur ; écrit avant, il modifiait la ligne d'appareil
@@ -524,7 +528,7 @@ class BfEmailMobileApi(http.Controller):
         redirect = "" if mode else (kw.get("redirect") or "")
         if not mode and not _allowed_redirect(redirect):
             return request.make_response(
-                "Redirection non autorisée.", status=400,
+                request.env._("Redirect not allowed."), status=400,
                 headers=[("Content-Type", "text/plain; charset=utf-8")]), None
         ask = {
             "mode": mode,
@@ -573,7 +577,8 @@ class BfEmailMobileApi(http.Controller):
         # Handed out once, then sealed: only the hash stays in the database.
         jeton = device.sudo().device_token
         device._seal()
-        request.update_env(user=device.user_id.id)
+        request.update_env(user=device.user_id.id, context=dict(
+            request.env.context, lang=device.user_id.lang or request.env.lang))
         return _json({
             "token": jeton,
             "user_id": device.user_id.id,

@@ -235,7 +235,7 @@ class TestRerouteAlreadyChattered(InboxExtrasCase):
         before = len(self.folder_a.message_ids)
         bf._move_chatter_message(self.folder_b)
         notes = self.folder_a.message_ids.filtered(
-            lambda m: "re-routé" in (m.body or ""))
+            lambda m: "re-routed to" in (m.body or ""))
         self.assertTrue(
             notes,
             "sans note, la fiche perd un courriel sans que rien ne le dise")
@@ -342,7 +342,7 @@ class TestCreateFromInbox(InboxExtrasCase):
         ids = [self.inbound.id, self.with_attachment.id]
         with self.assertRaises(UserError) as caught:
             self.as_owner().inbox_run_action("create_task", ids)
-        self.assertIn("un seul courriel", str(caught.exception))
+        self.assertIn("acts on one email at a time", str(caught.exception))
 
     def test_the_preview_says_which_apps_are_installed(self):
         body = self.as_owner().inbox_get_body(self.inbound.id)

@@ -7,7 +7,7 @@
              Message-ID has no bf.email row. Closes the permanent-gap class
              left by the forward-only live watermarks. Read-only IMAP. -->
         <record id="ir_cron_imap_reconcile" model="ir.cron">
-            <field name="name">Courriels : réconciliation IMAP (rattrapage des trous)</field>
+            <field name="name">Emails: IMAP reconciliation (gap backfill)</field>
             <field name="model_id" ref="model_bf_email"/>
             <field name="state">code</field>
             <field name="code">model._cron_imap_reconcile()</field>

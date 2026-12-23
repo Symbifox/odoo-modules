@@ -105,7 +105,7 @@ class BfEmail(models.Model):
         live = self._inbox_live_account_domain()
         defs = [
             {
-                "key": "inbox", "label": _("Boîte de réception"),
+                "key": "inbox", "label": _("Inbox"),
                 "icon": "fa-inbox", "parent": False,
                 "domain": inbox_domain,
                 # Comme `inbox_unread` du téléphone : nos propres envois
@@ -115,13 +115,13 @@ class BfEmail(models.Model):
                     ("status", "=", "new"), ("direction", "=", "in")],
             },
             {
-                "key": "unread", "label": _("Non lus"),
+                "key": "unread", "label": _("Unread"),
                 "icon": "fa-envelope", "parent": False,
                 "domain": [("status", "=", "new"), ("is_handled", "=", False)]
                 + live,
             },
             {
-                "key": "to_reply", "label": _("À répondre"),
+                "key": "to_reply", "label": _("To reply"),
                 "icon": "fa-reply", "parent": False,
                 "domain": [
                     ("direction", "=", "in"),
@@ -130,7 +130,7 @@ class BfEmail(models.Model):
                 ] + live,
             },
             {
-                "key": "unrouted", "label": _("Sans dossier"),
+                "key": "unrouted", "label": _("Unfiled"),
                 "icon": "fa-unlink", "parent": False,
                 "domain": [
                     ("source", "=", "imap"),
@@ -139,7 +139,7 @@ class BfEmail(models.Model):
                 ] + live,
             },
             {
-                "key": "snoozed", "label": _("Reportés"),
+                "key": "snoozed", "label": _("Snoozed"),
                 "icon": "fa-moon-o", "parent": False,
                 "domain": [
                     ("is_handled", "=", True),
@@ -150,12 +150,12 @@ class BfEmail(models.Model):
             {
                 # Un « non lu » sortant n'existe pas : c'est nous qui l'avons
                 # écrit. Pas de pastille sur ce dossier.
-                "key": "sent", "label": _("Envoyés"),
+                "key": "sent", "label": _("Sent"),
                 "icon": "fa-paper-plane-o", "parent": False,
                 "domain": [("direction", "=", "out")], "unread": False,
             },
             {
-                "key": "handled", "label": _("Traités"),
+                "key": "handled", "label": _("Handled"),
                 "icon": "fa-check", "parent": False,
                 "domain": [
                     ("is_handled", "=", True),
@@ -164,7 +164,7 @@ class BfEmail(models.Model):
                 ], "unread": False,
             },
             {
-                "key": "categories", "label": _("Par catégorie"),
+                "key": "categories", "label": _("By category"),
                 "icon": "fa-tags", "parent": False, "domain": None,
             },
         ]
@@ -216,26 +216,26 @@ class BfEmail(models.Model):
         # ne s'est jamais appliqué aux lignes les plus anciennes.
         defs.append({
             "key": "category:none",
-            "label": _("Sans catégorie"),
+            "label": _("Uncategorized"),
             "icon": "fa-tag",
             "parent": "categories",
             "domain": [("category", "in", (False, ""))],
             "category_count": "__none__",
         })
         defs.append({
-            "key": "awaiting", "label": _("Relance à faire"),
+            "key": "awaiting", "label": _("Follow-up due"),
             "icon": "fa-hourglass-half", "parent": False,
             "domain": [("is_awaiting_reply", "=", True)] + live,
             "unread": False,
         })
         defs.append({
-            "key": "muted", "label": _("Sourdine"),
+            "key": "muted", "label": _("Muted"),
             "icon": "fa-bell-slash", "parent": False,
             "domain": [("is_muted", "=", True)],
             "unread": False,
         })
         defs.append({
-            "key": "all", "label": _("Tous les courriels"),
+            "key": "all", "label": _("All emails"),
             "icon": "fa-archive", "parent": False, "domain": [],
             "unread": False, "category_count": "__all__",
         })
@@ -351,7 +351,7 @@ class BfEmail(models.Model):
                 "colour": account._brand_colour(),
                 "title": _("%(name)s — %(company)s",
                            name=account.login or "",
-                           company=account.company_id.name or _("sans société")),
+                           company=account.company_id.name or _("no company")),
                 "domain": domain,
                 "unread_domain": domain + [
                     ("status", "=", "new"), ("direction", "=", "in")],
@@ -396,7 +396,7 @@ class BfEmail(models.Model):
             return []
 
         out = [{
-            "key": IMAP_GROUP, "label": _("Dossiers IMAP"),
+            "key": IMAP_GROUP, "label": _("IMAP folders"),
             "icon": "fa-server", "parent": False, "domain": None,
         }]
         multi = len(accounts) > 1
@@ -454,8 +454,9 @@ class BfEmail(models.Model):
                     "key": "%s%s:%s" % (IMAP_FOLDER_PREFIX, account.id, name),
                     "label": label,
                     "title": _(
-                        "%(nom)s — absent du serveur. Le dossier a sans doute "
-                        "été renommé ou supprimé ; les courriels restent ici.",
+                        "%(nom)s — missing from the server. The folder "
+                        "was probably renamed or deleted; the emails stay "
+                        "here.",
                         nom=name,
                     ) if stale else name,
                     "icon": "fa-chain-broken" if stale else _imap_folder_icon(name),
@@ -505,19 +506,19 @@ class BfEmail(models.Model):
             return None
         if not self._inbox_imap_folders_enabled():
             raise UserError(_(
-                "Les dossiers IMAP sont désactivés dans cette base."
+                "IMAP folders are disabled in this database."
             ))
         try:
             account_id = int(raw_id)
         except (TypeError, ValueError):
-            raise UserError(_("Dossier inconnu : %s", folder)) from None
+            raise UserError(_("Unknown folder: %s", folder)) from None
         # La propriété du compte est vérifiée ici et non déduite de la clé :
         # celle-ci arrive du navigateur.
         account = self._inbox_imap_accounts().filtered(
             lambda a: a.id == account_id
         )
         if not account:
-            raise UserError(_("Dossier inconnu : %s", folder))
+            raise UserError(_("Unknown folder: %s", folder))
         domain = [("user_id", "=", self.env.uid),
                   ("account_id", "=", account.id)]
         if name:
@@ -543,8 +544,8 @@ class BfEmail(models.Model):
             # Une erreur explicite plutôt qu'un domaine bf.email vide, qui
             # rendrait toute la boîte en croyant rendre les brouillons.
             raise UserError(_(
-                "« Brouillons » ne se lit pas comme un dossier de courriels : "
-                "utiliser inbox_get_drafts."
+                "\"Drafts\" is not read like an email folder: use "
+                "inbox_get_drafts."
             ))
         imap_domain = self._inbox_imap_key_domain(folder)
         if imap_domain is not None:
@@ -554,11 +555,10 @@ class BfEmail(models.Model):
                 if d["domain"] is None:
                     # Un parent d'arborescence n'est pas sélectionnable.
                     raise UserError(
-                        _("« %s » regroupe des dossiers, il ne se lit pas "
-                          "directement.", d["label"])
+                        _("\"%s\" groups folders, it cannot be read directly.", d["label"])
                     )
                 return [("user_id", "=", self.env.uid)] + d["domain"]
-        raise UserError(_("Dossier inconnu : %s", folder))
+        raise UserError(_("Unknown folder: %s", folder))
 
     @api.model
     def _inbox_imap_counts(self, defs):
@@ -674,13 +674,13 @@ class BfEmail(models.Model):
             if "bf_is_draft" in Planifie._fields else total_brouillons
         )
         drafts = {
-            "key": DRAFTS_FOLDER, "label": _("Brouillons"),
+            "key": DRAFTS_FOLDER, "label": _("Drafts"),
             "icon": "fa-pencil-square-o", "parent": False, "selectable": True,
             "count": total_brouillons,
             "unread_count": 0,
             "draft_count": vrais_brouillons,
             "title": _(
-                "%(brouillons)s brouillon(s), %(programmes)s envoi(s) programmé(s)",
+                "%(brouillons)s draft(s), %(programmes)s scheduled send(s)",
                 brouillons=vrais_brouillons,
                 programmes=total_brouillons - vrais_brouillons,
             ),
@@ -696,10 +696,10 @@ class BfEmail(models.Model):
         if held:
             at = next((i for i, f in enumerate(out) if f["key"] == "unread"), 1)
             out.insert(at, {
-                "key": HELD_FOLDER, "label": _("À décider"),
+                "key": HELD_FOLDER, "label": _("To decide"),
                 "icon": "fa-history",
-                "title": _("Anciens courriels apparus sur le serveur : les "
-                           "ajouter à la boîte ou les ignorer"),
+                "title": _("Old emails that appeared on the server: add "
+                           "them to the inbox or ignore them"),
                 "colour": False, "parent": False, "selectable": True,
                 "count": held, "unread_count": held,
             })
@@ -824,7 +824,7 @@ class BfEmail(models.Model):
         """
         rec = self.browse(int(email_id)).exists()
         if not rec:
-            raise UserError(_("Courriel introuvable (#%s).", email_id))
+            raise UserError(_("Email not found (#%s).", email_id))
         rec.check_access("read")
         data = rec._inbox_row(with_thread=True)
         # Préférence du lecteur, réglage d'instance et expéditeurs
@@ -968,7 +968,7 @@ class BfEmail(models.Model):
         if not draft or not self.env["mail.scheduled.message"].search_count(
             [("id", "=", draft.id)] + self._inbox_drafts_domain()
         ):
-            raise UserError(_("Brouillon introuvable (#%s).", draft_id))
+            raise UserError(_("Draft not found (#%s).", draft_id))
         data = self._inbox_draft_row(draft)
         data.update({
             "body_html": draft.body or "",
@@ -976,7 +976,7 @@ class BfEmail(models.Model):
             "cc": "",
             "author_id": draft.author_id.id,
             "attachments": [
-                {"id": a.id, "name": a.name or _("(sans nom)")}
+                {"id": a.id, "name": a.name or _("(unnamed)")}
                 for a in draft.attachment_ids
             ],
         })
@@ -996,7 +996,7 @@ class BfEmail(models.Model):
         ouvert, comme pour ``inbox_sync_now``.
         """
         if action not in self._INBOX_DRAFT_ACTIONS:
-            raise UserError(_("Action inconnue : %s", action))
+            raise UserError(_("Unknown action: %s", action))
         if isinstance(draft_ids, int):
             draft_ids = [draft_ids]
         ids = [int(i) for i in draft_ids or []]
@@ -1006,7 +1006,7 @@ class BfEmail(models.Model):
         # brouillon qui n'est pas le mien.
         drafts = Scheduled.search([("id", "in", ids)] + self._inbox_drafts_domain())
         if not drafts:
-            raise UserError(_("Aucun brouillon sélectionné."))
+            raise UserError(_("No draft selected."))
 
         if action == "edit":
             drafts.ensure_one()
@@ -1020,8 +1020,8 @@ class BfEmail(models.Model):
             drafts.unlink()
             return {
                 "notification": {
-                    "title": _("Brouillon annulé"),
-                    "message": _("%s envoi(s) programmé(s) supprimé(s).", count),
+                    "title": _("Draft cancelled"),
+                    "message": _("%s scheduled send(s) deleted.", count),
                     "type": "success",
                 },
             }
@@ -1038,8 +1038,8 @@ class BfEmail(models.Model):
             count += 1
         return {
             "notification": {
-                "title": _("Brouillons envoyés"),
-                "message": _("%s message(s) posté(s).", count),
+                "title": _("Drafts sent"),
+                "message": _("%s message(s) posted.", count),
                 "type": "success",
             },
         }
@@ -1100,7 +1100,7 @@ class BfEmail(models.Model):
         }
         if identity:
             action["context"]["default_bf_identity_id"] = identity.id
-        action["name"] = _("Nouveau courriel")
+        action["name"] = _("New email")
         return action
 
     @api.model
@@ -1195,7 +1195,7 @@ class BfEmail(models.Model):
         result = self.action_sync_now() or {}
         params = result.get("params") or {}
         return {
-            "title": params.get("title") or _("Synchronisation terminée"),
+            "title": params.get("title") or _("Synchronization complete"),
             "message": params.get("message") or "",
             "type": params.get("type") or "info",
         }
@@ -1266,12 +1266,12 @@ class BfEmail(models.Model):
         ``False`` quand elle n'ouvre rien (Traité, Remettre en boîte…).
         """
         if action not in self._INBOX_ACTIONS:
-            raise UserError(_("Action inconnue : %s", action))
+            raise UserError(_("Unknown action: %s", action))
         if isinstance(email_ids, int):
             email_ids = [email_ids]
         records = self.browse([int(i) for i in email_ids or []]).exists()
         if not records:
-            raise UserError(_("Aucun courriel sélectionné."))
+            raise UserError(_("No email selected."))
 
         if action == "open_form":
             records.ensure_one()
@@ -1286,8 +1286,7 @@ class BfEmail(models.Model):
 
         if action in self._INBOX_SINGLE_ACTIONS and len(records) > 1:
             raise UserError(_(
-                "« %s » agit sur un seul courriel à la fois ; %s ont été "
-                "envoyés.", action, len(records),
+                "\"%s\" acts on one email at a time; %s were sent.", action, len(records),
             ))
         if action == "handle":
             # La ligne sort tout de suite, l'écriture IMAP suit par

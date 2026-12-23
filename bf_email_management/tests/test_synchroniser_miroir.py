@@ -31,14 +31,14 @@ class TestSynchroniserLanceLeMiroir(MiroirCase):
         result, _opened = self._click(self.owner, FakeImap(inbox={}))
         self.assertFalse(self.inbound.imap_in_inbox)
         self.assertTrue(self.inbound.is_handled)
-        self.assertIn("marqué(s) Traité(s)", result["params"]["message"])
+        self.assertIn("marked Handled", result["params"]["message"])
         self.assertEqual(result["params"]["type"], "success")
 
     def test_the_inbox_list_button_says_it_too(self):
         with patch(f"{IMAP}.open_connection", return_value=FakeImap(inbox={})), \
                 patch(f"{BF_EMAIL}._sync_own_accounts"):
             res = self.env["bf.email"].with_user(self.owner).inbox_sync_now()
-        self.assertIn("1 courriel(s) rangé(s) hors d'Odoo", res["message"])
+        self.assertIn("1 email(s) filed outside Odoo", res["message"])
 
     def test_a_message_still_in_the_inbox_is_left_alone(self):
         fake = FakeImap(inbox={"101": self.inbound.message_id_header})
@@ -46,6 +46,7 @@ class TestSynchroniserLanceLeMiroir(MiroirCase):
         self.assertTrue(self.inbound.imap_in_inbox)
         self.assertFalse(self.inbound.is_handled)
         self.assertNotIn("Traité(s)", result["params"]["message"])
+        self.assertNotIn("Handled", result["params"]["message"])
 
     def test_another_user_never_opens_this_mailbox(self):
         # Le bouton est offert à tout usager interne : il n'ouvre que SES
@@ -69,7 +70,7 @@ class TestSynchroniserLanceLeMiroir(MiroirCase):
                    new=self._half_done_then_crash(self.inbound)), \
                 patch(f"{BF_EMAIL}._sync_own_accounts"):
             result = self.env["bf.email"].with_user(self.owner).action_sync_now()
-        self.assertEqual(result["params"]["title"], "Synchronisation terminée")
+        self.assertEqual(result["params"]["title"], "Synchronization complete")
         self.inbound.invalidate_recordset()
         self.assertFalse(self.inbound.is_handled,
                          "l'écriture d'une passe tombée doit être défaite")

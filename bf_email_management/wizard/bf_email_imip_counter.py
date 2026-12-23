@@ -153,20 +153,21 @@ def construire_counter(source, uid, adresse, nom, partstat, debut, fin, commenta
 
 class BfEmailImipCounter(models.TransientModel):
     _name = "bf.email.imip.counter"
-    _description = "Propose another time to the organiser"
+    _description = "Propose another time to the organizer"
 
     event_id = fields.Many2one("calendar.event", string="Meeting", required=True,
                                ondelete="cascade")
-    organizer = fields.Char(related="event_id.x_imip_organizer", string="Organiser")
+    organizer = fields.Char(related="event_id.x_imip_organizer", string="Organizer")
     start = fields.Datetime(string="From", required=True)
     stop = fields.Datetime(string="To", required=True)
     partstat = fields.Selection(
         [("TENTATIVE", "Maybe"), ("DECLINED", "No"), ("ACCEPTED", "Yes")],
         string="Your answer", required=True, default="TENTATIVE",
-        help="What the organiser reads next to your proposal, as in Google: "
-             "\"has replied Maybe and proposed a new time\".",
+        help="What the organizer reads next to your proposal, as in "
+             "Google: \"has replied Maybe and proposed a new time\".",
     )
-    note = fields.Text(string="Note", help="Optional. Sent to the organiser with the proposal.")
+    note = fields.Text(string="Note", help="Optional. Sent to the "
+                                           "organizer with the proposal.")
 
     @api.model
     def default_get(self, fields_list):
@@ -197,8 +198,8 @@ class BfEmailImipCounter(models.TransientModel):
         event = self.event_id
         if not event.x_imip_uid or not event.x_imip_organizer:
             raise UserError(self.env._(
-                "This meeting was not received as an invitation: there is no "
-                "organiser to propose another time to."))
+                "This meeting was not received as an invitation: there is "
+                "no organizer to propose another time to."))
         event.check_access("write")
         if event.user_id != self.env.user:
             raise UserError(self.env._(
@@ -218,9 +219,9 @@ class BfEmailImipCounter(models.TransientModel):
         source = self._source_ics()
         if not source:
             raise UserError(self.env._(
-                "The original invitation file is not kept on this meeting, so "
-                "the organiser's calendar could not recognise the proposal. "
-                "Nothing was sent."))
+                "The original invitation file is not kept on this "
+                "meeting, so the organizer's calendar could not recognize "
+                "the proposal. Nothing was sent."))
         note = (self.note or "").strip()
         try:
             candidates = set(self.env["bf.email"].sudo()._get_self_addresses(user) or [])
@@ -266,7 +267,8 @@ class BfEmailImipCounter(models.TransientModel):
             ).write({"state": etat})
         if plage is None:
             event.sudo()._message_log(body=escape(self.env._(
-                "You proposed another time to the organiser: %(start)s - %(stop)s (UTC).",
+                "You proposed another time to the organizer: %(start)s - "
+                "%(stop)s (UTC).",
                 start=self.start, stop=self.stop)))
         _logger.info("bf_email iMIP: COUNTER envoyé pour %s (mail.mail %s)", event.id, mail.id)
         return {"type": "ir.actions.act_window_close"}

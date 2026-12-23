@@ -526,6 +526,17 @@ class TestFileDesDepotsNeSeBouchePas(TransactionCase):
         self.assertNotIn(self.compte_panne.id, ouvertures)
         self.assertEqual(ligne.attempts, self.module.PLAFOND_TENTATIVES)
 
+    def test_l_abandon_est_ecrit_dans_la_langue_de_l_usager(self):
+        """Relève sans langue (cron) : la raison d'abandon que la personne lira
+        sur sa ligne est dans SA langue, pas dans la source anglaise."""
+        self.env["res.lang"]._activate_lang("fr_CA")
+        ligne = self._en_file(self.panne)
+        ligne.user_id.sudo().lang = "fr_CA"
+        ligne.attempts = self.module.PLAFOND_TENTATIVES - 1
+        self._passe()
+        self.assertEqual(ligne.state, "error")
+        self.assertTrue(ligne.error.startswith("Abandon après"), ligne.error)
+
     def test_une_ligne_qui_echoue_n_fois_sort_de_la_file(self):
         """Le chemin complet, passe après passe, sans raccourci."""
         ligne = self._en_file(self.panne)

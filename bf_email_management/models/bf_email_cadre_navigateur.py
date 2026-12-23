@@ -91,30 +91,30 @@ class BfEmailMobileDeviceCadre(models.Model):
     _inherit = "bf.email.mobile.device"
 
     extension_origin = fields.Char(
-        string="Origine de l'extension", readonly=True, copy=False,
-        help="Déclarée par l'extension de navigateur à sa relève. Seule cette "
-             "origine peut afficher Symbifox dans le panneau latéral.")
+        string="Extension origin", readonly=True, copy=False,
+        help="Declared by the browser extension when it fetches. Only "
+             "this origin can show Symbifox in the side panel.")
 
     @api.model_create_multi
     def create(self, vals_list):
         if not self.env.su and any(v.get("extension_origin") for v in vals_list):
-            raise AccessError("L'origine de l'extension ne se pose pas à la main.")
+            raise AccessError(self.env._("The extension origin cannot be set by hand."))
         return super().create(vals_list)
 
     def write(self, vals):
         # Une origine plantée à la main (« Mes appareils », RPC) ouvrirait le
         # cadre à une autre extension : seul le sudo de la relève l'écrit.
         if "extension_origin" in vals and not self.env.su:
-            raise AccessError("L'origine de l'extension ne se modifie pas à la main.")
+            raise AccessError(self.env._("The extension origin cannot be changed by hand."))
         return super().write(vals)
 
     @api.constrains("extension_origin")
     def _check_extension_origin(self):
         for device in self:
             if device.extension_origin and not origine_valide(device.extension_origin):
-                raise ValidationError(
-                    "Origine d'extension refusée : seule une origine chrome-extension:// "
-                    "ou moz-extension:// complète s'enregistre.")
+                raise ValidationError(self.env._(
+                    "Extension origin refused: only a complete chrome-extension:// "
+                    "or moz-extension:// origin can be saved."))
 
     def _navigateur_declarer_origine(self, origine):
         """Retient l'origine déclarée par l'extension ; rend vrai si le cadre lui est

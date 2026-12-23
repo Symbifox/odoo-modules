@@ -29,8 +29,11 @@ import re
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import formataddr
+from odoo.tools.translate import LazyTranslate
 
 from .owner_guard import garder_proprietaire
+
+_lt = LazyTranslate(__name__)
 
 _logger = logging.getLogger(__name__)
 
@@ -64,12 +67,9 @@ RULE_RECIPES = [
     {
         "key": "cc_only",
         "seed": False,
-        "name": "Je suis seulement en c.c. → hors de la boîte",
+        "name": _lt("Only in Cc → out of the inbox"),
         "sequence": 5,
-        "description": "Le cas d'école : ce qui m'est envoyé en copie "
-                       "conforme est de l'information, pas une demande. "
-                       "Classé, remis à « non lu » et sorti de la boîte de "
-                       "réception — il reste consultable dans son dossier.",
+        "description": _lt("The textbook case: what is sent to me in carbon copy is information, not a request. Filed, set back to \"unread\" and taken out of the inbox; it can still be found in its folder."),
         "conditions": [
             {"field_name": "is_cc_to_me", "operator": "is_true"},
             {"field_name": "direction", "operator": "equals",
@@ -82,17 +82,16 @@ RULE_RECIPES = [
         "actions": {
             "set_category": "notification",
             "set_status": "new",
-            "set_folder": "Copie conforme",
+            "set_folder": _lt("Carbon copy"),
             "set_handled": True,
         },
     },
     {
         "key": "noreply",
         "seed": True,
-        "name": "Expéditeurs automatiques (noreply) → Notification + traité",
+        "name": _lt("Automatic senders (noreply) → Notification + handled"),
         "sequence": 10,
-        "description": "Sortie immédiate de la boîte. Les notifications "
-                       "automatiques ne demandent pas d'action.",
+        "description": _lt("Out of the inbox at once. Automatic notifications need no action."),
         "conditions": [
             {"field_name": "email_from", "operator": "regex",
              "value": ADDRESS_START + r"(no[-_.]?reply|do[-_.]?not[-_.]?reply"
@@ -107,10 +106,9 @@ RULE_RECIPES = [
     {
         "key": "list_unsubscribe",
         "seed": True,
-        "name": "List-Unsubscribe présent → Marketing + traité",
+        "name": _lt("List-Unsubscribe present → Marketing + handled"),
         "sequence": 20,
-        "description": "Grbovic et al. 2014 — l'en-tête List-Unsubscribe est "
-                       "le signal le plus fort pour le bulk marketing.",
+        "description": _lt("Grbovic et al. 2014: the List-Unsubscribe header is the strongest signal for bulk marketing."),
         "conditions": [
             {"field_name": "header", "operator": "is_set",
              "header_name": "List-Unsubscribe"},
@@ -120,11 +118,9 @@ RULE_RECIPES = [
     {
         "key": "auto_reply",
         "seed": False,
-        "name": "Réponses automatiques d'absence → traité",
+        "name": _lt("Out-of-office auto-replies → handled"),
         "sequence": 25,
-        "description": "RFC 3834 : un message portant Auto-Submitted autre "
-                       "que « no » est une réponse de machine. Rien à y "
-                       "répondre.",
+        "description": _lt("RFC 3834: a message carrying Auto-Submitted other than \"no\" is a machine reply. Nothing to answer."),
         "conditions": [
             {"field_name": "header", "operator": "is_set",
              "header_name": "Auto-Submitted"},
@@ -138,10 +134,9 @@ RULE_RECIPES = [
     {
         "key": "client_partner",
         "seed": True,
-        "name": "Contact client → Client (priorité Élevée)",
+        "name": _lt("Customer contact → Client (High priority)"),
         "sequence": 40,
-        "description": "Tout courriel d'un client connu (customer_rank) "
-                       "passe en priorité Élevée.",
+        "description": _lt("Every email from a known customer (customer_rank) gets High priority."),
         "conditions": [
             {"field_name": "partner_field", "operator": "expr",
              "value": "(p.customer_rank or 0) > 0"},
@@ -151,9 +146,9 @@ RULE_RECIPES = [
     {
         "key": "vendor_partner",
         "seed": True,
-        "name": "Contact fournisseur → Fournisseur",
+        "name": _lt("Vendor contact → Vendor"),
         "sequence": 50,
-        "description": "Fournisseurs connus.",
+        "description": _lt("Known vendors."),
         "conditions": [
             {"field_name": "partner_field", "operator": "expr",
              "value": "(p.supplier_rank or 0) > 0"},
@@ -163,11 +158,9 @@ RULE_RECIPES = [
     {
         "key": "internal_sender",
         "seed": False,
-        "name": "Expéditeur de mon organisation → Interne",
+        "name": _lt("Sender from my organization → Internal"),
         "sequence": 45,
-        "description": "Le domaine de l'expéditeur est un de ceux de "
-                       "l'organisation. Utile quand le contact n'existe pas "
-                       "encore comme partenaire.",
+        "description": _lt("The sender's domain is one of the organization's. Useful when the contact does not exist yet as a partner."),
         "conditions": [
             {"field_name": "is_internal_sender", "operator": "is_true"},
         ],
@@ -176,26 +169,23 @@ RULE_RECIPES = [
     {
         "key": "invoices",
         "seed": False,
-        "name": "Factures et reçus → dossier Comptabilité",
+        "name": _lt("Invoices and receipts → Accounting folder"),
         "sequence": 60,
-        "description": "Regroupe ce qui ressemble à une pièce comptable "
-                       "dans un dossier dédié, sans le sortir de la boîte : "
-                       "une facture demande encore une décision.",
+        "description": _lt("Gathers what looks like an accounting document in a dedicated folder, without taking it out of the inbox: an invoice still calls for a decision."),
         "conditions": [
             {"field_name": "subject", "operator": "contains_any",
              "value": "facture, invoice, reçu, receipt, relevé, statement, "
                       "paiement, payment"},
             {"field_name": "has_attachments", "operator": "is_true"},
         ],
-        "actions": {"set_category": "vendor", "set_folder": "Comptabilité"},
+        "actions": {"set_category": "vendor", "set_folder": _lt("Accounting")},
     },
     {
         "key": "social",
         "seed": False,
-        "name": "Réseaux sociaux → Marketing + traité",
+        "name": _lt("Social networks → Marketing + handled"),
         "sequence": 70,
-        "description": "LinkedIn, Facebook, X, Instagram : de la "
-                       "notification, jamais une demande.",
+        "description": _lt("LinkedIn, Facebook, X, Instagram: notifications, never a request."),
         "conditions": [
             {"field_name": "email_from", "operator": "regex",
              "value": r"@(linkedin|facebook|facebookmail|twitter|x|instagram"
@@ -206,11 +196,9 @@ RULE_RECIPES = [
     {
         "key": "monitoring",
         "seed": False,
-        "name": "Alertes de supervision → dossier Alertes",
+        "name": _lt("Monitoring alerts → Alerts folder"),
         "sequence": 30,
-        "description": "Les sondes et les surveillances parlent beaucoup. "
-                       "Elles vont dans leur dossier, en priorité Élevée "
-                       "pour rester visibles.",
+        "description": _lt("Probes and monitors talk a lot. They go to their own folder, with High priority to stay visible."),
         "conditions": [
             {"field_name": "subject", "operator": "contains_any",
              "value": "alert, alarm, alerte, monitoring, uptime, down, "
@@ -222,17 +210,15 @@ RULE_RECIPES = [
         "actions": {
             "set_category": "monitoring",
             "set_priority": "2",
-            "set_folder": "Alertes",
+            "set_folder": _lt("Alerts"),
         },
     },
     {
         "key": "calendar",
         "seed": False,
-        "name": "Invitations et réponses d'agenda → traité",
+        "name": _lt("Calendar invitations and replies → handled"),
         "sequence": 35,
-        "description": "Les invitations iMIP sont déjà ingérées dans "
-                       "l'agenda par le module. La copie courriel n'a plus "
-                       "à occuper la boîte.",
+        "description": _lt("iMIP invitations are already brought into the calendar by the module. The email copy no longer needs to sit in the inbox."),
         # 🔴 Cette condition était `header Content-Type contient text/calendar`,
         # et elle ne pouvait JAMAIS être vraie : `raw_headers` ne garde que les
         # en-têtes de premier niveau, et une invitation est un multipart dont
@@ -246,16 +232,14 @@ RULE_RECIPES = [
     {
         "key": "newsletters_digest",
         "seed": False,
-        "name": "Infolettres → dossier Lecture",
+        "name": _lt("Newsletters → Reading folder"),
         "sequence": 75,
-        "description": "Variante plus douce que « Marketing + traité » : "
-                       "l'infolettre est mise de côté pour plus tard au "
-                       "lieu d'être classée sans suite.",
+        "description": _lt("A gentler variant of \"Marketing + handled\": the newsletter is set aside for later instead of being filed away."),
         "conditions": [
             {"field_name": "header", "operator": "is_set",
              "header_name": "List-Id"},
         ],
-        "actions": {"set_folder": "Lecture", "set_handled": True},
+        "actions": {"set_folder": _lt("Reading"), "set_handled": True},
     },
 ]
 
@@ -265,53 +249,51 @@ SEED_RECIPE_KEYS = [r["key"] for r in RULE_RECIPES if r.get("seed")]
 
 class BfEmailRule(models.Model):
     _name = "bf.email.rule"
-    _description = "Règle de routage des courriels"
+    _description = "Email routing rule"
     _order = "sequence, id"
 
-    name = fields.Char(string="Nom", required=True)
-    sequence = fields.Integer(string="Séquence", default=10)
-    active = fields.Boolean(string="Actif", default=True)
+    name = fields.Char(string="Name", required=True)
+    sequence = fields.Integer(string="Sequence", default=10)
+    active = fields.Boolean(string="Active", default=True)
 
     scope = fields.Selection(
         selection=[
-            ("user", "Mes courriels"),
-            ("company", "Toute l'organisation"),
+            ("user", "My emails"),
+            ("company", "Whole organization"),
         ],
-        string="Portée",
+        string="Scope",
         required=True,
         default="user",
-        help="« Toute l'organisation » applique la règle aux courriels de "
-             "chaque personne de la société. Réservé aux "
-             "administrateurs.",
+        help="\"Whole organization\" applies the rule to the emails of "
+             "every person in the company. Administrators only.",
     )
     user_id = fields.Many2one(
         comodel_name="res.users",
-        string="Propriétaire",
+        string="Owner",
         index=True,
         default=lambda self: self.env.user,
         ondelete="cascade",
-        help="La règle ne s'applique qu'aux courriels de cette personne. "
-             "Vide pour une règle d'organisation.",
+        help="The rule only applies to this person's emails. Empty for an "
+             "organization rule.",
     )
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         index=True,
         default=lambda self: self.env.company,
         ondelete="cascade",
-        help="Filtre les courriels par société — mais uniquement pour une "
-             "règle d'organisation. Une règle personnelle est déjà bornée "
-             "par son propriétaire ; y ajouter un filtre de société ne "
-             "ferait que la désactiver en silence le jour où la fiche "
-             "courriel porte une autre société.",
+        help="Filters emails by company — but only for an organization "
+             "rule. A personal rule is already bounded by its owner; "
+             "adding a company filter would only disable it silently the "
+             "day the email record carries another company.",
     )
 
     match_type = fields.Selection(
         selection=[
-            ("all", "Toutes les conditions (ET)"),
-            ("any", "Au moins une condition (OU)"),
+            ("all", "All conditions (AND)"),
+            ("any", "At least one condition (OR)"),
         ],
-        string="Déclenchement",
+        string="Trigger",
         required=True,
         default="all",
     )
@@ -330,10 +312,10 @@ class BfEmailRule(models.Model):
         domain=[("kind", "=", "exception")],
         context={"default_kind": "exception"},
         copy=True,
-        help="Si une exception s'applique, la règle ne fait rien.",
+        help="If an exception applies, the rule does nothing.",
     )
     condition_summary = fields.Char(
-        string="Résumé",
+        string="Summary",
         compute="_compute_condition_summary",
     )
 
@@ -341,136 +323,133 @@ class BfEmailRule(models.Model):
     set_category = fields.Selection(
         selection=[
             ("client", "Client"),
-            ("internal", "Interne"),
-            ("vendor", "Fournisseur"),
+            ("internal", "Internal"),
+            ("vendor", "Vendor"),
             ("notification", "Notification"),
-            ("monitoring", "Surveillance"),
+            ("monitoring", "Monitoring"),
             ("marketing", "Marketing"),
         ],
-        string="Définir la catégorie",
+        string="Set category",
     )
     set_priority = fields.Selection(
         selection=[
             ("0", "Normal"),
-            ("1", "Faible"),
-            ("2", "Élevée"),
-            ("3", "Urgente"),
+            ("1", "Low"),
+            ("2", "High"),
+            ("3", "Urgent"),
         ],
-        string="Définir la priorité",
+        string="Set priority",
     )
     set_partner_id = fields.Many2one(
         comodel_name="res.partner",
-        string="Lier au contact",
+        string="Link to contact",
     )
     set_status = fields.Selection(
         selection=[
-            ("new", "Non lu"),
-            ("read", "Lu"),
+            ("new", "Unread"),
+            ("read", "Read"),
         ],
-        string="Marquer comme",
-        help="« Non lu » est l'équivalent Outlook de la règle qui range un "
-             "message sans le faire disparaître des compteurs.",
+        string="Mark as",
+        help="\"Unread\" is the Outlook equivalent of the rule that files "
+             "a message without making it disappear from the counters.",
     )
     set_folder = fields.Char(
-        string="Déplacer vers le dossier",
-        help="Dossier IMAP de destination. {YYYY} et {MM} sont remplacés par "
-             "l'année et le mois du courriel, {JUNK} par le dossier "
-             "Indésirables du compte qui a reçu le courriel. Demande « Réécriture des "
-             "archives » sur le compte IMAP : sans elle rien n'est déplacé, "
-             "ni côté serveur ni côté Odoo — la fiche ne peut pas annoncer "
-             "un dossier où le message n'est pas.",
+        string="Move to folder",
+        help="Destination IMAP folder. {YYYY} and {MM} are replaced by "
+             "the email's year and month, {JUNK} by the Junk folder of "
+             "the account that received the email. Requires \"Archive "
+             "write-back\" on the IMAP account: without it nothing is "
+             "moved, neither on the server nor in Odoo — the record "
+             "cannot announce a folder the message is not in.",
     )
     set_handled = fields.Boolean(
-        string="Sortir de la boîte de réception",
-        help="Marque le courriel comme traité. Sans dossier de destination, "
-             "la copie IMAP part vers le dossier d'archives du compte.",
+        string="Take out of the inbox",
+        help="Marks the email as handled. With no destination folder, the "
+             "IMAP copy goes to the account's archive folder.",
     )
     set_no_popup = fields.Boolean(
-        string="Pas d'avis à l'écran",
-        help="Le courriel reste dans la boîte de réception, mais il ne fait "
-             "surgir aucun avis. Pour les émetteurs qui battent : un service "
-             "de surveillance qui alterne « alerte » et « rétabli » produit "
-             "deux courriels par cycle, et aucun des deux ne mérite "
-             "d'interrompre une rencontre.\n\n"
-             "À ne pas confondre avec « Sortir de la boîte de réception », "
-             "qui, lui, archive.",
+        string="No on-screen notice",
+        help="The email stays in the inbox, but it raises no notice. For "
+             "senders that flap: a monitoring service that alternates "
+             "\"alert\" and \"recovered\" produces two emails per cycle, "
+             "and neither deserves to interrupt a meeting.\n\nNot to be "
+             "confused with \"Out of the inbox\", which archives.",
     )
     snooze_hours = fields.Integer(
-        string="Reporter de (heures)",
-        help="Sort le courriel de la boîte et l'y ramène après ce délai.",
+        string="Snooze for (hours)",
+        help="Takes the email out of the inbox and brings it back after "
+             "this delay.",
     )
     route_user_id = fields.Many2one(
         comodel_name="res.users",
-        string="Confier à",
-        help="Réattribue la fiche à une autre personne de l'organisation : "
-             "le courriel apparaît dans SA boîte. Aucun courriel n'est "
-             "envoyé — c'est un transfert interne.",
+        string="Hand off to",
+        help="Reassigns the row to another person in the organization: "
+             "the email appears in THEIR inbox. No email is sent — it is "
+             "an internal transfer.",
     )
 
     forward_to = fields.Char(
-        string="Réacheminer à",
-        help="Adresses séparées par des virgules. Le courriel est renvoyé "
-             "depuis votre propre adresse (jamais celle de l'expéditeur "
-             "d'origine, qui échouerait aux contrôles SPF/DKIM), avec "
-             "l'expéditeur d'origine en « répondre à ».",
+        string="Forward to",
+        help="Comma-separated addresses. The email is forwarded from your "
+             "own address (never the original sender's, which would fail "
+             "SPF/DKIM checks), with the original sender as \"reply-to\".",
     )
     forward_allow_external = fields.Boolean(
-        string="Autoriser hors de l'organisation",
-        help="Sans cette case, seuls les destinataires d'un domaine de "
-             "l'organisation reçoivent le réacheminement. Réservé aux "
-             "administrateurs.",
+        string="Allow outside the organization",
+        help="Without this box, only recipients in one of the "
+             "organization's domains receive the forward. Administrators "
+             "only.",
     )
     forward_outgoing = fields.Boolean(
-        string="Réacheminer aussi mes envois",
-        help="Par défaut seuls les courriels entrants sont réacheminés.",
+        string="Also forward my sent emails",
+        help="By default only incoming emails are forwarded.",
     )
     forward_log_ids = fields.One2many(
         comodel_name="bf.email.auto.log",
         inverse_name="rule_id",
-        string="Journal des réacheminements",
+        string="Forwarding log",
         domain=[("kind", "=", "forward")],
         readonly=True,
     )
     forward_log_count = fields.Integer(
-        string="Réacheminements",
+        string="Forwards",
         compute="_compute_forward_log_count",
     )
 
     stop_processing = fields.Boolean(
-        string="Arrêter ici",
-        help="Si coché, les règles suivantes ne sont pas évaluées.",
+        string="Stop here",
+        help="If checked, the following rules are not evaluated.",
     )
 
     description = fields.Text(string="Notes")
     recipe_key = fields.Char(
-        string="Recette d'origine",
+        string="Source recipe",
         readonly=True,
         copy=False,
-        help="Clé de la recette du catalogue qui a produit cette "
-             "règle. Sert à l'assistant « règles courantes » pour ne "
-             "pas reproposer ce qui est déjà en place ; l'effacer ne "
-             "change rien au comportement de la règle.",
+        help="Key of the catalogue recipe that produced this rule. Used "
+             "by the \"common rules\" assistant so it does not offer "
+             "again what is already in place; clearing it does not change "
+             "how the rule behaves.",
     )
 
     action_summary = fields.Char(
-        string="Ce qu'elle fait",
+        string="What it does",
         compute="_compute_action_summary",
-        help="Les actions de la règle en une phrase. La liste porte huit "
-             "colonnes d'actions dont sept sont masquées par défaut ; "
-             "celle-ci les dit toutes d'un coup.",
+        help="The rule's actions in one sentence. The list has eight "
+             "action columns, seven of them hidden by default; this one "
+             "states them all at once.",
     )
     is_noop = fields.Boolean(
-        string="Sans effet",
+        string="No effect",
         compute="_compute_is_noop",
-        help="La règle se déclenche et ne fait rien : aucune action n'est "
-             "renseignée. Une règle qui ne fait rien en silence est pire "
-             "qu'une règle qui échoue.",
+        help="The rule fires and does nothing: no action is set. A rule "
+             "that silently does nothing is worse than a rule that fails.",
     )
     folder_gap_accounts = fields.Char(
-        string="Comptes sans réécriture",
+        string="Accounts without write-back",
         compute="_compute_folder_gap_accounts",
-        help="Comptes du propriétaire qui ne réécrivent pas sur le serveur "
-             "IMAP. Un « déplacer vers le dossier » ne peut rien y faire.",
+        help="Owner accounts that do not write back to the IMAP server. A "
+             "\"move to folder\" can do nothing there.",
     )
 
     # ------------------------------------------------------------------
@@ -486,15 +465,15 @@ class BfEmailRule(models.Model):
                  "match_type")
     def _compute_condition_summary(self):
         for rule in self:
-            joiner = " ET " if rule.match_type == "all" else " OU "
+            joiner = _(" AND ") if rule.match_type == "all" else _(" OR ")
             summary = joiner.join(
                 c.description for c in rule.condition_ids if c.description
             )
             if rule.exception_ids:
-                summary += " — sauf si " + " ou ".join(
+                summary += _(" — unless ") + _(" or ").join(
                     c.description for c in rule.exception_ids if c.description
                 )
-            rule.condition_summary = summary or "aucune condition"
+            rule.condition_summary = summary or _("no condition")
 
     @api.depends("set_category", "set_priority", "set_partner_id",
                  "set_status", "set_folder", "set_handled", "snooze_hours",
@@ -510,29 +489,29 @@ class BfEmailRule(models.Model):
         for rule in self:
             parts = []
             if rule.set_category:
-                parts.append(_("catégorie %s",
+                parts.append(_("category %s",
                                categories.get(rule.set_category)))
             if rule.set_priority:
-                parts.append(_("priorité %s",
+                parts.append(_("priority %s",
                                priorities.get(rule.set_priority)))
             if rule.set_partner_id:
                 parts.append(_("contact %s", rule.set_partner_id.display_name))
             if rule.set_status:
-                parts.append(_("marque « %s »",
+                parts.append(_("marks \"%s\"",
                                statuses.get(rule.set_status)))
             if rule.set_folder:
-                parts.append(_("range dans %s", rule.set_folder))
+                parts.append(_("files in %s", rule.set_folder))
             if rule.snooze_hours:
-                parts.append(_("reporte de %s h", rule.snooze_hours))
+                parts.append(_("snoozes for %s h", rule.snooze_hours))
             elif rule.set_handled:
-                parts.append(_("sort de la boîte"))
+                parts.append(_("out of the inbox"))
             if rule.set_no_popup:
-                parts.append(_("sans avis à l'écran"))
+                parts.append(_("no on-screen notice"))
             if rule.route_user_id:
-                parts.append(_("confie à %s", rule.route_user_id.name))
+                parts.append(_("hands to %s", rule.route_user_id.name))
             if rule.forward_to:
-                parts.append(_("réachemine à %s", rule.forward_to))
-            rule.action_summary = " · ".join(parts) or _("aucune action")
+                parts.append(_("forwards to %s", rule.forward_to))
+            rule.action_summary = " · ".join(parts) or _("no action")
 
     @api.depends("condition_ids", "set_no_popup",
                  "set_category", "set_priority",
@@ -599,11 +578,11 @@ class BfEmailRule(models.Model):
         for rule in self:
             if rule.scope == "user" and not rule.user_id:
                 raise ValidationError(_(
-                    "Une règle personnelle a besoin d'un propriétaire."))
+                    "A personal rule needs an owner."))
             if rule.scope == "company" and rule.user_id:
                 raise ValidationError(_(
-                    "Une règle d'organisation ne peut pas avoir de "
-                    "propriétaire : elle s'applique à tout le monde."))
+                    "An organization rule cannot have an owner: it "
+                    "applies to everyone."))
 
     @api.constrains("scope")
     def _check_company_scope_is_admin(self):
@@ -620,8 +599,8 @@ class BfEmailRule(models.Model):
             if rule.scope == "company" and not self.env.user.has_group(
                     "base.group_system"):
                 raise ValidationError(_(
-                    "Seul un administrateur peut créer une règle qui "
-                    "s'applique à toute l'organisation."))
+                    "Only an administrator can create a rule that applies "
+                    "to the whole organization."))
 
     @api.constrains("forward_to", "forward_allow_external", "user_id")
     def _check_forward(self):
@@ -631,27 +610,27 @@ class BfEmailRule(models.Model):
             recipients = rule._forward_recipients()
             if not recipients:
                 raise ValidationError(_(
-                    "« Réacheminer à » ne contient aucune adresse valide."))
+                    "\"Forward to\" contains no valid address."))
             external = rule._external_recipients(recipients)
             if external and not rule.forward_allow_external:
                 raise ValidationError(_(
-                    "%(addrs)s sont hors de l'organisation. Cochez "
-                    "« Autoriser hors de l'organisation » si c'est voulu.",
+                    "%(addrs)s are outside the organization. Tick \"Allow "
+                    "outside the organization\" if this is intended.",
                     addrs=", ".join(sorted(external)),
                 ))
             if (rule.forward_allow_external and not self.env.su
                     and not self.env.user.has_group("base.group_system")):
                 raise ValidationError(_(
-                    "Le réacheminement hors de l'organisation est réservé "
-                    "aux administrateurs."))
+                    "Forwarding outside the organization is reserved for "
+                    "administrators."))
 
     @api.constrains("route_user_id")
     def _check_route_user(self):
         for rule in self:
             if rule.route_user_id and rule.route_user_id.share:
                 raise ValidationError(_(
-                    "« Confier à » vise une personne interne ; %s est un "
-                    "utilisateur de portail.", rule.route_user_id.name))
+                    "\"Assign to\" targets an internal person; %s is a "
+                    "portal user.", rule.route_user_id.name))
 
     # ------------------------------------------------------------------
     # Matching
@@ -846,31 +825,35 @@ class BfEmailRule(models.Model):
         """
         self.ensure_one()
         Log = self.env["bf.email.auto.log"]
+        # Le motif s'inscrit au journal, souvent depuis la relève (cron, sans
+        # langue) : il est rédigé dans la langue du propriétaire, qui le lira.
+        owner = record.user_id or self.user_id or self.env.user
+        env = self.with_context(lang=owner.lang or self.env.lang).env
         if not self.forward_to:
-            return "aucun destinataire"
+            return env._("no recipient")
         if record.direction != "in" and not self.forward_outgoing:
-            return "courriel sortant"
+            return env._("outgoing email")
         headers = record.raw_headers or ""
         auto = re.search(
             r"^Auto-Submitted:\s*([^\r\n]+)", headers,
             re.IGNORECASE | re.MULTILINE,
         )
         if auto and auto.group(1).strip().lower() != "no":
-            return "message automatique (Auto-Submitted: %s)" % (
-                auto.group(1).strip())
+            return env._("automatic message (Auto-Submitted: %s)",
+                         auto.group(1).strip())
         uuid = self._instance_uuid()
         if uuid and re.search(
             r"^X-BF-Forwarded-By:.*%s" % re.escape(uuid), headers,
             re.IGNORECASE | re.MULTILINE,
         ):
-            return "déjà réacheminé par cette instance (boucle)"
+            return env._("already forwarded by this instance (loop)")
         hops = self._read_hop_count(record)
         max_hops = self._forward_max_hops()
         if hops >= max_hops:
-            return "plafond de sauts atteint (%s/%s)" % (hops, max_hops)
+            return env._("hop limit reached (%(hops)s/%(max)s)", hops=hops, max=max_hops)
         cap = self._forward_daily_cap()
         if cap and Log._sent_today(self) >= cap:
-            return "plafond quotidien atteint (%s)" % cap
+            return env._("daily cap reached (%s)", cap)
         return False
 
     def _forward(self, record):
@@ -886,9 +869,13 @@ class BfEmailRule(models.Model):
         # under a test suite is not a property of the message. Putting it
         # there made every guard test read « mode test » instead of the
         # reason it was checking.
+        owner = record.user_id or self.user_id or self.env.user
+        # Motifs du journal dans la langue du propriétaire (voir
+        # `_forward_blocked_reason`).
+        env = self.with_context(lang=owner.lang or self.env.lang).env
         if Log._test_mode():
             for addr in recipients:
-                Log._log(self, record, addr, "skipped", "mode test : aucun envoi")
+                Log._log(self, record, addr, "skipped", env._("test mode: nothing sent"))
             return self.env["mail.mail"]
 
         blocked = self._forward_blocked_reason(record)
@@ -897,7 +884,6 @@ class BfEmailRule(models.Model):
                 Log._log(self, record, addr, "skipped", blocked)
             return self.env["mail.mail"]
 
-        owner = record.user_id or self.user_id or self.env.user
         own_addresses = self.env["bf.email"]._get_self_addresses(user=owner)
         internal = self._internal_domains()
 
@@ -905,12 +891,12 @@ class BfEmailRule(models.Model):
         for addr in recipients:
             if addr in own_addresses:
                 Log._log(self, record, addr, "skipped",
-                         "adresse du propriétaire (boucle)")
+                         env._("owner's address (loop)"))
                 continue
             is_external = addr.rsplit("@", 1)[-1] not in internal
             if is_external and not self.forward_allow_external:
                 Log._log(self, record, addr, "skipped",
-                         "hors organisation, non autorisé", is_external=True)
+                         env._("outside the organization, not allowed"), is_external=True)
                 continue
             keep.append((addr, is_external))
         if not keep:
@@ -921,7 +907,7 @@ class BfEmailRule(models.Model):
         if not from_addr:
             for addr, is_external in keep:
                 Log._log(self, record, addr, "error",
-                         "aucune adresse d'expédition pour %s" % owner.name,
+                         env._("no sending address for %s", owner.name),
                          is_external=is_external)
             return self.env["mail.mail"]
 
@@ -934,14 +920,19 @@ class BfEmailRule(models.Model):
         if record.message_id_header:
             headers["References"] = record.message_id_header
 
-        subject = record.subject or _("(sans objet)")
+        # 🔴 la relève (cron) n'a pas de langue ; la note, l'en-tête du
+        # message transféré et le préfixe d'objet suivent le PROPRIÉTAIRE, comme
+        # son journal. Le préfixe était « Tr : » en dur.
+        lang = env.lang
+        subject = record.subject or env._("(no subject)")
         if not subject.lower().startswith(("tr :", "tr:", "fwd:", "fw:")):
-            subject = "Tr : %s" % subject
+            subject = env._("Fwd: %s", subject)
 
         try:
             mail = self.env["mail.mail"].sudo().create({
                 "subject": subject[:250],
-                "body_html": self._forward_body(record),
+                "body_html": self.with_context(lang=lang)._forward_body(
+                    record.with_context(lang=lang)),
                 "email_from": formataddr((owner.name, from_addr)),
                 "email_to": ", ".join(addr for addr, _ext in keep),
                 "reply_to": record.email_from or from_addr,
@@ -991,8 +982,8 @@ class BfEmailRule(models.Model):
         be the wrong one anyway.
         """
         self.ensure_one()
-        note = _(
-            "Réacheminé automatiquement par la règle « %s ».", self.name)
+        note = self.env._(
+            "Automatically forwarded by the rule \"%s\".", self.name)
         body = record._build_forward_body()
         return (
             '<div style="font-size:12px;color:#888;margin-bottom:8px;">'
@@ -1004,12 +995,20 @@ class BfEmailRule(models.Model):
     # ------------------------------------------------------------------
     @api.model
     def _recipe_to_vals(self, recipe, user=None, company=None):
-        """Turn a catalogue entry into a create() dict."""
+        """Turn a catalogue entry into a create() dict.
+
+        Les textes du catalogue sont des `_lt` : ils se rendent dans la
+        langue de la personne qui recevra la règle (semis au premier compte,
+        souvent par un administrateur), sinon dans celle de l'appel.
+        """
+        env = self.with_context(lang=(user.lang if user else None) or self.env.lang).env
+        # Alias : l'appel direct sur une valeur lue (recette) ferait extraire « name » comme terme.
+        rendre = env._
         vals = {
-            "name": recipe["name"],
+            "name": rendre(recipe["name"]),
             "recipe_key": recipe["key"],
             "sequence": recipe.get("sequence", 10),
-            "description": recipe.get("description"),
+            "description": rendre(recipe["description"]) if recipe.get("description") else False,
             "match_type": recipe.get("match_type", "all"),
             "condition_ids": [
                 (0, 0, dict(spec, kind="condition"))
@@ -1020,7 +1019,10 @@ class BfEmailRule(models.Model):
                 for spec in recipe.get("exceptions", [])
             ],
         }
-        vals.update(recipe.get("actions", {}))
+        vals.update({
+            champ: rendre(valeur) if champ == "set_folder" and valeur else valeur
+            for champ, valeur in recipe.get("actions", {}).items()
+        })
         if user is not None:
             vals["scope"] = "user"
             vals["user_id"] = user.id
@@ -1061,7 +1063,7 @@ class BfEmailRule(models.Model):
             "res_model": "bf.email.rule.quick",
             "view_mode": "form",
             "target": "new",
-            "name": _("Ajouter des règles courantes"),
+            "name": _("Add common rules"),
         }
 
     # ------------------------------------------------------------------
@@ -1086,11 +1088,11 @@ class BfEmailRule(models.Model):
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": _("Règles rejouées"),
+                "title": _("Rules replayed"),
                 "message": _(
-                    "%s courriel(s) ré-évalué(s). Le réacheminement et la "
-                    "réponse d'absence restent volontairement inactifs "
-                    "pendant un rejeu.", len(rows)),
+                    "%s email(s) re-evaluated. Forwarding and the "
+                    "out-of-office reply are deliberately left inactive "
+                    "during a replay.", len(rows)),
                 "type": "success",
                 "sticky": False,
             },
@@ -1100,7 +1102,7 @@ class BfEmailRule(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Réacheminements — %s", self.name),
+            "name": _("Forwards — %s", self.name),
             "res_model": "bf.email.auto.log",
             "view_mode": "list,form",
             "domain": [("rule_id", "=", self.id)],
@@ -1144,13 +1146,13 @@ class BfEmailRule(models.Model):
         hits = self._matching_rows()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Essai — %s", self.name),
+            "name": _("Test — %s", self.name),
             "res_model": "bf.email",
             "view_mode": "list,form",
             "domain": [("id", "in", hits.ids)],
             "context": {"create": False},
             "help": "<p>%s</p>" % _(
-                "Aucun des %s derniers courriels ne déclenche cette règle.",
+                "None of the last %s emails triggers this rule.",
                 PREVIEW_LIMIT),
         }
 
@@ -1182,8 +1184,8 @@ class BfEmailRule(models.Model):
         if owner != self.env.user and not self.env.user.has_group(
                 "base.group_system"):
             raise UserError(_(
-                "Cette règle appartient à %s : seule cette personne (ou un "
-                "administrateur) peut l'appliquer à sa boîte.", owner.name))
+                "This rule belongs to %s: only that person (or an "
+                "administrator) can apply it to their mailbox.", owner.name))
         rows = self._matching_rows()
         if rows:
             # As the owner, not as whoever pressed the button. The « admin
@@ -1192,9 +1194,8 @@ class BfEmailRule(models.Model):
             # AccessError halfway through — some rows filed, some not.
             rows.with_user(owner)._apply_rules(allow_outbound=False, rules=self)
         message = _(
-            "%(count)s courriel(s) traité(s) par « %(rule)s ». Le "
-            "réacheminement et la réponse d'absence restent volontairement "
-            "inactifs.", count=len(rows), rule=self.name)
+            "%(count)s email(s) processed by \"%(rule)s\". Forwarding and "
+            "the out-of-office reply are deliberately left inactive.", count=len(rows), rule=self.name)
         # Say what was not looked at. A bounded scan reported as a plain count
         # reads as « tout est passé », which is exactly the impression that
         # made this button necessary in the first place.
@@ -1202,14 +1203,14 @@ class BfEmailRule(models.Model):
             [("user_id", "=", owner.id)])
         if total > PREVIEW_LIMIT:
             message += " " + _(
-                "Seuls les %(limit)s courriels les plus récents ont été "
-                "examinés, sur %(total)s.",
+                "Only the %(limit)s most recent emails were examined, out "
+                "of %(total)s.",
                 limit=PREVIEW_LIMIT, total=total)
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": _("Règle appliquée"),
+                "title": _("Rule applied"),
                 "message": message,
                 "type": "success" if rows else "warning",
                 "sticky": False,

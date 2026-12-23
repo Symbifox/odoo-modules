@@ -27,10 +27,10 @@ class BfEmailWritebackPending(models.Model):
     _inherit = "bf.email"
 
     imap_writeback_pending = fields.Boolean(
-        string="Rangement IMAP en attente", index=True, copy=False,
+        string="IMAP filing pending", index=True, copy=False,
         readonly=True,
-        help="Traité depuis la boîte : le déplacement vers les archives du "
-             "serveur part dans les secondes qui suivent.")
+        help="Handled from the inbox: the move to the server archives "
+             "goes out within seconds.")
 
     @api.model
     def _cron_imap_writeback_pending(self):
@@ -127,14 +127,16 @@ class BfEmailWritebackPending(models.Model):
             if rec.user_id:
                 par_proprio[rec.user_id] += 1
         for owner, nombre in par_proprio.items():
+            # Le cron n'a pas la langue de la personne avisée.
+            env_o = self.with_context(lang=owner.lang or self.env.lang).env
             try:
                 self.env["bus.bus"].sudo()._sendone(
                     owner.partner_id, "simple_notification", {
-                        "title": _("Courriels remis en boîte"),
-                        "message": _(
-                            "%s courriel(s) marqué(s) « Traité » n'ont pas pu "
-                            "être rangés sur le serveur (connexion refusée) : "
-                            "ils sont revenus dans la boîte.", nombre),
+                        "title": env_o._("Emails put back in the inbox"),
+                        "message": env_o._(
+                            "%s email(s) marked \"Handled\" could not be "
+                            "filed on the server (connection refused): "
+                            "they are back in the inbox.", nombre),
                         "type": "warning",
                         "sticky": True,
                     })

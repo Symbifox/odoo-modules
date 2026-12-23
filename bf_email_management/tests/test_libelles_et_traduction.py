@@ -1,7 +1,8 @@
 """Deux gardes de forme : le libellé de la zone d'administration, et `_`.
 
-* Le menu et l'action « Tous les courriels (admin) » se lisent sans tiret
-  cadratin, dans les deux langues de la base.
+* Le menu et l'action « All emails (admin) » (source anglaise), « Tous
+  les courriels (admin) » en fr_CA, se lisent sans tiret cadratin, dans les
+  deux langues de la base.
 * Aucune fonction d'un fichier qui importe `_` (la traduction) ne le rebinde
   en variable locale. `for _ in range(...)` ou `_, x = ...` masque la
   traduction dans TOUTE la fonction, et le premier `_("…")` qu'on y ajoute
@@ -13,7 +14,11 @@ from pathlib import Path
 from odoo.tests import TransactionCase, tagged
 
 RACINE = Path(__file__).resolve().parents[1]
-LIBELLE = "Tous les courriels (admin)"
+# Source anglaise : la source est anglaise, le français vient du catalogue.
+LIBELLES = {
+    "en_US": "All emails (admin)",
+    "fr_CA": "Tous les courriels (admin)",
+}
 
 
 @tagged("post_install", "-at_install")
@@ -22,12 +27,13 @@ class TestLibellesEtTraduction(TransactionCase):
     def test_la_zone_admin_se_nomme_sans_tiret_cadratin(self):
         action = self.env.ref("bf_email_management.bf_email_action_admin_all")
         menu = self.env.ref("bf_email_management.menu_bf_email_admin_all")
-        for lang in ("en_US", "fr_CA"):
+        for lang, libelle in LIBELLES.items():
             if not self.env["res.lang"]._lang_get(lang):
                 continue
             with self.subTest(lang=lang):
-                self.assertEqual(action.with_context(lang=lang).name, LIBELLE)
-                self.assertEqual(menu.with_context(lang=lang).name, LIBELLE)
+                self.assertEqual(action.with_context(lang=lang).name, libelle)
+                self.assertEqual(menu.with_context(lang=lang).name, libelle)
+                self.assertNotIn("—", action.with_context(lang=lang).name)
 
     def test_aucune_fonction_ne_masque_la_traduction(self):
         fautes = []

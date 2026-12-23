@@ -229,7 +229,7 @@ _BULK_DOMAINS = (
 class BfEmail(models.Model):
     _name = "bf.email"
     _inherit = ["mail.thread", "mail.activity.mixin"]
-    _description = "Courriel"
+    _description = "Email"
     _order = "date desc, id desc"
     _rec_name = "subject"
 
@@ -242,105 +242,105 @@ class BfEmail(models.Model):
         index=True,
     )
     email_from = fields.Char(
-        string="De",
+        string="From",
         index=True,
     )
     email_to = fields.Char(
-        string="\u00c0",
+        string="To",
     )
     email_cc = fields.Char(
         string="CC",
     )
     subject = fields.Char(
-        string="Objet",
+        string="Subject",
         index=True,
     )
     body_preview = fields.Char(
-        string="Aper\u00e7u",
+        string="Preview",
         size=300,
         compute="_compute_body_preview",
         store=True,
     )
     body_text = fields.Text(
-        string="Texte du message",
+        string="Message text",
         compute="_compute_body_text",
         store=True,
         index="trigram",
-        help="Le corps en texte brut, sans balises. C'est ce que la recherche "
-             "lit : `body_preview` s'arrête à 300 caractères, et 92,5 % des "
-             "corps mesurés sur BF le dépassent — soit 11,2 % du texte "
-             "réellement indexé.\n\n"
-             "⚠️ L'index trigrammes n'est posé que si l'extension `pg_trgm` "
-             "existe dans la base ; sinon Odoo l'ignore et la recherche reste "
-             "juste, simplement plus lente.",
+        help="The body as plain text, without tags. This is what the "
+             "search reads: `body_preview` stops at 300 characters, and "
+             "92.5 percent of the bodies measured on a real mailbox exceed it — so "
+             "only 11.2 percent of the text was actually indexed.\n\n⚠️ "
+             "The trigram index is only created if the `pg_trgm` "
+             "extension exists in the database; otherwise Odoo skips it "
+             "and the search stays correct, just slower.",
     )
     body_html = fields.Html(
-        string="Corps",
+        string="Body",
         compute="_compute_body_html",
         store=True,
         readonly=True,
         sanitize=False,
-        help="Corps HTML du courriel, dans cet ordre\u00a0: mail.message.body "
-             "quand la copie interne d'Odoo a un corps\u00a0; sinon "
-             "mail.mail.body_html (un envoi sans document laisse le message "
-             "vide)\u00a0; sinon raw_rfc822. Jamais effac\u00e9 par un "
-             "recalcul.",
+        help="HTML body of the email, in this order: mail.message.body "
+             "when Odoo's internal copy has a body; otherwise "
+             "mail.mail.body_html (a send with no document leaves the "
+             "message empty); otherwise raw_rfc822. Never cleared by a "
+             "recompute.",
     )
     body_html_reading = fields.Html(
-        string="Corps (lecture)",
+        string="Body (reading)",
         compute="_compute_body_html_reading",
         sanitize=False,
         readonly=True,
-        help="Ce que le formulaire affiche : la version assainie, images "
-             "distantes parquées tant que le lecteur ne les demande pas.",
+        help="What the form shows: the sanitized version, with remote "
+             "images parked until the reader asks for them.",
     )
     blocked_image_count = fields.Integer(
-        string="Images bloquées",
+        string="Blocked images",
         compute="_compute_body_html_reading",
     )
     # Ce qui a décidé, pour la bannière. Calculés avec le corps, pour
     # le LECTEUR (préférence et liste sont les siennes, pas celles du
     # propriétaire de la boîte).
     remote_image_count = fields.Integer(
-        string="Images distantes",
+        string="Remote images",
         compute="_compute_body_html_reading",
     )
     remote_images_reason = fields.Char(
-        string="Images affichées parce que",
+        string="Images shown because",
         compute="_compute_body_html_reading",
     )
     remote_images_sender = fields.Char(
-        string="Expéditeur (images)",
+        string="Sender (images)",
         compute="_compute_body_html_reading",
     )
     remote_images_domain = fields.Char(
-        string="Domaine (images)",
+        string="Domain (images)",
         compute="_compute_body_html_reading",
     )
     remote_images_domain_allowed = fields.Boolean(
-        string="Domaine autorisable",
+        string="Domain that can be allowed",
         compute="_compute_body_html_reading",
     )
     remote_images_refused = fields.Char(
-        string="Expéditeur autorisé, mais non vérifiable",
+        string="Sender allowed, but not verifiable",
         compute="_compute_body_html_reading",
-        help="« dmarc » : notre serveur de réception a noté un échec DMARC. "
-             "« headers » : le courriel n'a pas ses en-têtes d'origine.",
+        help="\"dmarc\": our receiving server recorded a DMARC failure. "
+             "\"headers\": the email does not have its original headers.",
     )
     body_html_display = fields.Html(
-        string="Corps (affichage)",
+        string="Body (display)",
         compute="_compute_body_html_display",
         sanitize=False,
         readonly=True,
-        help="Version assainie de body_html, rendue dans le formulaire. Le "
-             "HTML brut d'un courriel entrant n'est jamais affiché tel quel "
-             "(défense anti-XSS) ; body_html reste brut pour les "
-             "constructeurs de réponse/transfert, qui assainissent au besoin.",
+        help="Sanitized version of body_html, rendered in the form. The "
+             "raw HTML of an incoming email is never displayed as is "
+             "(anti-XSS defence); body_html stays raw for the "
+             "reply/forward builders, which sanitize as needed.",
     )
     direction = fields.Selection(
         selection=[
-            ("in", "Re\u00e7u"),
-            ("out", "Envoy\u00e9"),
+            ("in", "Received"),
+            ("out", "Sent"),
         ],
         string="Direction",
         required=True,
@@ -348,33 +348,33 @@ class BfEmail(models.Model):
     )
     source = fields.Selection(
         selection=[
-            ("gateway", "Passerelle courriel"),
+            ("gateway", "Email gateway"),
             ("chatter", "Chatter"),
             ("imap", "IMAP direct"),
         ],
         string="Source",
         index=True,
-        help="Origine du message\u00a0: passerelle courriel entrante/sortante, "
-             "commentaire post\u00e9 via le chatter et notifi\u00e9 par courriel, "
-             "ou ingestion IMAP directe (orphelin sans chatter Odoo).",
+        help="Origin of the message: incoming/outgoing email gateway, "
+             "comment posted through the chatter and notified by email, "
+             "or direct IMAP ingestion (orphan with no Odoo chatter).",
     )
     message_id_header = fields.Char(
         string="Message-ID",
         index=True,
-        help="RFC 2822 Message-ID pour la d\u00e9duplication",
+        help="RFC 2822 Message-ID for deduplication",
     )
     in_reply_to = fields.Char(
         string="In-Reply-To",
         index=True,
     )
     thread_root_id = fields.Char(
-        string="Racine du fil",
+        string="Thread root",
         index=True,
-        help="Message-ID racine du fil RFC 2822 (premier message). "
-             "Permet de regrouper la conversation enti\u00e8re.",
+        help="Root Message-ID of the RFC 2822 thread (first message). "
+             "Used to group the whole conversation.",
     )
     thread_count = fields.Integer(
-        string="Nb dans le fil",
+        string="Messages in thread",
         compute="_compute_thread_count",
     )
 
@@ -384,18 +384,18 @@ class BfEmail(models.Model):
     imap_uid = fields.Char(
         string="IMAP UID",
         index=True,
-        help="UID IMAP du message dans son dossier d'origine.",
+        help="IMAP UID of the message in its original folder.",
     )
     imap_folder = fields.Char(
-        string="Dossier IMAP",
-        help="Dossier IMAP de provenance (INBOX, Sent, Archives/2026, etc.).",
+        string="IMAP folder",
+        help="Source IMAP folder (INBOX, Sent, Archives/2026, etc.).",
     )
     raw_rfc822 = fields.Binary(
-        string="RFC 2822 brut",
+        string="Raw RFC 2822",
         attachment=True,
-        help="Message RFC 2822 complet (brut). Conserv\u00e9 pour permettre "
-             "le re-routage vers un chatter Odoo, et comme source du corps "
-             "quand la copie interne d'Odoo n'en a pas.",
+        help="Full RFC 2822 message (raw). Kept to allow re-routing to an "
+             "Odoo chatter, and as the body source when Odoo's internal "
+             "copy has none.",
     )
 
     # ------------------------------------------------------------------
@@ -403,21 +403,21 @@ class BfEmail(models.Model):
     # ------------------------------------------------------------------
     mail_message_id = fields.Many2one(
         comodel_name="mail.message",
-        string="Message source",
+        string="Source message",
         ondelete="set null",
         index=True,
     )
     res_model = fields.Char(
-        string="Mod\u00e8le li\u00e9",
+        string="Linked model",
         index=True,
     )
     res_id = fields.Many2oneReference(
-        string="Enregistrement li\u00e9",
+        string="Linked record",
         model_field="res_model",
     )
     record_name = fields.Char(
-        string="Enregistrement",
-        help="Nom de l'enregistrement li\u00e9 (d\u00e9normalis\u00e9 pour la performance)",
+        string="Record",
+        help="Name of the linked record (denormalized for performance)",
     )
 
     # ------------------------------------------------------------------
@@ -427,11 +427,11 @@ class BfEmail(models.Model):
         comodel_name="res.partner",
         string="Contact",
         index=True,
-        help="Contact principal (exp\u00e9diteur pour entrant, destinataire pour sortant)",
+        help="Main contact (sender for inbound, recipient for outbound)",
     )
     author_id = fields.Many2one(
         comodel_name="res.partner",
-        string="Auteur",
+        string="Author",
     )
 
     # ------------------------------------------------------------------
@@ -440,15 +440,15 @@ class BfEmail(models.Model):
     category = fields.Selection(
         selection=[
             ("client", "Client"),
-            ("internal", "Interne"),
-            ("vendor", "Fournisseur"),
+            ("internal", "Internal"),
+            ("vendor", "Vendor"),
             ("notification", "Notification"),
             # Alertes et rapports de supervision (sondes, pages
             # d'état, sauvegardes, hébergement). Posée par règle seulement.
-            ("monitoring", "Surveillance"),
+            ("monitoring", "Monitoring"),
             ("marketing", "Marketing"),
         ],
-        string="Cat\u00e9gorie",
+        string="Category",
         compute="_compute_category",
         store=True,
         readonly=False,
@@ -456,47 +456,47 @@ class BfEmail(models.Model):
     priority = fields.Selection(
         selection=[
             ("0", "Normal"),
-            ("1", "Faible"),
-            ("2", "\u00c9lev\u00e9e"),
-            ("3", "Urgente"),
+            ("1", "Low"),
+            ("2", "High"),
+            ("3", "Urgent"),
         ],
-        string="Priorit\u00e9",
+        string="Priority",
         default="0",
     )
     status = fields.Selection(
         selection=[
-            ("new", "Nouveau"),
-            ("read", "Lu"),
-            ("replied", "R\u00e9pondu"),
-            ("archived", "Archiv\u00e9"),
+            ("new", "New"),
+            ("read", "Read"),
+            ("replied", "Replied"),
+            ("archived", "Archived"),
         ],
-        string="Statut",
+        string="Status",
         default="new",
         required=True,
         index=True,
     )
     response_time_hours = fields.Float(
-        string="Temps de r\u00e9ponse (h)",
+        string="Response time (h)",
         compute="_compute_response_time",
         store=True,
-        help="Heures entre la r\u00e9ception et la premi\u00e8re r\u00e9ponse",
+        help="Hours between receipt and the first reply",
     )
     has_attachments = fields.Boolean(
-        string="Pi\u00e8ces jointes",
+        string="Attachments",
         default=False,
     )
     attachment_count = fields.Integer(
-        string="Nb pi\u00e8ces jointes",
+        string="Attachment count",
         default=0,
     )
     attachment_ids = fields.Many2many(
         comodel_name="ir.attachment",
-        string="Fichiers joints",
+        string="Attached files",
         compute="_compute_attachment_ids",
         readonly=True,
     )
     raw_attachment_summary = fields.Html(
-        string="Pi\u00e8ces du message brut",
+        string="Raw message parts",
         compute="_compute_raw_attachment_summary",
         sanitize=False,
         readonly=True,
@@ -564,10 +564,9 @@ class BfEmail(models.Model):
             )
             rec.raw_attachment_summary = Markup(
                 '<div class="alert alert-info mb-0" role="status">'
-                '<p class="mb-2">Ce courriel vient directement d\'IMAP : ses '
-                'pi\u00e8ces jointes vivent dans le message brut et ne sont pas '
-                'encore des fichiers Odoo.</p><ul class="mb-0">%s</ul></div>'
-            ) % rows
+                '<p class="mb-2">%s</p><ul class="mb-0">%s</ul></div>'
+            ) % (_("This email comes straight from IMAP: its attachments live "
+                   "in the raw message and are not Odoo files yet."), rows)
 
     def _raw_attachment_listing(self):
         """[(nom, type MIME, taille)] tir\u00e9 de ``raw_rfc822``, sans les octets.
@@ -628,52 +627,53 @@ class BfEmail(models.Model):
     # ------------------------------------------------------------------
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Soci\u00e9t\u00e9",
+        string="Company",
         default=lambda self: self.env.company,
         index=True,
     )
     user_id = fields.Many2one(
         comodel_name="res.users",
-        string="Propri\u00e9taire",
+        string="Owner",
         required=True,
         index=True,
         default=lambda self: self.env.user,
         ondelete="restrict",
-        help="Utilisateur qui poss\u00e8de cette ligne. La r\u00e8gle d'acc\u00e8s "
-             "filtre par ce champ \u2014 aucun autre utilisateur ne le voit.",
+        help="User who owns this row. The access rule filters on this "
+             "field — no other user sees it.",
     )
     account_id = fields.Many2one(
         comodel_name="bf.email.account",
-        string="Compte IMAP",
+        string="IMAP account",
         index=True,
         ondelete="set null",
-        help="Compte IMAP d'ingestion. Vide pour les lignes chatter/passerelle.",
+        help="IMAP account the email was ingested from. Empty for "
+             "chatter/gateway rows.",
     )
     active = fields.Boolean(
-        string="Actif",
+        string="Active",
         default=True,
     )
 
     is_foreign_owner = fields.Boolean(
-        string="Propriété d'un autre utilisateur",
+        string="Owned by another user",
         compute="_compute_is_foreign_owner",
-        help="Vrai lorsque la ligne appartient à un autre utilisateur que "
-             "l'utilisateur courant. Pilote la bannière et la coloration de la "
-             "zone admin (lecture seule).",
+        help="True when the row belongs to a user other than the current "
+             "user. Drives the banner and the colouring of the admin area "
+             "(read-only).",
     )
 
     # Optional cross-app availability — drives the "Nouveau ▾" dropdown items.
     # Non-stored: no DB column, recomputed at load. See README §Création.
     has_helpdesk = fields.Boolean(
-        string="Helpdesk installé",
+        string="Helpdesk installed",
         compute="_compute_optional_apps",
     )
     has_expense = fields.Boolean(
-        string="Notes de frais installées",
+        string="Expenses installed",
         compute="_compute_optional_apps",
     )
     has_crm = fields.Boolean(
-        string="CRM installé",
+        string="CRM installed",
         compute="_compute_optional_apps",
     )
 
@@ -681,152 +681,150 @@ class BfEmail(models.Model):
     # Inbox-Zero workflow (decoupled from status)
     # ------------------------------------------------------------------
     is_muted = fields.Boolean(
-        string="Fil en sourdine",
+        string="Muted thread",
         default=False,
         index=True,
-        help="Le fil a été mis en sourdine : ses messages n'entrent plus dans "
-             "la boîte de réception, mais rien n'est jeté ni marqué lu. Posé "
-             "par `bf.email.thread.mute`, y compris sur les messages qui "
-             "arrivent APRÈS la mise en sourdine.",
+        help="The thread has been muted: its messages no longer enter the "
+             "inbox, but nothing is thrown away or marked read. Set by "
+             "`bf.email.thread.mute`, including on messages that arrive "
+             "AFTER muting.",
     )
     is_handled = fields.Boolean(
-        string="Traité",
+        string="Handled",
         default=False,
         index=True,
-        help="Sorti de la boîte de réception. Indépendant du statut "
-             "(read/replied préservé). Inverse via « Remettre en boîte ».",
+        help="Out of the inbox. Independent of the status (read/replied "
+             "preserved). Undo with \"Back to inbox\".",
     )
     handled_at = fields.Datetime(
-        string="Traité le",
+        string="Handled on",
         readonly=True,
     )
     snoozed_until = fields.Datetime(
-        string="Reporté jusqu'à",
+        string="Snoozed until",
         index=True,
-        help="Masqué de la boîte de réception jusqu'à cette date. "
-             "Le cron de réveil flippe is_handled à False à l'échéance.",
+        help="Hidden from the inbox until this date. The wake-up cron "
+             "flips is_handled to False when it falls due.",
     )
 
     imap_in_inbox = fields.Boolean(
-        string="Dans INBOX IMAP",
+        string="In IMAP INBOX",
         default=False,
         index=True,
-        help="Reflète l'état IMAP réel : True si le message est encore "
-             "dans INBOX selon le dernier scan. Mis à jour par "
-             "_cron_imap_mirror toutes les 5 minutes. Faux par défaut : "
-             "seules les lignes ingérées depuis un dossier IMAP le posent "
-             "(voir _ingest_rfc822), les lignes chatter/gateway n'ont aucune "
-             "contrepartie IMAP et entrent dans la boîte de réception par "
-             "leur `source`, pas par ce drapeau.",
+        help="Reflects the real IMAP state: True if the message is still "
+             "in INBOX according to the last scan. Updated by "
+             "_cron_imap_mirror every 5 minutes. False by default: only "
+             "rows ingested from an IMAP folder set it (see "
+             "_ingest_rfc822); chatter/gateway rows have no IMAP "
+             "counterpart and enter the inbox through their `source`, not "
+             "through this flag.",
     )
 
     raw_headers = fields.Text(
-        string="En-têtes RFC 2822",
-        help="En-têtes complets (extraits de raw_rfc822 pour les rangées "
-             "IMAP, ou de mail.message pour le chatter). Sert à la "
-             "détection bulk via List-Unsubscribe.",
+        string="RFC 2822 headers",
+        help="Full headers (extracted from raw_rfc822 for IMAP rows, or "
+             "from mail.message for the chatter). Used for bulk detection "
+             "via List-Unsubscribe.",
     )
 
     # ------------------------------------------------------------------
     # Heuristic signals (evidence-based — see README §Research)
     # ------------------------------------------------------------------
     is_short = fields.Boolean(
-        string="Court",
+        string="Short",
         compute="_compute_signals",
         store=True,
-        help="Aperçu < 280 caractères. Whittaker & Sidner 1996 — "
-             "courriels courts répondus rapidement.",
+        help="Preview < 280 characters. Whittaker & Sidner 1996 — short "
+             "emails get answered quickly.",
     )
     is_question = fields.Boolean(
-        string="Question posée",
+        string="Question asked",
         compute="_compute_signals",
         store=True,
-        help="Point d'interrogation dans l'objet ou la dernière phrase. "
-             "Dabbish & Kraut 2006 — questions ~4× plus susceptibles "
-             "d'obtenir une réponse.",
+        help="Question mark in the subject or the last sentence. Dabbish "
+             "& Kraut 2006 — questions ~4× more likely to get a reply.",
     )
     is_action_request = fields.Boolean(
-        string="Demande d'action",
+        string="Action request",
         compute="_compute_signals",
         store=True,
-        help="Verbe modal ou impératif détecté (please/pouvez-vous/merci de/…). "
-             "Dabbish & Kraut 2006 — corrélé à la priorité perçue.",
+        help="Modal verb or imperative detected (please/pouvez-vous/merci "
+             "de/…). Dabbish & Kraut 2006 — correlated with perceived "
+             "priority.",
     )
     is_to_me = fields.Boolean(
-        string="À moi",
+        string="To me",
         compute="_compute_signals",
         store=True,
-        help="Mon adresse dans To: (pas seulement CC/BCC). "
-             "Dabbish & Kraut 2006 — direct-To ~3× plus de chance "
-             "de réponse vs CC.",
+        help="My address in To: (not just CC/BCC). Dabbish & Kraut 2006 — "
+             "direct-To ~3× more likely to get a reply vs CC.",
     )
     is_cc_to_me = fields.Boolean(
-        string="En CC à moi",
+        string="Cc to me",
         compute="_compute_signals",
         store=True,
-        help="Mon adresse présente dans CC: (et pas dans To:). "
-             "Signal plus faible que is_to_me — FYI plutôt qu'action.",
+        help="My address present in CC: (and not in To:). Weaker signal "
+             "than is_to_me — FYI rather than action.",
     )
     is_from_me = fields.Boolean(
-        string="De moi",
+        string="From me",
         compute="_compute_signals",
         store=True,
-        help="Mon adresse dans From: (alias inclus). Couvre les envois "
-             "via catchall (bonjour@, info@) où author_id n'est pas lié "
-             "à l'utilisateur courant.",
+        help="My address in From: (aliases included). Covers sends "
+             "through the catchall (bonjour@, info@) where author_id is "
+             "not linked to the current user.",
     )
     is_late_night = fields.Boolean(
-        string="Hors heures",
+        string="After hours",
         compute="_compute_signals",
         store=True,
-        help="Heure ∉ [8..18] dans le fuseau du propriétaire, ou fin de "
-             "semaine. Kooti et al. 2015 — "
-             "courriels hors heures penchent vers moins urgents.",
+        help="Hour ∉ [8..18] in the owner's timezone, or weekend. Kooti "
+             "et al. 2015 — after-hours emails lean towards less urgent.",
     )
     is_likely_thread = fields.Boolean(
-        string="Fil actif",
+        string="Active thread",
         compute="_compute_signals",
         store=True,
-        help="Plus d'un message dans le fil ET activité < 48h. "
-             "Whittaker 2011 — fils actifs = à traiter par lots.",
+        help="More than one message in the thread AND activity < 48h. "
+             "Whittaker 2011 — active threads = to be handled in batches.",
     )
     has_calendar_part = fields.Boolean(
-        string="Porte un iCalendar",
+        string="Carries an iCalendar",
         default=False,
-        help="Posé à la COLLECTE, en marchant les parties MIME, comme "
-             "has_attachments. Un calculé ne peut pas le faire : la partie "
-             "text/calendar est à l'intérieur du multipart, et raw_headers ne "
-             "garde que les en-têtes de premier niveau.",
+        help="Set at INGESTION, by walking the MIME parts, like "
+             "has_attachments. A computed field cannot do it: the "
+             "text/calendar part is inside the multipart, and raw_headers "
+             "only keeps the top-level headers.",
     )
     is_invitation = fields.Boolean(
-        string="Invitation d'agenda",
+        string="Calendar invitation",
         compute="_compute_signals",
         store=True,
         index=True,
-        help="Invitation ou réponse d'agenda (iMIP). Reconnue à la partie "
-             "text/calendar quand on l'a vue à la collecte, sinon à l'objet.",
+        help="Calendar invitation or reply (iMIP). Recognized by the "
+             "text/calendar part when it was seen at fetch time, "
+             "otherwise by the subject.",
     )
     is_bulk = fields.Boolean(
-        string="En masse",
+        string="Bulk",
         compute="_compute_signals",
         store=True,
         index=True,
-        help="List-Unsubscribe présent OU domaine connu (Mailchimp, etc.). "
-             "Grbovic et al. 2014 — signal le plus fort pour marketing.",
+        help="List-Unsubscribe present OR known domain (Mailchimp, etc.). "
+             "Grbovic et al. 2014 — strongest signal for marketing.",
     )
     external_age_hours = fields.Float(
-        string="Âge en attente (h)",
+        string="Waiting age (h)",
         compute="_compute_external_age",
         search="_search_external_age_hours",
-        help="Heures depuis réception jusqu'à réponse (ou maintenant). "
-             "Inbound seulement. Kooti 2015 — médiane des réponses < 47 min, "
-             "queue > 24h = vrai backlog.",
+        help="Hours from receipt to reply (or now). Inbound only. Kooti "
+             "2015 — median reply < 47 min, tail > 24h = real backlog.",
     )
     expected_reply_minutes = fields.Float(
-        string="Réponse attendue (min)",
-        help="Médiane glissante du temps de réponse pour ce contact (30j). "
-             "Mise à jour par cron nocturne. Kooti 2015 — référence "
-             "par-correspondant > seuils globaux.",
+        string="Expected reply (min)",
+        help="Rolling median of the response time for this contact (30 "
+             "days). Updated by a nightly cron. Kooti 2015 — "
+             "per-correspondent baseline > global thresholds.",
     )
 
     # ------------------------------------------------------------------
@@ -836,7 +834,7 @@ class BfEmail(models.Model):
         (
             "message_id_header_uniq",
             "UNIQUE(message_id_header, company_id, user_id)",
-            "Ce courriel existe d\u00e9j\u00e0 (Message-ID dupliqu\u00e9 pour cette personne).",
+            "This email already exists (duplicate Message-ID for this person).",
         ),
     ]
 
@@ -1078,7 +1076,7 @@ class BfEmail(models.Model):
         """
         rec = self.browse(int(email_id)).exists()
         if not rec:
-            raise UserError(_("Courriel introuvable (#%s).", email_id))
+            raise UserError(_("Email not found (#%s).", email_id))
         rec.check_access("read")
         self.env["bf.email.image.sender"]._allow_address(
             rec.sudo().email_from, kind)
@@ -1089,7 +1087,7 @@ class BfEmail(models.Model):
         """Retire, POUR SOI, l'expéditeur de ce courriel et ses domaines."""
         rec = self.browse(int(email_id)).exists()
         if not rec:
-            raise UserError(_("Courriel introuvable (#%s).", email_id))
+            raise UserError(_("Email not found (#%s).", email_id))
         rec.check_access("read")
         return self.env["bf.email.image.sender"]._forget_address(
             rec.sudo().email_from)
@@ -1203,8 +1201,8 @@ class BfEmail(models.Model):
         sans_fil = self.filtered(lambda r: not r.thread_root_id)
         if sans_fil and len(sans_fil) == len(self):
             raise UserError(_(
-                "Ce message n'appartient à aucun fil : il n'y a rien à mettre "
-                "en sourdine. Une règle sur l'expéditeur ferait l'affaire."))
+                "This message belongs to no thread: there is nothing to "
+                "mute. A rule on the sender would do the job."))
         vals = []
         deja = set(Mute._muted_roots())
         for rec in self - sans_fil:
@@ -1758,7 +1756,7 @@ class BfEmail(models.Model):
         compare = self._OPERATEURS_AGE.get(operator)
         if compare is None:
             raise NotImplementedError(
-                _("L'opérateur %s n'est pas géré sur « Âge en attente ».", operator)
+                _("Operator %s is not supported on \"Waiting age\".", operator)
             )
         seuil = fields.Datetime.now() - timedelta(hours=value)
         renverse = {"<": ">", "<=": ">=", ">": "<", ">=": "<=",
@@ -2053,7 +2051,7 @@ class BfEmail(models.Model):
             nouveau = vals["user_id"]
             nouveau = nouveau.id if hasattr(nouveau, "id") else nouveau
             if any(rec.user_id.id != nouveau for rec in self):
-                raise AccessError(_("Un courriel ne change pas de propriétaire."))
+                raise AccessError(_("An email does not change owner."))
         if "res_model" in vals or "res_id" in vals:
             for rec in self or [None]:
                 model = vals.get("res_model", rec.res_model if rec else False)
@@ -2066,10 +2064,10 @@ class BfEmail(models.Model):
         """La fiche visée existe et l'usager courant peut y écrire un message
         (``_mail_post_access`` du modèle, lecture pour une ligne de la boîte)."""
         if model not in self.env or self.env[model]._abstract or self.env[model]._transient:
-            raise AccessError(_("Dossier inconnu : %s", model))
+            raise AccessError(_("Unknown folder: %s", model))
         record = self.env[model].browse(res_id).exists()
         if not record:
-            raise AccessError(_("Dossier introuvable."))
+            raise AccessError(_("Folder not found."))
         record.check_access(self._bf_post_operation(record))
 
     @api.model
@@ -2394,7 +2392,7 @@ class BfEmail(models.Model):
         if open_activities:
             try:
                 open_activities.action_feedback(
-                    feedback=_("Courriel marqué « Traité »."),
+                    feedback=_("Email marked \"Handled\"."),
                 )
             except Exception:
                 _logger.warning(
@@ -2616,7 +2614,7 @@ class BfEmail(models.Model):
         """Open snooze wizard for selected emails."""
         return {
             "type": "ir.actions.act_window",
-            "name": "Reporter",
+            "name": "Snooze",
             "res_model": "bf.email.snooze",
             "view_mode": "form",
             # Explicit `views`: also reached via orm.call (imap_browser_snooze
@@ -2885,16 +2883,15 @@ class BfEmail(models.Model):
         foreign = self - mine
         if mine:
             mine._apply_rules(allow_outbound=False)
-        message = _("%s courriel(s) ré-évalué(s).", len(mine))
+        message = _("%s email(s) re-evaluated.", len(mine))
         if foreign:
             message += " " + _(
-                "%s appartiennent à quelqu'un d'autre et n'ont pas été "
-                "touchés.", len(foreign))
+                "%s belong to someone else and were not touched.", len(foreign))
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": _("Règles appliquées"),
+                "title": _("Rules applied"),
                 "message": message,
                 "type": "success" if mine else "warning",
                 "sticky": False,
@@ -3604,7 +3601,7 @@ class BfEmail(models.Model):
             '<br/><br/>'
             '<blockquote style="border-left:3px solid #ccc;padding-left:8px;'
             'margin:8px 0;color:#666;">'
-            f'<p><em>Le {date}, {sender} a \u00e9crit :</em></p>'
+            f'<p><em>{_("On %(date)s, %(sender)s wrote:", date=date, sender=sender)}</em></p>'
             f'{body}'
             '</blockquote>'
             '</div>'
@@ -3621,7 +3618,7 @@ class BfEmail(models.Model):
         # _build_reply_quote_body for why).
         body = tools.html_sanitize(self.body_html or "")
         cc_line = (
-            f'<br/><strong>CC&nbsp;:</strong> {self.email_cc}'
+            '<br/>' + _("<strong>CC:</strong> %s", self.email_cc)
             if self.email_cc else ''
         )
         return (
@@ -3629,12 +3626,13 @@ class BfEmail(models.Model):
             f'{self._compose_lead_in(identity=identity)}'
             '<br/><br/>'
             '<p>---------- Forwarded message ---------- </p>'
-            f'<p><strong>De&nbsp;:</strong> {self.email_from or ""}<br/>'
-            f'<strong>Date&nbsp;:</strong> {date}<br/>'
-            f'<strong>Objet&nbsp;:</strong> {self.subject or ""}<br/>'
-            f'<strong>\u00c0&nbsp;:</strong> {self.email_to or ""}'
-            f'{cc_line}'
-            '</p>'
+            '<p>'
+            + _("<strong>From:</strong> %s", self.email_from or "") + '<br/>'
+            + _("<strong>Date:</strong> %s", date) + '<br/>'
+            + _("<strong>Subject:</strong> %s", self.subject or "") + '<br/>'
+            + _("<strong>To:</strong> %s", self.email_to or "")
+            + cc_line
+            + '</p>'
             f'<div>{body}</div>'
             '</div>'
         )
@@ -3905,7 +3903,7 @@ class BfEmail(models.Model):
             return False
         return {
             "type": "ir.actions.act_window",
-            "name": "Importer dans un chatter",
+            "name": _("Import into a chatter"),
             "res_model": "bf.email.reroute",
             "view_mode": "form",
             "target": "new",
@@ -4109,13 +4107,13 @@ class BfEmail(models.Model):
         msg = self.mail_message_id
         if not msg:
             raise UserError(_(
-                "Le courriel #%s n'a pas de message de chatter à déplacer.",
+                "Email #%s has no chatter message to move.",
                 self.id,
             ))
         target_model, target_id = target._name, target.id
         if msg.model == target_model and msg.res_id == target_id:
             raise UserError(_(
-                "Le courriel est déjà classé dans « %s ».",
+                "The email is already filed under \"%s\".",
                 target.display_name or target_model,
             ))
 
@@ -4155,10 +4153,12 @@ class BfEmail(models.Model):
             # trace, et c'est le genre de disparition qu'on passe une heure à
             # comprendre six mois plus tard.
             try:
-                source.sudo()._message_log(body=Markup(
-                    "<p>Courriel « %s » re-routé vers <b>%s</b>.</p>"
-                ) % (self.subject or _("(sans objet)"),
-                     target.display_name or f"{target_model} #{target_id}"))
+                source.sudo()._message_log(body=Markup(_(
+                    "<p>Email \"%(subject)s\" re-routed to <b>%(target)s</b>.</p>"
+                )) % {
+                    "subject": self.subject or _("(no subject)"),
+                    "target": target.display_name or f"{target_model} #{target_id}",
+                })
             except Exception:  # pragma: no cover (défensif)
                 _logger.warning(
                     "bf.email #%s: note de re-routage impossible sur %s #%s",
@@ -4212,7 +4212,7 @@ class BfEmail(models.Model):
         """Create a project.task from this email and import the email into its
         chatter (no longer dumped into the task description)."""
         self.ensure_one()
-        name = self.subject or _("(Sans objet)")
+        name = self.subject or _("(No subject)")
         create_vals = {"name": name, "partner_id": self.partner_id.id}
         legacy_ctx = {
             "default_name": name,
@@ -4220,7 +4220,7 @@ class BfEmail(models.Model):
             "default_description": self.body_html or self.body_preview or "",
         }
         return self._spawn_from_email(
-            "project.task", create_vals, _("Nouvelle tâche"), legacy_ctx,
+            "project.task", create_vals, _("New task"), legacy_ctx,
         )
 
     def action_create_helpdesk_ticket(self):
@@ -4229,15 +4229,15 @@ class BfEmail(models.Model):
         seeded with a pointer to the chatter rather than the raw body."""
         self.ensure_one()
         if "helpdesk.ticket" not in self.env:
-            raise UserError(_("Le module Centre d'assistance n'est pas installé."))
-        name = self.subject or _("(Sans objet)")
+            raise UserError(_("The Helpdesk module is not installed."))
+        name = self.subject or _("(No subject)")
         create_vals = {
             "name": name,
             "partner_id": self.partner_id.id,
             "partner_email": self.email_from or "",
             "description": _(
-                "<p>Courriel d'origine importé dans le fil de discussion "
-                "ci-dessous.</p>"
+                "<p>Original email imported into the discussion thread "
+                "below.</p>"
             ),
         }
         legacy_ctx = {
@@ -4247,7 +4247,7 @@ class BfEmail(models.Model):
             "default_description": self.body_html or self.body_preview or "",
         }
         return self._spawn_from_email(
-            "helpdesk.ticket", create_vals, _("Nouveau ticket"), legacy_ctx,
+            "helpdesk.ticket", create_vals, _("New ticket"), legacy_ctx,
         )
 
     def action_create_expense(self):
@@ -4255,15 +4255,15 @@ class BfEmail(models.Model):
         chatter."""
         self.ensure_one()
         if "hr.expense" not in self.env:
-            raise UserError(_("Le module Notes de frais n'est pas installé."))
-        name = self.subject or _("(Sans objet)")
+            raise UserError(_("The Expenses module is not installed."))
+        name = self.subject or _("(No subject)")
         create_vals = {"name": name, "employee_id": self.env.user.employee_id.id}
         legacy_ctx = {
             "default_name": name,
             "default_employee_id": self.env.user.employee_id.id,
         }
         return self._spawn_from_email(
-            "hr.expense", create_vals, _("Nouvelle dépense"), legacy_ctx,
+            "hr.expense", create_vals, _("New expense"), legacy_ctx,
         )
 
     def action_create_vendor_bill(self):
@@ -4282,7 +4282,7 @@ class BfEmail(models.Model):
             "default_narration": self.body_html or self.body_preview or "",
         }
         return self._spawn_from_email(
-            "account.move", create_vals, _("Nouvelle facture fournisseur"), legacy_ctx,
+            "account.move", create_vals, _("New vendor bill"), legacy_ctx,
         )
 
     def action_create_customer_invoice(self):
@@ -4301,7 +4301,7 @@ class BfEmail(models.Model):
             "default_narration": self.body_html or self.body_preview or "",
         }
         return self._spawn_from_email(
-            "account.move", create_vals, _("Nouvelle facture client"), legacy_ctx,
+            "account.move", create_vals, _("New customer invoice"), legacy_ctx,
         )
 
     def action_create_crm_lead(self):
@@ -4310,8 +4310,8 @@ class BfEmail(models.Model):
         leads feature), so a minimal create is enough."""
         self.ensure_one()
         if "crm.lead" not in self.env:
-            raise UserError(_("Le module CRM n'est pas installé."))
-        name = self.subject or _("(Sans objet)")
+            raise UserError(_("The CRM module is not installed."))
+        name = self.subject or _("(No subject)")
         create_vals = {
             "name": name,
             "partner_id": self.partner_id.id,
@@ -4324,7 +4324,7 @@ class BfEmail(models.Model):
             "default_description": self.body_html or self.body_preview or "",
         }
         return self._spawn_from_email(
-            "crm.lead", create_vals, _("Nouvelle piste"), legacy_ctx,
+            "crm.lead", create_vals, _("New lead"), legacy_ctx,
         )
 
     # ------------------------------------------------------------------
@@ -6751,7 +6751,7 @@ class BfEmail(models.Model):
             if not event:
                 continue
             body = env._(
-                "%(name)s a répondu « %(answer)s » à l'invitation, par courriel.",
+                "%(name)s answered \"%(answer)s\" to the invitation, by email.",
                 name=partner.name or lines[:1].email or "",
                 answer=labels.get(state, state),
             )
@@ -7165,17 +7165,17 @@ class BfEmail(models.Model):
         after_count = self.search_count([])
         created = after_count - before_count
         after = _read_watermark(self.env, "bf_email.last_sync_date") or before
-        message = f"{created} nouveau(x) courriel(s) import\u00e9(s).\n"
+        message = _("%s new email(s) imported.", created) + "\n"
         if handled:
-            message += (f"{handled} courriel(s) rang\u00e9(s) hors d'Odoo, "
-                        f"marqu\u00e9(s) Trait\u00e9(s).\n")
-        message += f"Dernier message trait\u00e9\u00a0: {after}"
+            message += _("%s email(s) filed outside Odoo, marked Handled.",
+                         handled) + "\n"
+        message += _("Last message processed: %s", after)
 
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": "Synchronisation termin\u00e9e",
+                "title": _("Synchronization complete"),
                 "message": message,
                 "type": "success" if (created or handled) else "info",
                 "sticky": False,
@@ -7295,10 +7295,10 @@ class BfEmail(models.Model):
         hierarchical paths like ``Archives/2026`` still pass.
         """
         if not isinstance(folder, str) or not folder:
-            raise UserError(_("Nom de dossier invalide."))
+            raise UserError(_("Invalid folder name."))
         if '"' in folder or "\\" in folder or "\r" in folder or "\n" in folder:
             raise UserError(_(
-                "Caractère interdit dans le nom de dossier : %s", folder,
+                "Forbidden character in folder name: %s", folder,
             ))
         return folder
 
@@ -7324,8 +7324,8 @@ class BfEmail(models.Model):
         ], limit=1, order="id")
         if not account:
             raise UserError(_(
-                "Aucun compte IMAP configuré pour vous. "
-                "Paramètres → Inbox unifiée → Mes comptes IMAP."
+                "No IMAP account configured for you. Settings → Unified "
+                "Inbox → My IMAP accounts."
             ))
         return account
 
@@ -7334,7 +7334,7 @@ class BfEmail(models.Model):
         account = self._imap_browser_resolve_account(account_id)
         if not (account.host and account.login and account.password):
             raise UserError(_(
-                "Le compte IMAP %s n'a pas d'identifiants valides.",
+                "IMAP account %s has no valid credentials.",
                 account.display_name,
             ))
         return account._ouvrir_imap()
@@ -7351,7 +7351,7 @@ class BfEmail(models.Model):
         try:
             conn = self._imap_browser_open_conn()
         except bf_email_imap.ImapConnectionError as exc:
-            raise UserError(_("Connexion IMAP impossible : %s", exc)) from exc
+            raise UserError(_("IMAP connection failed: %s", exc)) from exc
         try:
             # Un seul analyseur de réponse LIST pour tout le module : celui
             # d'ici coupait au premier espace (`rsplit(None, 1)`), donc un
@@ -7412,10 +7412,10 @@ class BfEmail(models.Model):
         try:
             conn = self._imap_browser_open_conn()
         except bf_email_imap.ImapConnectionError as exc:
-            raise UserError(_("Connexion IMAP impossible : %s", exc)) from exc
+            raise UserError(_("IMAP connection failed: %s", exc)) from exc
         try:
             if not bf_email_imap.select_folder(conn, folder, readonly=True):
-                raise UserError(_("Dossier introuvable : %s", folder))
+                raise UserError(_("Folder not found: %s", folder))
             all_uids = bf_email_imap.search_uids_in_range(conn)
             total = len(all_uids)
             all_uids.reverse()  # newest first
@@ -7466,7 +7466,7 @@ class BfEmail(models.Model):
                     "date": False,
                     "from": "",
                     "sender_name": "",
-                    "subject": "(impossible de lire l'en-tête)",
+                    "subject": _("(could not read the header)"),
                     "message_id": False,
                     "already_in_bf_email": False,
                     "is_snoozed": False,
@@ -7506,14 +7506,14 @@ class BfEmail(models.Model):
         """Return ``{subject, from, to, date, body_html, blocked_images, already_in_bf_email, bf_email_id}``."""
         self._imap_browser_check_folder(folder)
         if not uid:
-            raise UserError(_("UID manquant."))
+            raise UserError(_("Missing UID."))
         try:
             conn = self._imap_browser_open_conn()
         except bf_email_imap.ImapConnectionError as exc:
-            raise UserError(_("Connexion IMAP impossible : %s", exc)) from exc
+            raise UserError(_("IMAP connection failed: %s", exc)) from exc
         try:
             if not bf_email_imap.select_folder(conn, folder, readonly=True):
-                raise UserError(_("Dossier introuvable : %s", folder))
+                raise UserError(_("Folder not found: %s", folder))
             raw = bf_email_imap.fetch_rfc822(conn, int(uid))
         finally:
             try:
@@ -7521,7 +7521,7 @@ class BfEmail(models.Model):
             except Exception:
                 pass
         if not raw:
-            raise UserError(_("Impossible de récupérer le UID %s.", uid))
+            raise UserError(_("Could not fetch UID %s.", uid))
         msg = bf_email_imap.parse_rfc822(raw)
         body_html, body_plain = bf_email_imap.extract_body(msg)
         body = body_html or (
@@ -7558,15 +7558,15 @@ class BfEmail(models.Model):
         """Ingest a UID into bf.email via _ingest_rfc822. Returns the new id."""
         self._imap_browser_check_folder(folder)
         if not uid:
-            raise UserError(_("UID manquant."))
+            raise UserError(_("Missing UID."))
         account = self._imap_browser_resolve_account(account_id)
         try:
             conn = account._ouvrir_imap()
         except bf_email_imap.ImapConnectionError as exc:
-            raise UserError(_("Connexion IMAP impossible : %s", exc)) from exc
+            raise UserError(_("IMAP connection failed: %s", exc)) from exc
         try:
             if not bf_email_imap.select_folder(conn, folder, readonly=True):
-                raise UserError(_("Dossier introuvable : %s", folder))
+                raise UserError(_("Folder not found: %s", folder))
             raw = bf_email_imap.fetch_rfc822(conn, int(uid))
         finally:
             try:
@@ -7574,7 +7574,7 @@ class BfEmail(models.Model):
             except Exception:
                 pass
         if not raw:
-            raise UserError(_("Impossible de récupérer le UID %s.", uid))
+            raise UserError(_("Could not fetch UID %s.", uid))
         # Ingest in the account owner's environment so user_id/company_id
         # are derived correctly. ``allowed_company_ids`` comme les deux crons :
         # sans lui, une ingestion manuelle depuis le navigateur IMAP écrirait
@@ -7603,7 +7603,7 @@ class BfEmail(models.Model):
         bf_email_id = result.get("bf_email_id")
         if not bf_email_id:
             raise UserError(_(
-                "Ingestion réussie mais ligne bf.email introuvable."
+                "Ingestion succeeded but the bf.email row could not be found."
             ))
         return {
             "type": "ir.actions.act_window",
@@ -7629,7 +7629,7 @@ class BfEmail(models.Model):
         pre-fill ``target_reference`` intelligently.
         """
         if uids is None:
-            raise UserError(_("UID(s) manquant(s)."))
+            raise UserError(_("Missing UID(s)."))
         if not isinstance(uids, (list, tuple)):
             uids = [uids]
         bf_ids = []
@@ -7640,7 +7640,7 @@ class BfEmail(models.Model):
                 bf_ids.append(bid)
         if not bf_ids:
             raise UserError(_(
-                "Ingestion réussie mais aucune ligne bf.email retrouvée."
+                "Ingestion succeeded but no bf.email row was found."
             ))
         ctx = {"default_bf_email_ids": [(6, 0, bf_ids)]}
         if target_model:
@@ -7670,7 +7670,7 @@ class BfEmail(models.Model):
         result = self.imap_browser_ingest(folder, uid)
         bf_email_id = result.get("bf_email_id")
         if not bf_email_id:
-            raise UserError(_("Ingestion requise avant de reporter."))
+            raise UserError(_("Ingestion required before snoozing."))
         return self.browse(bf_email_id).action_snooze()
 
     @api.model
@@ -7684,7 +7684,7 @@ class BfEmail(models.Model):
         result = self.imap_browser_ingest(folder, uid)
         bf_email_id = result.get("bf_email_id")
         if not bf_email_id:
-            raise UserError(_("Ingestion requise avant de créer une activité."))
+            raise UserError(_("Ingestion required before creating an activity."))
         bf = self.browse(bf_email_id)
         subject = (bf.subject or "")[:80]
         from_safe = (bf.email_from or "").replace("<", "&lt;").replace(">", "&gt;")
@@ -7716,7 +7716,7 @@ class BfEmail(models.Model):
         result = self.imap_browser_ingest(folder, uid)
         bf_email_id = result.get("bf_email_id")
         if not bf_email_id:
-            raise UserError(_("Ingestion requise avant de répondre."))
+            raise UserError(_("Ingestion required before replying."))
         return self.browse(bf_email_id).action_reply()
 
     @api.model
@@ -7725,7 +7725,7 @@ class BfEmail(models.Model):
         result = self.imap_browser_ingest(folder, uid)
         bf_email_id = result.get("bf_email_id")
         if not bf_email_id:
-            raise UserError(_("Ingestion requise avant de transférer."))
+            raise UserError(_("Ingestion required before forwarding."))
         return self.browse(bf_email_id).action_forward()
 
     @api.model
@@ -7739,7 +7739,7 @@ class BfEmail(models.Model):
         result = self.imap_browser_ingest(folder, uid)
         bf_email_id = result.get("bf_email_id")
         if not bf_email_id:
-            raise UserError(_("Ingestion requise avant de traiter."))
+            raise UserError(_("Ingestion required before handling."))
         self.browse(bf_email_id).action_archive()
         return {"bf_email_id": bf_email_id, "is_handled": True}
 
@@ -7749,7 +7749,7 @@ class BfEmail(models.Model):
         result = self.imap_browser_ingest(folder, uid)
         bf_email_id = result.get("bf_email_id")
         if not bf_email_id:
-            raise UserError(_("Ingestion requise avant de répondre."))
+            raise UserError(_("Ingestion required before replying."))
         return self.browse(bf_email_id).action_reply_all()
 
     @api.model
@@ -7762,29 +7762,29 @@ class BfEmail(models.Model):
         self._imap_browser_check_folder(folder)
         self._imap_browser_check_folder(dst_folder)
         if not uid:
-            raise UserError(_("UID manquant."))
+            raise UserError(_("Missing UID."))
         if dst_folder == folder:
             raise UserError(_(
-                "Source et destination identiques (%s).", folder,
+                "Source and destination are the same (%s).", folder,
             ))
         try:
             conn = self._imap_browser_open_conn()
         except bf_email_imap.ImapConnectionError as exc:
-            raise UserError(_("Connexion IMAP impossible : %s", exc)) from exc
+            raise UserError(_("IMAP connection failed: %s", exc)) from exc
         try:
             if not bf_email_imap.select_folder(conn, folder, readonly=False):
-                raise UserError(_("Dossier source introuvable : %s", folder))
+                raise UserError(_("Source folder not found: %s", folder))
             try:
                 uid_str = bf_email_imap.imap_uid_token(uid)
             except ValueError as exc:
-                raise UserError(_("UID invalide : %s", uid)) from exc
+                raise UserError(_("Invalid UID: %s", uid)) from exc
             try:
                 copy_status, _data = conn.uid(
                     "COPY", uid_str, bf_email_imap.imap_quote_mailbox(dst_folder),
                 )
                 if copy_status != "OK":
                     raise UserError(_(
-                        "COPY refusé par le serveur (cible %s).", dst_folder,
+                        "COPY refused by the server (target %s).", dst_folder,
                     ))
                 conn.uid("STORE", uid_str, "+FLAGS", "(\\Deleted)")
                 conn.expunge()
@@ -7792,7 +7792,7 @@ class BfEmail(models.Model):
                 raise
             except Exception as exc:
                 raise UserError(_(
-                    "Échec du déplacement vers %s : %s", dst_folder, exc,
+                    "Move to %s failed: %s", dst_folder, exc,
                 )) from exc
         finally:
             try:
@@ -7816,30 +7816,30 @@ class BfEmail(models.Model):
         """
         self._imap_browser_check_folder(folder)
         if not uid:
-            raise UserError(_("UID manquant."))
+            raise UserError(_("Missing UID."))
         if folder.lower().startswith("trash"):
             raise UserError(_(
-                "Ce message est déjà dans Trash. La suppression définitive "
-                "n'est pas exposée par ce navigateur — passez par votre webmail IMAP."
+                "This message is already in Trash. Permanent deletion is "
+                "not available in this browser — use your IMAP webmail."
             ))
         try:
             conn = self._imap_browser_open_conn()
         except bf_email_imap.ImapConnectionError as exc:
-            raise UserError(_("Connexion IMAP impossible : %s", exc)) from exc
+            raise UserError(_("IMAP connection failed: %s", exc)) from exc
         try:
             if not bf_email_imap.select_folder(conn, folder, readonly=False):
-                raise UserError(_("Dossier introuvable : %s", folder))
+                raise UserError(_("Folder not found: %s", folder))
             try:
                 uid_str = bf_email_imap.imap_uid_token(uid)
             except ValueError as exc:
-                raise UserError(_("UID invalide : %s", uid)) from exc
+                raise UserError(_("Invalid UID: %s", uid)) from exc
             try:
                 conn.uid("COPY", uid_str, '"Trash"')
                 conn.uid("STORE", uid_str, "+FLAGS", "(\\Deleted)")
                 conn.expunge()
             except Exception as exc:
                 raise UserError(_(
-                    "Échec du déplacement vers Trash : %s", exc,
+                    "Move to Trash failed: %s", exc,
                 )) from exc
         finally:
             try:

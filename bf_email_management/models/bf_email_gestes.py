@@ -80,9 +80,9 @@ class BfEmailGestes(models.Model):
         classees = self.filtered(lambda r: r.res_model and r.res_id)
         if classees:
             raise UserError(_(
-                "%s courriel(s) sont classés sur une fiche et ne se jettent "
-                "pas d'ici : le message appartient à son dossier. Utilise "
-                "« Re-router… » pour l'en sortir d'abord.", len(classees)))
+                "%s email(s) are filed on a record and cannot be "
+                "discarded from here: the message belongs to its record. "
+                "Use \"Re-route…\" to take it out first.", len(classees)))
         # Un seul appel pour tout le lot. `_imap_writeback_move` ouvre
         # UNE connexion par compte ; appelé message par message, il en ouvrait
         # une par message (1 à 2 s chacune), et un fil de vingt messages jeté
@@ -144,8 +144,8 @@ class BfEmailGestes(models.Model):
                 },
             }
         return self._notification(
-            _("Contacts rattachés"),
-            _("%(lies)s rattaché(s), %(inconnus)s sans contact connu.",
+            _("Contacts linked"),
+            _("%(lies)s linked, %(inconnus)s with no known contact.",
               lies=rattaches, inconnus=len(inconnus)),
         )
 
@@ -180,17 +180,17 @@ class BfEmailGestes(models.Model):
         adresse = self._external_address()
         if not adresse:
             raise UserError(_(
-                "Ce courriel ne porte aucune adresse lisible : il n'y a rien "
-                "sur quoi écrire une condition."))
+                "This email carries no readable address: there is nothing "
+                "to write a condition on."))
         return {
             "type": "ir.actions.act_window",
-            "name": _("Nouvelle règle"),
+            "name": _("New rule"),
             "res_model": "bf.email.rule",
             "view_mode": "form",
             "views": [[False, "form"]],
             "target": "new",
             "context": {
-                "default_name": _("Courriels de %s", adresse),
+                "default_name": _("Emails from %s", adresse),
                 "default_user_id": self.env.uid,
                 "default_condition_ids": [(0, 0, {
                     "field_name": "email_from",

@@ -3,26 +3,26 @@
 
     <!-- Root menu — opens directly on the Inbox -->
     <menuitem id="menu_bf_email_root"
-              name="Courriels"
+              name="Emails"
               web_icon="bf_email_management,static/description/icon.png"
               action="action_bf_email_inbox_owl"
               sequence="45"/>
 
     <!-- Dashboard -->
     <menuitem id="menu_bf_email_dashboard"
-              name="Tableau de bord"
+              name="Dashboard"
               parent="menu_bf_email_root"
               action="action_bf_email_dashboard"
               sequence="1"/>
 
     <!-- Courriels -->
     <menuitem id="menu_bf_email_emails"
-              name="Courriels"
+              name="Emails"
               parent="menu_bf_email_root"
               sequence="10"/>
 
     <menuitem id="menu_bf_email_inbox"
-              name="Bo&#238;te de r&#233;ception"
+              name="Inbox"
               parent="menu_bf_email_emails"
               action="action_bf_email_inbox_owl"
               sequence="10"/>
@@ -30,20 +30,20 @@
     <!-- M&#234;me contenu, en vue liste : filtres, regroupement, tableau crois&#233;,
          export et actions serveur restent l&#224;. -->
     <menuitem id="menu_bf_email_inbox_list"
-              name="Bo&#238;te de r&#233;ception (liste)"
+              name="Inbox (list)"
               parent="menu_bf_email_emails"
               action="bf_email_action"
               sequence="15"/>
 
     <menuitem id="menu_bf_email_all"
-              name="Tous les courriels"
+              name="All emails"
               parent="menu_bf_email_emails"
               action="bf_email_action_all"
               sequence="20"/>
 
     <!-- Admin zone: read-only view of every user's emails (group-gated) -->
     <record id="bf_email_action_admin_all" model="ir.actions.act_window">
-        <field name="name">Tous les courriels (admin)</field>
+        <field name="name">All emails (admin)</field>
         <field name="res_model">bf.email</field>
         <field name="view_mode">list,kanban,form,graph,pivot</field>
         <field name="search_view_id" ref="bf_email_view_search"/>
@@ -52,14 +52,14 @@
     </record>
 
     <menuitem id="menu_bf_email_admin_all"
-              name="Tous les courriels (admin)"
+              name="All emails (admin)"
               parent="menu_bf_email_emails"
               action="bf_email_action_admin_all"
               groups="group_email_admin"
               sequence="22"/>
 
     <record id="bf_email_action_handled" model="ir.actions.act_window">
-        <field name="name">Trait&#233;s</field>
+        <field name="name">Handled</field>
         <field name="res_model">bf.email</field>
         <field name="view_mode">list,form,kanban</field>
         <field name="search_view_id" ref="bf_email_view_search"/>
@@ -67,26 +67,26 @@
     </record>
 
     <menuitem id="menu_bf_email_handled"
-              name="Trait&#233;s"
+              name="Handled"
               parent="menu_bf_email_emails"
               action="bf_email_action_handled"
               sequence="25"/>
 
     <menuitem id="menu_bf_email_scheduled_drafts"
-              name="Brouillons planifi&#233;s"
+              name="Scheduled drafts"
               parent="menu_bf_email_emails"
               action="action_mail_scheduled_message"
               sequence="30"/>
 
     <menuitem id="menu_bf_email_browser"
-              name="Navigateur IMAP"
+              name="IMAP browser"
               parent="menu_bf_email_emails"
               action="action_bf_email_browser_owl"
               sequence="40"/>
 
     <!-- Analyse -->
     <menuitem id="menu_bf_email_analysis"
-              name="Analyse"
+              name="Analysis"
               parent="menu_bf_email_root"
               sequence="20"/>
 
@@ -97,7 +97,7 @@
               sequence="10"/>
 
     <menuitem id="menu_bf_email_pivot"
-              name="Tableau crois&#233;"
+              name="Pivot"
               parent="menu_bf_email_analysis"
               action="bf_email_action_pivot"
               sequence="20"/>
@@ -109,31 +109,31 @@
               sequence="90"/>
 
     <menuitem id="menu_bf_email_accounts"
-              name="Mes comptes IMAP"
+              name="My IMAP accounts"
               parent="menu_bf_email_config"
               action="bf_email_account_action"
               sequence="1"/>
 
     <menuitem id="menu_bf_email_identities"
-              name="Mes identit&#233;s d'exp&#233;dition"
+              name="My sending identities"
               parent="menu_bf_email_config"
               action="bf_email_identity_action"
               sequence="2"/>
 
     <menuitem id="menu_bf_email_sync_now"
-              name="Synchroniser maintenant"
+              name="Sync now"
               parent="menu_bf_email_config"
               action="action_bf_email_sync_now"
               sequence="5"/>
 
     <menuitem id="menu_bf_email_rules"
-              name="R&#232;gles automatiques"
+              name="Automatic rules"
               parent="menu_bf_email_config"
               action="action_bf_email_rule"
               sequence="7"/>
 
     <menuitem id="menu_bf_email_rules_quick"
-              name="R&#232;gles courantes"
+              name="Common rules"
               parent="menu_bf_email_config"
               action="action_bf_email_rule_quick_window"
               sequence="8"/>
@@ -142,19 +142,19 @@
          jours. L'assistant compte avant d'agir, et « Remettre en boîte »
          défait le geste. -->
     <menuitem id="menu_bf_email_cleanup"
-              name="Faire le m&#233;nage"
+              name="Clean up"
               parent="menu_bf_email_config"
               action="action_bf_email_cleanup"
               sequence="9"/>
 
     <menuitem id="menu_bf_email_absence"
-              name="R&#233;ponses d'absence"
+              name="Out-of-office replies"
               parent="menu_bf_email_config"
               action="action_bf_email_absence"
               sequence="6"/>
 
     <menuitem id="menu_bf_email_forward_log"
-              name="Journal des envois automatiques"
+              name="Automatic sends log"
               parent="menu_bf_email_config"
               action="action_bf_email_auto_log"
               sequence="9"/>
@@ -163,20 +163,20 @@
          (subjects + record names across record rules) to build the import.
          Reserved to the email-admin zone; the RPC method re-checks. -->
     <menuitem id="menu_bf_email_initial_sync"
-              name="Import initial"
+              name="Initial import"
               parent="menu_bf_email_config"
               action="action_bf_email_initial_sync"
               groups="group_email_admin,base.group_system"
               sequence="10"/>
 
     <menuitem id="menu_bf_email_imap_backfill"
-              name="Rattrapage IMAP (Archives)"
+              name="IMAP backfill (Archives)"
               parent="menu_bf_email_config"
               action="action_bf_email_imap_backfill"
               sequence="15"/>
 
     <menuitem id="menu_bf_recipient_group"
-              name="Groupes de destinataires"
+              name="Recipient groups"
               parent="menu_bf_email_config"
               action="action_bf_recipient_group"
               sequence="3"/>

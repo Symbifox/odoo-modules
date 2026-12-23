@@ -1,7 +1,7 @@
 import logging
 from datetime import datetime, timedelta
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 _logger = logging.getLogger(__name__)
 
@@ -13,7 +13,7 @@ SILENCE_AVANT_JOURS = 90
 
 class BfEmailDashboard(models.AbstractModel):
     _name = "bf.email.dashboard"
-    _description = "Tableau de bord courriels"
+    _description = "Email dashboard"
     # `AbstractModel` : ce modèle n'a ni champ ni table, il ne sert que de point
     # d'entrée RPC pour le composant OWL. Déclaré `models.Model` + `_auto = False`,
     # il entrait dans `Registry.check_tables_exist()`, qui ne dispense que
@@ -122,34 +122,34 @@ class BfEmailDashboard(models.AbstractModel):
 
     @api.model
     def action_view_unread(self, company_ids=False):
-        return self._inbox_folder_action("unread", "Non lus", company_ids)
+        return self._inbox_folder_action("unread", _("Unread"), company_ids)
 
     @api.model
     def action_view_inbox_active(self, company_ids=False):
-        return self._inbox_folder_action("inbox", "Boîte de réception", company_ids)
+        return self._inbox_folder_action("inbox", _("Inbox"), company_ids)
 
     @api.model
     def action_view_awaiting_reply(self, company_ids=False):
-        return self._inbox_folder_action("to_reply", "À répondre", company_ids)
+        return self._inbox_folder_action("to_reply", _("To reply"), company_ids)
 
     @api.model
     def action_view_followups(self, company_ids=False):
-        return self._inbox_folder_action("awaiting", "Relance à faire", company_ids)
+        return self._inbox_folder_action("awaiting", _("Follow-up due"), company_ids)
 
     @api.model
     def action_view_unrouted_orphans(self, company_ids=False):
-        return self._inbox_folder_action("unrouted", "Sans dossier", company_ids)
+        return self._inbox_folder_action("unrouted", _("Unfiled"), company_ids)
 
     @api.model
     def action_view_clients_waiting(self, company_ids=False):
-        return self._inbox_folder_action("clients", "Clients en attente", company_ids)
+        return self._inbox_folder_action("clients", _("Clients waiting"), company_ids)
 
     @api.model
     def action_view_invitations(self):
         """Les invitations reçues à venir, encore provisoires, à l'agenda."""
         return {
             "type": "ir.actions.act_window",
-            "name": "Invitations sans réponse",
+            "name": _("Unanswered invitations"),
             "res_model": "calendar.event",
             "views": [[False, "list"], [False, "form"]],
             "domain": self._invitations_domain(),
@@ -161,7 +161,7 @@ class BfEmailDashboard(models.AbstractModel):
             date_from, date_to, self._societes(company_ids))
         return {
             "type": "ir.actions.act_window",
-            "name": "Re\u00e7us",
+            "name": _("Received"),
             "res_model": "bf.email",
             "views": [[False, "list"], [False, "form"]],
             "domain": domain,
@@ -173,7 +173,7 @@ class BfEmailDashboard(models.AbstractModel):
             date_from, date_to, self._societes(company_ids))
         return {
             "type": "ir.actions.act_window",
-            "name": "Envoy\u00e9s",
+            "name": _("Sent"),
             "res_model": "bf.email",
             "views": [[False, "list"], [False, "form"]],
             "domain": domain,
@@ -220,7 +220,7 @@ class BfEmailDashboard(models.AbstractModel):
             date_from, date_to, self._societes(company_ids))
         return {
             "type": "ir.actions.act_window",
-            "name": "Courriels",
+            "name": _("Emails"),
             "res_model": "bf.email",
             "views": [[False, "list"], [False, "form"]],
             "domain": domain,
@@ -230,13 +230,13 @@ class BfEmailDashboard(models.AbstractModel):
     def action_view_by_category(self, category, date_from=False, date_to=False,
                                 company_ids=False, direction=False):
         labels = {
-            "client": "Clients",
-            "internal": "Internes",
-            "vendor": "Fournisseurs",
-            "notification": "Notifications",
-            "monitoring": "Surveillance",
-            "marketing": "Marketing",
-            "uncategorized": "Non cat\u00e9goris\u00e9s",
+            "client": _("Client emails"),
+            "internal": _("Internal emails"),
+            "vendor": _("Vendor emails"),
+            "notification": _("Notification emails"),
+            "monitoring": _("Monitoring emails"),
+            "marketing": _("Marketing emails"),
+            "uncategorized": _("Uncategorized emails"),
         }
         domain = self._date_domain(date_from, date_to, self._societes(company_ids))
         if category == "uncategorized":

@@ -62,28 +62,28 @@ _MAX_HAYSTACK = 20000
 # adding a matchable attribute is a one-line change here plus a getter below.
 # ---------------------------------------------------------------------------
 FIELD_CATALOGUE = [
-    ("email_from", "Expéditeur", "text"),
-    ("email_to", "Destinataires (À)", "text"),
-    ("email_cc", "Copie conforme (c.c.)", "text"),
-    ("recipients", "Destinataires (À ou c.c.)", "text"),
-    ("subject", "Objet", "text"),
-    ("body", "Corps du message", "text"),
-    ("anywhere", "N'importe où (objet, corps, adresses)", "text"),
-    ("header", "En-tête brut", "header"),
-    ("attachment_count", "Nombre de pièces jointes", "number"),
+    ("email_from", "Sender", "text"),
+    ("email_to", "Recipients (To)", "text"),
+    ("email_cc", "Carbon copy (Cc)", "text"),
+    ("recipients", "Recipients (To or Cc)", "text"),
+    ("subject", "Subject", "text"),
+    ("body", "Message body", "text"),
+    ("anywhere", "Anywhere (subject, body, addresses)", "text"),
+    ("header", "Raw header", "header"),
+    ("attachment_count", "Number of attachments", "number"),
     ("direction", "Direction", "direction"),
-    ("category", "Catégorie", "category"),
-    ("priority", "Priorité", "priority"),
-    ("is_cc_to_me", "Je suis en copie conforme seulement", "bool"),
-    ("is_to_me", "Je suis dans « À »", "bool"),
-    ("is_from_me", "Envoyé par moi", "bool"),
-    ("is_bulk", "Envoi de masse", "bool"),
-    ("is_invitation", "Invitation d'agenda", "bool"),
-    ("has_attachments", "A des pièces jointes", "bool"),
-    ("is_internal_sender", "Expéditeur de mon organisation", "bool"),
-    ("has_record", "Déjà rattaché à une fiche Odoo", "bool"),
-    ("partner_field", "Champ du contact (avancé)", "expr"),
-    ("odoo_domain", "Domaine Odoo (avancé)", "expr"),
+    ("category", "Category", "category"),
+    ("priority", "Priority", "priority"),
+    ("is_cc_to_me", "I am only in carbon copy", "bool"),
+    ("is_to_me", "I am in \"To\"", "bool"),
+    ("is_from_me", "Sent by me", "bool"),
+    ("is_bulk", "Bulk mailing", "bool"),
+    ("is_invitation", "Calendar invitation", "bool"),
+    ("has_attachments", "Has attachments", "bool"),
+    ("is_internal_sender", "Sender from my organization", "bool"),
+    ("has_record", "Already linked to an Odoo record", "bool"),
+    ("partner_field", "Contact field (advanced)", "expr"),
+    ("odoo_domain", "Odoo domain (advanced)", "expr"),
 ]
 
 FIELD_KIND = {name: kind for name, _label, kind in FIELD_CATALOGUE}
@@ -177,7 +177,7 @@ def split_list(raw):
 
 class BfEmailRuleCondition(models.Model):
     _name = "bf.email.rule.condition"
-    _description = "Condition d'une règle de courriel"
+    _description = "Email rule condition"
     _order = "sequence, id"
 
     # A clause belongs to a routing rule OR to an absence message, never to
@@ -186,13 +186,13 @@ class BfEmailRuleCondition(models.Model):
     # second copy of it is a second place for the two to drift apart.
     rule_id = fields.Many2one(
         comodel_name="bf.email.rule",
-        string="Règle",
+        string="Rule",
         index=True,
         ondelete="cascade",
     )
     absence_reply_id = fields.Many2one(
         comodel_name="bf.email.absence.reply",
-        string="Message d'absence",
+        string="Out-of-office message",
         index=True,
         ondelete="cascade",
     )
@@ -204,113 +204,113 @@ class BfEmailRuleCondition(models.Model):
         (
             "one_parent",
             "CHECK ((rule_id IS NULL) <> (absence_reply_id IS NULL))",
-            "Une condition appartient soit à une règle, soit à un message "
-            "d'absence — jamais aux deux, jamais à aucun.",
+            "A condition belongs either to a rule or to an out-of-office "
+            "message — never both, never neither.",
         ),
     ]
-    sequence = fields.Integer(string="Séquence", default=10)
+    sequence = fields.Integer(string="Sequence", default=10)
     kind = fields.Selection(
         selection=[
             ("condition", "Condition"),
             ("exception", "Exception"),
         ],
-        string="Rôle",
+        string="Role",
         required=True,
         default="condition",
-        help="Une exception qui s'applique annule la règle, quelles que "
-             "soient les conditions satisfaites.",
+        help="An exception that applies cancels the rule, whatever "
+             "conditions are met.",
     )
 
     field_name = fields.Selection(
         selection=[(name, label) for name, label, _kind in FIELD_CATALOGUE],
-        string="Sur quoi",
+        string="Attribute",
         required=True,
         default="email_from",
     )
     field_kind = fields.Selection(
         selection=[
-            ("text", "Texte"),
-            ("header", "En-tête"),
-            ("number", "Nombre"),
+            ("text", "Text"),
+            ("header", "Header"),
+            ("number", "Number"),
             ("direction", "Direction"),
-            ("category", "Catégorie"),
-            ("priority", "Priorité"),
-            ("bool", "Oui / non"),
+            ("category", "Category"),
+            ("priority", "Priority"),
+            ("bool", "Yes / no"),
             ("expr", "Expression"),
         ],
-        string="Nature",
+        string="Type",
         compute="_compute_field_kind",
         store=True,
-        help="Déduit du champ choisi. Sert à n'afficher que les opérateurs "
-             "et la zone de saisie qui ont du sens.",
+        help="Deduced from the chosen field. Used to show only the "
+             "operators and input box that make sense.",
     )
 
     operator = fields.Selection(
         selection=[
-            ("contains", "contient"),
-            ("not_contains", "ne contient pas"),
-            ("contains_any", "contient l'un de"),
-            ("not_contains_any", "ne contient aucun de"),
-            ("equals", "est exactement"),
-            ("not_equals", "n'est pas"),
-            ("starts_with", "commence par"),
-            ("ends_with", "se termine par"),
-            ("regex", "correspond à l'expression régulière"),
-            ("not_regex", "ne correspond pas à l'expression régulière"),
-            ("is_set", "est renseigné"),
-            ("is_not_set", "est vide"),
+            ("contains", "contains"),
+            ("not_contains", "does not contain"),
+            ("contains_any", "contains any of"),
+            ("not_contains_any", "contains none of"),
+            ("equals", "is exactly"),
+            ("not_equals", "is not"),
+            ("starts_with", "starts with"),
+            ("ends_with", "ends with"),
+            ("regex", "matches the regular expression"),
+            ("not_regex", "does not match the regular expression"),
+            ("is_set", "is set"),
+            ("is_not_set", "is empty"),
             ("num_eq", "="),
             ("num_ne", "≠"),
             ("num_gt", ">"),
             ("num_lt", "<"),
-            ("is_true", "est vrai"),
-            ("is_false", "est faux"),
-            ("expr", "expression Python"),
+            ("is_true", "is true"),
+            ("is_false", "is false"),
+            ("expr", "Python expression"),
         ],
-        string="Opérateur",
+        string="Operator",
         required=True,
         default="contains",
     )
 
     value = fields.Char(
-        string="Valeur",
-        help="Pour « contient l'un de », séparer par des virgules, des "
-             "points-virgules ou des retours de ligne.",
+        string="Value",
+        help="For \"contains any of\", separate with commas, semicolons "
+             "or line breaks.",
     )
     header_name = fields.Char(
-        string="Nom de l'en-tête",
-        help="Ex. : List-Unsubscribe, Auto-Submitted, X-Spam-Flag. Laissé "
-             "vide, la condition regarde le bloc d'en-têtes en entier.",
+        string="Header name",
+        help="E.g.: List-Unsubscribe, Auto-Submitted, X-Spam-Flag. Left "
+             "empty, the condition looks at the whole header block.",
     )
     value_direction = fields.Selection(
-        selection=[("in", "Entrant"), ("out", "Sortant")],
-        string="Direction attendue",
+        selection=[("in", "Inbound"), ("out", "Outgoing")],
+        string="Expected direction",
     )
     value_category = fields.Selection(
         selection=[
             ("client", "Client"),
-            ("internal", "Interne"),
-            ("vendor", "Fournisseur"),
+            ("internal", "Internal"),
+            ("vendor", "Vendor"),
             ("notification", "Notification"),
-            ("monitoring", "Surveillance"),
+            ("monitoring", "Monitoring"),
             ("marketing", "Marketing"),
         ],
-        string="Catégorie attendue",
+        string="Expected category",
     )
     value_priority = fields.Selection(
         selection=[
             ("0", "Normal"),
-            ("1", "Faible"),
-            ("2", "Élevée"),
-            ("3", "Urgente"),
+            ("1", "Low"),
+            ("2", "High"),
+            ("3", "Urgent"),
         ],
-        string="Priorité attendue",
+        string="Expected priority",
     )
 
     description = fields.Char(
-        string="Résumé",
+        string="Summary",
         compute="_compute_description",
-        help="Phrase lisible reconstituée à partir des trois champs.",
+        help="Readable sentence rebuilt from the three fields.",
     )
 
     # ------------------------------------------------------------------
@@ -321,8 +321,8 @@ class BfEmailRuleCondition(models.Model):
 
     def _refuse_advanced(self):
         raise AccessError(_(
-            "Seul un administrateur peut créer, modifier ou copier une "
-            "condition avancée (« Champ du contact » ou « Domaine Odoo »)."))
+            "Only an administrator can create, edit or copy an advanced "
+            "condition (\"Contact field\" or \"Odoo domain\")."))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -368,7 +368,7 @@ class BfEmailRuleCondition(models.Model):
         for cond in self:
             subject = labels.get(cond.field_name, cond.field_name or "")
             if cond.field_name == "header" and cond.header_name:
-                subject = "%s « %s »" % (subject, cond.header_name)
+                subject = _('%(field)s "%(header)s"', field=subject, header=cond.header_name)
             parts = [subject, ops.get(cond.operator, cond.operator or "")]
             if cond.operator not in VALUELESS_OPERATORS:
                 parts.append(cond._display_value() or "…")
@@ -401,7 +401,7 @@ class BfEmailRuleCondition(models.Model):
             allowed = OPERATORS_BY_KIND.get(cond.field_kind, [])
             if cond.operator not in allowed:
                 raise ValidationError(_(
-                    "L'opérateur « %(op)s » ne s'applique pas à « %(field)s ».",
+                    "Operator \"%(op)s\" does not apply to \"%(field)s\".",
                     op=cond.operator, field=cond.field_name,
                 ))
 
@@ -413,7 +413,7 @@ class BfEmailRuleCondition(models.Model):
                 continue
             if not cond._display_value():
                 raise ValidationError(_(
-                    "La condition « %s » attend une valeur.",
+                    "Condition \"%s\" expects a value.",
                     cond.field_name,
                 ))
 
@@ -427,7 +427,7 @@ class BfEmailRuleCondition(models.Model):
                 re.compile(cond.value)
             except re.error as exc:
                 raise ValidationError(_(
-                    "Expression régulière invalide : %s", exc,
+                    "Invalid regular expression: %s", exc,
                 )) from exc
 
     @api.constrains("field_name", "value")
@@ -440,7 +440,7 @@ class BfEmailRuleCondition(models.Model):
                 ast.parse(cond.value, mode="eval")
             except SyntaxError as exc:
                 raise ValidationError(_(
-                    "Expression Python invalide : %s", exc,
+                    "Invalid Python expression: %s", exc,
                 )) from exc
 
     # ------------------------------------------------------------------

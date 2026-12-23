@@ -8,7 +8,7 @@
             <list default_order="sequence,id">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
-                <field name="is_catch_all" string="Par défaut"
+                <field name="is_catch_all" string="Default"
                        widget="boolean_toggle" readonly="1"/>
             </list>
         </field>
@@ -20,26 +20,24 @@
         <field name="arch" type="xml">
             <form>
                 <group>
-                    <field name="name" placeholder="Clients, Interne, Tout le monde…"/>
+                    <field name="name" placeholder="Clients, Internal, Everyone…"/>
                     <field name="sequence"/>
                     <field name="is_catch_all"/>
                 </group>
-                <separator string="S'applique quand"/>
+                <separator string="Applies when"/>
                 <field name="condition_ids"
                        context="{'default_kind': 'condition'}"/>
                 <p class="text-muted">
-                    Sans condition, ce message est celui que reçoit tout le
-                    monde que les autres lignes n'ont pas attrapé. Il ne peut
-                    y en avoir qu'un.
+                    With no condition, this message is the one everyone not caught by the other lines receives. There can be only one.
                 </p>
                 <separator string="Message"/>
                 <field name="body_html" widget="html"/>
                 <p class="text-muted">
-                    Marqueurs&#160;: <code>{nom}</code>, <code>{retour}</code>,
+                    Markers: <code>{nom}</code>, <code>{retour}</code>,
                     <code>{releve}</code>, <code>{releve_courriel}</code>,
-                    <code>{motif}</code>. Le champ est traduisible&#160;: chaque
-                    correspondant reçoit la version de la langue enregistrée
-                    sur sa fiche.
+                    <code>{motif}</code>. The field is translatable: each
+                    correspondent receives the version in the language recorded
+                    on their record.
                 </p>
             </form>
         </field>
@@ -62,7 +60,7 @@
                        decoration-muted="state in ('over', 'off')"/>
                 <field name="source" optional="show"/>
                 <field name="delegate_user_id" optional="show"/>
-                <field name="log_count" string="Réponses" optional="show"/>
+                <field name="log_count" string="Replies" optional="show"/>
                 <field name="active" widget="boolean_toggle" optional="hide"/>
             </list>
         </field>
@@ -75,13 +73,13 @@
             <form>
                 <header>
                     <button name="action_open_preview" type="object"
-                            string="Voir ce que recevrait quelqu'un"
+                            string="See what someone would receive"
                             class="btn-primary"/>
                     <button name="action_end_now" type="object"
-                            string="Terminer maintenant"
+                            string="End now"
                             class="btn-secondary"
                             invisible="state != 'running'"
-                            confirm="Arrêter le répondeur tout de suite ?"/>
+                            confirm="Stop the out-of-office reply right now?"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="planned,running,over"/>
                 </header>
@@ -91,22 +89,22 @@
                                 class="oe_stat_button" icon="fa-reply"
                                 invisible="log_count == 0">
                             <field name="log_count" widget="statinfo"
-                                   string="Réponses"/>
+                                   string="Replies"/>
                         </button>
                     </div>
-                    <widget name="web_ribbon" title="Désactivée"
+                    <widget name="web_ribbon" title="Off"
                             bg_color="text-bg-danger" invisible="active"/>
                     <div class="oe_title">
-                        <h1><field name="name" placeholder="Vacances d'été"/></h1>
+                        <h1><field name="name" placeholder="Summer vacation"/></h1>
                     </div>
                     <div class="alert alert-info" role="alert"
                          invisible="not is_template">
-                        Un message type n'envoie rien. Il sert de patron&#160;:
-                        chaque absence détectée à l'agenda copie ses messages,
-                        sa relève et ses réglages.
+                        A template sends nothing. It serves as a model:
+                        each absence detected in the calendar copies its messages,
+                        its fetch settings and its options.
                     </div>
                     <group>
-                        <group string="Période">
+                        <group string="Period">
                             <field name="is_template"/>
                             <field name="date_from" invisible="is_template"
                                    required="not is_template"/>
@@ -116,7 +114,7 @@
                             <field name="calendar_event_id"
                                    invisible="source != 'calendar'"/>
                         </group>
-                        <group string="Réglages">
+                        <group string="Settings">
                             <field name="user_id"/>
                             <field name="company_id"
                                    groups="base.group_multi_company"/>
@@ -125,7 +123,7 @@
                         </group>
                     </group>
                     <group>
-                        <group string="Relève">
+                        <group string="Delegate">
                             <field name="delegate_user_id"
                                    options="{'no_create': True}"/>
                             <field name="route_to_delegate"
@@ -140,35 +138,35 @@
                         <page string="Messages" name="messages">
                             <field name="reply_ids"/>
                             <p class="text-muted">
-                                Le premier message dont l'audience correspond
-                                l'emporte. Celui qui n'a aucune condition
-                                sert de filet.
+                                The first message whose audience matches
+                                wins. The one with no condition
+                                serves as the catch-all.
                             </p>
                         </page>
-                        <page string="Ce qui ne partira pas" name="guards">
+                        <page string="What will not go out" name="guards">
                             <div class="text-muted">
-                                <p>Le répondeur se tait&#160;:</p>
+                                <p>The auto-reply stays silent:</p>
                                 <ul>
-                                    <li>sur un message portant
-                                        <code>Auto-Submitted</code> autre que
-                                        <code>no</code> — c'est ce qui empêche
-                                        deux répondeurs de se répondre&#160;;</li>
-                                    <li>sur une liste de diffusion
+                                    <li>on a message carrying
+                                        <code>Auto-Submitted</code> other than
+                                        <code>no</code> — that is what stops
+                                        two auto-responders from answering each other;</li>
+                                    <li>on a mailing list
                                         (<code>List-*</code>,
-                                        <code>Precedence: bulk</code>)&#160;;</li>
-                                    <li>sur un retour nul, un rebond, une
-                                        adresse de service&#160;;</li>
-                                    <li>si votre adresse n'est ni dans
-                                        «&#160;À&#160;» ni dans
-                                        «&#160;Cc&#160;»&#160;: un message reçu
-                                        en copie cachée ne vous vise pas&#160;;</li>
-                                    <li>si cette personne a déjà eu une
-                                        réponse dans la fenêtre ci-dessus.</li>
+                                        <code>Precedence: bulk</code>);</li>
+                                    <li>on a null return path, a bounce, a
+                                        service address;</li>
+                                    <li>if your address is neither in
+                                        "To" nor in
+                                        "Cc": a message received
+                                        as a blind copy is not aimed at you;</li>
+                                    <li>if this person has already had a
+                                        reply within the window above.</li>
                                 </ul>
                                 <p>
-                                    Chaque refus est inscrit au journal avec
-                                    son motif. Une garde qui refuse en silence
-                                    est une garde que personne ne croit.
+                                    Every refusal is recorded in the log with
+                                    its reason. A guard that refuses silently
+                                    is a guard nobody trusts.
                                 </p>
                             </div>
                         </page>
@@ -185,21 +183,21 @@
             <search>
                 <field name="name"/>
                 <field name="user_id"/>
-                <filter name="mine" string="Les miennes"
+                <filter name="mine" string="Mine"
                         domain="[('user_id', '=', uid)]"/>
-                <filter name="running" string="En cours"
+                <filter name="running" string="In progress"
                         domain="[('state', '=', 'running')]"/>
-                <filter name="planned" string="À venir"
+                <filter name="planned" string="Upcoming"
                         domain="[('state', '=', 'planned')]"/>
-                <filter name="templates" string="Messages types"
+                <filter name="templates" string="Templates"
                         domain="[('is_template', '=', True)]"/>
                 <separator/>
-                <filter name="from_calendar" string="Détectées à l'agenda"
+                <filter name="from_calendar" string="Detected in the calendar"
                         domain="[('source', '=', 'calendar')]"/>
-                <group expand="0" string="Grouper par">
-                    <filter name="group_user" string="Personne"
+                <group expand="0" string="Group by">
+                    <filter name="group_user" string="Person"
                             context="{'group_by': 'user_id'}"/>
-                    <filter name="group_source" string="Origine"
+                    <filter name="group_source" string="Origin"
                             context="{'group_by': 'source'}"/>
                 </group>
             </search>
@@ -207,22 +205,22 @@
     </record>
 
     <record id="action_bf_email_absence" model="ir.actions.act_window">
-        <field name="name">Réponses d'absence</field>
+        <field name="name">Out-of-office replies</field>
         <field name="res_model">bf.email.absence</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="bf_email_absence_view_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Aucune absence enregistrée
+                No out-of-office recorded
             </p>
             <p>
-                Déclarez une période, écrivez ce que recevront les gens qui
-                vous écrivent, et le module répond une fois par personne —
-                jamais aux listes, jamais aux rebonds, jamais deux fois.
+                Declare a period, write what people who
+                email you will receive, and the module replies once per person —
+                never to lists, never to bounces, never twice.
             </p>
             <p>
-                Un «&#160;message type&#160;» plus la détection à l'agenda, et
-                vous n'avez plus rien à allumer ni à éteindre.
+                A "template" plus calendar detection, and
+                there is nothing left for you to switch on or off.
             </p>
         </field>
     </record>
@@ -231,7 +229,7 @@
         <field name="name">bf.email.absence.preview.form</field>
         <field name="model">bf.email.absence.preview</field>
         <field name="arch" type="xml">
-            <form string="Aperçu">
+            <form string="Preview">
                 <field name="absence_id" invisible="1"/>
                 <group>
                     <group>
@@ -246,13 +244,13 @@
                 </group>
                 <div class="alert alert-warning" role="alert"
                      invisible="not blocked_reason">
-                    Aucune réponse ne partirait&#160;:
+                    No reply would go out:
                     <field name="blocked_reason" readonly="1" nolabel="1"/>
                 </div>
-                <separator string="Ce que cette personne recevrait"/>
+                <separator string="What this person would receive"/>
                 <field name="body" widget="html" readonly="1" nolabel="1"/>
                 <footer>
-                    <button string="Fermer" class="btn-primary"
+                    <button string="Close" class="btn-primary"
                             special="cancel"/>
                 </footer>
             </form>

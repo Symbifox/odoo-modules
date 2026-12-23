@@ -3,7 +3,7 @@
     <data noupdate="1">
 
         <record id="ir_cron_bf_calendar_snooze_refire" model="ir.cron">
-            <field name="name">Rappels calendrier : reprendre les snoozes &#233;chus</field>
+            <field name="name">Calendar reminders: refire expired snoozes</field>
             <field name="model_id" ref="calendar.model_calendar_attendee"/>
             <field name="state">code</field>
             <field name="code">model._bf_refire_expired_snoozes()</field>
@@ -14,7 +14,7 @@
         </record>
 
         <record id="ir_cron_bf_calendar_ntfy_push" model="ir.cron">
-            <field name="name">Rappels calendrier : pousser sur ntfy</field>
+            <field name="name">Calendar reminders: push to ntfy</field>
             <field name="model_id" ref="calendar.model_calendar_attendee"/>
             <field name="state">code</field>
             <field name="code">model._bf_push_ntfy_for_imminent_alarms()</field>

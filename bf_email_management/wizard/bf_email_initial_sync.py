@@ -10,33 +10,33 @@ _logger = logging.getLogger(__name__)
 
 class BfEmailInitialSync(models.TransientModel):
     _name = "bf.email.initial.sync"
-    _description = "Import initial des courriels"
+    _description = "Initial email import"
 
     date_from = fields.Date(
-        string="Depuis",
+        string="Since",
         required=True,
         default=lambda self: fields.Date.today().replace(month=1, day=1),
     )
     date_to = fields.Date(
-        string="Jusqu'\u00e0",
+        string="Until",
         required=True,
         default=fields.Date.today,
     )
     batch_size = fields.Integer(
-        string="Taille du lot",
+        string="Batch size",
         default=100,
-        help="Nombre de messages trait\u00e9s par lot",
+        help="Number of messages processed per batch",
     )
     state = fields.Selection(
         selection=[
-            ("draft", "Pr\u00eat"),
-            ("running", "En cours"),
-            ("done", "Termin\u00e9"),
+            ("draft", "Ready"),
+            ("running", "In progress"),
+            ("done", "Done"),
         ],
         default="draft",
     )
     result_text = fields.Text(
-        string="R\u00e9sultat",
+        string="Result",
         readonly=True,
     )
     progress_total = fields.Integer(
@@ -44,7 +44,7 @@ class BfEmailInitialSync(models.TransientModel):
         readonly=True,
     )
     progress_done = fields.Integer(
-        string="Trait\u00e9s",
+        string="Handled",
         readonly=True,
     )
 
@@ -58,9 +58,9 @@ class BfEmailInitialSync(models.TransientModel):
             or self.env.user.has_group("base.group_system")
         ):
             raise AccessError(_(
-                "L'import initial parcourt l'ensemble des messages de la "
-                "base ; il est réservé au groupe « Administrateur — tous "
-                "les courriels »."
+                "The initial import goes through every message in the "
+                "database; it is reserved for the \"Administrator — all "
+                "emails\" group."
             ))
         BfEmail = self.env["bf.email"]
 
@@ -132,11 +132,12 @@ class BfEmailInitialSync(models.TransientModel):
         self.write({
             "state": "done",
             "progress_done": total,
-            "result_text": (
-                f"Import termin\u00e9.\n"
-                f"Total analys\u00e9s : {total}\n"
-                f"Cr\u00e9\u00e9s : {created}\n"
-                f"Ignor\u00e9s (doublons/erreurs) : {skipped}"
+            "result_text": _(
+                "Import complete.\n"
+                "Total scanned: %(total)s\n"
+                "Created: %(created)s\n"
+                "Skipped (duplicates/errors): %(skipped)s",
+                total=total, created=created, skipped=skipped,
             ),
         })
 

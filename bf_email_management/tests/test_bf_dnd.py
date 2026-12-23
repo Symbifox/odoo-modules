@@ -578,7 +578,7 @@ class TestBfDnd(MobileApiCase):
         etat = self.env["res.users"].with_user(self.owner).bf_dnd_state()
         self.assertTrue(etat["active"])
         self.assertTrue(etat["until"])
-        self.assertEqual(etat["reason"], "interrupteur manuel")
+        self.assertEqual(etat["reason"], "manual switch")
 
     def test_l_etat_est_cache_quand_l_instance_est_eteinte(self):
         """Onze locataires ne doivent pas voir un interrupteur inerte."""
@@ -636,7 +636,7 @@ class TestBfDnd(MobileApiCase):
         etat = self.env["res.users"].with_user(self.owner).bf_dnd_state()
         self.assertTrue(etat["active"])
         self.assertFalse(etat["until"])
-        self.assertEqual(etat["reason"], "interrupteur manuel")
+        self.assertEqual(etat["reason"], "manual switch")
 
     # ------------------------------------------------------------------
     # 11. Le témoin sur la photo de profil

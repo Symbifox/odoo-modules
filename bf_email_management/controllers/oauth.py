@@ -37,49 +37,50 @@ class BfEmailOauthController(http.Controller):
         except (ValueError, TypeError, AttributeError):
             compte_id = 0
         if not compte_id:
-            return self._page(_("Lien incomplet"), _(
-                "Ce retour ne porte pas de demande reconnaissable. "
-                "Recommencez depuis l'assistant."))
+            return self._page(_("Incomplete link"), _(
+                "This return carries no recognizable request. Start again "
+                "from the wizard."))
 
         Compte = request.env["bf.email.account"]
         compte = Compte.browse(compte_id).exists()
         # La lecture passe par la règle d'enregistrement : un compte qui n'est
         # pas le sien se comporte comme un compte qui n'existe pas.
         if not compte or not compte.has_access("write"):
-            return self._page(_("Compte introuvable"), _(
-                "Ce compte n'existe pas, ou il ne vous appartient pas."))
+            return self._page(_("Account not found"), _(
+                "This account does not exist, or it does not belong to you."))
 
         if not request.env["bf.email.oauth"]._verifier_etat(etat_brut, compte):
-            return self._page(_("Demande non reconnue"), _(
-                "La signature de la demande ne correspond pas. Par sécurité, "
-                "rien n'a été enregistré. Relancez « Lier le compte »."))
+            return self._page(_("Unrecognized request"), _(
+                "The request signature does not match. For safety, "
+                "nothing was saved. Run \"Link the account\" again."))
 
         if parametres.get("error"):
             detail = parametres.get("error_description") or parametres["error"]
-            return self._page(_("Consentement non accordé"), _(
-                "Le fournisseur n'a pas accordé l'accès : %(d)s\n\n"
-                "Si votre organisation bloque l'autorisation des "
-                "applications tierces, c'est votre équipe TI qui doit "
-                "l'accorder une fois pour toutes.", d=detail))
+            return self._page(_("Consent not granted"), _(
+                "The provider did not grant access: %(d)s\n\nIf your "
+                "organization blocks the authorization of third-party "
+                "applications, your IT team must grant it once and for "
+                "all.", d=detail))
 
         code = parametres.get("code")
         if not code:
-            return self._page(_("Retour vide"), _("Le fournisseur n'a rien renvoyé."))
+            return self._page(_("Empty response"), _("The provider returned "
+                                                  "nothing."))
 
         try:
             jetons = request.env["bf.email.oauth"].echanger_le_code(
                 compte.oauth_provider, code)
         except Exception as exc:
             _logger.warning("OAuth %s : échange refusé (%s)", compte.id, exc)
-            return self._page(_("Échange refusé"), str(exc))
+            return self._page(_("Exchange refused"), str(exc))
 
         if not jetons.get("refresh_token"):
             # Sans jeton de rafraîchissement, la connexion mourrait à la
             # première expiration, une heure plus tard, sans rien dire.
-            return self._page(_("Autorisation incomplète"), _(
-                "Le fournisseur n'a pas donné de jeton de rafraîchissement. "
-                "La connexion aurait expiré en une heure. Recommencez en "
-                "acceptant l'accès hors ligne."))
+            return self._page(_("Incomplete authorization"), _(
+                "The provider did not return a refresh token. The "
+                "connection would have expired within an hour. Start "
+                "again and accept offline access."))
 
         compte.sudo().write({
             "auth_mode": "xoauth2",
@@ -97,11 +98,10 @@ class BfEmailOauthController(http.Controller):
             conn.logout()
         except Exception as exc:
             compte.sudo().write({"state": "error", "last_error": str(exc)})
-            return self._page(_("Jeton reçu, boîte inaccessible"), _(
-                "Le consentement a été accordé, mais la boîte refuse encore "
-                "la session : %(e)s\n\nC'est en général une portée manquante "
-                "sur l'inscription d'application (IMAP.AccessAsUser.All chez "
-                "Microsoft).", e=exc))
+            return self._page(_("Token received, mailbox unreachable"), _(
+                "Consent was granted, but the mailbox still refuses the "
+                "session: %(e)s\n\nThis is usually a missing scope on the "
+                "app registration (IMAP.AccessAsUser.All at Microsoft).", e=exc))
 
         compte.sudo().write({"state": "connected", "last_error": False})
         compte._semer_le_filigrane()

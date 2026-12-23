@@ -28,38 +28,37 @@ const bfEmailHeldNoticeService = {
                     [lot.account_id, lot.folder, decision]);
                 notification.add(
                     decision === "add"
-                        ? _t("%s courriel(s) en cours d'ajout, sans avis.", n)
-                        : _t("%s courriel(s) ignoré(s).", n),
+                        ? _t("%s email(s) being added, without notice.", n)
+                        : _t("%s email(s) ignored.", n),
                     { type: "success" });
             } catch (err) {
                 notification.add(
-                    _t("Échec : ") + (err.message || err), { type: "danger" });
+                    _t("Failed: ") + (err.message || err), { type: "danger" });
             }
         };
 
         bus_service.subscribe("bf_email/held", (payload) => {
             for (const lot of (payload && payload.lots) || []) {
                 const periode = lot.date_min
-                    ? _t(" (du %s au %s)", lot.date_min, lot.date_max)
+                    ? _t(" (from %s to %s)", lot.date_min, lot.date_max)
                     : "";
                 let close = () => {};
                 close = notification.add(
-                    _t(
-                        "%s ancien(s) courriel(s)%s sont apparus dans %s (%s). Ils ne sont pas entrés dans la boîte.",
+                    _t("%s old email(s)%s appeared in %s (%s). They did not enter the inbox.",
                         lot.count, periode, lot.folder, lot.account
                     ),
                     {
-                        title: _t("Anciens courriels"),
+                        title: _t("Old emails"),
                         type: "info",
                         sticky: true,
                         buttons: [
                             {
-                                name: _t("Les ajouter à la boîte"),
+                                name: _t("Add them to the inbox"),
                                 primary: true,
                                 onClick: () => decide(lot, "add", close),
                             },
                             {
-                                name: _t("Ignorer"),
+                                name: _t("Leave out"),
                                 onClick: () => decide(lot, "ignore", close),
                             },
                         ],

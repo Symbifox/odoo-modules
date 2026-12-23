@@ -27,34 +27,35 @@ _logger = logging.getLogger(__name__)
 
 class BfEmailThreadMute(models.Model):
     _name = "bf.email.thread.mute"
-    _description = "Fil de courriels en sourdine"
+    _description = "Muted email thread"
     _order = "create_date desc, id desc"
 
     user_id = fields.Many2one(
         comodel_name="res.users",
-        string="Propriétaire",
+        string="Owner",
         required=True,
         index=True,
         ondelete="cascade",
         default=lambda self: self.env.user,
     )
     thread_root_id = fields.Char(
-        string="Racine du fil",
+        string="Thread root",
         required=True,
         index=True,
-        help="Le Message-ID de la racine RFC 2822, tel que `bf.email` le "
-             "porte. C'est la seule clé qui tient quand l'objet change.",
+        help="The Message-ID of the RFC 2822 root, as `bf.email` carries "
+             "it. It is the only key that holds when the subject changes.",
     )
     subject = fields.Char(
-        string="Objet au moment de la mise en sourdine",
-        help="Une photo, pas un lien : l'objet d'un fil bouge, et une liste de "
-             "fils en sourdine sans intitulé lisible ne se relit pas.",
+        string="Subject at mute time",
+        help="A snapshot, not a link: a thread's subject changes, and a "
+             "list of muted threads without a readable title cannot be "
+             "reviewed.",
     )
 
     _sql_constraints = [
         ("bf_email_thread_mute_uniq",
          "unique(user_id, thread_root_id)",
-         "Ce fil est déjà en sourdine."),
+         "This thread is already muted."),
     ]
 
 
@@ -109,8 +110,8 @@ class BfEmailThreadMute(models.Model):
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": _("Sourdine levée"),
-                "message": _("Le fil revient dans la boîte de réception."),
+                "title": _("Unmuted"),
+                "message": _("The thread returns to the inbox."),
                 "type": "success",
                 "sticky": False,
             },

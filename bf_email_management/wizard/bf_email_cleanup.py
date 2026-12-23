@@ -20,31 +20,31 @@ PLAFOND = 5000
 
 class BfEmailCleanup(models.TransientModel):
     _name = "bf.email.cleanup"
-    _description = "Traiter les courriels qui dorment"
+    _description = "Handle emails that have been sitting"
 
     days = fields.Integer(
-        string="Plus vieux que (jours)",
+        string="Older than (days)",
         default=90,
         required=True,
     )
     keep_questions = fields.Boolean(
-        string="Épargner ceux qui posent une question",
+        string="Spare those that ask a question",
         default=True,
-        help="Le signal `is_question` vient de Dabbish & Kraut 2006 : une "
-             "question a environ quatre fois plus de chances d'attendre une "
-             "réponse. C'est le seul filet, et il est coché par défaut.",
+        help="The `is_question` signal comes from Dabbish & Kraut 2006: a "
+             "question is about four times more likely to await a reply. "
+             "It is the only safety net, and it is checked by default.",
     )
     keep_to_me = fields.Boolean(
-        string="Épargner ceux qui me sont adressés directement",
+        string="Spare those addressed directly to me",
         default=False,
-        help="`is_to_me` : je suis dans « À », pas seulement en copie.",
+        help="`is_to_me`: I am in \"To\", not just in copy.",
     )
     match_count = fields.Integer(
-        string="Courriels visés",
+        string="Emails targeted",
         compute="_compute_match_count",
     )
     sample = fields.Text(
-        string="Aperçu",
+        string="Preview",
         compute="_compute_match_count",
     )
 
@@ -57,10 +57,10 @@ class BfEmailCleanup(models.TransientModel):
                 "%s  %s  %s" % (
                     fields.Datetime.to_string(l.date)[:10] if l.date else "?",
                     (l.email_from or "")[:40],
-                    (l.subject or "(sans objet)")[:50],
+                    (l.subject or _("(no subject)"))[:50],
                 )
                 for l in lignes
-            ) or _("Rien ne correspond.")
+            ) or _("Nothing matches.")
 
     def _domain(self):
         self.ensure_one()
@@ -85,7 +85,8 @@ class BfEmailCleanup(models.TransientModel):
         self.ensure_one()
         lignes = self._targets()
         if not lignes:
-            raise UserError(_("Rien ne correspond : la boîte est déjà à jour."))
+            raise UserError(_("Nothing matches: the inbox is already up "
+                              "to date."))
         nombre = len(lignes)
         # ⚠️ `action_archive` du module, pas celui d'Odoo : c'est lui qui pose
         # `is_handled` et déclenche la recopie IMAP. `active` reste vrai, la
@@ -95,9 +96,9 @@ class BfEmailCleanup(models.TransientModel):
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": _("Ménage fait"),
-                "message": _("%s courriel(s) sortis de la boîte. "
-                             "« Remettre en boîte » les ramène.", nombre),
+                "title": _("Cleanup done"),
+                "message": _("%s email(s) taken out of the inbox. \"Back "
+                             "to inbox\" brings them back.", nombre),
                 "type": "success",
                 "sticky": False,
                 "next": {"type": "ir.actions.act_window_close"},

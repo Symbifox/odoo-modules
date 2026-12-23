@@ -1,4 +1,8 @@
 /** @odoo-module **/
+
+import { _t } from "@web/core/l10n/translation";
+import { user } from "@web/core/user";
+import { pyToJsLocale } from "@web/core/l10n/utils";
 /*
  * Socle partagé par les deux actions clientes courriel : le navigateur IMAP
  * (`bf_email_browser`) et la boîte de réception Odoo (`bf_email_inbox`).
@@ -10,11 +14,22 @@
  * d'un côté la règle des deux côtés.
  */
 
-const FRENCH_WEEKDAY = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
-const FRENCH_MONTH = [
-    "janv.", "févr.", "mars", "avr.", "mai", "juin",
-    "juill.", "août", "sept.", "oct.", "nov.", "déc.",
-];
+// Jours et mois dans la langue de l'USAGER : ils étaient écrits en dur en
+// français, et la boîte d'un anglophone montrait « déc. ». Intl rend « lun. », « 22 déc. »
+// en fr-CA (comme avant) et « Mon », « Dec 22 » en en-CA.
+// `user.lang` est déjà en BCP 47 (`fr-CA`, web/core/user.js) ; `pyToJsLocale` est idempotent et
+// le `try` garde un repli sur la langue du navigateur si Intl refusait un code (prudence).
+function userLocale() {
+    return pyToJsLocale(user.lang) || undefined;
+}
+
+function formatIntl(d, options) {
+    try {
+        return new Intl.DateTimeFormat(userLocale(), options).format(d);
+    } catch {
+        return new Intl.DateTimeFormat(undefined, options).format(d);
+    }
+}
 
 export const SETTINGS_KEY = "bf_email_browser_settings_v1";
 
@@ -169,14 +184,15 @@ export function formatRelativeDate(iso, settings = DEFAULT_SETTINGS, { compact =
     const yesterday = new Date(now);
     yesterday.setDate(now.getDate() - 1);
     const isYesterday = d.toDateString() === yesterday.toDateString();
-    if (sameDay) return compact ? hm : `aujourd'hui ${hm}`;
-    if (isYesterday) return `hier ${hm}`;
+    if (sameDay) return compact ? hm : _t("today %s", hm);
+    if (isYesterday) return _t("yesterday %s", hm);
     const ageDays = (now - d) / (24 * 3600 * 1000);
     if (ageDays >= 0 && ageDays < 7) {
-        return `${FRENCH_WEEKDAY[d.getDay()]} ${hm}`;
+        const weekday = formatIntl(d, { weekday: "short" });
+        return `${weekday} ${hm}`;
     }
     if (d.getFullYear() === now.getFullYear()) {
-        return `${d.getDate()} ${FRENCH_MONTH[d.getMonth()]}`;
+        return formatIntl(d, { day: "numeric", month: "short" });
     }
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, "0");

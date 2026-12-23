@@ -5,7 +5,7 @@
         <field name="name">bf.email.imap.backfill.form</field>
         <field name="model">bf.email.imap.backfill</field>
         <field name="arch" type="xml">
-            <form string="Rattrapage IMAP">
+            <form string="IMAP backfill">
                 <group invisible="state != 'draft'">
                     <group>
                         <field name="account_id"/>
@@ -15,20 +15,20 @@
                         <field name="batch_size"/>
                     </group>
                     <div class="alert alert-warning" role="alert" colspan="2">
-                        <p class="mb-1"><strong>À utiliser pour rattraper les courriels historiques.</strong></p>
+                        <p class="mb-1"><strong>Use this to catch up on historical emails.</strong></p>
                         <p class="mb-0">
-                            Cron live (toutes les 5 min) couvre déjà <code>INBOX</code> + <code>Sent</code>.
-                            Ce wizard sert à scanner les <em>archives</em> et autres dossiers personnalisés
-                            qui ne sont pas pollés en continu. Réexécutable sans risque (déduplication
-                            par Message-ID).
+                            The live cron (every 5 min) already covers <code>INBOX</code> + <code>Sent</code>.
+                            This wizard scans <em>archives</em> and other custom folders
+                            that are not polled continuously. Safe to re-run (deduplication
+                            by Message-ID).
                         </p>
                     </div>
                 </group>
                 <group invisible="state != 'running'">
                     <div class="text-center py-4">
-                        <i class="fa fa-spinner fa-spin fa-3x text-primary" title="Chargement"/>
+                        <i class="fa fa-spinner fa-spin fa-3x text-primary" title="Loading"/>
                         <p class="mt-2">
-                            Traitement en cours…
+                            Processing…
                             <field name="progress_done" class="d-inline"/> /
                             <field name="progress_total" class="d-inline"/>
                         </p>
@@ -40,18 +40,18 @@
                 <field name="state" invisible="1"/>
                 <footer>
                     <button name="action_run"
-                            string="Lancer le rattrapage"
+                            string="Start the backfill"
                             type="object"
                             class="btn-primary"
                             invisible="state != 'draft'"/>
-                    <button string="Fermer" special="cancel"/>
+                    <button string="Close" special="cancel"/>
                 </footer>
             </form>
         </field>
     </record>
 
     <record id="action_bf_email_imap_backfill" model="ir.actions.act_window">
-        <field name="name">Rattrapage IMAP (Archives)</field>
+        <field name="name">IMAP backfill (Archives)</field>
         <field name="res_model">bf.email.imap.backfill</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

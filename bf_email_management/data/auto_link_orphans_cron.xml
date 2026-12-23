@@ -2,7 +2,7 @@
 <odoo>
     <data noupdate="1">
         <record id="ir_cron_auto_link_orphans" model="ir.cron">
-            <field name="name">Courriels : auto-lier les orphelins IMAP au dossier ouvert du contact</field>
+            <field name="name">Emails: auto-link IMAP orphans to the contact's open record</field>
             <field name="model_id" ref="model_bf_email"/>
             <field name="state">code</field>
             <field name="code">model._cron_auto_link_orphans()</field>

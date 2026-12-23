@@ -94,35 +94,35 @@ def is_listable_domain(domain):
 
 class BfEmailImageSender(models.Model):
     _name = "bf.email.image.sender"
-    _description = "Expéditeur aux images autorisées"
+    _description = "Sender with allowed images"
     _order = "kind, value"
     _rec_name = "value"
 
     user_id = fields.Many2one(
         comodel_name="res.users",
-        string="Propriétaire",
+        string="Owner",
         required=True,
         index=True,
         ondelete="cascade",
         default=lambda self: self.env.user,
     )
     kind = fields.Selection(
-        selection=[("sender", "Expéditeur"), ("domain", "Domaine")],
-        string="Portée",
+        selection=[("sender", "Sender"), ("domain", "Domain")],
+        string="Scope",
         required=True,
         default="sender",
     )
     value = fields.Char(
-        string="Adresse ou domaine",
+        string="Address or domain",
         required=True,
-        help="Une adresse exacte (alertes@exemple.com), ou un domaine "
-             "(exemple.com), qui couvre aussi ses sous-domaines.",
+        help="An exact address (alerts@example.com), or a domain "
+             "(example.com), which also covers its subdomains.",
     )
 
     _sql_constraints = [
         ("bf_email_image_sender_uniq",
          "unique(user_id, kind, value)",
-         "Cet expéditeur est déjà dans vos images autorisées."),
+         "This sender is already in your allowed images."),
     ]
 
     @api.model
@@ -137,17 +137,18 @@ class BfEmailImageSender(models.Model):
                 value = tools.email_normalize(raw) or ""
             if not value or (kind == "domain" and "." not in value):
                 raise ValidationError(_(
-                    "« %s » n'est ni une adresse ni un domaine lisible.", raw))
+                    "\"%s\" is neither a readable address nor a readable "
+                    "domain.", raw))
             if kind == "domain" and is_public_suffix(value):
                 raise ValidationError(_(
-                    "%s est un suffixe public : n'importe qui y enregistre un "
-                    "domaine. Autorisez plutôt le domaine de l'expéditeur.",
+                    "%s is a public suffix: anyone can register a domain "
+                    "under it. Allow the sender's domain instead.",
                     value))
             if kind == "domain" and is_public_mail_domain(value):
                 raise ValidationError(_(
-                    "%s est un webmail public : autoriser tout le domaine "
-                    "autoriserait n'importe qui. Autorisez plutôt l'adresse "
-                    "de l'expéditeur.", value))
+                    "%s is a public webmail: allowing the whole domain "
+                    "would allow anyone. Allow the sender's address "
+                    "instead.", value))
             vals["value"] = value
         return vals
 
@@ -209,11 +210,11 @@ class BfEmailImageSender(models.Model):
     def _allow_address(self, email_from, kind):
         """Autorise cet expéditeur (``sender``) ou son domaine (``domain``), pour soi."""
         if kind not in ("sender", "domain"):
-            raise UserError(_("Portée inconnue : %s.", kind))
+            raise UserError(_("Unknown scope: %s.", kind))
         # La même lecture que la décision : un From ambigu n'entre pas.
         address = strict_sender(email_from)
         if not address:
-            raise UserError(_("Ce courriel n'a pas d'expéditeur lisible."))
+            raise UserError(_("This email has no readable sender."))
         value = address if kind == "sender" else normalize_domain(address)
         existing = self.search([
             ("user_id", "=", self.env.uid),

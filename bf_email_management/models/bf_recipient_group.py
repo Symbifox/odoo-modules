@@ -56,58 +56,58 @@ _OFF = {"0", "false", "faux", "off", "non", "no"}
 
 class BfRecipientGroup(models.Model):
     _name = "bf.recipient.group"
-    _description = "Groupe de destinataires"
+    _description = "Recipient group"
     _order = "name"
 
-    name = fields.Char(string="Nom", required=True, translate=False)
+    name = fields.Char(string="Name", required=True, translate=False)
     active = fields.Boolean(default=True)
 
     user_id = fields.Many2one(
-        "res.users", string="Propriétaire", required=True, index=True,
+        "res.users", string="Owner", required=True, index=True,
         default=lambda self: self.env.user,
-        help="Qui peut modifier ce groupe. Un groupe non partagé n'est visible "
-             "que de son propriétaire.",
+        help="Who can edit this group. A group that is not shared is "
+             "visible only to its owner.",
     )
     is_shared = fields.Boolean(
-        string="Partagé avec l'équipe",
-        help="Rend le groupe visible de tous les usagers internes. La "
-             "modification reste réservée au propriétaire.",
+        string="Shared with the team",
+        help="Makes the group visible to all internal users. Editing "
+             "remains reserved for the owner.",
     )
 
     partner_ids = fields.Many2many(
         "res.partner", "bf_recipient_group_partner_rel", "group_id", "partner_id",
-        string="Membres",
+        string="Members",
         domain="[('bf_recipient_group_id', '=', False)]",
-        help="Les membres choisis un par un. Un groupe peut n'avoir que ceux-là.",
+        help="Members chosen one by one. A group can have only those.",
     )
     filter_domain = fields.Char(
-        string="Filtre dynamique",
-        help="Filtre Odoo sur les contacts, par exemple "
-             "[('category_id.name', '=', 'Avis NZ')]. Les contacts trouvés "
-             "s'ajoutent aux membres choisis. Le filtre s'évalue avec VOS "
-             "droits : vous ne pouvez pas écrire à qui vous ne voyez pas.",
+        string="Dynamic filter",
+        help="Odoo filter on contacts, for example [('category_id.name', "
+             "'=', 'Avis NZ')]. The contacts found are added to the "
+             "chosen members. The filter is evaluated with YOUR rights: "
+             "you cannot write to people you cannot see.",
     )
 
     recipient_field = fields.Selection(
-        [("to", "À"), ("cc", "Cc"), ("bcc", "Cci")],
-        string="Verser dans", default="to", required=True,
-        help="Où les membres atterrissent dans le composeur. Vingt personnes "
-             "qui se connaissent vont bien en « À » ; un groupe issu d'un "
-             "filtre large va en « Cci », sinon chaque destinataire voit "
-             "l'adresse de tous les autres.",
+        [("to", "To"), ("cc", "Cc"), ("bcc", "Bcc")],
+        string="Add to", default="to", required=True,
+        help="Where the members land in the composer. Twenty people who "
+             "know each other fit fine in \"To\"; a group from a broad "
+             "filter goes in \"Bcc\", otherwise each recipient sees "
+             "everyone else's address.",
     )
 
     proxy_ids = fields.One2many(
-        "res.partner", "bf_recipient_group_id", string="Fiche du groupe",
-        help="La fiche contact qui représente le groupe dans le composeur.",
+        "res.partner", "bf_recipient_group_id", string="Group record",
+        help="The contact record that represents the group in the composer.",
     )
     member_count = fields.Integer(
-        string="Membres", compute="_compute_member_count",
+        string="Members", compute="_compute_member_count",
     )
 
     _sql_constraints = [
         ("name_user_uniq", "unique(name, user_id)",
-         "Vous avez déjà un groupe de destinataires portant ce nom."),
+         "You already have a recipient group with this name."),
     ]
 
     # ------------------------------------------------------------------
@@ -170,12 +170,12 @@ class BfRecipientGroup(models.Model):
             })
         except Exception as exc:
             raise ValidationError(_(
-                "Le filtre dynamique du groupe « %(nom)s » est illisible : "
+                "The dynamic filter of group \"%(nom)s\" is unreadable: "
                 "%(erreur)s", nom=self.name, erreur=exc))
         if not isinstance(domain, (list, tuple)):
             raise ValidationError(_(
-                "Le filtre dynamique du groupe « %(nom)s » doit être une "
-                "liste de conditions.", nom=self.name))
+                "The dynamic filter of group \"%(nom)s\" must be a list "
+                "of conditions.", nom=self.name))
         return list(domain)
 
     def _resolve_partners(self, enforce_cap=True):
@@ -205,10 +205,10 @@ class BfRecipientGroup(models.Model):
             maximum = self._max_recipients()
             if len(found) > maximum:
                 raise UserError(_(
-                    "Le groupe « %(nom)s » désigne %(nb)s destinataires, au-delà "
-                    "de la limite de %(max)s. Resserrez le filtre, ou passez par "
-                    "un envoi de masse (Marketing par courriel), qui écrit à "
-                    "chacun séparément.",
+                    "Group \"%(nom)s\" designates %(nb)s recipients, "
+                    "beyond the limit of %(max)s. Narrow the filter, or "
+                    "use a mass mailing (Email Marketing), which writes "
+                    "to each person separately.",
                     nom=", ".join(self.mapped("name")),
                     nb=len(found), max=maximum))
         return found
@@ -235,8 +235,8 @@ class BfRecipientGroup(models.Model):
                 self.env["res.partner"].search(domain, limit=1)
             except Exception as exc:
                 raise ValidationError(_(
-                    "Le filtre dynamique du groupe « %(nom)s » n'est pas un "
-                    "filtre valide sur les contacts : %(erreur)s",
+                    "The dynamic filter of group \"%(nom)s\" is not a "
+                    "valid filter on contacts: %(erreur)s",
                     nom=group.name, erreur=exc))
 
     @api.constrains("partner_ids")
@@ -252,8 +252,8 @@ class BfRecipientGroup(models.Model):
             nested = group.partner_ids.filtered("bf_recipient_group_id")
             if nested:
                 raise ValidationError(_(
-                    "Un groupe de destinataires ne peut pas contenir un autre "
-                    "groupe (%(noms)s).",
+                    "A recipient group cannot contain another group "
+                    "(%(noms)s).",
                     noms=", ".join(nested.mapped("display_name"))))
 
     # ------------------------------------------------------------------

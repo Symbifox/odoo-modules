@@ -84,7 +84,7 @@ class BfEmailOauth(models.AbstractModel):
     """
 
     _name = "bf.email.oauth"
-    _description = "OAuth 2.0 des comptes courriel"
+    _description = "Email account OAuth 2.0"
 
     # ------------------------------------------------------------------
     # Configuration d'instance
@@ -160,9 +160,9 @@ class BfEmailOauth(models.AbstractModel):
         identifiant, _secret = self._identifiants(fournisseur)
         if not fiche or not identifiant:
             raise UserError(_(
-                "L'authentification %(f)s n'est pas configurée sur cette "
-                "instance. Il manque l'inscription d'application et ses "
-                "identifiants dans les réglages.",
+                "%(f)s authentication is not configured on this instance. "
+                "The app registration and its credentials are missing "
+                "from the settings.",
                 f=(fiche or {}).get("libelle", fournisseur or "?")))
         params = {
             "client_id": identifiant,
@@ -199,7 +199,7 @@ class BfEmailOauth(models.AbstractModel):
         fiche = FOURNISSEURS_OAUTH.get(fournisseur)
         identifiant, secret = self._identifiants(fournisseur)
         if not fiche or not identifiant or not secret:
-            raise UserError(_("Fournisseur OAuth inconnu ou non configuré."))
+            raise UserError(_("Unknown or unconfigured OAuth provider."))
         donnees = dict(corps, client_id=identifiant, client_secret=secret)
         if fournisseur == "microsoft":
             # Microsoft veut le scope aussi au rafraîchissement, sinon il rend
@@ -209,7 +209,7 @@ class BfEmailOauth(models.AbstractModel):
         try:
             rep = requests.post(fiche["jeton"], data=donnees, timeout=DELAI_JETON)
         except requests.RequestException as exc:
-            raise UserError(_("Le serveur de jetons est injoignable : %s", exc)) from exc
+            raise UserError(_("The token server is unreachable: %s", exc)) from exc
         if not rep.ok:
             detail = ""
             try:
@@ -218,7 +218,7 @@ class BfEmailOauth(models.AbstractModel):
             except ValueError:
                 detail = (rep.text or "")[:200]
             raise UserError(_(
-                "Le fournisseur a refusé la demande de jeton (%(code)s) : %(d)s",
+                "The provider refused the token request (%(code)s): %(d)s",
                 code=rep.status_code, d=detail))
         charge = rep.json()
         return {

@@ -21,6 +21,8 @@ import socket
 import ssl
 from email.utils import parseaddr, parsedate_to_datetime
 
+from odoo.tools.translate import _
+
 _logger = logging.getLogger(__name__)
 
 
@@ -179,7 +181,7 @@ def hote_est_joignable(host):
 
 
 def open_connection(host, port, user, password=None, timeout=30, xoauth2=None,
-                    autoriser_hote_interne=False):
+                    autoriser_hote_interne=False, lang=None):
     """Open an authenticated IMAP4_SSL connection.
 
     Caller is responsible for ``logout()``. We deliberately do not return
@@ -195,11 +197,23 @@ def open_connection(host, port, user, password=None, timeout=30, xoauth2=None,
     if not autoriser_hote_interne:
         permis, motif = hote_est_joignable(host)
         if not permis:
-            raise ImapConnectionError(
-                f"IMAP refusé pour {host} : serveur {motif}. Un serveur de "
-                f"courriel doit être joignable sur l'Internet public."
-                if motif == "interne" else
-                f"IMAP refusé pour {host} : serveur {motif}.")
+            # 🔴 `lang` : la relève n'a pas de requête, et `_()` d'une
+            # fonction de module retombait sur l'anglais ; le refus se range
+            # dans `last_error`, que le TITULAIRE du compte lit. `_()` lit la
+            # langue dans une variable locale `context` du cadre appelant.
+            context = {"lang": lang} if lang else None  # noqa: F841 (lu par _())
+            # Montré à l'usager par les assistants (langue de la requête). Le
+            # motif reste une clé (« interne », « introuvable »…) : on ne le
+            # traduit pas, on choisit la phrase.
+            if motif == "interne":
+                message = _(
+                    "IMAP refused for %(host)s: internal server. A mail server "
+                    "must be reachable on the public Internet.", host=host)
+            elif motif == "introuvable":
+                message = _("IMAP refused for %(host)s: server not found.", host=host)
+            else:
+                message = _("IMAP refused for %(host)s: no server.", host=host)
+            raise ImapConnectionError(message)
     try:
         ctx = ssl.create_default_context()
         conn = imaplib.IMAP4_SSL(host, int(port), ssl_context=ctx, timeout=timeout)

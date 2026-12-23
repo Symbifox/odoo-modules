@@ -126,7 +126,7 @@ class TestPourrielAuTelephone(MobileApiCase):
     def test_un_envoi_est_refuse_avant_d_ouvrir_la_feuille(self):
         options = self.as_owner().mobile_report_options([self.outbound.id])
         self.assertFalse(options["ok"])
-        self.assertIn("envois", options["blocked"])
+        self.assertIn("are sent messages", options["blocked"])
         with self.assertRaises(UserError):
             self.as_owner().mobile_report([self.outbound.id])
 
@@ -155,7 +155,7 @@ class TestPourrielAuTelephone(MobileApiCase):
         self.spam.invalidate_recordset()
         self.assertTrue(retour["ok"])
         self.assertEqual(retour["ids"], self.spam.ids)
-        self.assertIn("Indésirables", retour["message"])
+        self.assertIn("moved to Junk", retour["message"])
         self.assertIn("counts", retour, "l'appli pose ses pastilles sur la réponse")
         self.assertEqual(fake.copied, [("211", "Junk")])
         self.assertEqual(self.spam.report_kind, "spam")
@@ -191,6 +191,7 @@ class TestPourrielAuTelephone(MobileApiCase):
                 [self.spam.id], authority_ids=[self.crtc.id])
         self.assertEqual(self.env["mail.scheduled.message"].search_count([]), avant)
         self.assertNotIn("plainte", retour["message"])
+        self.assertNotIn("complaint", retour["message"])
 
     def test_la_plainte_part_en_brouillon_sur_la_tache(self):
         projet = self._activer_plaintes()
@@ -198,7 +199,7 @@ class TestPourrielAuTelephone(MobileApiCase):
         with patch(f"{IMAP}.open_connection", return_value=fake):
             retour = self.as_owner().mobile_report(
                 [self.spam.id], authority_ids=[self.crtc.id])
-        self.assertIn("plainte", retour["message"])
+        self.assertIn("complaint(s) saved as drafts", retour["message"])
         brouillon = self.env["mail.scheduled.message"].search(
             [("model", "=", "project.task")], order="id desc", limit=1)
         self.assertTrue(brouillon.bf_is_draft,
@@ -226,7 +227,7 @@ class TestPourrielAuTelephone(MobileApiCase):
         # 🔴 Demandé et pas fait se DIT. Le compte rendu se taisait,
         # et l'appli l'affiche tel quel : la personne croyait l'expéditeur
         # bloqué.
-        self.assertIn("Aucune règle de blocage", retour["message"])
+        self.assertIn("No blocking rule", retour["message"])
         self.assertFalse(self.env["bf.email.rule"].search([
             ("user_id", "=", self.owner.id),
             ("name", "ilike", "promo@spam.test"),
@@ -279,6 +280,7 @@ class TestPourrielAuTelephone(MobileApiCase):
                          "une autorité d'hameçonnage ne porte pas plainte pour "
                          "un pourriel")
         self.assertNotIn("plainte", retour["message"])
+        self.assertNotIn("complaint", retour["message"])
 
     def test_un_lot_avec_des_autorites_ne_porte_aucune_plainte(self):
         """La règle « une plainte vise UN courriel » n'était
@@ -294,6 +296,7 @@ class TestPourrielAuTelephone(MobileApiCase):
         self.assertEqual(self.env["mail.scheduled.message"].search_count([]), avant,
                          "une plainte vise UN courriel, même par le téléphone")
         self.assertNotIn("plainte", retour["message"])
+        self.assertNotIn("complaint", retour["message"])
         lot.invalidate_recordset()
         self.assertEqual(set(lot.mapped("report_kind")), {"spam"},
                          "le lot, lui, est bien rangé")
@@ -365,7 +368,7 @@ class TestPourrielAuTelephone(MobileApiCase):
         self.assertTrue(brouillons)
         options = self.as_owner().mobile_report_options([self.spam.id])
         self.assertFalse(options["ok"])
-        self.assertIn("déjà signalés", options["blocked"])
+        self.assertIn("are already reported", options["blocked"])
         with self.assertRaises(UserError):
             self.as_owner().mobile_report(
                 [self.spam.id], authority_ids=[self.crtc.id])
@@ -471,14 +474,14 @@ class TestPourrielAuTelephone(MobileApiCase):
         self.spam.active = False
         options = self.as_owner().mobile_report_options([self.spam.id])
         self.assertFalse(options["ok"])
-        self.assertIn("ne sont plus dans la boîte", options["blocked"])
+        self.assertIn("are no longer in the inbox", options["blocked"])
         self.assertNotIn("authorities", options,
                          "un refus n'annonce aucune offre")
         avant = self.env["mail.scheduled.message"].search_count([])
         with self.assertRaises(UserError) as capture:
             self.as_owner().mobile_report([self.spam.id],
                                           authority_ids=[self.crtc.id])
-        self.assertIn("ne sont plus dans la boîte", str(capture.exception))
+        self.assertIn("are no longer in the inbox", str(capture.exception))
         self.assertEqual(self.env["mail.scheduled.message"].search_count([]),
                          avant, "aucune plainte sur un courriel hors de la boîte")
 
@@ -491,7 +494,7 @@ class TestPourrielAuTelephone(MobileApiCase):
         lot = self.spam | self.with_attachment
         options = self.as_owner().mobile_report_options(lot.ids)
         self.assertFalse(options["ok"])
-        self.assertIn("1 courriel(s)", options["blocked"])
+        self.assertIn("1 email(s) are no longer in the inbox", options["blocked"])
         with self.assertRaises(UserError):
             self.as_owner().mobile_report(lot.ids)
         lot.invalidate_recordset()
@@ -531,7 +534,7 @@ class TestPourrielAuTelephone(MobileApiCase):
         with patch(f"{IMAP}.open_connection", return_value=fake):
             with self.assertRaises(UserError) as capture:
                 fenetre.action_confirm()
-        self.assertIn("classés sur une fiche", str(capture.exception),
+        self.assertIn("are filed on a record", str(capture.exception),
                       "le refus est celui de la garde, au point d'action")
         self.spam.invalidate_recordset()
         self.assertFalse(self.spam.report_kind, "rien n'a été signalé")
@@ -594,6 +597,9 @@ class TestPourrielAuTelephone(MobileApiCase):
         self.assertNotIn("Aucune règle de blocage", message,
                          "la personne a dé-demandé le blocage : le compte rendu "
                          "n'a pas à parler d'un blocage refusé")
+        self.assertNotIn("No blocking rule", message,
+                         "la personne a dé-demandé le blocage : le compte rendu "
+                         "n'a pas à parler d'un blocage refusé")
         self.assertFalse(self.env["bf.email.rule"].search([
             ("user_id", "=", self.owner.id),
             ("name", "ilike", "promo@spam.test"),
@@ -623,7 +629,7 @@ class TestPourrielAuTelephone(MobileApiCase):
             ("user_id", "=", self.owner.id),
             ("recipe_key", "=", "bf_report_block"),
         ]), "aucune règle n'est possible sans adresse")
-        self.assertIn("sans adresse d'expéditeur lisible", retour["message"],
+        self.assertIn("without a readable sender address", retour["message"],
                       "demandé et pas fait se DIT, comme pour le hameçonnage")
 
     # -- un drapeau n'est pas une liste ----------------------
@@ -673,7 +679,7 @@ class TestPourrielAuTelephone(MobileApiCase):
             self.as_owner().mobile_report(
                 [self.spam.id],
                 authority_ids=list(range(1, MAX_BULK_IDS + 2)))
-        self.assertIn("Trop d'autorités", str(capture.exception))
+        self.assertIn("Too many authorities at once", str(capture.exception))
         self.assertEqual(self.env["mail.scheduled.message"].search_count([]),
                          avant)
         self.spam.invalidate_recordset()

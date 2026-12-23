@@ -29,7 +29,7 @@ def garder_proprietaire(records, vals, champ="user_id"):
             "bf_email_management.group_email_admin"):
         return
     raise AccessError(_(
-        "Cette fiche est personnelle : elle ne se donne pas à quelqu'un d'autre."))
+        "This record is personal: it cannot be given to someone else."))
 
 
 def garder_parent(records, vals, champ, modele):

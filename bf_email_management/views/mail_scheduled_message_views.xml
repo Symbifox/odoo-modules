@@ -8,32 +8,32 @@
         <field name="name">mail.scheduled.message.list</field>
         <field name="model">mail.scheduled.message</field>
         <field name="arch" type="xml">
-            <list string="Brouillons planifi&#233;s"
+            <list string="Scheduled drafts"
                   default_order="scheduled_date asc">
                 <field name="scheduled_date" widget="datetime"
-                       string="Envoi pr&#233;vu le"/>
+                       string="Scheduled for"/>
                 <field name="author_id"/>
                 <field name="subject"/>
-                <field name="record_name" string="Enregistrement"/>
-                <field name="model" optional="hide" string="Mod&#232;le"/>
+                <field name="record_name" string="Record"/>
+                <field name="model" optional="hide" string="Model"/>
                 <field name="res_id" optional="hide"/>
                 <field name="partner_ids" widget="many2many_tags"
-                       string="Destinataires" optional="show"/>
+                       string="Recipients" optional="show"/>
                 <field name="is_note" widget="boolean"
-                       string="Note interne" optional="hide"/>
+                       string="Internal note" optional="hide"/>
                 <field name="bf_is_draft" widget="boolean"
-                       string="Brouillon" optional="show"/>
+                       string="Draft" optional="show"/>
                 <field name="bf_citation_attendue" widget="boolean"
-                       string="Fil cit&#233; attendu" optional="hide"/>
+                       string="Quoted thread expected" optional="hide"/>
                 <button name="action_open_record"
                         type="object"
                         icon="fa-external-link"
-                        title="Ouvrir l'enregistrement"
+                        title="Open record"
                         invisible="not model or not res_id"/>
                 <button name="action_send_now"
                         type="object"
                         icon="fa-paper-plane"
-                        title="Envoyer maintenant"/>
+                        title="Send now"/>
             </list>
         </field>
     </record>
@@ -45,15 +45,15 @@
         <field name="name">mail.scheduled.message.form</field>
         <field name="model">mail.scheduled.message</field>
         <field name="arch" type="xml">
-            <form string="Brouillon planifi&#233;">
+            <form string="Scheduled draft">
                 <header>
                     <button name="action_send_now"
-                            string="Envoyer maintenant"
+                            string="Send now"
                             type="object"
                             class="btn-primary"
                             icon="fa-paper-plane"/>
                     <button name="action_open_record"
-                            string="Ouvrir l'enregistrement"
+                            string="Open record"
                             type="object"
                             class="btn-secondary"
                             icon="fa-external-link"
@@ -62,13 +62,13 @@
                 <sheet>
                     <div class="oe_title">
                         <h1>
-                            <field name="subject" placeholder="(sans objet)"/>
+                            <field name="subject" placeholder="(no subject)"/>
                         </h1>
                     </div>
                     <group>
                         <group>
                             <field name="scheduled_date"
-                                   string="Envoi pr&#233;vu le"/>
+                                   string="Scheduled for"/>
                             <field name="author_id"/>
                             <field name="is_note"/>
                             <field name="bf_is_draft"/>
@@ -80,15 +80,15 @@
                             <field name="res_id" readonly="1"/>
                         </group>
                     </group>
-                    <group string="Destinataires">
+                    <group string="Recipients">
                         <field name="partner_ids" widget="many2many_tags"
                                nolabel="1"/>
                     </group>
                     <notebook>
-                        <page string="Corps" name="body">
+                        <page string="Body" name="body">
                             <field name="body" nolabel="1"/>
                         </page>
-                        <page string="Pi&#232;ces jointes" name="attachments">
+                        <page string="Attachments" name="attachments">
                             <field name="attachment_ids" nolabel="1"
                                    widget="many2many_binary"/>
                         </page>
@@ -109,48 +109,48 @@
                 <field name="subject"/>
                 <field name="author_id"/>
                 <field name="partner_ids"/>
-                <field name="record_name" string="Enregistrement"/>
-                <field name="model" string="Mod&#232;le"/>
+                <field name="record_name" string="Record"/>
+                <field name="model" string="Model"/>
                 <separator/>
                 <filter name="filter_my_drafts"
-                        string="Mes brouillons"
+                        string="My drafts"
                         domain="[('author_id.user_ids', 'in', uid)]"/>
                 <filter name="filter_email"
-                        string="Courriels"
+                        string="Emails"
                         domain="[('is_note', '=', False)]"/>
                 <filter name="filter_note"
-                        string="Notes internes"
+                        string="Internal notes"
                         domain="[('is_note', '=', True)]"/>
                 <separator/>
                 <filter name="filter_citation_attendue"
-                        string="Fil cit&#233; attendu"
+                        string="Quoted thread expected"
                         domain="[('bf_citation_attendue', '=', True)]"/>
                 <separator/>
                 <filter name="filter_is_draft"
-                        string="Brouillons"
+                        string="Drafts"
                         domain="[('bf_is_draft', '=', True)]"/>
                 <filter name="filter_planned_send"
-                        string="Envois diff&#233;r&#233;s"
+                        string="Deferred sends"
                         domain="[('bf_is_draft', '=', False)]"/>
                 <separator/>
                 <filter name="filter_today"
-                        string="Aujourd'hui"
+                        string="Today"
                         domain="[('scheduled_date', '>=', context_today().strftime('%%Y-%%m-%%d')),
                                  ('scheduled_date', '&lt;', (context_today() + datetime.timedelta(days=1)).strftime('%%Y-%%m-%%d'))]"/>
                 <filter name="filter_week"
-                        string="7 prochains jours"
+                        string="Next 7 days"
                         domain="[('scheduled_date', '>=', context_today().strftime('%%Y-%%m-%%d')),
                                  ('scheduled_date', '&lt;', (context_today() + datetime.timedelta(days=7)).strftime('%%Y-%%m-%%d'))]"/>
                 <separator/>
-                <group expand="0" string="Grouper par">
+                <group expand="0" string="Group by">
                     <filter name="group_author"
-                            string="Auteur"
+                            string="Author"
                             context="{'group_by': 'author_id'}"/>
                     <filter name="group_model"
-                            string="Mod&#232;le"
+                            string="Model"
                             context="{'group_by': 'model'}"/>
                     <filter name="group_scheduled_day"
-                            string="Date d'envoi"
+                            string="Sent date"
                             context="{'group_by': 'scheduled_date:day'}"/>
                 </group>
             </search>
@@ -161,17 +161,17 @@
     <!-- ACTION                                                       -->
     <!-- ============================================================ -->
     <record id="action_mail_scheduled_message" model="ir.actions.act_window">
-        <field name="name">Brouillons planifi&#233;s</field>
+        <field name="name">Scheduled drafts</field>
         <field name="res_model">mail.scheduled.message</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="mail_scheduled_message_view_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Aucun brouillon planifi&#233;
+                No scheduled draft
             </p>
             <p>
-                Les courriels et notes plac&#233;s en envoi diff&#233;r&#233;
-                depuis n'importe quel chatter apparaissent ici.
+                Emails and notes scheduled for later sending
+                from any chatter appear here.
             </p>
         </field>
     </record>

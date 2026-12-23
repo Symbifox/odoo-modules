@@ -28,49 +28,48 @@ _logger = logging.getLogger(__name__)
 
 class BfEmailAccount(models.Model):
     _name = "bf.email.account"
-    _description = "Compte courriel IMAP"
+    _description = "IMAP email account"
     _order = "user_id, name"
     _rec_name = "name"
 
     name = fields.Char(
-        string="Nom",
+        string="Name",
         required=True,
-        help="Libellé affiché (ex. « Coordination », « Personnel »).",
+        help="Displayed label (e.g. \"Coordination\", \"Personal\").",
     )
     user_id = fields.Many2one(
         comodel_name="res.users",
-        string="Propriétaire",
+        string="Owner",
         required=True,
         index=True,
         default=lambda self: self.env.user,
         ondelete="cascade",
-        help="Seule cette personne voit les courriels ingérés "
-             "par ce compte. Aucun bypass admin.",
+        help="Only this person sees the emails ingested by this account. "
+             "No admin bypass.",
     )
-    active = fields.Boolean(string="Actif", default=True)
+    active = fields.Boolean(string="Active", default=True)
 
     # ------------------------------------------------------------------
     # Société et boîte propre
     # ------------------------------------------------------------------
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
-        help="Société à laquelle ce courrier appartient. Elle est estampillée "
-             "sur les lignes ingérées et donne sa couleur à la boîte dans la "
-             "colonne de gauche.\n\n"
-             "⚠️ Elle ne restreint PAS l'accès : les boîtes cohabitent, elles "
-             "ne se cachent pas l'une l'autre.",
+        help="Company this mail belongs to. It is stamped on ingested "
+             "rows and gives the mailbox its colour in the left-hand "
+             "column.\n\n⚠️ It does NOT restrict access: mailboxes sit "
+             "side by side, they do not hide one another.",
     )
     own_inbox = fields.Boolean(
-        string="Boîte de réception distincte",
+        string="Separate inbox",
         default=False,
-        help="Donne à ce compte sa propre entrée sous « Boîte de réception », "
-             "à la couleur de sa société.\n\n"
-             "La boîte parente reste l'union de tout : c'est elle qui porte le "
-             "compteur de la barre, et c'est là qu'atterrit le courrier né "
-             "dans Odoo, qui n'appartient à aucun compte. Décocher n'enlève "
-             "donc rien à personne, ça retire seulement une entrée du panneau.",
+        help="Gives this account its own entry under \"Inbox\", in its "
+             "company's colour.\n\nThe parent inbox remains the union of "
+             "everything: it carries the bar's counter, and it is where "
+             "mail born in Odoo lands, which belongs to no account. "
+             "Unticking therefore takes nothing away from anyone, it only "
+             "removes an entry from the panel.",
     )
 
 
@@ -108,64 +107,64 @@ class BfEmailAccount(models.Model):
     # IMAP credentials
     # ------------------------------------------------------------------
     host = fields.Char(
-        string="Serveur IMAP",
+        string="IMAP server",
         required=True,
-        help="Nom d'hôte du serveur IMAP (ex. imap.example.com).",
+        help="IMAP server hostname (e.g. imap.example.com).",
     )
     port = fields.Integer(
-        string="Port IMAP",
+        string="IMAP port",
         default=993,
         required=True,
-        help="993 pour IMAP4_SSL (recommandé). Aucun support STARTTLS.",
+        help="993 for IMAP4_SSL (recommended). No STARTTLS support.",
     )
     login = fields.Char(
-        string="Utilisateur IMAP",
+        string="IMAP user",
         required=True,
-        help="Adresse de connexion (ex. user@example.com).",
+        help="Login address (e.g. user@example.com).",
     )
     email_aliases = fields.Char(
-        string="Alias additionnels",
-        help="Adresses additionnelles considérées comme « moi » pour le calcul "
-             "de is_to_me / is_cc_to_me (catchall, alias, ancienne adresse). "
-             "Séparées par virgule ou point-virgule. Ex. : "
-             "hello@example.com, info@example.com",
+        string="Additional aliases",
+        help="Additional addresses considered as \"me\" when computing "
+             "is_to_me / is_cc_to_me (catchall, alias, old address). "
+             "Separated by comma or semicolon. E.g.: hello@example.com, "
+             "info@example.com",
     )
     password = fields.Char(
-        string="Mot de passe IMAP",
-        help="Mot de passe d'application. Stocké en clair dans la table "
-             "(visible uniquement au propriétaire via ir.rule).\n\n"
-             "Vide quand le compte s'authentifie par OAuth 2.0 : chez "
-             "Microsoft, aucun mot de passe n'est accepté.",
+        string="IMAP password",
+        help="App password. Stored in clear text in the table (visible "
+             "only to the owner via ir.rule).\n\nEmpty when the account "
+             "authenticates through OAuth 2.0: at Microsoft, no password "
+             "is accepted.",
     )
 
     # ------------------------------------------------------------------
     # Authentification
     # ------------------------------------------------------------------
     auth_mode = fields.Selection(
-        selection=[("password", "Mot de passe"), ("xoauth2", "OAuth 2.0")],
-        string="Authentification",
+        selection=[("password", "Password"), ("xoauth2", "OAuth 2.0")],
+        string="Authentication",
         default="password",
         required=True,
-        help="OAuth 2.0 est obligatoire chez Microsoft : "
-             "outlook.office365.com annonce AUTH=PLAIN et répond pourtant "
-             "« Basic authentication is disabled » à toute tentative.",
+        help="OAuth 2.0 is mandatory at Microsoft: outlook.office365.com "
+             "advertises AUTH=PLAIN and yet answers \"Basic "
+             "authentication is disabled\" to every attempt.",
     )
     oauth_provider = fields.Selection(
         selection=[("google", "Google"), ("microsoft", "Microsoft")],
-        string="Fournisseur OAuth",
+        string="OAuth provider",
     )
     # ⚠️ Ces trois champs ne portent PAS de `groups=` : ils tombent sous la
     # même règle d'enregistrement que le mot de passe IMAP qu'ils remplacent,
     # donc visibles du seul propriétaire. Les mettre en `base.group_system`,
     # comme le fait Odoo dans `google_gmail`, rendrait le geste impossible à
     # la personne concernée, qui est justement celle qui doit le faire.
-    oauth_refresh_token = fields.Char(string="Jeton de rafraîchissement", copy=False)
-    oauth_access_token = fields.Char(string="Jeton d'accès", copy=False)
-    oauth_expiration = fields.Integer(string="Expiration du jeton", copy=False)
+    oauth_refresh_token = fields.Char(string="Refresh token", copy=False)
+    oauth_access_token = fields.Char(string="Access token", copy=False)
+    oauth_expiration = fields.Integer(string="Token expiry", copy=False)
     oauth_lie = fields.Boolean(
-        string="Compte lié", compute="_compute_oauth_lie", store=False,
-        help="Vrai quand le consentement a été donné et que le jeton de "
-             "rafraîchissement est en main.",
+        string="Linked account", compute="_compute_oauth_lie", store=False,
+        help="True when consent has been given and the refresh token is "
+             "in hand.",
     )
 
     @api.depends("oauth_refresh_token")
@@ -180,13 +179,13 @@ class BfEmailAccount(models.Model):
             if compte.auth_mode == "password":
                 if not compte.password:
                     raise exceptions.ValidationError(_(
-                        "Le compte « %s » n'a pas de mot de passe. Chez "
-                        "Google, Yahoo et Apple, c'est un mot de passe "
-                        "d'application qu'il faut, pas celui du compte.",
+                        "Account \"%s\" has no password. With Google, "
+                        "Yahoo and Apple, an app password is required, "
+                        "not the account password.",
                         compte.name or ""))
             elif not compte.oauth_provider:
                 raise exceptions.ValidationError(_(
-                    "Le compte « %s » est en OAuth 2.0 sans fournisseur.",
+                    "Account \"%s\" uses OAuth 2.0 without a provider.",
                     compte.name or ""))
 
     def _jeton_acces(self):
@@ -201,8 +200,8 @@ class BfEmailAccount(models.Model):
             return False
         if not self.oauth_refresh_token:
             raise exceptions.UserError(_(
-                "Le compte « %s » n'a pas encore été lié à son fournisseur. "
-                "Ouvrez-le et lancez « Lier le compte ».", self.name or ""))
+                "Account \"%s\" has not been linked to its provider yet. "
+                "Open it and run \"Link the account\".", self.name or ""))
         marge = self.env["bf.email.oauth"]
         if (self.oauth_access_token
                 and self.oauth_expiration > int(time.time()) + 120):
@@ -297,7 +296,7 @@ class BfEmailAccount(models.Model):
         self.ensure_one()
         if not self.active:
             raise bf_email_imap.ImapConnectionError(_(
-                "Le compte « %s » est désactivé : Odoo ne s'y connecte plus.",
+                "Account \"%s\" is disabled: Odoo no longer connects to it.",
                 self.display_name,
             ))
         extra = {}
@@ -317,6 +316,10 @@ class BfEmailAccount(models.Model):
         if self.env["ir.config_parameter"].sudo().get_param(
                 "bf_email.autoriser_hotes_internes") in ("1", "True", "true"):
             extra["autoriser_hote_interne"] = True
+        # Un refus se range dans `last_error`, lu par le titulaire : sa langue,
+        # même depuis la relève planifiée qui n'a pas de requête.
+        if self.user_id.lang:
+            extra["lang"] = self.user_id.lang
         return bf_email_imap.open_connection(
             self.host, self.port, self.login, self.password,
             timeout=timeout, **extra,
@@ -329,34 +332,35 @@ class BfEmailAccount(models.Model):
     # courriel. Un dossier à part, pas l'INBOX : le but est d'archiver sans
     # faire sonner. Vide, le dépôt vise « Odoo ».
     bf_depot_imap_folder = fields.Char(
-        string="Dossier des avis Odoo",
+        string="Odoo notices folder",
         default="Odoo",
-        help="Dossier IMAP où ranger les avis Odoo quand vous avez demandé "
-             "qu'ils soient rangés dans votre boîte. Créé s'il n'existe pas.")
+        help="IMAP folder where Odoo notices are filed when you asked for "
+             "them to be filed in your mailbox. Created if it does not "
+             "exist.")
 
     archive_folder = fields.Char(
-        string="Dossier d'archives IMAP",
+        string="IMAP archive folder",
         default="Archives/{YYYY}",
-        help="Gabarit de dossier IMAP cible pour l'archivage bilatéral. "
-             "{YYYY} est remplacé par l'année du courriel.",
+        help="Target IMAP folder template for bilateral archiving. {YYYY} "
+             "is replaced by the email's year.",
     )
     batch_size = fields.Integer(
-        string="Taille de lot IMAP",
+        string="IMAP batch size",
         default=100,
-        help="Nombre de UIDs traités par exécution du cron de synchronisation.",
+        help="Number of UIDs processed per run of the sync cron.",
     )
     writeback_archive = fields.Boolean(
-        string="Archivage bilatéral",
+        string="Bilateral archiving",
         default=True,
-        help="Si activé, archiver une ligne dans Odoo COPY+EXPUNGE le "
-             "courriel sur le serveur IMAP vers le dossier configuré.",
+        help="If enabled, archiving a row in Odoo does a COPY+EXPUNGE of "
+             "the email on the IMAP server to the configured folder.",
     )
     auto_link_threshold_days = fields.Integer(
-        string="Auto-lien : fenêtre (jours)",
+        string="Auto-link: window (days)",
         default=14,
-        help="Le cron auto-link lie une ligne IMAP orpheline à la seule "
-             "tâche / ticket ouvert du contact si elle est postée dans "
-             "cette fenêtre (jours).",
+        help="The auto-link cron links an orphan IMAP row to the "
+             "contact's only open task / ticket if it is posted within "
+             "this window (days).",
     )
 
     # ------------------------------------------------------------------
@@ -367,69 +371,70 @@ class BfEmailAccount(models.Model):
     # finirait par la dire différemment.
     popup_mode = fields.Selection(
         selection=[
-            ("none", "Aucun avis"),
-            ("transient", "Avis éphémère"),
-            ("sticky", "Avis persistant"),
+            ("none", "No notice"),
+            ("transient", "Transient notice"),
+            ("sticky", "Sticky notice"),
         ],
-        string="Avis à l'arrivée",
+        string="Arrival notice",
         default="transient",
         required=True,
-        help="Ce que fait Odoo quand un courriel entre dans ce compte, dans "
-             "l'onglet ouvert.\n\n"
-             "Éphémère : le message passe et s'efface au bout de 8 secondes.\n"
-             "Persistant : il tient les 30 secondes pleines.\n"
-             "Aucun : rien ne s'affiche, le compteur de la barre suffit.\n\n"
-             "Aucun avis ne dépasse 30 secondes, toutes fenêtres confondues : "
-             "le décompte part de l'envoi par le serveur, pas de l'affichage.\n\n"
-             "L'avis ne sort pas du navigateur. La poussée vers le téléphone "
-             "est un transport distinct, avec son propre interrupteur.",
+        help="What Odoo does when an email comes into this account, in "
+             "the open tab.\n\nTransient: the message appears and fades "
+             "after 8 seconds.\nSticky: it stays the full 30 "
+             "seconds.\nNone: nothing is shown, the counter in the bar is "
+             "enough.\n\nNo notice lasts more than 30 seconds, across all "
+             "windows: the countdown starts when the server sends it, not "
+             "when it is displayed.\n\nThe notice does not leave the "
+             "browser. The push to the phone is a separate transport, "
+             "with its own switch.",
     )
     popup_sticky_folders = fields.Char(
-        string="Dossiers à avis persistant",
-        help="Dossiers IMAP dont l'arrivée tient les 30 secondes pleines "
-             "même quand le compte est en éphémère, séparés par des virgules. "
-             "Ex. : INBOX, Clients/Urgent.\n\n"
-             "Sans effet quand l'avis est à « Aucun » : ce champ resserre "
-             "l'attention, il ne rallume rien.",
+        string="Folders with sticky notices",
+        help="IMAP folders whose arrivals keep the full 30 seconds even "
+             "when the account is set to transient, separated by commas. "
+             "E.g.: INBOX, Clients/Urgent.\n\nNo effect when the notice "
+             "is set to \"None\": this field narrows attention, it does "
+             "not switch anything back on.",
     )
 
     popup_skip_bulk = fields.Boolean(
-        string="Taire les envois en masse",
+        string="Mute bulk mail",
         default=True,
-        help="Un courriel portant `List-Unsubscribe`, ou venu d'un domaine "
-             "d'envoi connu, reste dans la boîte de réception mais ne fait pas "
-             "surface à l'écran.\n\n"
-             "Mesuré sur une base réelle le 2026-09-09 : 947 des 4 230 entrants des "
-             "deux semaines précédentes portaient ce signal, soit 22,4 % des "
-             "avis. Une infolettre n'a jamais besoin d'interrompre.\n\n"
-             "Le critère est l'en-tête, pas la catégorie : `Marketing` se "
-             "corrige à la main et se tromperait sur un vrai client.",
+        help="An email carrying `List-Unsubscribe`, or coming from a "
+             "known sending domain, stays in the inbox but does not "
+             "surface on screen.\n\nMeasured on a real mailbox on 2026-09-09: "
+             "947 of the 4,230 incoming emails of the previous two weeks "
+             "carried this signal, i.e. 22.4% of notices. A newsletter "
+             "never needs to interrupt.\n\nThe criterion is the header, "
+             "not the category: `Marketing` is corrected by hand and "
+             "would be wrong about a real client.",
     )
     popup_color = fields.Selection(
         selection=[
-            ("blue", "Bleu"),
-            ("slate", "Ardoise"),
-            ("green", "Vert"),
-            ("violet", "Violet"),
-            ("amber", "Ambre"),
-            ("rose", "Rose"),
+            ("blue", "Blue"),
+            ("slate", "Slate"),
+            ("green", "Green"),
+            ("violet", "Purple"),
+            ("amber", "Amber"),
+            ("rose", "Pink"),
         ],
-        string="Couleur de l'avis",
-        help="La couleur de la barre à gauche de l'avis, pour reconnaître la "
-             "boîte d'arrivée d'un coup d'oeil sans lire le nom du compte.\n\n"
-             "Vide : la teinte neutre d'Odoo. Un report échu garde l'orange, "
-             "il passe devant la couleur du compte.",
+        string="Notice colour",
+        help="The colour of the bar on the left of the notice, to "
+             "recognize the receiving mailbox at a glance without reading "
+             "the account name.\n\nEmpty: Odoo's neutral tint. An expired "
+             "snooze keeps the orange, it takes precedence over the "
+             "account colour.",
     )
 
     popup_snooze_minutes = fields.Integer(
-        string="Report rapide (minutes)",
+        string="Quick snooze (minutes)",
         default=60,
-        help="Ce que fait le bouton « Reporter » de l'avis : le courriel sort "
-             "de la boîte pour ce nombre de minutes, puis y revient et "
-             "s'annonce de nouveau.\n\n"
-             "Un report plus long se choisit dans la boîte de réception, qui "
-             "offre l'assistant complet (ce soir, demain, lundi). L'avis, lui, "
-             "ne vit que trente secondes : il lui faut un geste unique.",
+        help="What the notice's \"Snooze\" button does: the email leaves "
+             "the inbox for this number of minutes, then comes back and "
+             "announces itself again.\n\nA longer snooze is chosen in the "
+             "inbox, which offers the full wizard (tonight, tomorrow, "
+             "Monday). The notice only lives thirty seconds: it needs a "
+             "single gesture.",
     )
 
     def _popup_sticky_folder_set(self):
@@ -449,9 +454,9 @@ class BfEmailAccount(models.Model):
     # ------------------------------------------------------------------
     # Watermarks (per-account, advanced by the cron after each batch)
     # ------------------------------------------------------------------
-    last_uid_inbox = fields.Integer(string="Dernier UID INBOX", default=0)
-    last_uid_sent = fields.Integer(string="Dernier UID Sent", default=0)
-    last_sync_date = fields.Datetime(string="Dernière synchro", readonly=True)
+    last_uid_inbox = fields.Integer(string="Last INBOX UID", default=0)
+    last_uid_sent = fields.Integer(string="Last Sent UID", default=0)
+    last_sync_date = fields.Datetime(string="Last sync", readonly=True)
 
     # ------------------------------------------------------------------
     # Cache de l'arborescence IMAP
@@ -462,13 +467,13 @@ class BfEmailAccount(models.Model):
     # la disponibilité du serveur de courriel. La liste des dossiers change
     # une fois par mois : on la garde ici.
     folder_cache = fields.Text(
-        string="Dossiers IMAP (cache)",
+        string="IMAP folders (cache)",
         readonly=True,
-        help="Dernière réponse LIST du serveur, en JSON. Rafraîchie à la "
-             "demande selon bf_email.folder_cache_minutes.",
+        help="Last LIST response from the server, as JSON. Refreshed on "
+             "demand according to bf_email.folder_cache_minutes.",
     )
     folder_cache_date = fields.Datetime(
-        string="Dossiers relevés le", readonly=True,
+        string="Folders fetched on", readonly=True,
     )
 
     # ------------------------------------------------------------------
@@ -476,21 +481,21 @@ class BfEmailAccount(models.Model):
     # ------------------------------------------------------------------
     state = fields.Selection(
         selection=[
-            ("draft", "Brouillon"),
-            ("connected", "Connecté"),
-            ("error", "Erreur"),
+            ("draft", "Draft"),
+            ("connected", "Connected"),
+            ("error", "Error"),
         ],
-        string="État",
+        string="Status",
         default="draft",
         readonly=True,
     )
-    last_error = fields.Text(string="Dernière erreur", readonly=True)
+    last_error = fields.Text(string="Last error", readonly=True)
 
     _sql_constraints = [
         (
             "user_login_uniq",
             "UNIQUE(user_id, login)",
-            "Ce compte IMAP existe déjà pour cet utilisateur.",
+            "This IMAP account already exists for this user.",
         ),
     ]
 
@@ -517,18 +522,18 @@ class BfEmailAccount(models.Model):
         except (socket.gaierror, OSError) as exc:
             self.write({"state": "error", "last_error": str(exc)})
             raise exceptions.UserError(_(
-                "Impossible de joindre %(host)s:%(port)s — %(err)s",
+                "Could not reach %(host)s:%(port)s — %(err)s",
                 host=self.host, port=self.port, err=exc,
             )) from exc
         except ssl.SSLError as exc:
             self.write({"state": "error", "last_error": str(exc)})
             raise exceptions.UserError(_(
-                "Erreur TLS : %(err)s", err=exc,
+                "TLS error: %(err)s", err=exc,
             )) from exc
         except Exception as exc:
             self.write({"state": "error", "last_error": str(exc)})
             raise exceptions.UserError(_(
-                "Échec de l'authentification IMAP : %(err)s", err=exc,
+                "IMAP authentication failed: %(err)s", err=exc,
             )) from exc
 
         try:
@@ -548,23 +553,22 @@ class BfEmailAccount(models.Model):
 
         folder_list = ", ".join(folders[:25])
         if len(folders) > 25:
-            folder_list += _(" (… +%(more)s autres)", more=len(folders) - 25)
+            folder_list += _(" (… +%(more)s more)", more=len(folders) - 25)
 
         message = _(
-            "Connexion réussie à %(host)s:%(port)s en tant que "
-            "%(user)s.\n\nINBOX : %(count)s messages.\n\n"
-            "Dossiers détectés (%(total)s) : %(folders)s"
+            "Connected to %(host)s:%(port)s as %(user)s.\n\nINBOX: "
+            "%(count)s messages.\n\nFolders found (%(total)s): %(folders)s"
         ) % {
             "host": self.host, "port": self.port, "user": self.login,
             "count": inbox_count, "total": len(folders),
-            "folders": folder_list or _("(aucun)"),
+            "folders": folder_list or _("(none)"),
         }
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
                 "type": "success",
-                "title": _("Connexion IMAP OK"),
+                "title": _("IMAP connection OK"),
                 "message": message,
                 "sticky": True,
             },
@@ -581,7 +585,7 @@ class BfEmailAccount(models.Model):
         self.ensure_one()
         if self.auth_mode != "xoauth2":
             raise exceptions.UserError(_(
-                "Ce compte s'authentifie par mot de passe."))
+                "This account authenticates with a password."))
         return {
             "type": "ir.actions.act_url",
             "target": "self",
@@ -597,8 +601,8 @@ class BfEmailAccount(models.Model):
             "tag": "display_notification",
             "params": {
                 "type": "success",
-                "title": _("Synchronisation terminée"),
-                "message": _("Compte %(name)s synchronisé.", name=self.name),
+                "title": _("Synchronization complete"),
+                "message": _("Account %(name)s synchronized.", name=self.name),
                 "sticky": False,
             },
         }
@@ -743,8 +747,8 @@ class BfEmailAccount(models.Model):
             "tag": "display_notification",
             "params": {
                 "type": "success",
-                "title": _("Dossiers relevés"),
-                "message": _("%(n)s dossier(s) IMAP au total.", n=total),
+                "title": _("Folders fetched"),
+                "message": _("%(n)s IMAP folder(s) in total.", n=total),
                 "sticky": False,
             },
         }

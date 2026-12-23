@@ -75,18 +75,19 @@ DEFAULT_CALENDAR_PATTERN = (
 
 class BfEmailAbsence(models.Model):
     _name = "bf.email.absence"
-    _description = "Réponse d'absence"
+    _description = "Out-of-office reply"
     _order = "is_template desc, date_from desc, id desc"
 
     name = fields.Char(
-        string="Motif",
+        string="Reason",
         required=True,
-        help="Pour vous, pas pour l'expéditeur : « Vacances d'été », "
-             "« Congrès ». Le message envoyé est celui des lignes ci-dessous.",
+        help="For you, not for the sender: \"Summer vacation\", "
+             "\"Conference\". The message sent is the one in the lines "
+             "below.",
     )
     user_id = fields.Many2one(
         comodel_name="res.users",
-        string="Personne absente",
+        string="Absent person",
         required=True,
         index=True,
         default=lambda self: self.env.user,
@@ -94,50 +95,50 @@ class BfEmailAbsence(models.Model):
     )
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
     )
-    active = fields.Boolean(string="Actif", default=True)
+    active = fields.Boolean(string="Active", default=True)
 
     is_template = fields.Boolean(
-        string="Message type",
-        help="Un message type n'envoie rien : il sert de patron. Une absence "
-             "détectée à l'agenda copie ses lignes, ce qui évite d'avoir à "
-             "rédiger un message chaque fois qu'on pose une journée.",
+        string="Template",
+        help="A template sends nothing: it serves as a model. An absence "
+             "detected in the calendar copies its lines, which saves "
+             "writing a message every time you take a day off.",
     )
 
-    date_from = fields.Datetime(string="Du")
-    date_to = fields.Datetime(string="Au")
+    date_from = fields.Datetime(string="Start date")
+    date_to = fields.Datetime(string="End date")
     state = fields.Selection(
         selection=[
-            ("template", "Message type"),
-            ("planned", "À venir"),
-            ("running", "En cours"),
-            ("over", "Terminée"),
-            ("off", "Désactivée"),
+            ("template", "Template"),
+            ("planned", "Upcoming"),
+            ("running", "In progress"),
+            ("over", "Ended"),
+            ("off", "Off"),
         ],
-        string="État",
+        string="Status",
         compute="_compute_state",
         search="_search_state",
     )
 
     source = fields.Selection(
         selection=[
-            ("manual", "Saisie à la main"),
-            ("calendar", "Détectée à l'agenda"),
+            ("manual", "Entered by hand"),
+            ("calendar", "Detected in the calendar"),
         ],
-        string="Origine",
+        string="Origin",
         default="manual",
         required=True,
         readonly=True,
     )
     calendar_event_id = fields.Many2one(
         comodel_name="calendar.event",
-        string="Événement d'agenda",
+        string="Calendar event",
         ondelete="set null",
         readonly=True,
-        help="L'événement qui a créé cette absence. La déplacer à l'agenda "
-             "déplace la période ; la supprimer désactive l'absence.",
+        help="The event that created this absence. Moving it in the "
+             "calendar moves the period; deleting it disables the absence.",
     )
 
     reply_ids = fields.One2many(
@@ -148,45 +149,46 @@ class BfEmailAbsence(models.Model):
     )
     delegate_user_id = fields.Many2one(
         comodel_name="res.users",
-        string="Relève",
-        help="La personne à qui s'adresser pendant l'absence. Son nom et son "
-             "adresse sont disponibles dans le message par les marqueurs "
-             "{releve} et {releve_courriel}.",
+        string="Delegate",
+        help="The person to contact during the absence. Their name and "
+             "address are available in the message through the {releve} "
+             "and {releve_courriel} markers.",
     )
     route_to_delegate = fields.Boolean(
-        string="Confier les courriels à la relève",
-        help="La fiche passe dans la boîte de la relève, en plus du message "
-             "envoyé à l'expéditeur. Sans cette case, la relève est nommée "
-             "mais ne reçoit rien.",
+        string="Hand emails to the delegate",
+        help="The record goes to the delegate's inbox, in addition to the "
+             "message sent to the sender. Without this box, the delegate "
+             "is named but receives nothing.",
     )
     include_booking_links = fields.Boolean(
-        string="Joindre mes liens rapides",
+        string="Attach my quick links",
         default=True,
-        help="Ajoute vos liens de signature (prise de rendez-vous, dépôt de "
-             "fichier) sous le message. Utile : « je reviens le 3, prenez "
-             "rendez-vous ici » évite un aller-retour.",
+        help="Adds your signature links (booking, file drop) below the "
+             "message. Useful: \"I'm back on the 3rd, book a time here\" "
+             "saves a round trip.",
     )
     cooldown_days = fields.Integer(
-        string="Une réponse par expéditeur tous les",
+        string="One reply per sender every",
         default=DEFAULT_COOLDOWN_DAYS,
-        help="En jours. La RFC 3834 recommande 7. Gmail utilise 4, Zimbra 7. "
-             "Zéro répondrait à chaque message, ce que la norme interdit.",
+        help="In days. RFC 3834 recommends 7. Gmail uses 4, Zimbra 7. "
+             "Zero would reply to every message, which the standard "
+             "forbids.",
     )
     decline_meetings = fields.Boolean(
-        string="Refuser les invitations reçues pendant l'absence",
-        help="Marque votre participation comme refusée pour les invitations "
-             "dont la date tombe dans la période. L'événement n'est jamais "
-             "modifié ni supprimé — seule votre réponse l'est.",
+        string="Decline invitations received during the absence",
+        help="Marks your attendance as declined for invitations whose "
+             "date falls within the period. The event is never modified "
+             "or deleted — only your answer is.",
     )
 
     log_ids = fields.One2many(
         comodel_name="bf.email.auto.log",
         inverse_name="absence_id",
-        string="Journal",
+        string="Log",
         readonly=True,
     )
     log_count = fields.Integer(
-        string="Réponses envoyées", compute="_compute_log_count")
+        string="Replies sent", compute="_compute_log_count")
 
     # ------------------------------------------------------------------
     # Computes
@@ -220,7 +222,7 @@ class BfEmailAbsence(models.Model):
         without anything touching the row.
         """
         if operator not in ("=", "!=", "in", "not in"):
-            raise ValidationError(_("Filtre non pris en charge sur l'état."))
+            raise ValidationError(_("Unsupported filter on the status."))
         wanted = value if isinstance(value, (list, tuple)) else [value]
         matching = self.with_context(active_test=False).search([]).filtered(
             lambda a: a.state in wanted)
@@ -247,25 +249,25 @@ class BfEmailAbsence(models.Model):
             if absence.is_template:
                 if absence.date_from or absence.date_to:
                     raise ValidationError(_(
-                        "Un message type n'a pas de dates : il sert de patron "
-                        "à des absences qui, elles, en ont."))
+                        "A template has no dates: it serves as a model "
+                        "for absences, which do have them."))
                 continue
             if not absence.date_from or not absence.date_to:
                 raise ValidationError(_(
-                    "Une absence a besoin d'une date de début et d'une date "
-                    "de fin. Sans date de fin, personne ne l'éteint."))
+                    "An absence needs a start date and an end date. "
+                    "Without an end date, nobody turns it off."))
             if absence.date_to <= absence.date_from:
                 raise ValidationError(_(
-                    "La fin de l'absence précède son début."))
+                    "The end of the absence is before its start."))
 
     @api.constrains("cooldown_days")
     def _check_cooldown(self):
         for absence in self:
             if not absence.is_template and absence.cooldown_days < 1:
                 raise ValidationError(_(
-                    "Répondre plus d'une fois par jour au même expéditeur "
-                    "contredit la RFC 3834, qui recommande sept jours. "
-                    "Minimum accepté : 1."))
+                    "Replying more than once a day to the same sender "
+                    "contradicts RFC 3834, which recommends seven days. "
+                    "Minimum accepted: 1."))
 
     @api.constrains("user_id", "date_from", "date_to", "is_template", "active")
     def _check_no_overlap(self):
@@ -282,9 +284,9 @@ class BfEmailAbsence(models.Model):
             ], limit=1)
             if clash:
                 raise ValidationError(_(
-                    "Cette période chevauche « %(other)s » (%(start)s → "
-                    "%(end)s). Deux absences actives au même instant se "
-                    "disputeraient la réponse.",
+                    "This period overlaps \"%(other)s\" (%(start)s → "
+                    "%(end)s). Two out-of-office periods active at the "
+                    "same time would compete for the reply.",
                     other=clash.name, start=clash.date_from,
                     end=clash.date_to,
                 ))
@@ -305,7 +307,7 @@ class BfEmailAbsence(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Réponses d'absence — %s", self.name),
+            "name": _("Out-of-office replies — %s", self.name),
             "res_model": "bf.email.auto.log",
             "view_mode": "list,form",
             "domain": [("absence_id", "=", self.id)],
@@ -316,7 +318,7 @@ class BfEmailAbsence(models.Model):
         self.ensure_one()
         return {
             "type": "ir.actions.act_window",
-            "name": _("Aperçu de la réponse"),
+            "name": _("Reply preview"),
             "res_model": "bf.email.absence.preview",
             "view_mode": "form",
             "target": "new",
@@ -350,6 +352,9 @@ class BfEmailAbsence(models.Model):
         self.ensure_one()
         Log = self.env["bf.email.auto.log"]
         headers = record.raw_headers or ""
+        # Le motif s'inscrit au journal, souvent depuis la relève (cron, sans
+        # langue) : il est rédigé dans la langue du propriétaire, qui le lira.
+        env = self.with_context(lang=self.user_id.lang or self.env.lang).env
 
         # Le mode test est refusé dans `_send`, pas ici : cette méthode répond
         # « pourquoi ce message est-il sans réponse », et tourner sous une
@@ -357,19 +362,19 @@ class BfEmailAbsence(models.Model):
         # la garde masquait toutes les autres et chaque test de garde lisait
         # « mode test » au lieu du motif qu'il vérifiait.
         if record.direction != "in":
-            return "courriel sortant"
+            return env._("outgoing email")
         if not record.email_from:
-            return "aucun expéditeur"
+            return env._("no sender")
 
         auto = re.search(r"^Auto-Submitted:\s*([^\r\n;]+)", headers,
                          re.IGNORECASE | re.MULTILINE)
         if auto and auto.group(1).strip().lower() != "no":
-            return "message automatique (Auto-Submitted: %s)" % (
-                auto.group(1).strip())
+            return env._("automatic message (Auto-Submitted: %s)",
+                         auto.group(1).strip())
 
         if re.search(r"^List-(Id|Unsubscribe|Post|Help|Archive|Owner):",
                      headers, re.IGNORECASE | re.MULTILINE):
-            return "message de liste (en-tête List-*)"
+            return env._("list message (List-* header)")
 
         precedence = re.search(r"^Precedence:\s*([^\r\n]+)", headers,
                                re.IGNORECASE | re.MULTILINE)
@@ -380,35 +385,35 @@ class BfEmailAbsence(models.Model):
         return_path = re.search(r"^Return-Path:\s*<\s*>", headers,
                                 re.IGNORECASE | re.MULTILINE)
         if return_path:
-            return "retour nul (rebond ou notification de service)"
+            return env._("null return path (bounce or service notification)")
 
         sender = Log._normalize(record.email_from)
         local = sender.split("@", 1)[0] if "@" in sender else sender
         if _ROBOT_LOCALPART.match(local):
-            return "adresse de service (%s)" % local
+            return env._("service address (%s)", local)
 
         if record.is_bulk:
-            return "envoi de masse"
+            return env._("bulk mailing")
 
         # RFC 3834 §3.2: a valid address for the recipient must appear
         # explicitly in a recipient field. Bcc and list traffic are exactly
         # what this excludes, and they are the traffic that loops.
         if not (record.is_to_me or record.is_cc_to_me):
-            return "je ne suis ni dans « À » ni dans « Cc »"
+            return env._("I am in neither \"To\" nor \"Cc\"")
 
         own = self.env["bf.email"]._get_self_addresses(user=self.user_id)
         if sender in own:
-            return "expéditeur = moi-même"
+            return env._("sender = myself")
 
         cutoff = fields.Datetime.subtract(
             fields.Datetime.now(), days=max(1, self.cooldown_days))
         if Log._replied_since(self.user_id, record.email_from, cutoff):
-            return "déjà répondu à cette adresse depuis %s jours" % (
-                self.cooldown_days)
+            return env._("already replied to this address in the last %s days",
+                         self.cooldown_days)
 
         cap = self._daily_cap()
         if cap and self._sent_today() >= cap:
-            return "plafond quotidien atteint (%s)" % cap
+            return env._("daily cap reached (%s)", cap)
         return False
 
     def _daily_cap(self):
@@ -536,10 +541,12 @@ class BfEmailAbsence(models.Model):
         """Answer ``record``. Returns the mail.mail, or an empty set."""
         self.ensure_one()
         Log = self.env["bf.email.auto.log"]
+        # Motifs du journal dans la langue du propriétaire (voir `_blocked_reason`).
+        env = self.with_context(lang=self.user_id.lang or self.env.lang).env
 
         if Log._test_mode():
             Log._log(record, record.email_from or "?", "skipped",
-                     kind="absence", reason="mode test : aucun envoi",
+                     kind="absence", reason=env._("test mode: nothing sent"),
                      absence=self)
             return self.env["mail.mail"]
 
@@ -552,7 +559,7 @@ class BfEmailAbsence(models.Model):
         reply = self._pick_reply(record, ctx)
         if not reply:
             Log._log(record, record.email_from, "skipped", kind="absence",
-                     reason="aucun message ne vise cet expéditeur",
+                     reason=env._("no message targets this sender"),
                      absence=self)
             return self.env["mail.mail"]
 
@@ -561,11 +568,11 @@ class BfEmailAbsence(models.Model):
                      or owner.partner_id.email)
         if not from_addr:
             Log._log(record, record.email_from, "error", kind="absence",
-                     reason="aucune adresse d'expédition pour %s" % owner.name,
+                     reason=env._("no sending address for %s", owner.name),
                      absence=self)
             return self.env["mail.mail"]
 
-        subject = record.subject or _("(sans objet)")
+        subject = record.subject or _("(no subject)")
         if not subject.lower().startswith("auto:"):
             subject = "Auto: %s" % subject
 
@@ -789,7 +796,7 @@ class BfEmailAbsence(models.Model):
                         "bf.email.absence %s: période reprise de l'agenda "
                         "(%s → %s)", absence.id, start, stop)
                 continue
-            vals = dict(seed, name=event.name or _("Absence"), user_id=user.id, company_id=user.company_id.id, source="calendar", calendar_event_id=event.id, date_from=start, date_to=stop)
+            vals = dict(seed, name=event.name or self.with_context(lang=user.lang or self.env.lang).env._("Out of office"), user_id=user.id, company_id=user.company_id.id, source="calendar", calendar_event_id=event.id, date_from=start, date_to=stop)
             created = self.sudo().create(vals)
             touched += 1
             _logger.info(
@@ -870,33 +877,33 @@ class BfEmailAbsence(models.Model):
 
 class BfEmailAbsenceReply(models.Model):
     _name = "bf.email.absence.reply"
-    _description = "Message d'absence par audience"
+    _description = "Out-of-office message by audience"
     _order = "sequence, id"
 
     absence_id = fields.Many2one(
         comodel_name="bf.email.absence",
-        string="Absence",
+        string="Out of office",
         required=True,
         index=True,
         ondelete="cascade",
     )
-    sequence = fields.Integer(string="Séquence", default=10)
+    sequence = fields.Integer(string="Sequence", default=10)
     name = fields.Char(
         string="Audience",
         required=True,
-        help="Pour vous : « Clients », « Interne », « Tout le monde ».",
+        help="For you: \"Clients\", \"Internal\", \"Everyone\".",
     )
     condition_ids = fields.One2many(
         comodel_name="bf.email.rule.condition",
         inverse_name="absence_reply_id",
-        string="S'applique quand",
+        string="Applies when",
         copy=True,
-        help="Les mêmes conditions que les règles de routage. Sans "
-             "condition, ce message est celui que reçoit tout le monde que "
-             "les autres lignes n'ont pas attrapé.",
+        help="The same conditions as the routing rules. With no "
+             "condition, this message is the one received by everyone the "
+             "other lines did not catch.",
     )
     is_catch_all = fields.Boolean(
-        string="Message par défaut",
+        string="Default message",
         compute="_compute_is_catch_all",
         store=True,
     )
@@ -905,11 +912,11 @@ class BfEmailAbsenceReply(models.Model):
         required=True,
         translate=True,
         sanitize=True,
-        help="Marqueurs disponibles : {nom}, {retour}, {releve}, "
-             "{releve_courriel}, {motif}.\n\n"
-             "Le champ est traduisible : rédigez-le dans votre langue, puis "
-             "traduisez-le, et chaque correspondant reçoit la version de la "
-             "langue enregistrée sur sa fiche.",
+        help="Available markers: {nom}, {retour}, {releve}, "
+             "{releve_courriel}, {motif}.\n\nThe field is translatable: "
+             "write it in your language, then translate it, and each "
+             "correspondent receives the version in the language recorded "
+             "on their record.",
     )
 
     @api.depends("condition_ids")
@@ -930,8 +937,8 @@ class BfEmailAbsenceReply(models.Model):
             ])
             if twin:
                 raise ValidationError(_(
-                    "Deux messages sans condition : lequel serait le message "
-                    "par défaut ? Donnez une audience à l'un des deux."))
+                    "Two messages without a condition: which one would be "
+                    "the default message? Give an audience to one of them."))
 
     def _copy_vals(self):
         """Values to clone this line onto another absence."""

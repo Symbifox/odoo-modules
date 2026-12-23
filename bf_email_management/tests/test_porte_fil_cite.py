@@ -74,18 +74,38 @@ class TestPorteFilCite(TransactionCase):
     # Les refus
     # ------------------------------------------------------------------
     def test_sans_citation_la_porte_refuse(self):
-        brouillon = self._brouillon("<p>Merci.</p>" + SIGNATURE)
-        with self.assertRaises(UserError) as capture:
-            brouillon.post_message()
-        self.assertIn("ne porte pas le message cité", str(capture.exception))
-        message = str(capture.exception)
-        # Le refus dit quoi faire DANS L'INTERFACE : les deux issues y sont
-        # nommées, et aucun outil interne.
-        self.assertIn("Répondre à tous", message)
-        self.assertIn("« Fil cité attendu »", message)
-        for interne in ("scripts/", ".py", "python3", "MCP", "Claude"):
-            self.assertNotIn(interne, message,
-                             "le refus ne doit nommer aucun outil interne")
+        # Source anglaise : le refus se lit dans la langue du lecteur, et il nomme
+        # le geste et la case SOUS LE NOM QUE L'INTERFACE LEUR DONNE dans cette
+        # langue (en_US = source anglaise, fr_CA = catalogue).
+        attendus = {
+            "en_US": ("does not carry the quoted message", '"Reply all"',
+                      '"Quoted thread expected"', '"Re: question": no thread quoted'),
+            "fr_CA": ("ne porte pas le message cité", "« Répondre à tous »",
+                      "« Fil cité attendu »", "« Re: question » : aucun fil cité"),
+        }
+        self.env["res.lang"]._activate_lang("fr_CA")
+        champ = self.env["ir.model.fields"]._get(
+            "mail.scheduled.message", "bf_citation_attendue")
+        for lang, (refus, geste, case, motif) in attendus.items():
+            with self.subTest(lang=lang):
+                brouillon = self._brouillon(
+                    "<p>Merci.</p>" + SIGNATURE).with_context(lang=lang)
+                with self.assertRaises(UserError) as capture:
+                    brouillon.post_message()
+                message = str(capture.exception)
+                self.assertIn(refus, message)
+                # Le refus dit quoi faire DANS L'INTERFACE : les deux issues y
+                # sont nommées, et aucun outil interne.
+                self.assertIn(geste, message)
+                self.assertIn(case, message)
+                self.assertIn(champ.with_context(lang=lang).field_description, message,
+                              "la case se nomme comme au formulaire, dans cette langue")
+                for interne in ("scripts/", ".py", "python3", "MCP", "Claude"):
+                    self.assertNotIn(interne, message,
+                                     "le refus ne doit nommer aucun outil interne")
+                # La ligne du motif est une phrase entière de la langue du
+                # lecteur : gabarit ET motif traduits.
+                self.assertIn(motif, message)
 
     def test_citation_au_dessus_de_la_signature_refusee(self):
         """L'ordre compte : la citation va SOUS la signature, comme le ferait
@@ -94,7 +114,8 @@ class TestPorteFilCite(TransactionCase):
         brouillon = self._brouillon("<p>Merci.</p>" + CITATION + SIGNATURE)
         with self.assertRaises(UserError) as capture:
             brouillon.post_message()
-        self.assertIn("au-dessus de la signature", str(capture.exception))
+        self.assertIn("the first quoted thread is above the signature",
+                      str(capture.exception))
 
     def test_le_brouillon_refuse_reste_en_place(self):
         """Un refus ne doit pas consommer le brouillon.
@@ -109,7 +130,7 @@ class TestPorteFilCite(TransactionCase):
             brouillon.post_message()
         # 🔴 `AccessError` HÉRITE de `UserError` : viser le type seul laisserait
         # passer un refus d'ACL pour un refus de la porte. On vise la phrase.
-        self.assertIn("ne porte pas le message cité", str(capture.exception))
+        self.assertIn("does not carry the quoted message", str(capture.exception))
         self.assertTrue(
             self.env["mail.scheduled.message"].browse(identifiant).exists(),
             "le brouillon refusé a disparu")
@@ -190,7 +211,7 @@ class TestPorteFilCite(TransactionCase):
             [("model", "=", "res.partner"), ("res_id", "=", self.dossier.id)])
         with self.assertRaises(UserError) as capture:
             (valide | bloque).action_send_now()
-        self.assertIn("ne porte pas le message cité", str(capture.exception))
+        self.assertIn("does not carry the quoted message", str(capture.exception))
         self.assertEqual(
             self.env["mail.message"].search_count(
                 [("model", "=", "res.partner"), ("res_id", "=", self.dossier.id)]),
@@ -208,7 +229,7 @@ class TestPorteFilCite(TransactionCase):
             '<p>Merci.</p><p>&lt;div class="bf_citation"&gt;</p>' + SIGNATURE)
         with self.assertRaises(UserError) as capture:
             brouillon.post_message()
-        self.assertIn("aucun fil cité", str(capture.exception))
+        self.assertIn("no thread quoted in the body", str(capture.exception))
 
     def test_un_lot_dont_un_brouillon_est_d_un_autre_ne_poste_RIEN(self):
         """🔴 Le refus d'ACL du noyau se voit aussi AVANT le premier envoi.
@@ -242,7 +263,7 @@ class TestPorteFilCite(TransactionCase):
         lot = (mien | sien).with_user(autre)
         with self.assertRaises(UserError) as capture:
             lot.action_send_now()
-        self.assertIn("qu'un autre usager a", str(capture.exception))
+        self.assertIn("draft(s) created by another user", str(capture.exception))
         self.assertEqual(
             self.env["mail.message"].search_count(
                 [("model", "=", "res.partner"), ("res_id", "=", self.dossier.id)]),
@@ -262,7 +283,7 @@ class TestPorteFilCite(TransactionCase):
         with self.assertRaises(UserError) as capture:
             self.env["bf.email"].mobile_draft_save(
                 brouillon.id, body="Une phrase de plus.")
-        self.assertIn("effacerait", str(capture.exception))
+        self.assertIn("Editing it would erase the quote", str(capture.exception))
         self.assertTrue(
             self.env["mail.scheduled.message"].browse(brouillon.id)
             ._bf_lire_le_fil_cite(brouillon.body)[0],

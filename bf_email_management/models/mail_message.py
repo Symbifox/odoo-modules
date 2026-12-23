@@ -19,11 +19,12 @@ class MailMessage(models.Model):
     # non dans le contexte : `mail_post_defer` rejoue la notification plus tard,
     # sans le contexte de l'envoi. Voir `fil_de_reponse`.
     bf_references_reponse = fields.Char(
-        string="Fil de la réponse",
+        string="Reply thread",
         readonly=True,
         copy=False,
-        help="Message-ID du fil auquel ce message répond, du plus ancien au plus "
-             "récent ; le dernier est le courriel répondu (In-Reply-To).",
+        help="Message-IDs of the thread this message replies to, from "
+             "oldest to newest; the last one is the email replied to "
+             "(In-Reply-To).",
     )
 
     # ------------------------------------------------------------------
@@ -245,14 +246,14 @@ class MailMessage(models.Model):
         mirror = self._bf_resolve_mirror()
         if not mirror:
             return self._bf_chatter_notification(
-                _("Aucun courriel lié"),
-                _("Ce message n'a pas de courriel dans votre boîte."),
+                _("No linked email"),
+                _("This message has no email in your inbox."),
                 "warning",
             )
         mirror.action_archive()
         return self._bf_chatter_notification(
-            _("Traité"),
-            _("« %(subject)s » est sorti de votre boîte de réception.",
+            _("Handled"),
+            _("\"%(subject)s\" has left your inbox.",
               subject=mirror.subject or mirror.display_name),
         )
 
@@ -261,8 +262,8 @@ class MailMessage(models.Model):
         mirror = self._bf_resolve_mirror()
         if not mirror:
             return self._bf_chatter_notification(
-                _("Aucun courriel lié"),
-                _("Ce message n'a pas de courriel dans votre boîte."),
+                _("No linked email"),
+                _("This message has no email in your inbox."),
                 "warning",
             )
         return mirror.action_snooze()
@@ -272,14 +273,14 @@ class MailMessage(models.Model):
         mirror = self._bf_resolve_mirror(create_if_missing=False)
         if not mirror:
             return self._bf_chatter_notification(
-                _("Aucun courriel lié"),
-                _("Ce message n'a pas de courriel dans votre boîte."),
+                _("No linked email"),
+                _("This message has no email in your inbox."),
                 "warning",
             )
         mirror.action_unhandle()
         return self._bf_chatter_notification(
-            _("Remis en boîte"),
-            _("« %(subject)s » est de retour dans votre boîte de réception.",
+            _("Back in inbox"),
+            _("\"%(subject)s\" is back in your inbox.",
               subject=mirror.subject or mirror.display_name),
         )
 

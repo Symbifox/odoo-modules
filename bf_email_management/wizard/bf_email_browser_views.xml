@@ -5,42 +5,42 @@
         <field name="name">bf.email.browser.form</field>
         <field name="model">bf.email.browser</field>
         <field name="arch" type="xml">
-            <form string="Navigateur IMAP" create="false" delete="false">
+            <form string="IMAP browser" create="false" delete="false">
                 <header>
                     <button name="action_load_page"
-                            string="Charger / rafraîchir"
+                            string="Load / refresh"
                             type="object"
                             class="btn-primary"
                             icon="fa-folder-open-o"/>
                     <button name="action_refresh_folder_list"
-                            string="Lister les dossiers"
+                            string="List folders"
                             type="object"
                             icon="fa-list-ul"/>
                     <button name="action_prev_page"
-                            string="◀ Précédent"
+                            string="◀ Previous"
                             type="object"
                             invisible="page_offset == 0"/>
                     <button name="action_next_page"
-                            string="Suivant ▶"
+                            string="Next ▶"
                             type="object"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
-                        <h1>Navigateur IMAP — <field name="folder" readonly="1" class="oe_inline"/></h1>
+                        <h1>IMAP browser — <field name="folder" readonly="1" class="oe_inline"/></h1>
                         <div class="text-muted">
-                            Lecture seule. Tapez un dossier dans <em>Dossier</em>, cliquez <strong>Charger</strong>.
-                            Pour ingérer un message dans Odoo, utilisez le bouton <em>Ingérer</em> sur la ligne.
+                            Read only. Type a folder in <em>Folder</em>, click <strong>Load</strong>.
+                            To ingest a message into Odoo, use the <em>Ingest</em> button on the row.
                         </div>
                     </div>
                     <group>
-                        <group string="Dossier à explorer">
+                        <group string="Folder to explore">
                             <field name="account_id"/>
                             <field name="folder" placeholder="INBOX, Archives/2026, Trash, Junk…"/>
-                            <field name="folder_message_count" readonly="1" string="Total dans ce dossier"/>
+                            <field name="folder_message_count" readonly="1" string="Total in this folder"/>
                             <field name="page_offset" string="Position"/>
-                            <field name="page_size" string="Messages par page"/>
+                            <field name="page_size" string="Messages per page"/>
                         </group>
-                        <group string="Dossiers IMAP disponibles">
+                        <group string="Available IMAP folders">
                             <field name="available_folders" nolabel="1" readonly="1"
                                    widget="text"/>
                         </group>
@@ -55,23 +55,23 @@
                                     <field name="already_in_bf_email" widget="boolean_toggle"/>
                                     <button name="action_preview"
                                             type="object"
-                                            string="Aperçu"
+                                            string="Preview"
                                             icon="fa-eye"/>
                                     <button name="action_ingest"
                                             type="object"
-                                            string="Ingérer"
+                                            string="Ingest"
                                             icon="fa-sign-in"
                                             invisible="already_in_bf_email"/>
                                     <button name="action_ingest_and_reroute"
                                             type="object"
-                                            string="Ingérer + router"
+                                            string="Ingest + route"
                                             icon="fa-share"
                                             invisible="already_in_bf_email"/>
                                     <field name="uid" optional="hide"/>
                                 </list>
                             </field>
                         </page>
-                        <page string="Aperçu" name="preview" invisible="not preview_uid">
+                        <page string="Preview" name="preview" invisible="not preview_uid">
                             <group>
                                 <group>
                                     <field name="preview_subject" readonly="1"/>
@@ -86,7 +86,7 @@
                                            invisible="not preview_already_ingested"/>
                                 </group>
                             </group>
-                            <separator string="Corps"/>
+                            <separator string="Body"/>
                             <field name="preview_body_html" nolabel="1" readonly="1"/>
                         </page>
                     </notebook>
@@ -100,14 +100,14 @@
          keep upgrade transitions painless — Odoo refuses to switch models
          on an existing xml_id). -->
     <record id="action_bf_email_browser_owl" model="ir.actions.client">
-        <field name="name">Navigateur IMAP</field>
+        <field name="name">IMAP browser</field>
         <field name="tag">bf_email_browser</field>
     </record>
 
     <!-- Legacy TransientModel form (kept reachable via Settings → Technical
          → Actions for IMAP debugging). Menu now points at the OWL action. -->
     <record id="action_bf_email_browser" model="ir.actions.act_window">
-        <field name="name">Navigateur IMAP (diagnostic)</field>
+        <field name="name">IMAP browser (diagnostic)</field>
         <field name="res_model">bf.email.browser</field>
         <field name="view_mode">form</field>
         <field name="target">current</field>

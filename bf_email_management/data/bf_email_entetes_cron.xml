@@ -7,7 +7,7 @@
              cron rattrape celles de la semaine qu'il a manquées, par UID,
              500 au plus. Lecture seule côté serveur. -->
         <record id="ir_cron_rattraper_entetes" model="ir.cron">
-            <field name="name">Courriels : rattrapage des en-têtes</field>
+            <field name="name">Emails: header backfill</field>
             <field name="model_id" ref="model_bf_email"/>
             <field name="state">code</field>
             <field name="code">model._cron_rattraper_entetes()</field>

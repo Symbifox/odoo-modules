@@ -28,7 +28,7 @@ const SNOOZE_PRESETS = [
     { label: _t("5 min"), minutes: 5 },
     { label: _t("15 min"), minutes: 15 },
     { label: _t("1 h"), minutes: 60 },
-    { label: _t("Demain"), minutes: null, kind: "tomorrow_8" },
+    { label: _t("Tomorrow"), minutes: null, kind: "tomorrow_8" },
 ];
 
 // `bus.bus` rejoue jusqu'à 24 h de messages à la reconnexion : `_poll` avec un
@@ -213,7 +213,7 @@ export const bfCalendarNotificationService = {
             try {
                 await orm.call("calendar.attendee", "bf_snooze", [eventId], kwargs);
             } catch (e) {
-                notification.add(_t("Snooze a échoué"), { type: "danger" });
+                notification.add(_t("Snooze failed"), { type: "danger" });
                 throw e;
             }
             notificationRemove();
@@ -232,13 +232,13 @@ export const bfCalendarNotificationService = {
                     ),
             }));
             buttons.push({
-                name: _t("Autre…"),
+                name: _t("Other…"),
                 onClick: () => {
                     dialog.add(SnoozeOtherDialog, {
-                        title: _t("Reporter le rappel"),
-                        label: _t("Reporter de combien de minutes ?"),
-                        confirmLabel: _t("Reporter"),
-                        cancelLabel: _t("Annuler"),
+                        title: _t("Snooze the reminder"),
+                        label: _t("Snooze for how many minutes?"),
+                        confirmLabel: _t("Snooze"),
+                        cancelLabel: _t("Cancel"),
                         // Le dialogue s'est déjà fermé : l'erreur ne remonte
                         // plus à un gestionnaire d'événement, donc la retenir
                         // ici — le toast rouge l'a dite — plutôt que de laisser
@@ -259,7 +259,7 @@ export const bfCalendarNotificationService = {
                 // sur le geste le plus fréquent. Les reports passent en
                 // contour par la feuille de style, qui les reconnaît à leur
                 // classe grise (voir bf_calendar_reminder.scss).
-                name: _t("Vu"),
+                name: _t("Seen"),
                 primary: true,
                 onClick: async () => {
                     await orm.call("calendar.attendee", "bf_dismiss", [notif.event_id]);
@@ -268,7 +268,7 @@ export const bfCalendarNotificationService = {
                 },
             });
             buttons.push({
-                name: _t("Ouvrir"),
+                name: _t("Open event"),
                 onClick: async () => {
                     await action.doAction({
                         type: "ir.actions.act_window",

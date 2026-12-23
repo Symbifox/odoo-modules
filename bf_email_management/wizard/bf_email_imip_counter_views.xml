@@ -15,11 +15,11 @@
                     <field name="partstat" widget="radio" options="{'horizontal': true}"/>
                     <field name="start"/>
                     <field name="stop"/>
-                    <field name="note" placeholder="Optional: a few words for the organiser"/>
+                    <field name="note" placeholder="Optional: a few words for the organizer"/>
                 </group>
                 <footer>
                     <button name="action_send" type="object" string="Send the proposal" class="btn-primary"
-                            help="Email the organiser a proposal their calendar understands, and hold the time in yours."/>
+                            help="Email the organizer a proposal their calendar understands, and hold the time in yours."/>
                     <button string="Close" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
@@ -37,7 +37,7 @@
                 <button name="action_bf_imip_counter" type="object" icon="fa-clock-o"
                         string="Propose another time"
                         invisible="not x_imip_uid or not x_imip_organizer or not user_can_edit"
-                        help="Answer the organiser Maybe or No and propose another time, from Odoo."/>
+                        help="Answer the organizer Maybe or No and propose another time, from Odoo."/>
             </xpath>
         </field>
     </record>

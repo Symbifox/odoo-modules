@@ -20,19 +20,19 @@ _logger = logging.getLogger(__name__)
 
 class BfEmailGuessRoute(models.TransientModel):
     _name = "bf.email.guess.route"
-    _description = "Deviner et importer (bulk)"
+    _description = "Guess and import (bulk)"
 
     line_ids = fields.One2many(
         comodel_name="bf.email.guess.route.line",
         inverse_name="wizard_id",
-        string="Lignes",
+        string="Lines",
     )
     high_count = fields.Integer(
-        string="Confiance élevée",
+        string="High confidence",
         compute="_compute_counts",
     )
     none_count = fields.Integer(
-        string="À vérifier",
+        string="To check",
         compute="_compute_counts",
     )
     total_count = fields.Integer(
@@ -40,20 +40,20 @@ class BfEmailGuessRoute(models.TransientModel):
         compute="_compute_counts",
     )
     mark_replied = fields.Boolean(
-        string="Marquer comme répondu",
+        string="Mark as replied",
         default=False,
-        help="Applique « Répondu » aux entrants après routage.",
+        help="Applies \"Replied\" to inbound emails after routing.",
     )
     archive_after = fields.Boolean(
-        string="Traiter après routage",
+        string="Handle after routing",
         default=True,
-        help="Sort les lignes routées de la boîte de réception (Traité).",
+        help="Takes routed rows out of the inbox (Handled).",
     )
     state = fields.Selection(
-        [("draft", "À confirmer"), ("done", "Terminé")],
+        [("draft", "To confirm"), ("done", "Done")],
         default="draft",
     )
-    result_text = fields.Text(string="Résultat", readonly=True)
+    result_text = fields.Text(string="Result", readonly=True)
 
     @api.depends("line_ids", "line_ids.confidence", "line_ids.guessed_target")
     def _compute_counts(self):
@@ -78,8 +78,8 @@ class BfEmailGuessRoute(models.TransientModel):
         )
         if not bf_emails:
             raise exceptions.UserError(_(
-                "Aucune ligne IMAP-orpheline dans la sélection. "
-                "Filtre « Sans dossier » avant de lancer."
+                "No IMAP-orphan row in the selection. Filter on "
+                "\"Unfiled\" before running."
             ))
         Reroute = self.env["bf.email.reroute"].sudo()
         lines = []
@@ -134,14 +134,14 @@ class BfEmailGuessRoute(models.TransientModel):
                 failed += 1
                 errors.append(f"  • #{line.bf_email_id.id}: {exc}")
         parts = [
-            _("%(routed)s routé(s)") % {"routed": routed},
-            _("%(skipped)s ignoré(s) (aucune cible)") % {"skipped": skipped},
+            _("%(routed)s routed") % {"routed": routed},
+            _("%(skipped)s skipped (no target)") % {"skipped": skipped},
         ]
         if failed:
-            parts.append(_("%(failed)s en échec") % {"failed": failed})
+            parts.append(_("%(failed)s failed") % {"failed": failed})
         summary = " — ".join(parts)
         if errors:
-            summary += "\n\n" + _("Erreurs :") + "\n" + "\n".join(errors[:20])
+            summary += "\n\n" + _("Errors:") + "\n" + "\n".join(errors[:20])
         self.write({"state": "done", "result_text": summary})
         return {
             "type": "ir.actions.act_window",

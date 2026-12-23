@@ -133,7 +133,7 @@ class TestDestinatairesEnChaine(MobileHttpMixin, HttpCase):
                 erreur = self._refus_sans_trace(self._post("/compose", {
                     "to": valeur, "subject": "Mal formée", "body": "Bonjour.",
                 }, self._auth()))
-                self.assertIn(f"« {valeur} »", erreur)
+                self.assertIn(f'"{valeur}" is not a valid email address', erreur)
 
     def test_compose_une_virgule_en_queue_est_tolere(self):
         reponse = self._post("/compose", {
@@ -147,7 +147,7 @@ class TestDestinatairesEnChaine(MobileHttpMixin, HttpCase):
             "to": ["valide@test.invalid", "d"], "subject": "Mélange",
             "body": "Bonjour.",
         }, self._auth()))
-        self.assertIn("« d »", erreur)
+        self.assertIn('"d" is not a valid email address', erreur)
         self.assertFalse(self.env["mail.message"].sudo().search_count(
             [("subject", "=", "Mélange")]), "rien n'est parti")
 
@@ -192,7 +192,7 @@ class TestDestinatairesEnChaine(MobileHttpMixin, HttpCase):
                     "to": valeur, "subject": "Réparée", "body": "Bonjour.",
                 }, self._auth()))
                 attendu = valeur if isinstance(valeur, str) else valeur[0]
-                self.assertIn(f"« {attendu} »", erreur)
+                self.assertIn(f'"{attendu}" is not a valid email address', erreur)
 
     def test_compose_des_espaces_recolles_ne_visent_pas_une_autre_adresse(self):
         """``getaddresses`` recolle les espaces : « jean@client.c a » se lit
@@ -274,7 +274,7 @@ class TestDestinatairesEnChaine(MobileHttpMixin, HttpCase):
         erreur = self._refus_sans_trace(self._post("/compose", {
             "to": chaine, "subject": "Doublons", "body": "Bonjour.",
         }, self._auth()))
-        self.assertIn("Trop de destinataires", erreur)
+        self.assertIn("Too many recipients", erreur)
         recherches = []
         Partner = type(self.env["res.partner"])
         origine = Partner.search

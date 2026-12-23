@@ -3,7 +3,7 @@
     <data noupdate="1">
 
         <record id="ir_cron_sync_emails" model="ir.cron">
-            <field name="name">Courriels : synchronisation incr&#233;mentale</field>
+            <field name="name">Emails: incremental synchronization</field>
             <field name="model_id" ref="model_bf_email"/>
             <field name="state">code</field>
             <field name="code">model._cron_sync_emails()</field>

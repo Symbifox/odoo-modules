@@ -186,6 +186,12 @@ export class BfEmailPreviewListController extends ListController {
         ev.preventDefault();
     }
 
+    // Texte des gabarits par `_t` : un littéral dans une expression OWL
+    // (`t-esc="x or '…'"`) n'est jamais extrait au catalogue, il restait en français.
+    get noSubjectLabel() {
+        return _t("(no subject)");
+    }
+
     get previewPaneStyle() {
         const mode = this.previewState.mode;
         const size = this.previewState.size[mode] || DEFAULT_SIZE[mode];
@@ -456,14 +462,14 @@ export class BfEmailPreviewListController extends ListController {
 
     get previewRightTitle() {
         return this.previewState.mode === "right"
-            ? _t("Masquer le panneau de lecture")
-            : _t("Panneau de lecture à droite");
+            ? _t("Hide the reading pane")
+            : _t("Reading pane on the right");
     }
 
     get previewBottomTitle() {
         return this.previewState.mode === "bottom"
-            ? _t("Masquer le panneau de lecture")
-            : _t("Panneau de lecture en bas");
+            ? _t("Hide the reading pane")
+            : _t("Reading pane at the bottom");
     }
 
     get previewSrcdoc() {

@@ -7,7 +7,7 @@
           ``bf_email.forward_log_retention_days`` (180 by default).
         -->
         <record id="ir_cron_forward_log_prune" model="ir.cron">
-            <field name="name">Courriels : purger le journal des réacheminements</field>
+            <field name="name">Emails: prune the forwarding log</field>
             <field name="model_id" ref="model_bf_email_auto_log"/>
             <field name="state">code</field>
             <field name="code">model._cron_prune()</field>

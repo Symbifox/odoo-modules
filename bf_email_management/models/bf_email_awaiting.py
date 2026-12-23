@@ -39,20 +39,21 @@ class BfEmailAwaiting(models.Model):
     _inherit = "bf.email"
 
     is_awaiting_reply = fields.Boolean(
-        string="Relance à faire",
+        string="Follow-up due",
         default=False,
         index=True,
-        help="Le dernier message de ce fil est de nous, et personne n'a "
-             "répondu depuis. Posé par le cron, pas à la main.",
+        help="The last message of this thread is from us, and nobody has "
+             "replied since. Set by the cron, not by hand.",
     )
 
     awaiting_dismissed = fields.Boolean(
-        string="Pas de relance",
+        string="No follow-up",
         default=False,
         copy=False,
-        help="Ce message n'attend pas de réponse : posé par le geste « Pas de "
-             "relance » ou par « Traité ». Vaut pour CE message ; écrire de "
-             "nouveau dans le fil peut le ramener dans « Relance à faire ».",
+        help="This message is not waiting for a reply: set by the \"No "
+             "follow-up\" gesture or by \"Handled\". Applies to THIS "
+             "message; writing again in the thread can bring it back into "
+             "\"Follow-up due\".",
     )
 
     def _awaiting_last_rows(self):

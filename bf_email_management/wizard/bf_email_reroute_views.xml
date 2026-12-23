@@ -5,9 +5,9 @@
         <field name="name">bf.email.reroute.form</field>
         <field name="model">bf.email.reroute</field>
         <field name="arch" type="xml">
-            <form string="Importer dans un chatter">
+            <form string="Import into a chatter">
                 <group invisible="state != 'draft'">
-                    <group string="Courriel(s) sélectionné(s)">
+                    <group string="Selected email(s)">
                         <field name="bf_email_count"/>
                         <field name="sample_subject" readonly="1"
                                invisible="bf_email_count != 1"/>
@@ -18,23 +18,23 @@
                                readonly="1"
                                options="{'no_create': True}"/>
                     </group>
-                    <group string="Cible">
+                    <group string="Target">
                         <field name="target_reference"
                                widget="bf_chatter_target"
                                required="1"
-                               placeholder="Nom, numéro, task:22299, INV/2026/00017, ou URL Odoo…"/>
+                               placeholder="Name, number, task:22299, INV/2026/00017, or Odoo URL…"/>
                         <field name="mark_replied"/>
                         <field name="archive_after"/>
                     </group>
                     <div class="alert alert-info" role="alert" colspan="2">
-                        <p class="mb-1"><strong>Comment ça fonctionne :</strong></p>
+                        <p class="mb-1"><strong>How it works:</strong></p>
                         <ul class="mb-0">
-                            <li>Cherchez la fiche par son nom : le sélecteur balaie tous les modules d'un coup, sans qu'on ait à choisir le type d'objet.</li>
-                            <li>Un numéro (<code>22299</code>), un raccourci (<code>task:22299</code>), un nom de facture (<code>INV/2026/00017</code>) ou une URL Odoo collée se résolvent en fiche exacte, remontée en tête de liste.</li>
-                            <li>Le courriel est posté sur le chatter du dossier choisi avec son <code>Message-ID</code> d'origine.</li>
-                            <li>La ligne dans le module Courriels est mise à jour : elle passe de « IMAP orphelin » à « rattachée au chatter ».</li>
-                            <li>Les pièces jointes sont reconstruites et liées au dossier cible.</li>
-                            <li>Aucun nouveau courriel n'est envoyé : c'est un import interne uniquement.</li>
+                            <li>Search for the record by name: the picker scans every module at once, with no need to choose the object type.</li>
+                            <li>A number (<code>22299</code>), a shortcut (<code>task:22299</code>), an invoice name (<code>INV/2026/00017</code>) or a pasted Odoo URL resolve to the exact record, shown at the top of the list.</li>
+                            <li>The email is posted on the chosen record's chatter with its original <code>Message-ID</code>.</li>
+                            <li>The row in the Emails module is updated: it goes from "IMAP orphan" to "linked to the chatter".</li>
+                            <li>Attachments are rebuilt and linked to the target record.</li>
+                            <li>No new email is sent: this is an internal import only.</li>
                         </ul>
                     </div>
                 </group>
@@ -44,18 +44,18 @@
                 <field name="state" invisible="1"/>
                 <footer>
                     <button name="action_confirm"
-                            string="Importer"
+                            string="Import"
                             type="object"
                             class="btn-primary"
                             invisible="state != 'draft'"/>
-                    <button string="Fermer" special="cancel"/>
+                    <button string="Close" special="cancel"/>
                 </footer>
             </form>
         </field>
     </record>
 
     <record id="action_bf_email_reroute" model="ir.actions.act_window">
-        <field name="name">Importer dans un chatter</field>
+        <field name="name">Import into a chatter</field>
         <field name="res_model">bf.email.reroute</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
@@ -63,7 +63,7 @@
 
     <!-- Server action for bulk reroute from list view -->
     <record id="action_bf_email_reroute_bulk" model="ir.actions.server">
-        <field name="name">Importer dans un chatter</field>
+        <field name="name">Import into a chatter</field>
         <field name="model_id" ref="model_bf_email"/>
         <field name="binding_model_id" ref="model_bf_email"/>
         <field name="binding_view_types">list</field>

@@ -6,7 +6,7 @@ class ResPartner(models.Model):
     _inherit = "res.partner"
 
     bf_email_count = fields.Integer(
-        string="Courriels",
+        string="Emails",
         compute="_compute_bf_email_count",
         # `bf.email` est réservé aux internes. Sans cette garde, un
         # usager portail qui lit tous les champs d'une fiche prendrait une
@@ -52,11 +52,11 @@ class ResPartnerRecipientGroup(models.Model):
     _inherit = "res.partner"
 
     bf_recipient_group_id = fields.Many2one(
-        "bf.recipient.group", string="Groupe de destinataires",
+        "bf.recipient.group", string="Recipient group",
         ondelete="cascade", index=True, copy=False,
-        help="Renseigné sur la fiche qui représente un groupe. Une telle fiche "
-             "ne porte jamais d'adresse et se déplie en ses membres avant tout "
-             "envoi.",
+        help="Set on the record that represents a group. Such a record "
+             "never carries an address and expands into its members "
+             "before any send.",
     )
 
     @api.model

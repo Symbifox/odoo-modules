@@ -77,7 +77,7 @@ MAX_ADDRESS_CHARS = 512
 
 def _trop_de_destinataires(env):
     # `env._` et non `_` : hors d'une méthode, `_` ne trouve pas la langue.
-    return env._("Trop de destinataires (maximum %d depuis le téléphone).") \
+    return env._("Too many recipients (maximum %d from the phone).") \
         % MAX_RECIPIENTS
 
 
@@ -286,7 +286,7 @@ class BfEmailMobile(models.Model):
         if self.partner_id:
             return self.partner_id.display_name
         _name, addr = email.utils.parseaddr(self.email_from or "")
-        return addr or self.email_from or _("Nouveau courriel")
+        return addr or self.email_from or _("New email")
 
     @staticmethod
     def _ms(value):
@@ -515,7 +515,7 @@ class BfEmailMobile(models.Model):
             "all": ("true", []),
         }
         if name not in clauses:
-            raise UserError(_("Filtre inconnu : %s") % name)
+            raise UserError(_("Unknown filter: %s") % name)
         return clauses[name]
 
     @api.model
@@ -609,12 +609,12 @@ class BfEmailMobile(models.Model):
     def _thread_domain(self, thread_key):
         """Domain matching every row of a conversation."""
         if not thread_key:
-            raise UserError(_("Clé de fil manquante."))
+            raise UserError(_("Missing thread key."))
         if thread_key.startswith("id:"):
             try:
                 return [("id", "=", int(thread_key[3:]))]
             except ValueError:
-                raise UserError(_("Clé de fil invalide."))
+                raise UserError(_("Invalid thread key."))
         return [("thread_root_id", "=", thread_key)]
 
     @api.model
@@ -629,7 +629,7 @@ class BfEmailMobile(models.Model):
         domain = self._thread_domain(thread_key) + [("user_id", "=", self.env.uid)]
         records = self.search(domain, order="date asc, id asc")
         if not records:
-            raise UserError(_("Fil introuvable."))
+            raise UserError(_("Thread not found."))
         truncated = len(records) > MAX_THREAD_MESSAGES
         if truncated:
             records = records[-MAX_THREAD_MESSAGES:]
@@ -676,10 +676,10 @@ class BfEmailMobile(models.Model):
         try:
             email_id = int(email_id)
         except (TypeError, ValueError):
-            raise UserError(_("Courriel introuvable."))
+            raise UserError(_("Email not found."))
         rec = self.browse(email_id).exists()
         if not rec or rec.user_id.id != self.env.uid:
-            raise UserError(_("Courriel introuvable."))
+            raise UserError(_("Email not found."))
         return rec
 
     @api.model
@@ -687,7 +687,7 @@ class BfEmailMobile(models.Model):
         """Full payload for one message, and mark it read on the way out."""
         rec = self.browse(int(email_id)).exists()
         if not rec or rec.user_id.id != self.env.uid:
-            raise UserError(_("Courriel introuvable."))
+            raise UserError(_("Email not found."))
         # Mark first, serialize second: the other order hands the app a
         # payload still claiming status "new" for a row it just read, and the
         # list it refreshes from would disagree with the message it is showing.
@@ -816,8 +816,8 @@ class BfEmailMobile(models.Model):
             self.env.user).filtered(lambda i: i.id == wanted)
         if not identity:
             raise UserError(_(
-                "Cette adresse d'envoi n'est pas une des vôtres, ou n'est plus "
-                "vérifiée."))
+                "This sending address is not one of yours, or is no "
+                "longer verified."))
         return identity
 
     @api.model
@@ -832,15 +832,15 @@ class BfEmailMobile(models.Model):
         try:
             when = datetime.utcfromtimestamp(int(scheduled_ms) / 1000.0)
         except (TypeError, ValueError, OverflowError, OSError):
-            raise UserError(_("L'heure d'envoi programmée est illisible."))
+            raise UserError(_("The scheduled send time is unreadable."))
         now = fields.Datetime.now()
         if when < now + SCHEDULE_MIN_LEAD:
             raise UserError(_(
-                "L'heure d'envoi programmée est déjà passée. Choisissez une "
-                "heure plus tard, ou envoyez maintenant."))
+                "The scheduled send time has already passed. Choose a "
+                "later time, or send now."))
         if when > now + SCHEDULE_MAX_AHEAD:
             raise UserError(_(
-                "Un envoi ne se programme pas plus d'un an à l'avance."))
+                "A send cannot be scheduled more than a year ahead."))
         return when.replace(microsecond=0)
 
     # ------------------------------------------------------------------
@@ -877,7 +877,7 @@ class BfEmailMobile(models.Model):
         """
         self.ensure_one()
         if mode not in ("reply", "reply_all", "forward"):
-            raise UserError(_("Mode d'envoi inconnu : %s") % mode)
+            raise UserError(_("Unknown send mode: %s") % mode)
         to_pairs, cc_pairs = [], []
         if mode != "forward":
             to_pairs = self._mobile_reply_to_pairs()
@@ -1039,15 +1039,15 @@ class BfEmailMobile(models.Model):
             tonight = at(1, 18)
         days_ahead = (7 - local_now.weekday()) % 7 or 7
         return [
-            {"key": "1h", "label": _("Dans 1 heure"),
+            {"key": "1h", "label": _("In 1 hour"),
              "until_ms": self._ms(fields.Datetime.now() + timedelta(hours=1))},
-            {"key": "3h", "label": _("Dans 3 heures"),
+            {"key": "3h", "label": _("In 3 hours"),
              "until_ms": self._ms(fields.Datetime.now() + timedelta(hours=3))},
-            {"key": "tonight", "label": _("Ce soir (18 h)"),
+            {"key": "tonight", "label": _("Tonight (6 PM)"),
              "until_ms": self._ms(tonight)},
-            {"key": "tomorrow", "label": _("Demain matin (8 h)"),
+            {"key": "tomorrow", "label": _("Tomorrow morning (8 am)"),
              "until_ms": self._ms(at(1, 8))},
-            {"key": "nextweek", "label": _("Lundi prochain (8 h)"),
+            {"key": "nextweek", "label": _("Next Monday (8 AM)"),
              "until_ms": self._ms(at(days_ahead, 8))},
         ]
 
@@ -1071,27 +1071,27 @@ class BfEmailMobile(models.Model):
         # boîte et une plainte à une autorité derrière cette coercition.
         # Refusé aux deux niveaux : le drapeau nu et le drapeau dans la liste.
         if isinstance(email_ids, bool):
-            raise UserError(_("Liste de courriels invalide."))
+            raise UserError(_("Invalid email list."))
         if isinstance(email_ids, (int, str)):
             email_ids = [email_ids]
         if not isinstance(email_ids, (list, tuple)):
-            raise UserError(_("Liste de courriels invalide."))
+            raise UserError(_("Invalid email list."))
         if any(isinstance(i, bool) for i in email_ids):
-            raise UserError(_("Liste de courriels invalide."))
+            raise UserError(_("Invalid email list."))
         try:
             ids = [int(i) for i in email_ids]
         except (TypeError, ValueError):
-            raise UserError(_("Liste de courriels invalide."))
+            raise UserError(_("Invalid email list."))
         if not ids:
-            raise UserError(_("Aucun courriel visé."))
+            raise UserError(_("No email targeted."))
         if len(ids) > MAX_BULK_IDS:
             raise UserError(
-                _("Trop de courriels d'un coup (%(count)d, maximum %(max)d).")
+                _("Too many emails at once (%(count)d, maximum %(max)d).")
                 % {"count": len(ids), "max": MAX_BULK_IDS})
         records = self.browse(ids).exists()
         foreign = records.filtered(lambda r: r.user_id.id != self.env.uid)
         if foreign:
-            raise AccessError(_("Ces courriels appartiennent à un autre utilisateur."))
+            raise AccessError(_("These emails belong to another user."))
         return records
 
     def _mobile_non_lus_du_fil(self):
@@ -1448,12 +1448,12 @@ class BfEmailMobile(models.Model):
         records = self._mobile_browse(email_ids)
         if records.filtered(lambda r: r.res_model and r.res_id):
             raise UserError(_(
-                "Un courriel classé sur une fiche ne se supprime pas d'ici : "
-                "il appartient à son dossier."))
+                "An email filed on a record cannot be deleted from here: "
+                "it belongs to its folder."))
         if grouped and records._mobile_racines_classees():
             raise UserError(_(
-                "Un courriel de ce fil est classé sur une fiche : le fil ne se "
-                "supprime pas d'ici."))
+                "An email in this thread is filed on a record: the thread "
+                "cannot be deleted from here."))
         # Ce qui est EN BOÎTE seulement. Un message déjà traité (archivé,
         # reporté) garde son état : le jeter ne jetterait pas ses frères rangés
         # avec lui, la ligne reviendrait dans « Traités » ou « Reportés » avec le
@@ -1466,8 +1466,9 @@ class BfEmailMobile(models.Model):
             cibles |= records._mobile_fil_a_ranger()
         if not cibles:
             raise UserError(_(
-                "Rien n'est en boîte ici : un courriel archivé ou reporté se "
-                "remet d'abord en boîte pour être supprimé."))
+                "Nothing is in the inbox here: an archived or snoozed "
+                "email must first be moved back to the inbox to be "
+                "deleted."))
         etendus = cibles - records
         cibles.action_trash()
         # `action_trash` n'écrit pas l'heure : c'est elle qui permet à
@@ -1490,9 +1491,9 @@ class BfEmailMobile(models.Model):
             until = datetime.fromtimestamp(
                 int(until_ms) / 1000.0, tz=pytz.UTC).replace(tzinfo=None)
         except (TypeError, ValueError, OSError, OverflowError):
-            raise UserError(_("Date de report invalide."))
+            raise UserError(_("Invalid snooze date."))
         if until <= fields.Datetime.now():
-            raise UserError(_("La date de report doit être dans le futur."))
+            raise UserError(_("The snooze date must be in the future."))
         (records | etendus).write({
             "is_handled": True,
             "handled_at": fields.Datetime.now(),
@@ -1564,11 +1565,11 @@ class BfEmailMobile(models.Model):
             ("create_uid", "=", self.env.uid),
         ])
         if len(staged) != len(set(ids)):
-            raise UserError(_("Pièce jointe inconnue ou déjà envoyée."))
+            raise UserError(_("Unknown or already sent attachment."))
         total = sum(att.file_size or 0 for att in staged)
         if total > UPLOAD_TOTAL_MAX:
             raise UserError(
-                _("Les pièces jointes dépassent %d Mo au total.")
+                _("Attachments exceed %d MB in total.")
                 % (UPLOAD_TOTAL_MAX // (1024 * 1024)))
         staged.write({"res_model": target_model, "res_id": target_res_id})
         return staged.ids
@@ -1604,7 +1605,7 @@ class BfEmailMobile(models.Model):
             # A sanitizer that ate everything means the payload was entirely
             # markup we refuse; sending an empty message is not what was meant.
             if not re.sub(r"<[^>]+>|&nbsp;|\s", "", cleaned):
-                raise UserError(_("Le message est vide."))
+                raise UserError(_("The message is empty."))
             return cleaned
         return self._mobile_body_to_html(body)
 
@@ -1630,8 +1631,9 @@ class BfEmailMobile(models.Model):
         total = len(set(to_ids) | set(cc_ids))
         if total > MAX_RECIPIENTS:
             raise UserError(
-                _("Ce message viserait %(count)d destinataires (maximum %(max)d "
-                  "depuis le téléphone). Envoyez-le depuis Odoo si c'est voulu.")
+                _("This message would target %(count)d recipients "
+                  "(maximum %(max)d from the phone). Send it from Odoo if "
+                  "this is intended.")
                 % {"count": total, "max": MAX_RECIPIENTS})
 
     @api.model
@@ -1672,8 +1674,7 @@ class BfEmailMobile(models.Model):
             pairs = self._mobile_address_read_list(addresses)
         else:
             raise UserError(_(
-                "Les destinataires doivent être une liste d'adresses courriel "
-                "(reçu : %s).") % _json_court(addresses))
+                "Recipients must be a list of email addresses (received: %s).") % _json_court(addresses))
         for _nom, bare, recu in pairs:
             # 🔴 Non vide ne suffit pas : `email_normalize` RÉPARE ce qu'il lit.
             # « lise exemple@client.ca » lui donne « exemple@client.ca », une
@@ -1691,7 +1692,7 @@ class BfEmailMobile(models.Model):
                     or len(bare) > MAX_ADDRESS_CHARS
                     or not bare.isprintable() or bare not in recu):
                 raise UserError(
-                    _("« %s » n'est pas une adresse courriel valide.")
+                    _("\"%s\" is not a valid email address.")
                     % recu.strip()[:200])
         # Une adresse, une fois : la garde compte les adresses distinctes, et
         # c'est sur ces seules adresses que porte ensuite la résolution.
@@ -1748,10 +1749,9 @@ class BfEmailMobile(models.Model):
                 continue
             if not isinstance(raw, str):
                 raise UserError(_(
-                    "Chaque destinataire doit être une adresse courriel "
-                    "(reçu : %s).") % _json_court(raw))
+                    "Each recipient must be an email address (received: %s).") % _json_court(raw))
             if len(raw) > MAX_ADDRESS_CHARS:
-                raise UserError(_("Adresse trop longue : %s…") % raw[:80])
+                raise UserError(_("Address too long: %s…") % raw[:80])
             if not raw.strip():
                 continue
             try:
@@ -1915,7 +1915,7 @@ class BfEmailMobile(models.Model):
                     for _nom, bare in self._mobile_address_pairs(addresses)}
         if len(raw) > MAX_RECIPIENTS:
             raise UserError(
-                _("Trop de destinataires (maximum %d depuis le téléphone).")
+                _("Too many recipients (maximum %d from the phone).")
                 % MAX_RECIPIENTS)
 
     def mobile_reply(self, mode="reply", body="", to=None, cc=None,
@@ -1936,9 +1936,9 @@ class BfEmailMobile(models.Model):
         """
         self.ensure_one()
         if mode not in ("reply", "reply_all", "forward"):
-            raise UserError(_("Mode d'envoi inconnu : %s") % mode)
+            raise UserError(_("Unknown send mode: %s") % mode)
         if not (body or "").strip():
-            raise UserError(_("Le message est vide."))
+            raise UserError(_("The message is empty."))
         # Claimed before anything is sent: a replay of a send that already went
         # out must stop here, not produce a second copy for the correspondent.
         # ⚠️ AVANT l'heure programmée et l'adresse : un programmé rejoué après
@@ -1960,7 +1960,7 @@ class BfEmailMobile(models.Model):
             to_ids = self._mobile_partners_from_addresses(to)
             cc_ids = self._mobile_partners_from_addresses(cc)
         elif mode == "forward":
-            raise UserError(_("Un transfert exige au moins un destinataire."))
+            raise UserError(_("A forward requires at least one recipient."))
         elif mode == "reply_all":
             to_ids, cc_ids = self._build_reply_all_recipients()
             # Sans le pont du Cc, comme au poste et dans
@@ -1974,7 +1974,7 @@ class BfEmailMobile(models.Model):
         bcc_ids = [pid for pid in self._mobile_partners_from_addresses(bcc)
                    if pid not in to_ids and pid not in cc_ids]
         if not to_ids:
-            raise UserError(_("Aucun destinataire résolu."))
+            raise UserError(_("No recipient resolved."))
         self._guard_recipient_count(to_ids, cc_ids + bcc_ids)
 
         prefix = "Fwd:" if mode == "forward" else "Re:"
@@ -2027,7 +2027,7 @@ class BfEmailMobile(models.Model):
         la personne, comme « Nouveau courriel » au poste) et ``scheduled_ms``.
         """
         if not (body or "").strip():
-            raise UserError(_("Le message est vide."))
+            raise UserError(_("The message is empty."))
         Identity = self.env["bf.email.identity"]
         if not self.env["bf.email.mobile.send"]._claim(client_token):
             return {"ok": True, "duplicate": True}
@@ -2045,15 +2045,15 @@ class BfEmailMobile(models.Model):
         bcc_ids = [pid for pid in self._mobile_partners_from_addresses(bcc)
                    if pid not in to_ids and pid not in cc_ids]
         if not to_ids:
-            raise UserError(_("Aucun destinataire résolu."))
+            raise UserError(_("No recipient resolved."))
         self._guard_recipient_count(to_ids, cc_ids + bcc_ids)
 
         if res_model and res_id:
             if res_model not in ROUTABLE_MODELS:
-                raise UserError(_("Modèle non autorisé : %s") % res_model)
+                raise UserError(_("Model not allowed: %s") % res_model)
             target = self.env[res_model].browse(int(res_id)).exists()
             if not target:
-                raise UserError(_("Enregistrement cible introuvable."))
+                raise UserError(_("Target record not found."))
             # BOTH checks, like bf_email_reroute and bf_email_guess_route: the
             # record rule alone says nothing about model-level rights, and the
             # posting path runs through sudo.
@@ -2066,7 +2066,7 @@ class BfEmailMobile(models.Model):
         attachments = self._mobile_claim_uploads(
             device, attachment_ids, target_model, target_res_id) if device else []
         posted = self._mobile_post(
-            target_model, target_res_id, subject or _("(sans objet)"),
+            target_model, target_res_id, subject or _("(no subject)"),
             self._mobile_compose_body(body, body_is_html), to_ids, cc_ids,
             attachments, bcc_partner_ids=bcc_ids, identity=identity,
             scheduled_date=scheduled_date)
@@ -2101,7 +2101,7 @@ class BfEmailMobile(models.Model):
                 pass
         recipient = Partner.sudo().browse(recipient_partner_id)
         row = self.sudo().create({
-            "subject": _("(nouveau message)"),
+            "subject": _("(new message)"),
             "email_from": self.env.user.email or self.env.user.login,
             "email_to": recipient.email or "",
             "direction": "out",
@@ -2206,9 +2206,9 @@ class BfEmailMobile(models.Model):
     def mobile_search_records(self, model, term, limit=20):
         """Records the app can offer as a routing target."""
         if model not in ROUTABLE_MODELS:
-            raise UserError(_("Modèle non autorisé : %s") % model)
+            raise UserError(_("Model not allowed: %s") % model)
         if model not in self.env:
-            raise UserError(_("Modèle absent de cette instance : %s") % model)
+            raise UserError(_("Model not present on this instance: %s") % model)
         term = (term or "").strip()
         if len(term) < 2:
             return {"records": []}
@@ -2220,10 +2220,10 @@ class BfEmailMobile(models.Model):
         """Import this email into a record's chatter (the /reroute verb)."""
         self.ensure_one()
         if res_model not in ROUTABLE_MODELS:
-            raise UserError(_("Modèle non autorisé : %s") % res_model)
+            raise UserError(_("Model not allowed: %s") % res_model)
         target = self.env[res_model].browse(int(res_id)).exists()
         if not target:
-            raise UserError(_("Enregistrement cible introuvable."))
+            raise UserError(_("Target record not found."))
         # _import_into_chatter posts with elevated rights, so the caller's own
         # rights have to be asserted explicitly — and at BOTH levels, the way
         # the reroute wizards do it. check_access_rule covers the record;
@@ -2252,10 +2252,10 @@ class BfEmailMobile(models.Model):
         """
         self.ensure_one()
         if kind not in SPAWN_KINDS:
-            raise UserError(_("Type de création inconnu : %s") % kind)
+            raise UserError(_("Unknown creation type: %s") % kind)
         model, method = SPAWN_KINDS[kind]
         if model not in self.env:
-            raise UserError(_("Application absente de cette instance : %s") % model)
+            raise UserError(_("Application not installed on this instance: %s") % model)
         action = getattr(self, method)()
         res_id = (action or {}).get("res_id")
         if not res_id:
@@ -2263,8 +2263,8 @@ class BfEmailMobile(models.Model):
             # than committing a record. Say so instead of reporting a success
             # the user will not find anywhere.
             raise UserError(
-                _("Cette création doit être terminée dans Odoo — l'action "
-                  "ouvre un formulaire pré-rempli plutôt que d'enregistrer."))
+                _("This creation must be completed in Odoo — the action "
+                  "opens a pre-filled form instead of saving."))
         record = self.env[action["res_model"]].browse(res_id)
         return {
             "ok": True,
@@ -2316,7 +2316,7 @@ class BfEmailMobile(models.Model):
         draft = self.env["mail.scheduled.message"].search(
             [("id", "=", int(draft_id))] + self._mobile_draft_domain())
         if not draft:
-            raise UserError(_("Brouillon introuvable (#%s).") % draft_id)
+            raise UserError(_("Draft not found (#%s).") % draft_id)
         return draft
 
     @api.model
@@ -2406,7 +2406,7 @@ class BfEmailMobile(models.Model):
             # case qui débloque n'existait qu'au formulaire du poste.
             "citation_attendue": draft.bf_citation_attendue,
             "attachments": [
-                {"id": a.id, "name": a.name or _("(sans nom)"),
+                {"id": a.id, "name": a.name or _("(unnamed)"),
                  "size": a.file_size or 0, "mimetype": a.mimetype or ""}
                 for a in draft.attachment_ids
             ],
@@ -2545,10 +2545,12 @@ class BfEmailMobile(models.Model):
                     and draft._bf_lire_le_fil_cite(draft.body or "")[0]
                     and not draft._bf_lire_le_fil_cite(vals["body"])[0]):
                 raise UserError(_(
-                    "Ce brouillon répond à un courriel reçu et porte le message "
-                    "cité. La retouche l'effacerait, et l'envoi serait ensuite "
-                    "refusé. Décocher « Fil cité attendu » si la citation n'a pas "
-                    "lieu d'être, puis réessayer ; sinon, retoucher au poste."))
+                    "This draft replies to a received email and carries "
+                    "the quoted message. Editing it would erase the "
+                    "quote, and sending would then be refused. Untick "
+                    "\"Quoted thread expected\" if the quote does not "
+                    "belong there, then try again; otherwise, edit it on "
+                    "the desktop."))
         if to is not None:
             # Même lecture que l'envoi : une chaîne est un en-tête To:, pas une
             # suite de caractères, et une adresse invalide refuse la sauvegarde.
@@ -2587,7 +2589,7 @@ class BfEmailMobile(models.Model):
         if not fresh:
             return kept
         if not device:
-            raise UserError(_("Pièce jointe inconnue ou déjà envoyée."))
+            raise UserError(_("Unknown or already sent attachment."))
         return kept + self._mobile_claim_uploads(
             device, fresh, "mail.scheduled.message", draft.id)
 
@@ -2612,9 +2614,9 @@ class BfEmailMobile(models.Model):
         if conflict:
             return conflict
         if not draft.partner_ids:
-            raise UserError(_("Ce brouillon n'a aucun destinataire."))
+            raise UserError(_("This draft has no recipient."))
         if not (draft.body or "").strip():
-            raise UserError(_("Le message est vide."))
+            raise UserError(_("The message is empty."))
         # 🔴 Même règle qu'une réponse ou un courriel neuf écrits au téléphone
         # (S-M6) : le brouillon part aux destinataires qu'il porte, pas aux
         # abonnés de la fiche. Sans ce contexte, le client portail qui suit
@@ -2698,7 +2700,7 @@ class BfEmailMobile(models.Model):
         message = self.env["mail.scheduled.message"].search(
             [("id", "=", wanted)] + self._mobile_scheduled_domain())
         if not message:
-            raise UserError(_("Envoi programmé introuvable, ou déjà parti."))
+            raise UserError(_("Scheduled send not found, or already sent."))
         message.write({
             "bf_is_draft": True,
             "scheduled_date": fields.Datetime.now() + timedelta(

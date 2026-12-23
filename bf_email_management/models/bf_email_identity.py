@@ -42,7 +42,7 @@ _logger = logging.getLogger(__name__)
 
 class BfEmailIdentity(models.Model):
     _name = "bf.email.identity"
-    _description = "Identité d'expédition"
+    _description = "Sending identity"
     _order = "user_id, sequence, id"
     _rec_name = "display_name"
 
@@ -51,67 +51,67 @@ class BfEmailIdentity(models.Model):
 
     user_id = fields.Many2one(
         "res.users",
-        string="Propriétaire",
+        string="Owner",
         required=True,
         ondelete="cascade",
         index=True,
         default=lambda self: self.env.user,
-        help="La personne qui peut écrire sous cette identité.",
+        help="The person who can write under this identity.",
     )
     name = fields.Char(
-        string="Nom affiché",
+        string="Display name",
         required=True,
-        help="Le nom que verra le destinataire, avant l'adresse. "
-             "Ex. : Jane Doe.",
+        help="The name the recipient will see, before the address. E.g.: "
+             "Jane Doe.",
     )
     email = fields.Char(
-        string="Adresse",
+        string="Address",
         required=True,
-        help="L'adresse qui apparaîtra dans le « De ».",
+        help="The address that will appear in \"From\".",
     )
     signature_html = fields.Html(
         string="Signature",
         sanitize=False,
-        help="Signature propre à cette identité. Laissée vide, c'est celle de "
-             "la fiche utilisateur qui sert.",
+        help="Signature specific to this identity. Left empty, the one on "
+             "the user record is used.",
     )
     mail_server_id = fields.Many2one(
         "ir.mail_server",
-        string="Serveur sortant",
-        help="Forcer un serveur précis. Laissé vide, Odoo choisit celui dont "
-             "le filtre d'expéditeur couvre l'adresse.",
+        string="Outgoing server",
+        help="Force a specific server. Left empty, Odoo picks the one "
+             "whose sender filter covers the address.",
     )
     is_default = fields.Boolean(
-        string="Par défaut",
-        help="L'identité proposée quand rien d'autre ne s'impose.",
+        string="Default",
+        help="The identity offered when nothing else applies.",
     )
     verified = fields.Boolean(
-        string="Vérifiée",
-        help="Une identité non vérifiée ne peut pas servir à expédier. "
-             "Réservé aux administrateurs courriel.",
+        string="Verified",
+        help="An unverified identity cannot be used to send. Email "
+             "administrators only.",
     )
     # Ce que le client de courriel du poste (Thunderbird) recopie
     # sur son identité, avec le nom et la signature. Ni l'un ni l'autre ne
     # touche un envoi fait depuis Odoo : la réponse à un courriel parti d'une
     # fiche doit revenir à la fiche, et c'est Odoo qui pose son « Répondre à ».
     organization = fields.Char(
-        string="Organisation",
-        help="Recopiée dans le client de courriel du poste (Thunderbird), "
-             "qui la met dans l'en-tête Organization. Sans effet sur les "
-             "envois faits depuis Symbifox.",
+        string="Organization",
+        help="Copied into the workstation's email client (Thunderbird), "
+             "which puts it in the Organization header. No effect on "
+             "sends made from Symbifox.",
     )
     reply_to = fields.Char(
-        string="Répondre à",
-        help="Adresse où les réponses doivent arriver, pour le client de "
-             "courriel du poste (Thunderbird). Sans effet sur les envois "
-             "faits depuis Symbifox : la réponse à un courriel parti d'une "
-             "fiche revient à cette fiche.",
+        string="Reply-to",
+        help="Address where replies should arrive, for the workstation's "
+             "email client (Thunderbird). No effect on sends made from "
+             "Symbifox: the reply to an email sent from a record comes "
+             "back to that record.",
     )
     account_id = fields.Many2one(
         "bf.email.account",
-        string="Compte IMAP",
+        string="IMAP account",
         ondelete="set null",
-        help="Le compte dont cette identité est issue, s'il y en a un.",
+        help="The account this identity comes from, if any.",
     )
 
     display_name = fields.Char(compute="_compute_display_name", store=False)
@@ -123,7 +123,7 @@ class BfEmailIdentity(models.Model):
     _sql_constraints = [
         ("bf_email_identity_uniq",
          "UNIQUE(user_id, email_normalized)",
-         "Cette adresse est déjà déclarée comme identité pour cette personne."),
+         "This address is already declared as an identity for this person."),
     ]
 
     # ------------------------------------------------------------------
@@ -154,9 +154,9 @@ class BfEmailIdentity(models.Model):
             if identity.name and address:
                 label = f"{identity.name} <{address}>"
             else:
-                label = identity.name or address or _("(incomplète)")
+                label = identity.name or address or _("(incomplete)")
             if not identity.verified:
-                label = _("%s — en attente de vérification", label)
+                label = _("%s — pending verification", label)
             identity.display_name = label
 
     @api.depends("email", "mail_server_id")
@@ -189,20 +189,20 @@ class BfEmailIdentity(models.Model):
             _server, resolved = Server._find_mail_server(address)
             if email_normalize(resolved or "") != address:
                 identity.delivery_warning = _(
-                    "Aucun serveur sortant ne couvre %(addr)s : Odoo "
-                    "remplacerait le « De » par %(sub)s. Créez un serveur "
-                    "dont le filtre d'expéditeur porte cette adresse ou son "
-                    "domaine, et publiez SPF/DKIM pour ce domaine.",
+                    "No outgoing server covers %(addr)s: Odoo would "
+                    "replace the \"From\" with %(sub)s. Create a server "
+                    "whose sender filter carries this address or its "
+                    "domain, and publish SPF/DKIM for that domain.",
                     addr=address,
-                    sub=resolved or _("l'adresse de notification"),
+                    sub=resolved or _("the notification address"),
                 )
             else:
                 identity.delivery_warning = _(
-                    "Aucun serveur sortant ne déclare %(addr)s dans son "
-                    "filtre d'expéditeur. Le « De » sortira intact, mais par "
-                    "un serveur que ce domaine n'autorise pas : SPF et DKIM "
-                    "échoueront chez le destinataire. Créez un serveur pour "
-                    "ce domaine et publiez ses enregistrements DNS.",
+                    "No outgoing server declares %(addr)s in its sender "
+                    "filter. The \"From\" will go out intact, but through "
+                    "a server this domain does not authorize: SPF and "
+                    "DKIM will fail at the recipient's end. Create a "
+                    "server for this domain and publish its DNS records.",
                     addr=address,
                 )
 
@@ -215,7 +215,7 @@ class BfEmailIdentity(models.Model):
         for identity in self:
             if not email_normalize(identity.email or ""):
                 raise ValidationError(_(
-                    "« %s » n'est pas une adresse courriel valide.",
+                    "\"%s\" is not a valid email address.",
                     identity.email or ""))
 
     @api.constrains("verified", "user_id")
@@ -236,9 +236,9 @@ class BfEmailIdentity(models.Model):
         for identity in self:
             if identity.verified:
                 raise ValidationError(_(
-                    "Vérifier une identité d'expédition est réservé aux "
-                    "administrateurs courriel : c'est cette case qui autorise "
-                    "à écrire sous ce nom."))
+                    "Verifying a sending identity is reserved for email "
+                    "administrators: this box is what authorizes writing "
+                    "under that name."))
 
     def _bf_admin_courriel(self):
         return (self.env.su
@@ -268,7 +268,8 @@ class BfEmailIdentity(models.Model):
         for identity in self.filtered("mail_server_id"):
             if not identity.mail_server_id.sudo()._bf_couvre(identity.email):
                 raise ValidationError(_(
-                    "Ce serveur sortant n'est pas prévu pour l'adresse « %s ».",
+                    "This outgoing server is not set up for the address "
+                    "\"%s\".",
                     identity.email or ""))
 
     # L'administrateur courriel écrit toutes les
@@ -286,8 +287,8 @@ class BfEmailIdentity(models.Model):
                   else self.mapped("user_id")) - self.env.user
         if autres:
             raise AccessError(_(
-                "Seule la personne elle-même règle l'organisation et l'adresse "
-                "de réponse de ses identités."))
+                "Only the person themselves sets the organization and the "
+                "reply-to address of their identities."))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -307,8 +308,8 @@ class BfEmailIdentity(models.Model):
             # virgule ou un point-virgule rendent False.
             if not email_normalize(brute):
                 raise ValidationError(_(
-                    "« %s » n'est pas une adresse de réponse valide : une seule "
-                    "adresse, par exemple facturation@exemple.com.", brute))
+                    "\"%s\" is not a valid reply-to address: a single "
+                    "address, for example billing@example.com.", brute))
 
     @api.constrains("is_default", "user_id", "active")
     def _check_single_default(self):
@@ -534,7 +535,7 @@ class BfEmailAccountIdentity(models.Model):
     _inherit = "bf.email.account"
 
     identity_ids = fields.One2many(
-        "bf.email.identity", "account_id", string="Identités d'expédition")
+        "bf.email.identity", "account_id", string="Sending identities")
 
     @api.model_create_multi
     def create(self, vals_list):

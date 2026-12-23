@@ -81,9 +81,9 @@ TRUTHY = ("1", "true", "yes", "on")
 # de `_state_for` : un « laisse-moi tranquille » manuel prime sur l'agenda,
 # et un « dérange-moi quand même » manuel prime sur tout.
 REASONS = {
-    "manual": "interrupteur manuel",
-    "meeting": "rencontre en cours",
-    "quiet": "heures calmes",
+    "manual": "manual switch",
+    "meeting": "meeting in progress",
+    "quiet": "quiet hours",
 }
 
 # Combien d'expéditeurs le résumé de sortie nomme avant de compter le reste.
@@ -106,7 +106,7 @@ class BfDnd(models.AbstractModel):
     """
 
     _name = "bf.dnd"
-    _description = "Mode « ne pas déranger »"
+    _description = "Do not disturb mode"
 
     # ------------------------------------------------------------------
     # Interrupteur d'instance
@@ -444,32 +444,32 @@ class BfDndHeld(models.Model):
     """Ce que le mode a tu, en attendant le résumé de sortie."""
 
     _name = "bf.dnd.held"
-    _description = "Avis retenu par le mode « ne pas déranger »"
+    _description = "Notice held by \"do not disturb\" mode"
     _order = "held_at, id"
 
     user_id = fields.Many2one(
-        "res.users", string="Personne", required=True, index=True,
+        "res.users", string="Person", required=True, index=True,
         ondelete="cascade",
     )
     kind = fields.Selection(
-        [("mail", "Courriel"), ("reminder", "Rappel d'agenda")],
-        string="Genre", required=True,
+        [("mail", "Email"), ("reminder", "Calendar reminder")],
+        string="Kind", required=True,
     )
     email_id = fields.Many2one(
-        "bf.email", string="Courriel", ondelete="cascade", index=True,
+        "bf.email", string="Email", ondelete="cascade", index=True,
     )
     # ⚠️ Une chaîne, pas un lien typé : `calendar_nextcloud_sync` rase une
     # série récurrente et la recrée avec des identifiants neufs. La clé est
     # celle de `bf.calendar.reminder.ack`, l'UID CalDAV plus l'heure
     # d'occurrence.
-    reminder_key = fields.Char(string="Clé de rappel", index=True)
-    event_name = fields.Char(string="Rencontre")
-    occurrence_start = fields.Datetime(string="Début de l'occurrence")
+    reminder_key = fields.Char(string="Reminder key", index=True)
+    event_name = fields.Char(string="Meeting")
+    occurrence_start = fields.Datetime(string="Occurrence start")
     held_at = fields.Datetime(
-        string="Retenu le", required=True, default=fields.Datetime.now,
+        string="Held on", required=True, default=fields.Datetime.now,
         index=True,
     )
-    released_at = fields.Datetime(string="Rendu le", index=True)
+    released_at = fields.Datetime(string="Released on", index=True)
 
     @api.autovacuum
     def _gc_bf_dnd_held(self):

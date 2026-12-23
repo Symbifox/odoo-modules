@@ -72,8 +72,14 @@ class TestCarteInvitation(TransactionCase):
             "raw_rfc822": base64.b64encode(brut.encode()).decode(),
         })
 
-    def _carte(self, ligne):
-        return self.env["bf.email"].with_user(self.owner).inbox_get_body(ligne.id)["invitation"]
+    def _carte(self, ligne, lang=None):
+        Email = self.env["bf.email"].with_user(self.owner)
+        if lang:
+            # Le contexte d'une requête du lecteur : la carte parle SA langue.
+            # Une langue inactive ferait lever `env.lang` : on l'active.
+            self.env["res.lang"]._activate_lang(lang)
+            Email = Email.with_context(lang=lang)
+        return Email.inbox_get_body(ligne.id)["invitation"]
 
     def _rencontre(self, uid, debut="2030-01-07 19:00:00", fin="2030-01-07 20:00:00",
                    nom="Rencontre de suivi", **extra):
@@ -145,23 +151,31 @@ class TestCarteInvitation(TransactionCase):
         self._rencontre(False, "2030-01-07 19:30:00", "2030-01-07 20:30:00")
         carte = self._carte(self._courriel(self._ics("c6@x", method="CANCEL")))
         self.assertTrue(carte["cancelled"])
-        self.assertEqual(carte["label"], "Annulation")
+        self.assertEqual(carte["label"], "Cancellation")
         self.assertEqual(carte["conflicts"], [])
 
     def test_une_reponse_dit_qui_et_quoi(self):
         ics = self._ics("c7@x", method="REPLY").replace(
             "ATTENDEE;PARTSTAT=NEEDS-ACTION:mailto:%s" % MOI,
             "ATTENDEE;PARTSTAT=DECLINED:mailto:%s" % INVITE)
-        carte = self._carte(self._courriel(
-            ics, expediteur="Alex Invité <%s>" % INVITE))
-        self.assertEqual(carte["answer"], "Alex Invité a refusé")
+        ligne = self._courriel(ics, expediteur="Alex Invité <%s>" % INVITE)
+        self.assertEqual(self._carte(ligne)["answer"], "Alex Invité has declined")
+        # Source anglaise : la même carte, lue par un francophone.
+        self.assertEqual(self._carte(ligne, lang="fr_CA")["answer"],
+                         "Alex Invité a refusé")
 
     def test_un_jour_entier_compte_sa_fin_exclusive(self):
         carte = self._carte(self._courriel(self._ics(
             "c8@x", debut="20300107", fin="20300108", date_seule=True)))
         self.assertTrue(carte["allday"])
-        self.assertIn("toute la journée", carte["when"])
+        self.assertIn("(all day)", carte["when"])
         self.assertNotIn("–", carte["when"], "DTEND exclusif : un seul jour")
+        # Source anglaise : en fr_CA, la mention ET le jour sont en français.
+        carte_fr = self._carte(self._courriel(self._ics(
+            "c8b@x", debut="20300107", fin="20300108", date_seule=True)), lang="fr_CA")
+        self.assertIn("lundi 7 janvier 2030", carte_fr["when"])
+        self.assertIn("(toute la journée)", carte_fr["when"])
+        self.assertNotIn("–", carte_fr["when"], "DTEND exclusif : un seul jour")
 
     def test_un_agenda_illisible_ne_casse_pas_l_apercu(self):
         ligne = self._courriel(None, brut="From: %s\r\nContent-Type: text/calendar\r\n\r\n"
@@ -198,7 +212,7 @@ class TestCarteInvitation(TransactionCase):
         self.assertFalse(carte["cancelled"])
         self.assertFalse(carte["event_id"])
         self.assertFalse(carte["my_state"])
-        self.assertIn("organisateur", carte["unverified_reason"])
+        self.assertEqual(carte["unverified_reason"], "the sender is not the organizer")
 
     def test_un_echec_dmarc_n_est_pas_verifie(self):
         self._rencontre("c21@x", x_imip_uid="c21@x")

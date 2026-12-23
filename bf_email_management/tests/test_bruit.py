@@ -191,6 +191,36 @@ class TestBruit(MobileApiCase):
         again = self.Email.inbox_noise_rework("avis@machine.test")
         self.assertEqual(again["task_id"], tache.id, "un double clic ne fait pas deux tâches")
 
+    def test_a_retravailler_nomme_la_tache_dans_la_langue_de_la_societe(self):
+        """La tâche se RETROUVE par son nom : il se rend dans la langue de la
+        société du projet, pas de qui clique, sinon un anglophone et un
+        francophone ouvriraient deux tâches pour le même expéditeur."""
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.owner.groups_id |= self.env.ref("project.group_project_user")
+        self.owner.lang = "en_US"
+        (self.projet.company_id or self.env.company).partner_id.lang = "fr_CA"
+        self.env["ir.config_parameter"].sudo().set_param(
+            "bf_email.noise_rework_project_id", str(self.projet.id))
+        self._recu("2062").action_mark_noise()
+        res = self.Email.with_context(lang="en_US").inbox_noise_rework("avis@machine.test")
+        tache = self.env["project.task"].browse(res["task_id"])
+        self.assertEqual(tache.name, "Bruit à retravailler : avis@machine.test")
+
+    def test_a_retravailler_retrouve_la_tache_nommee_en_francais_avant_la_bascule(self):
+        """Une tâche ouverte avant la bascule porte le nom français ; une société
+        réglée dans une autre langue la retrouve au lieu d'en ouvrir une seconde."""
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.owner.groups_id |= self.env.ref("project.group_project_user")
+        (self.projet.company_id or self.env.company).partner_id.lang = "en_US"
+        self.env["ir.config_parameter"].sudo().set_param(
+            "bf_email.noise_rework_project_id", str(self.projet.id))
+        ancienne = self.env["project.task"].create({
+            "project_id": self.projet.id,
+            "name": "Bruit à retravailler : avis@machine.test"})
+        self._recu("2063").action_mark_noise()
+        res = self.Email.inbox_noise_rework("avis@machine.test")
+        self.assertEqual(res["task_id"], ancienne.id)
+
     def test_revue_faite_vide_la_liste_sans_rien_effacer(self):
         lignes = self._recu("2070") | self._recu("2071")
         lignes.action_mark_noise()
@@ -215,6 +245,14 @@ class TestBruit(MobileApiCase):
         self.assertEqual(revues.marked_count, 1)
         # Une heure plus tard : pas une deuxième.
         self.assertEqual(len(self._cron_a(datetime(2026, 12, 14, 13, 0))), 1)
+
+    def test_l_activite_du_lundi_est_dans_la_langue_de_la_personne(self):
+        """Le cron n'a pas de langue : le résumé suit la personne."""
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.owner.lang = "fr_CA"
+        self._recu("2082").action_mark_noise()
+        revues = self._cron_a(datetime(2026, 12, 14, 12, 0))
+        self.assertEqual(revues.activity_ids.summary, "Revoir le bruit (1 courriels)")
 
     def test_pas_d_activite_hors_du_lundi_matin_local(self):
         self._recu("2081").action_mark_noise()

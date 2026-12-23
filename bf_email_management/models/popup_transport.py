@@ -104,7 +104,7 @@ BATCH_PREVIEW_IDS = 8
 
 class BfEmailPopup(models.AbstractModel):
     _name = "bf.email.popup"
-    _description = "Avis à l'arrivée d'un courriel (bus Odoo)"
+    _description = "Email arrival notice (Odoo bus)"
 
     # ------------------------------------------------------------------
     # Interrupteurs
@@ -331,12 +331,11 @@ class BfEmail(models.Model):
     # 24 h, 19 venaient d'un seul service qui alternait « Warning » et
     # « Recovered ».
     bf_no_popup = fields.Boolean(
-        string="Pas d'avis à l'écran",
+        string="No on-screen notice",
         default=False,
         index=True,
-        help="La ligne reste dans la boîte de réception mais ne produit aucun "
-             "avis. Posé par une règle automatique, ou à la main sur une "
-             "ligne.",
+        help="The row stays in the inbox but produces no notice. Set by "
+             "an automatic rule, or by hand on a row.",
     )
 
     # La teinte de la barre, lue par le client dans la MÊME lecture ORM que
@@ -345,7 +344,7 @@ class BfEmail(models.Model):
     # réglage d'affichage n'est pas une raison de rouvrir ce chemin-là.
     popup_color = fields.Selection(
         related="account_id.popup_color",
-        string="Couleur de l'avis",
+        string="Notice colour",
         readonly=True,
     )
 

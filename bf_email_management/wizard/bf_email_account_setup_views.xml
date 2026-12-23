@@ -5,7 +5,7 @@
         <field name="name">bf.email.account.setup.form</field>
         <field name="model">bf.email.account.setup</field>
         <field name="arch" type="xml">
-            <form string="Ajouter une boîte courriel">
+            <form string="Add a mailbox">
                 <field name="state" invisible="1"/>
                 <field name="auth_mode" invisible="1"/>
                 <field name="oauth_provider" invisible="1"/>
@@ -15,12 +15,12 @@
 
                 <group invisible="state != 'saisie'">
                     <div class="text-muted mb-3" colspan="2">
-                        Entrez votre adresse : le serveur, le port et la façon
-                        de s'y connecter se trouvent tout seuls dans la plupart
-                        des cas.
+                        Enter your address: the server, the port and how
+                        to connect to it are found automatically in most
+                        cases.
                     </div>
-                    <field name="email" placeholder="vous@exemple.com"/>
-                    <field name="name" placeholder="Laisser vide pour prendre l'adresse"/>
+                    <field name="email" placeholder="you@example.com"/>
+                    <field name="name" placeholder="Leave empty to use the address"/>
                 </group>
 
                 <div invisible="state in ('saisie', 'fini')">
@@ -28,12 +28,12 @@
                 </div>
 
                 <group invisible="state not in ('detecte', 'manuel')">
-                    <group string="Réception">
+                    <group string="Incoming">
                         <field name="imap_host" required="state in ('detecte', 'manuel')"/>
                         <field name="imap_port"/>
                         <field name="imap_security"/>
                     </group>
-                    <group string="Envoi">
+                    <group string="Sending">
                         <field name="smtp_host"/>
                         <field name="smtp_port"/>
                         <field name="smtp_security"/>
@@ -42,41 +42,41 @@
 
                 <group invisible="state not in ('detecte', 'manuel') or auth_mode == 'oauth'">
                     <field name="password" password="True"
-                           placeholder="Mot de passe d'application"
+                           placeholder="App password"
                            required="state in ('detecte', 'manuel') and auth_mode != 'oauth'"/>
                 </group>
 
                 <div class="alert alert-success" role="status" invisible="state != 'fini'">
-                    La boîte est branchée. Le courrier des sept derniers jours
-                    arrivera à la prochaine passe ; pour remonter plus loin,
-                    utilisez « Import initial » depuis la fiche du compte.
+                    The mailbox is connected. Mail from the last seven days
+                    will arrive on the next pass; to go back further,
+                    use "Initial import" from the account record.
                 </div>
 
                 <footer>
-                    <button name="action_detecter" type="object" string="Détecter"
+                    <button name="action_detecter" type="object" string="Detect"
                             class="btn-primary" invisible="state != 'saisie'"/>
-                    <button name="action_brancher" type="object" string="Brancher"
+                    <button name="action_brancher" type="object" string="Connect"
                             class="btn-primary"
                             invisible="state not in ('detecte', 'manuel') or auth_mode == 'oauth'"/>
                     <button name="action_lier_oauth" type="object"
-                            string="Lier le compte chez le fournisseur"
+                            string="Link the account at the provider"
                             class="btn-primary"
                             invisible="auth_mode != 'oauth' or not oauth_pret"/>
-                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
         </field>
     </record>
 
     <record id="bf_email_account_setup_action" model="ir.actions.act_window">
-        <field name="name">Ajouter une boîte courriel</field>
+        <field name="name">Add a mailbox</field>
         <field name="res_model">bf.email.account.setup</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
     </record>
 
     <menuitem id="menu_bf_email_account_setup"
-              name="Ajouter une boîte courriel"
+              name="Add a mailbox"
               parent="menu_bf_email_config"
               action="bf_email_account_setup_action"
               sequence="0"/>
@@ -88,7 +88,7 @@
             <div class="container my-5" style="max-width: 44rem;">
                 <h3 t-esc="titre"/>
                 <p style="white-space: pre-line;" t-esc="message"/>
-                <a class="btn btn-primary" href="/odoo">Retour à Symbifox</a>
+                <a class="btn btn-primary" href="/odoo">Back to Symbifox</a>
             </div>
         </t>
     </template>

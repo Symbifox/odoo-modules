@@ -87,6 +87,6 @@ class BfEmailSubscriptions(models.Model):
         rec = self.browse(int(email_id)).exists()
         if not rec:
             from odoo.exceptions import UserError
-            raise UserError(_("Courriel introuvable."))
+            raise UserError(_("Email not found."))
         rec.check_access("read")
         return rec.action_unsubscribe()

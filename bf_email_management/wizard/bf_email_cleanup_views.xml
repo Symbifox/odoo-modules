@@ -5,11 +5,11 @@
         <field name="name">bf.email.cleanup.form</field>
         <field name="model">bf.email.cleanup</field>
         <field name="arch" type="xml">
-            <form string="Faire le m&#233;nage">
+            <form string="Clean up">
                 <div class="alert alert-info" role="status">
-                    Sortir de la bo&#238;te ce qui y dort. Rien n'est supprim&#233;,
-                    rien n'est marqu&#233; comme lu, et
-                    &#171;&#160;Remettre en bo&#238;te&#160;&#187; d&#233;fait le geste.
+                    Take out of the inbox what has been sitting there. Nothing is deleted,
+                    nothing is marked as read, and
+                    "Back to inbox" undoes it.
                 </div>
                 <group>
                     <group>
@@ -21,16 +21,16 @@
                         <field name="match_count" readonly="1"/>
                     </group>
                 </group>
-                <group string="Aper&#231;u des plus anciens">
+                <group string="Preview of the oldest">
                     <field name="sample" nolabel="1" readonly="1"
                            widget="text" class="font-monospace small"/>
                 </group>
                 <footer>
                     <button name="action_clean" type="object"
-                            string="Traiter ces courriels"
+                            string="Handle these emails"
                             class="btn-primary"
                             invisible="match_count == 0"/>
-                    <button string="Annuler" class="btn-secondary"
+                    <button string="Cancel" class="btn-secondary"
                             special="cancel"/>
                 </footer>
             </form>
@@ -38,7 +38,7 @@
     </record>
 
     <record id="action_bf_email_cleanup" model="ir.actions.act_window">
-        <field name="name">Faire le m&#233;nage</field>
+        <field name="name">Clean up</field>
         <field name="res_model">bf.email.cleanup</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

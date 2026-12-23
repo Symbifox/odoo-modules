@@ -90,13 +90,13 @@ class BfEmail(models.Model):
     _inherit = "bf.email"
 
     snooze_woken_at = fields.Datetime(
-        string="Réveillé du report le",
+        string="Woken from snooze on",
         copy=False,
         index=True,
         readonly=True,
-        help="Posé par le cron quand un report échoit et que le courriel revient "
-             "en boîte. L'extension de navigateur s'en sert pour rappeler le "
-             "courriel, comme l'avis d'Odoo.",
+        help="Set by the cron when a snooze falls due and the email "
+             "returns to the inbox. The browser extension uses it to "
+             "bring the email back up, like Odoo's notice.",
     )
 
     # ------------------------------------------------------------ filtres
@@ -248,7 +248,7 @@ class BfEmail(models.Model):
         if since not in (None, "", False):
             plancher = _entier_positif(since)
             if plancher is None and str(since).strip() != "0":
-                raise UserError("Repère invalide.")
+                raise UserError(self.env._("Invalid marker."))
             plancher = plancher or 0
 
         ouverts = self._navigateur_ids(open_ids, OUVERTS_MAX)
@@ -323,10 +323,10 @@ class BfEmail(models.Model):
         d'une chaîne, et « 12 » deviendrait les lignes 1 et 2.
         """
         if not isinstance(email_ids, (list, tuple)) or not email_ids:
-            raise UserError("Courriels invalides.")
+            raise UserError(self.env._("Invalid emails."))
         ids = [_entier_positif(i) for i in email_ids]
         if None in ids:
-            raise UserError("Courriels invalides.")
+            raise UserError(self.env._("Invalid emails."))
         return self.popup_mark_seen(ids)
 
     @api.model
@@ -339,10 +339,10 @@ class BfEmail(models.Model):
         """
         ident = _entier_positif(email_id)
         if ident is None:
-            raise UserError("Courriel invalide.")
+            raise UserError(self.env._("Invalid email."))
         rec = self._mobile_browse([ident])
         if rec.is_handled:
-            raise UserError("Ce courriel est déjà traité.")
+            raise UserError(self.env._("This email is already handled."))
         result = self.popup_snooze(ident)
         result["counts"] = self._mobile_counts(grouped=False)
         return result

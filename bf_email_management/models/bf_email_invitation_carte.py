@@ -37,35 +37,38 @@ from urllib.parse import urlsplit
 
 import pytz
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import AccessError
 from odoo.osv import expression
+from odoo.tools import LazyTranslate
 from odoo.tools.misc import format_date, format_datetime
 
 from . import imip
 
 _logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
 
+# Libellés paresseux : rendus par `str()` dans la langue du lecteur.
 _LIBELLES_METHODE = {
-    "REQUEST": "Invitation",
-    "PUBLISH": "Événement",
-    "ADD": "Occurrence ajoutée",
-    "CANCEL": "Annulation",
-    "REPLY": "Réponse d'invité",
-    "COUNTER": "Nouvelle heure proposée",
-    "DECLINECOUNTER": "Contre-proposition refusée",
-    "REFRESH": "Demande de mise à jour",
+    "REQUEST": _lt("Invitation"),
+    "PUBLISH": _lt("Event"),
+    "ADD": _lt("Occurrence added"),
+    "CANCEL": _lt("Cancellation"),
+    "REPLY": _lt("Guest reply"),
+    "COUNTER": _lt("New time proposed"),
+    "DECLINECOUNTER": _lt("Counter-proposal declined"),
+    "REFRESH": _lt("Update request"),
 }
 
 # Méthodes que seul l'organisateur envoie ; les autres viennent d'un invité.
 _METHODES_D_ORGANISATEUR = ("REQUEST", "PUBLISH", "ADD", "CANCEL", "DECLINECOUNTER")
 
 _LIBELLES_REPONSE = {
-    "ACCEPTED": "a accepté",
-    "TENTATIVE": "a répondu « peut-être »",
-    "DECLINED": "a refusé",
-    "DELEGATED": "a délégué",
-    "NEEDS-ACTION": "n'a pas encore répondu",
+    "ACCEPTED": _lt("has accepted"),
+    "TENTATIVE": _lt('answered "maybe"'),
+    "DECLINED": _lt("has declined"),
+    "DELEGATED": _lt("has delegated"),
+    "NEEDS-ACTION": _lt("has not answered yet"),
 }
 
 # Au plus trois conflits : la carte signale, l'agenda détaille.
@@ -156,7 +159,7 @@ class BfEmailInvitationCarte(models.Model):
         nom_orga = ev.get("organizer_cn") or ""
         carte = {
             "method": methode,
-            "label": _LIBELLES_METHODE.get(methode, methode.title()),
+            "label": str(_LIBELLES_METHODE.get(methode) or methode.title()),
             "summary": ev.get("summary") or "",
             "when": self._bf_quand(ev, debut, fin, tz),
             "allday": bool(ev.get("allday")),
@@ -168,9 +171,9 @@ class BfEmailInvitationCarte(models.Model):
                           if nom_orga and organisateur else nom_orga or organisateur),
             "verified": verifie,
             "unverified_reason": "" if verifie else (
-                "l'expéditeur n'est pas l'organisateur"
+                _("the sender is not the organizer")
                 if methode in _METHODES_D_ORGANISATEUR
-                else "l'expéditeur n'est pas un invité"),
+                else _("the sender is not a guest")),
             "cancelled": verifie and (methode == "CANCEL"
                                       or ev.get("status") == "CANCELLED"),
             "comment": (ev.get("comment") or "").strip(),
@@ -186,7 +189,7 @@ class BfEmailInvitationCarte(models.Model):
             if reponse:
                 carte["answer"] = "%s %s" % (
                     parseaddr(str(msg.get("From", "")))[0] or expediteur,
-                    _LIBELLES_REPONSE.get(reponse, reponse.lower()))
+                    str(_LIBELLES_REPONSE.get(reponse) or reponse.lower()))
         rencontres = self._bf_rencontres_liees(ev)
         if ev.get("recurrence_id"):
             # Une occurrence précise : celle-là, ou rien (une exception
@@ -235,7 +238,7 @@ class BfEmailInvitationCarte(models.Model):
             texte = format_date(self.env, jour, date_format="EEEE d MMMM y")
             if dernier and dernier != jour:
                 texte += " – " + format_date(self.env, dernier, date_format="EEEE d MMMM y")
-            return texte + " (toute la journée)"
+            return texte + _(" (all day)")
         if not debut:
             return ""
         local_debut = pytz.utc.localize(debut).astimezone(tz)

@@ -69,8 +69,8 @@ class BfEmailGen(models.Model):
         # registre lève, et l'usager verrait une trace au lieu d'une phrase.
         if not self._gen_available():
             raise UserError(_(
-                "L'assistance de Gen est éteinte sur cette instance, ou le "
-                "service ne répond pas. Réglages → Gestion des courriels."))
+                "Gen assistance is turned off on this instance, or the "
+                "service is not responding. Settings → Email management."))
         icp = self.env["ir.config_parameter"].sudo()
         pont = self.env["bf.ai.bridge"]
         charge = {
@@ -84,11 +84,11 @@ class BfEmailGen(models.Model):
         except Exception as exc:
             _logger.info("bf_email gen : pont muet (%s)", type(exc).__name__)
             raise UserError(_(
-                "Gen n'a pas répondu (%s). Rien n'a été écrit.",
+                "Gen did not reply (%s). Nothing was written.",
                 type(exc).__name__)) from exc
         texte = reponse.get("response") if isinstance(reponse, dict) else ""
         if not texte:
-            raise UserError(_("Gen a répondu sans rien dire."))
+            raise UserError(_("Gen replied without saying anything."))
         return texte.strip()
 
     # ------------------------------------------------------------------
@@ -120,19 +120,26 @@ class BfEmailGen(models.Model):
             ))
         return "\n\n---\n\n".join(morceaux)
 
+    def _gen_langue_lecteur(self):
+        """La langue du résumé : celle de qui le lit. L'invite le fixait
+        « en français » : un anglophone recevait un résumé français. Une langue
+        française (fr_CA, fr_FR…) ou inconnue garde le français d'avant."""
+        lang = (self.user_id or self.env.user).lang or self.env.lang or ""
+        return "anglais" if lang.startswith("en") else "français"
+
     def action_gen_summary(self):
         """Rend un résumé du fil, à l'écran, sans rien écrire."""
         self.ensure_one()
         fil = self._gen_thread_text()
         if not fil.strip():
-            raise UserError(_("Ce fil n'a pas de texte à résumer."))
+            raise UserError(_("This thread has no text to summarize."))
         invite = (
             "Voici un fil de courriels, du plus ancien au plus récent. "
-            "Résume-le en français, en cinq phrases au maximum, sans puces et "
+            "Résume-le en %s, en cinq phrases au maximum, sans puces et "
             "sans titre. Dis ce qui est demandé, ce qui a été décidé, et ce "
             "qui reste en suspens. N'invente rien : si le fil ne dit pas, "
             "écris que le fil ne le dit pas.\n\n%s"
-        ) % fil
+        ) % (self._gen_langue_lecteur(), fil)
         return self._gen_call(invite)
 
     def action_gen_reply(self):
@@ -142,7 +149,7 @@ class BfEmailGen(models.Model):
         signataire = (self.user_id or self.env.user).name
         invite = (
             "Voici un fil de courriels. Écris une réponse au dernier message "
-            "reçu, en français, signée %s. Moins de 120 mots, une seule idée, "
+            "reçu, dans la langue de ce message, signée %s. Moins de 120 mots, une seule idée, "
             "la réponse dans la première phrase, aucune puce, aucun tiret "
             "cadratin, aucun titre en gras. N'invente aucun engagement, "
             "aucune date et aucun chiffre qui ne soit pas dans le fil. Rends "
@@ -164,10 +171,10 @@ class BfEmailGen(models.Model):
         """
         gestes = {"summary": "action_gen_summary", "reply": "action_gen_reply"}
         if kind not in gestes:
-            raise UserError(_("Geste inconnu : %s", kind))
+            raise UserError(_("Unknown gesture: %s", kind))
         rec = self.browse(int(email_id)).exists()
         if not rec:
-            raise UserError(_("Courriel introuvable."))
+            raise UserError(_("Email not found."))
         rec.check_access("read")
         return {"kind": kind, "text": getattr(rec, gestes[kind])()}
 

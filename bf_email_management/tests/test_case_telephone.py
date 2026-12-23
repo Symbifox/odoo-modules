@@ -99,14 +99,30 @@ class TestCaseTelephone(TransactionCase):
         self.assertNotIn("bf_citation", marque.body, "le montage est faux")
 
     def test_sans_decocher_la_garde_refuse_toujours(self):
-        """Le témoin négatif du précédent : la garde de la version précédente tient toujours."""
-        marque = self._brouillon("<p>Merci.</p>" + SIGNATURE + CITATION)
-        with self.assertRaises(UserError) as capture:
-            self.Api.mobile_draft_save(marque.id, body="Une phrase de plus.")
-        self.assertIn("effacerait", str(capture.exception))
-        self.assertIn("Fil cité attendu", str(capture.exception),
-                      "le refus doit nommer la case à décocher")
-        self.assertIn("bf_citation", marque.body, "la citation a été détruite")
+        """Le témoin négatif du précédent : la garde de la version précédente tient toujours.
+
+        Source anglaise : le refus nomme la case à décocher sous le nom qu'elle
+        porte au formulaire, dans la langue du lecteur.
+        """
+        attendus = {
+            "en_US": ("Editing it would erase the quote", '"Quoted thread expected"'),
+            "fr_CA": ("La retouche l'effacerait", "« Fil cité attendu »"),
+        }
+        self.env["res.lang"]._activate_lang("fr_CA")
+        champ = self.env["ir.model.fields"]._get(
+            "mail.scheduled.message", "bf_citation_attendue")
+        for lang, (refus, case) in attendus.items():
+            with self.subTest(lang=lang):
+                marque = self._brouillon("<p>Merci.</p>" + SIGNATURE + CITATION)
+                with self.assertRaises(UserError) as capture:
+                    self.Api.with_context(lang=lang).mobile_draft_save(
+                        marque.id, body="Une phrase de plus.")
+                self.assertIn(refus, str(capture.exception))
+                self.assertIn(case, str(capture.exception),
+                              "le refus doit nommer la case à décocher")
+                self.assertIn(champ.with_context(lang=lang).field_description,
+                              str(capture.exception))
+                self.assertIn("bf_citation", marque.body, "la citation a été détruite")
 
     def test_decocher_ouvre_vraiment_l_envoi(self):
         """De bout en bout : décocher au téléphone, et le brouillon part.

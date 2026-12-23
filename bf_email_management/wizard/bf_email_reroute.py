@@ -22,23 +22,23 @@ _logger = logging.getLogger(__name__)
 class BfEmailReroute(models.TransientModel):
     _name = "bf.email.reroute"
     _inherit = ["bf.chatter.target.mixin"]
-    _description = "Importer un courriel dans un chatter"
+    _description = "Import an email into a chatter"
 
     bf_email_ids = fields.Many2many(
         comodel_name="bf.email",
-        string="Courriels",
+        string="Emails",
         required=True,
     )
     bf_email_count = fields.Integer(
-        string="Nb courriels",
+        string="Email count",
         compute="_compute_bf_email_count",
     )
     sample_subject = fields.Char(
-        string="Sujet (échantillon)",
+        string="Subject (sample)",
         compute="_compute_sample",
     )
     sample_from = fields.Char(
-        string="De (échantillon)",
+        string="From (sample)",
         compute="_compute_sample",
     )
 
@@ -46,42 +46,42 @@ class BfEmailReroute(models.TransientModel):
     # NOT NULL sur la colonne, donc plus moyen d'instancier l'assistant avant
     # que l'utilisateur ait choisi sa cible.
     target_reference = fields.Reference(
-        string="Dossier cible",
-        help="Cherchez la fiche par son nom, son numéro, un raccourci "
-             "(task:22299, facture:42) ou collez une URL Odoo. Tâche, ticket, "
-             "contact, opportunité, ordre du jour, facture : toute fiche dotée "
-             "d'un chatter est une cible valide.",
+        string="Destination record",
+        help="Search for the record by name, number, a shortcut "
+             "(task:22299, facture:42) or paste an Odoo URL. Task, "
+             "ticket, contact, opportunity, agenda, invoice: any record "
+             "with a chatter is a valid target.",
     )
     mark_replied = fields.Boolean(
-        string="Marquer comme répondu",
+        string="Mark as replied",
         default=False,
-        help="Si activé, les courriels entrants seront marqués 'Répondu' "
-             "après import (utile lorsque vous routez la réponse en même temps).",
+        help="If enabled, incoming emails will be marked 'Replied' after "
+             "import (useful when you route the reply at the same time).",
     )
     target_model_hint = fields.Char(
-        string="Modèle suggéré",
-        help="Indice transmis par le navigateur IMAP (project.task, "
-             "helpdesk.ticket, res.partner…) pour pré-sélectionner la cible. "
-             "L'utilisateur reste libre de choisir un autre modèle.",
+        string="Suggested model",
+        help="Hint passed by the IMAP browser (project.task, "
+             "helpdesk.ticket, res.partner…) to preselect the target. The "
+             "user remains free to choose another model.",
     )
     archive_after = fields.Boolean(
-        string="Marquer traité après import",
+        string="Mark handled after import",
         default=False,
-        help="Sort le courriel de la boîte de réception après un re-routage "
-             "réussi, exactement comme le bouton « Traité » : la ligne reste "
-             "consultable, elle compte dans les statistiques, et le message "
-             "part vers Archives/{YYYY} sur le serveur IMAP.",
+        help="Takes the email out of the inbox after a successful "
+             "re-route, exactly like the \"Handled\" button: the row "
+             "stays viewable, it counts in the statistics, and the "
+             "message moves to Archives/{YYYY} on the IMAP server.",
     )
 
     state = fields.Selection(
         selection=[
-            ("draft", "Prêt"),
-            ("done", "Terminé"),
+            ("draft", "Ready"),
+            ("done", "Done"),
         ],
         default="draft",
     )
     result_text = fields.Text(
-        string="Résultat",
+        string="Result",
         readonly=True,
     )
 
@@ -234,7 +234,7 @@ class BfEmailReroute(models.TransientModel):
     def action_confirm(self):
         self.ensure_one()
         if not self.bf_email_ids:
-            raise exceptions.UserError(_("Aucun courriel à router."))
+            raise exceptions.UserError(_("No email to route."))
 
         # Existence, chatter et droits : une seule garde, partagée avec les
         # autres importateurs.
@@ -257,7 +257,9 @@ class BfEmailReroute(models.TransientModel):
 
         self.write({
             "state": "done",
-            "result_text": "\n".join(results) + f"\n\n{successes}/{len(self.bf_email_ids)} importés.",
+            "result_text": "\n".join(results) + "\n\n" + _(
+                "%(ok)s/%(total)s imported.",
+                ok=successes, total=len(self.bf_email_ids)),
         })
 
         if successes == 1 and len(self.bf_email_ids) == 1:
@@ -312,8 +314,8 @@ class BfEmailReroute(models.TransientModel):
 
         if not bf.raw_rfc822:
             raise exceptions.UserError(_(
-                "Le courriel #%s n'a pas de RFC 2822 stocké. "
-                "Impossible de le re-poster sur le chatter.", bf.id,
+                "Email #%s has no stored RFC 2822. Cannot re-post it on "
+                "the chatter.", bf.id,
             ))
 
         # Single source of truth for "import an email into a chatter":

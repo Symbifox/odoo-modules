@@ -5,10 +5,10 @@
         <field name="name">bf.recipient.group.list</field>
         <field name="model">bf.recipient.group</field>
         <field name="arch" type="xml">
-            <list string="Groupes de destinataires">
+            <list string="Recipient groups">
                 <field name="name"/>
                 <field name="recipient_field"/>
-                <field name="member_count" string="Membres"/>
+                <field name="member_count" string="Members"/>
                 <field name="filter_domain" optional="hide"/>
                 <field name="user_id" widget="many2one_avatar_user"/>
                 <field name="is_shared" widget="boolean_toggle"/>
@@ -20,18 +20,18 @@
         <field name="name">bf.recipient.group.form</field>
         <field name="model">bf.recipient.group</field>
         <field name="arch" type="xml">
-            <form string="Groupe de destinataires">
+            <form string="Recipient group">
                 <sheet>
-                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger"
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
                             invisible="active"/>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="Équipe projet"/></h1>
+                        <h1><field name="name" placeholder="Project team"/></h1>
                     </div>
                     <group>
                         <group>
                             <field name="recipient_field"/>
-                            <field name="member_count" string="Membres résolus"/>
+                            <field name="member_count" string="Resolved members"/>
                             <field name="active" invisible="1"/>
                         </group>
                         <group>
@@ -40,17 +40,17 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Membres" name="membres">
+                        <page string="Members" name="membres">
                             <field name="partner_ids" widget="many2many_tags_email"
                                    context="{'show_email': True}"
                                    options="{'no_quick_create': True}"/>
                         </page>
-                        <page string="Filtre dynamique" name="filtre">
+                        <page string="Dynamic filter" name="filtre">
                             <div class="alert alert-info" role="alert">
-                                Les contacts trouvés par le filtre s'ajoutent aux membres
-                                choisis. Le filtre s'évalue avec vos droits, et un groupe
-                                qui dépasse la limite de destinataires est refusé à l'envoi
-                                plutôt que tronqué.
+                                Contacts found by the filter are added to the chosen
+                                members. The filter is evaluated with your access rights, and a group
+                                that exceeds the recipient limit is refused at send time
+                                rather than truncated.
                             </div>
                             <field name="filter_domain" widget="domain"
                                    options="{'model': 'res.partner'}"/>
@@ -65,20 +65,20 @@
         <field name="name">bf.recipient.group.search</field>
         <field name="model">bf.recipient.group</field>
         <field name="arch" type="xml">
-            <search string="Groupes de destinataires">
+            <search string="Recipient groups">
                 <field name="name"/>
                 <field name="partner_ids"/>
-                <filter name="mine" string="Les miens"
+                <filter name="mine" string="Mine"
                         domain="[('user_id', '=', uid)]"/>
-                <filter name="shared" string="Partagés"
+                <filter name="shared" string="Shared"
                         domain="[('is_shared', '=', True)]"/>
                 <separator/>
-                <filter name="inactive" string="Archivés"
+                <filter name="inactive" string="Archived"
                         domain="[('active', '=', False)]"/>
-                <group expand="0" string="Regrouper par">
-                    <filter name="group_by_owner" string="Propriétaire"
+                <group expand="0" string="Group By">
+                    <filter name="group_by_owner" string="Owner"
                             context="{'group_by': 'user_id'}"/>
-                    <filter name="group_by_field" string="Verser dans"
+                    <filter name="group_by_field" string="Add to"
                             context="{'group_by': 'recipient_field'}"/>
                 </group>
             </search>
@@ -86,15 +86,15 @@
     </record>
 
     <record id="action_bf_recipient_group" model="ir.actions.act_window">
-        <field name="name">Groupes de destinataires</field>
+        <field name="name">Recipient groups</field>
         <field name="res_model">bf.recipient.group</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="bf_recipient_group_view_search"/>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">Créer un groupe de destinataires</p>
+            <p class="o_view_nocontent_smiling_face">Create a recipient group</p>
             <p>
-                Comme une liste de distribution Outlook, mais dans le composeur :
-                tapez le nom du groupe dans « À » et ses membres apparaissent.
+                Like an Outlook distribution list, but in the composer:
+                type the group name in "To" and its members appear.
             </p>
         </field>
     </record>
@@ -109,7 +109,7 @@
         <field name="arch" type="xml">
             <xpath expr="//filter[@name='type_person']" position="before">
                 <filter name="bf_hide_recipient_groups"
-                        string="Sans les groupes de destinataires"
+                        string="Without recipient groups"
                         domain="[('bf_recipient_group_id', '=', False)]"/>
                 <separator/>
             </xpath>

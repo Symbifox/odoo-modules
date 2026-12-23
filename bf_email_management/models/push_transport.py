@@ -257,7 +257,7 @@ def push_request(payload, p256dh=None, auth=None, ttl=WEBPUSH_TTL):
 
 class BfEmailUnifiedPush(models.AbstractModel):
     _name = "bf.email.unifiedpush"
-    _description = "Envoi push UnifiedPush/ntfy (app native, sans Google)"
+    _description = "UnifiedPush/ntfy push sending (native app, without Google)"
 
     @api.model
     def _devices(self, owner):
@@ -388,14 +388,18 @@ class BfEmailUnifiedPush(models.AbstractModel):
         for owner, recs in by_owner.items():
             if not self._devices(owner):
                 continue
+            # La relève (cron) n'a pas la langue du titulaire : l'avis au
+            # téléphone se rend dans la SIENNE.
+            env_o = self.with_context(lang=owner.lang or self.env.lang).env
+            recs = recs.with_context(lang=env_o.lang)
             # A first sync (or a catch-up after downtime) pulls a whole
             # batch_size at once. Ringing the phone a hundred times is worse
             # than useless, so past the cap it gets one line instead.
             if len(recs) > BATCH_NOTIFY_MAX:
                 self._send(owner, {
                     "type": "mail",
-                    "title": _("%d nouveaux courriels") % len(recs),
-                    "body": _("Synchronisation de la boîte de réception"),
+                    "title": env_o._("%d new emails", len(recs)),
+                    "body": env_o._("Inbox synchronization"),
                     "preview": "",
                     "email_id": False,
                     "thread_key": False,
@@ -408,7 +412,7 @@ class BfEmailUnifiedPush(models.AbstractModel):
                 self._send(owner, {
                     "type": "mail",
                     "title": rec._push_sender_label(),
-                    "body": (rec.subject or "(sans objet)")[:BODY_MAX],
+                    "body": (rec.subject or env_o._("(no subject)"))[:BODY_MAX],
                     "preview": (rec.body_preview or "")[:BODY_MAX],
                     "email_id": rec.id,
                     "thread_key": rec._mobile_thread_key(),

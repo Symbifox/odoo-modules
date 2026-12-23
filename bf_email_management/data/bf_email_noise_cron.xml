@@ -13,7 +13,7 @@
           le retrouve coupé au prochain `-u`.
         -->
         <record id="ir_cron_bf_email_noise_weekly" model="ir.cron">
-            <field name="name">Courriels : activit&#233; hebdomadaire de revue du bruit</field>
+            <field name="name">Emails: weekly noise review activity</field>
             <field name="model_id" ref="model_bf_email_noise_review"/>
             <field name="state">code</field>
             <field name="code">model._cron_noise_weekly()</field>

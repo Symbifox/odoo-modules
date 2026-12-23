@@ -217,7 +217,7 @@ export const bfEmailPopupService = {
             }
             const from = row.email_from || "";
             const match = from.match(/<([^>]+)>/);
-            return match ? match[1] : from || _t("Nouveau courriel");
+            return match ? match[1] : from || _t("New email");
         }
 
         /**
@@ -290,12 +290,12 @@ export const bfEmailPopupService = {
         function metaChunks(row, payload, count, sameThread) {
             const chunks = [];
             if (payload && payload.wake) {
-                chunks.push(flag(_t("Report échu")));
+                chunks.push(flag(_t("Snooze ended")));
             }
             if (count > 1) {
                 chunks.push(flag(sameThread
-                    ? _t("%s dans ce fil", count)
-                    : _t("%s au même objet", count)));
+                    ? _t("%s in this thread", count)
+                    : _t("%s with the same subject", count)));
             }
             const mailbox = mailboxLabel(row);
             if (mailbox) {
@@ -311,7 +311,7 @@ export const bfEmailPopupService = {
                 const attachments = row.attachment_count || 1;
                 chunks.push(
                     `<span><i class="fa fa-paperclip" role="img" aria-label="${
-                        escape(_t("Pièces jointes"))
+                        escape(_t("Attachments"))
                     }"></i> ${escape(attachments)}</span>`
                 );
             }
@@ -328,7 +328,7 @@ export const bfEmailPopupService = {
             // Dire « en copie » apprend quelque chose ; dire « pour moi » ne
             // dit rien, puisque c'est le cas ordinaire.
             if (row.is_to_me === false) {
-                chunks.push(flag(_t("En copie")));
+                chunks.push(flag(_t("In Cc")));
             }
             return chunks;
         }
@@ -365,7 +365,7 @@ export const bfEmailPopupService = {
          */
         function bodyFor(row, payload, lifespan, armed, count, sameThread) {
             const parts = [];
-            const subject = row.subject || _t("(sans objet)");
+            const subject = row.subject || _t("(no subject)");
             parts.push(
                 `<div class="o_bf_email_popup_subject">${escape(subject)}</div>`
             );
@@ -454,7 +454,7 @@ export const bfEmailPopupService = {
         function buttonsFor(entry, remove) {
             return [
                 {
-                    name: _t("Ouvrir"),
+                    name: _t("Open email"),
                     primary: true,
                     onClick: () => {
                         openEmail(entry.lead);
@@ -465,35 +465,35 @@ export const bfEmailPopupService = {
                     // Le X du coin ferme déjà l'avis sans toucher au message,
                     // mais seulement DANS CETTE FENÊTRE. « Vu » repasse par le
                     // serveur pour que les autres fenêtres l'écartent aussi.
-                    name: _t("Vu"),
+                    name: _t("Seen"),
                     onClick: () => runOnRow(
                         "popup_mark_seen", entry.ids, remove,
-                        _t("« Vu » a échoué.")
+                        _t("\"Seen\" failed.")
                     ),
                 },
                 {
-                    name: _t("Reporter"),
+                    name: _t("Snooze"),
                     onClick: async () => {
                         const result = await runOnRows(
                             "popup_snooze", entry.ids, remove,
-                            _t("Le report a échoué.")
+                            _t("Snoozing failed.")
                         );
                         // Seul geste dont le résultat ne se voit pas : le
                         // courriel s'en va, et rien ne dirait pour combien de
                         // temps. « Traité », lui, se voit à l'avis qui part.
                         if (result && result.minutes) {
                             notification.add(
-                                _t("Reporté de %s minutes.", result.minutes),
+                                _t("Snoozed for %s minutes.", result.minutes),
                                 { type: "info" }
                             );
                         }
                     },
                 },
                 {
-                    name: _t("Traité"),
+                    name: _t("Handled"),
                     onClick: () => runOnRows(
                         "popup_mark_handled", entry.ids, remove,
-                        _t("Le marquage « traité » a échoué.")
+                        _t("Marking as \"handled\" failed.")
                     ),
                 },
             ];
@@ -947,13 +947,13 @@ export const bfEmailPopupService = {
         function namesLine(names, count) {
             const named = names.slice(0, BATCH_NAMED);
             if (!named.length) {
-                return _t("%s courriels.", count);
+                return _t("%s emails.", count);
             }
             const rest = count - named.length;
             const list = markup(named.map((n) => escape(n)).join(", "));
             return rest > 0
-                ? _t("De %(names)s et %(rest)s autres.", { names: list, rest })
-                : _t("De %(names)s.", { names: list });
+                ? _t("From %(names)s and %(rest)s others.", { names: list, rest })
+                : _t("From %(names)s.", { names: list });
         }
 
         async function onBatch(payload) {
@@ -972,7 +972,7 @@ export const bfEmailPopupService = {
             }</div>`;
             push({
                 makeBody: (armed) => markup(line + countdown(ttl, armed)),
-                title: _t("%s nouveaux courriels", count),
+                title: _t("%s new emails", count),
                 classes: ["o_bf_email_popup"],
                 ttl,
                 ids: [],
@@ -980,7 +980,7 @@ export const bfEmailPopupService = {
                 onBody: openInbox,
                 buttons: (entry, remove) => [
                     {
-                        name: _t("Ouvrir la boîte"),
+                        name: _t("Open inbox"),
                         primary: true,
                         onClick: () => {
                             openInbox();
@@ -1038,14 +1038,14 @@ export const bfEmailPopupService = {
                                      { count: mailCount, names: list, rest })
                                 : _t("%(count)s courriels, de %(names)s.",
                                      { count: mailCount, names: list }))
-                            : _t("%s courriels.", mailCount)
+                            : _t("%s emails.", mailCount)
                     }</div>`
                 );
             }
             const intro = parts.join("");
             push({
                 makeBody: (armed) => markup(intro + countdown(ttl, armed)),
-                title: _t("Pendant que vous n'étiez pas dérangé"),
+                title: _t("While you were not disturbed"),
                 classes: ["o_bf_email_popup"],
                 ttl,
                 ids: [],
@@ -1053,7 +1053,7 @@ export const bfEmailPopupService = {
                 onBody: openInbox,
                 buttons: (entry, remove) => [
                     {
-                        name: _t("Ouvrir la boîte"),
+                        name: _t("Open inbox"),
                         primary: true,
                         onClick: () => {
                             openInbox();

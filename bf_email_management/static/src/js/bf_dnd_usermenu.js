@@ -33,10 +33,10 @@ import { UserMenu } from "@web/webclient/user_menu/user_menu";
 // entrée par durée, et on ne les montre QUE quand le mode est éteint. Armé, le
 // menu retombe à une seule ligne, celle qui l'éteint.
 const DUREES = [
-    { minutes: 15, label: () => _t("Ne pas déranger · 15 minutes") },
-    { minutes: 30, label: () => _t("Ne pas déranger · 30 minutes") },
-    { minutes: 60, label: () => _t("Ne pas déranger · 1 heure") },
-    { minutes: null, label: () => _t("Ne pas déranger · indéfiniment") },
+    { minutes: 15, label: () => _t("Do not disturb · 15 minutes") },
+    { minutes: 30, label: () => _t("Do not disturb · 30 minutes") },
+    { minutes: 60, label: () => _t("Do not disturb · 1 hour") },
+    { minutes: null, label: () => _t("Do not disturb · indefinitely") },
 ];
 
 const state = reactive({
@@ -70,7 +70,7 @@ export const bfDndService = {
             try {
                 await orm.call("res.users", methode, [[user.userId]], kwargs);
             } catch (error) {
-                notification.add(_t("Le mode n'a pas changé."),
+                notification.add(_t("The mode did not change."),
                                  { type: "danger" });
                 throw error;
             }
@@ -86,13 +86,13 @@ export const bfDndService = {
             refresh,
             pourMinutes: (minutes) => poser(
                 "action_bf_dnd_for_minutes", { minutes },
-                () => _t("Ne pas déranger, pour %s minutes.", minutes)),
+                () => _t("Do not disturb, for %s minutes.", minutes)),
             indefiniment: () => poser(
                 "action_bf_dnd_forever", {},
-                () => _t("Ne pas déranger, jusqu'à ce que vous l'éteigniez.")),
+                () => _t("Do not disturb, until you turn it off.")),
             eteindre: () => poser(
                 "action_bf_dnd_off", {},
-                () => _t("Les avis reviennent.")),
+                () => _t("Notices are back.")),
         };
     },
 };
@@ -119,7 +119,7 @@ DUREES.forEach((duree, rang) => {
 });
 
 items.add("bf_dnd_off", (env) => {
-    const parts = [_t("Reprendre les avis")];
+    const parts = [_t("Resume notices")];
     if (state.reason) {
         parts.push(state.reason);
     }
@@ -127,10 +127,10 @@ items.add("bf_dnd_off", (env) => {
         // ⚠️ Le serveur rend de l'UTC. Découper la chaîne afficherait l'heure
         // de Greenwich, soit quatre heures d'écart à Montréal, et le mode
         // aurait l'air de finir en pleine nuit.
-        parts.push(_t("jusqu'à %s",
+        parts.push(_t("until %s",
                       deserializeDateTime(state.until).toFormat("HH:mm")));
     } else if (state.active) {
-        parts.push(_t("sans échéance"));
+        parts.push(_t("no end time"));
     }
     return {
         type: "switch",
@@ -162,15 +162,15 @@ patch(UserMenu.prototype, {
     },
 
     get bfDndTitle() {
-        const parts = [_t("Ne pas déranger")];
+        const parts = [_t("Do not disturb")];
         if (this.bfDnd.reason) {
             parts.push(this.bfDnd.reason);
         }
         if (this.bfDnd.until) {
-            parts.push(_t("jusqu'à %s",
+            parts.push(_t("until %s",
                           deserializeDateTime(this.bfDnd.until).toFormat("HH:mm")));
         } else if (this.bfDnd.active) {
-            parts.push(_t("sans échéance"));
+            parts.push(_t("no end time"));
         }
         return parts.join(" · ");
     },

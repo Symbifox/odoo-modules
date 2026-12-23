@@ -5,15 +5,15 @@
         <field name="name">bf.email.rule.quick.form</field>
         <field name="model">bf.email.rule.quick</field>
         <field name="arch" type="xml">
-            <form string="Ajouter des règles courantes">
+            <form string="Add common rules">
                 <field name="can_create_company_rules" invisible="1"/>
                 <div class="oe_title">
-                    <h2>Règles courantes</h2>
+                    <h2>Common rules</h2>
                     <p class="text-muted">
-                        Des recettes éprouvées, prêtes à l'emploi. Cochez ce
-                        qui vous parle&#160;; chaque règle reste modifiable
-                        après coup, et une règle déjà en place n'est pas
-                        reproposée.
+                        Proven recipes, ready to use. Tick
+                        what speaks to you; every rule stays editable
+                        afterwards, and a rule already in place is not
+                        offered again.
                     </p>
                 </div>
                 <group>
@@ -28,9 +28,9 @@
                 </group>
                 <div class="mb-2">
                     <button name="action_select_all" type="object"
-                            string="Tout cocher" class="btn-link"/>
+                            string="Check all" class="btn-link"/>
                     <button name="action_select_none" type="object"
-                            string="Tout décocher" class="btn-link"/>
+                            string="Uncheck all" class="btn-link"/>
                 </div>
                 <field name="line_ids" nolabel="1">
                     <list editable="bottom" create="false" delete="false">
@@ -43,7 +43,7 @@
                                decoration-muted="already_installed"/>
                         <field name="description" readonly="1"
                                decoration-muted="already_installed"/>
-                        <field name="already_installed" string="Déjà en place"
+                        <field name="already_installed" string="Already in place"
                                readonly="1" widget="boolean_toggle"/>
                     </list>
                 </field>
@@ -52,13 +52,13 @@
                 </group>
                 <footer>
                     <button name="action_create_rules" type="object"
-                            string="Ajouter les règles cochées"
+                            string="Add the ticked rules"
                             class="btn-primary"/>
                     <button name="action_select_recommended" type="object"
-                            string="Cocher les recommandées qui manquent"
+                            string="Tick the missing recommended ones"
                             class="btn-secondary"
-                            help="Le semis d'usine ne passe qu'une fois, au premier compte. Quand le catalogue grandit, ce bouton rattrape ce qui manque."/>
-                    <button string="Annuler" class="btn-secondary"
+                            help="The factory seeding runs only once, at the first account. When the catalogue grows, this button catches up on what is missing."/>
+                    <button string="Cancel" class="btn-secondary"
                             special="cancel"/>
                 </footer>
             </form>
@@ -66,7 +66,7 @@
     </record>
 
     <record id="action_bf_email_rule_quick_window" model="ir.actions.act_window">
-        <field name="name">Règles courantes</field>
+        <field name="name">Common rules</field>
         <field name="res_model">bf.email.rule.quick</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

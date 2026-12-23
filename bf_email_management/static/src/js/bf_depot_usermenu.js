@@ -54,14 +54,14 @@ export const bfDepotAvisService = {
                     Object.assign(state, await orm.call(
                         "res.users", "action_bf_depot_avis_toggle", [[user.userId]]));
                 } catch (error) {
-                    notification.add(_t("La préférence n'a pas changé."),
+                    notification.add(_t("The preference did not change."),
                                      { type: "danger" });
                     throw error;
                 }
                 notification.add(
                     state.active
-                        ? _t("Vos avis Odoo seront aussi rangés dans votre boîte.")
-                        : _t("Vos avis Odoo ne seront plus rangés dans votre boîte."),
+                        ? _t("Your Odoo notices will also be filed in your mailbox.")
+                        : _t("Your Odoo notices will no longer be filed in your mailbox."),
                     { type: "info" });
             },
         };
@@ -73,7 +73,7 @@ registry.category("services").add("bfDepotAvis", bfDepotAvisService);
 registry.category("user_menuitems").add("bf_depot_avis", (env) => ({
     type: "switch",
     id: "bf_depot_avis",
-    description: _t("Ranger mes avis dans ma boîte"),
+    description: _t("File my notices in my mailbox"),
     isChecked: state.active,
     callback: () => env.services.bfDepotAvis.basculer(),
     // Caché sans boîte propre. Et caché aussi quand la personne reçoit déjà

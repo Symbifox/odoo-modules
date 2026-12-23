@@ -5,7 +5,7 @@
         <field name="name">bf.email.identity.list</field>
         <field name="model">bf.email.identity</field>
         <field name="arch" type="xml">
-            <list string="Identités d'expédition">
+            <list string="Sending identities">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="email"/>
@@ -14,7 +14,7 @@
                        readonly="not context.get('bf_email_is_admin')"/>
                 <field name="account_id" optional="hide"/>
                 <field name="mail_server_id" optional="hide"/>
-                <field name="delivery_warning" string="Délivrabilité"
+                <field name="delivery_warning" string="Deliverability"
                        optional="show"/>
                 <field name="active" widget="boolean_toggle" optional="hide"/>
             </list>
@@ -25,24 +25,24 @@
         <field name="name">bf.email.identity.form</field>
         <field name="model">bf.email.identity</field>
         <field name="arch" type="xml">
-            <form string="Identité d'expédition">
+            <form string="Sending identity">
                 <sheet>
-                    <widget name="web_ribbon" title="Archivée"
+                    <widget name="web_ribbon" title="Archived"
                             bg_color="bg-danger"
                             invisible="active"/>
                     <div class="oe_title">
                         <label for="name"/>
                         <h1><field name="name" placeholder="Jane Doe"/></h1>
                         <h2><field name="email"
-                                   placeholder="jane@exemple.com"/></h2>
+                                   placeholder="jane@example.com"/></h2>
                     </div>
 
                     <div class="alert alert-warning" role="alert"
                          invisible="verified">
-                        Cette identité n'est pas encore vérifiée : elle
-                        n'apparaîtra pas dans le composeur. Un administrateur
-                        courriel doit la vérifier — c'est cette case qui
-                        autorise à écrire sous ce nom.
+                        This identity is not verified yet: it
+                        will not appear in the composer. An email
+                        administrator must verify it — this box is what
+                        authorizes writing under this name.
                     </div>
 
                     <div class="alert alert-info" role="alert"
@@ -51,14 +51,14 @@
                     </div>
 
                     <group>
-                        <group string="Portée">
+                        <group string="Scope">
                             <field name="user_id"
                                    options="{'no_create': True}"/>
                             <field name="is_default"/>
                             <field name="verified"/>
                             <field name="active"/>
                         </group>
-                        <group string="Acheminement">
+                        <group string="Delivery">
                             <field name="mail_server_id"
                                    options="{'no_create': True}"/>
                             <field name="account_id"
@@ -66,26 +66,26 @@
                             <field name="email_formatted" readonly="1"/>
                         </group>
                     </group>
-                    <group string="Pour Thunderbird" name="poste">
+                    <group string="For Thunderbird" name="poste">
                         <group>
                             <field name="organization"
-                                   placeholder="Votre entreprise inc."/>
+                                   placeholder="Your company inc."/>
                             <field name="reply_to"
-                                   placeholder="facturation@exemple.com"/>
+                                   placeholder="billing@example.com"/>
                         </group>
                         <div class="text-muted">
-                            L'extension Symbifox les recopie, avec le nom et la
-                            signature, sur l'identité du même nom dans
-                            Thunderbird. Les envois faits depuis Symbifox n'en
-                            tiennent pas compte.
+                            The Symbifox extension copies them, with the name and the
+                            signature, onto the identity of the same name in
+                            Thunderbird. Sends made from Symbifox do not
+                            take them into account.
                         </div>
                     </group>
 
                     <notebook>
                         <page string="Signature" name="signature">
                             <p class="text-muted">
-                                Laissée vide, c'est la signature de la fiche
-                                utilisateur qui sert.
+                                Left empty, the signature from the user
+                                record is used.
                             </p>
                             <field name="signature_html"
                                    options="{'style-inline': true}"/>
@@ -100,19 +100,19 @@
         <field name="name">bf.email.identity.search</field>
         <field name="model">bf.email.identity</field>
         <field name="arch" type="xml">
-            <search string="Identités d'expédition">
+            <search string="Sending identities">
                 <field name="name"/>
                 <field name="email"/>
                 <field name="user_id"/>
-                <filter name="verified" string="Vérifiées"
+                <filter name="verified" string="Verified"
                         domain="[('verified', '=', True)]"/>
-                <filter name="pending" string="En attente de vérification"
+                <filter name="pending" string="Pending verification"
                         domain="[('verified', '=', False)]"/>
                 <separator/>
-                <filter name="inactive" string="Archivées"
+                <filter name="inactive" string="Archived"
                         domain="[('active', '=', False)]"/>
-                <group expand="0" string="Regrouper par">
-                    <filter name="by_user" string="Propriétaire"
+                <group expand="0" string="Group By">
+                    <filter name="by_user" string="Owner"
                             context="{'group_by': 'user_id'}"/>
                 </group>
             </search>
@@ -120,20 +120,20 @@
     </record>
 
     <record id="bf_email_identity_action" model="ir.actions.act_window">
-        <field name="name">Mes identités d'expédition</field>
+        <field name="name">My sending identities</field>
         <field name="res_model">bf.email.identity</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'default_user_id': uid}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Aucune identité d'expédition.
+                No sending identity.
             </p>
             <p>
-                Une identité, c'est une adresse au nom de laquelle vous pouvez
-                écrire, avec sa propre signature. Le module en fabrique une
-                pour l'adresse de votre fiche et une pour chacun de vos comptes
-                IMAP ; ajoutez ici celles qui ne correspondent à aucune boîte
-                que vous relevez.
+                An identity is an address on whose behalf you can
+                write, with its own signature. The module creates one
+                for the address on your record and one for each of your IMAP
+                accounts; add here the ones that match no mailbox
+                you fetch.
             </p>
         </field>
     </record>

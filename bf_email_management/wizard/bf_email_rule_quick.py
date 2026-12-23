@@ -18,40 +18,39 @@ from ..models.bf_email_rule import RULE_RECIPES
 
 class BfEmailRuleQuick(models.TransientModel):
     _name = "bf.email.rule.quick"
-    _description = "Ajouter des règles courantes"
+    _description = "Add common rules"
 
     scope = fields.Selection(
         selection=[
-            ("user", "Pour moi"),
-            ("company", "Pour toute l'organisation"),
+            ("user", "For me"),
+            ("company", "For the whole organization"),
         ],
-        string="Créer",
+        string="Create",
         required=True,
         default="user",
     )
     can_create_company_rules = fields.Boolean(
-        string="Peut créer des règles d'organisation",
+        string="Can create organization rules",
         default=lambda self: self.env.user.has_group("base.group_system"),
         readonly=True,
     )
     company_id = fields.Many2one(
         comodel_name="res.company",
-        string="Société",
+        string="Company",
         default=lambda self: self.env.company,
         required=True,
     )
     line_ids = fields.One2many(
         comodel_name="bf.email.rule.quick.line",
         inverse_name="wizard_id",
-        string="Règles proposées",
+        string="Suggested rules",
     )
     apply_now = fields.Boolean(
-        string="Appliquer aux courriels déjà reçus",
+        string="Apply to emails already received",
         default=True,
-        help="Une règle ne s'exécute qu'à l'arrivée d'un courriel. Sans "
-             "cette case, la boîte ne bouge pas tant qu'un nouveau message "
-             "n'est pas arrivé — ce qui donne l'impression que les règles "
-             "ajoutées ne fonctionnent pas.",
+        help="A rule only runs when an email arrives. Without this box, "
+             "the mailbox does not change until a new message arrives — "
+             "which makes it look as if newly added rules do not work.",
     )
 
     @api.model
@@ -65,11 +64,14 @@ class BfEmailRuleQuick(models.TransientModel):
             ("recipe_key", "!=", False),
             "|", ("user_id", "=", self.env.uid), ("user_id", "=", False),
         ]).mapped("recipe_key"))
+        # Alias : l'appel direct sur une valeur lue (recette) ferait extraire « name » comme terme.
+        rendre = self.env._
         values["line_ids"] = [
             (0, 0, {
                 "recipe_key": recipe["key"],
-                "name": recipe["name"],
-                "description": recipe.get("description", ""),
+                # `_lt` du catalogue : rendus dans la langue de l'usager.
+                "name": rendre(recipe["name"]),
+                "description": rendre(recipe["description"]) if recipe.get("description") else "",
                 "already_installed": recipe["key"] in installed,
                 "selected": False,
             })
@@ -96,7 +98,7 @@ class BfEmailRuleQuick(models.TransientModel):
         )
         if not manquantes:
             raise UserError(_(
-                "Les recettes recommandées sont déjà toutes en place."))
+                "All recommended recipes are already in place."))
         manquantes.selected = True
         return {
             "type": "ir.actions.act_window",
@@ -111,11 +113,10 @@ class BfEmailRuleQuick(models.TransientModel):
         self.ensure_one()
         chosen = self.line_ids.filtered("selected")
         if not chosen:
-            raise UserError(_("Aucune règle sélectionnée."))
+            raise UserError(_("No rule selected."))
         if self.scope == "company" and not self.can_create_company_rules:
             raise UserError(_(
-                "Les règles d'organisation sont réservées aux "
-                "administrateurs."))
+                "Organization rules are reserved for administrators."))
 
         Rule = self.env["bf.email.rule"]
         recipes = {r["key"]: r for r in RULE_RECIPES}
@@ -146,7 +147,7 @@ class BfEmailRuleQuick(models.TransientModel):
 
         return {
             "type": "ir.actions.act_window",
-            "name": _("Règles ajoutées"),
+            "name": _("Rules added"),
             "res_model": "bf.email.rule",
             "view_mode": "list,form",
             "domain": [("id", "in", created.ids)],
@@ -175,7 +176,7 @@ class BfEmailRuleQuick(models.TransientModel):
 
 class BfEmailRuleQuickLine(models.TransientModel):
     _name = "bf.email.rule.quick.line"
-    _description = "Règle courante proposée"
+    _description = "Suggested common rule"
     _order = "id"
 
     wizard_id = fields.Many2one(
@@ -183,8 +184,8 @@ class BfEmailRuleQuickLine(models.TransientModel):
         required=True,
         ondelete="cascade",
     )
-    recipe_key = fields.Char(string="Clé", required=True)
-    name = fields.Char(string="Règle", required=True)
-    description = fields.Text(string="Ce qu'elle fait")
-    already_installed = fields.Boolean(string="Déjà présente", readonly=True)
-    selected = fields.Boolean(string="Ajouter")
+    recipe_key = fields.Char(string="Key", required=True)
+    name = fields.Char(string="Rule", required=True)
+    description = fields.Text(string="What it does")
+    already_installed = fields.Boolean(string="Already present", readonly=True)
+    selected = fields.Boolean(string="Add")

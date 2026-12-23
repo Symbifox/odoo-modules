@@ -5,7 +5,7 @@
         <field name="name">bf.email.account.list</field>
         <field name="model">bf.email.account</field>
         <field name="arch" type="xml">
-            <list string="Comptes IMAP">
+            <list string="IMAP accounts">
                 <field name="name"/>
                 <field name="login"/>
                 <field name="host"/>
@@ -21,49 +21,49 @@
         <field name="name">bf.email.account.form</field>
         <field name="model">bf.email.account</field>
         <field name="arch" type="xml">
-            <form string="Compte IMAP">
+            <form string="IMAP account">
                 <header>
                     <button name="action_test_connection"
                             type="object"
-                            string="Tester la connexion"
+                            string="Test the connection"
                             class="btn-primary"/>
                     <button name="action_lier_oauth"
                             type="object"
-                            string="Lier le compte"
+                            string="Link account"
                             class="btn-primary"
                             invisible="auth_mode != 'xoauth2'"
-                            help="Ouvre l'&#233;cran de consentement du fournisseur. Chez Microsoft, c'est le SEUL moyen d'entrer : le serveur refuse tout mot de passe."/>
+                            help="Opens the provider's consent screen. At Microsoft, it is the ONLY way in: the server refuses any password."/>
                     <button name="action_sync_now"
                             type="object"
-                            string="Synchroniser maintenant"
+                            string="Sync now"
                             class="btn-secondary"/>
                     <button name="action_refresh_folders"
                             type="object"
-                            string="Relever les dossiers"
+                            string="Fetch folders"
                             class="btn-secondary"
-                            help="Relire l'arborescence du serveur maintenant. Un dossier cr&#233;&#233; dans le webmail n'appara&#238;t sinon dans la bo&#238;te de r&#233;ception qu'&#224; l'expiration du cache."/>
+                            help="Re-read the server's folder tree now. Otherwise a folder created in the webmail only shows up in the inbox when the cache expires."/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,connected,error"/>
                 </header>
                 <sheet>
-                    <widget name="web_ribbon" title="Archivé"
+                    <widget name="web_ribbon" title="Archived"
                             bg_color="bg-danger"
                             invisible="active"/>
                     <div class="oe_title">
                         <label for="name"/>
-                        <h1><field name="name" placeholder="ex. Coordination"/></h1>
+                        <h1><field name="name" placeholder="e.g. Coordination"/></h1>
                     </div>
                     <group>
-                        <group string="Identité">
+                        <group string="Identity">
                             <field name="user_id" readonly="1"/>
                             <field name="active" invisible="1"/>
                             <field name="company_id"
                                    options="{'no_create': True}"/>
                             <field name="own_inbox"/>
                             <field name="email_aliases"
-                                   placeholder="bonjour@…, info@…"/>
+                                   placeholder="hello@…, info@…"/>
                         </group>
-                        <group string="Serveur IMAP">
+                        <group string="IMAP server">
                             <field name="host" placeholder="imap.example.com"/>
                             <field name="port"/>
                             <field name="login" placeholder="user@example.com"/>
@@ -78,7 +78,7 @@
                         </group>
                     </group>
                     <group>
-                        <group string="Synchronisation">
+                        <group string="Synchronization">
                             <field name="batch_size"/>
                             <field name="auto_link_threshold_days"/>
                             <field name="writeback_archive"/>
@@ -92,7 +92,7 @@
                         </group>
                     </group>
                     <group>
-                        <group string="Avis à l'arrivée">
+                        <group string="Arrival notice">
                             <field name="popup_mode"/>
                             <field name="popup_sticky_folders"
                                    placeholder="INBOX, Clients/Urgent"
@@ -105,7 +105,7 @@
                                    invisible="popup_mode == 'none'"/>
                         </group>
                     </group>
-                    <group string="Dernière erreur" invisible="not last_error">
+                    <group string="Last error" invisible="not last_error">
                         <field name="last_error" nolabel="1" readonly="1"/>
                     </group>
                 </sheet>
@@ -121,28 +121,28 @@
                 <field name="name"/>
                 <field name="login"/>
                 <field name="host"/>
-                <filter name="connected" string="Connectés"
+                <filter name="connected" string="Connected"
                         domain="[('state', '=', 'connected')]"/>
-                <filter name="error" string="En erreur"
+                <filter name="error" string="In error"
                         domain="[('state', '=', 'error')]"/>
-                <filter name="inactive" string="Inactifs"
+                <filter name="inactive" string="Inactive"
                         domain="[('active', '=', False)]"/>
             </search>
         </field>
     </record>
 
     <record id="bf_email_account_action" model="ir.actions.act_window">
-        <field name="name">Mes comptes IMAP</field>
+        <field name="name">My IMAP accounts</field>
         <field name="res_model">bf.email.account</field>
         <field name="view_mode">list,form</field>
         <field name="context">{'default_user_id': uid}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Aucun compte IMAP configuré pour le moment.
+                No IMAP account configured yet.
             </p>
             <p>
-                Ajoutez un compte pour ingérer ses messages dans votre boîte
-                de réception. Chaque compte est privé à son propriétaire.
+                Add an account to ingest its messages into your
+                inbox. Each account is private to its owner.
             </p>
         </field>
     </record>

@@ -130,7 +130,7 @@ class TestArbreApresRenommage(DossierDisparuCase):
         self.assertIn(vanished, tree, "les lignes doivent garder un nœud")
         self.assertEqual(tree[vanished]["count"], 1)
         self.assertEqual(tree[vanished]["icon"], "fa-chain-broken")
-        self.assertIn("absent du serveur", tree[vanished]["title"])
+        self.assertIn("missing from the server", tree[vanished]["title"])
 
     def test_the_new_folder_shows_up_empty(self):
         self._cache("INBOX", "Archives/2026-classe")

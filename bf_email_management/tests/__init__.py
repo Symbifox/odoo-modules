@@ -92,3 +92,4 @@ from . import test_invitation_recue_dav
 from . import test_attente
 from . import test_carte_invitation
 from . import test_fil_de_reponse
+from . import test_langue_bascule

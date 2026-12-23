@@ -34,11 +34,11 @@ class MailScheduledMessage(models.Model):
     # que quelqu'un attend — et c'est lui, pas la date, qui décide du tri, de
     # la date affichée et du refus d'auto-envoi.
     bf_is_draft = fields.Boolean(
-        string="Brouillon",
+        string="Draft",
         default=False,
         index=True,
-        help="Un brouillon ne part jamais tout seul : le cron l'ignore, quelle "
-             "que soit sa date. Il attend « Envoyer maintenant ».",
+        help="A draft never goes out on its own: the cron ignores it, "
+             "whatever its date. It waits for \"Send now\".",
     )
 
     # ------------------------------------------------------------------
@@ -59,12 +59,12 @@ class MailScheduledMessage(models.Model):
     # à la CRÉATION refuserait tous les brouillons. La porte est à l'ENVOI, là
     # où un refus ne coûte qu'une commande à lancer.
     bf_citation_attendue = fields.Boolean(
-        string="Fil cité attendu",
+        string="Quoted thread expected",
         default=False,
         index=True,
-        help="Ce brouillon répond à un courriel reçu : il ne peut pas partir "
-             "sans le message cité sous la signature. Décocher si la citation "
-             "n'a pas lieu d'être.",
+        help="This draft replies to a received email: it cannot go out "
+             "without the quoted message below the signature. Untick if "
+             "the quote does not belong there.",
     )
 
     # ------------------------------------------------------------------
@@ -78,12 +78,12 @@ class MailScheduledMessage(models.Model):
     # Les brouillons du composeur portent déjà le fil dans leur JSON.
     bf_reponse_a_id = fields.Many2one(
         "bf.email",
-        string="Répond au courriel",
+        string="In reply to email",
         ondelete="set null",
         index="btree_not_null",
         copy=False,
-        help="La réponse part dans le fil de ce courriel (In-Reply-To, "
-             "References), et non en nouvelle conversation.",
+        help="The reply goes in the thread of this email (In-Reply-To, "
+             "References), not as a new conversation.",
     )
 
     @api.model_create_multi
@@ -200,11 +200,12 @@ class MailScheduledMessage(models.Model):
         for message in self:
             if message._bf_copies_sans_pont():
                 bloques |= message
-                objet = message.subject or _("(sans objet)")
-                motifs.append(f"#{message.id} « {objet} » : " + _(
-                    "il porte une copie conforme ou cachée, et le module "
-                    "bf_email_management_cc_bcc, qui les envoie, n'est pas "
-                    "installé"))
+                objet = message.subject or _("(no subject)")
+                motifs.append(_(
+                    '#%(id)s "%(subject)s": %(reason)s', id=message.id, subject=objet,
+                    reason=_("it carries a carbon or blind copy, and the "
+                             "bf_email_management_cc_bcc module, which sends them, "
+                             "is not installed")))
                 continue
             # Une NOTE interne ne répond pas à un courriel : rien ne la marque
             # aujourd'hui (`schedule_chatter_email` force `is_note=False`), mais
@@ -215,8 +216,9 @@ class MailScheduledMessage(models.Model):
             motif = message._bf_motif_citation_manquante()
             if motif:
                 bloques |= message
-                objet = message.subject or _("(sans objet)")
-                motifs.append(f"#{message.id} « {objet} » : {motif}")
+                objet = message.subject or _("(no subject)")
+                motifs.append(_('#%(id)s "%(subject)s": %(reason)s',
+                                id=message.id, subject=objet, reason=motif))
         return bloques, motifs
 
     def _bf_motif_citation_manquante(self):
@@ -231,9 +233,9 @@ class MailScheduledMessage(models.Model):
         self.ensure_one()
         cites, signature_sous_le_cite = self._bf_lire_le_fil_cite(self.body or "")
         if not cites:
-            return _("aucun fil cité dans le corps")
+            return _("no thread quoted in the body")
         if signature_sous_le_cite:
-            return _("le premier fil cité est au-dessus de la signature")
+            return _("the first quoted thread is above the signature")
         return None
 
     def _bf_lire_le_fil_cite(self, corps):
@@ -304,11 +306,12 @@ class MailScheduledMessage(models.Model):
             return self
         if raise_exception and bloques.filtered(lambda m: m._bf_copies_sans_pont()):
             raise UserError(_(
-                "Ce message porte une copie conforme ou cachée, et la copie "
-                "n'est plus installée sur cette instance. Il n'est pas parti : "
-                "il partirait sans elle.\n\n%(motifs)s\n\n"
-                "Un administrateur installe le module « Gestion des courriels : "
-                "copie conforme et cachée » (bf_email_management_cc_bcc).",
+                "This message carries a Cc or Bcc copy, and the copy "
+                "feature is no longer installed on this instance. It was "
+                "not sent: it would go out without "
+                "it.\n\n%(motifs)s\n\nAn administrator installs the "
+                "module \"Email Management: Cc and Bcc\" "
+                "(bf_email_management_cc_bcc).",
                 motifs="\n".join(f"  - {m}" for m in motifs),
             ))
         if not raise_exception:
@@ -320,17 +323,16 @@ class MailScheduledMessage(models.Model):
                 len(bloques), " ; ".join(motifs))
             return self - bloques
         raise UserError(_(
-            "Ce brouillon répond à un courriel reçu et ne porte pas le message "
-            "cité. Il n'est pas parti.\n\n%(motifs)s\n\n"
-            "Deux façons de continuer :\n"
-            "  • répondre avec le fil cité : dans le chatter de la fiche, sur le "
-            "courriel reçu, choisir « Répondre » ou « Répondre à tous » dans le "
-            "menu « … ». La réponse porte alors le message cité sous la "
-            "signature. Y recopier le texte de ce brouillon, puis supprimer ce "
-            "brouillon.\n"
-            "  • ou décocher « Fil cité attendu » sur le brouillon, si la "
-            "citation n'a pas lieu d'être. Au formulaire du poste, ou depuis le "
-            "téléphone quand c'est un brouillon.",
+            "This draft replies to a received email and does not carry "
+            "the quoted message. It was not sent.\n\n%(motifs)s\n\nTwo "
+            "ways to continue:\n  • reply with the quoted thread: in the "
+            "record's chatter, on the received email, choose \"Reply\" or "
+            "\"Reply all\" in the \"…\" menu. The reply then carries the "
+            "quoted message below the signature. Copy the text of this "
+            "draft into it, then delete this draft.\n  • or untick "
+            "\"Quoted thread expected\" on the draft, if the quote does "
+            "not belong there. On the desktop form, or from the phone "
+            "when it is a draft.",
             motifs="\n".join(f"  - {m}" for m in motifs),
         ))
 
@@ -352,10 +354,10 @@ class MailScheduledMessage(models.Model):
         orphelins = self.filtered(lambda m: m.create_uid.id != self.env.uid)
         if orphelins:
             raise UserError(_(
-                "Ce lot contient %(nb)d brouillon(s) qu'un autre usager a "
-                "créé(s) : le noyau refuserait de les envoyer, et le refus "
-                "tomberait au milieu du lot. Rien n'est parti. Identifiants : "
-                "%(ids)s.",
+                "This batch contains %(nb)d draft(s) created by another "
+                "user: the core would refuse to send them, and the "
+                "refusal would hit in the middle of the batch. Nothing "
+                "was sent. IDs: %(ids)s.",
                 nb=len(orphelins),
                 ids=",".join(str(i) for i in orphelins.ids)))
 
@@ -426,7 +428,7 @@ class MailScheduledMessage(models.Model):
         return None
 
     record_name = fields.Char(
-        string="Enregistrement",
+        string="Record",
         compute="_compute_record_name",
         search="_search_record_name",
     )
@@ -494,8 +496,8 @@ class MailScheduledMessage(models.Model):
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": "Brouillons envoyés",
-                "message": f"{len(self)} message(s) posté(s).",
+                "title": _("Drafts sent"),
+                "message": _("%s message(s) posted.", len(self)),
                 "type": "success",
                 "sticky": False,
                 "next": {"type": "ir.actions.client", "tag": "reload"},

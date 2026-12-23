@@ -7,7 +7,7 @@
     <!-- it via %(action_bf_email_sync_now)d, so it must load earlier. -->
     <!-- ============================================================ -->
     <record id="action_bf_email_sync_now" model="ir.actions.server">
-        <field name="name">Synchroniser maintenant</field>
+        <field name="name">Sync now</field>
         <field name="model_id" ref="model_bf_email"/>
         <field name="state">code</field>
         <field name="code">action = model.action_sync_now()</field>
@@ -32,7 +32,7 @@
                 <field name="is_foreign_owner" column_invisible="True"/>
                 <header>
                     <button name="%(action_bf_email_sync_now)d"
-                            string="Synchroniser maintenant"
+                            string="Sync now"
                             type="action"
                             class="btn-primary"
                             icon="fa-refresh"
@@ -70,19 +70,19 @@
                 <field name="is_bulk" widget="boolean" optional="hide"/>
                 <field name="external_age_hours" optional="hide"/>
                 <field name="snoozed_until" widget="remaining_days"
-                       optional="hide" string="R&#233;veil"/>
+                       optional="hide" string="Wake-up"/>
                 <button name="action_reroute"
-                        string="Importer"
+                        string="Import"
                         type="object"
                         icon="fa-sign-in"
                         invisible="res_model"
-                        help="Router ce courriel IMAP orphelin vers un chatter."/>
+                        help="Route this orphan IMAP email to a chatter."/>
                 <button name="action_archive"
-                        string="Traiter"
+                        string="Handle"
                         type="object"
                         icon="fa-check"
                         invisible="is_handled"
-                        help="Sortir de la boîte de réception (préserve le statut)."/>
+                        help="Take out of the inbox (keeps the status)."/>
             </list>
         </field>
     </record>
@@ -97,66 +97,66 @@
             <form>
                 <header>
                     <button name="action_reply"
-                            string="R&#233;pondre"
+                            string="Reply"
                             type="object"
                             class="btn-primary"
                             icon="fa-reply"/>
                     <button name="action_reply_all"
-                            string="R&#233;pondre &#224; tous"
+                            string="Reply all"
                             type="object"
                             class="btn-secondary"
                             icon="fa-reply-all"
                             invisible="direction != 'in'"/>
                     <button name="action_forward"
-                            string="Transf&#233;rer"
+                            string="Forward"
                             type="object"
                             class="btn-primary"
                             icon="fa-share"/>
                     <widget name="bf_email_new_record_dropdown"
                             invisible="is_foreign_owner"/>
                     <button name="action_reroute"
-                            string="Lier &#224; un dossier"
+                            string="Link to a record"
                             type="object"
                             class="btn-secondary"
                             icon="fa-sign-in"
                             invisible="res_model"/>
                     <button name="action_mark_read"
-                            string="Marquer lu"
+                            string="Mark read"
                             type="object"
                             class="btn-secondary"
                             invisible="status != 'new'"/>
                     <button name="action_mark_replied"
-                            string="Marquer r&#233;pondu"
+                            string="Mark replied"
                             type="object"
                             class="btn-secondary"
                             invisible="status in ('replied', 'archived')"/>
                     <button name="action_archive"
-                            string="Traiter"
+                            string="Handle"
                             type="object"
                             class="btn-success"
                             icon="fa-check"
                             context="{'with_undo_redirect': True}"
                             invisible="is_handled"/>
                     <button name="action_unhandle"
-                            string="Remettre en bo&#238;te"
+                            string="Back to inbox"
                             type="object"
                             class="btn-secondary"
                             icon="fa-undo"
                             invisible="not is_handled or not context.get('bf_email_just_handled')"
-                            help="Annuler le traitement (visible jusqu'au rechargement de la page)."/>
+                            help="Undo handling (visible until the page is reloaded)."/>
                     <button name="action_snooze"
-                            string="Reporter"
+                            string="Snooze"
                             type="object"
                             class="btn-secondary"
                             icon="fa-clock-o"
                             invisible="is_handled"/>
                     <button name="action_create_reminder"
-                            string="Cr&#233;er un rappel"
+                            string="Create a reminder"
                             type="object"
                             class="btn-secondary"
                             icon="fa-bell"/>
                     <button name="action_download_eml"
-                            string="T&#233;l&#233;charger .eml"
+                            string="Download .eml"
                             type="object"
                             class="btn-secondary"
                             icon="fa-download"/>
@@ -171,15 +171,15 @@
                     <div class="alert alert-danger" role="alert"
                          invisible="not context.get('bf_admin_zone') and not is_foreign_owner">
                         <i class="fa fa-exclamation-triangle"/>
-                        Zone admin &#8212; vous consultez les courriels d'autres
-                        utilisateurs (lecture seule).
+                        Admin zone — you are viewing other
+                        users' emails (read-only).
                     </div>
                     <widget name="web_ribbon"
-                            title="Trait&#233;"
+                            title="Handled"
                             bg_color="text-bg-success"
                             invisible="not is_handled or snoozed_until"/>
                     <widget name="web_ribbon"
-                            title="Report&#233;"
+                            title="Snoozed"
                             bg_color="text-bg-info"
                             invisible="not snoozed_until"/>
                     <div class="oe_button_box" name="button_box">
@@ -188,7 +188,7 @@
                                 class="oe_stat_button"
                                 icon="fa-reply">
                             <div class="o_stat_info">
-                                <span class="o_stat_text">R&#233;pondre</span>
+                                <span class="o_stat_text">Reply</span>
                             </div>
                         </button>
                         <button name="action_forward"
@@ -196,7 +196,7 @@
                                 class="oe_stat_button"
                                 icon="fa-share">
                             <div class="o_stat_info">
-                                <span class="o_stat_text">Transf&#233;rer</span>
+                                <span class="o_stat_text">Forward</span>
                             </div>
                         </button>
                         <button name="action_open_in_chatter"
@@ -214,7 +214,7 @@
                                 icon="fa-external-link"
                                 invisible="not res_model">
                             <div class="o_stat_info">
-                                <span class="o_stat_text">Enregistrement</span>
+                                <span class="o_stat_text">Record</span>
                             </div>
                         </button>
                         <button name="action_open_conversation"
@@ -222,25 +222,25 @@
                                 class="oe_stat_button"
                                 icon="fa-comments-o"
                                 invisible="thread_count &lt; 2">
-                            <field name="thread_count" widget="statinfo" string="Fil"/>
+                            <field name="thread_count" widget="statinfo" string="Thread"/>
                         </button>
                     </div>
 
                     <div class="oe_title">
                         <h1>
-                            <field name="subject" placeholder="(sans objet)"/>
+                            <field name="subject" placeholder="(no subject)"/>
                         </h1>
                     </div>
 
                     <group>
-                        <group string="Exp&#233;diteur / Destinataire">
+                        <group string="Sender / Recipient">
                             <field name="direction"/>
                             <field name="email_from"/>
                             <field name="email_to"/>
                             <field name="email_cc"/>
                             <field name="date"/>
                         </group>
-                        <group string="Enrichissement">
+                        <group string="Enrichment">
                             <field name="category"/>
                             <field name="source"/>
                             <field name="priority" widget="priority"/>
@@ -252,7 +252,7 @@
                     </group>
 
                     <notebook>
-                        <page string="Corps" name="body">
+                        <page string="Body" name="body">
                             <field name="blocked_image_count" invisible="1"/>
                             <field name="remote_image_count" invisible="1"/>
                             <field name="remote_images_reason" invisible="1"/>
@@ -265,31 +265,31 @@
                                 <span>
                                     <field name="blocked_image_count" nolabel="1" readonly="1"
                                            class="fw-bold d-inline"/>
-                                    image(s) distante(s) bloquée(s). Les charger
-                                    annonce la lecture à l'exp&#233;diteur.
+                                    remote image(s) blocked. Loading them tells
+                                the sender you read it.
                                 </span>
                                 <span class="text-danger w-100" invisible="remote_images_refused != 'dmarc'">
-                                    Cet exp&#233;diteur fait partie de vos images autoris&#233;es,
-                                    mais l'authentification de ce message a &#233;chou&#233;
-                                    (DMARC)&#160;: ses images restent bloqu&#233;es.
+                                    This sender is in your allowed images,
+                                    but this message failed authentication
+                                    (DMARC): its images stay blocked.
                                 </span>
                                 <span class="text-muted w-100" invisible="remote_images_refused != 'headers'">
-                                    Cet exp&#233;diteur fait partie de vos images autoris&#233;es,
-                                    mais ce courriel n'a pas ses en-t&#234;tes d'origine&#160;:
-                                    rien ne dit qu'il vient bien de lui.
+                                    This sender is in your allowed images,
+                                    but this email lacks its original headers:
+                                    nothing shows it really comes from them.
                                 </span>
                                 <div class="ms-auto d-flex flex-wrap gap-2">
                                     <button name="action_load_remote_images" type="object"
                                             class="btn btn-sm btn-secondary"
-                                            string="Afficher les images"/>
+                                            string="Show images"/>
                                     <button name="action_allow_remote_images_sender" type="object"
                                             class="btn btn-sm btn-link"
                                             invisible="remote_images_refused or not remote_images_sender"
-                                            string="Toujours pour cet exp&#233;diteur"/>
+                                            string="Always for this sender"/>
                                     <button name="action_allow_remote_images_domain" type="object"
                                             class="btn btn-sm btn-link"
                                             invisible="remote_images_refused or not remote_images_domain_allowed"
-                                            string="Toujours pour ce domaine"/>
+                                            string="Always for this domain"/>
                                 </div>
                             </div>
                             <div class="alert alert-light d-flex align-items-center gap-2 mb-2 small"
@@ -297,25 +297,25 @@
                                  invisible="remote_image_count == 0 or remote_images_reason not in ('sender', 'domain')">
                                 <i class="fa fa-picture-o" aria-hidden="true"/>
                                 <span invisible="remote_images_reason != 'sender'">
-                                    Images affich&#233;es&#160;:
+                                    Images shown:
                                     <field name="remote_images_sender" nolabel="1" readonly="1" class="d-inline"/>
-                                    fait partie de vos exp&#233;diteurs autoris&#233;s.
+                                    is one of your allowed senders.
                                 </span>
                                 <span invisible="remote_images_reason != 'domain'">
-                                    Images affich&#233;es&#160;: @<field name="remote_images_domain" nolabel="1" readonly="1" class="d-inline"/>
-                                    fait partie de vos domaines autoris&#233;s.
+                                    Images shown: @<field name="remote_images_domain" nolabel="1" readonly="1" class="d-inline"/>
+                                    is one of your allowed domains.
                                 </span>
                                 <button name="action_forget_remote_images" type="object"
                                         class="btn btn-sm btn-link ms-auto"
-                                        string="Ne plus afficher automatiquement"/>
+                                        string="Stop showing automatically"/>
                             </div>
                             <field name="body_html_reading" readonly="1" nolabel="1"/>
                         </page>
-                        <page string="Signaux" name="insights">
+                        <page string="Signals" name="insights">
                             <p class="text-muted small">
-                                Signaux heuristiques (Dabbish &amp; Kraut 2006,
+                                Heuristic signals (Dabbish &amp; Kraut 2006,
                                 Whittaker &amp; Sidner 1996, Kooti et al. 2015,
-                                Grbovic et al. 2014). Voir README.
+                                Grbovic et al. 2014). See README.
                             </p>
                             <group>
                                 <group string="Triage">
@@ -324,12 +324,12 @@
                                     <field name="is_action_request"/>
                                     <field name="is_short"/>
                                 </group>
-                                <group string="Contexte">
+                                <group string="Context">
                                     <field name="is_late_night"/>
                                     <field name="is_likely_thread"/>
                                     <field name="is_bulk"/>
                                 </group>
-                                <group string="Temporalit&#233;">
+                                <group string="Timing">
                                     <field name="external_age_hours"
                                            invisible="direction != 'in'"/>
                                     <field name="expected_reply_minutes"
@@ -346,7 +346,7 @@
                                 </group>
                             </group>
                         </page>
-                        <page string="Pi&#232;ces jointes" name="attachments"
+                        <page string="Attachments" name="attachments"
                               invisible="not has_attachments">
                             <div invisible="not raw_attachment_summary">
                                 <field name="raw_attachment_summary"
@@ -354,7 +354,7 @@
                                 <button name="action_extract_attachments"
                                         type="object" class="btn-primary mt-2"
                                         icon="fa-download"
-                                        string="Extraire les pi&#232;ces jointes"/>
+                                        string="Extract attachments"/>
                             </div>
                             <field name="attachment_ids" nolabel="1" readonly="1">
                                 <list>
@@ -365,7 +365,7 @@
                                 </list>
                             </field>
                         </page>
-                        <page string="Technique" name="technical">
+                        <page string="Technical" name="technical">
                             <group>
                                 <group string="RFC 2822">
                                     <field name="message_id_header"/>
@@ -383,7 +383,7 @@
                                     <field name="res_id"/>
                                     <field name="record_name"/>
                                 </group>
-                                <group string="Pi&#232;ces jointes">
+                                <group string="Attachments">
                                     <field name="has_attachments"/>
                                     <field name="attachment_count"/>
                                 </group>
@@ -411,124 +411,124 @@
                 <field name="subject"/>
                 <!-- : « Contenu » lisait body_preview, coupé à 300
                      caractères. Il lit le texte entier. -->
-                <field name="body_text" string="Contenu"/>
+                <field name="body_text" string="Content"/>
                 <field name="email_from"/>
                 <field name="email_to"/>
                 <field name="partner_id"/>
                 <field name="record_name"/>
                 <separator/>
                 <filter name="filter_received"
-                        string="Re&#231;us"
+                        string="Received"
                         domain="[('direction', '=', 'in')]"/>
                 <filter name="filter_sent"
-                        string="Envoy&#233;s"
+                        string="Sent"
                         domain="[('direction', '=', 'out')]"/>
                 <separator/>
                 <filter name="filter_source_gateway"
-                        string="Via passerelle"
+                        string="Via gateway"
                         domain="[('source', '=', 'gateway')]"/>
                 <filter name="filter_source_chatter"
-                        string="Via Chatter"
+                        string="Via chatter"
                         domain="[('source', '=', 'chatter')]"/>
                 <filter name="filter_source_imap"
                         string="IMAP direct"
                         domain="[('source', '=', 'imap')]"/>
                 <separator/>
                 <filter name="filter_new"
-                        string="Non lus"
+                        string="Unread"
                         domain="[('status', '=', 'new')]"/>
                 <filter name="filter_read"
-                        string="Lus"
+                        string="Read"
                         domain="[('status', '=', 'read')]"/>
                 <filter name="filter_replied"
-                        string="R&#233;pondus"
+                        string="Replied"
                         domain="[('status', '=', 'replied')]"/>
                 <separator/>
                 <filter name="filter_inbox"
-                        string="Bo&#238;te de r&#233;ception"
+                        string="Inbox"
                         domain="[('user_id', '=', uid), ('is_handled', '=', False), ('account_id', 'not any', [('active', '=', False)]), '|', '|', '|', ('imap_in_inbox', '=', True), ('source', 'in', ('chatter', 'gateway')), ('imap_folder', '=ilike', 'Sent'), ('imap_folder', '=', False)]"
-                        help="Mime l'INBOX IMAP : courriels actifs en IMAP plus tous les chatters non trait&#233;s. Exclut les trait&#233;s."/>
+                        help="Mimics the IMAP INBOX: emails active in IMAP plus all unhandled chatters. Excludes handled ones."/>
                 <filter name="filter_to_reply"
-                        string="&#192; r&#233;pondre"
+                        string="To reply"
                         domain="[('direction', '=', 'in'), ('status', 'in', ('new', 'read')), ('is_handled', '=', False), ('category', 'in', ('client', 'vendor'))]"/>
                 <filter name="filter_stale"
-                        string="Sans r&#233;ponse > 7 jours"
+                        string="No reply &gt; 7 days"
                         domain="[('direction', '=', 'in'), ('status', 'in', ('new', 'read')), ('is_handled', '=', False), ('date', '&lt;', (context_today() - datetime.timedelta(days=7)).strftime('%%Y-%%m-%%d'))]"/>
                 <filter name="filter_vip"
-                        string="VIP / priorit&#233; &#233;lev&#233;e"
+                        string="VIP / high priority"
                         domain="[('is_handled', '=', False), ('priority', 'in', ('2', '3'))]"/>
                 <filter name="filter_question"
-                        string="Questions pos&#233;es"
+                        string="Questions asked"
                         domain="[('is_question', '=', True), ('is_handled', '=', False), ('direction', '=', 'in')]"/>
                 <filter name="filter_to_me"
-                        string="&#192; moi (To, pas CC)"
+                        string="To me (To, not CC)"
                         domain="[('is_to_me', '=', True), ('is_handled', '=', False)]"/>
                 <filter name="filter_bulk"
-                        string="En masse / marketing"
+                        string="Bulk / marketing"
                         domain="[('is_bulk', '=', True)]"/>
                 <filter name="filter_snoozed"
-                        string="Report&#233;s"
+                        string="Snoozed"
                         domain="[('snoozed_until', '!=', False)]"/>
                 <separator/>
                 <filter name="filter_last_24h"
-                        string="Derni&#232;res 24 h"
+                        string="Last 24 h"
                         domain="[('date', '>=', (context_today() - datetime.timedelta(days=1)).strftime('%%Y-%%m-%%d'))]"/>
                 <filter name="filter_last_48h"
-                        string="Derni&#232;res 48 h"
+                        string="Last 48 h"
                         domain="[('date', '>=', (context_today() - datetime.timedelta(days=2)).strftime('%%Y-%%m-%%d'))]"/>
                 <filter name="filter_today"
-                        string="Aujourd'hui"
+                        string="Today"
                         domain="[('date', '>=', (context_today()).strftime('%%Y-%%m-%%d'))]"/>
                 <filter name="filter_week"
-                        string="Cette semaine"
+                        string="This week"
                         domain="[('date', '>=', (context_today() - datetime.timedelta(days=7)).strftime('%%Y-%%m-%%d'))]"/>
                 <filter name="filter_month"
-                        string="Ce mois-ci"
+                        string="This month"
                         domain="[('date', '>=', (context_today()).strftime('%%Y-%%m-01'))]"/>
                 <separator/>
                 <filter name="filter_my_emails"
-                        string="Mes courriels"
+                        string="My emails"
                         domain="['|', '|', '|', ('is_to_me', '=', True), ('is_cc_to_me', '=', True), ('is_from_me', '=', True), ('author_id.user_ids', 'in', uid)]"/>
                 <filter name="filter_no_record"
-                        string="Sans dossier (&#224; router)"
+                        string="Unfiled (to route)"
                         domain="[('res_model', '=', False)]"/>
                 <filter name="filter_with_record"
-                        string="Avec dossier"
+                        string="With record"
                         domain="[('res_model', '!=', False)]"/>
                 <filter name="filter_imap_only"
-                        string="IMAP orphelin"
+                        string="IMAP orphan"
                         domain="[('source', '=', 'imap'), ('mail_message_id', '=', False)]"/>
                 <filter name="filter_attachments"
-                        string="Avec pi&#232;ces jointes"
+                        string="With attachments"
                         domain="[('has_attachments', '=', True)]"/>
                 <filter name="filter_handled"
-                        string="Trait&#233;s"
+                        string="Handled"
                         domain="[('is_handled', '=', True)]"/>
                 <filter name="filter_archived_legacy"
-                        string="Archives IMAP (lecture seule)"
+                        string="IMAP archives (read-only)"
                         domain="[('active', '=', False)]"/>
                 <separator/>
-                <group expand="0" string="Grouper par">
+                <group expand="0" string="Group by">
                     <filter name="group_direction"
                             string="Direction"
                             context="{'group_by': 'direction'}"/>
                     <filter name="group_category"
-                            string="Cat&#233;gorie"
+                            string="Category"
                             context="{'group_by': 'category'}"/>
                     <filter name="group_source"
                             string="Source"
                             context="{'group_by': 'source'}"/>
                     <filter name="group_status"
-                            string="Statut"
+                            string="Status"
                             context="{'group_by': 'status'}"/>
                     <filter name="group_partner"
                             string="Contact"
                             context="{'group_by': 'partner_id'}"/>
                     <filter name="group_model"
-                            string="Mod&#232;le"
+                            string="Model"
                             context="{'group_by': 'res_model'}"/>
                     <filter name="group_thread"
-                            string="Fil"
+                            string="Thread"
                             context="{'group_by': 'thread_root_id'}"/>
                     <filter name="group_date"
                             string="Date"
@@ -579,7 +579,7 @@
                                     <field name="category" widget="badge"
                                            invisible="not category"/>
                                     <t t-if="record.has_attachments.raw_value">
-                                        <i class="fa fa-paperclip" title="Pi&#232;ces jointes"/>
+                                        <i class="fa fa-paperclip" title="Attachments"/>
                                     </t>
                                 </div>
                             </div>
@@ -597,7 +597,7 @@
         <field name="name">bf.email.graph</field>
         <field name="model">bf.email</field>
         <field name="arch" type="xml">
-            <graph string="Volume de courriels" type="bar">
+            <graph string="Email volume" type="bar">
                 <field name="date" interval="day"/>
                 <field name="direction" type="col"/>
             </graph>
@@ -611,7 +611,7 @@
         <field name="name">bf.email.pivot</field>
         <field name="model">bf.email</field>
         <field name="arch" type="xml">
-            <pivot string="Analyse courriels">
+            <pivot string="Email analysis">
                 <field name="date" interval="month" type="row"/>
                 <field name="direction" type="col"/>
                 <field name="category" type="row"/>
@@ -626,7 +626,7 @@
     <!-- SERVER ACTIONS (mass actions from list)                     -->
     <!-- ============================================================ -->
     <record id="action_bf_email_mark_read" model="ir.actions.server">
-        <field name="name">Marquer lu</field>
+        <field name="name">Mark read</field>
         <field name="model_id" ref="model_bf_email"/>
         <field name="binding_model_id" ref="model_bf_email"/>
         <field name="binding_view_types">list</field>
@@ -635,7 +635,7 @@
     </record>
 
     <record id="action_bf_email_mark_replied" model="ir.actions.server">
-        <field name="name">Marquer r&#233;pondu</field>
+        <field name="name">Mark replied</field>
         <field name="model_id" ref="model_bf_email"/>
         <field name="binding_model_id" ref="model_bf_email"/>
         <field name="binding_view_types">list</field>
@@ -644,7 +644,7 @@
     </record>
 
     <record id="action_bf_email_archive" model="ir.actions.server">
-        <field name="name">Traiter (sortir de la bo&#238;te)</field>
+        <field name="name">Handle (take out of the inbox)</field>
         <field name="model_id" ref="model_bf_email"/>
         <field name="binding_model_id" ref="model_bf_email"/>
         <field name="binding_view_types">list</field>
@@ -653,7 +653,7 @@
     </record>
 
     <record id="action_bf_email_unhandle" model="ir.actions.server">
-        <field name="name">Remettre en bo&#238;te</field>
+        <field name="name">Back to inbox</field>
         <field name="model_id" ref="model_bf_email"/>
         <field name="binding_model_id" ref="model_bf_email"/>
         <field name="binding_view_types">list</field>
@@ -665,7 +665,7 @@
          est la sortie de secours : choisir des lignes et les repasser dans le
          moteur, sans toucher au reste de la bo&#238;te. -->
     <record id="action_bf_email_apply_rules" model="ir.actions.server">
-        <field name="name">Appliquer mes r&#232;gles</field>
+        <field name="name">Apply my rules</field>
         <field name="model_id" ref="model_bf_email"/>
         <field name="binding_model_id" ref="model_bf_email"/>
         <field name="binding_view_types">list</field>
@@ -684,12 +684,12 @@
          l'export et les actions serveur, qu'une action cliente n'offre pas.
          T&#226;che. -->
     <record id="action_bf_email_inbox_owl" model="ir.actions.client">
-        <field name="name">Bo&#238;te de r&#233;ception</field>
+        <field name="name">Inbox</field>
         <field name="tag">bf_email_inbox</field>
     </record>
 
     <record id="bf_email_action" model="ir.actions.act_window">
-        <field name="name">Bo&#238;te de r&#233;ception (liste)</field>
+        <field name="name">Inbox (list)</field>
         <field name="res_model">bf.email</field>
         <field name="view_mode">list,kanban,form,graph,pivot</field>
         <field name="search_view_id" ref="bf_email_view_search"/>
@@ -697,18 +697,18 @@
         <field name="context">{'search_default_filter_inbox': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Inbox Zero atteint
+                Inbox Zero reached
             </p>
             <p>
-                Cette vue mime l'INBOX IMAP&#160;: courriels encore actifs c&#244;t&#233; serveur
-                plus les chatters Odoo non trait&#233;s. Archiver via &#171;&#160;Traiter&#160;&#187;
-                conserve le statut (lu/r&#233;pondu).
+                This view mimics the IMAP INBOX: emails still active on the server
+                plus unhandled Odoo chatters. Archiving via "Handle"
+                keeps the status (read/replied).
             </p>
         </field>
     </record>
 
     <record id="bf_email_action_all" model="ir.actions.act_window">
-        <field name="name">Tous les courriels</field>
+        <field name="name">All emails</field>
         <field name="res_model">bf.email</field>
         <field name="view_mode">list,kanban,form,graph,pivot</field>
         <field name="search_view_id" ref="bf_email_view_search"/>
@@ -716,14 +716,14 @@
     </record>
 
     <record id="bf_email_action_graph" model="ir.actions.act_window">
-        <field name="name">Volume de courriels</field>
+        <field name="name">Email volume</field>
         <field name="res_model">bf.email</field>
         <field name="view_mode">graph,pivot,list,form</field>
         <field name="search_view_id" ref="bf_email_view_search"/>
     </record>
 
     <record id="bf_email_action_pivot" model="ir.actions.act_window">
-        <field name="name">Analyse courriels</field>
+        <field name="name">Email analysis</field>
         <field name="res_model">bf.email</field>
         <field name="view_mode">pivot,graph,list,form</field>
         <field name="search_view_id" ref="bf_email_view_search"/>

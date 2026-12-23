@@ -5,10 +5,10 @@
         <field name="name">bf.email.noise.review.form</field>
         <field name="model">bf.email.noise.review</field>
         <field name="arch" type="xml">
-            <form string="Revue du bruit" create="false" delete="false">
+            <form string="Noise review" create="false" delete="false">
                 <header>
                     <button name="action_open_review" type="object"
-                            string="Ouvrir la revue" class="btn-primary"/>
+                            string="Open review" class="btn-primary"/>
                 </header>
                 <sheet>
                     <group>
@@ -27,19 +27,19 @@
         <field name="name">bf.email.noise.review.list</field>
         <field name="model">bf.email.noise.review</field>
         <field name="arch" type="xml">
-            <list string="Revues du bruit" create="false" delete="false">
+            <list string="Noise reviews" create="false" delete="false">
                 <field name="date"/>
                 <field name="marked_count"/>
                 <field name="done_at"/>
                 <field name="activity_ids" widget="list_activity" optional="show"/>
                 <button name="action_open_review" type="object"
-                        string="Ouvrir la revue" icon="fa-volume-off"/>
+                        string="Open review" icon="fa-volume-off"/>
             </list>
         </field>
     </record>
 
     <record id="bf_email_noise_review_action" model="ir.actions.act_window">
-        <field name="name">Revues du bruit</field>
+        <field name="name">Noise reviews</field>
         <field name="res_model">bf.email.noise.review</field>
         <field name="view_mode">list,form</field>
     </record>

@@ -337,7 +337,7 @@ class TestExtensionReglages(HttpCase):
                     identite.write({champ: valeur})
         # Notre garde, et pas la règle d'accès qui refuse aussi la création
         # pour autrui : sans elle, une règle assouplie demain laisserait passer.
-        with self.assertRaisesRegex(AccessError, "Seule la personne"), self.env.cr.savepoint():
+        with self.assertRaisesRegex(AccessError, "Only the person themselves"), self.env.cr.savepoint():
             self.env["bf.email.identity"].with_user(admin_courriel).create({
                 "user_id": self.owner.id, "name": "X", "email": "x.essai@test.invalid",
                 "reply_to": "admin.c.essai@test.invalid"})

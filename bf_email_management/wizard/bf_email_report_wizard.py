@@ -13,30 +13,30 @@ from odoo.exceptions import UserError
 
 class BfEmailReportWizard(models.TransientModel):
     _name = "bf.email.report.wizard"
-    _description = "Signaler un pourriel ou un hameçonnage"
+    _description = "Report spam or phishing"
 
     email_ids = fields.Many2many(
         "bf.email", "bf_email_report_wizard_email_rel", "wizard_id", "email_id",
-        string="Courriels", required=True)
+        string="Emails", required=True)
     email_count = fields.Integer(compute="_compute_resume")
-    sender_summary = fields.Char(string="Expéditeur(s)", compute="_compute_resume")
-    junk_summary = fields.Char(string="Rangé dans", compute="_compute_resume")
+    sender_summary = fields.Char(string="Sender(s)", compute="_compute_resume")
+    junk_summary = fields.Char(string="Filed in", compute="_compute_resume")
     kind = fields.Selection(
-        [("spam", "Pourriel"), ("phish", "Hameçonnage")],
-        string="Nature", required=True, default="spam")
+        [("spam", "Spam"), ("phish", "Phishing")],
+        string="Type", required=True, default="spam")
     phish_available = fields.Boolean(compute="_compute_offres")
     block_sender = fields.Boolean(
-        string="Toujours ranger ses courriels dans Indésirables",
-        help="Crée une règle personnelle sur l'adresse de l'expéditeur : ses "
-             "prochains courriels vont droit dans Indésirables, sans avis.")
+        string="Always file their emails in Junk",
+        help="Creates a personal rule on the sender's address: their next "
+             "emails go straight to Junk, without notice.")
     complaints_enabled = fields.Boolean(compute="_compute_offres")
     available_authority_ids = fields.Many2many(
         "bf.email.report.authority", compute="_compute_offres")
     authority_ids = fields.Many2many(
         "bf.email.report.authority", "bf_email_report_wizard_authority_rel",
-        "wizard_id", "authority_id", string="Porter plainte auprès de")
+        "wizard_id", "authority_id", string="File a complaint with")
     form_help = fields.Html(
-        string="Formulaires à remplir", compute="_compute_form_help",
+        string="Forms to fill in", compute="_compute_form_help",
         sanitize=False)
 
     @api.depends("email_ids")
@@ -56,15 +56,15 @@ class BfEmailReportWizard(models.TransientModel):
                 if adresse and "@" in adresse and adresse not in adresses:
                     adresses.append(adresse)
             wiz.sender_summary = ", ".join(adresses[:3]) + (
-                _(" et %s autre(s)", len(adresses) - 3) if len(adresses) > 3 else "")
+                _(" and %s more", len(adresses) - 3) if len(adresses) > 3 else "")
             dossiers = []
             for compte in emails.mapped("account_id"):
                 junk = compte._junk_folder_name()
                 if junk and junk not in dossiers:
                     dossiers.append(junk)
             wiz.junk_summary = ", ".join(dossiers) or _(
-                "aucun dossier Indésirables connu : le courriel sort de la "
-                "boîte sans bouger sur le serveur")
+                "no known Junk folder: the email leaves the inbox without "
+                "moving on the server")
 
     @api.depends("email_ids", "kind")
     def _compute_offres(self):
@@ -116,7 +116,7 @@ class BfEmailReportWizard(models.TransientModel):
                     "rel=\"noopener noreferrer\">%s</a></p>"
                     "<pre class=\"o_bf_email_report_text\" style=\"white-space:pre-wrap;"
                     "max-height:16rem;overflow:auto;\">%s</pre>"
-                ) % (autorite.name, autorite.url, _("ouvrir le formulaire"),
+                ) % (autorite.name, autorite.url, _("open the form"),
                      Markup(html.escape(texte, quote=False))))
             wiz.form_help = Markup("").join(blocs)
 
@@ -124,7 +124,7 @@ class BfEmailReportWizard(models.TransientModel):
         self.ensure_one()
         emails = self.email_ids.with_context(active_test=False).exists()
         if not emails:
-            raise UserError(_("Aucun courriel à signaler."))
+            raise UserError(_("No email to report."))
         # 🔴 La garde est rejouée ICI, pas seulement à
         # l'ouverture (`action_report_spam`) et dans `mobile_report` : une
         # fenêtre du bureau restée ouverte pendant que le téléphone signale le
@@ -155,35 +155,35 @@ class BfEmailReportWizard(models.TransientModel):
         if self.block_sender and self.kind == "spam":
             regles, sans_dossier, sans_adresse = emails._report_block_senders()
         emails._report_mark(self.kind)
-        morceaux = [_("%s courriel(s) rangé(s) dans Indésirables.", len(emails))]
+        morceaux = [_("%s email(s) moved to Junk.", len(emails))]
         if regles:
-            morceaux.append(_("%s règle(s) créée(s).", regles))
+            morceaux.append(_("%s rule(s) created.", regles))
         if sans_dossier:
             morceaux.append(_(
-                "%s adresse(s) sans règle : leur compte n'a pas de dossier "
-                "Indésirables connu.", sans_dossier))
+                "%s address(es) without a rule: their account has no "
+                "known Junk folder.", sans_dossier))
         if sans_adresse:
             # 🔴 Demandé et pas fait se DIT : un `From`
             # vide ou illisible n'a aucune adresse à bloquer, et le compte
             # rendu se taisait là où il parle pour le hameçonnage.
             morceaux.append(_(
-                "%s courriel(s) sans adresse d'expéditeur lisible : aucune "
-                "règle de blocage possible.", sans_adresse))
+                "%s email(s) without a readable sender address: no "
+                "blocking rule possible.", sans_adresse))
         if self.block_sender and self.kind != "spam":
             # 🔴 Demandé et pas fait : le compte rendu se taisait, et
             # le client qui envoie `{kind:"phish", block_sender:true}` recevait
             # `ok:true` en croyant l'expéditeur bloqué. L'appli affiche ce
             # compte rendu tel quel : c'est ici que ça se dit.
             morceaux.append(_(
-                "Aucune règle de blocage : on ne bloque pas l'expéditeur d'un "
-                "hameçonnage (la sécurité retire les copies, et bloquer "
-                "enverrait les exercices suivants dans Indésirables)."))
+                "No blocking rule: the sender of a phishing email is not "
+                "blocked (security removes the copies, and blocking would "
+                "send the next exercises to Junk)."))
         if signalements:
-            morceaux.append(_("%s signalement(s) d'hameçonnage.", signalements))
+            morceaux.append(_("%s phishing report(s).", signalements))
         if brouillons:
             morceaux.append(_(
-                "%s plainte(s) en brouillon : dossier Brouillons, « Envoyer "
-                "maintenant » après relecture.", len(brouillons)))
+                "%s complaint(s) saved as drafts: Drafts folder, \"Send "
+                "now\" after review.", len(brouillons)))
         return {
             "type": "ir.actions.act_window_close",
             "infos": {

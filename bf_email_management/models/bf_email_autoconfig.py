@@ -160,7 +160,7 @@ NOMS_SONDES = ("imap", "mail")
 
 class BfEmailAutoconfig(models.AbstractModel):
     _name = "bf.email.autoconfig"
-    _description = "Découverte de la configuration courriel"
+    _description = "Email configuration discovery"
 
     # ------------------------------------------------------------------
     # Entrée publique

@@ -945,6 +945,17 @@ The 8 heuristic signals are based on empirical email-overload research:
 - **Search** — filters: To-reply / Stale > 7 days / Last 24-48h / Today / Week / Month / IMAP-only / With record / Without record / Archived. Group-by: direction, category, source, status, partner, model, thread, date.
 - **Graph & Pivot** — volume analysis and cross-tabulation.
 
+## Languages (11.90+)
+
+The module's source language is English; French ships in `i18n/fr_CA.po`
+(and `i18n/fr.po` for other French locales). Odoo never translates to
+`en_US`, so an English source is what lets an English-speaking user read the
+module in English. Text written by scheduled actions, the mobile API and the
+automatic rules is rendered in the language of the person who will read it,
+not in the language of the process that writes it. Detection patterns
+(regular expressions, word lists, search operators) and technical logs stay
+in their original language on purpose.
+
 ## Requirements
 
 - Odoo 18 Community or Enterprise.
@@ -1198,7 +1209,7 @@ Distributed under the **Business Source License 1.1** (BUSL-1.1). See the
   business operations.
 - **Requires a written agreement**: providing the module as a product or
   service to third parties, whether hosted, managed or resold.
-- **Change Date**: on 2028-12-22, this version converts automatically to
+- **Change Date**: on 2028-12-23, this version converts automatically to
   **LGPL-3.0-or-later**.
 
 ## Changelog

@@ -16,7 +16,7 @@ _logger = logging.getLogger(__name__)
 
 class BfEmailBrowserLine(models.TransientModel):
     _name = "bf.email.browser.line"
-    _description = "Ligne du navigateur IMAP"
+    _description = "IMAP browser line"
     _order = "date desc, uid desc"
 
     browser_id = fields.Many2one(
@@ -26,12 +26,12 @@ class BfEmailBrowserLine(models.TransientModel):
     )
     uid = fields.Char(string="UID", required=True)
     date = fields.Datetime(string="Date")
-    email_from = fields.Char(string="Expéditeur")
-    subject = fields.Char(string="Sujet")
+    email_from = fields.Char(string="Sender")
+    subject = fields.Char(string="Subject")
     message_id_header = fields.Char(string="Message-ID")
     already_in_bf_email = fields.Boolean(
-        string="Déjà ingéré",
-        help="Vrai si une ligne bf.email avec le même Message-ID existe.",
+        string="Already ingested",
+        help="True if a bf.email row with the same Message-ID exists.",
     )
 
     # ------------------------------------------------------------------
@@ -43,12 +43,13 @@ class BfEmailBrowserLine(models.TransientModel):
         raw = browser._fetch_one_rfc822(self.uid)
         if not raw:
             raise exceptions.UserError(_(
-                "Impossible de récupérer le UID %s dans %s.",
+                "Could not fetch UID %s in %s.",
                 self.uid, browser.folder,
             ))
         msg = bf_email_imap.parse_rfc822(raw)
         body_html, body_plain = bf_email_imap.extract_body(msg)
-        body = body_html or (f"<pre>{body_plain}</pre>" if body_plain else _("(corps vide)"))
+        body = body_html or (f"<pre>{body_plain}</pre>" if body_plain else _("(empty "
+                                                                             "body)"))
         message_id = str(msg.get("Message-ID", "")).strip() or False
         bf_email = False
         if message_id:
@@ -76,12 +77,12 @@ class BfEmailBrowserLine(models.TransientModel):
         raw = browser._fetch_one_rfc822(self.uid)
         if not raw:
             raise exceptions.UserError(_(
-                "Impossible de récupérer le UID %s.", self.uid,
+                "Could not fetch UID %s.", self.uid,
             ))
         account = browser.account_id
         if not account or account.user_id.id != self.env.uid:
             raise exceptions.UserError(_(
-                "Compte IMAP introuvable ou n'appartient pas à l'utilisateur courant.",
+                "IMAP account not found or not owned by the current user.",
             ))
         # Ingest under the account's owner so user_id is set correctly.
         self.env["bf.email"].with_user(account.user_id)._ingest_rfc822(
@@ -106,8 +107,8 @@ class BfEmailBrowserLine(models.TransientModel):
         self.action_ingest()
         if not self.message_id_header:
             raise exceptions.UserError(_(
-                "Ce message n'a pas de Message-ID — impossible de retrouver "
-                "la ligne bf.email après ingestion.",
+                "This message has no Message-ID — cannot find the "
+                "bf.email row after ingestion.",
             ))
         bf = self.env["bf.email"].sudo().with_context(active_test=False).search([
             ("message_id_header", "=", self.message_id_header),
@@ -115,7 +116,7 @@ class BfEmailBrowserLine(models.TransientModel):
         ], limit=1)
         if not bf:
             raise exceptions.UserError(_(
-                "Ingestion réussie mais ligne bf.email introuvable.",
+                "Ingestion succeeded but the bf.email row could not be found.",
             ))
         return {
             "type": "ir.actions.act_window",

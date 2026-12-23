@@ -5,9 +5,9 @@
         <field name="name">bf.email.guess.route.form</field>
         <field name="model">bf.email.guess.route</field>
         <field name="arch" type="xml">
-            <form string="Deviner et importer">
+            <form string="Guess and import">
                 <group invisible="state != 'draft'">
-                    <group string="Résumé">
+                    <group string="Summary">
                         <field name="total_count" readonly="1"/>
                         <field name="high_count" readonly="1"/>
                         <field name="none_count" readonly="1"/>
@@ -19,13 +19,13 @@
                 </group>
                 <div class="alert alert-info" role="alert" invisible="state != 'draft'">
                     <p class="mb-1">
-                        <strong>Routage en bloc :</strong>
-                        chaque ligne sera importée vers <em>sa propre</em> cible.
+                        <strong>Bulk routing:</strong>
+                        each row will be imported into <em>its own</em> target.
                     </p>
                     <ul class="mb-0">
-                        <li>Lignes <strong>confiance élevée</strong> : une seule tâche / ticket ouvert pour le contact — pré-rempli.</li>
-                        <li>Lignes <strong>à vérifier</strong> : aucun match unique — corrigez la cible à la main avant de confirmer (ou laissez vide pour ignorer).</li>
-                        <li>Les pièces jointes et le Message-ID sont préservés ligne par ligne.</li>
+                        <li>Rows with <strong>high confidence</strong>: a single open task / ticket for the contact — pre-filled.</li>
+                        <li>Rows <strong>to check</strong>: no unique match — correct the target by hand before confirming (or leave it empty to skip).</li>
+                        <li>Attachments and Message-ID are preserved row by row.</li>
                     </ul>
                 </div>
                 <field name="line_ids" invisible="state != 'draft'">
@@ -48,18 +48,18 @@
                 <field name="state" invisible="1"/>
                 <footer>
                     <button name="action_confirm"
-                            string="Confirmer le routage"
+                            string="Confirm routing"
                             type="object"
                             class="btn-primary"
                             invisible="state != 'draft'"/>
-                    <button string="Fermer" special="cancel"/>
+                    <button string="Close" special="cancel"/>
                 </footer>
             </form>
         </field>
     </record>
 
     <record id="action_bf_email_guess_route" model="ir.actions.act_window">
-        <field name="name">Deviner et importer</field>
+        <field name="name">Guess and import</field>
         <field name="res_model">bf.email.guess.route</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
@@ -67,7 +67,7 @@
 
     <!-- Server action: bulk « Deviner et importer » from list view -->
     <record id="action_bf_email_guess_route_bulk" model="ir.actions.server">
-        <field name="name">Deviner et importer</field>
+        <field name="name">Guess and import</field>
         <field name="model_id" ref="model_bf_email"/>
         <field name="binding_model_id" ref="model_bf_email"/>
         <field name="binding_view_types">list</field>

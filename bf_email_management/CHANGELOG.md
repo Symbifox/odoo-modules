@@ -4,6 +4,64 @@ All notable changes to `bf_email_management` are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 This module follows Odoo's `MAJOR.MINOR.PATCH` convention prefixed with the Odoo series (`18.0.X.Y.Z`).
 
+## [18.0.11.90.0] - 2026-12-23
+
+### Changed
+
+- **The English interface is really English.** The module's source language
+  moves from French to English, and the French lives in `i18n/fr_CA.po`.
+  Odoo never translates *to* `en_US`, its source language: while the source was
+  French, a user set to English read the inbox, the dashboard, the rules and the
+  wizards in French. A French-speaking user sees no difference: the catalogue
+  gives back the previous French word for word.
+  - Visible text written outside `_()` now goes through the catalogue: the
+    invitation card, quote and forward headers, dashboard tiles and titles, the
+    backfill and import wizards, the automatic log reasons, and text written in
+    OWL template expressions (the empty subject, the dashboard tooltips, a
+    guest's local time).
+  - The list's dates (« today », « yesterday », days and months) were written in
+    French; they follow the user's language through `Intl.DateTimeFormat`.
+  - Text written without a language in the context is rendered in the
+    language of whoever reads it: automatic log reasons and automatic
+    forwarding (note, forwarded-message header, subject prefix) in the rule
+    owner's; IMAP deposit and push notices in the mailbox owner's; the weekly
+    noise review activity in the assignee's; the default name of an absence
+    taken from the calendar in its user's. Tasks found again by their name
+    (complaint, noise to rework) are named in the company's language, so one
+    task serves whoever reports, and a task opened before this version, named
+    in French, is still found.
+  - The mobile API renders its text in the user's language (the app sends no
+    language, and the public route fell back to the source).
+  - Rule recipes (« Add common rules » and the first-account seed): names,
+    descriptions and folders in the language of the person who receives the
+    rule. A rule already created keeps its name.
+  - `fr.po` carries the French of `fr_CA.po`, so fr_FR or fr_BE users read
+    French too. Some forty strings that were already English in the French
+    source are now translated.
+  - Gen: the summary follows the reader's language, the proposed reply the
+    language of the last received message.
+  - One French per use: where the original said « Archivées » on a filter and
+    « Archivé » on a field, the catalogue carries one `msgctxt` entry per
+    original French form (21 entries).
+  - Short JS strings that another module translates differently (web's
+    « forward », mail's « Open ») have their own English in this module; a test
+    checks it against every installed module.
+- **Migration.** Delivered `noupdate` data (19 scheduled actions, 19 server
+  actions, onboarding, category, group) moves to the English source only where
+  it still carries the delivered text; a value someone edited is left alone.
+  The module catalogue is reloaded with overwrite.
+- **Kept in French on purpose:** the marker of events born from an invitation
+  (used to recognise them), detection patterns (regular expressions, word
+  lists, search operators typed by the user), technical logs, and
+  untranslatable organisation data (default rules, complaint authorities,
+  access-rule names).
+
+### Fixed
+
+- An IMAP refusal read « server no server »; refusals filed by the scheduled
+  fetch are written in the account holder's language; the reason lines of a
+  held draft follow the language's typography (« » in French).
+
 ## [18.0.11.89.0] - 2026-12-21
 
 ### Changed

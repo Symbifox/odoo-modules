@@ -11,7 +11,7 @@ from odoo import api, fields, models
 
 class BfEmailGuessRouteLine(models.TransientModel):
     _name = "bf.email.guess.route.line"
-    _description = "Ligne de prévisualisation Deviner et importer"
+    _description = "Guess and import preview line"
     _order = "confidence desc, id asc"
 
     wizard_id = fields.Many2one(
@@ -21,7 +21,7 @@ class BfEmailGuessRouteLine(models.TransientModel):
     )
     bf_email_id = fields.Many2one(
         comodel_name="bf.email",
-        string="Courriel",
+        string="Email",
         required=True,
         readonly=True,
         ondelete="cascade",
@@ -33,19 +33,19 @@ class BfEmailGuessRouteLine(models.TransientModel):
     )
     email_subject = fields.Char(
         related="bf_email_id.subject",
-        string="Sujet",
+        string="Subject",
         readonly=True,
     )
     email_from = fields.Char(
         related="bf_email_id.email_from",
-        string="Expéditeur",
+        string="Sender",
         readonly=True,
     )
     # Même sélection que partout ailleurs depuis la 18.0.8.2.0 : cette liste de
     # sept modèles codée en dur empêchait de corriger une suggestion vers un
     # ordre du jour, une rencontre ou un transfert sécurisé.
     guessed_target = fields.Reference(
-        string="Cible",
+        string="Target",
         selection="_selection_guessed_target",
     )
 
@@ -54,9 +54,9 @@ class BfEmailGuessRouteLine(models.TransientModel):
         return self.env["bf.chatter.target"]._thread_model_selection()
     confidence = fields.Selection(
         [
-            ("high", "Élevée"),
-            ("low", "Faible"),
-            ("none", "Aucune"),
+            ("high", "High"),
+            ("low", "Low"),
+            ("none", "None"),
         ],
         default="none",
         readonly=True,

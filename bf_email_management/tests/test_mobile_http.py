@@ -79,6 +79,18 @@ class TestMobileHttp(HttpCase):
                              headers=merged, timeout=30)
 
     # ------------------------------------------------------------ découverte
+
+    def test_le_telephone_recoit_les_textes_dans_la_langue_de_l_usager(self):
+        """La route est `auth="public"` et l'app n'envoie pas de langue : sans la
+        langue de l'usager posée sur l'env, tout `_()` renvoyé au téléphone
+        sortait dans la source anglaise pour un francophone."""
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.owner.lang = "fr_CA"
+        self.env.cr.flush()
+        res = self._get("/config", headers=self._auth())
+        self.assertEqual(res.status_code, 200)
+        libelles = [p["label"] for p in res.json()["snooze_presets"]]
+        self.assertIn("Ce soir (18 h)", libelles, libelles)
     def test_ping_is_public_and_names_the_module(self):
         response = self._get("/ping")
         self.assertEqual(response.status_code, 200)

@@ -12,7 +12,7 @@
              n'était jamais atteint. Bloc noupdate : la base suit par la
              migration, pas par ce fichier. -->
         <record id="ir_cron_bf_email_depot" model="ir.cron">
-            <field name="name">Courriels : dépôt des avis dans la boîte</field>
+            <field name="name">Emails: deposit notices into the mailbox</field>
             <field name="model_id" ref="model_bf_email_depot"/>
             <field name="state">code</field>
             <field name="code">model._cron_deposer()</field>

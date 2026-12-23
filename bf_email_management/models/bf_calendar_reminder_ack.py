@@ -27,7 +27,8 @@ from odoo import api, fields, models
 
 class BfCalendarReminderAck(models.Model):
     _name = "bf.calendar.reminder.ack"
-    _description = "Accusé de rappel calendrier (ancré hors de la fiche participant)"
+    _description = ("Calendar reminder acknowledgement (anchored outside "
+                    "the attendee record)")
     _rec_name = "reminder_key"
 
     partner_id = fields.Many2one(
@@ -35,21 +36,22 @@ class BfCalendarReminderAck(models.Model):
         ondelete="cascade", index=True,
     )
     reminder_key = fields.Char(
-        string="Clé de rappel", required=True, index=True,
-        help="Identité stable de l'occurrence : « nc:<uid>@<début> » quand la "
-             "série vient d'un .ics, « odoo:<id> » sinon.",
+        string="Reminder key", required=True, index=True,
+        help="Stable identity of the occurrence: \"nc:<uid>@<start>\" "
+             "when the series comes from an .ics, \"odoo:<id>\" otherwise.",
     )
-    occurrence_start = fields.Datetime(string="Début de l'occurrence", index=True)
-    event_name = fields.Char(string="Rencontre")
-    dismissed_at = fields.Datetime(string="Marqué vu le")
-    snoozed_until = fields.Datetime(string="Reporté jusqu'à")
-    ntfy_pushed_at = fields.Datetime(string="Poussé sur ntfy le")
+    occurrence_start = fields.Datetime(string="Occurrence start", index=True)
+    event_name = fields.Char(string="Meeting")
+    dismissed_at = fields.Datetime(string="Dismissed on")
+    snoozed_until = fields.Datetime(string="Snoozed until")
+    ntfy_pushed_at = fields.Datetime(string="Pushed to ntfy on")
 
     _sql_constraints = [
         (
             "bf_reminder_ack_uniq",
             "unique(partner_id, reminder_key)",
-            "Un seul accusé de rappel par participant et par occurrence.",
+            "Only one reminder acknowledgement per attendee and per "
+            "occurrence.",
         ),
     ]
 

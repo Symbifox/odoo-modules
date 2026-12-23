@@ -296,7 +296,46 @@ class RuleEngineCase(TransactionCase):
         looped = self._email(
             subject="x",
             raw_headers="X-BF-Forwarded-By: %s\nX-BF-Forward-Hops: 1" % uuid)
-        self.assertIn("boucle", rule._forward_blocked_reason(looped))
+        self.assertIn("already forwarded by this instance (loop)",
+                      rule._forward_blocked_reason(looped))
+
+    def test_forward_reason_is_in_the_owner_language(self):
+        """Le motif s'inscrit au journal, souvent depuis la relève (cron, sans
+        langue) : il est rédigé dans la langue du PROPRIÉTAIRE de la règle, pas
+        dans celle de qui déclenche le calcul."""
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.owner.lang = "fr_CA"
+        rule = self._rule(
+            [{"field_name": "subject", "operator": "contains", "value": "x"}],
+            forward_to="collegue@exemple.test")
+        uuid = self.env["ir.config_parameter"].sudo().get_param("database.uuid")
+        looped = self._email(
+            subject="x",
+            raw_headers="X-BF-Forwarded-By: %s\nX-BF-Forward-Hops: 1" % uuid)
+        self.assertIn("déjà réacheminé par cette instance (boucle)",
+                      rule.with_context(lang="en_US")._forward_blocked_reason(looped))
+
+    def test_the_automatic_forward_is_written_in_the_owner_language(self):
+        """La relève (cron) n'a pas de langue : la note, l'en-tête du message
+        transféré et le préfixe d'objet sortent dans la langue du PROPRIÉTAIRE
+        de la règle, pas en anglais (avant, « Tr : » et la note
+        étaient en français dur)."""
+        self.env["res.lang"]._activate_lang("fr_CA")
+        self.owner.lang = "fr_CA"
+        self.env["ir.config_parameter"].sudo().set_param(
+            "bf_email.internal_domains", "exemple.test")
+        rule = self._rule(
+            [{"field_name": "subject", "operator": "contains", "value": "x"}],
+            forward_to="collegue@exemple.test", name="Règle essai")
+        recu = self._email(subject="Question x")
+        Log = type(self.env["bf.email.auto.log"])
+        with patch.object(Log, "_test_mode", lambda self: False):
+            mail = rule.with_context(lang="en_US")._forward(recu)
+        self.assertTrue(mail, "un courriel est né")
+        self.assertTrue(mail.subject.startswith("Tr : "), mail.subject)
+        self.assertIn("Réacheminé automatiquement par la règle", mail.body_html)
+        self.assertIn("Objet", mail.body_html)
+        self.assertNotIn("Automatically forwarded", mail.body_html)
 
     def test_forward_refuses_an_automatic_message(self):
         rule = self._rule(
@@ -313,7 +352,7 @@ class RuleEngineCase(TransactionCase):
             forward_to="collegue@exemple.test")
         sent = self._email(subject="x", direction="out")
         self.assertEqual(rule._forward_blocked_reason(sent),
-                         "courriel sortant")
+                         "outgoing email")
 
     def test_replaying_rules_never_forwards(self):
         """Re-running a rule over an archive must not put old mail on the wire."""
@@ -454,8 +493,8 @@ class RuleEngineCase(TransactionCase):
             set_category="client", set_priority="2",
             set_folder="Comptabilité", set_handled=True)
         summary = rule.action_summary
-        for fragment in ("catégorie", "priorité", "Comptabilité",
-                         "sort de la boîte"):
+        for fragment in ("category", "priority", "Comptabilité",
+                         "out of the inbox"):
             self.assertIn(fragment, summary)
 
     def test_a_folder_rule_names_the_account_that_cannot_honour_it(self):

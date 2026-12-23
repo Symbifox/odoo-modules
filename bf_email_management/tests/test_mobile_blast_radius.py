@@ -132,7 +132,7 @@ class TestMobileBlastRadius(MobileApiCase):
         # plus rien détecter. Relever le plafond doit casser ce test — c'est
         # exactement le moment où quelqu'un doit relire cette décision.
         owned = [self.inbound.id] * 150
-        with self.assertRaisesRegex(UserError, "Trop de courriels"):
+        with self.assertRaisesRegex(UserError, "Too many emails at once"):
             self.as_owner().mobile_set_handled(owned, handled=True)
 
     def test_a_normal_bulk_action_still_works(self):

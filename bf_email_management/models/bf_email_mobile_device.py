@@ -57,31 +57,31 @@ HEARTBEAT_SECONDS = 60
 
 class BfEmailMobileDevice(models.Model):
     _name = "bf.email.mobile.device"
-    _description = "Appareil mobile — courriel"
+    _description = "Mobile device — email"
     _rec_name = "name"
     _order = "last_seen desc, id desc"
 
     user_id = fields.Many2one(
-        "res.users", string="Utilisateur", required=True, ondelete="cascade",
+        "res.users", string="User", required=True, ondelete="cascade",
         index=True,
     )
-    name = fields.Char(string="Appareil", default="Appareil Android")
+    name = fields.Char(string="Device", default="Appareil Android")
     # ⚠️ Since 11.23.0 the token is no longer kept in clear. ``device_token``
     # only carries it until the app has received it (``_seal`` clears it right
     # after the response); ``token_hash`` is what recognises the device. A
     # database dump no longer hands out a usable token. Audit 2026-09-08 (S-M2).
     device_token = fields.Char(
-        string="Jeton d'appareil", index=True, copy=False,
+        string="Device token", index=True, copy=False,
         groups="bf_email_management.group_email_admin",
     )
     token_hash = fields.Char(
-        string="Empreinte du jeton", index=True, copy=False,
+        string="Token fingerprint", index=True, copy=False,
         groups="bf_email_management.group_email_admin",
     )
     push_endpoint = fields.Char(
-        string="Endpoint UnifiedPush",
-        help="URL d'endpoint UnifiedPush (ntfy) vers laquelle pousser les "
-             "notifications de cet appareil.",
+        string="UnifiedPush endpoint",
+        help="UnifiedPush (ntfy) endpoint URL to push this device's "
+             "notifications to.",
     )
     # WebPush subscription keys (RFC 8291), base64url: the device's
     # uncompressed P-256 point (65 bytes) and its auth secret (16 bytes).
@@ -89,20 +89,20 @@ class BfEmailMobileDevice(models.Model):
     # They belong to the ENDPOINT: ``write`` clears them as soon as the
     # endpoint changes without them. Audit 2026-09-08 (C-M3).
     push_p256dh = fields.Char(
-        string="Clé publique WebPush", copy=False,
+        string="WebPush public key", copy=False,
         groups="bf_email_management.group_email_admin",
     )
     push_auth = fields.Char(
-        string="Secret WebPush", copy=False,
+        string="WebPush secret", copy=False,
         groups="bf_email_management.group_email_admin",
     )
     platform = fields.Char(default="android")
     # Sliding window for the send quota (see _check_send_quota).
-    send_window_start = fields.Datetime(string="Début de fenêtre d'envoi")
-    send_count = fields.Integer(string="Envois dans la fenêtre", default=0)
-    app_version = fields.Char(string="Version de l'app")
+    send_window_start = fields.Datetime(string="Send window start")
+    send_count = fields.Integer(string="Sends in the window", default=0)
+    app_version = fields.Char(string="App version")
     active = fields.Boolean(default=True)
-    last_seen = fields.Datetime(string="Vu la dernière fois")
+    last_seen = fields.Datetime(string="Last seen")
     # Single-use code for the web-login → token exchange.
     pending_code = fields.Char(
         index=True, copy=False,
@@ -121,7 +121,7 @@ class BfEmailMobileDevice(models.Model):
     # redirect on the SERVER, not the local interception of the code on the
     # device.
     pkce_challenge = fields.Char(
-        string="Défi PKCE", copy=False,
+        string="PKCE challenge", copy=False,
         groups="bf_email_management.group_email_admin",
     )
 
@@ -129,24 +129,24 @@ class BfEmailMobileDevice(models.Model):
     # (la boîte Symbifox dans l'onglet de Thunderbird, sans se reconnecter).
     # Haché comme le jeton, à usage unique, mort en WEB_TICKET_SECONDS.
     web_ticket_hash = fields.Char(
-        string="Empreinte du ticket web", copy=False, index=True,
+        string="Web ticket fingerprint", copy=False, index=True,
         groups="bf_email_management.group_email_admin",
     )
     web_ticket_expiry = fields.Datetime(
         copy=False, groups="bf_email_management.group_email_admin",
     )
     web_session_count = fields.Integer(
-        string="Sessions web ouvertes", default=0, copy=False, readonly=True,
-        help="Combien de fois ce poste a ouvert Symbifox sans mot de passe, "
-             "avec son jeton.",
+        string="Open web sessions", default=0, copy=False, readonly=True,
+        help="How many times this workstation opened Symbifox without a "
+             "password, using its token.",
     )
     web_session_last = fields.Datetime(
-        string="Dernière session web", copy=False, readonly=True,
+        string="Last web session", copy=False, readonly=True,
     )
 
     _sql_constraints = [
         ("device_token_uniq", "unique(device_token)",
-         "Ce jeton d'appareil existe déjà."),
+         "This device token already exists."),
     ]
 
     # Fields no non-sudo write may set: otherwise anyone with write access
@@ -163,7 +163,7 @@ class BfEmailMobileDevice(models.Model):
     def write(self, vals):
         if not self.env.su and any(f in vals for f in self._PROTECTED_FIELDS):
             raise AccessError(
-                _("Le jeton et l'usager d'un appareil ne se modifient pas à la main."))
+                _("A device's token and user cannot be edited by hand."))
         res = super().write(vals)
         # The keys go with the endpoint. Cleared (logout, dead or non-public
         # endpoint, « Mes appareils ») or replaced without them, the endpoint
@@ -504,8 +504,8 @@ class BfEmailMobileDevice(models.Model):
                 "bf.email mobile: plafond d'envoi atteint (appareil %s, "
                 "usager %s, %d/h).", device.id, device.user_id.login, limit)
             raise UserError(_(
-                "Plafond d'envoi atteint pour cet appareil (%d par heure). "
-                "Réessayez plus tard, ou envoyez depuis Odoo.") % limit)
+                "Sending limit reached for this device (%d per hour). Try "
+                "again later, or send from Odoo.") % limit)
         else:
             device.send_count += 1
         # Vidé sur-le-champ : un conflit d'écriture sur la ligne

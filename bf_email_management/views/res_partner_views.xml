@@ -18,7 +18,7 @@
                         class="oe_stat_button"
                         icon="fa-envelope"
                         invisible="bf_email_count == 0">
-                    <field name="bf_email_count" widget="statinfo" string="Courriels"/>
+                    <field name="bf_email_count" widget="statinfo" string="Emails"/>
                 </button>
             </xpath>
         </field>

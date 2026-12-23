@@ -10,7 +10,7 @@
              is_handled sans passer par action_archive laisse le message dans
              l'INBOX pour toujours, et rien ne le signale. -->
         <record id="ir_cron_imap_writeback_sweep" model="ir.cron">
-            <field name="name">Courriels : recopie IMAP des traités (balayage)</field>
+            <field name="name">Emails: IMAP copy of handled emails (sweep)</field>
             <field name="model_id" ref="model_bf_email"/>
             <field name="state">code</field>
             <field name="code">model._cron_imap_writeback_sweep()</field>

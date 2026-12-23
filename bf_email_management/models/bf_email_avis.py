@@ -76,14 +76,15 @@ class BfEmailAvis(models.Model):
     _inherit = "bf.email"
 
     direction = fields.Selection(
-        selection_add=[(AVIS, "Avis automatique")],
+        selection_add=[(AVIS, "Automatic notice")],
         ondelete={AVIS: "cascade"},
     )
     bf_avis_sans_corps = fields.Boolean(
-        string="Enveloppe seulement", readonly=True, copy=False,
-        help="Avis d'un courriel qu'Odoo supprime exprès avec son corps après "
-             "l'envoi (invitation à signer, sondage) : le corps porte "
-             "souvent un lien à jeton. L'avis n'en garde que l'enveloppe.")
+        string="Envelope only", readonly=True, copy=False,
+        help="Notice of an email that Odoo deliberately deletes along "
+             "with its body after sending (signature invitation, survey): "
+             "the body often carries a tokenized link. The notice keeps "
+             "only its envelope.")
 
     @api.depends("mail_message_id.body", "raw_rfc822", "source", "bf_avis_sans_corps")
     def _compute_body_html(self):

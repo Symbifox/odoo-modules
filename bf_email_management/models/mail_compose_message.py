@@ -38,7 +38,7 @@ class MailComposeMessage(models.TransientModel):
     # composeur de chatter de l'instance. Le champ cible n'est montré, et le
     # re-ciblage n'a lieu, que dans ce cas.
     bf_compose_shell_id = fields.Integer(
-        string="Brouillon bf.email",
+        string="bf.email draft",
         default=lambda self: self.env.context.get(
             "bf_email_compose_shell_id", 0),
     )
@@ -99,15 +99,15 @@ class MailComposeMessage(models.TransientModel):
         # « De » et non « Envoyer en tant que » : c'est le nom que la
         # personne cherche des yeux, et Odoo cache son propre `email_from` en
         # mode commentaire, donc la place est libre.
-        string="De",
+        string="From",
         domain="[('id', 'in', bf_identity_allowed_ids)]",
-        help="L'adresse qui apparaîtra dans le « De ». Seules vos identités "
-             "vérifiées sont proposées.",
+        help="The address that will appear in \"From\". Only your "
+             "verified identities are offered.",
     )
     bf_identity_allowed_ids = fields.Many2many(
         "bf.email.identity",
         compute="_compute_bf_identity_allowed_ids",
-        string="Identités disponibles",
+        string="Available identities",
     )
     # ⚠️ L'évaluateur Python du client web ne connaît pas ``len``. Une vue qui
     # écrit ``len(bf_identity_allowed_ids) < 2`` lève un EvalError et le
@@ -116,7 +116,7 @@ class MailComposeMessage(models.TransientModel):
     # comme un entier déjà calculé, qu'une simple comparaison suffit à lire.
     bf_identity_count = fields.Integer(
         compute="_compute_bf_identity_allowed_ids",
-        string="Nombre d'identités disponibles",
+        string="Number of available identities",
     )
     # ⚠️ `depends_context` NE SUFFIT PAS, et le défaut est silencieux.
     # Un calcul sans AUCUNE dépendance de champ n'est jamais déclenché pendant
@@ -146,9 +146,9 @@ class MailComposeMessage(models.TransientModel):
         compute="_compute_bf_signature_preview",
         sanitize=False,
         readonly=True,
-        help="Ce qui sera ajouté au bas du courriel à l'envoi. En lecture "
-             "seule : la signature n'entre pas dans le corps, sinon le "
-             "destinataire en recevrait deux.",
+        help="What will be added at the bottom of the email on send. "
+             "Read-only: the signature does not go into the body, "
+             "otherwise the recipient would receive two.",
     )
 
     @api.depends("bf_identity_id", "email_add_signature", "template_id")
@@ -355,20 +355,21 @@ class MailComposeMessage(models.TransientModel):
     # ------------------------------------------------------------------
     bf_reponse_a_id = fields.Many2one(
         "bf.email",
-        string="Répond au courriel",
+        string="In reply to email",
         readonly=True,
         ondelete="set null",
-        help="Posé par « Répondre » et « Répondre à tous » : la réponse part "
-             "dans le fil de ce courriel (In-Reply-To, References).",
+        help="Set by \"Reply\" and \"Reply all\": the reply goes into "
+             "this email's thread (In-Reply-To, References).",
     )
 
     bf_reponse_a_message_id = fields.Many2one(
         "mail.message",
-        string="Répond au message",
+        string="In reply to message",
         readonly=True,
         ondelete="set null",
-        help="Posé par « Répondre » du chatter (pont bf_email_management_cc_bcc) : "
-             "la réponse part dans le fil de ce message.",
+        help="Set by the chatter's \"Reply\" (bridge "
+             "bf_email_management_cc_bcc): the reply goes into this "
+             "message's thread.",
     )
 
     @api.model
@@ -406,11 +407,11 @@ class MailComposeMessage(models.TransientModel):
         return ""
 
     bf_attachment_hint = fields.Char(
-        string="Rappel",
+        string="Reminder",
         compute="_compute_bf_attachment_hint",
-        help="« Ci-joint » écrit dans le corps, aucune pièce jointe posée. "
-             "Un avertissement, jamais un refus : on transfère parfois un "
-             "message qui, lui, en portait une.",
+        help="\"Attached\" written in the body, but no attachment added. "
+             "A warning, never a refusal: you sometimes forward a message "
+             "that did carry one.",
     )
 
     @api.depends("body", "subject", "attachment_ids")
@@ -428,7 +429,7 @@ class MailComposeMessage(models.TransientModel):
             texte = "%s %s" % (composer.subject or "", composer.body or "")
             texte = html.fromstring(texte).text_content() if "<" in texte else texte
             composer.bf_attachment_hint = (
-                _("Le message annonce une pièce jointe et n'en porte aucune.")
+                _("The message mentions an attachment and carries none.")
                 if _ANNONCE_PJ.search(texte or "") else False
             )
 
@@ -483,12 +484,12 @@ class MailComposeMessage(models.TransientModel):
             identity = composer.bf_identity_id.sudo()
             if identity.user_id != self.env.user:
                 raise exceptions.UserError(_(
-                    "« %s » n'est pas une de vos identités d'expédition.",
+                    "\"%s\" is not one of your sending identities.",
                     identity.display_name))
             if not identity.verified or not identity.active:
                 raise exceptions.UserError(_(
-                    "« %s » n'est pas vérifiée : un administrateur courriel "
-                    "doit l'autoriser avant qu'elle puisse servir.",
+                    "\"%s\" is not verified: an email administrator must "
+                    "authorize it before it can be used.",
                     identity.display_name))
 
     def action_schedule_message(self, scheduled_date=False):
@@ -600,11 +601,10 @@ class MailComposeMessage(models.TransientModel):
         if self._bf_oca_cc_charge() \
                 and "cc" not in self._bf_champs_destinataires():
             raise exceptions.UserError(_(
-                "Le module de copie conforme et cachée est installé sans son "
-                "raccord à la Gestion des courriels : rien ne part, pour ne "
-                "perdre ni exposer aucune copie. Un administrateur installe "
-                "« Gestion des courriels : copie conforme et cachée » "
-                "(bf_email_management_cc_bcc)."))
+                "The Cc and Bcc module is installed without its bridge to "
+                "Email management: nothing is sent, so that no copy is "
+                "lost or exposed. An administrator installs \"Email "
+                "management: Cc and Bcc\" (bf_email_management_cc_bcc)."))
 
     def _bf_destinataires_saisis(self):
         """Tous les destinataires saisis du composeur : « À », Cc et Cci."""
@@ -622,16 +622,16 @@ class MailComposeMessage(models.TransientModel):
         courriel à moins de gens que ce qui a été demandé, et rien ne le dirait.
         """
         raise exceptions.UserError(_(
-            "La copie %(type)s n'est pas installée sur cette instance : le "
-            "courriel ne part pas sans elle. Un administrateur installe le "
-            "module « Gestion des courriels : copie conforme et cachée » "
+            "%(type)s copy is not installed on this instance: the email "
+            "does not go out without it. An administrator installs the "
+            "\"Email management: carbon and blind copy\" module "
             "(bf_email_management_cc_bcc).",
-            type={"cc": _("conforme (Cc)"), "bcc": _("cachée (Cci)")}.get(cle, cle)))
+            type={"cc": _("carbon (Cc)"), "bcc": _("blind (Bcc)")}.get(cle, cle)))
 
     bf_recipient_group_ids = fields.Many2many(
         "bf.recipient.group",
         "bf_compose_recipient_group_rel", "wizard_id", "group_id",
-        string="Groupes de destinataires",
+        string="Recipient groups",
     )
     # ⚠️ Ancré sur `composition_mode` et non sur le seul `depends_context` :
     # un calcul sans AUCUNE dépendance de champ n'est jamais déclenché pendant
@@ -639,7 +639,7 @@ class MailComposeMessage(models.TransientModel):
     # cachée pour tout le monde. C'est exactement ce qui est arrivé au
     # sélecteur « De » en 11.18.0.
     bf_recipient_groups_enabled = fields.Boolean(
-        string="Groupes en service",
+        string="Groups enabled",
         compute="_compute_bf_recipient_groups_enabled",
     )
 
@@ -672,10 +672,9 @@ class MailComposeMessage(models.TransientModel):
                         composer._bf_destinataires_saisis().filtered(
                             "bf_recipient_group_id"):
                     raise exceptions.UserError(_(
-                        "Les groupes de destinataires ne sont pas encore en "
-                        "service sur cette instance. Un administrateur les "
-                        "active dans les paramètres système "
-                        "(%s).", PARAM_ENABLED))
+                        "Recipient groups are not yet enabled on this "
+                        "instance. An administrator enables them in the "
+                        "system parameters (%s).", PARAM_ENABLED))
                 continue
             champs = composer._bf_champs_destinataires()
             buckets = {key: composer[field] for key, field in champs.items()}
@@ -691,9 +690,9 @@ class MailComposeMessage(models.TransientModel):
                 continue
             if composer.composition_mode == "mass_mail":
                 raise exceptions.UserError(_(
-                    "Les groupes de destinataires ne servent pas à l'envoi de "
-                    "masse : celui-ci écrit à chaque personne séparément et "
-                    "n'a pas besoin d'eux. Passez par Marketing par courriel."))
+                    "Recipient groups are not for mass mailing: a mass "
+                    "mailing writes to each person separately and does "
+                    "not need them. Use Email Marketing."))
 
             resolved = self.env["res.partner"].browse()
             for group in groups:
@@ -708,8 +707,8 @@ class MailComposeMessage(models.TransientModel):
             maximum = Group._max_recipients()
             if len(resolved) > maximum:
                 raise exceptions.UserError(_(
-                    "Ces groupes désignent ensemble %(nb)s destinataires, "
-                    "au-delà de la limite de %(max)s.",
+                    "Together, these groups designate %(nb)s recipients, "
+                    "beyond the limit of %(max)s.",
                     nb=len(resolved), max=maximum))
 
             composer.bf_recipient_group_ids = groups
@@ -753,11 +752,11 @@ class MailComposeMessage(models.TransientModel):
             # d'apparaître et où la corriger ne coûte rien. Le composeur envoie
             # UN courriel, où chaque destinataire lit l'adresse des autres.
             return {"warning": {
-                "title": _("Beaucoup de destinataires"),
+                "title": _("Many recipients"),
                 "message": _(
-                    "Ce courriel partira à %(nb)s personnes, et chacune verra "
-                    "l'adresse de toutes les autres. Relisez la liste, ou "
-                    "versez le groupe en Cci.", nb=total),
+                    "This email will go to %(nb)s people, and each of "
+                    "them will see everyone else's address. Review the "
+                    "list, or move the group to Bcc.", nb=total),
             }}
 
     @api.depends("composition_mode", "model", "parent_id", "res_domain",
@@ -792,12 +791,13 @@ class MailComposeMessage(models.TransientModel):
     bf_abonnes_ids = fields.Many2many(
         "res.partner",
         "bf_compose_abonne_rel", "wizard_id", "partner_id",
-        string="Abonnés de la fiche",
+        string="Record followers",
         default=lambda self: self._bf_defaut_abonnes(),
-        help="Les abonnés de la fiche qui recevront ce message en plus des "
-             "destinataires saisis. Retirez-en un et il ne le recevra pas, "
-             "il reste abonné à la fiche pour autant. Ajoutez quelqu'un et il "
-             "devient destinataire, dans le « À » du courriel.",
+        help="The record's followers who will receive this message in "
+             "addition to the recipients entered. Remove one and they "
+             "will not receive it; they stay subscribed to the record all "
+             "the same. Add someone and they become a recipient, in the "
+             "\"To\" of the email.",
     )
     # La même liste, telle qu'elle était à l'ouverture. C'est la différence
     # entre les deux qui fait le retrait ; sans elle, impossible de distinguer
@@ -805,7 +805,7 @@ class MailComposeMessage(models.TransientModel):
     bf_abonnes_initiaux_ids = fields.Many2many(
         "res.partner",
         "bf_compose_abonne_initial_rel", "wizard_id", "partner_id",
-        string="Abonnés à l'ouverture",
+        string="Followers at opening",
         default=lambda self: self._bf_defaut_abonnes(),
     )
 

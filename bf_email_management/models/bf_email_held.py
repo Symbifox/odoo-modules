@@ -38,31 +38,31 @@ INGEST_BATCH = 200
 
 class BfEmailHeld(models.Model):
     _name = "bf.email.held"
-    _description = "Ancien courriel retenu à l'ingestion"
+    _description = "Old email held at ingestion"
     _order = "date desc, id desc"
 
     account_id = fields.Many2one(
-        "bf.email.account", string="Compte", required=True, index=True,
+        "bf.email.account", string="Account", required=True, index=True,
         ondelete="cascade")
     user_id = fields.Many2one(
-        "res.users", string="Propriétaire", related="account_id.user_id",
+        "res.users", string="Owner", related="account_id.user_id",
         store=True, index=True)
-    folder = fields.Char(string="Dossier", required=True)
-    uid = fields.Integer(string="UID IMAP")
+    folder = fields.Char(string="Folder", required=True)
+    uid = fields.Integer(string="IMAP UID")
     message_id = fields.Char(string="Message-ID", required=True, index=True)
-    date = fields.Datetime(string="Date du courriel")
-    email_from = fields.Char(string="Expéditeur")
-    subject = fields.Char(string="Objet")
-    size = fields.Integer(string="Taille (octets)")
+    date = fields.Datetime(string="Email date")
+    email_from = fields.Char(string="Sender")
+    subject = fields.Char(string="Subject")
+    size = fields.Integer(string="Size (bytes)")
     state = fields.Selection(
-        [("pending", "À décider"), ("queued", "À ajouter"),
-         ("added", "Ajouté"), ("ignored", "Ignoré"), ("gone", "Introuvable")],
-        string="État", required=True, default="pending", index=True)
-    announced = fields.Boolean(string="Annoncé", default=False)
+        [("pending", "To decide"), ("queued", "To add"),
+         ("added", "Added"), ("ignored", "Skipped"), ("gone", "Not found")],
+        string="Status", required=True, default="pending", index=True)
+    announced = fields.Boolean(string="Announced", default=False)
 
     _sql_constraints = [
         ("account_message_uniq", "unique(account_id, message_id)",
-         "Un même courriel n'est retenu qu'une fois par compte."),
+         "The same email is held only once per account."),
     ]
 
     # ------------------------------------------------------------------
@@ -205,13 +205,13 @@ class BfEmailHeld(models.Model):
         """« add » ou « ignore » sur un lot de l'usager courant. Rend le nombre
         de courriels touchés."""
         if decision not in ("add", "ignore"):
-            raise UserError(_("Décision inconnue : %s", decision))
+            raise UserError(_("Unknown decision: %s", decision))
         compte = self.env["bf.email.account"].sudo().browse(int(account_id)).exists()
         if not compte or compte.user_id != self.env.user:
-            raise AccessError(_("Ce lot n'est pas le vôtre."))
+            raise AccessError(_("This batch is not yours."))
         if not compte.active:
-            raise UserError(_("Le compte %s est désactivé : rien ne peut en "
-                              "être relevé.", compte.display_name))
+            raise UserError(_("Account %s is disabled: nothing can be "
+                              "fetched from it.", compte.display_name))
         lot = self.sudo().search([
             ("account_id", "=", compte.id), ("folder", "=", folder),
             ("state", "=", "pending"),

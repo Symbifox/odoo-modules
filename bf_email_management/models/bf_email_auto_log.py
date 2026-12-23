@@ -31,82 +31,81 @@ DEFAULT_RETENTION_DAYS = 180
 
 class BfEmailAutoLog(models.Model):
     _name = "bf.email.auto.log"
-    _description = "Journal des envois automatiques"
+    _description = "Automatic sends log"
     _order = "create_date desc, id desc"
     _rec_name = "recipient"
 
     kind = fields.Selection(
         selection=[
-            ("forward", "Réacheminement"),
-            ("absence", "Réponse d'absence"),
+            ("forward", "Forwarding"),
+            ("absence", "Out-of-office reply"),
         ],
-        string="Mécanisme",
+        string="Mechanism",
         required=True,
         default="forward",
         index=True,
     )
     rule_id = fields.Many2one(
         comodel_name="bf.email.rule",
-        string="Règle",
+        string="Rule",
         index=True,
         ondelete="set null",
     )
     absence_id = fields.Many2one(
         comodel_name="bf.email.absence",
-        string="Absence",
+        string="Out of office",
         index=True,
         ondelete="set null",
     )
     source_name = fields.Char(
-        string="Origine",
-        help="Nom de la règle ou de l'absence, copié à l'écriture : le "
-             "journal reste lisible après sa suppression.",
+        string="Origin",
+        help="Name of the rule or of the out-of-office, copied at write "
+             "time: the log stays readable after it is deleted.",
     )
     email_id = fields.Many2one(
         comodel_name="bf.email",
-        string="Courriel",
+        string="Email",
         index=True,
         ondelete="set null",
     )
-    subject = fields.Char(string="Objet")
+    subject = fields.Char(string="Subject")
     message_id_header = fields.Char(string="Message-ID", index=True)
     user_id = fields.Many2one(
         comodel_name="res.users",
-        string="Propriétaire",
+        string="Owner",
         required=True,
         index=True,
         default=lambda self: self.env.user,
         ondelete="cascade",
     )
-    recipient = fields.Char(string="Destinataire", required=True)
+    recipient = fields.Char(string="Recipient", required=True)
     recipient_normalized = fields.Char(
-        string="Destinataire (normalisé)",
+        string="Recipient (normalized)",
         index=True,
-        help="Adresse en minuscules, sans nom d'affichage. C'est cette "
-             "colonne que la mémoire « une réponse par expéditeur » "
-             "interroge.",
+        help="Lowercase address, without display name. This is the column "
+             "the \"one reply per sender\" memory queries.",
     )
-    is_external = fields.Boolean(string="Hors organisation")
+    is_external = fields.Boolean(string="Outside the organization")
     state = fields.Selection(
         selection=[
-            ("sent", "Remis à la file d'envoi"),
-            ("skipped", "Ignoré"),
-            ("error", "Échec"),
+            ("sent", "Handed to the send queue"),
+            ("skipped", "Skipped"),
+            ("error", "Failed"),
         ],
-        string="Résultat",
+        string="Result",
         required=True,
         default="sent",
     )
     reason = fields.Char(
-        string="Motif",
-        help="Renseigné pour les lignes ignorées ou en échec.",
+        string="Reason",
+        help="Filled in for skipped or failed rows.",
     )
     mail_id = fields.Many2one(
         comodel_name="mail.mail",
-        string="Courriel sortant",
+        string="Outgoing email",
         ondelete="set null",
-        help="Vide après l'envoi : mail.mail s'auto-supprime. L'état de "
-             "cette ligne reste la trace.",
+        help="Empty after sending: mail.mail deletes itself. The status "
+             "of this row remains the trace.",
     )
 
     # ------------------------------------------------------------------

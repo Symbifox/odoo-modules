@@ -558,7 +558,7 @@ class TestSecurite(TransactionCase):
             self.assertIn(motif, ("interne", "introuvable"))
         with self.assertRaises(bf_email_imap.ImapConnectionError) as capture:
             bf_email_imap.open_connection("127.0.0.1", 5432, "x", "y", timeout=2)
-        self.assertIn("refusé", str(capture.exception))
+        self.assertIn("IMAP refused for 127.0.0.1", str(capture.exception))
 
     def test_la_surface_rpc_des_modeles_abstraits_est_fermee(self):
         """🔴 Un AbstractModel n'a NI table NI contrôle d'accès.

@@ -22,7 +22,7 @@
                        invisible="field_kind != 'header'"/>
                 <field name="operator"/>
                 <field name="value"
-                       placeholder="valeur recherchée"
+                       placeholder="value to look for"
                        invisible="field_kind in ('direction', 'category', 'priority', 'bool') or operator in ('is_set', 'is_not_set', 'is_true', 'is_false')"/>
                 <field name="value_direction"
                        invisible="field_kind != 'direction'"/>
@@ -74,23 +74,23 @@
                 <field name="folder_gap_accounts" invisible="1"/>
                 <header>
                     <button name="action_test_rule"
-                            string="Essayer"
+                            string="Try"
                             type="object"
                             class="btn-secondary"
                             invisible="not id"
-                            help="Liste, sans rien modifier, les courriels que cette règle attraperait."/>
+                            help="Lists, without changing anything, the emails this rule would catch."/>
                     <button name="action_apply_this_rule"
-                            string="Appliquer cette règle maintenant"
+                            string="Apply this rule now"
                             type="object"
                             class="btn-primary"
                             invisible="not id"
-                            confirm="Appliquer cette règle aux courriels qu'elle attrape déjà ? Ce sont exactement ceux que « Essayer » vient de lister. Le réacheminement et la réponse d'absence restent inactifs."
-                            help="Applique cette règle — et elle seule — aux courriels déjà reçus."/>
+                            confirm="Apply this rule to the emails it already catches? They are exactly the ones &quot;Try&quot; just listed. Forwarding and the out-of-office reply stay inactive."
+                            help="Applies this rule — and only this one — to emails already received."/>
                     <button name="action_replay_rules"
-                            string="Rejouer toutes les règles"
+                            string="Replay all rules"
                             type="object"
                             class="btn-secondary"
-                            confirm="Ré-évaluer toutes vos règles sur les courriels encore dans la boîte ? Le réacheminement reste inactif pendant un rejeu."/>
+                            confirm="Re-evaluate all your rules on the emails still in the inbox? Forwarding stays inactive during a replay."/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -100,37 +100,37 @@
                                 icon="fa-share"
                                 invisible="forward_log_count == 0">
                             <field name="forward_log_count" widget="statinfo"
-                                   string="Réacheminements"/>
+                                   string="Forwards"/>
                         </button>
                     </div>
-                    <widget name="web_ribbon" title="Archivée" bg_color="text-bg-danger"
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
                             invisible="active"/>
                     <div class="alert alert-info" role="alert" invisible="not id">
-                        Une règle s'exécute <b>à l'arrivée</b> d'un courriel.
-                        Ce qui est déjà dans la boîte n'est pas touché tant
-                        que vous n'avez pas cliqué
-                        « Appliquer cette règle maintenant ».
+                        A rule runs <b>when an email arrives</b>.
+                        What is already in the mailbox is not touched until
+                        you click
+                        "Apply this rule now".
                     </div>
                     <div class="oe_title">
                         <h1>
-                            <field name="name" placeholder="Nom de la règle"/>
+                            <field name="name" placeholder="Rule name"/>
                         </h1>
                         <div class="text-muted">
                             <field name="condition_summary" readonly="1"/>
                         </div>
                     </div>
                     <group>
-                        <group string="Portée">
+                        <group string="Scope">
                             <field name="scope" widget="radio"/>
                             <field name="user_id"
                                    invisible="scope != 'user'"
                                    readonly="scope != 'user'"/>
                             <field name="company_id"
                                    groups="base.group_multi_company"
-                                   help="Filtre effectif seulement pour une règle d'organisation."/>
+                                   help="Filter effective only for an organization rule."/>
                             <field name="sequence"/>
                         </group>
-                        <group string="Exécution">
+                        <group string="Execution">
                             <field name="match_type"/>
                             <field name="stop_processing"/>
                             <field name="active"/>
@@ -139,85 +139,85 @@
                     </group>
                     <notebook>
                         <page string="Conditions" name="conditions">
-                            <separator string="La règle s'applique quand"/>
+                            <separator string="The rule applies when"/>
                             <field name="condition_ids"
                                    context="{'default_kind': 'condition'}"/>
-                            <separator string="… sauf si"/>
+                            <separator string="… unless"/>
                             <field name="exception_ids"
                                    context="{'default_kind': 'exception'}"/>
                             <p class="text-muted">
-                                Une exception qui s'applique annule la règle,
-                                même si toutes les conditions sont satisfaites.
+                                An exception that applies cancels the rule,
+                                even if all the conditions are met.
                             </p>
                         </page>
                         <page string="Actions" name="actions">
                             <div class="alert alert-warning" role="alert"
                                  invisible="not is_noop">
-                                Cette règle se déclenchera et ne fera
-                                <b>rien</b> : aucune action n'est renseignée
-                                ci-dessous.
+                                This rule will fire and do
+                                <b>nothing</b>: no action is filled in
+                                below.
                             </div>
                             <div class="alert alert-warning" role="alert"
                                  invisible="not folder_gap_accounts">
-                                « Déplacer vers le dossier » ne peut rien faire
-                                pour
+                                "Move to folder" can do nothing
+                                for
                                 <field name="folder_gap_accounts" readonly="1"
                                        class="fw-bold d-inline"/> :
-                                la « Réécriture des archives » n'est pas
-                                activée sur ce compte, donc rien ne bouge —
-                                ni sur le serveur, ni dans la fiche.
+                                "Bilateral archiving" is not
+                                enabled on this account, so nothing moves —
+                                neither on the server nor in the record.
                             </div>
                             <group>
-                                <group string="Classer">
+                                <group string="Classify">
                                     <field name="set_category"/>
                                     <field name="set_priority"/>
                                     <field name="set_partner_id"/>
                                     <field name="set_status"/>
                                 </group>
-                                <group string="Ranger">
+                                <group string="File">
                                     <field name="set_folder"
-                                           placeholder="Copie conforme, Archives/{YYYY}…"/>
+                                           placeholder="Cc, Archives/{YYYY}…"/>
                                     <field name="set_handled"/>
                                     <field name="snooze_hours"/>
                                     <field name="set_no_popup"/>
                                 </group>
                             </group>
-                            <group string="Confier">
+                            <group string="Hand off">
                                 <field name="route_user_id"
                                        options="{'no_create': True}"/>
                             </group>
                         </page>
-                        <page string="Réacheminement" name="forward">
+                        <page string="Forwarding" name="forward">
                             <div class="alert alert-warning" role="alert"
                                  invisible="not forward_to">
-                                Cette règle envoie des courriels
-                                automatiquement, depuis votre adresse. Chaque
-                                envoi — et chaque envoi refusé — est inscrit au
-                                journal.
+                                This rule sends emails
+                                automatically, from your address. Every
+                                send — and every refused send — is recorded in the
+                                log.
                             </div>
                             <group>
                                 <group>
                                     <field name="forward_to"
-                                           placeholder="collegue@exemple.com, autre@exemple.com"/>
+                                           placeholder="colleague@example.com, other@example.com"/>
                                     <field name="forward_allow_external"
                                            groups="base.group_system"/>
                                     <field name="forward_outgoing"/>
                                 </group>
                                 <group>
                                     <div class="text-muted">
-                                        <p>Le réacheminement n'a jamais lieu si&#160;:</p>
+                                        <p>Forwarding never happens if:</p>
                                         <ul>
-                                            <li>le message porte déjà un
+                                            <li>the message already carries an
                                                 <code>Auto-Submitted</code>
-                                                (absence, rebond, autre
-                                                réacheminement)&#160;;</li>
-                                            <li>il est déjà passé par cette
-                                                instance — la boucle est
-                                                détectée par en-tête&#160;;</li>
-                                            <li>le plafond quotidien de la
-                                                règle est atteint&#160;;</li>
-                                            <li>le destinataire est une de vos
-                                                propres adresses.</li>
+                                                (out-of-office, bounce, other
+                                                forward);</li>
+                                            <li>it has already gone through this
+                                                instance — the loop is
+                                                detected by header;</li>
+                                            <li>the rule's daily cap
+                                                has been reached;</li>
+                                            <li>the recipient is one of your
+                                                own addresses.</li>
                                         </ul>
                                     </div>
                                 </group>
@@ -225,7 +225,7 @@
                             <field name="forward_log_ids" readonly="1"
                                    invisible="forward_log_count == 0">
                                 <list default_order="create_date desc">
-                                    <field name="create_date" string="Quand"/>
+                                    <field name="create_date" string="When"/>
                                     <field name="subject"/>
                                     <field name="recipient"/>
                                     <field name="is_external"/>
@@ -240,7 +240,7 @@
                         </page>
                         <page string="Notes" name="notes">
                             <field name="description"
-                                   placeholder="Pourquoi cette règle, quand l'éditer, etc."/>
+                                   placeholder="Why this rule, when to edit it, etc."/>
                         </page>
                     </notebook>
                 </sheet>
@@ -256,30 +256,30 @@
                 <field name="name"/>
                 <field name="condition_summary"/>
                 <field name="user_id"/>
-                <filter name="mine" string="Les miennes"
+                <filter name="mine" string="Mine"
                         domain="[('user_id', '=', uid)]"/>
-                <filter name="company_wide" string="Organisation"
+                <filter name="company_wide" string="Organization"
                         domain="[('scope', '=', 'company')]"/>
                 <separator/>
-                <filter name="active" string="Actives"
+                <filter name="active" string="Active rules"
                         domain="[('active', '=', True)]"/>
-                <filter name="inactive" string="Inactives"
+                <filter name="inactive" string="Inactive"
                         domain="[('active', '=', False)]"/>
                 <separator/>
-                <filter name="set_handled" string="Sortent de la boîte"
+                <filter name="set_handled" string="Take mail out of the inbox"
                         domain="[('set_handled', '=', True)]"/>
-                <filter name="with_folder" string="Rangent dans un dossier"
+                <filter name="with_folder" string="File into a folder"
                         domain="[('set_folder', '!=', False)]"/>
-                <filter name="set_no_popup" string="Sans avis à l'écran"
+                <filter name="set_no_popup" string="No on-screen notice"
                         domain="[('set_no_popup', '=', True)]"/>
-                <filter name="forwarding" string="Réacheminent"
+                <filter name="forwarding" string="Forward mail"
                         domain="[('forward_to', '!=', False)]"/>
-                <group expand="0" string="Grouper par">
-                    <filter name="group_scope" string="Portée"
+                <group expand="0" string="Group by">
+                    <filter name="group_scope" string="Scope"
                             context="{'group_by': 'scope'}"/>
-                    <filter name="group_owner" string="Propriétaire"
+                    <filter name="group_owner" string="Owner"
                             context="{'group_by': 'user_id'}"/>
-                    <filter name="group_category" string="Catégorie cible"
+                    <filter name="group_category" string="Target category"
                             context="{'group_by': 'set_category'}"/>
                 </group>
             </search>
@@ -287,35 +287,35 @@
     </record>
 
     <record id="action_bf_email_rule" model="ir.actions.act_window">
-        <field name="name">Règles automatiques</field>
+        <field name="name">Automatic rules</field>
         <field name="res_model">bf.email.rule</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="bf_email_rule_view_search"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Aucune règle définie
+                No rule defined
             </p>
             <p>
-                Les règles s'exécutent automatiquement à chaque nouveau
-                courriel : catégoriser, prioriser, ranger dans un dossier,
-                sortir de la boîte, confier à quelqu'un ou réacheminer.
+                Rules run automatically on every new
+                email: categorize, prioritize, file into a folder,
+                take out of the inbox, hand to someone or forward.
             </p>
             <p>
-                Le bouton « Règles courantes » propose une dizaine de recettes
-                éprouvées — dont « je suis seulement en c.c. ».
+                The "Common rules" button offers about ten proven
+                recipes — including "I am only in Cc".
             </p>
         </field>
     </record>
 
     <record id="action_bf_email_rule_replay" model="ir.actions.server">
-        <field name="name">Rejouer les règles</field>
+        <field name="name">Replay rules</field>
         <field name="model_id" ref="model_bf_email_rule"/>
         <field name="state">code</field>
         <field name="code">action = model.action_replay_rules()</field>
     </record>
 
     <record id="action_bf_email_rule_quick" model="ir.actions.server">
-        <field name="name">Règles courantes</field>
+        <field name="name">Common rules</field>
         <field name="model_id" ref="model_bf_email_rule"/>
         <field name="state">code</field>
         <field name="code">action = model.action_open_quick_create()</field>
@@ -327,7 +327,7 @@
         <field name="model">bf.email.auto.log</field>
         <field name="arch" type="xml">
             <list default_order="create_date desc" create="false">
-                <field name="create_date" string="Quand"/>
+                <field name="create_date" string="When"/>
                 <field name="kind" widget="badge"
                        decoration-info="kind == 'absence'"/>
                 <field name="source_name"/>
@@ -352,7 +352,7 @@
                 <sheet>
                     <group>
                         <group>
-                            <field name="create_date" string="Quand"/>
+                            <field name="create_date" string="When"/>
                             <field name="rule_id"/>
                             <field name="source_name"/>
                             <field name="user_id"/>
@@ -364,7 +364,7 @@
                             <field name="reason"/>
                         </group>
                     </group>
-                    <group string="Courriel d'origine">
+                    <group string="Original email">
                         <field name="email_id"/>
                         <field name="subject"/>
                         <field name="message_id_header"/>
@@ -383,28 +383,28 @@
                 <field name="recipient"/>
                 <field name="subject"/>
                 <field name="source_name"/>
-                <filter name="sent" string="Envoyés"
+                <filter name="sent" string="Sent"
                         domain="[('state', '=', 'sent')]"/>
-                <filter name="skipped" string="Ignorés"
+                <filter name="skipped" string="Skipped"
                         domain="[('state', '=', 'skipped')]"/>
-                <filter name="error" string="En échec"
+                <filter name="error" string="Failed"
                         domain="[('state', '=', 'error')]"/>
                 <separator/>
-                <filter name="external" string="Hors organisation"
+                <filter name="external" string="Outside the organization"
                         domain="[('is_external', '=', True)]"/>
                 <separator/>
-                <filter name="forwards" string="Réacheminements"
+                <filter name="forwards" string="Forwards"
                         domain="[('kind', '=', 'forward')]"/>
-                <filter name="absences" string="Réponses d'absence"
+                <filter name="absences" string="Out-of-office replies"
                         domain="[('kind', '=', 'absence')]"/>
-                <group expand="0" string="Grouper par">
-                    <filter name="group_kind" string="Mécanisme"
+                <group expand="0" string="Group by">
+                    <filter name="group_kind" string="Mechanism"
                             context="{'group_by': 'kind'}"/>
-                    <filter name="group_rule" string="Règle"
+                    <filter name="group_rule" string="Rule"
                             context="{'group_by': 'rule_id'}"/>
-                    <filter name="group_state" string="Résultat"
+                    <filter name="group_state" string="Result"
                             context="{'group_by': 'state'}"/>
-                    <filter name="group_day" string="Jour"
+                    <filter name="group_day" string="Day"
                             context="{'group_by': 'create_date:day'}"/>
                 </group>
             </search>
@@ -412,18 +412,18 @@
     </record>
 
     <record id="action_bf_email_auto_log" model="ir.actions.act_window">
-        <field name="name">Journal des envois automatiques</field>
+        <field name="name">Automatic sends log</field>
         <field name="res_model">bf.email.auto.log</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="bf_email_auto_log_view_search"/>
         <field name="context">{'create': False}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
-                Aucun réacheminement
+                No forwarding
             </p>
             <p>
-                Chaque courriel qu'une règle renvoie — et chaque envoi qu'une
-                garde a refusé, avec son motif — s'inscrit ici.
+                Every email a rule forwards — and every send a
+                guard refused, with its reason — is recorded here.
             </p>
         </field>
     </record>

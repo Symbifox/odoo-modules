@@ -11,7 +11,7 @@
                  class="o_bf_email_folders o_bf_email_rail border-end bg-light d-flex flex-column align-items-center">
                 <button class="btn btn-sm btn-link o_bf_email_rail_btn"
                         t-on-click="toggleFoldersPane"
-                        title="Afficher les dossiers (touche [)">
+                        title="Show folders (key [)">
                     <i class="fa fa-angle-double-right"/>
                 </button>
                 <div class="o_bf_email_rail_item bg-primary text-white"
@@ -21,20 +21,20 @@
             </div>
             <div t-else="" class="o_bf_email_folders border-end bg-light" style="width: 260px; min-width: 260px; overflow-y: auto;">
                 <div class="px-3 py-2 fw-bold border-bottom d-flex justify-content-between align-items-center">
-                    <span>Dossiers IMAP</span>
+                    <span>IMAP folders</span>
                     <span class="d-flex align-items-center gap-2">
-                    <button class="btn btn-sm btn-link p-0" t-on-click="() => this.loadFolders()" title="Rafraîchir la liste">
+                    <button class="btn btn-sm btn-link p-0" t-on-click="() => this.loadFolders()" title="Refresh the list">
                         <i class="fa fa-refresh"/>
                     </button>
                     <button class="btn btn-sm btn-link p-0 o_bf_email_folders_toggle"
                             t-on-click="toggleFoldersPane"
-                            title="Replier les dossiers (touche [)">
+                            title="Collapse folders (key [)">
                         <i class="fa fa-angle-double-left"/>
                     </button>
                     </span>
                 </div>
                 <div t-if="state.loadingFolders" class="p-3 text-center text-muted">
-                    <i class="fa fa-spinner fa-spin"/> Chargement…
+                    <i class="fa fa-spinner fa-spin"/> Loading…
                 </div>
                 <ul t-else="" class="list-unstyled mb-0">
                     <li t-foreach="folderTree" t-as="f" t-key="f.name"
@@ -93,7 +93,7 @@
                             <input t-ref="searchInput"
                                    type="search"
                                    class="form-control form-control-sm"
-                                   placeholder="Rechercher (sujet, expéditeur)… touche /"
+                                   placeholder="Search (subject, sender)… key /"
                                    t-att-value="state.searchQuery"
                                    t-on-input="(ev) => this.onSearchInput(ev)"/>
                         </div>
@@ -101,14 +101,14 @@
                             <button class="btn btn-sm btn-light"
                                     t-att-class="{ 'active text-primary': state.columnsOpen }"
                                     t-on-click="toggleColumnsMenu"
-                                    title="Choisir les colonnes de la liste">
+                                    title="Choose the list columns">
                                 <i class="fa fa-table"/>
                             </button>
                             <div t-if="state.columnsOpen"
                                  class="card shadow position-absolute end-0 mt-1"
                                  style="top: 100%; width: 240px; z-index: 11;">
                                 <div class="card-header d-flex justify-content-between align-items-center py-2">
-                                    <strong>Colonnes</strong>
+                                    <strong>Columns</strong>
                                     <button class="btn-close" t-on-click="() => this.toggleColumnsMenu()"/>
                                 </div>
                                 <div class="card-body py-2">
@@ -126,29 +126,29 @@
                                         <input class="form-check-input" type="checkbox"
                                                id="bf_browser_col_subject" checked="checked" disabled="disabled"/>
                                         <label class="form-check-label small text-muted"
-                                               for="bf_browser_col_subject">Sujet (toujours affiché)</label>
+                                               for="bf_browser_col_subject">Subject (always shown)</label>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div class="btn-group btn-group-sm flex-shrink-0" role="group"
-                             aria-label="Disposition de l'aperçu">
+                             aria-label="Preview layout">
                             <button class="btn btn-light"
                                     t-att-class="{ 'active text-primary': pane.layout === 'bottom' }"
-                                    title="Aperçu sous la liste"
+                                    title="Preview below the list"
                                     t-on-click="() => this.setPaneLayout('bottom')">
                                 <i class="fa fa-columns fa-rotate-270"/>
                             </button>
                             <button class="btn btn-light"
                                     t-att-class="{ 'active text-primary': pane.layout === 'right' }"
-                                    title="Aperçu à droite de la liste"
+                                    title="Preview to the right of the list"
                                     t-on-click="() => this.setPaneLayout('right')">
                                 <i class="fa fa-columns"/>
                             </button>
                         </div>
                         <button class="btn btn-sm btn-light"
                                 t-on-click="toggleSettings"
-                                title="Préférences">
+                                title="Preferences">
                             <i class="fa fa-cog"/>
                         </button>
                         <!-- Settings dropdown -->
@@ -156,31 +156,31 @@
                              class="card shadow position-absolute end-0 mt-1"
                              style="top: 100%; width: 320px; z-index: 10;">
                             <div class="card-header d-flex justify-content-between align-items-center py-2">
-                                <strong>Préférences</strong>
+                                <strong>Preferences</strong>
                                 <button class="btn-close" t-on-click="closeSettings"/>
                             </div>
                             <div class="card-body py-2">
                                 <div class="mb-2">
-                                    <label class="form-label small mb-1">Format de date</label>
+                                    <label class="form-label small mb-1">Date format</label>
                                     <select class="form-select form-select-sm"
                                             t-att-value="state.settings.dateFormat"
                                             t-on-change="(ev) => this.onSettingChange('dateFormat', ev)">
-                                        <option value="relative">Relatif (14:35, hier 14:35, 3 oct.)</option>
-                                        <option value="absolute">Absolu (2026-05-10 14:35)</option>
+                                        <option value="relative">Relative (14:35, yesterday 14:35, Oct 3)</option>
+                                        <option value="absolute">Absolute (2026-05-10 14:35)</option>
                                     </select>
                                 </div>
                                 <div class="mb-2">
-                                    <label class="form-label small mb-1">Affichage de l'expéditeur</label>
+                                    <label class="form-label small mb-1">Sender display</label>
                                     <select class="form-select form-select-sm"
                                             t-att-value="state.settings.senderDisplay"
                                             t-on-change="(ev) => this.onSettingChange('senderDisplay', ev)">
-                                        <option value="name">Nom seulement</option>
-                                        <option value="email">Adresse seulement</option>
-                                        <option value="both">Nom &lt;adresse&gt;</option>
+                                        <option value="name">Name only</option>
+                                        <option value="email">Address only</option>
+                                        <option value="both">Name &lt;address&gt;</option>
                                     </select>
                                 </div>
                                 <div class="mb-2">
-                                    <label class="form-label small mb-1">Messages par page</label>
+                                    <label class="form-label small mb-1">Messages per page</label>
                                     <select class="form-select form-select-sm"
                                             t-att-value="state.settings.pageSize"
                                             t-on-change="(ev) => this.onSettingChange('pageSize', ev)">
@@ -191,21 +191,21 @@
                                     </select>
                                 </div>
                                 <div class="mb-2">
-                                    <label class="form-label small mb-1">Densité d'affichage</label>
+                                    <label class="form-label small mb-1">Display density</label>
                                     <select class="form-select form-select-sm"
                                             t-att-value="state.settings.density"
                                             t-on-change="(ev) => this.onSettingChange('density', ev)">
-                                        <option value="comfortable">Confortable</option>
-                                        <option value="compact">Compacte (une ligne par courriel)</option>
+                                        <option value="comfortable">Comfortable</option>
+                                        <option value="compact">Compact (one line per email)</option>
                                     </select>
                                 </div>
                                 <div class="mb-2">
-                                    <label class="form-label small mb-1">Position de l'aperçu</label>
+                                    <label class="form-label small mb-1">Preview position</label>
                                     <select class="form-select form-select-sm"
                                             t-att-value="state.settings.paneLayout"
                                             t-on-change="(ev) => this.onSettingChange('paneLayout', ev)">
-                                        <option value="bottom">Sous la liste</option>
-                                        <option value="right">À droite de la liste</option>
+                                        <option value="bottom">Below the list</option>
+                                        <option value="right">Right of the list</option>
                                     </select>
                                 </div>
                                 <div class="form-check">
@@ -215,42 +215,42 @@
                                            t-att-checked="state.settings.boldUnread"
                                            t-on-change="(ev) => this.onSettingChange('boldUnread', ev)"/>
                                     <label class="form-check-label small" for="bf_email_bold_unread">
-                                        Mettre les non-lus en gras
+                                        Show unread in bold
                                     </label>
                                 </div>
                             </div>
                             <div class="card-footer small text-muted py-1">
-                                Préférences sauvegardées localement dans ce navigateur.
+                                Preferences saved locally in this browser.
                             </div>
                         </div>
                     </div>
                     <!-- Bulk action bar (visible when checkboxes are checked) -->
                     <div t-if="selectedCount > 0"
                          class="px-3 py-2 bg-info-subtle border-bottom d-flex align-items-center gap-2 flex-wrap">
-                        <strong><t t-esc="selectedCount"/> sélectionné(s)</strong>
+                        <strong><t t-esc="selectedCount"/> email(s) selected</strong>
                         <div class="btn-group btn-group-sm">
                             <button class="btn btn-primary dropdown-toggle"
                                     data-bs-toggle="dropdown"
                                     t-att-disabled="state.acting">
-                                <i class="fa fa-share me-1"/> Router…
+                                <i class="fa fa-share me-1"/> Route…
                             </button>
                             <ul class="dropdown-menu">
-                                <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute('project.task')"><i class="fa fa-tasks me-2"/>Vers une tâche</button></li>
-                                <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute('helpdesk.ticket')"><i class="fa fa-life-ring me-2"/>Vers un ticket</button></li>
-                                <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute('res.partner')"><i class="fa fa-user me-2"/>Vers un contact</button></li>
+                                <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute('project.task')"><i class="fa fa-tasks me-2"/>To a task</button></li>
+                                <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute('helpdesk.ticket')"><i class="fa fa-life-ring me-2"/>To a ticket</button></li>
+                                <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute('res.partner')"><i class="fa fa-user me-2"/>To a contact</button></li>
                                 <li><hr class="dropdown-divider"/></li>
-                                <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute(null)"><i class="fa fa-folder-open-o me-2"/>Autre cible…</button></li>
+                                <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute(null)"><i class="fa fa-folder-open-o me-2"/>Other target…</button></li>
                             </ul>
                         </div>
                         <button class="btn btn-sm btn-success"
                                 t-att-disabled="state.acting"
                                 t-on-click="bulkMarkHandled"
-                                title="Marquer la sélection comme traitée et archiver">
-                            <i class="fa fa-check me-1"/> Traité
+                                title="Mark the selection as handled and archive">
+                            <i class="fa fa-check me-1"/> Handled
                         </button>
                         <button class="btn btn-sm btn-link ms-auto"
                                 t-on-click="clearSelection">
-                            Effacer la sélection
+                            Clear selection
                         </button>
                     </div>
                     <div class="flex-grow-1" style="overflow-y: auto;">
@@ -259,9 +259,9 @@
                                 <tr>
                                     <th class="ps-3" t-att-style="'width: ' + colWidths.check + 'px;'"></th>
                                     <th t-if="cols.date" t-att-style="'width: ' + colWidths.date + 'px;'">Date</th>
-                                    <th t-if="cols.sender" t-att-style="'width: ' + colWidths.correspondent + 'px;'">Expéditeur</th>
-                                    <th>Sujet</th>
-                                    <th t-if="cols.state" t-att-style="'width: ' + colWidths.state + 'px;'" title="Statut">État</th>
+                                    <th t-if="cols.sender" t-att-style="'width: ' + colWidths.correspondent + 'px;'">Sender</th>
+                                    <th>Subject line</th>
+                                    <th t-if="cols.state" t-att-style="'width: ' + colWidths.state + 'px;'" title="Status">Status</th>
                                     <th class="pe-3" t-att-style="'width: ' + colWidths.act + 'px;'"></th>
                                 </tr>
                             </thead>
@@ -289,23 +289,23 @@
                                         <t t-esc="m.subject"/>
                                     </td>
                                     <td t-if="cols.state" class="text-nowrap">
-                                        <i t-if="m.already_in_bf_email" class="fa fa-check-circle text-success" title="Déjà routé dans bf.email"/>
-                                        <i t-if="m.is_snoozed" class="fa fa-moon-o text-info ms-1" title="Reporté (snooze actif)"/>
-                                        <i t-if="m.is_replied" class="fa fa-reply text-muted ms-1" title="Répondu"/>
+                                        <i t-if="m.already_in_bf_email" class="fa fa-check-circle text-success" title="Already routed in bf.email"/>
+                                        <i t-if="m.is_snoozed" class="fa fa-moon-o text-info ms-1" title="Snoozed (snooze active)"/>
+                                        <i t-if="m.is_replied" class="fa fa-reply text-muted ms-1" title="Replied"/>
                                     </td>
                                     <td class="pe-3 text-end">
                                         <button class="btn btn-sm btn-light"
                                                 t-att-disabled="state.acting"
                                                 t-on-click.stop="() => this.markHandledForRow(m.uid)"
-                                                title="Marquer Traité (raccourci E)">
+                                                title="Mark handled (shortcut E)">
                                             <i class="fa fa-check"/>
                                         </button>
                                     </td>
                                 </tr>
                                 <tr t-if="!state.loadingMessages and visibleMessages.length === 0">
                                     <td t-att-colspan="visibleColumnCount" class="text-center text-muted p-4">
-                                        <t t-if="state.searchQuery">Aucun résultat pour « <t t-esc="state.searchQuery"/> » dans la page chargée.</t>
-                                        <t t-else="">Aucun message dans ce dossier.</t>
+                                        <t t-if="state.searchQuery" t-esc="noResultsInPageLabel"/>
+                                        <t t-else="">No message in this folder.</t>
                                     </td>
                                 </tr>
                             </tbody>
@@ -313,18 +313,18 @@
                         <!-- Infinite-scroll sentinel + loading spinner -->
                         <div t-ref="listBottom" style="height: 1px;"/>
                         <div t-if="state.loadingMoreMessages" class="text-center text-muted py-2">
-                            <i class="fa fa-spinner fa-spin"/> Chargement…
+                            <i class="fa fa-spinner fa-spin"/> Loading…
                         </div>
                         <div t-elif="!canLoadMore and state.messages.length and !state.searchQuery"
                              class="text-center text-muted small py-2">
-                            — fin de la liste —
+                            — end of list —
                         </div>
                     </div>
                 </div>
 
                 <div class="o_bf_email_splitter"
                      t-att-style="pane.splitterStyle"
-                     title="Glisser pour redimensionner"
+                     title="Drag to resize"
                      t-on-mousedown="onSplitterMouseDown"/>
 
                 <!-- Preview -->
@@ -345,75 +345,75 @@
                                 </button>
                             </div>
                             <div class="small text-muted">
-                                <span class="me-2"><strong>De :</strong> <t t-esc="state.preview.from"/></span>
-                                <span class="me-2"><strong>À :</strong> <t t-esc="state.preview.to"/></span>
-                                <span><strong>Date :</strong> <t t-esc="formatRelativeDate(state.preview.date)"/></span>
+                                <span class="me-2"><strong>From:</strong> <t t-esc="state.preview.from"/></span>
+                                <span class="me-2"><strong>To:</strong> <t t-esc="state.preview.to"/></span>
+                                <span><strong>Date:</strong> <t t-esc="formatRelativeDate(state.preview.date)"/></span>
                             </div>
                             <div t-att-class="ribbonClass">
                                 <button class="btn btn-sm btn-primary"
                                         t-att-disabled="state.acting"
                                         t-on-click="reply"
-                                        title="Raccourci R">
-                                    <i class="fa fa-reply me-1"/><span class="o_bf_ribbon_label"> Répondre</span>
+                                        title="Shortcut R">
+                                    <i class="fa fa-reply me-1"/><span class="o_bf_ribbon_label"> Reply</span>
                                 </button>
                                 <button class="btn btn-sm btn-light"
                                         t-att-disabled="state.acting"
                                         t-on-click="replyAll"
-                                        title="Raccourci Shift+R">
-                                    <i class="fa fa-reply-all me-1"/><span class="o_bf_ribbon_label"> Répondre à tous</span>
+                                        title="Shortcut Shift+R">
+                                    <i class="fa fa-reply-all me-1"/><span class="o_bf_ribbon_label"> Reply all</span>
                                 </button>
                                 <button class="btn btn-sm btn-light"
                                         t-att-disabled="state.acting"
                                         t-on-click="forward"
-                                        title="Raccourci F">
-                                    <i class="fa fa-share me-1"/><span class="o_bf_ribbon_label"> Transférer</span>
+                                        title="Shortcut F">
+                                    <i class="fa fa-share me-1"/><span class="o_bf_ribbon_label"> Forward</span>
                                 </button>
                                 <button class="btn btn-sm btn-success"
                                         t-att-disabled="state.acting"
                                         t-on-click="markHandled"
-                                        title="Marquer Traité + archiver (raccourci E)">
-                                    <i class="fa fa-check me-1"/><span class="o_bf_ribbon_label"> Traité</span>
+                                        title="Mark handled + archive (shortcut E)">
+                                    <i class="fa fa-check me-1"/><span class="o_bf_ribbon_label"> Handled</span>
                                 </button>
                                 <button class="btn btn-sm btn-light"
                                         t-att-disabled="state.acting"
                                         t-on-click="snooze"
-                                        title="Reporter (raccourci H)">
-                                    <i class="fa fa-moon-o me-1"/><span class="o_bf_ribbon_label"> Reporter</span>
+                                        title="Snooze (shortcut H)">
+                                    <i class="fa fa-moon-o me-1"/><span class="o_bf_ribbon_label"> Snooze</span>
                                 </button>
                                 <button class="btn btn-sm btn-light"
                                         t-att-disabled="state.acting"
                                         t-on-click="createActivity"
-                                        title="Créer une activité depuis ce courriel (raccourci T)">
-                                    <i class="fa fa-bell me-1"/><span class="o_bf_ribbon_label"> Activité</span>
+                                        title="Create an activity from this email (shortcut T)">
+                                    <i class="fa fa-bell me-1"/><span class="o_bf_ribbon_label"> Activity</span>
                                 </button>
                                 <div class="btn-group btn-group-sm">
                                     <button class="btn btn-secondary"
                                             t-att-disabled="state.acting"
                                             t-on-click="() => this.quickReroute(null)"
-                                            title="Router vers une tâche, ticket, contact, etc. (raccourci Y)">
-                                        <i class="fa fa-share me-1"/><span class="o_bf_ribbon_label"> Router…</span>
+                                            title="Route to a task, ticket, contact, etc. (shortcut Y)">
+                                        <i class="fa fa-share me-1"/><span class="o_bf_ribbon_label"> Route…</span>
                                     </button>
                                     <button class="btn btn-secondary dropdown-toggle dropdown-toggle-split"
                                             data-bs-toggle="dropdown"
                                             t-att-disabled="state.acting">
-                                        <span class="visually-hidden">Cibles rapides</span>
+                                        <span class="visually-hidden">Quick targets</span>
                                     </button>
                                     <ul class="dropdown-menu">
-                                        <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute('project.task')"><i class="fa fa-tasks me-2"/>Vers une tâche</button></li>
-                                        <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute('helpdesk.ticket')"><i class="fa fa-life-ring me-2"/>Vers un ticket</button></li>
-                                        <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute('res.partner')"><i class="fa fa-user me-2"/>Vers un contact</button></li>
+                                        <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute('project.task')"><i class="fa fa-tasks me-2"/>To a task</button></li>
+                                        <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute('helpdesk.ticket')"><i class="fa fa-life-ring me-2"/>To a ticket</button></li>
+                                        <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute('res.partner')"><i class="fa fa-user me-2"/>To a contact</button></li>
                                         <li><hr class="dropdown-divider"/></li>
-                                        <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute(null)"><i class="fa fa-folder-open-o me-2"/>Autre cible…</button></li>
+                                        <li><button class="dropdown-item" type="button" t-on-click="() => this.quickReroute(null)"><i class="fa fa-folder-open-o me-2"/>Other target…</button></li>
                                     </ul>
                                 </div>
                                 <button class="btn btn-sm btn-outline-danger ms-auto"
                                         t-att-disabled="state.acting"
                                         t-on-click="moveToTrash"
-                                        title="Supprimer / Trash (raccourci Suppr)">
-                                    <i class="fa fa-trash me-1"/><span class="o_bf_ribbon_label"> Supprimer</span>
+                                        title="Delete / Trash (shortcut Del)">
+                                    <i class="fa fa-trash me-1"/><span class="o_bf_ribbon_label"> Delete</span>
                                 </button>
                                 <span t-if="state.preview.already_in_bf_email" class="badge bg-success align-self-center ms-2">
-                                    <i class="fa fa-check me-1"/><span class="o_bf_ribbon_label"> Déjà dans bf.email</span>
+                                    <i class="fa fa-check me-1"/><span class="o_bf_ribbon_label"> Already in bf.email</span>
                                 </span>
                             </div>
                         </div>
@@ -423,15 +423,15 @@
                             <i class="fa fa-eye-slash text-muted"/>
                             <span class="flex-grow-1">
                                 <t t-esc="state.preview.blocked_images"/>
-                                image(s) distante(s) bloquée(s). Les charger annonce
-                                la lecture à l'expéditeur.
+                                remote image(s) blocked. Loading them tells
+                                the sender you read it.
                                 <t t-if="state.preview.images_refused === 'dmarc'">
-                                    L'authentification de ce message a échoué (DMARC).
+                                    This message failed authentication (DMARC).
                                 </t>
                             </span>
                             <button class="btn btn-sm btn-secondary"
                                     t-on-click="() => this.loadRemoteImages()">
-                                Afficher les images
+                                Show images
                             </button>
                         </div>
                         <iframe class="flex-grow-1 border-0 w-100"
@@ -442,9 +442,9 @@
                     <t t-else="">
                         <div class="p-4 text-center text-muted">
                             <i class="fa fa-envelope-o fa-2x mb-2 d-block"/>
-                            Sélectionne un message dans la liste pour voir le corps.
+                            Select a message in the list to see its body.
                             <div class="small mt-2">
-                                Raccourcis : <kbd>J</kbd>/<kbd>K</kbd> naviguer · <kbd>R</kbd> répondre · <kbd>E</kbd> Traité · <kbd>Y</kbd> router · <kbd>H</kbd> reporter · <kbd>T</kbd> activité · <kbd>Suppr</kbd> Trash · <kbd>S</kbd> ou <kbd>/</kbd> rechercher
+                                Shortcuts: <kbd>J</kbd>/<kbd>K</kbd> navigate · <kbd>R</kbd> reply · <kbd>E</kbd> Handled · <kbd>Y</kbd> route · <kbd>H</kbd> snooze · <kbd>T</kbd> activity · <kbd>Del</kbd> Trash · <kbd>S</kbd> or <kbd>/</kbd> search
                             </div>
                         </div>
                     </t>

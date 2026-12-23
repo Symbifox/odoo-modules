@@ -182,7 +182,7 @@ export class BfEmailBrowser extends Component {
             this.state.expandedFolders = expanded;
         } catch (err) {
             this.notification.add(
-                _t("Impossible de lister les dossiers IMAP : ") + (err.message || err),
+                _t("Could not list the IMAP folders: ") + (err.message || err),
                 { type: "danger" }
             );
         } finally {
@@ -272,7 +272,7 @@ export class BfEmailBrowser extends Component {
             this.state.messages = [];
             this.state.total = 0;
             this.notification.add(
-                _t("Impossible de charger ") + folder + " : " + (err.message || err),
+                _t("Could not load ") + folder + " : " + (err.message || err),
                 { type: "danger" }
             );
         } finally {
@@ -297,7 +297,7 @@ export class BfEmailBrowser extends Component {
             // total stays the same (computed at first load).
         } catch (err) {
             this.notification.add(
-                _t("Chargement supplémentaire échoué : ") + (err.message || err),
+                _t("Loading more failed: ") + (err.message || err),
                 { type: "danger" }
             );
         } finally {
@@ -350,7 +350,7 @@ export class BfEmailBrowser extends Component {
             if (m) m.seen = true;
         } catch (err) {
             this.notification.add(
-                _t("Aperçu impossible : ") + (err.message || err),
+                _t("Preview failed: ") + (err.message || err),
                 { type: "danger" }
             );
         } finally {
@@ -439,14 +439,14 @@ export class BfEmailBrowser extends Component {
                 }
             );
             this.notification.add(
-                _t("Déplacé vers ") + dstFolder,
+                _t("Moved to ") + dstFolder,
                 { type: "success" }
             );
             // Remove from current view + auto-jump.
             this._removeAndJump(uid);
         } catch (err) {
             this.notification.add(
-                _t("Déplacement échoué : ") + (err.message || err),
+                _t("Move failed: ") + (err.message || err),
                 { type: "danger" }
             );
         } finally {
@@ -504,7 +504,7 @@ export class BfEmailBrowser extends Component {
             return result;
         } catch (err) {
             this.notification.add(
-                (opts.errorPrefix || _t("Échec : ")) + (err.message || err),
+                (opts.errorPrefix || _t("Failed: ")) + (err.message || err),
                 { type: "danger" }
             );
             return null;
@@ -583,7 +583,7 @@ export class BfEmailBrowser extends Component {
             : (this.state.selectedUid ? [this.state.selectedUid] : []);
         if (!uids.length) {
             this.notification.add(
-                _t("Sélectionne au moins un courriel à router."),
+                _t("Select at least one email to route."),
                 { type: "warning" }
             );
             return;
@@ -610,7 +610,7 @@ export class BfEmailBrowser extends Component {
             if (action) this.action.doAction(action);
         } catch (err) {
             this.notification.add(
-                _t("Routage échoué : ") + (err.message || err),
+                _t("Routing failed: ") + (err.message || err),
                 { type: "danger" }
             );
         } finally {
@@ -630,7 +630,7 @@ export class BfEmailBrowser extends Component {
     async snooze() {
         const action = await this._runAction("imap_browser_snooze", {
             markIngested: true,
-            errorPrefix: _t("Snooze impossible : "),
+            errorPrefix: _t("Cannot snooze: "),
         });
         if (action) this.action.doAction(action);
     }
@@ -638,7 +638,7 @@ export class BfEmailBrowser extends Component {
     async createActivity() {
         const action = await this._runAction("imap_browser_create_activity", {
             markIngested: true,
-            errorPrefix: _t("Création d'activité impossible : "),
+            errorPrefix: _t("Could not create the activity: "),
         });
         if (action) this.action.doAction(action);
     }
@@ -646,7 +646,7 @@ export class BfEmailBrowser extends Component {
     async reply() {
         const action = await this._runAction("imap_browser_reply", {
             markIngested: true,
-            errorPrefix: _t("Réponse impossible : "),
+            errorPrefix: _t("Cannot reply: "),
         });
         if (action) this.action.doAction(action);
     }
@@ -654,7 +654,7 @@ export class BfEmailBrowser extends Component {
     async replyAll() {
         const action = await this._runAction("imap_browser_reply_all", {
             markIngested: true,
-            errorPrefix: _t("Réponse à tous impossible : "),
+            errorPrefix: _t("Cannot reply all: "),
         });
         if (action) this.action.doAction(action);
     }
@@ -662,7 +662,7 @@ export class BfEmailBrowser extends Component {
     async forward() {
         const action = await this._runAction("imap_browser_forward", {
             markIngested: true,
-            errorPrefix: _t("Transfert impossible : "),
+            errorPrefix: _t("Cannot forward: "),
         });
         if (action) this.action.doAction(action);
     }
@@ -671,11 +671,11 @@ export class BfEmailBrowser extends Component {
         const uid = this.state.selectedUid;
         const result = await this._runAction("imap_browser_mark_handled", {
             markIngested: true,
-            errorPrefix: _t("Échec « Traité » : "),
+            errorPrefix: _t("\"Handled\" failed: "),
         });
         if (result && uid) {
             this.notification.add(
-                _t("Marqué comme traité et déplacé vers Archives."),
+                _t("Marked as handled and moved to Archives."),
                 { type: "success" }
             );
             this._removeAndJump(uid);
@@ -689,7 +689,7 @@ export class BfEmailBrowser extends Component {
         const result = await this._runAction("imap_browser_mark_handled", {
             uid,
             markIngested: true,
-            errorPrefix: _t("Échec « Traité » : "),
+            errorPrefix: _t("\"Handled\" failed: "),
         });
         if (result) {
             this._removeAndJump(uid);
@@ -701,10 +701,10 @@ export class BfEmailBrowser extends Component {
     async moveToTrash() {
         const uid = this.state.selectedUid;
         const result = await this._runAction("imap_browser_move_to_trash", {
-            errorPrefix: _t("Suppression impossible : "),
+            errorPrefix: _t("Cannot delete: "),
         });
         if (result && uid) {
-            this.notification.add(_t("Déplacé vers Trash."), { type: "success" });
+            this.notification.add(_t("Moved to Trash."), { type: "success" });
             this._removeAndJump(uid);
         }
     }
@@ -777,13 +777,18 @@ export class BfEmailBrowser extends Component {
     get columnDefs() {
         return [
             { key: "date", label: _t("Date") },
-            { key: "sender", label: _t("Expéditeur") },
-            { key: "state", label: _t("État") },
+            { key: "sender", label: _t("Sender") },
+            { key: "state", label: _t("Status") },
         ];
     }
 
     get cols() {
         return this.state.settings.columnsBrowser;
+    }
+
+    // Phrase entière par `_t`, voir la boîte.
+    get noResultsInPageLabel() {
+        return _t('No results for "%s" in the loaded page.', this.state.searchQuery);
     }
 
     get visibleColumnCount() {
@@ -850,8 +855,8 @@ export class BfEmailBrowser extends Component {
 
     get ribbonToggleTitle() {
         return this.ribbonCollapsed
-            ? _t("Déplier le ruban d'actions")
-            : _t("Replier le ruban d'actions en icônes");
+            ? _t("Expand the action ribbon")
+            : _t("Collapse the action ribbon into icons");
     }
 
     toggleRibbon() {

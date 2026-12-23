@@ -135,28 +135,28 @@ class AbsenceCase(TransactionCase):
                         "Precedence: bulk"))
 
     def test_never_answers_a_null_return_path(self):
-        self.assertIn("retour nul", self._reason(
+        self.assertIn("null return path", self._reason(
             raw_headers="From: x@y.test\nTo: absente@exemple.test\n"
                         "Return-Path: <>"))
 
     def test_never_answers_a_service_address(self):
         for addr in ("MAILER-DAEMON@ailleurs.test", "owner-liste@ailleurs.test",
                      "annonces-request@ailleurs.test", "noreply@ailleurs.test"):
-            self.assertIn("adresse de service",
+            self.assertIn("service address (",
                           self._reason(email_from=addr) or "", addr)
 
     def test_never_answers_when_i_am_neither_in_to_nor_cc(self):
         """RFC 3834 §3.2 : une copie cachée ou un passage par une liste ne me
         vise pas, et c'est ce trafic-là qui boucle."""
         reason = self._reason(email_to="quelquun@ailleurs.test", email_cc="")
-        self.assertIn("« À »", reason)
+        self.assertIn('neither "To" nor "Cc"', reason)
 
     def test_never_answers_itself(self):
-        self.assertIn("moi-même", self._reason(
+        self.assertIn("sender = myself", self._reason(
             email_from="absente@exemple.test"))
 
     def test_never_answers_an_outgoing_message(self):
-        self.assertEqual(self._reason(direction="out"), "courriel sortant")
+        self.assertEqual(self._reason(direction="out"), "outgoing email")
 
     def test_only_one_answer_per_sender_per_window(self):
         Log = self.env["bf.email.auto.log"]
@@ -165,7 +165,7 @@ class AbsenceCase(TransactionCase):
         Log._log(record, record.email_from, "sent", kind="absence",
                  absence=self.absence)
         again = self._email(subject="Encore une question")
-        self.assertIn("déjà répondu", self.absence._blocked_reason(again))
+        self.assertIn("already replied to this address", self.absence._blocked_reason(again))
 
     def test_the_window_is_per_person_not_per_absence(self):
         """Deux absences bout à bout ne valent pas deux réponses le même jour."""
@@ -178,7 +178,7 @@ class AbsenceCase(TransactionCase):
             name="La suivante",
             date_from=fields.Datetime.add(fields.Datetime.now(), seconds=1),
             date_to=fields.Datetime.add(fields.Datetime.now(), days=9))
-        self.assertIn("déjà répondu",
+        self.assertIn("already replied to this address",
                       suivante._blocked_reason(self._email(subject="Suite")))
 
     def test_a_cooldown_below_one_day_is_refused(self):
@@ -234,7 +234,7 @@ class AbsenceCase(TransactionCase):
         log = self.env["bf.email.auto.log"].sudo().search(
             [("absence_id", "=", self.absence.id)], limit=1)
         self.assertEqual(log.state, "skipped")
-        self.assertIn("mode test", log.reason)
+        self.assertIn("test mode: nothing sent", log.reason)
 
     # ------------------------------------------------------------------
     # L'agenda

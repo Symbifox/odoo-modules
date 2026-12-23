@@ -13,11 +13,11 @@
             <xpath expr="//field[@name='subject']" position="after">
                 <field name="bf_compose_shell_id" invisible="1"/>
                 <field name="target_reference"
-                       string="Classer dans"
+                       string="File under"
                        widget="bf_chatter_target"
                        invisible="not bf_compose_shell_id"
-                       placeholder="Laisser vide pour classer plus tard — nom, task:22299, INV/2026/00017, ou URL Odoo…"
-                       help="La fiche dont le chatter recevra ce courriel. Le message y est posté directement à l'envoi. Sans cible, le courriel reste dans « Sans dossier » et le bouton « Router… » l'y classe plus tard."/>
+                       placeholder="Leave empty to file later — name, task:22299, INV/2026/00017, or Odoo URL…"
+                       help="The record whose chatter will receive this email. The message is posted there directly on send. Without a target, the email stays in &quot;Unfiled&quot; and the &quot;Route…&quot; button files it later."/>
             </xpath>
         </field>
     </record>
@@ -56,7 +56,7 @@
                 <div class="mt-2 o_bf_signature_preview"
                      invisible="not bf_signature_preview">
                     <small class="text-muted">
-                        Signature ajoutée à l'envoi
+                        Signature added on send
                     </small>
                     <div class="border rounded p-2 mt-1 bg-view"
                          style="max-height:190px;overflow:auto;">
@@ -82,7 +82,7 @@
                 <field name="bf_identity_id"
                        options="{'no_create': True, 'no_open': True}"
                        invisible="bf_identity_count &lt; 2"
-                       placeholder="Depuis quelle adresse ?"/>
+                       placeholder="From which address?"/>
             </xpath>
         </field>
     </record>
@@ -99,7 +99,7 @@
         <field name="inherit_id" ref="mail.email_compose_message_wizard_form"/>
         <field name="arch" type="xml">
             <xpath expr="//footer/button[@special='cancel']" position="before">
-                <button string="Enregistrer comme brouillon"
+                <button string="Save as draft"
                         name="action_bf_save_as_draft"
                         type="object"
                         class="btn-secondary w-auto"
@@ -131,7 +131,7 @@
                 <field name="bf_recipient_group_ids"
                        widget="many2many_tags"
                        options="{'no_quick_create': True, 'no_create_edit': True}"
-                       placeholder="Groupes de destinataires…"
+                       placeholder="Recipient groups…"
                        invisible="composition_mode != 'comment' or subtype_is_log or not bf_recipient_groups_enabled"/>
                 <field name="bf_recipient_groups_enabled" invisible="1"/>
             </xpath>
@@ -158,7 +158,7 @@
                        widget="many2many_tags_email"
                        context="{'force_email': True, 'show_email': True}"
                        options="{'no_quick_create': True, 'no_create_edit': True}"
-                       placeholder="Abonnés de la fiche…"
+                       placeholder="Record followers…"
                        invisible="composition_mode != 'comment' or subtype_is_log or not bf_abonnes_initiaux_ids"/>
             </xpath>
         </field>

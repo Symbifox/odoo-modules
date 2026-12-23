@@ -5,7 +5,7 @@
 
         <!-- Reading-pane position control (right / bottom / off), next to the cog menu -->
         <xpath expr="//t[@t-set-slot='control-panel-additional-actions']" position="inside">
-            <div class="btn-group o_bf_preview_toggle d-none d-lg-inline-flex" role="group" aria-label="Panneau de lecture">
+            <div class="btn-group o_bf_preview_toggle d-none d-lg-inline-flex" role="group" aria-label="Reading pane">
                 <button type="button"
                         class="btn btn-light"
                         t-att-class="{ 'active text-primary': previewState.mode === 'right' }"
@@ -33,7 +33,7 @@
                 <div t-if="previewEnabled"
                      class="o_bf_email_splitter d-none d-lg-block flex-shrink-0"
                      t-att-style="splitterStyle"
-                     title="Glisser pour redimensionner"
+                     title="Drag to resize"
                      t-on-mousedown="onSplitterMouseDown"/>
                 <div t-if="previewEnabled"
                      class="o_bf_email_split_pane bg-view d-none d-lg-flex flex-column"
@@ -41,7 +41,7 @@
                      t-att-style="previewPaneStyle">
                     <t t-if="previewState.loading">
                         <div class="d-flex align-items-center justify-content-center flex-grow-1 text-muted">
-                            <i class="fa fa-circle-o-notch fa-spin me-2"/> Chargement…
+                            <i class="fa fa-circle-o-notch fa-spin me-2"/> Loading…
                         </div>
                     </t>
                     <t t-elif="previewState.record">
@@ -52,25 +52,25 @@
                         <!-- Header -->
                         <div class="border-bottom p-2">
                             <div class="d-flex align-items-start">
-                                <div class="fw-bold flex-grow-1 text-break" t-esc="previewState.record.subject || '(sans objet)'"/>
+                                <div class="fw-bold flex-grow-1 text-break" t-esc="previewState.record.subject || noSubjectLabel"/>
                                 <button type="button" class="btn btn-sm btn-link text-muted ms-1 p-0"
-                                        title="Fermer l'aperçu" t-on-click="closePreview">
+                                        title="Close the preview" t-on-click="closePreview">
                                     <i class="fa fa-times"/>
                                 </button>
                             </div>
                             <div class="text-muted small mt-1">
-                                <div><strong>De :</strong> <t t-esc="previewState.record.email_from"/></div>
-                                <div t-if="previewState.record.email_to"><strong>À :</strong> <t t-esc="previewState.record.email_to"/></div>
-                                <div t-if="previewState.record.email_cc"><strong>Cc :</strong> <t t-esc="previewState.record.email_cc"/></div>
+                                <div><strong>From:</strong> <t t-esc="previewState.record.email_from"/></div>
+                                <div t-if="previewState.record.email_to"><strong>To:</strong> <t t-esc="previewState.record.email_to"/></div>
+                                <div t-if="previewState.record.email_cc"><strong>Cc:</strong> <t t-esc="previewState.record.email_cc"/></div>
                                 <div>
-                                    <strong>Date :</strong> <t t-esc="formatPreviewDate(previewState.record.date)"/>
+                                    <strong>Date:</strong> <t t-esc="formatPreviewDate(previewState.record.date)"/>
                                     <span t-if="previewState.record.attachment_count" class="badge bg-light text-dark ms-2">
                                         <i class="fa fa-paperclip me-1"/><t t-esc="previewState.record.attachment_count"/>
                                     </span>
-                                    <span t-if="previewState.record.is_handled" class="badge bg-success ms-2">Traité</span>
+                                    <span t-if="previewState.record.is_handled" class="badge bg-success ms-2">Handled</span>
                                 </div>
                                 <div t-if="previewState.record.record_name">
-                                    <strong>Dossier :</strong>
+                                    <strong>Record:</strong>
                                     <a href="#" t-on-click.prevent="openPreviewSourceRecord" t-esc="previewState.record.record_name"/>
                                 </div>
                                 <t t-call="bf_email_management.AttachmentChips">
@@ -81,30 +81,30 @@
                             <!-- Actions -->
                             <div class="d-flex flex-wrap gap-1 mt-2">
                                 <button type="button" class="btn btn-sm btn-primary" t-on-click="previewReply">
-                                    <i class="fa fa-reply me-1"/>Répondre
+                                    <i class="fa fa-reply me-1"/>Reply
                                 </button>
-                                <button type="button" class="btn btn-sm btn-secondary" title="Transférer"
+                                <button type="button" class="btn btn-sm btn-secondary" title="Forward"
                                         t-on-click="previewForward">
-                                    <i class="fa fa-share me-1"/>Transférer
+                                    <i class="fa fa-share me-1"/>Forward
                                 </button>
                                 <button t-if="!previewState.record.is_handled" type="button"
-                                        class="btn btn-sm btn-secondary" title="Raccourci : E"
+                                        class="btn btn-sm btn-secondary" title="Shortcut: E"
                                         t-on-click="previewMarkHandled">
-                                    <i class="fa fa-check me-1"/>Traité
+                                    <i class="fa fa-check me-1"/>Handled
                                 </button>
                                 <button t-else="" type="button"
                                         class="btn btn-sm btn-secondary" t-on-click="previewUnhandle">
-                                    <i class="fa fa-inbox me-1"/>Remettre en boîte
+                                    <i class="fa fa-inbox me-1"/>Back to inbox
                                 </button>
                                 <button type="button" class="btn btn-sm btn-secondary" t-on-click="previewSnooze">
-                                    <i class="fa fa-clock-o me-1"/>Reporter
+                                    <i class="fa fa-clock-o me-1"/>Snooze
                                 </button>
-                                <button type="button" class="btn btn-sm btn-secondary ms-auto" title="Télécharger en .eml"
+                                <button type="button" class="btn btn-sm btn-secondary ms-auto" title="Download as .eml"
                                         t-on-click="previewDownloadEml">
                                     <i class="fa fa-download"/>
                                 </button>
                                 <button type="button" class="btn btn-sm btn-secondary" t-on-click="openPreviewForm">
-                                    <i class="fa fa-expand me-1"/>Ouvrir
+                                    <i class="fa fa-expand me-1"/>Open email
                                 </button>
                             </div>
                         </div>
@@ -114,7 +114,7 @@
                              splitter so the iframe doesn't eat mouse events. -->
                         <iframe class="border-0 w-100 d-block"
                                 t-att-class="{ 'pe-none': previewState.dragging }"
-                                title="Aperçu du courriel"
+                                title="Email preview"
                                 sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                                 t-on-load="onPreviewIframeLoad"
                                 t-att-srcdoc="previewSrcdoc"/>
@@ -123,7 +123,7 @@
                     <t t-else="">
                         <div class="d-flex flex-column align-items-center justify-content-center flex-grow-1 text-muted p-3">
                             <i class="fa fa-envelope-open-o fa-2x mb-2"/>
-                            <div>Sélectionnez un courriel pour l'afficher ici.</div>
+                            <div>Select an email to display it here.</div>
                         </div>
                     </t>
                 </div>
@@ -140,13 +140,23 @@
          et `attachmentUrl`. -->
     <t t-name="bf_email_management.AttachmentChips">
         <div t-if="atts and atts.length" class="mt-1 o_bf_email_attachments">
-            <button t-if="atts.length gt 3" type="button"
+            <!-- Deux boutons plutôt qu'une infobulle en expression : seul un
+                 `title` littéral passe par le catalogue. -->
+            <button t-if="atts.length gt 3 and attsOpen" type="button"
                     class="btn btn-sm btn-light border py-0 px-2 o_bf_email_attachments_toggle"
-                    t-att-aria-expanded="attsOpen ? 'true' : 'false'"
-                    t-att-title="attsOpen ? 'Replier la liste des pièces jointes' : 'Voir les pièces jointes'"
+                    aria-expanded="true"
+                    title="Collapse the attachment list"
                     t-on-click="toggleAttachments">
-                <i class="fa fa-paperclip me-1"/><t t-esc="atts.length"/> pièces jointes
-                <i t-att-class="attsOpen ? 'fa fa-angle-up ms-1' : 'fa fa-angle-down ms-1'"/>
+                <i class="fa fa-paperclip me-1"/><t t-esc="atts.length"/> attachments
+                <i class="fa fa-angle-up ms-1"/>
+            </button>
+            <button t-elif="atts.length gt 3" type="button"
+                    class="btn btn-sm btn-light border py-0 px-2 o_bf_email_attachments_toggle"
+                    aria-expanded="false"
+                    title="Show the attachments"
+                    t-on-click="toggleAttachments">
+                <i class="fa fa-paperclip me-1"/><t t-esc="atts.length"/> attachments
+                <i class="fa fa-angle-down ms-1"/>
             </button>
             <div t-if="atts.length lte 3 or attsOpen"
                  t-att-class="'d-flex flex-wrap gap-1 o_bf_email_attachment_chips' + (atts.length gt 3 ? ' mt-1' : '')">

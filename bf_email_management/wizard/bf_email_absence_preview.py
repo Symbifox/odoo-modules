@@ -14,30 +14,31 @@ from odoo import _, api, fields, models
 
 class BfEmailAbsencePreview(models.TransientModel):
     _name = "bf.email.absence.preview"
-    _description = "Aperçu de la réponse d'absence"
+    _description = "Out-of-office reply preview"
 
     absence_id = fields.Many2one(
         comodel_name="bf.email.absence",
-        string="Absence",
+        string="Out of office",
         required=True,
         readonly=True,
     )
     sender = fields.Char(
-        string="Si ce contact écrivait",
+        string="If this contact wrote",
         required=True,
         default="quelquun@exemple.com",
     )
     partner_id = fields.Many2one(
         comodel_name="res.partner",
-        string="…ou ce contact connu",
-        help="Renseigné, sa catégorie et sa langue servent au choix du "
-             "message. C'est ce qui distingue « Clients » de « Tout le monde ».",
+        string="…or this known contact",
+        help="When set, its category and language drive the choice of "
+             "message. That is what separates \"Clients\" from "
+             "\"Everyone\".",
     )
-    subject = fields.Char(string="Objet du message reçu", default="Une question")
-    reply_name = fields.Char(string="Message retenu", readonly=True)
-    lang = fields.Char(string="Langue de la réponse", readonly=True)
-    body = fields.Html(string="Réponse", readonly=True, sanitize=False)
-    blocked_reason = fields.Char(string="Ne partirait pas", readonly=True)
+    subject = fields.Char(string="Subject of the received message", default=lambda self: self.env._("A question"))
+    reply_name = fields.Char(string="Selected message", readonly=True)
+    lang = fields.Char(string="Reply language", readonly=True)
+    body = fields.Html(string="Response", readonly=True, sanitize=False)
+    blocked_reason = fields.Char(string="Would not be sent", readonly=True)
 
     @api.onchange("sender", "partner_id", "subject")
     def _onchange_render(self):
@@ -61,9 +62,9 @@ class BfEmailAbsencePreview(models.TransientModel):
             wiz.lang = absence._target_lang(probe)
             wiz.body = (absence._render_body(probe, reply) if reply else
                         "<p class='text-muted'>%s</p>" % _(
-                            "Aucun message ne vise cet expéditeur — "
-                            "ajoutez un message sans condition pour couvrir "
-                            "tout le monde."))
+                            "No message targets this sender — add a "
+                            "message without a condition to cover "
+                            "everyone."))
             wiz.blocked_reason = absence._blocked_reason(probe) or False
 
     def _probe_email(self):

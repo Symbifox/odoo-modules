@@ -19,11 +19,11 @@ function daysAgo(n) {
 }
 
 const PRESETS = [
-    { key: "7d", label: "7 jours", from: () => daysAgo(7), to: () => toISODate(new Date()) },
-    { key: "30d", label: "30 jours", from: () => daysAgo(30), to: () => toISODate(new Date()) },
-    { key: "90d", label: "90 jours", from: () => daysAgo(90), to: () => toISODate(new Date()) },
-    { key: "year", label: "Cette ann\u00e9e", from: () => new Date().getFullYear() + "-01-01", to: () => toISODate(new Date()) },
-    { key: "all", label: "Tout", from: () => false, to: () => false },
+    { key: "7d", label: _t("7 days"), from: () => daysAgo(7), to: () => toISODate(new Date()) },
+    { key: "30d", label: _t("30 days"), from: () => daysAgo(30), to: () => toISODate(new Date()) },
+    { key: "90d", label: _t("90 days"), from: () => daysAgo(90), to: () => toISODate(new Date()) },
+    { key: "year", label: _t("This year"), from: () => new Date().getFullYear() + "-01-01", to: () => toISODate(new Date()) },
+    { key: "all", label: _t("All time"), from: () => false, to: () => false },
 ];
 
 export class BfEmailDashboard extends Component {
@@ -123,6 +123,20 @@ export class BfEmailDashboard extends Component {
         return this.state.companyIds.includes(companyId);
     }
 
+    // Texte des gabarits par `_t` : un littéral dans une expression OWL
+    // (`t-esc="x or '…'"`) n'est jamais extrait au catalogue, il restait en français.
+    neverReadTitle(count) {
+        return _t("%s never read", count);
+    }
+
+    sentBarTitle(count) {
+        return _t("Sent emails: %s", count);
+    }
+
+    receivedBarTitle(count) {
+        return _t("Received emails: %s", count);
+    }
+
     get companyArgs() {
         return this.state.companyIds.length ? this.state.companyIds : false;
     }
@@ -146,7 +160,7 @@ export class BfEmailDashboard extends Component {
     }
 
     get periodLabel() {
-        if (this.state.preset === "all") return _t("toutes les dates");
+        if (this.state.preset === "all") return _t("all dates");
         if (this.state.dateFrom && this.state.dateTo) {
             return `${this.formatDateLabel(this.state.dateFrom)} \u2014 ${this.formatDateLabel(this.state.dateTo)}`;
         }
@@ -206,7 +220,7 @@ export class BfEmailDashboard extends Component {
     openAllEmails() {
         this.action.doAction({
             type: "ir.actions.act_window",
-            name: _t("Tous les courriels"),
+            name: _t("All emails"),
             res_model: "bf.email",
             views: [[false, "list"], [false, "kanban"], [false, "form"]],
         });
@@ -222,18 +236,31 @@ export class BfEmailDashboard extends Component {
         if (!hours || hours === 0) return "-";
         if (hours < 1) return Math.round(hours * 60) + " min";
         if (hours < 24) return hours.toFixed(1) + " h";
-        return (hours / 24).toFixed(1) + " j";
+        return _t("%s d", (hours / 24).toFixed(1));
+    }
+
+    // Infobulles : écrites ici pour passer par `_t` (une chaîne dans une
+    // expression de gabarit n'est jamais traduite).
+    previousPeriodTitle(value) {
+        return _t("Previous period: %s", value);
+    }
+
+    responseTimeTitle(rt) {
+        return _t(
+            "Average: %(avg)s (pulled up by a few late replies). 90% of replies go out in under %(p90)s.",
+            { avg: this.formatHours(rt.avg_hours), p90: this.formatHours(rt.p90_hours) }
+        );
     }
 
     getCategoryLabel(cat) {
         const labels = {
             client: _t("Client"),
-            internal: _t("Interne"),
-            vendor: _t("Fournisseur"),
+            internal: _t("Internal"),
+            vendor: _t("Vendor"),
             notification: _t("Notification"),
-            monitoring: _t("Surveillance"),
+            monitoring: _t("Monitoring"),
             marketing: _t("Marketing"),
-            uncategorized: _t("Non cat\u00e9goris\u00e9"),
+            uncategorized: _t("Uncategorized"),
         };
         return labels[cat] || cat;
     }

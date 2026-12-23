@@ -13,18 +13,18 @@
         <xpath expr="//div[@name='header']" position="inside">
             <small t-if="message.bfEmailState === 'handled'"
                    class="ms-2 badge bg-success-subtle text-success-emphasis fw-normal"
-                   title="Ce courriel est sorti de votre boîte de réception.">
-                <i class="fa fa-check me-1"/>Traité
+                   title="This email is out of your inbox.">
+                <i class="fa fa-check me-1"/>Handled
             </small>
             <small t-elif="message.bfEmailState === 'snoozed'"
                    class="ms-2 badge bg-info-subtle text-info-emphasis fw-normal"
-                   title="Ce courriel est reporté : il reviendra dans votre boîte.">
-                <i class="fa fa-moon-o me-1"/>Reporté
+                   title="This email is snoozed: it will come back to your inbox.">
+                <i class="fa fa-moon-o me-1"/>Snoozed email
             </small>
             <small t-elif="message.bfEmailState === 'inbox'"
                    class="ms-2 badge bg-warning-subtle text-warning-emphasis fw-normal"
-                   title="Ce courriel est encore dans votre boîte de réception.">
-                <i class="fa fa-inbox me-1"/>À traiter
+                   title="This email is still in your inbox.">
+                <i class="fa fa-inbox me-1"/>To handle
             </small>
         </xpath>
     </t>

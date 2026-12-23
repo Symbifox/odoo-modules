@@ -142,7 +142,7 @@ class TestCompositeurHttp(MobileHttpMixin, HttpCase):
             "body": "X", "scheduled_ms": ms,
         }, self._auth())
         self.assertEqual(reponse.status_code, 400)
-        self.assertIn("passée", reponse.json()["error"])
+        self.assertIn("has already passed", reponse.json()["error"])
 
     def test_une_adresse_d_envoi_etrangere_rend_un_refus_lisible(self):
         reponse = self._post("/compose", {
@@ -150,7 +150,7 @@ class TestCompositeurHttp(MobileHttpMixin, HttpCase):
             "body": "X", "identity_id": 999999,
         }, self._auth())
         self.assertEqual(reponse.status_code, 400)
-        self.assertIn("adresse d'envoi", reponse.json()["error"])
+        self.assertIn("sending address is not one of yours", reponse.json()["error"])
 
     def test_un_envoi_refuse_ne_brule_pas_son_jeton(self):
         """🔴 Relecture adverse du 2026-09-16 : un refus rendu en 400 était un
@@ -271,10 +271,10 @@ class TestPourrielHttp(MobileHttpMixin, HttpCase):
                              self._auth())
         self.assertEqual(options.status_code, 200, options.text)
         self.assertFalse(options.json()["ok"])
-        self.assertIn("envois", options.json()["blocked"])
+        self.assertIn("are sent messages", options.json()["blocked"])
         pose = self._post("/report", {"email_ids": [self.envoi.id]}, self._auth())
         self.assertEqual(pose.status_code, 400, pose.text)
-        self.assertIn("envois", pose.json()["error"],
+        self.assertIn("are sent messages", pose.json()["error"],
                       "un refus sort en 400 lisible, pas en 500")
 
     def test_les_pastilles_de_report_suivent_grouped(self):

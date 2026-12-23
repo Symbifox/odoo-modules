@@ -412,7 +412,7 @@ export class BfEmailInbox extends Component {
             });
         } catch (err) {
             this.notification.add(
-                _t("Composition impossible : ") + (err.message || err),
+                _t("Could not compose: ") + (err.message || err),
                 { type: "danger" }
             );
         } finally {
@@ -438,7 +438,7 @@ export class BfEmailInbox extends Component {
             });
         } catch (err) {
             this.notification.add(
-                _t("Synchronisation impossible : ") + (err.message || err),
+                _t("Cannot synchronize: ") + (err.message || err),
                 { type: "danger" }
             );
         } finally {
@@ -518,11 +518,11 @@ export class BfEmailInbox extends Component {
         const lien = this.emailLink(id);
         try {
             await navigator.clipboard.writeText(lien);
-            this.notification.add(_t("Lien du courriel copié."), { type: "success" });
+            this.notification.add(_t("Email link copied."), { type: "success" });
         } catch {
             // Sans presse-papiers (page non sécurisée, permission refusée) :
             // le lien s'affiche, à copier à la main.
-            this.notification.add(lien, { title: _t("Lien du courriel"), type: "info", sticky: true });
+            this.notification.add(lien, { title: _t("Email link"), type: "info", sticky: true });
         }
     }
 
@@ -603,7 +603,7 @@ export class BfEmailInbox extends Component {
             cache.folders = [...toRaw(this.state.folders)];
         } catch (err) {
             this.notification.add(
-                _t("Impossible de charger les dossiers : ") + (err.message || err),
+                _t("Could not load the folders: ") + (err.message || err),
                 { type: "danger" }
             );
         } finally {
@@ -685,7 +685,7 @@ export class BfEmailInbox extends Component {
         } catch (err) {
             this.state.heldLots = [];
             this.notification.add(
-                _t("Chargement impossible : ") + (err.message || err),
+                _t("Could not load: ") + (err.message || err),
                 { type: "danger" });
         } finally {
             this.state.loadingMessages = false;
@@ -701,12 +701,12 @@ export class BfEmailInbox extends Component {
                 [lot.account_id, lot.folder, decision]);
             this.notification.add(
                 decision === "add"
-                    ? _t("%s courriel(s) en cours d'ajout, sans avis.", n)
-                    : _t("%s courriel(s) ignoré(s).", n),
+                    ? _t("%s email(s) being added, without notice.", n)
+                    : _t("%s email(s) ignored.", n),
                 { type: "success" });
         } catch (err) {
             this.notification.add(
-                _t("Échec : ") + (err.message || err), { type: "danger" });
+                _t("Failed: ") + (err.message || err), { type: "danger" });
         } finally {
             this.state.acting = false;
         }
@@ -780,7 +780,7 @@ export class BfEmailInbox extends Component {
             this.state.messages = [];
             this.state.total = 0;
             this.notification.add(
-                _t("Chargement impossible : ") + (err.message || err),
+                _t("Could not load: ") + (err.message || err),
                 { type: "danger" }
             );
         } finally {
@@ -912,7 +912,7 @@ export class BfEmailInbox extends Component {
                 ...(result.messages || []).filter((m) => !deja.has(m.id)));
         } catch (err) {
             this.notification.add(
-                _t("Chargement supplémentaire échoué : ") + (err.message || err),
+                _t("Loading more failed: ") + (err.message || err),
                 { type: "danger" }
             );
         } finally {
@@ -983,14 +983,14 @@ export class BfEmailInbox extends Component {
             await Promise.allSettled([...this._enVol]);
         }
         if (!this._undoable) {
-            this.notification.add(_t("Rien à annuler."), { type: "info" });
+            this.notification.add(_t("Nothing to undo."), { type: "info" });
             return;
         }
         const { action, ids } = this._undoable;
         this._undoable = null;
         await this._dispatch(action, ids, {
             clearSelection: false,
-            notify: _t("Action annulée."),
+            notify: _t("Action undone."),
         });
         await this.refreshCurrent();
     }
@@ -1012,14 +1012,14 @@ export class BfEmailInbox extends Component {
             );
             this.notification.add(
                 res.remaining
-                    ? _t("%s marqués comme lus, %s restants.", res.marked, res.remaining)
-                    : _t("%s marqués comme lus.", res.marked),
+                    ? _t("%s marked as read, %s remaining.", res.marked, res.remaining)
+                    : _t("%s marked as read.", res.marked),
                 { type: "success" }
             );
             // `refreshCurrent` relit déjà les dossiers.
             await this.refreshCurrent();
         } catch (err) {
-            this.notification.add(_t("Échec : ") + (err.message || err),
+            this.notification.add(_t("Failed: ") + (err.message || err),
                                   { type: "danger" });
         } finally {
             this.state.acting = false;
@@ -1041,7 +1041,7 @@ export class BfEmailInbox extends Component {
             this.state.subscriptions = await this.orm.call(
                 "bf.email", "inbox_subscriptions", []);
         } catch (err) {
-            this.notification.add(_t("Échec : ") + (err.message || err),
+            this.notification.add(_t("Failed: ") + (err.message || err),
                                   { type: "danger" });
         } finally {
             this.state.acting = false;
@@ -1066,9 +1066,9 @@ export class BfEmailInbox extends Component {
             optimistic: removes.length > 0,
             removeIds: removes,
             notify: ids.length > 1
-                ? _t("%s courriels rangés dans le bruit (Z pour annuler).", ids.length)
-                : _t("Rangé dans le bruit (Z pour annuler)."),
-            errorPrefix: _t("Échec « Bruit » : "),
+                ? _t("%s emails moved to noise (Z to undo).", ids.length)
+                : _t("Filed as noise (Z to undo)."),
+            errorPrefix: _t("\"Noise\" failed: "),
         });
         if (!removes.length) await this.refreshCurrent();
     }
@@ -1080,7 +1080,7 @@ export class BfEmailInbox extends Component {
         const removes = this.state.currentFolder === "noise" ? ids : [];
         await this._dispatch("unnoise", ids, {
             removeIds: removes,
-            notify: _t("Retiré de la liste du bruit."),
+            notify: _t("Removed from the noise list."),
         });
         if (!removes.length) await this.refreshCurrent();
     }
@@ -1093,7 +1093,7 @@ export class BfEmailInbox extends Component {
                 "bf.email", "inbox_noise_review", []);
         } catch (err) {
             const texte = (err.data && err.data.message) || err.message || err;
-            this.notification.add(_t("Échec : ") + texte, { type: "danger" });
+            this.notification.add(_t("Failed: ") + texte, { type: "danger" });
         } finally {
             this.state.acting = false;
         }
@@ -1106,7 +1106,7 @@ export class BfEmailInbox extends Component {
             return await this.orm.call("bf.email", method, [], { address });
         } catch (err) {
             const texte = (err.data && err.data.message) || err.message || err;
-            this.notification.add(_t("Échec : ") + texte, { type: "danger" });
+            this.notification.add(_t("Failed: ") + texte, { type: "danger" });
             return undefined;
         } finally {
             this.state.acting = false;
@@ -1116,7 +1116,7 @@ export class BfEmailInbox extends Component {
     async noiseKeep(address) {
         const n = await this._noiseCall("inbox_noise_keep", address);
         if (n === undefined) return;
-        this.notification.add(_t("%s gardé : il quitte la liste.", address),
+        this.notification.add(_t("%s kept: it leaves the list.", address),
                               { type: "success" });
         await this.loadNoiseReview();
         this._refreshSoon();
@@ -1134,7 +1134,7 @@ export class BfEmailInbox extends Component {
         const res = await this._noiseCall("inbox_noise_rework", sender.address);
         if (!res) return;
         sender.task = res;
-        this.notification.add(_t("Tâche « %s » prête.", res.task_name),
+        this.notification.add(_t("Task \"%s\" ready.", res.task_name),
                               { type: "success" });
     }
 
@@ -1153,13 +1153,13 @@ export class BfEmailInbox extends Component {
             n = await this.orm.call("bf.email", "inbox_noise_review_done", []);
         } catch (err) {
             const texte = (err.data && err.data.message) || err.message || err;
-            this.notification.add(_t("Échec : ") + texte, { type: "danger" });
+            this.notification.add(_t("Failed: ") + texte, { type: "danger" });
             return;
         } finally {
             this.state.acting = false;
         }
         this.state.noiseReview = null;
-        this.notification.add(_t("Revue faite : %s courriels sortis de la liste.", n),
+        this.notification.add(_t("Review done: %s emails removed from the list.", n),
                               { type: "success" });
         await this.loadFolders();
         if (this.state.currentFolder === "noise") {
@@ -1186,7 +1186,7 @@ export class BfEmailInbox extends Component {
                 "bf.email", "inbox_gen", [], { kind, email_id: id });
             this.state.genText = res.text;
         } catch (err) {
-            this.notification.add(_t("Gen : ") + (err.message || err),
+            this.notification.add(_t("Gen: ") + (err.message || err),
                                   { type: "danger" });
             this.state.genKind = null;
         } finally {
@@ -1214,7 +1214,7 @@ export class BfEmailInbox extends Component {
         }
         if (cibles.length > GEN_SEND_MAX) {
             this.notification.add(
-                _t("Au plus %s courriels à la fois vers Gen.", GEN_SEND_MAX),
+                _t("At most %s emails at a time to Gen.", GEN_SEND_MAX),
                 { type: "warning" });
             return;
         }
@@ -1225,17 +1225,17 @@ export class BfEmailInbox extends Component {
             });
             if (res.error) {
                 const raisons = {
-                    disabled: _t("Gen est éteint sur cette instance."),
-                    unavailable: _t("Gen ne répond pas en ce moment. Rien n'a été envoyé."),
+                    disabled: _t("Gen is turned off on this instance."),
+                    unavailable: _t("Gen is not responding right now. Nothing was sent."),
                 };
                 this.notification.add(
-                    raisons[res.error] || _t("Gen n'a pas pu recevoir ces courriels."),
+                    raisons[res.error] || _t("Gen could not receive these emails."),
                     { type: "danger" });
                 return;
             }
             this._notifySentToGen(res.results || []);
         } catch (err) {
-            this.notification.add(_t("Gen : ") + (err.message || err),
+            this.notification.add(_t("Gen: ") + (err.message || err),
                                   { type: "danger" });
         } finally {
             this.state.genSending = false;
@@ -1248,17 +1248,17 @@ export class BfEmailInbox extends Component {
         const refuses = results.filter((r) => r.error);
         const lignes = [];
         if (envoyes.length === 1) {
-            lignes.push(_t("Envoyé à Gen : %s", envoyes[0].name));
+            lignes.push(_t("Sent to Gen: %s", envoyes[0].name));
         } else if (envoyes.length > 1) {
-            lignes.push(_t("%s courriels envoyés à Gen, un topo chacun.", envoyes.length));
+            lignes.push(_t("%s emails sent to Gen, one summary each.", envoyes.length));
         }
         if (deja.length === 1) {
-            lignes.push(_t("Déjà chez Gen : %s", deja[0].name));
+            lignes.push(_t("Already with Gen: %s", deja[0].name));
         } else if (deja.length > 1) {
-            lignes.push(_t("%s courriels avaient déjà leur conversation.", deja.length));
+            lignes.push(_t("%s emails already had their conversation.", deja.length));
         }
         if (refuses.length) {
-            lignes.push(_t("%s refusé(s) : introuvable ou trop de demandes en une minute.",
+            lignes.push(_t("%s refused: not found or too many requests in one minute.",
                            refuses.length));
         }
         const cible = envoyes.at(-1) || deja.at(-1);
@@ -1268,7 +1268,7 @@ export class BfEmailInbox extends Component {
             type: refuses.length ? "warning" : "success",
             autocloseDelay: 10000,
             buttons: cible ? [{
-                name: _t("Ouvrir"),
+                name: _t("Go to record"),
                 primary: true,
                 onClick: () => {
                     fermer();
@@ -1321,7 +1321,7 @@ export class BfEmailInbox extends Component {
             await this.orm.call("bf.email", method, [], { email_id: id, ...kwargs });
         } catch (err) {
             this.notification.add(
-                _t("Action impossible : ") + (err.message || err),
+                _t("Action failed: ") + (err.message || err),
                 { type: "danger" }
             );
             return;
@@ -1380,7 +1380,7 @@ export class BfEmailInbox extends Component {
                 return;
             }
             this.notification.add(
-                _t("Aperçu impossible : ") + (err.message || err),
+                _t("Preview failed: ") + (err.message || err),
                 { type: "danger" }
             );
         } finally {
@@ -1560,9 +1560,64 @@ export class BfEmailInbox extends Component {
 
     get selectAllTitle() {
         if (this.allLoadedSelected) {
-            return _t("Tout désélectionner");
+            return _t("Deselect all");
         }
-        return _t("Sélectionner les %s ligne(s) chargée(s)", this.visibleMessages.length);
+        return _t("Select the %s loaded row(s)", this.visibleMessages.length);
+    }
+
+    // ---- Infobulles : écrites ici pour passer par `_t` (une chaîne dans une
+    // expression de gabarit n'est jamais traduite) ----
+
+    get contactChipTitle() {
+        return _t(
+            "Emails from %s: the record is their contact, or their address is in From, To or Cc",
+            this.state.contact.name
+        );
+    }
+
+    companyToggleTitle(company) {
+        return this.isCompanyAlone(company.id)
+            ? _t("Show all companies")
+            : _t("Show only %s", company.name);
+    }
+
+    get sendToGenTitle() {
+        return this.selectedCount > 10
+            ? _t("At most 10 emails at a time to Gen")
+            : _t("One Gen conversation per email, briefing in the background. The emails stay in the inbox.");
+    }
+
+    lateSendTitle(message) {
+        return message.is_late
+            ? _t("Send date passed — the message goes out at the scheduler's next run.")
+            : "";
+    }
+
+    directionTitle(direction) {
+        if (direction === "out") {
+            return _t("Outgoing");
+        }
+        if (direction === "notice") {
+            return _t("Automatic notice sent by Odoo");
+        }
+        return _t("Inbound");
+    }
+
+    threadSizeTitle(message) {
+        return _t("%s messages in this thread", message.thread_size);
+    }
+
+    get checkedRowsTitle() {
+        return _t(
+            "%s row(s) ticked in the list, which bulk actions would target. Go back to the list to see or untick them.",
+            this.selectedCount
+        );
+    }
+
+    get muteTitle() {
+        return this.state.preview.is_muted
+            ? _t("Send the thread back to the inbox (shortcut M)")
+            : _t("Mute the thread (shortcut M)");
     }
 
     /** Vrai quand le dossier contient plus que ce qui est chargé. */
@@ -1708,7 +1763,7 @@ export class BfEmailInbox extends Component {
             }
             const texte = (err.data && err.data.message) || err.message || err;
             this.notification.add(
-                (opts.errorPrefix || _t("Échec : ")) + texte,
+                (opts.errorPrefix || _t("Failed: ")) + texte,
                 { type: "danger" }
             );
             return null;
@@ -1774,7 +1829,7 @@ export class BfEmailInbox extends Component {
         // agirait sur le courriel qui porte le même numéro par hasard.
         if (this.isDraftFolder) {
             this.notification.add(
-                _t("Cette action ne s'applique pas à un brouillon."),
+                _t("This action does not apply to a draft."),
                 { type: "warning" }
             );
             return;
@@ -1783,7 +1838,7 @@ export class BfEmailInbox extends Component {
         const ids = this.actionTargets;
         if (!ids.length) {
             this.notification.add(
-                _t("Sélectionne d'abord un courriel."), { type: "warning" }
+                _t("Select an email first."), { type: "warning" }
             );
             return;
         }
@@ -1807,7 +1862,7 @@ export class BfEmailInbox extends Component {
         const ids = this.actionTargets;
         if (!ids.length) {
             this.notification.add(
-                _t("Sélectionne d'abord un courriel."), { type: "warning" });
+                _t("Select an email first."), { type: "warning" });
             return;
         }
         let action;
@@ -1818,7 +1873,7 @@ export class BfEmailInbox extends Component {
             // Le refus d'une ligne classée est une UserError : son texte est
             // dans `data.message`, `message` ne dit que « Odoo Server Error ».
             const texte = (err.data && err.data.message) || err.message || err;
-            this.notification.add(_t("Échec : ") + texte, { type: "danger" });
+            this.notification.add(_t("Failed: ") + texte, { type: "danger" });
             return;
         }
         if (!action) return;
@@ -1864,9 +1919,9 @@ export class BfEmailInbox extends Component {
             optimistic: removes.length > 0,
             removeIds: removes,
             notify: ids.length > 1
-                ? _t("%s courriels traités.", ids.length)
-                : _t("Courriel traité."),
-            errorPrefix: _t("Échec « Traité » : "),
+                ? _t("%s emails handled.", ids.length)
+                : _t("Email handled."),
+            errorPrefix: _t("\"Handled\" failed: "),
         });
         if (!removes.length) await this.refreshCurrent();
     }
@@ -1886,9 +1941,9 @@ export class BfEmailInbox extends Component {
         const resultat = await this._dispatch("no_followup", ids, {
             removeIds: removes,
             notify: ids.length > 1
-                ? _t("%s fils sortis de « Relance à faire ».", ids.length)
-                : _t("Pas de relance pour ce fil."),
-            errorPrefix: _t("Échec « Pas de relance » : "),
+                ? _t("%s threads taken out of \"Follow-up due\".", ids.length)
+                : _t("No follow-up for this thread."),
+            errorPrefix: _t("\"No follow-up\" failed: "),
         });
         if (resultat === null) return;
         if (this.state.preview && ids.includes(this.state.preview.id)) {
@@ -1905,8 +1960,8 @@ export class BfEmailInbox extends Component {
             ? ids : [];
         await this._dispatch("unhandle", ids, {
             removeIds: removes,
-            notify: _t("Remis en boîte de réception."),
-            errorPrefix: _t("Échec « Remettre en boîte » : "),
+            notify: _t("Moved back to the inbox."),
+            errorPrefix: _t("\"Back to inbox\" failed: "),
         });
         if (!removes.length) await this.refreshCurrent();
     }
@@ -1919,7 +1974,7 @@ export class BfEmailInbox extends Component {
         await this._dispatch("handle", [id], {
             removeIds: removes,
             clearSelection: false,
-            errorPrefix: _t("Échec « Traité » : "),
+            errorPrefix: _t("\"Handled\" failed: "),
         });
         if (!removes.length) await this.refreshCurrent();
     }
@@ -1928,7 +1983,7 @@ export class BfEmailInbox extends Component {
         const preview = this.state.preview;
         if (!preview || !preview.res_model || !preview.res_id) {
             this.notification.add(
-                _t("Ce courriel n'est rattaché à aucun dossier."),
+                _t("This email is not filed on any record."),
                 { type: "warning" }
             );
             return;
@@ -1947,7 +2002,7 @@ export class BfEmailInbox extends Component {
         const ids = this.actionTargets;
         if (!ids.length) {
             this.notification.add(
-                _t("Sélectionne au moins un courriel à router."),
+                _t("Select at least one email to route."),
                 { type: "warning" }
             );
             return;
@@ -1962,7 +2017,7 @@ export class BfEmailInbox extends Component {
             this.clearSelection();
             await this.action.doAction({
                 type: "ir.actions.act_window",
-                name: _t("Importer dans un chatter"),
+                name: _t("Import into a chatter"),
                 res_model: "bf.email.reroute",
                 view_mode: "form",
                 views: [[false, "form"]],
@@ -1971,7 +2026,7 @@ export class BfEmailInbox extends Component {
             }, { onClose: () => this.refreshCurrent() });
         } catch (err) {
             this.notification.add(
-                _t("Routage impossible : ") + (err.message || err),
+                _t("Routing impossible: ") + (err.message || err),
                 { type: "danger" }
             );
         } finally {
@@ -2039,7 +2094,7 @@ export class BfEmailInbox extends Component {
         const ids = this.actionTargets;
         if (!ids.length) {
             this.notification.add(
-                _t("Sélectionne d'abord un brouillon."), { type: "warning" }
+                _t("Select a draft first."), { type: "warning" }
             );
             return;
         }
@@ -2048,7 +2103,7 @@ export class BfEmailInbox extends Component {
             ? [this.state.selectedId || ids[0]]
             : ids;
         if (action === "cancel") {
-            const msg = _t("Annuler définitivement %s envoi(s) programmé(s) ?", targets.length);
+            const msg = _t("Permanently cancel %s scheduled send(s)?", targets.length);
             if (!window.confirm(msg)) {
                 return;
             }
@@ -2075,7 +2130,7 @@ export class BfEmailInbox extends Component {
             }
         } catch (err) {
             this.notification.add(
-                _t("Action impossible : ") + (err.message || err),
+                _t("Action failed: ") + (err.message || err),
                 { type: "danger" }
             );
         } finally {
@@ -2097,7 +2152,7 @@ export class BfEmailInbox extends Component {
         const id = this.state.selectedId;
         if (!id) {
             this.notification.add(
-                _t("Ouvre d'abord un courriel."), { type: "warning" }
+                _t("Open an email first."), { type: "warning" }
             );
             return;
         }
@@ -2137,17 +2192,17 @@ export class BfEmailInbox extends Component {
     }
 
     get rerouteLabel() {
-        return this.isRouted ? _t("Re-router…") : _t("Router…");
+        return this.isRouted ? _t("Re-route…") : _t("Route…");
     }
 
     get rerouteTitle() {
         if (!this.isRouted) {
-            return _t("Classer ce courriel dans une tâche, un ticket, un contact… (raccourci Y)");
+            return _t("File this email in a task, a ticket, a contact… (shortcut Y)");
         }
         const current = this.state.preview && this.state.preview.record_name;
         return current
-            ? _t("Déplacer ce courriel hors de « %s » vers un autre dossier (raccourci Y)", current)
-            : _t("Déplacer ce courriel vers un autre dossier (raccourci Y)");
+            ? _t("Move this email out of \"%s\" to another folder (shortcut Y)", current)
+            : _t("Move this email to another folder (shortcut Y)");
     }
 
     // ------------------------------------------------------------------
@@ -2166,16 +2221,37 @@ export class BfEmailInbox extends Component {
     get columnDefs() {
         return [
             { key: "date", label: _t("Date") },
-            { key: "correspondent", label: _t("Correspondant") },
-            { key: "folder", label: _t("Dossier") },
-            { key: "category", label: _t("Catégorie") },
-            { key: "preview", label: _t("Extrait") },
-            { key: "state", label: _t("État") },
+            { key: "correspondent", label: _t("Correspondent") },
+            { key: "folder", label: _t("Filed under") },
+            { key: "category", label: _t("Category") },
+            { key: "preview", label: _t("Excerpt") },
+            { key: "state", label: _t("Status") },
         ];
     }
 
     get cols() {
         return this.state.settings.columnsInbox;
+    }
+
+    // Texte des gabarits par `_t` : un littéral dans une expression OWL
+    // (`t-esc="x or '…'"`) n'est jamais extrait au catalogue, il restait en français.
+    get noSubjectLabel() {
+        return _t("(no subject)");
+    }
+
+    localTimeTitle(tz) {
+        return _t("Local time in %s", tz);
+    }
+
+    // Phrase entière par `_t` : découpée autour de la recherche dans le
+    // gabarit, l'anglais portait les guillemets français, et le « ». final n'était
+    // pas un terme du catalogue.
+    get noResultsLabel() {
+        return _t('No results for "%s".', this.state.searchQuery);
+    }
+
+    get noDraftLabel() {
+        return _t('No draft for "%s".', this.state.searchQuery);
     }
 
     /** Sert au `colspan` de la ligne « rien ici » : deux gouttières + le sujet. */
@@ -2263,8 +2339,8 @@ export class BfEmailInbox extends Component {
 
     get ribbonToggleTitle() {
         return this.ribbonCollapsed
-            ? _t("Déplier le ruban d'actions")
-            : _t("Replier le ruban d'actions en icônes");
+            ? _t("Expand the action ribbon")
+            : _t("Collapse the action ribbon into icons");
     }
 
     toggleRibbon() {
@@ -2357,7 +2433,7 @@ export function openContactEmails(env, action) {
     return {
         type: "ir.actions.client",
         tag: "bf_email_inbox",
-        name: _t("Courriels : %s", contact.name),
+        name: _t("Emails: %s", contact.name),
         params: { contact },
     };
 }

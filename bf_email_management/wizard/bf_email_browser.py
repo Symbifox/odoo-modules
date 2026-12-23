@@ -36,8 +36,8 @@ def _resolve_account(env, account_id=None):
     ], limit=1, order="id")
     if not acct:
         raise exceptions.UserError(_(
-            "Aucun compte IMAP configuré pour vous. "
-            "Paramètres → Inbox unifiée → Mes comptes IMAP."
+            "No IMAP account configured for you. Settings → Unified Inbox "
+            "→ My IMAP accounts."
         ))
     return acct
 
@@ -45,7 +45,7 @@ def _resolve_account(env, account_id=None):
 def _open_account_conn(account):
     if not (account.host and account.login and account.password):
         raise exceptions.UserError(_(
-            "Le compte « %s » n'a pas d'identifiants valides.",
+            "Account \"%s\" has no valid credentials.",
             account.name,
         ))
     return account._ouvrir_imap()
@@ -53,12 +53,12 @@ def _open_account_conn(account):
 
 class BfEmailBrowser(models.TransientModel):
     _name = "bf.email.browser"
-    _description = "Navigateur IMAP"
+    _description = "IMAP browser"
     _rec_name = "folder"
 
     account_id = fields.Many2one(
         comodel_name="bf.email.account",
-        string="Compte IMAP",
+        string="IMAP account",
         required=True,
         domain="[('user_id', '=', uid), ('active', '=', True)]",
         default=lambda self: self.env["bf.email.account"].search(
@@ -67,22 +67,23 @@ class BfEmailBrowser(models.TransientModel):
         ),
     )
     folder = fields.Char(
-        string="Dossier",
+        string="Folder",
         required=True,
         default="INBOX",
-        help="Nom exact du dossier IMAP (ex.: Archives/2026, Trash, Junk).",
+        help="Exact name of the IMAP folder (e.g.: Archives/2026, Trash, "
+             "Junk).",
     )
     available_folders = fields.Text(
-        string="Dossiers disponibles",
+        string="Available folders",
         readonly=True,
-        help="Liste des dossiers détectés via IMAP LIST, un par ligne.",
+        help="List of folders detected via IMAP LIST, one per line.",
     )
     folder_message_count = fields.Integer(
         string="Total messages",
         readonly=True,
     )
-    page_offset = fields.Integer(string="Décalage", default=0)
-    page_size = fields.Integer(string="Taille de page", default=100)
+    page_offset = fields.Integer(string="Offset", default=0)
+    page_size = fields.Integer(string="Page size", default=100)
     line_ids = fields.One2many(
         comodel_name="bf.email.browser.line",
         inverse_name="browser_id",
@@ -90,25 +91,25 @@ class BfEmailBrowser(models.TransientModel):
     )
 
     # Preview pane state
-    preview_uid = fields.Char(string="UID prévisualisé", readonly=True)
-    preview_subject = fields.Char(string="Sujet", readonly=True)
-    preview_from = fields.Char(string="Expéditeur", readonly=True)
-    preview_to = fields.Char(string="Destinataire", readonly=True)
+    preview_uid = fields.Char(string="Previewed UID", readonly=True)
+    preview_subject = fields.Char(string="Subject", readonly=True)
+    preview_from = fields.Char(string="Sender", readonly=True)
+    preview_to = fields.Char(string="Recipient", readonly=True)
     preview_date = fields.Datetime(string="Date", readonly=True)
     preview_body_html = fields.Html(
-        string="Corps",
+        string="Body",
         readonly=True,
         sanitize=True,
-        help="Aperçu assaini du corps du courriel (le HTML brut entrant "
-             "n'est jamais rendu tel quel — défense anti-XSS).",
+        help="Sanitized preview of the email body (raw incoming HTML is "
+             "never rendered as-is — anti-XSS defence).",
     )
     preview_already_ingested = fields.Boolean(
-        string="Déjà ingéré dans bf.email",
+        string="Already ingested in bf.email",
         readonly=True,
     )
     preview_bf_email_id = fields.Many2one(
         "bf.email",
-        string="Ligne bf.email correspondante",
+        string="Matching bf.email row",
         readonly=True,
     )
 
@@ -135,7 +136,7 @@ class BfEmailBrowser(models.TransientModel):
         try:
             conn = _open_account_conn(account)
         except bf_email_imap.ImapConnectionError as exc:
-            raise exceptions.UserError(_("Connexion IMAP impossible : %s", exc)) from exc
+            raise exceptions.UserError(_("IMAP connection failed: %s", exc)) from exc
         try:
             status, raw = conn.list()
             folders = []
@@ -164,18 +165,18 @@ class BfEmailBrowser(models.TransientModel):
     def action_load_page(self):
         self.ensure_one()
         if not self.folder:
-            raise exceptions.UserError(_("Choisissez un dossier."))
+            raise exceptions.UserError(_("Choose a folder."))
         account = _resolve_account(self.env, self.account_id.id)
         try:
             conn = _open_account_conn(account)
         except bf_email_imap.ImapConnectionError as exc:
-            raise exceptions.UserError(_("Connexion IMAP impossible : %s", exc)) from exc
+            raise exceptions.UserError(_("IMAP connection failed: %s", exc)) from exc
 
         try:
             if not bf_email_imap.select_folder(conn, self.folder, readonly=True):
                 raise exceptions.UserError(_(
-                    "Dossier introuvable : %s. Cliquez « Rafraîchir » pour "
-                    "voir la liste des dossiers disponibles.", self.folder,
+                    "Folder not found: %s. Click \"Refresh\" to see the "
+                    "list of available folders.", self.folder,
                 ))
             all_uids = bf_email_imap.search_uids_in_range(conn)
             total = len(all_uids)
@@ -217,7 +218,7 @@ class BfEmailBrowser(models.TransientModel):
                 line_vals.append({
                     "browser_id": self.id,
                     "uid": str(uid),
-                    "subject": "(impossible de lire l'en-tête)",
+                    "subject": _("(could not read the header)"),
                 })
                 continue
             msg, _seen = entry
@@ -256,7 +257,7 @@ class BfEmailBrowser(models.TransientModel):
         try:
             if not bf_email_imap.select_folder(conn, self.folder, readonly=True):
                 raise exceptions.UserError(_(
-                    "Dossier %s indisponible.", self.folder,
+                    "Folder %s unavailable.", self.folder,
                 ))
             return bf_email_imap.fetch_rfc822(conn, int(uid))
         finally:

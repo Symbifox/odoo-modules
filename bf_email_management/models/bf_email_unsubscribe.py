@@ -38,22 +38,22 @@ class BfEmailUnsubscribe(models.Model):
     _inherit = "bf.email"
 
     unsubscribe_url = fields.Char(
-        string="Lien de désabonnement",
+        string="Unsubscribe link",
         compute="_compute_unsubscribe",
         store=True,
-        help="Le premier lien https du `List-Unsubscribe`, s'il y en a un.",
+        help="The first https link of the `List-Unsubscribe`, if there is one.",
     )
     unsubscribe_mailto = fields.Char(
-        string="Adresse de désabonnement",
+        string="Unsubscribe address",
         compute="_compute_unsubscribe",
         store=True,
     )
     unsubscribe_one_click = fields.Boolean(
-        string="Désabonnement en un clic",
+        string="One-click unsubscribe",
         compute="_compute_unsubscribe",
         store=True,
-        help="L'expéditeur annonce `List-Unsubscribe-Post` (RFC 8058) : un "
-             "POST suffit, sans ouvrir de page ni confirmer.",
+        help="The sender announces `List-Unsubscribe-Post` (RFC 8058): a "
+             "POST is enough, without opening a page or confirming.",
     )
 
     @api.depends("raw_headers")
@@ -119,16 +119,16 @@ class BfEmailUnsubscribe(models.Model):
             return {"type": "ir.actions.act_url",
                     "url": self.unsubscribe_url, "target": "new"}
         raise UserError(_(
-            "Ce courriel ne porte aucun lien de désabonnement. Une règle sur "
-            "l'expéditeur le sortira de la boîte, ce qui est souvent la seule "
-            "chose possible avec du courrier de machine."))
+            "This email carries no unsubscribe link. A rule on the sender "
+            "will take it out of the inbox, which is often the only thing "
+            "possible with machine-generated mail."))
 
     def _unsubscribe_one_click(self):
         if not safe_push_endpoint(self.unsubscribe_url):
             raise UserError(_(
-                "Le lien de désabonnement ne pointe pas vers une adresse "
-                "publique. Rien n'a été envoyé : un serveur qui poste vers une "
-                "adresse interne est une porte ouverte, pas un service."))
+                "The unsubscribe link does not point to a public address. "
+                "Nothing was sent: a server that posts to an internal "
+                "address is an open door, not a service."))
         try:
             reponse = requests.post(
                 self.unsubscribe_url,
@@ -138,22 +138,21 @@ class BfEmailUnsubscribe(models.Model):
             )
         except requests.RequestException as err:
             raise UserError(_(
-                "Le serveur de l'expéditeur n'a pas répondu : %s", err)) from err
+                "The sender's server did not respond: %s", err)) from err
         if reponse.status_code >= 400:
             raise UserError(_(
-                "L'expéditeur a refusé le désabonnement (code %s). Le lien "
-                "reste ouvrable à la main.", reponse.status_code))
+                "The sender refused the unsubscribe (code %s). The link "
+                "can still be opened by hand.", reponse.status_code))
         _logger.info("bf.email #%s : désabonnement en un clic accepté (%s)",
                      self.id, reponse.status_code)
         return self._unsubscribe_done(_(
-            "Désabonnement envoyé. L'expéditeur peut mettre quelques jours à "
-            "l'appliquer."))
+            "Unsubscribe sent. The sender may take a few days to apply it."))
 
     def _unsubscribe_by_mail(self):
         adresse = (self.unsubscribe_mailto or "")[len("mailto:"):]
         adresse = adresse.split("?", 1)[0].strip()
         if not adresse:
-            raise UserError(_("L'adresse de désabonnement est illisible."))
+            raise UserError(_("The unsubscribe address is unreadable."))
         expediteur = (
             self.account_id.login
             or self.env.user.email
@@ -167,7 +166,7 @@ class BfEmailUnsubscribe(models.Model):
             "auto_delete": True,
         }).send()
         return self._unsubscribe_done(_(
-            "Demande de désabonnement envoyée à %s.", adresse))
+            "Unsubscribe request sent to %s.", adresse))
 
     def _unsubscribe_done(self, message):
         """Sort la ligne de la boîte : on ne se désabonne pas pour la relire."""
@@ -176,7 +175,7 @@ class BfEmailUnsubscribe(models.Model):
             "type": "ir.actions.client",
             "tag": "display_notification",
             "params": {
-                "title": _("Désabonnement"),
+                "title": _("Unsubscribing"),
                 "message": message,
                 "type": "success",
                 "sticky": False,

@@ -51,27 +51,28 @@ from psycopg2 import errors as erreurs_pg
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import email_normalize
+from odoo.tools import LazyTranslate, email_normalize
 
 from ..models import bf_email_imap
 
 _logger = logging.getLogger(__name__)
+_lt = LazyTranslate(__name__)
 
 # Ce qu'on affiche quand le fournisseur exige un mot de passe d'application.
+# Paresseux : rendu par `str()` dans la langue de l'usager de l'assistant.
 AIDE_MDP_APP = {
-    "google": (
-        "Google refuse le mot de passe ordinaire depuis le 14 mars 2025. "
-        "Il faut un mot de passe d'application, qui exige la validation en "
-        "deux étapes sur le compte."),
-    "yahoo": (
-        "Yahoo et AOL refusent le mot de passe du compte : il faut un mot de "
-        "passe d'application, créé dans la sécurité du compte."),
-    "apple": (
-        "iCloud refuse le mot de passe du compte dès que la double "
-        "authentification est active : il faut un mot de passe pour "
-        "application."),
-    "zoho": (
-        "Zoho demande un mot de passe d'application pour les clients IMAP."),
+    "google": _lt(
+        "Google has refused the regular password since March 14, 2025. "
+        "An app password is required, which needs 2-Step Verification "
+        "on the account."),
+    "yahoo": _lt(
+        "Yahoo and AOL refuse the account password: an app password is "
+        "required, created in the account's security settings."),
+    "apple": _lt(
+        "iCloud refuses the account password as soon as two-factor "
+        "authentication is on: an app-specific password is required."),
+    "zoho": _lt(
+        "Zoho requires an app password for IMAP clients."),
 }
 
 # 🔴 Les trois échecs qu'Odoo REJOUE au lieu de les rendre : la même liste que
@@ -89,7 +90,7 @@ ECHECS_REJOUES = (
 
 class BfEmailAccountSetup(models.TransientModel):
     _name = "bf.email.account.setup"
-    _description = "Assistant d'ajout d'un compte courriel"
+    _description = "Email account setup wizard"
 
     # 🔴 Une ligne d'assistant est une VRAIE ligne en base, et celle-ci porte
     # un mot de passe en clair. Le ménage d'Odoo la garde une heure par défaut
@@ -105,39 +106,38 @@ class BfEmailAccountSetup(models.TransientModel):
 
     state = fields.Selection(
         selection=[
-            ("saisie", "Adresse"),
-            ("detecte", "Détecté"),
-            ("manuel", "À la main"),
-            ("fini", "Terminé"),
+            ("saisie", "Address"),
+            ("detecte", "Detected"),
+            ("manuel", "By hand"),
+            ("fini", "Done"),
         ],
         default="saisie",
         required=True,
     )
-    email = fields.Char(string="Adresse courriel", required=True)
+    email = fields.Char(string="Email address", required=True)
     name = fields.Char(
-        string="Nom de la boîte",
-        help="Le libellé affiché dans la colonne de gauche. Vide, il prend "
-             "l'adresse.",
+        string="Mailbox name",
+        help="The label shown in the left column. Empty, it takes the address.",
     )
-    password = fields.Char(string="Mot de passe")
+    password = fields.Char(string="Password")
 
     # Ce que la découverte a rendu
-    provider_label = fields.Char(string="Fournisseur", readonly=True)
+    provider_label = fields.Char(string="Vendor", readonly=True)
     provider_code = fields.Char(readonly=True)
-    source = fields.Char(string="Trouvé par", readonly=True)
-    imap_host = fields.Char(string="Serveur IMAP")
-    imap_port = fields.Integer(string="Port IMAP", default=993)
-    imap_security = fields.Char(string="Sécurité IMAP", readonly=True, default="SSL")
-    smtp_host = fields.Char(string="Serveur SMTP")
-    smtp_port = fields.Integer(string="Port SMTP", default=587)
-    smtp_security = fields.Char(string="Sécurité SMTP", readonly=True, default="STARTTLS")
+    source = fields.Char(string="Found by", readonly=True)
+    imap_host = fields.Char(string="IMAP server")
+    imap_port = fields.Integer(string="IMAP port", default=993)
+    imap_security = fields.Char(string="IMAP security", readonly=True, default="SSL")
+    smtp_host = fields.Char(string="SMTP server")
+    smtp_port = fields.Integer(string="SMTP port", default=587)
+    smtp_security = fields.Char(string="SMTP security", readonly=True, default="STARTTLS")
 
     auth_mode = fields.Selection(
-        selection=[("password", "Mot de passe"),
-                   ("app_password", "Mot de passe d'application"),
+        selection=[("password", "Password"),
+                   ("app_password", "App password"),
                    ("oauth", "OAuth 2.0")],
         default="password",
-        string="Mode d'authentification",
+        string="Authentication mode",
         readonly=True,
     )
     oauth_provider = fields.Selection(
@@ -145,13 +145,13 @@ class BfEmailAccountSetup(models.TransientModel):
         readonly=True,
     )
     oauth_pret = fields.Boolean(
-        string="OAuth configuré", readonly=True,
-        help="Faux quand l'instance n'a pas encore d'inscription "
-             "d'application chez ce fournisseur.")
+        string="OAuth configured", readonly=True,
+        help="False when the instance does not yet have an app "
+             "registration with this provider.")
     aide_url = fields.Char(readonly=True)
     message = fields.Html(string="Message", readonly=True)
-    duree_ms = fields.Integer(string="Détection (ms)", readonly=True)
-    account_id = fields.Many2one("bf.email.account", string="Compte", readonly=True)
+    duree_ms = fields.Integer(string="Detection (ms)", readonly=True)
+    account_id = fields.Many2one("bf.email.account", string="Account", readonly=True)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -217,7 +217,7 @@ class BfEmailAccountSetup(models.TransientModel):
         self.ensure_one()
         adresse = email_normalize(self.email or "")
         if not adresse:
-            raise UserError(_("« %s » n'est pas une adresse courriel.", self.email or ""))
+            raise UserError(_("\"%s\" is not an email address.", self.email or ""))
 
         trouve = self.env["bf.email.autoconfig"].decouvrir(adresse)
         valeurs = {
@@ -262,55 +262,55 @@ class BfEmailAccountSetup(models.TransientModel):
         """
         if valeurs["state"] == "manuel":
             return _(
-                "<p>Aucune configuration publiée pour <b>%(adresse)s</b>. Ce "
-                "n'est pas rare : quatre domaines sur cinquante-trois n'en "
-                "publient aucune. Entrez le serveur à la main, votre "
-                "fournisseur le donne dans son aide.</p>",
+                "<p>No configuration published for <b>%(adresse)s</b>. "
+                "This is not unusual: four domains out of fifty-three "
+                "publish none. Enter the server by hand; your provider "
+                "gives it in its help pages.</p>",
                 adresse=valeurs.get("email") or self.email or "")
-        libelle = valeurs.get("provider_label") or _("ce domaine")
+        libelle = valeurs.get("provider_label") or _("this domain")
         entete = _(
-            "<p>Pour <b>%(adresse)s</b> : trouvé en %(ms)s ms, "
+            "<p>For <b>%(adresse)s</b>: found in %(ms)s ms, "
             "<b>%(hote)s:%(port)s</b> (%(voie)s).</p>",
             adresse=valeurs["email"], ms=valeurs["duree_ms"],
             hote=valeurs["imap_host"], port=valeurs["imap_port"],
             voie=self._nom_de_la_voie(valeurs["source"]))
         if valeurs["auth_mode"] == "oauth":
             suite = _(
-                "<p><b>%(f)s n'accepte aucun mot de passe</b>, ni celui du "
-                "compte ni un mot de passe d'application : son serveur "
-                "répond « Basic authentication is disabled ». Il faut donner "
-                "le consentement dans une fenêtre du fournisseur.</p>",
+                "<p><b>%(f)s accepts no password</b>, neither the "
+                "account's nor an app password: its server answers "
+                "\"Basic authentication is disabled\". Consent must be "
+                "given in a window from the provider.</p>",
                 f=libelle)
             if not valeurs["oauth_pret"]:
                 suite += _(
-                    "<p>⛔ Cette instance n'a pas encore d'inscription "
-                    "d'application chez %(f)s. Un administrateur doit la "
-                    "créer et coller ses identifiants dans les réglages "
-                    "avant que ce compte puisse être branché.</p>", f=libelle)
+                    "<p>⛔ This instance does not have an app registration "
+                    "with %(f)s yet. An administrator must create it and "
+                    "paste its credentials into the settings before this "
+                    "account can be connected.</p>", f=libelle)
             return entete + suite
         if valeurs["auth_mode"] == "app_password":
-            aide = AIDE_MDP_APP.get(valeurs.get("provider_code") or "", "")
+            aide = str(AIDE_MDP_APP.get(valeurs.get("provider_code") or "", ""))
             lien = ""
             if valeurs.get("aide_url"):
                 lien = _(
                     " <a href=\"%(u)s\" target=\"_blank\" "
-                    "rel=\"noopener\">Créer le mot de passe d'application</a>.",
+                    "rel=\"noopener\">Create the app password</a>.",
                     u=valeurs["aide_url"])
             return entete + f"<p>{aide}{lien}</p>"
         return entete + _(
-            "<p>Ce serveur accepte le mot de passe de la boîte.</p>")
+            "<p>This server accepts the mailbox password.</p>")
 
     @staticmethod
     def _nom_de_la_voie(source):
         return {
-            "autoconfig": _("configuration publiée par le domaine"),
-            "wellknown": _("configuration publiée par le domaine"),
-            "ispdb": _("base publique Thunderbird"),
-            "srv": _("enregistrement SRV du domaine"),
-            "mx_ispdb": _("serveur de courrier entrant du domaine"),
-            "empreinte_mx": _("serveur de courrier entrant du domaine"),
-            "sonde": _("sondage du serveur, confirmé"),
-        }.get(source, _("saisie"))
+            "autoconfig": _("configuration published by the domain"),
+            "wellknown": _("configuration published by the domain"),
+            "ispdb": _("Thunderbird public database"),
+            "srv": _("domain SRV record"),
+            "mx_ispdb": _("domain's incoming mail server"),
+            "empreinte_mx": _("domain's incoming mail server"),
+            "sonde": _("server probe, confirmed"),
+        }.get(source, _("entered by hand"))
 
     # ------------------------------------------------------------------
     # Étape 2 : brancher
@@ -338,10 +338,10 @@ class BfEmailAccountSetup(models.TransientModel):
             return self.action_lier_oauth()
         if not self.password:
             # Rien à effacer, et rien d'écrit : on lève sans détour.
-            raise UserError(_("Il manque le mot de passe."))
+            raise UserError(_("The password is missing."))
         try:
             if not self.imap_host:
-                raise UserError(_("Il manque le serveur IMAP."))
+                raise UserError(_("The IMAP server is missing."))
 
             extra = {}
             if self.env["ir.config_parameter"].sudo().get_param(
@@ -443,12 +443,12 @@ class BfEmailAccountSetup(models.TransientModel):
         self.ensure_one()
         try:
             if not self.oauth_provider:
-                raise UserError(_("Aucun fournisseur OAuth pour cette adresse."))
+                raise UserError(_("No OAuth provider for this address."))
             if not self.env["bf.email.oauth"].est_configure(self.oauth_provider):
                 raise UserError(_(
-                    "Cette instance n'a pas d'inscription d'application chez "
-                    "ce fournisseur. Sans elle, aucune boîte Microsoft ne peut "
-                    "être branchée : leur serveur refuse tout mot de passe."))
+                    "This instance has no app registration with this "
+                    "provider. Without it, no Microsoft mailbox can be "
+                    "connected: their server refuses any password."))
             compte = self.account_id or self._creer_le_compte(oauth=True)
             # ⚠️ L'adresse de consentement se calcule AVANT l'écriture de la
             # ligne, et pas dans le dictionnaire de retour : elle lève quand
@@ -472,15 +472,15 @@ class BfEmailAccountSetup(models.TransientModel):
         brut = str(exc)
         if "Basic authentication is disabled" in brut:
             return _(
-                "Ce serveur refuse tout mot de passe (« Basic authentication "
-                "is disabled »). C'est le cas de toutes les boîtes Microsoft "
-                "365 et Outlook.com : il faut passer par OAuth.")
+                "This server refuses any password (\"Basic authentication "
+                "is disabled\"). This is the case for all Microsoft 365 "
+                "and Outlook.com mailboxes: OAuth is required.")
         if "AUTHENTICATIONFAILED" in brut or "Authentication failed" in brut:
-            aide = AIDE_MDP_APP.get(self.provider_code or "")
+            aide = str(AIDE_MDP_APP.get(self.provider_code or "") or "")
             return _(
-                "Le serveur a refusé ces identifiants.%(aide)s",
+                "The server refused these credentials.%(aide)s",
                 aide=(" " + aide) if aide else "")
-        return _("La connexion a échoué : %s", brut)
+        return _("Connection failed: %s", brut)
 
     def _creer_le_compte(self, oauth=False):
         valeurs = {
@@ -530,7 +530,7 @@ class BfEmailAccountSetup(models.TransientModel):
         # titrer le dialogue « Odoo ». Vu sur une capture destinée au guide.
         return {
             "type": "ir.actions.act_window",
-            "name": _("Ajouter une boîte courriel"),
+            "name": _("Add a mailbox"),
             "res_model": self._name,
             "res_id": self.id,
             "view_mode": "form",
@@ -541,7 +541,7 @@ class BfEmailAccountSetup(models.TransientModel):
     def action_ouvrir(self):
         return {
             "type": "ir.actions.act_window",
-            "name": _("Ajouter une boîte courriel"),
+            "name": _("Add a mailbox"),
             "res_model": self._name,
             "view_mode": "form",
             "target": "new",

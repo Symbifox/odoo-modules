@@ -8,7 +8,7 @@
           seconde sans perdre la première.
         -->
         <record id="ir_cron_absence_calendar" model="ir.cron">
-            <field name="name">Courriels : détecter les absences à l'agenda</field>
+            <field name="name">Emails: detect absences in the calendar</field>
             <field name="model_id" ref="model_bf_email_absence"/>
             <field name="state">code</field>
             <field name="code">model._cron_sync_calendar()</field>
@@ -19,7 +19,7 @@
         </record>
 
         <record id="ir_cron_absence_decline" model="ir.cron">
-            <field name="name">Courriels : refuser les invitations pendant une absence</field>
+            <field name="name">Emails: decline invitations during an absence</field>
             <field name="model_id" ref="model_bf_email_absence"/>
             <field name="state">code</field>
             <field name="code">model._cron_decline_meetings()</field>

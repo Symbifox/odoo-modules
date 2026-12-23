@@ -14,34 +14,33 @@ from odoo import api, fields, models
 
 class BfEmailSnooze(models.TransientModel):
     _name = "bf.email.snooze"
-    _description = "Reporter des courriels"
+    _description = "Snooze emails"
 
     bf_email_ids = fields.Many2many(
         comodel_name="bf.email",
-        string="Courriels",
+        string="Emails",
         required=True,
     )
     bf_email_count = fields.Integer(
-        string="Nombre",
+        string="Number",
         compute="_compute_count",
     )
     preset = fields.Selection(
         selection=[
-            ("1h", "Dans 1 heure"),
-            ("3h", "Dans 3 heures"),
-            ("tonight", "Ce soir (18h)"),
-            ("tomorrow", "Demain matin (8h)"),
-            ("nextweek", "Lundi prochain (8h)"),
-            ("custom", "Date personnalisée"),
+            ("1h", "In 1 hour"),
+            ("3h", "In 3 hours"),
+            ("tonight", "Tonight (6 PM)"),
+            ("tomorrow", "Tomorrow morning (8 AM)"),
+            ("nextweek", "Next Monday (8 AM)"),
+            ("custom", "Custom date"),
         ],
-        string="Préréglage",
+        string="Preset",
         default="tomorrow",
         required=True,
     )
     snoozed_until = fields.Datetime(
-        string="Jusqu'à",
-        help="Au-delà de cette date, le courriel revient automatiquement "
-             "dans la boîte de réception.",
+        string="Until",
+        help="After this date, the email automatically returns to the inbox.",
     )
 
     @api.depends("bf_email_ids")

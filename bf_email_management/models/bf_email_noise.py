@@ -57,19 +57,19 @@ class BfEmailNoise(models.Model):
     _inherit = "bf.email"
 
     noise_marked_at = fields.Datetime(
-        string="Marqué comme bruit le",
+        string="Marked as noise on",
         index=True,
         readonly=True,
         copy=False,
-        help="Posé par le bouton « Bruit ». Le courriel attend la revue "
-             "hebdomadaire tant que « Bruit revu le » est vide.",
+        help="Set by the \"Noise\" button. The email waits for the weekly "
+             "review as long as \"Noise reviewed on\" is empty.",
     )
     noise_reviewed_at = fields.Datetime(
-        string="Bruit revu le",
+        string="Noise reviewed on",
         readonly=True,
         copy=False,
-        help="Posé par « Revue faite » : le courriel quitte la liste du bruit "
-             "et reste dans « Tous les courriels ».",
+        help="Set by \"Review done\": the email leaves the noise list and "
+             "stays in \"All emails\".",
     )
 
     @api.model
@@ -107,8 +107,8 @@ class BfEmailNoise(models.Model):
         recus = self.filtered(lambda r: r.direction == "in")
         if not recus:
             raise UserError(_(
-                "« Bruit » vaut pour un courriel reçu : un envoi ne se "
-                "range pas dans la liste du bruit."))
+                "\"Noise\" applies to a received email: a sent one cannot "
+                "go on the noise list."))
         recus.write({
             "noise_marked_at": fields.Datetime.now(),
             "noise_reviewed_at": False,
@@ -160,7 +160,7 @@ class BfEmailNoise(models.Model):
                 email_ids = [email_ids]
             records = self.browse([int(i) for i in email_ids or []]).exists()
             if not records:
-                raise UserError(_("Aucun courriel sélectionné."))
+                raise UserError(_("No email selected."))
             if action == "noise":
                 # Comme « Traité » depuis la boîte web, l'écriture
                 # IMAP part au cron et ne retient pas la réponse.
@@ -180,7 +180,7 @@ class BfEmailNoise(models.Model):
     def _inbox_folder_defs(self):
         defs = super()._inbox_folder_defs()
         dossier = {
-            "key": "noise", "label": _("Bruit"),
+            "key": "noise", "label": _("Noise"),
             "icon": "fa-volume-off", "parent": False,
             "domain": self._noise_domain(),
             "unread": False,
@@ -220,7 +220,7 @@ class BfEmailNoise(models.Model):
         """Les lignes en attente de revue de cet expéditeur, pour l'usager."""
         address = (address or "").strip().lower()
         if not address:
-            raise UserError(_("Expéditeur manquant."))
+            raise UserError(_("Missing sender."))
         self.env.flush_all()
         self.env.cr.execute(
             f"""
@@ -294,7 +294,7 @@ class BfEmailNoise(models.Model):
                 "received_30d": ligne["recus"],
                 "examples": [{
                     "id": r.id,
-                    "subject": r.subject or _("(Sans objet)"),
+                    "subject": r.subject or _("(No subject)"),
                     "date": r.date and pytz.utc.localize(r.date).astimezone(tz)
                     .strftime("%Y-%m-%d %H:%M") or "",
                     "opened": r.status != "new",
@@ -319,7 +319,7 @@ class BfEmailNoise(models.Model):
         """« Créer une règle » sur le dernier courriel marqué de l'expéditeur."""
         lignes = self._noise_ids_for(address)
         if not lignes:
-            raise UserError(_("Plus rien de cet expéditeur dans la liste."))
+            raise UserError(_("Nothing left from this sender in the list."))
         action = lignes[0].action_create_rule_here()
         action.setdefault("views", [[False, "form"]])
         return action
@@ -335,35 +335,45 @@ class BfEmailNoise(models.Model):
         projet = self._noise_rework_project()
         if not projet:
             raise UserError(_(
-                "Aucun projet n'est désigné pour les courriels à retravailler "
-                "(paramètre %s).", PARAM_PROJET))
+                "No project is set for emails to rework (parameter %s).", PARAM_PROJET))
         lignes = self._noise_ids_for(address)
         if not lignes:
-            raise UserError(_("Plus rien de cet expéditeur dans la liste."))
+            raise UserError(_("Nothing left from this sender in the list."))
         address = address.strip().lower()
-        # Pas de `_()` : traduit, le même expéditeur ferait une tâche par
-        # langue d'usager, et l'idempotence se lit au nom.
-        nom = "Bruit à retravailler : %s" % address
+        # Traduit dans la langue de la SOCIÉTÉ du projet, jamais de l'usager :
+        # traduit par usager, le même expéditeur ferait une tâche par langue,
+        # et l'idempotence se lit au nom.
+        langue = (projet.company_id or self.env.company).partner_id.lang
+        actives = [code for code, _nom in self.env["res.lang"].get_installed()]
+        # Langue de partenaire désactivée depuis : env.lang lèverait.
+        if langue not in actives:
+            langue = self.env.lang
+        nom = self.with_context(lang=langue or self.env.lang).env._(
+            "Noise to rework: %s", address)
+        # Une tâche ouverte AVANT le passage à la source anglaise porte le nom
+        # français d'alors, littéral : retrouvée aussi par une société en
+        # anglais SEUL.
+        noms = {nom, "Bruit à retravailler : %s" % address}
         Task = self.env["project.task"]
         tache = Task.search([
             ("project_id", "=", projet.id),
-            ("name", "=", nom),
+            ("name", "in", sorted(noms)),
             ("state", "not in", ("1_done", "1_canceled")),
         ], limit=1)
         if not tache:
             items = Markup("").join(
                 Markup('<li><a href="/odoo/bf.email/%s">%s</a> (%s)</li>') % (
-                    r.id, r.subject or _("(Sans objet)"),
+                    r.id, r.subject or _("(No subject)"),
                     fields.Date.to_string(r.date) if r.date else "")
                 for r in lignes[:EXEMPLES])
             description = (
                 Markup("<p>%s</p><ul>%s</ul><p>%s</p>") % (
-                    _("%(n)s courriels de %(adresse)s marqués comme bruit, "
-                      "en attente de revue. Exemples :",
+                    _("%(n)s emails from %(adresse)s marked as noise, "
+                      "awaiting review. Examples:",
                       n=len(lignes), adresse=address),
                     items,
-                    _("À revoir : le format, la fréquence et l'utilité de ces "
-                      "courriels. Né de la revue du bruit."),
+                    _("To review: the format, frequency and usefulness of "
+                      "these emails. Born from the noise review."),
                 ))
             tache = Task.create({
                 "name": nom,
@@ -456,7 +466,7 @@ class BfEmailNoiseReview(models.Model):
     et l'historique des revues tient dans la liste des fiches.
     """
     _name = "bf.email.noise.review"
-    _description = "Revue du bruit"
+    _description = "Noise review"
     # `mail.thread` aussi : la création d'une activité abonne son destinataire
     # à la fiche (`message_subscribe`).
     _inherit = ["mail.thread", "mail.activity.mixin"]
@@ -464,22 +474,22 @@ class BfEmailNoiseReview(models.Model):
     _rec_name = "date"
 
     user_id = fields.Many2one(
-        "res.users", string="Propriétaire", required=True, index=True,
+        "res.users", string="Owner", required=True, index=True,
         ondelete="cascade", default=lambda self: self.env.user)
-    date = fields.Date(string="Semaine du", required=True, index=True)
+    date = fields.Date(string="Week of", required=True, index=True)
     marked_count = fields.Integer(
-        string="Courriels dans la liste à l'ouverture", readonly=True)
-    done_at = fields.Datetime(string="Revue faite le", readonly=True)
+        string="Emails in the list when opened", readonly=True)
+    done_at = fields.Datetime(string="Review done on", readonly=True)
 
     _sql_constraints = [
         ("bf_email_noise_review_uniq", "unique(user_id, date)",
-         "Une seule revue du bruit par semaine."),
+         "Only one noise review per week."),
     ]
 
     @api.depends("date")
     def _compute_display_name(self):
         for rec in self:
-            rec.display_name = _("Revue du bruit du %s", rec.date or "")
+            rec.display_name = _("Noise review of %s", rec.date or "")
 
     def action_open_review(self):
         self.ensure_one()
@@ -501,7 +511,7 @@ class BfEmailNoiseReview(models.Model):
             # `sudo` : l'appelant peut être un autre usager ou le miroir ; la
             # fiche et son activité appartiennent au propriétaire.
             activites.sudo().action_feedback(
-                feedback=_("Revue du bruit faite."))
+                feedback=_("Noise review done."))
         ouvertes.write({"done_at": fields.Datetime.now()})
 
     @api.model
@@ -530,8 +540,11 @@ class BfEmailNoiseReview(models.Model):
             try:
                 with self.env.cr.savepoint():
                     if revue.activity_ids:
+                        # Dans la langue de la personne, pas du cron.
                         revue.activity_ids.sudo().action_feedback(
-                            feedback=_("La liste du bruit est vide."))
+                            feedback=self.with_context(
+                                lang=revue.user_id.lang or self.env.lang,
+                            ).env._("The noise list is empty."))
                     revue.done_at = fields.Datetime.now()
             except Exception:
                 _logger.exception("bf.email.noise.review %s : fermeture impossible", revue.id)
@@ -581,6 +594,8 @@ class BfEmailNoiseReview(models.Model):
             revue.with_context(mail_activity_quick_update=True).activity_schedule(
                 "mail.mail_activity_data_todo",
                 date_deadline=lundi,
-                summary=_("Revoir le bruit (%s courriels)", comptes[user.id]),
+                # Cron sans langue : le résumé suit la langue de la personne.
+                summary=self.with_context(lang=user.lang or self.env.lang).env._(
+                    "Review noise (%s emails)", comptes[user.id]),
                 user_id=user.id,
             )

@@ -21,7 +21,7 @@ normalisées, indexées.
 from odoo import api, fields, models
 from odoo.tools import email_normalize_all
 
-ROLES = (("from", "De"), ("to", "À"), ("cc", "Cc"))
+ROLES = (("from", "From"), ("to", "To"), ("cc", "Cc"))
 CHAMPS_ADRESSES = {"email_from": "from", "email_to": "to", "email_cc": "cc"}
 # Borne de l'opérateur `contact:` tapé en texte libre : « contact:marie » ne
 # doit pas déplier la moitié du carnet d'adresses en une liste d'adresses.
@@ -33,7 +33,7 @@ class BfEmailParticipant(models.Model):
     ``email_from``, ``email_to`` et ``email_cc`` : jamais écrite à la main."""
 
     _name = "bf.email.participant"
-    _description = "Adresse d'un courriel"
+    _description = "Email participant address"
     _log_access = False
 
     email_id = fields.Many2one(
@@ -43,7 +43,7 @@ class BfEmailParticipant(models.Model):
 
     _sql_constraints = [
         ("bf_email_participant_unique", "unique(email_id, address, role)",
-         "Une adresse ne figure qu'une fois par rôle dans un courriel."),
+         "An address appears only once per role in an email."),
     ]
 
 
@@ -51,7 +51,7 @@ class BfEmail(models.Model):
     _inherit = "bf.email"
 
     participant_ids = fields.One2many(
-        "bf.email.participant", "email_id", string="Adresses", readonly=True)
+        "bf.email.participant", "email_id", string="Addresses", readonly=True)
 
     @api.model_create_multi
     def create(self, vals_list):

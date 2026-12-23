@@ -25,14 +25,14 @@ class ResUsers(models.Model):
     _inherit = "res.users"
 
     bf_absence_from_calendar = fields.Boolean(
-        string="Détecter mes absences à l'agenda",
-        help="Un événement de votre agenda dont le titre parle de vacances, "
-             "de congé ou d'absence allume le répondeur pour sa durée, et "
-             "l'éteint à la fin. Demande un « message type » : c'est lui qui "
-             "est copié.\n\n"
-             "C'est le défaut que ça corrige : un répondeur mal réglé se "
-             "remarque, un répondeur qu'on a oublié d'éteindre répond pendant "
-             "des semaines à des gens qui vous savent revenu.",
+        string="Detect my absences in the calendar",
+        help="An event in your calendar whose title mentions vacation, "
+             "leave or absence turns the auto-responder on for its "
+             "duration, and off at the end. Requires a \"template\": that "
+             "is what gets copied.\n\nThis is the flaw it fixes: a badly "
+             "set auto-responder gets noticed, but one you forgot to turn "
+             "off keeps replying for weeks to people who know you are "
+             "back.",
     )
 
     # Les réglages de l'extension Thunderbird, pour qu'un deuxième
@@ -42,11 +42,11 @@ class ResUsers(models.Model):
     # jeton, en sudo sur l'appelant : réservé ici aux administrateurs, il ne
     # s'affiche à personne d'autre.
     bf_email_extension_settings = fields.Text(
-        string="Réglages de l'extension de courriel",
+        string="Email extension settings",
         copy=False, groups="base.group_system",
     )
     bf_email_extension_settings_date = fields.Datetime(
-        string="Réglages de l'extension modifiés le",
+        string="Extension settings changed on",
         copy=False, groups="base.group_system",
     )
 
@@ -54,55 +54,55 @@ class ResUsers(models.Model):
     # Ne pas déranger
     # ------------------------------------------------------------------
     bf_dnd_meetings = fields.Boolean(
-        string="Me faire taire pendant mes rencontres",
-        help="Une rencontre est un événement occupé, à plus d'un participant, "
-             "qui n'occupe pas la journée entière. « Occupé » seul ne suffit "
-             "pas : c'est ainsi qu'on bloque un créneau pour soi, et ça ne dit "
-             "rien de la présence de quelqu'un d'autre.",
+        string="Silence notices during my meetings",
+        help="A meeting is a busy event, with more than one attendee, "
+             "that does not take up the whole day. \"Busy\" alone is not "
+             "enough: that is how you block a slot for yourself, and it "
+             "says nothing about anyone else being there.",
     )
     bf_dnd_manual_until = fields.Datetime(
-        string="Ne pas déranger jusqu'à",
-        help="L'interrupteur manuel. Il s'ajoute à l'armement par l'agenda, "
-             "il ne le remplace pas.",
+        string="Do not disturb until",
+        help="The manual switch. It adds to arming by the calendar, it "
+             "does not replace it.",
     )
     bf_dnd_manual_forever = fields.Boolean(
-        string="Ne pas déranger, sans échéance",
-        help="Le mode reste armé jusqu'à ce que vous l'éteigniez. "
-             "⚠️ Un booléen plutôt qu'une date lointaine : « jusqu'au "
-             "31 décembre 2099 » se lit comme un réglage accidentel, et le "
-             "résumé de sortie n'arriverait jamais.",
+        string="Do not disturb, with no end",
+        help="The mode stays on until you turn it off. ⚠️ A boolean "
+             "rather than a distant date: \"until December 31, 2099\" "
+             "reads like an accidental setting, and the exit summary "
+             "would never come.",
     )
     bf_dnd_manual_off_until = fields.Datetime(
-        string="Me déranger quand même jusqu'à",
-        help="L'inverse : reprendre la main sur l'armement automatique, le "
-             "temps d'une démonstration ou d'une garde. Prime sur tout le "
-             "reste.",
+        string="Disturb me anyway until",
+        help="The reverse: take back control over automatic arming, for "
+             "the length of a demo or an on-call shift. Overrides "
+             "everything else.",
     )
     bf_dnd_quiet_enabled = fields.Boolean(
-        string="Heures calmes",
-        help="Une plage quotidienne où aucun avis ne s'affiche.",
+        string="Quiet hours",
+        help="A daily time range during which no notice is shown.",
     )
     bf_dnd_quiet_tz = fields.Selection(
         selection=_tz_get,
-        string="Fuseau des heures calmes",
-        help="Le fuseau où la plage ci-dessous se lit. ⚠️ Volontairement "
-             "distinct du fuseau de la fiche contact : celui-ci suit le lieu "
-             "de travail réel, pas celui du compte. Écrit comme un nom de la "
-             "base tzdata, jamais comme un décalage, pour suivre les "
-             "changements d'heure tout seul.",
+        string="Quiet hours timezone",
+        help="The time zone in which the range below is read. ⚠️ "
+             "Deliberately separate from the contact record's time zone: "
+             "this one follows the actual place of work, not the "
+             "account's. Written as a tzdata name, never as an offset, so "
+             "that it follows daylight saving changes on its own.",
     )
     bf_dnd_quiet_start = fields.Float(
-        string="Début des heures calmes",
-        help="Heure locale du fuseau ci-dessus. Une plage qui passe minuit "
-             "est normale : 22 h à 8 h se lit telle quelle.",
+        string="Quiet hours start",
+        help="Local time in the timezone above. A range that crosses "
+             "midnight is normal: 10 pm to 8 am reads as is.",
     )
-    bf_dnd_quiet_end = fields.Float(string="Fin des heures calmes")
+    bf_dnd_quiet_end = fields.Float(string="Quiet hours end")
 
     # Témoin de bascule, écrit par le cron. ⚠️ Ne décide de rien : l'état se
     # recalcule à chaque lecture. Il sert uniquement à reconnaître qu'une
     # rencontre vient de commencer ou de finir, ce que personne n'annonce.
     bf_dnd_last_state = fields.Boolean(
-        string="Dernier état connu", default=False, copy=False,
+        string="Last known state", default=False, copy=False,
     )
 
     # La préférence est PAR USAGER, et le
@@ -112,38 +112,38 @@ class ResUsers(models.Model):
     # Le dépôt des avis dans sa propre boîte
     # ------------------------------------------------------------------
     bf_depot_imap_avis = fields.Boolean(
-        string="Ranger mes avis Odoo dans ma boîte",
+        string="File my Odoo notices in my mailbox",
         default=False,
-        help="Vous lisez vos avis dans Odoo et ne recevez donc plus de "
-             "courriel pour eux. Cochez ceci pour qu'une copie soit rangée "
-             "quand même dans un dossier de votre boîte, déjà lue : rien ne "
-             "sonne, mais vous retrouvez l'avis là où vous cherchez d'habitude. "
-             "Aucun courriel n'est envoyé : la copie est écrite directement "
-             "dans le dossier.",
+        help="You read your notices in Odoo and therefore no longer "
+             "receive an email for them. Check this so that a copy is "
+             "still filed in a folder of your mailbox, already read: "
+             "nothing rings, but you find the notice where you usually "
+             "look. No email is sent: the copy is written directly into "
+             "the folder.",
     )
 
     bf_email_remote_images = fields.Selection(
         selection=[
-            ("instance", "Selon le réglage de l'entreprise"),
-            ("always", "Toujours afficher"),
-            ("block", "Toujours bloquer"),
+            ("instance", "Follow the company setting"),
+            ("always", "Always show"),
+            ("block", "Always block"),
         ],
-        string="Images distantes des courriels",
+        string="Remote images in emails",
         default="instance",
-        help="Une image chargée depuis le serveur de l'expéditeur lui dit que "
-             "le message a été lu, quand, et depuis quelle adresse IP.\n"
-             "« Toujours bloquer » ignore aussi vos expéditeurs autorisés ; "
-             "« Toujours afficher » les rend inutiles.",
+        help="An image loaded from the sender's server tells them the "
+             "message was read, when, and from which IP "
+             "address.\n\"Always block\" also ignores your allowed "
+             "senders; \"Always show\" makes them unnecessary.",
     )
 
     bf_dnd_active = fields.Boolean(
-        string="En ce moment", compute="_compute_bf_dnd_now",
+        string="Right now", compute="_compute_bf_dnd_now",
     )
     bf_dnd_reason = fields.Char(
-        string="Pourquoi", compute="_compute_bf_dnd_now",
+        string="Why", compute="_compute_bf_dnd_now",
     )
     bf_dnd_until = fields.Datetime(
-        string="Jusqu'à", compute="_compute_bf_dnd_now",
+        string="Until", compute="_compute_bf_dnd_now",
     )
 
     @api.depends("bf_dnd_meetings", "bf_dnd_manual_until",
@@ -184,7 +184,7 @@ class ResUsers(models.Model):
         for usager in self:
             if usager.id != self.env.uid:
                 raise AccessError(
-                    _("On ne change que ses propres préférences."))
+                    _("You can only change your own preferences."))
             usager.sudo().bf_depot_imap_avis = not usager.bf_depot_imap_avis
         return self.bf_depot_avis_state()
 
@@ -195,9 +195,9 @@ class ResUsers(models.Model):
         l'heure ment dès la minute suivante.
         """
         labels = {
-            "manual": _("interrupteur manuel"),
-            "meeting": _("rencontre en cours"),
-            "quiet": _("heures calmes"),
+            "manual": _("manual switch"),
+            "meeting": _("meeting in progress"),
+            "quiet": _("quiet hours"),
         }
         Dnd = self.env["bf.dnd"]
         for user in self:
@@ -225,8 +225,7 @@ class ResUsers(models.Model):
         self.ensure_one()
         if self.id != self.env.uid and not self.env.user._is_admin():
             raise AccessError(
-                _("Le mode « ne pas déranger » se règle sur son propre "
-                  "compte."))
+                _("Do not disturb is set on your own account only."))
         self.sudo().write(vals)
         return self.env["bf.dnd"]._state_for(self)
 
@@ -310,9 +309,9 @@ class ResUsers(models.Model):
         s'en sert pas, l'entrée du menu ne s'affiche pas du tout.
         """
         labels = {
-            "manual": _("interrupteur manuel"),
-            "meeting": _("rencontre en cours"),
-            "quiet": _("heures calmes"),
+            "manual": _("manual switch"),
+            "meeting": _("meeting in progress"),
+            "quiet": _("quiet hours"),
         }
         Dnd = self.env["bf.dnd"]
         state = Dnd._state_for(self.env.user)

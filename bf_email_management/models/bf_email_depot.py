@@ -54,30 +54,31 @@ ETATS_TERMINAUX = ("done", "skipped", "error")
 
 class BfEmailDepot(models.Model):
     _name = "bf.email.depot"
-    _description = "Avis Odoo à déposer dans la boîte IMAP de son destinataire"
+    _description = ("Odoo notification to drop into its recipient's IMAP "
+                    "mailbox")
     _order = "id"
     _rec_name = "message_id"
 
     user_id = fields.Many2one(
-        "res.users", string="Destinataire", required=True, index=True,
+        "res.users", string="Recipient", required=True, index=True,
         ondelete="cascade")
     message_id = fields.Many2one(
         "mail.message", string="Message", required=True, index=True,
         ondelete="cascade")
     state = fields.Selection(
-        [("pending", "À déposer"), ("done", "Déposé"),
-         ("skipped", "Sans objet"), ("error", "En échec")],
+        [("pending", "To deposit"), ("done", "Deposited"),
+         ("skipped", "Not applicable"), ("error", "Failed")],
         default="pending", required=True, index=True)
-    error = fields.Char(string="Dernier échec", readonly=True)
-    attempts = fields.Integer(string="Tentatives", default=0, readonly=True)
-    deposited_on = fields.Datetime(string="Déposé le", readonly=True)
+    error = fields.Char(string="Last failure", readonly=True)
+    attempts = fields.Integer(string="Attempts", default=0, readonly=True)
+    deposited_on = fields.Datetime(string="Deposited on", readonly=True)
 
     _sql_constraints = [
         # Un message, un destinataire, une copie. Le noyau peut rappeler
         # `_notify_thread_by_inbox` (reprise d'un envoi, deuxième passe d'un
         # cron) : sans cette contrainte, la boîte prendrait des doublons.
         ("message_user_uniq", "unique (message_id, user_id)",
-         "Ce message est déjà en file pour cette personne."),
+         "This message is already queued for this person."),
     ]
 
     # ------------------------------------------------------------------
@@ -152,7 +153,7 @@ class BfEmailDepot(models.Model):
             (self.user_id.partner_id.name or "", self.user_id.email or ""))
         mime["Subject"] = (message.subject
                            or message.record_name
-                           or _("Avis Odoo"))
+                           or _("Odoo notification"))
         mime["Date"] = format_datetime(
             fields.Datetime.context_timestamp(self, message.date or fields.Datetime.now()))
         # ⚠️ On garde l'identité du message d'Odoo quand il en a une : c'est
@@ -162,7 +163,7 @@ class BfEmailDepot(models.Model):
         texte = self.env["mail.render.mixin"].sudo()._replace_local_links(
             message.body or "")
         mime.set_content(html2plaintext(texte) if texte
-                         else _("Voir le message dans Odoo."))
+                         else _("View the message in Odoo."))
         mime.add_alternative(texte or "", subtype="html")
         return mime
 
@@ -201,7 +202,7 @@ class BfEmailDepot(models.Model):
             if tentatives >= PLAFOND_TENTATIVES:
                 vals["state"] = "error"
                 vals["error"] = _(
-                    "Abandon après %(n)s tentatives : %(raison)s",
+                    "Gave up after %(n)s attempts: %(raison)s",
                     n=tentatives, raison=raison)
             ligne.write(vals)
 
@@ -224,12 +225,19 @@ class BfEmailDepot(models.Model):
             return 0
         deposes = 0
         for usager in a_faire.mapped("user_id"):
-            lignes = a_faire.filtered(lambda l: l.user_id == usager)
+            # 🔴 relève sans langue (cron). Tout ce qui s'écrit pour l'usager
+            # (objet et texte de repli du dépôt, abandon après N tentatives) suit SA
+            # langue : les `_()` des méthodes lisent la langue de leur env.
+            lignes = a_faire.filtered(lambda l: l.user_id == usager).with_context(
+                lang=usager.lang or self.env.lang)
             compte = lignes[0]._bf_compte()
             if not compte:
+                # Relève sans langue (cron) : le motif est rédigé dans la
+                # langue de l'usager, qui le lira sur sa ligne.
                 lignes.write({
                     "state": "skipped",
-                    "error": "aucune boîte IMAP propre et active",
+                    "error": lignes.with_context(lang=usager.lang).env._(
+                        "no own active IMAP mailbox"),
                 })
                 continue
             dossier = (compte.bf_depot_imap_folder or "").strip() or "Odoo"

@@ -57,7 +57,7 @@ messageActionsRegistry.add("bf-email-mark-handled", {
         bfEmailishCondition(component) &&
         !["handled", "snoozed"].includes(bfEmailState(component)),
     icon: "fa fa-check",
-    title: _t("Marquer traité (courriels)"),
+    title: _t("Mark handled (emails)"),
     onClick: bfCallMessageAction("action_bf_mark_handled", "handled"),
     sequence: 76,
 });
@@ -66,7 +66,7 @@ messageActionsRegistry.add("bf-email-snooze", {
     condition: (component) =>
         bfEmailishCondition(component) && bfEmailState(component) !== "snoozed",
     icon: "fa fa-clock-o",
-    title: _t("Reporter (courriels)"),
+    title: _t("Snooze (emails)"),
     onClick: bfCallMessageAction("action_bf_snooze"),
     sequence: 77,
 });
@@ -78,7 +78,7 @@ messageActionsRegistry.add("bf-email-unhandle", {
         bfEmailishCondition(component) &&
         ["handled", "snoozed"].includes(bfEmailState(component)),
     icon: "fa fa-inbox",
-    title: _t("Remettre en boîte (courriels)"),
+    title: _t("Back to inbox (emails)"),
     onClick: bfCallMessageAction("action_bf_unhandle", "inbox"),
     sequence: 78,
 });
@@ -89,7 +89,7 @@ messageActionsRegistry.add("bf-download-eml", {
         return Boolean(message?.id) && component.store?.self?.isInternalUser;
     },
     icon: "fa fa-download",
-    title: _t("Télécharger en .eml"),
+    title: _t("Download as .eml"),
     onClick: async (component) => {
         const message = component.props.message;
         const result = await component.env.services.orm.call(

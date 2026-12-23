@@ -27,7 +27,7 @@ TOKEN_TTL_DAYS = 30
 
 class BfEmailMobileSend(models.Model):
     _name = "bf.email.mobile.send"
-    _description = "Envoi mobile déjà effectué (anti-doublon)"
+    _description = "Mobile send already done (anti-duplicate)"
     _order = "id desc"
 
     token = fields.Char(required=True, index=True, copy=False)
@@ -35,7 +35,7 @@ class BfEmailMobileSend(models.Model):
                               index=True)
 
     _sql_constraints = [
-        ("token_uniq", "unique(token)", "Cet envoi a déjà été effectué."),
+        ("token_uniq", "unique(token)", "This send has already been made."),
     ]
 
     @api.model
