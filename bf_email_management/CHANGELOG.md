@@ -38,16 +38,17 @@ This module follows Odoo's `MAJOR.MINOR.PATCH` convention prefixed with the Odoo
   - `fr.po` carries the French of `fr_CA.po`, so fr_FR or fr_BE users read
     French too. Some forty strings that were already English in the French
     source are now translated.
-  - Gen: the summary follows the reader's language, the proposed reply the
-    language of the last received message.
+  - Gen: the summary follows the mailbox owner's language (English, or French
+    for any other language), the proposed reply the language of the last
+    received message.
   - One French per use: where the original said « Archivées » on a filter and
     « Archivé » on a field, the catalogue carries one `msgctxt` entry per
     original French form (21 entries).
   - Short JS strings that another module translates differently (web's
     « forward », mail's « Open ») have their own English in this module; a test
     checks it against every installed module.
-- **Migration.** Delivered `noupdate` data (19 scheduled actions, 19 server
-  actions, onboarding, category, group) moves to the English source only where
+- **Migration.** Delivered `noupdate` data (19 scheduled actions and the server
+  actions that carry their names, onboarding, category, group) moves to the English source only where
   it still carries the delivered text; a value someone edited is left alone.
   The module catalogue is reloaded with overwrite.
 - **Kept in French on purpose:** the marker of events born from an invitation

@@ -41,7 +41,7 @@ MODULE = "bf_email_management"
 FR = "fr_CA"
 EN = "en_CA"
 
-# (table, colonne traduisible, modèle de ir_model_data) : les cinq chemins de
+# (table, colonne traduisible, modèle de ir_model_data) : les six chemins de
 # chargement des familles rangées en base.
 TABLES_TRADUITES = (
     ("ir_ui_menu", "name", "ir.ui.menu"),
@@ -408,9 +408,8 @@ class TestLangueBascule(TransactionCase):
 
     def test_aucun_texte_en_dur_dans_une_expression_de_gabarit(self):
         """Un littéral dans une expression OWL (`t-esc="x or '(sans objet)'"`) n'est
-        jamais extrait au catalogue : il restait en français pour un anglophone, et
-        aucune relecture ne l'a vu (`'Envoy\\u00e9s: '` échappait même aux
-        recherches d'accents). Les textes visibles passent par `_t` dans le composant."""
+        jamais extrait au catalogue : il restait en français pour un anglophone
+        (`'Envoy\\u00e9s: '` échappait même aux recherches d'accents). Les textes visibles passent par `_t` dans le composant."""
         import pathlib
         racine = pathlib.Path(__file__).resolve().parent.parent / "static" / "src"
         attribut = re.compile(
