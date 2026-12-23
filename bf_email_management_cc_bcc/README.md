@@ -13,6 +13,7 @@ when all three are installed.
 | Cc and Bcc kept by scheduled emails and drafts (the core whitelist drops them) | `mail.scheduled.message` |
 | Recipient groups placed in Cc or Bcc | composer |
 | « Reply all » in the chatter message menu, with the quoted body of `mail_quoted_reply` | chatter |
+| « Reply » and « Reply all » from the chatter stay in the thread of the message they answer (`In-Reply-To`, `References`) | chatter |
 | One copy per recipient on send; the Bcc address only appears in the hidden recipient's copy | `mail.mail` |
 
 Without this bridge, `bf_email_management` has no Cc and no Bcc. A copy requested through the
@@ -23,6 +24,7 @@ Cc recipients in « To », where the composer shows them before sending.
 
 | Version | Change |
 |---|---|
+| 18.0.1.1.0 | « Reply » and « Reply all » from the chatter remember the message they answer (`bf_reponse_a_message_id`), so the email leaves in its thread. Needs `bf_email_management` 18.0.11.89.0; an internal message is never cited. |
 | 18.0.1.0.0 | Extracted from `bf_email_management` 18.0.11.78.0. Nothing is stored by the bridge; the inherited view is recreated under this module's name. |
 
 ## License

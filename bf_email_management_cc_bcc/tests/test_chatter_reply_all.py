@@ -348,3 +348,9 @@ class ChatterReplyAllCase(TransactionCase):
         self.assertEqual(ctx["default_subject"], "Re: Sujet")
         self.assertTrue(ctx.get("is_quoted_reply"))
         self.assertIn("cliente@dehors.test", ctx["quote_body"])
+        # La réponse part dans le fil de CE message, et le composeur
+        # en tire bien la chaîne (le miroir de la répondeuse, ses en-têtes).
+        self.assertEqual(ctx["default_bf_reponse_a_message_id"], msg.id)
+        composer = self.env["mail.compose.message"].with_user(
+            self.replier).with_context(ctx).create({})
+        self.assertTrue(composer._bf_chaine_de_reponse().endswith(msg.message_id))

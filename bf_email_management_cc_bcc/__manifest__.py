@@ -9,7 +9,9 @@
     #   étendait deux modules OCA sous AGPL-3 : ce qui les étend vit ici, sous
     #   AGPL-3, et le cœur ne dépend plus d'eux. Rien n'est stocké par le pont :
     #   pas de donnée à déménager, la vue héritée est recréée sous son nom.
-    "version": "18.0.1.0.0",
+    # 18.0.1.1.0 : « Répondre » et « Répondre à tous » du chatter partent dans
+    #   le fil du message répondu (In-Reply-To).
+    "version": "18.0.1.1.0",
     "category": "Productivity",
     "author": "Les services de consultation Blue Fox, Inc.",
     "website": "https://symbifox.com",

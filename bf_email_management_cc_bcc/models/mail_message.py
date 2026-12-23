@@ -24,12 +24,17 @@ class MailMessage(models.Model):
         reply flow does.
         """
         action = super().reply_message()
-        ctx = action.get("context") or {}
+        ctx = dict(action.get("context") or {})
         if ctx.get("default_subject"):
             ctx["default_subject"] = dedup_subject_prefix(
                 ctx["default_subject"], force="Re:"
             )
-            action["context"] = ctx
+        # La réponse part dans le fil de CE message (In-Reply-To,
+        # References), et non en nouvelle conversation chez le correspondant.
+        # Le composeur de bf_email_management en tire la chaîne à l'envoi ;
+        # une version plus ancienne, sans le champ, ignore la clé.
+        ctx["default_bf_reponse_a_message_id"] = self.id
+        action["context"] = ctx
         return action
 
     def _prep_quoted_reply_body(self):
