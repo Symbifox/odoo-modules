@@ -53,12 +53,23 @@ its extensions), which adds public booking pages, reminders and the rest.
   another combination first. A booking that is already over still holds them:
   a booking manager unschedules it, which deletes its calendar event
   (18.0.2.2.3).
+- A resource that a scheduled booking still to come (or under way) holds
+  cannot be archived either, and neither can the employee who owns it:
+  archiving the employee archives the resource. Unschedule the booking or give
+  it another combination first. Bookings that are already over do not hold it
+  (18.0.2.2.5).
+- A resource cannot be removed from a combination without a replacement while
+  a scheduled booking still to come (or under way) holds that combination: the
+  slot would no longer hold the resource. Replace it, or unschedule the bookings
+  or give them another combination first. Bookings that are already over do not
+  hold it (18.0.2.2.5).
 - Moving or deleting the event of a booking whose modification deadline has
   passed is refused, except for booking managers.
 - When the combination was chosen by hand, the users of its resources are added
   to the event as *accepted*. When it was assigned automatically, they are left
   to answer, also when the booking is scheduled from the calendar
-  (18.0.2.2.3).
+  (18.0.2.2.3). When several events are created in one API call, each event
+  only looks at its own bookings (18.0.2.2.4).
 - Activities of the *Booking* category open (or create) the booking. Marking
   one done with a comment appends that comment to the booking's description.
 - An activity linked to a booking is due on the day the booking starts in the
@@ -162,7 +173,7 @@ This module is licensed under the **Business Source License 1.1**; see
   own internal business operations. Providing it to third parties as a product
   or service (hosted, managed or resold) requires a separate written agreement
   with the Licensor.
-- **Change Date:** 2028-12-21. On that date, the Licensed Work becomes available
+- **Change Date:** 2028-12-22. On that date, the Licensed Work becomes available
   under the **LGPL-3.0-or-later**.
 
 The manifest declares `"license": "Other proprietary"`, the closest value Odoo

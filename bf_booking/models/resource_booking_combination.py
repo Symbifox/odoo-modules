@@ -89,6 +89,71 @@ class ResourceBookingCombination(models.Model):
         """
         _controler_en_sudo(self, [("combination_id", "in", self.ids)])
 
+    def write(self, vals):
+        # Une combinaison pas encore enregistrée (NewId) n'a rien en base à
+        # recompter : l'invalidation jetterait les valeurs de son cache.
+        if "resource_ids" not in vals or not all(self._ids):
+            return super().write(vals)
+        avant = self._compter_les_ressources()
+        resultat = super().write(vals)
+        apres = self._compter_les_ressources()
+        self.browse(
+            [ident for ident, compte in apres.items() if compte < avant[ident]]
+        )._check_shrink_except_upcoming_bookings()
+        return resultat
+
+    def _compter_les_ressources(self):
+        """Le nombre de ressources actives de chaque combinaison, relu en base.
+
+        En sudo, et pas dans le cache : l'usager à qui la règle des sociétés
+        cache une ressource y laisse la liste filtrée pour lui, et
+        `Command.set` de ce qu'il voit retire pourtant la ressource cachée.
+        """
+        # Les seules actives, quel que soit le contexte de l'appelant : sous
+        # `active_test=False`, une remplaçante archivée comptait.
+        combinaisons = self.sudo().with_context(active_test=True)
+        combinaisons.invalidate_recordset(["resource_ids"])
+        return {c.id: len(c.resource_ids) for c in combinaisons}
+
+    def _check_shrink_except_upcoming_bookings(self):
+        """Refuser qu'une combinaison que tient une réservation à venir rétrécisse.
+
+        Retirer une ressource sans la remplacer était accepté : la réservation
+        restait planifiée sur le reste de la combinaison, le créneau ne
+        retenait plus la ressource retirée, et une autre réservation pouvait la
+        prendre à la même heure, sans refus ni avis. R12 ne le voit
+        pas : moins de ressources, c'est toujours libre. Seul le retrait pur
+        est refusé (la combinaison rétrécit) ; un remplacement passe par R12,
+        qui contrôle la remplaçante. On compte ce que lit R12 : les ressources
+        actives. Portée de la garde d'archivage d'une ressource :
+        réservation dont l'événement n'est pas fini, archivée comprise,
+        cherchée en sudo ; le passé ne retient pas. Le refus n'en nomme aucune ;
+        `write` a déjà contrôlé le droit d'écrire.
+        """
+        if not self:
+            return
+        a_venir = (
+            self.env["resource.booking"]
+            .sudo()
+            .with_context(active_test=False)
+            .search_count(
+                [
+                    ("combination_id", "in", self.ids),
+                    ("meeting_id.stop", ">", fields.Datetime.now()),
+                ],
+                limit=1,
+            )
+        )
+        if a_venir:
+            raise UserError(
+                _(
+                    "Cette combinaison tient encore des réservations planifiées à "
+                    "venir : en retirer une ressource libérerait son créneau. "
+                    "Remplacez-la, ou déplanifiez ces réservations ou donnez-leur "
+                    "une autre combinaison d'abord."
+                )
+            )
+
     @api.ondelete(at_uninstall=False)
     def _unlink_except_planned_bookings(self):
         """Refuser de supprimer une combinaison qui tient une réservation planifiée.

@@ -64,7 +64,19 @@
     #   Et « Planifier » n'accepte plus d'office l'usager d'une combinaison attribuée
     #   automatiquement (cœur seul) : la synchronisation d'après création nomme ses
     #   réservations, comme une création ordinaire.
-    "version": "18.0.2.2.3",
+    # 18.0.2.2.4 : créer plusieurs événements liés à des réservations
+    #   en un seul appel (API) synchronise chaque événement avec SES réservations.
+    #   Le contexte nommait celles de tout le lot : l'usager d'une combinaison
+    #   choisie à la main sur l'une était accepté d'office sur l'événement d'une
+    #   autre. L'interface crée un événement à la fois : rien ne change pour elle.
+    # 18.0.2.2.5 : archiver une ressource (ou l'employé qui la porte)
+    #   que tient une réservation planifiée à venir ou en cours est refusé. Archivée,
+    #   la ressource sortait de sa combinaison à la lecture : le rendez-vous restait
+    #   pris en son nom, sans refus ni avis. Une réservation finie ne retient pas.
+    #   Et retirer une ressource d'une combinaison sans la remplacer
+    #   est refusé quand une réservation planifiée à venir ou en cours la tient : le
+    #   créneau ne retenait plus la ressource retirée. Un remplacement passe par R12.
+    "version": "18.0.2.2.5",
     "category": "Productivity",
     "summary": "Réservation de ressources combinées, avec agenda et portail",
     "author": "Les services de consultation Blue Fox, Inc.",

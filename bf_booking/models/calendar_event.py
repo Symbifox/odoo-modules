@@ -87,12 +87,19 @@ class CalendarEvent(models.Model):
         # ordinaire (7.1), et l'usager d'une combinaison attribuée
         # automatiquement n'est pas accepté d'office. Sans lui, le repli sur
         # l'événement existant l'acceptait.
-        liees = evenements.sudo().resource_booking_ids
-        if liees:
-            self.env["resource.booking"].with_context(
-                clean_context(self.env.context),
-                resource_booking_ids=[Command.set(liees.ids)],
-            ).browse(liees.ids)._sync_meeting()
+        #
+        # Un événement à la fois, chacun avec SES réservations : quand un seul
+        # appel en crée plusieurs, l'usager d'une combinaison choisie à la
+        # main sur l'un ne doit pas être accepté d'office sur un autre.
+        Booking = self.env["resource.booking"].with_context(
+            clean_context(self.env.context)
+        )
+        for evenement in evenements:
+            liees = evenement.sudo().resource_booking_ids
+            if liees:
+                Booking.with_context(
+                    resource_booking_ids=[Command.set(liees.ids)],
+                ).browse(liees.ids)._sync_meeting()
         return evenements
 
     def _refuser_une_reservation_deja_planifiee(self, vals_list):

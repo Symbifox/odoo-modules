@@ -203,6 +203,49 @@ class ResourceResource(models.Model):
                 )
             )
 
+    def write(self, vals):
+        if "active" in vals and not vals["active"]:
+            # Le droit d'abord : sans lui, le refus dirait à qui ne peut pas
+            # écrire qu'une réservation tient la ressource.
+            self.check_access("write")
+            self.filtered("active")._check_archive_except_upcoming_bookings()
+        return super().write(vals)
+
+    def _check_archive_except_upcoming_bookings(self):
+        """Refuser d'archiver une ressource qu'une réservation à venir tient.
+
+        Archivée, la ressource sortait de sa combinaison à la lecture
+        (`active_test`) : la réservation restait planifiée, le rendez-vous
+        restait pris au nom d'une ressource partie, sans refus ni avis.
+        Archiver un employé archive sa ressource (champ lié) : il
+        est refusé de même. Portée de la garde de suppression, moins le passé :
+        une réservation dont l'événement est fini ne retient pas, sans quoi
+        une ressource qui a servi ne s'archiverait plus jamais. Le refus n'en
+        nomme aucune.
+        """
+        if not self:
+            return
+        a_venir = (
+            self.env["resource.booking"]
+            .sudo()
+            .with_context(active_test=False)
+            .search_count(
+                [
+                    ("combination_id.resource_ids", "in", self.ids),
+                    ("meeting_id.stop", ">", fields.Datetime.now()),
+                ],
+                limit=1,
+            )
+        )
+        if a_venir:
+            raise UserError(
+                _(
+                    "Cette ressource fait partie d'une combinaison qui tient encore "
+                    "des réservations planifiées à venir. Déplanifiez-les ou "
+                    "donnez-leur une autre combinaison avant de l'archiver."
+                )
+            )
+
     def is_available(self, start_dt, end_dt, domain=None, tz=None):
         """Vrai si la ressource est libre sur tout le créneau, rendez-vous compris."""
         self.ensure_one()

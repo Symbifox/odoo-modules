@@ -590,11 +590,35 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_booking/models/resource_booking_combination.py:0
 msgid ""
+"Cette combinaison tient encore des réservations planifiées à venir : en "
+"retirer une ressource libérerait son créneau. Remplacez-la, ou déplanifiez "
+"ces réservations ou donnez-leur une autre combinaison d'abord."
+msgstr ""
+"This combination still holds upcoming scheduled bookings: removing a "
+"resource from it would free that resource's slot. Replace the resource, or "
+"unschedule these bookings or give them another combination first."
+
+#. module: bf_booking
+#. odoo-python
+#: code:addons/bf_booking/models/resource_booking_combination.py:0
+msgid ""
 "Cette combinaison tient encore des réservations planifiées. Déplanifiez-les "
 "ou donnez-leur une autre combinaison avant de la supprimer, ou archivez-la."
 msgstr ""
 "This combination still holds scheduled bookings. Unschedule them or give "
 "them another combination before deleting it, or archive it."
+
+#. module: bf_booking
+#. odoo-python
+#: code:addons/bf_booking/models/resource_calendar.py:0
+msgid ""
+"Cette ressource fait partie d'une combinaison qui tient encore des "
+"réservations planifiées à venir. Déplanifiez-les ou donnez-leur une autre "
+"combinaison avant de l'archiver."
+msgstr ""
+"This resource belongs to a combination that still holds upcoming "
+"scheduled bookings. Unschedule them or give them another combination "
+"before archiving the resource."
 
 #. module: bf_booking
 #. odoo-python
