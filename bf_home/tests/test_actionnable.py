@@ -271,7 +271,7 @@ class TestActionable(TransactionCase):
         today = {"key": "today", "sev": "warn", "count": 2, "rows": [ready, acts]}
         line = H._headline([today])
         self.assertIn("8 activities to handle", line.split(".")[0])
-        self.assertNotIn("Funeral", line)
+        self.assertNotIn("Farewell", line)
         # A record's own name keeps its capital.
         line = H._headline([{"key": "today", "sev": "warn", "count": 1,
                              "rows": [dict(ready, sev="warn")]}])

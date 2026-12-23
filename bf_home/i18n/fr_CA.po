@@ -85,6 +85,12 @@ msgstr "%s autres tâches en attente"
 #. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
+msgid "One other task waiting"
+msgstr "Une autre tâche en attente"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
 msgid "%s report(s) not sent"
 msgstr "%s compte(s) rendu non transmis"
 
@@ -721,6 +727,12 @@ msgstr "Facturation mensuelle"
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "Most pressing: %s. %s other items are waiting."
 msgstr "Le plus pressant : %s. %s autres éléments attendent."
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "Most pressing: %s. One other item is waiting."
+msgstr "Le plus pressant : %s. Un autre élément attend."
 
 #. module: bf_home
 #. odoo-javascript
@@ -1394,3 +1406,33 @@ msgstr "Expiré aujourd'hui"
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "%s task(s) waiting"
 msgstr "%s tâche(s) en attente"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "One task past its deadline"
+msgstr "Une tâche dont l'échéance est passée"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "The oldest arrived yesterday"
+msgstr "Le plus ancien est arrivé hier"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "One target to follow up"
+msgstr "Une cible à relancer"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "1 open"
+msgstr "1 ouverte"
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "The oldest was due yesterday"
+msgstr "La plus vieille était due hier"

@@ -101,3 +101,81 @@ class TestHomeLanguage(TransactionCase):
                          "Factures brouillon")
         self.assertEqual(Tableau.with_context(lang="en_US").action_view_draft_invoices()["name"],
                          "Draft invoices")
+
+    # ------------------------------------------------------------- singulier
+    def test_one_is_not_plural(self):
+        """« 1 autres éléments attendent » : un seul n'est pas un pluriel."""
+        def today(n):
+            return [{"key": "today", "sev": "warn", "count": n,
+                     "rows": [{"title": "4 activités à traiter", "sev": "warn", "res_id": False}]}]
+        fr = self._home("fr_CA")
+        self.assertEqual(fr._headline(today(2)),
+                         "Le plus pressant : 4 activités à traiter. Un autre élément attend.")
+        self.assertEqual(fr._headline(today(3)),
+                         "Le plus pressant : 4 activités à traiter. 2 autres éléments attendent.")
+        self.assertEqual(self._home("en_US")._headline(today(2)),
+                         "Most pressing: 4 activités à traiter. One other item is waiting.")
+
+    def test_one_other_waiting_task_is_singular(self):
+        Task = self.env.get("project.task")
+        if Task is None or "05_waiting_client" not in dict(Task._fields["state"].selection or []):
+            self.skipTest("no waiting states on this database")
+        projet = self.env["project.project"].create({"name": "Singular waiting project"})
+
+        def waiting(name):
+            client = self.env["res.partner"].create({"name": "Client " + name})
+            Task.create({"name": name, "project_id": projet.id, "partner_id": client.id,
+                         "state": "05_waiting_client", "user_ids": [(6, 0, self.lectrice.ids)]})
+
+        def overflow():
+            return [l["title"] for l in self._home("fr_CA").sudo()._c_waiting() if not l["res_id"]]
+
+        self.patch(type(self.env["bf.home"]), "WAITING_CLIENTS", 1)
+        waiting("Première attente")
+        waiting("Deuxième attente")
+        self.assertEqual(overflow(), ["Une autre tâche en attente"])
+        waiting("Troisième attente")
+        self.assertEqual(overflow(), ["2 autres tâches en attente"])
+
+    def test_one_late_task_is_singular(self):
+        Task = self.env.get("project.task")
+        if Task is None:
+            self.skipTest("project absent")
+        projet = self.env["project.project"].create({"name": "Singular late project"})
+        hier = fields.Datetime.now() - timedelta(days=3)
+
+        def late():
+            Task.create({"name": "En retard", "project_id": projet.id, "date_deadline": hier,
+                         "user_ids": [(6, 0, self.lectrice.ids)]})
+            return [l["title"] for l in self._home("fr_CA").sudo()._c_tasks()
+                    if "échéance est passée" in l["title"]]
+
+        self.assertEqual(late(), ["Une tâche dont l'échéance est passée"])
+        self.assertEqual(late(), ["2 tâches dont l'échéance est passée"])
+
+    def test_an_activity_due_yesterday_is_not_one_day_old(self):
+        jour = fields.Date.context_today(self._home("fr_CA"))
+        self.env["mail.activity"].create({
+            "res_model_id": self.env["ir.model"]._get_id("res.partner"),
+            "res_id": self.lectrice.partner_id.id, "user_id": self.lectrice.id,
+            "date_deadline": jour - timedelta(days=1), "summary": "Hier",
+        })
+        rows = self._home("fr_CA").sudo()._c_activities()
+        self.assertEqual(rows[0]["sub"], "La plus vieille était due hier")
+
+    def test_one_target_to_follow_up_is_singular(self):
+        """Relances : compte simulé à 1 (une cible exige toute une campagne)."""
+        if self.env.get("bf.outreach.target") is None:
+            self.skipTest("bf_outreach absent")
+        self.patch(type(self.env["bf.outreach.target"]), "search_count", lambda *a, **k: 1)
+        self.assertEqual(self._home("fr_CA").sudo()._c_outreach()[0]["title"],
+                         "Une cible à relancer")
+
+    def test_an_email_from_yesterday_is_not_one_day_old(self):
+        """Courriels : compte et âge simulés à 1 (un bf.email exige toute une boîte)."""
+        Home = self._home("fr_CA").sudo()
+        if not Home._has("bf.email", "user_id", "is_handled", "imap_in_inbox", "source", "date"):
+            self.skipTest("bf_email_management absent")
+        self.patch(type(self.env["bf.email"]), "search_count", lambda *a, **k: 1)
+        self.patch(type(self.env["bf.home"]), "_days_since", lambda *a, **k: 1)
+        self.assertEqual(Home._c_email()[0]["sub"], "Le plus ancien est arrivé hier")

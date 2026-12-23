@@ -60,7 +60,9 @@ les collecteurs comptables passent par la même garde que les autres.
     #   consentements expirés ont leur ligne. Mode sombre (bf_dark_mode).
     # 18.0.3.2.1 : une tâche bloquée par une autre (04) sort aussi de
     #   « Ce qui m'attend ».
-    "version": "18.0.3.2.1",
+    # 18.0.3.2.2 : un compte de 1 se lit au singulier (« Un autre élément
+    #   attend », « Une tâche dont l'échéance est passée », « 1 ouverte »...).
+    "version": "18.0.3.2.2",
     "category": "Productivity",
     "website": "https://symbifox.com",
     "author": "Les services de consultation Blue Fox, Inc.",

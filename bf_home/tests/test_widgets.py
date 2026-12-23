@@ -44,6 +44,14 @@ class TestWidgetsAccueil(TransactionCase):
     def home(self, user):
         return self.env["bf.home"].with_user(user)
 
+    def _need_timesheet(self):
+        # account.analytic.line vient d'analytic, qu'installe project sans
+        # hr_timesheet : le modèle existe alors sans project_id, « Ma semaine » ne
+        # se calcule pas, et w valait None (erreur sur base vierge, pas un échec).
+        if self.env.get("account.analytic.line") is None \
+                or "project_id" not in self.env["account.analytic.line"]._fields:
+            self.skipTest("hr_timesheet absent")
+
     def widget(self, user, key):
         found = [w for w in self.home(user)._home_widgets(keys=set(WIDGET_MODELS))
                  if w["key"] == key]
@@ -91,9 +99,7 @@ class TestWidgetsAccueil(TransactionCase):
     # -------------------------------------------------------------- semaine
     def test_ma_semaine(self):
         """Ses heures, pas celles qu'elle a le droit de voir."""
-        if self.env.get("account.analytic.line") is None \
-                or "project_id" not in self.env["account.analytic.line"]._fields:
-            self.skipTest("hr_timesheet absent")
+        self._need_timesheet()
         # hr_timesheet refuse une ligne de temps à un usager sans fiche d'employé.
         for user in (self.alice, self.bob):
             self.env["hr.employee"].create({"name": user.name, "user_id": user.id})
@@ -118,8 +124,7 @@ class TestWidgetsAccueil(TransactionCase):
         self.assertEqual(premier.isoweekday(), int(lang.week_start))
 
     def test_semaine_commence_au_premier_jour_de_la_langue(self):
-        if self.env.get("account.analytic.line") is None:
-            self.skipTest("hr_timesheet absent")
+        self._need_timesheet()
         Lang = self.env["res.lang"].with_context(active_test=False)
         for code in ("fr_CA", "en_US"):
             lang = Lang.search([("code", "=", code)], limit=1)
@@ -132,8 +137,7 @@ class TestWidgetsAccueil(TransactionCase):
                              int(lang.week_start), code)
 
     def test_semaine_vide_reste_lisible(self):
-        if self.env.get("account.analytic.line") is None:
-            self.skipTest("hr_timesheet absent")
+        self._need_timesheet()
         w = self.widget(self.bob, "widget_week")
         if w is None:
             self.skipTest("feuilles de temps hors des droits du compte d'essai")
@@ -232,6 +236,12 @@ class TestWidgetsAccueil(TransactionCase):
         self.assertNotIn("BFW gagnée", etapes)
         self.assertEqual(w["count"], 2)
         self.assertTrue(w["count_label"].startswith("2"), w["count_label"])
+        # Une seule ouverte : au singulier (« 1 ouvertes » se lisait faux).
+        Lead.search([("name", "=", "o2"), ("team_id", "=", equipe.id)]).action_set_lost()
+        seule = self.widget(self.alice, "widget_pipeline")
+        self.assertEqual(seule["count"], 1)
+        attendu = "1 ouverte" if (self.alice.lang or "").startswith("fr") else "1 open"
+        self.assertEqual(seule["count_label"], attendu)
         # Au dollar près : 1 500, sans décimales.
         chiffres = "".join(c for c in w["total"] if c.isdigit())
         self.assertEqual(chiffres, "1500", w["total"])

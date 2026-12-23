@@ -85,6 +85,12 @@ msgstr ""
 #. module: bf_home
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
+msgid "One other task waiting"
+msgstr ""
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
 msgid "%s report(s) not sent"
 msgstr ""
 
@@ -717,6 +723,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "Most pressing: %s. %s other items are waiting."
+msgstr ""
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "Most pressing: %s. One other item is waiting."
 msgstr ""
 
 #. module: bf_home
@@ -1385,4 +1397,34 @@ msgstr ""
 #. odoo-python
 #: code:addons/bf_home/models/bf_home.py:0
 msgid "%s task(s) waiting"
+msgstr ""
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "One task past its deadline"
+msgstr ""
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "The oldest arrived yesterday"
+msgstr ""
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "One target to follow up"
+msgstr ""
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home_widgets.py:0
+msgid "1 open"
+msgstr ""
+
+#. module: bf_home
+#. odoo-python
+#: code:addons/bf_home/models/bf_home.py:0
+msgid "The oldest was due yesterday"
 msgstr ""

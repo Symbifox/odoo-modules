@@ -238,6 +238,7 @@ class BfHome(models.AbstractModel):
             "count": count, "amount": self._money(amount, cur),
             "pct": int(round(100 * (amount or 0.0) / top)),
         } for stage, count, amount in groups]
+        n_open = sum(g[1] for g in groups)
         return [{
             "key": "widget_pipeline", "kind": "pipeline",
             "title": "%s · %s" % (_("Pipeline"), team.display_name) if team else _("Pipeline"),
@@ -246,7 +247,7 @@ class BfHome(models.AbstractModel):
             # Côté serveur : une traduction Python est propre au module, celle d'un
             # gabarit est fusionnée avec toutes les autres (« open » y devenait
             # « ouverte(s) » d'un autre module).
-            "count_label": _("%s open") % sum(g[1] for g in groups),
+            "count_label": (_("%s open") % n_open) if n_open != 1 else _("1 open"),
             "total": self._money(sum(g[2] or 0.0 for g in groups), cur),
             "stages": stages,
         }]

@@ -176,6 +176,11 @@ The suite asserts the contract the client action relies on, not the figures, whi
 
 ## Changelog
 
+### 18.0.3.2.2
+
+- A count of one reads in the singular: « Un autre élément attend », « Une autre tâche en attente », « Une tâche dont l'échéance est passée », « Une cible à relancer », « 1 ouverte » in the pipeline widget, and an activity or email from yesterday says so instead of « 1 jours ».
+- Tests only: the « My week » widget tests skip when `hr_timesheet` is absent. With `project` installed alone, `account.analytic.line` exists without `project_id`, the widget is not computed, and the tests used to error.
+
 ### 18.0.3.2.1
 
 - A task blocked by another task (state « Waiting on another task ») leaves « Ce qui m'attend »: it is not the reader's to move today.

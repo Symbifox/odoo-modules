@@ -246,8 +246,8 @@ class BfHome(models.AbstractModel):
         return [self._row(
             CRIT if late >= 7 else WARN, "bf_bloc_notes",
             _("%s activity(ies) to handle") % n,
-            _("The oldest is %s days old") % late if late
-            else _("Planned for today"),
+            _("The oldest is %s days old") % late if late > 1
+            else (_("The oldest was due yesterday") if late == 1 else _("Planned for today")),
             str(n), _("Handle"), "mail.activity", dom)]
 
     @needs("calendar.event", "start", "partner_ids", "allday", "show_as")
@@ -375,7 +375,9 @@ class BfHome(models.AbstractModel):
             oldest = Task.search(late, order="date_deadline asc", limit=1)
             when = fields.Datetime.context_timestamp(self, oldest.date_deadline)
             rows.append(self._row(
-                CALM, "project", _("%s tasks past their deadline") % n_late,
+                CALM, "project",
+                _("%s tasks past their deadline") % n_late if n_late > 1
+                else _("One task past its deadline"),
                 _("The oldest dates from %s") % when.strftime(_("%m/%d/%Y")),
                 str(n_late), _("Triage"), "project.task", late))
         return rows
@@ -446,8 +448,8 @@ class BfHome(models.AbstractModel):
         return [self._row(
             CRIT if late >= 7 else WARN, "bf_email_management",
             _("%s email(s) in the inbox") % n,
-            _("The oldest has waited %s days") % late if late
-            else _("Arrived today"),
+            _("The oldest has waited %s days") % late if late > 1
+            else (_("The oldest arrived yesterday") if late == 1 else _("Arrived today")),
             str(n), _("Handle"), "bf.email", dom)]
 
     #: Distinct clients shown in the waiting band before the overflow row.
@@ -530,9 +532,14 @@ class BfHome(models.AbstractModel):
             sub = [_("Across %s clients") % clients] if clients > 1 else []
             if planned:
                 sub.append(_("%s with a follow-up planned") % planned)
-            # « autres » only when rows above it exist to be other than.
-            title = (_("%s other tasks waiting") if rows
-                     else _("%s task(s) waiting")) % rest
+            # « autres » only when rows above it exist to be other than, and in
+            # the singular when there is one: « 1 autres tâches » reads wrong.
+            if not rows:
+                title = _("%s task(s) waiting") % rest
+            elif rest == 1:
+                title = _("One other task waiting")
+            else:
+                title = _("%s other tasks waiting") % rest
             rows.append(self._row(
                 CALM, "bf_helpdesk", title,
                 " · ".join(sub), str(rest), _("See all"), "project.task", dom))
@@ -638,7 +645,8 @@ class BfHome(models.AbstractModel):
         if not n:
             return []
         return [self._row(
-            CALM, "bf_outreach", _("%s targets to follow up") % n,
+            CALM, "bf_outreach",
+            _("%s targets to follow up") % n if n > 1 else _("One target to follow up"),
             _("Follow-up due"), str(n), _("Open"), "bf.outreach.target", dom)]
 
     #: Floor used only for a bank that alerts but gives no readable balance
@@ -989,4 +997,7 @@ class BfHome(models.AbstractModel):
         rest = sum(b["count"] for b in bands) - 1
         if rest <= 0:
             return _("Just one thing this morning: %s.") % title
+        if rest == 1:
+            # « 1 autres éléments attendent » : one is not plural.
+            return _("Most pressing: %s. One other item is waiting.") % title
         return _("Most pressing: %s. %s other items are waiting.") % (title, rest)
